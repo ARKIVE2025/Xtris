@@ -4,20 +4,16 @@
 "use strict";
 window.JackLevels=(function(){
   var REGISTRY={};
-  if(typeof LEVEL1!=='undefined')REGISTRY[LEVEL1.id]=LEVEL1;
+  [typeof LEVEL1!=='undefined'?LEVEL1:null,typeof LEVEL2!=='undefined'?LEVEL2:null,
+   typeof LEVEL3!=='undefined'?LEVEL3:null,typeof LEVEL4!=='undefined'?LEVEL4:null]
+   .forEach(function(L){if(L)REGISTRY[L.id]=L;});
   var SLOTS=4;
-  var NAMES={1:'OFFICE',2:'—',3:'—',4:'—'};
+  var NAMES={1:'OFFICE',2:'SECURITY',3:'SERVERS',4:'LOBBY'};
   var current=1;
   function available(id){return !!REGISTRY[id];}
   function playable(id){return available(id)&&window.JackSave.isUnlocked(id);}
-  function applyCurrent(){
-    var L=REGISTRY[current];
-    if(!L)return;
-    WORLD=L.world;PHONE_X=L.phoneX;
-    SPOT_DEFS=L.spots;HIDE_DEFS=L.hides;TERM_DEFS=L.terminals;CAM_DEFS=L.cameras;
-    var tag=document.getElementById('hudLevel');
-    if(tag)tag.textContent='L'+current;
-  }
+  function applyCurrent(){ return REGISTRY[current]||null; }
+  function setCurrent(id){ if(REGISTRY[id])current=id; }
   function render(){
     var box=document.getElementById('levelSelect');
     if(!box)return;
@@ -44,7 +40,7 @@ window.JackLevels=(function(){
       })(id);
     }
   }
-  return {current:function(){return current;},applyCurrent:applyCurrent,
+  return {current:function(){return current;},setCurrent:setCurrent,applyCurrent:applyCurrent,
     refresh:render,playable:playable,available:available};
 })();
 document.addEventListener('DOMContentLoaded',function(){window.JackLevels.refresh();});

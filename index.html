@@ -22,6 +22,9 @@
 <link rel="stylesheet" href="css/main.css" />
 <script defer src="js/save.js"></script>
 <script defer src="levels/level1.js"></script>
+<script defer src="levels/level2.js"></script>
+<script defer src="levels/level3.js"></script>
+<script defer src="levels/level4.js"></script>
 <script defer src="js/ship.js"></script>
 <script defer src="js/overlay.js"></script>
 <script defer src="js/game.js"></script>
@@ -142,19 +145,19 @@
       </ol>
 
       <div class="mission">
-        <span class="tag">⚠ LEVEL 1 — INSIDE</span>
-        <h3>The office.<br>Find it first.</h3>
+        <span class="tag">⚠ BOARD 1 — MERIDIAN OFFICE</span>
+        <h3>Four floors down.<br>Trust nobody.</h3>
         <p>Meridian Systems is a machine front — a normal-looking office where the machines launder data on the humans they have catalogued. Hidden somewhere in it is a drive carrying the manifest: names and locations of minds already freed. You're not here to sightsee. Get the manifest out before the system finishes tracing your signal.</p>
         <ul>
-          <li>Search desks, cabinets, the safe, the server rack — the drive is in one of them</li>
-          <li>Hack the office terminals to burn your trace and triangulate which room the drive is in</li>
-          <li>Security cameras sweep the floor — get caught in a cone and your trace climbs fast</li>
-          <li>Searching and sprinting make noise, and the noise draws the agent toward you</li>
-          <li>Hide in closets and cubicles to break his line of sight</li>
+          <li>Floor 1: find the keycard. Floor 2: hack security. Floor 3: take the drive. Floor 4: run</li>
+          <li>The elevator takes you down when the floor's job is done</li>
+          <li>Workers are everywhere — one of them can glitch and become the Agent</li>
+          <li>He only sees where he is facing. Hide, or throw a decoy, to break the chase</li>
+          <li>Each floor has an escape phone: reach it before he touches you and you go back up a floor</li>
           <li>If he lays a hand on you, the dive is over</li>
-          <li>Drive in hand → reach the ringing exit phone to jack out</li>
+          <li>The ringing phone at the end of the lobby is the only real way out</li>
         </ul>
-        <button class="jackin" data-jackin>Jack in<small>L1 · Office · Landscape</small></button>
+        <button class="jackin" data-jackin>Jack in<small>Board 1 · Meridian · Landscape</small></button>
       </div>
 
     </div>
@@ -191,7 +194,7 @@
           <button class="btn panic" id="restartBtn" aria-label="Restart level">RESTART</button>
           <button class="btn panic" id="panicBtn" aria-label="Hard disconnect — exit game">EXIT</button>
         </div>
-        <p id="objText" class="mono">◎ FIND DRIVE</p>
+        <p id="objText" class="mono">◎ FIND KEYCARD</p>
         <div id="objList" class="mono" aria-label="Progress"></div>
         <div class="status" id="gameMsg" aria-live="polite"></div>
         <div class="trace-wrap">
@@ -201,7 +204,7 @@
         <div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · E SEARCH/HACK · DOWN HIDE · F THROW · R RETRY · ESC PAUSE</div>
       </div>
       <div class="game-wrap">
-        <canvas id="game" width="960" height="420" aria-label="Level 1 game"></canvas>
+        <canvas id="game" width="960" height="420" aria-label="Meridian Office game"></canvas>
         <div id="rotateHint" aria-hidden="true"><div><div class="rot-ico">90&deg;</div><p>ROTATE · LANDSCAPE</p></div></div>
         <div id="searchWrap" class="hidden"><span id="searchLabel">…</span><div class="searchbar"><i id="searchBar"></i></div></div>
         <div class="touch-controls">

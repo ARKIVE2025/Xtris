@@ -5,9 +5,10 @@
     if(window.JackPause)JackPause.resume();
     if(ok&&window.JackSave&&window.JackLevels){
       var lvl=JackLevels.current();
-      var score=Math.max(0,Math.round(1000-elapsed*2+hacks*60+throwsLeft*40-Math.floor(trace)));
+      var score=Math.max(0,Math.round(1600-elapsed*2+totalHacks*60+throwsLeft*40-Math.floor(trace)));
       var res=JackSave.recordWin(lvl,elapsed,score);
-      text='Time '+JackSave.fmtTime(elapsed)+' · Best '+JackSave.fmtTime(res.best.time)+(res.newBest?' ★':'')+(res.unlockedNext?' · L'+(lvl+1)+' unlocked':'');
+      text='Meridian Office clear · Score '+score+' · Time '+JackSave.fmtTime(elapsed)+' · Best '+JackSave.fmtTime(res.best.time)+(res.newBest?' ★':'')+(res.unlockedNext?' · L'+(lvl+1)+' unlocked':'');
+      if(JackLevels.setCurrent)JackLevels.setCurrent(1); /* retry = the whole board */
       JackLevels.refresh();
     }
     clearTimers();stopRain();stopGame();clearInput();
@@ -63,7 +64,7 @@
       else if(gameRunning&&!phaseIn.classList.contains('hidden')&&window.JackPause)JackPause.pause();
       else if(e.key==='Escape')closeOverlay();
     }
-    else if(e.code==='KeyR'&&!e.repeat&&(gameRunning||!phaseEnd.classList.contains('hidden')))retryGame();
+    else if(e.code==='KeyR'&&!e.repeat&&(gameRunning||!phaseEnd.classList.contains('hidden'))){if(window.JackPause)JackPause.resume();retryGame();}
   });
 
 /* --- boot loader progress --- */

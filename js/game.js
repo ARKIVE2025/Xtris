@@ -1,18 +1,24 @@
-/* Jack In — Level 1 game engine (office run) */
+/* Jack In — Board 1 engine (Meridian Office, 4 floors).
+   Floors are data in levels/levelN.js. One dive goes down: elevator
+   between floors, an escape phone on each floor, and the ringing
+   phone at the end of the lobby is the only real exit.
+   Phase 1: office workers everywhere. One is secretly the Agent's
+   host; he glitches, transforms, and can re-possess someone else. */
 "use strict";
   var traceBar=document.getElementById('traceBar'),tracePct=document.getElementById('tracePct');
   var gameCv=document.getElementById('game'),gx=gameCv.getContext('2d');
-  var GW=960,GH=420,WORLD=LEVEL1.world,FLOOR=356,PHONE_X=LEVEL1.phoneX;
+  var GW=960,GH=420,FLOOR=356;
+  var LEVELS_ALL={1:LEVEL1};
+  if(typeof LEVEL2!=='undefined')LEVELS_ALL[2]=LEVEL2;
+  if(typeof LEVEL3!=='undefined')LEVELS_ALL[3]=LEVEL3;
+  if(typeof LEVEL4!=='undefined')LEVELS_ALL[4]=LEVEL4;
+  var LV=LEVEL1,WORLD=LV.world,PHONE_X=LV.escapeX;
   var objText=document.getElementById('objText'),gameMsg=document.getElementById('gameMsg');
   var searchWrap=document.getElementById('searchWrap'),searchBar=document.getElementById('searchBar'),searchLabel=document.getElementById('searchLabel');
   var gameRunning=false,gameRaf=null,lastT=0,trace=0,hunted=false,dead=false,elapsed=0,msgTimer=null;
   var keys={},touch={l:false,r:false,s:false,spr:false};
-  var SPOT_DEFS=LEVEL1.spots;
-  var HIDE_DEFS=LEVEL1.hides;
-  var spots=[],hides=[],objIdx=0,P=null,A=null;
-  var TERM_DEFS=LEVEL1.terminals;
-  var CAM_DEFS=LEVEL1.cameras;
-  var terms=[],hacks=0,camWarnT=-9;
+  var spots=[],hides=[],terms=[],workers=[],objIdx=0,P=null,A=null;
+  var hacks=0,totalHacks=0,camWarnT=-9,transition=null;
   var noise=null,proj=null,throwsLeft=2,caughtT=-1,prevWantSearch=false;
   var tSBtn=document.getElementById('tS'),tHBtn=document.getElementById('tH');
   var objList=document.getElementById('objList');
@@ -26,38 +32,79 @@
   }
   window.addEventListener('resize',function(){if(overlay.classList.contains('open')&&!phaseIn.classList.contains('hidden'))resizeGame();});
   function roomName(x){
-    if(x<520)return 'RECEPTION ◀';
-    if(x<1180)return 'CUBICLES';
-    if(x<1720)return 'GLASS OFFICE';
-    if(x<1980)return 'SERVER ▶';
-    if(x<2380)return 'BREAK ROOM ▶';
-    return 'STORAGE ▶▶';
+    var name=LV.rooms[0][1];
+    for(var i=0;i<LV.rooms.length;i++)if(x>=LV.rooms[i][0]-120)name=LV.rooms[i][1];
+    return name;
+  }
+  function objectiveDone(){
+    if(LV.objective==='search')return !!(P&&P.hasObj);
+    if(LV.objective==='hack')return hacks>=(LV.requiredHacks||1);
+    return true; /* lobby: the run itself is the job */
   }
   function updateObjList(){
     if(!objList)return;
-    objList.textContent=(P&&P.hasObj?'▣ ':'▢ ')+'⚡'+hacks+'/3 ◉'+throwsLeft;
+    var need=LV.objective==='hack'?(LV.requiredHacks||1):terms.length;
+    objList.textContent=(objectiveDone()&&LV.objective!=='escape'?'▣ ':'▢ ')+'⚡'+hacks+'/'+need+' ◉'+throwsLeft;
   }
-
+  function setObjectiveText(){
+    objText.textContent=objectiveDone()?LV.doneText:LV.findText;
+    updateObjList();
+  }
   function flash(msg,color){
     gameMsg.textContent=msg;gameMsg.style.color=color||'var(--green)';
     if(msgTimer)clearTimeout(msgTimer);
     msgTimer=setTimeout(function(){if(gameRunning)gameMsg.textContent='';},3400);
   }
-  function resetGame(){
-    spots=SPOT_DEFS.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false};});
-    hides=HIDE_DEFS.map(function(h){return {x:h.x};});
-    terms=TERM_DEFS.map(function(t){return {x:t.x,hacked:false};});
+  var WORKER_LOOKS=[
+    {coat:'#31435a',pants:'#1c2126',skin:'#e0ac82',hair:'#241a12'},
+    {coat:'#59323a',pants:'#241c1e',skin:'#8a5a3b',hair:'#0d0d0d'},
+    {coat:'#3d4a42',pants:'#20261f',skin:'#d9b08c',hair:'#4a3421'},
+    {coat:'#5a4632',pants:'#262019',skin:'#6e452a',hair:'#0d0d0d'},
+    {coat:'#39413a',pants:'#1a1e1a',skin:'#e8c39a',hair:'#6b6b6b'},
+    {coat:'#2c3e50',pants:'#181d24',skin:'#c98e64',hair:'#1a120b'},
+    {coat:'#4a3a5a',pants:'#201a26',skin:'#e0ac82',hair:'#0d0d0d'}];
+  function spawnWorkers(){
+    workers=[];
+    var n=LV.workers||7;
+    for(var i=0;i<n;i++){
+      var x=420+(WORLD-700)*(n===1?0.5:i/(n-1))+(Math.random()*120-60);
+      workers.push({x:Math.max(360,Math.min(WORLD-140,x)),dir:Math.random()<0.5?-1:1,
+        phase:Math.random()*6,lane:i%2,target:x,pauseT:Math.random()*2,
+        speed:42+Math.random()*26,moving:false,look:WORKER_LOOKS[i%WORKER_LOOKS.length]});
+    }
+  }
+  function pickHost(exclude){
+    var far=workers.filter(function(w){return w!==exclude&&Math.abs(w.x-P.x)>520;});
+    var pool=far.length?far:workers.filter(function(w){return w!==exclude;});
+    return pool[Math.floor(Math.random()*pool.length)]||workers[0];
+  }
+  function possess(w){
+    A={host:w,x:w.x,dir:w.dir,phase:w.phase,state:'host',transformed:false,
+       glitchT:0,lastSeen:P.x,lostT:0,cycle:0,target:w.x};
+  }
+  function loadFloor(id){
+    LV=LEVELS_ALL[id]||LEVEL1;WORLD=LV.world;PHONE_X=LV.escapeX;
+    if(window.JackLevels&&JackLevels.setCurrent)JackLevels.setCurrent(LV.id);
+    var tag=document.getElementById('hudLevel');
+    if(tag)tag.textContent='L'+LV.id+' · '+LV.short;
+    spots=LV.spots.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false,searchable:LV.objective==='search'};});
+    hides=LV.hides.map(function(h){return {x:h.x};});
+    terms=LV.terminals.map(function(t){return {x:t.x,hacked:false};});
     hacks=0;camWarnT=-9;noise=null;proj=null;throwsLeft=2;caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
-    P={x:170,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
-    A={x:2690,dir:-1,phase:0,active:false,state:'patrol',target:1500,lastSeen:0,loseT:0};
-    trace=0;hunted=false;dead=false;elapsed=0;
-    traceBar.style.width='0%';tracePct.textContent='0%';
-    objText.textContent='◎ FIND DRIVE';
-    gameMsg.textContent='';searchWrap.classList.add('hidden');
-    updateObjList();
+    P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
+    spawnWorkers();possess(pickHost(null));
+    dead=false;hunted=trace>=100;
+    searchWrap.classList.add('hidden');
+    setObjectiveText();
+  }
+  function resetGame(startId){
+    trace=0;hunted=false;elapsed=0;totalHacks=0;transition=null;
+    loadFloor(startId||1);
+    traceBar.style.width='0%';tracePct.textContent='0%';gameMsg.textContent='';
   }
   function nearSpot(){
+    if(LV.objective!=='search'||P.hasObj)return null;
     for(var i=0;i<spots.length;i++){if(!spots[i].searched&&Math.abs(P.x-spots[i].x)<48)return spots[i];}
     return null;
   }
@@ -67,27 +114,136 @@
   }
   function inHideZone(){for(var i=0;i<hides.length;i++){if(Math.abs(P.x-hides[i].x)<42)return true;}return false;}
   function toggleHide(){
-    if(!gameRunning||dead)return;
+    if(!gameRunning||dead||transition)return;
     if(P.hidden){P.hidden=false;flash('','var(--muted)');}
     else if(inHideZone()){P.hidden=true;P.searching=false;flash('HIDDEN','var(--green)');}
     else flash('NO HIDING HERE','var(--amber)');
   }
   function throwDecoy(){
-    if(!gameRunning||dead||P.hidden||proj)return;
+    if(!gameRunning||dead||transition||P.hidden||proj)return;
     if(throwsLeft<=0){flash('NO DECOYS','var(--amber)');return;}
     throwsLeft--;
     proj={x0:P.x,x1:Math.max(40,Math.min(WORLD-40,P.x+P.dir*300)),t:0};
     updateObjList();
   }
-  function moveAgentToward(tx,sp,dt){
-    var d=tx-A.x;
-    if(Math.abs(d)>4){A.dir=d>0?1:-1;A.x+=A.dir*sp*dt;A.phase+=dt*11;}
+  function moveToward(o,tx,sp,dt){
+    var d=tx-o.x;
+    if(Math.abs(d)>4){o.dir=d>0?1:-1;o.x+=o.dir*sp*dt;o.phase+=dt*11;o.moving=true;return true;}
+    o.moving=false;return false;
   }
-  function randomPatrolX(){return 90+Math.random()*(WORLD-180);}
+  function randomPatrolX(){return 120+Math.random()*(WORLD-240);}
+  /* Facing-only vision (plus point-blank sense). Hidden is hidden. */
+  function canSee(range){
+    if(P.hidden)return false;
+    var d=P.x-A.x;
+    return Math.abs(d)<72||(d*A.dir>0&&Math.abs(d)<range);
+  }
+  function updateWorkers(dt){
+    for(var i=0;i<workers.length;i++){
+      var w=workers[i];
+      if(A&&w===A.host)continue; /* the host is driven by updateAgent */
+      if(w.pauseT>0){w.pauseT-=dt;w.moving=false;continue;}
+      if(!moveToward(w,w.target,w.speed,dt)){
+        w.pauseT=1+Math.random()*3;
+        w.target=180+Math.random()*(WORLD-360);
+      }
+    }
+  }
+  function syncHost(){A.host.x=A.x;A.host.dir=A.dir;A.host.phase=A.phase;A.host.moving=A.moving;}
+  function updateAgent(dt){
+    var dist=Math.abs(A.x-P.x);
+    A.moving=false;
+    if(A.state==='host'){
+      A.cycle+=dt;
+      var hears=!P.hidden&&((P.searching&&dist<520)||(P.sprinting&&dist<380));
+      if(canSee(LV.sight)||trace>=75){
+        A.state='glitch';A.glitchT=LV.transformTime||1;
+        A.dir=P.x>=A.x?1:-1;flash('⚠ —','var(--red)');
+      }else if(hears){
+        moveToward(A,P.x,82,dt);
+      }else if(A.cycle%5<3.2&&dist>380){
+        moveToward(A,P.x,LV.hostSpeed||60,dt); /* drifts your way, a little too steady */
+      }else if(A.cycle%5>=3.2){
+        A.dir=P.x>=A.x?1:-1; /* stands and stares */
+      }else{
+        if(Math.abs(A.x-A.target)<10)A.target=randomPatrolX();
+        moveToward(A,A.target,46,dt);
+      }
+      syncHost();return;
+    }
+    if(A.state==='glitch'){
+      A.glitchT-=dt;A.dir=P.x>=A.x?1:-1;
+      if(A.glitchT<=0){A.transformed=true;A.state='chase';A.lastSeen=P.x;flash('⚠ AGENT','var(--red)');}
+      syncHost();return;
+    }
+    /* transformed */
+    var sees=canSee((LV.sight||320)+40);
+    var hears2=!P.hidden&&((P.searching&&dist<520)||(P.sprinting&&dist<380));
+    if(noise&&!(sees&&dist<150)){
+      A.state='decoy'; /* a decoy really does break the chase */
+    }else if(P.hidden){
+      if(A.state==='chase')A.state='seek'; /* hiding breaks it too */
+    }else if(sees||hunted){
+      A.state='chase';A.lastSeen=P.x;A.lostT=0;
+    }else if(A.state==='chase'){
+      A.state='seek';
+    }else if(hears2&&(A.state==='seek'||A.state==='patrol')){
+      A.lastSeen=P.x;A.state='seek';
+    }
+    if(A.state==='chase'){
+      moveToward(A,hunted?P.x:A.lastSeen,hunted?188:196,dt);
+    }else if(A.state==='decoy'&&noise){
+      if(Math.abs(noise.x-A.x)>8)moveToward(A,noise.x,156,dt);
+      else{noise.wait+=dt;if(noise.wait>3){noise=null;A.state='patrol';A.lostT=0;A.target=P.x<WORLD/2?WORLD-200:200;}}
+    }else if(A.state==='seek'){
+      if(!moveToward(A,A.lastSeen,150,dt)){A.state='patrol';A.lostT=0;A.target=P.x<WORLD/2?WORLD-200:200;}
+    }else{ /* patrol: once he is off your screen, he may be someone else */
+      A.state='patrol';A.lostT+=dt;
+      if(A.lostT>2&&dist>650){
+        var old=A.host;possess(pickHost(old));
+        old.pauseT=2;old.target=randomPatrolX();
+        return;
+      }
+      if(Math.abs(A.x-A.target)<10)A.target=randomPatrolX();
+      moveToward(A,A.target,100,dt);
+    }
+    syncHost();
+    if(Math.abs(A.x-P.x)<30&&!P.hidden){
+      dead=true;caughtT=0;P.searching=false;P.moving=false;
+      A.dir=P.x>A.x?1:-1;searchWrap.classList.add('hidden');
+      flash('CAUGHT','var(--red)');
+      try{if(navigator.vibrate)navigator.vibrate([120,60,200]);}catch(e){}
+    }
+  }
+  function beginTransition(kind,toId){
+    transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,
+      dur:kind==='elevator'?3.0:1.2};
+    P.searching=false;P.moving=false;searchWrap.classList.add('hidden');
+    if(typeof clearInput==='function')clearInput();
+  }
+  function updateTransition(dt){
+    transition.t+=dt;
+    var swapAt=transition.kind==='elevator'?1.1:0.5;
+    if(!transition.swapped&&transition.t>=swapAt){
+      transition.swapped=true;
+      if(transition.kind==='elevator'){
+        trace=Math.max(0,trace-15);hunted=false; /* the car is a breather, not a reset */
+        if(window.JackSave&&JackSave.unlock)JackSave.unlock(transition.toId);
+      }else{
+        trace=Math.min(trace,60);hunted=false; /* you got out, but they know your signal */
+      }
+      loadFloor(transition.toId);
+    }
+    if(transition.t>=transition.dur){
+      var kind=transition.kind;transition=null;
+      flash(kind==='elevator'?LV.name.toUpperCase():'BACK UP — '+LV.short,'var(--green)');
+      setObjectiveText();
+    }
+  }
   function updateGame(dt){
     elapsed+=dt;
-    if(caughtT>=0){caughtT+=dt;if(caughtT>1.7)endDive(false,'Caught.','Drive not delivered.');return;}
-    /* --- player movement --- */
+    if(transition){updateTransition(dt);return;}
+    if(caughtT>=0){caughtT+=dt;if(caughtT>1.7)endDive(false,'Caught.','The Agent laid a hand on you.');return;}
     var mv=0;
     if(keys.ArrowLeft||keys.KeyA||touch.l)mv-=1;
     if(keys.ArrowRight||keys.KeyD||touch.r)mv+=1;
@@ -95,7 +251,7 @@
     P.moving=(mv!==0&&!P.hidden);
     P.sprinting=P.moving&&(keys.ShiftLeft||keys.ShiftRight||touch.spr);
     var wantSearch=(keys.KeyE||touch.s)&&!P.hidden;
-    var spot=P.hasObj?null:nearSpot();
+    var spot=nearSpot();
     var term=spot?null:nearTerm();
     if(tSBtn)tSBtn.classList.toggle('ready',!!(spot||term));
     if(tHBtn)tHBtn.classList.toggle('ready',inHideZone()&&!P.hidden);
@@ -113,29 +269,22 @@
         P.searching=false;P.searchP=0;P.searchTarget=null;searchWrap.classList.add('hidden');
         if(spot){
           spot.searched=true;
-          if(spots.indexOf(spot)===objIdx){
-            P.hasObj=true;
-            objText.textContent='▣ DRIVE ✓ → ☎ PHONE ◀';
-            flash('GOT IT → ☎','var(--green)');
-            updateObjList();
-          }else{
-            flash('EMPTY','var(--amber)');
-          }
+          if(spots.indexOf(spot)===objIdx){P.hasObj=true;flash(LV.item+' ✓ → ELEVATOR ▶','var(--green)');}
+          else flash('EMPTY','var(--amber)');
         }else if(term){
-          term.hacked=true;hacks++;
-          trace=Math.max(0,trace-22);
-          if(hunted){hunted=false;A.state='patrol';A.target=randomPatrolX();flash('TRACE CUT ✓','var(--green)');}
-          else if(!P.hasObj){flash('DRIVE → '+roomName(spots[objIdx].x),'var(--green)');}
-          else{flash('TRACE −22%','var(--green)');}
-          updateObjList();
+          term.hacked=true;hacks++;totalHacks++;
+          trace=Math.max(0,trace-(LV.hackTraceCut||22));
+          if(hunted&&trace<100){hunted=false;flash('TRACE CUT ✓','var(--green)');}
+          else if(LV.objective==='search'&&!P.hasObj)flash(LV.item+' → '+roomName(spots[objIdx].x),'var(--green)');
+          else if(LV.objective==='hack'&&objectiveDone())flash('SECURITY DOWN ✓ → ELEVATOR ▶','var(--green)');
+          else flash('HACKED ✓','var(--green)');
         }
-        P.spot=null;P.term=null;
+        setObjectiveText();P.spot=null;P.term=null;
       }
     }else{
       if(P.searchP>0){
         var nearTarget=spot||term;
         if(P.searchTarget&&nearTarget&&nearTarget!==P.searchTarget){
-          /* progress belongs to the old target only — a new target starts at 0 */
           P.searchP=0;P.searchTarget=null;searchWrap.classList.add('hidden');
         }else{
           P.searchP=Math.max(0,P.searchP-dt*0.45);
@@ -149,77 +298,43 @@
         P.x=Math.max(28,Math.min(WORLD-28,P.x));
       }
     }
-    /* --- trace --- */
+    /* exits are checked before the Agent moves: reaching the phone
+       or the elevator first is reaching it first */
+    if(LV.exit==='phone'&&P.x>LV.finalPhoneX-44){
+      dead=true;gameRunning=false;endDive(true,'Out clean ✓','');return;
+    }
+    if(LV.exit==='elevator'&&objectiveDone()&&P.x>LV.elevatorX-48){
+      beginTransition('elevator',LV.id+1);return;
+    }
+    if((A.transformed||A.state==='glitch')&&P.x<LV.escapeX+44){
+      beginTransition('escape',Math.max(1,LV.id-1));return;
+    }
     if(!hunted){
       trace=Math.min(100,trace+dt*0.5+(P.searching?dt*1.7:0)+(P.sprinting?dt*0.9:0));
       if(trace>=100){hunted=true;flash('⚠ FOUND — RUN / HIDE','var(--red)');}
     }
-    /* --- security cameras: caught in a cone, the trace climbs --- */
     var onCam=false;
     if(!P.hidden){
-      for(var ci=0;ci<CAM_DEFS.length;ci++){
-        var cc=CAM_DEFS[ci].x+Math.sin(elapsed*0.7+CAM_DEFS[ci].ph)*150;
+      for(var ci=0;ci<LV.cameras.length;ci++){
+        var cc=LV.cameras[ci].x+Math.sin(elapsed*0.7+LV.cameras[ci].ph)*150;
         if(Math.abs(P.x-cc)<72){onCam=true;break;}
       }
     }
     if(onCam){
       trace=Math.min(100,trace+dt*5.5);
-      if(elapsed-camWarnT>2.6){camWarnT=elapsed;flash('\u26A0 CAM','var(--amber)');}
+      if(elapsed-camWarnT>2.6){camWarnT=elapsed;flash('⚠ CAM','var(--amber)');}
       if(trace>=100&&!hunted){hunted=true;flash('⚠ FOUND — RUN / HIDE','var(--red)');}
     }
     traceBar.style.width=trace+'%';
     tracePct.textContent=Math.floor(trace)+'%'+(hunted?' ⚠':(onCam?' CAM':''));
-    /* --- win: reach the phone with the drive --- */
-    if(P.hasObj&&P.x<PHONE_X+44){
-      dead=true;gameRunning=false;
-      endDive(true,'Out clean ✓','');
-      return;
-    }
-    /* --- decoy --- */
     if(proj){proj.t+=dt/0.45;if(proj.t>=1){noise={x:proj.x1,age:0,wait:0};proj=null;flash('NOISE','var(--amber)');}}
     if(noise){noise.age+=dt;if(noise.age>10)noise=null;}
-    /* --- agent --- */
-    if(!A.active){
-      if(elapsed>=9){A.active=true;A.x=2690;flash('\u26A0 AGENT','var(--red)');}
-    }else{
-      var dist=Math.abs(A.x-P.x);
-      /* a sounding decoy shrinks his effective sight to close range (300px) */
-      var sightRange=hunted?(noise?300:560):300;
-      var sees=!P.hidden&&dist<sightRange;
-      var hears=!P.hidden&&((P.searching&&dist<580)||(P.sprinting&&dist<440));
-      /* hunted: trace is blown, so he comes for the player from anywhere on
-         the floor — unless a decoy is sounding and the player is out of
-         close sight, in which case the decoy still pulls him away */
-      var hunting=hunted&&!P.hidden&&!(noise&&dist>=300);
-      if(hunting||sees){A.state='chase';A.lastSeen=P.x;A.loseT=0;}
-      else if(A.state==='chase'){A.loseT+=dt;if(A.loseT>1.5){A.state='seek';}}
-      if(hunting){moveAgentToward(P.x,185,dt);}
-      else if(A.state==='chase'){moveAgentToward(P.x,hunted?212:196,dt);}
-      else if(noise){
-        if(Math.abs(noise.x-A.x)>8){A.dir=noise.x>A.x?1:-1;moveAgentToward(noise.x,150,dt);}
-        else{noise.wait+=dt;if(noise.wait>3){noise=null;A.state='patrol';A.target=randomPatrolX();}}
-      }
-      else if(A.state==='seek'){
-        moveAgentToward(A.lastSeen,150,dt);
-        if(Math.abs(A.x-A.lastSeen)<=6)A.state='patrol';
-      }
-      else if(hears){moveAgentToward(P.x,138,dt);}
-      else{
-        if(Math.abs(A.x-A.target)<10){A.target=randomPatrolX();}
-        moveAgentToward(A.target,96,dt);
-      }
-      if(dist<30&&!P.hidden){
-        dead=true;caughtT=0;P.searching=false;P.moving=false;
-        A.dir=P.x>A.x?1:-1;searchWrap.classList.add('hidden');
-        flash('CAUGHT','var(--red)');
-        try{if(navigator.vibrate)navigator.vibrate([120,60,200]);}catch(e){}
-        return;
-      }
-    }
+    updateWorkers(dt);
+    updateAgent(dt);
   }
   /* ---------- sprite + scenery drawing ---------- */
   function drawFigure(x,feet,dir,ph,o){
-    gx.save();gx.translate(x,feet);gx.scale(dir,1);
+    gx.save();if(o.alpha!=null)gx.globalAlpha=o.alpha;gx.translate(x,feet);gx.scale(dir*(o.scale||1),o.scale||1);
     gx.fillStyle='rgba(0,0,0,.45)';gx.beginPath();gx.ellipse(0,5,21,5,0,0,7);gx.fill();
     var cr=o.crouch?12:0;
     var sw=o.moving?Math.sin(ph)*7:0,sw2=o.moving?Math.sin(ph+Math.PI)*7:0;
@@ -279,7 +394,8 @@
       gx.fillStyle='#5a4632';gx.fillRect(-26,-52,16,20);gx.fillStyle='#31435a';gx.fillRect(-4,-76,18,20);gx.fillStyle='#59323a';gx.fillRect(12,-52,14,20);
     }
     gx.restore();
-    if(s.searched){
+    if(!s.searchable){}
+    else if(s.searched){
       gx.fillStyle='rgba(140,160,145,.75)';gx.font='10px monospace';gx.textAlign='center';
       gx.fillText('✓',x,FLOOR-104);
     }else{
@@ -362,7 +478,7 @@
     for(var lx=40;lx<WORLD;lx+=300){var lsx=lx-cam;if(lsx>-130&&lsx<GW+30)gx.fillRect(lsx,16,120,6);}
     /* room labels */
     gx.font='11px monospace';gx.textAlign='left';gx.fillStyle='rgba(157,184,163,.65)';
-    var rooms=[[150,'LOBBY'],[592,'CUBICLES'],[1230,'OFFICE'],[1830,'SERVER'],[2230,'BREAK'],[2560,'LIFT']];
+    var rooms=LV.rooms;
     for(var ri=0;ri<rooms.length;ri++){var rx=rooms[ri][0]-cam;if(rx>-160&&rx<GW)gx.fillText(rooms[ri][1],rx,FLOOR-88);}
     /* floor */
     gx.fillStyle='#182119';gx.fillRect(0,FLOOR,GW,GH-FLOOR);
@@ -393,9 +509,9 @@
       if(!terms[ti].hacked){gx.fillStyle='rgba(157,184,163,.85)';gx.font='10px monospace';gx.textAlign='center';gx.fillText('⚡',tx2,FLOOR-92);}
     }
     /* security cameras + sweeping cones */
-    for(var cmi=0;cmi<CAM_DEFS.length;cmi++){
-      var cmx=CAM_DEFS[cmi].x-cam;if(cmx<-240||cmx>GW+240)continue;
-      var ctr=CAM_DEFS[cmi].x+Math.sin(t*0.7+CAM_DEFS[cmi].ph)*150-cam;
+    for(var cmi=0;cmi<LV.cameras.length;cmi++){
+      var cmx=LV.cameras[cmi].x-cam;if(cmx<-240||cmx>GW+240)continue;
+      var ctr=LV.cameras[cmi].x+Math.sin(t*0.7+LV.cameras[cmi].ph)*150-cam;
       gx.fillStyle='rgba(255,80,50,.07)';
       gx.beginPath();gx.moveTo(cmx,30);gx.lineTo(ctr-78,FLOOR);gx.lineTo(ctr+78,FLOOR);gx.closePath();gx.fill();
       gx.fillStyle='#22282a';gx.fillRect(cmx-11,14,22,13);
@@ -404,25 +520,35 @@
     }
     /* search props */
     for(var si=0;si<spots.length;si++)drawProp(spots[si],cam,t);
-    /* exit phone booth (far left) */
-    var px=PHONE_X-cam;
-    if(px>-90&&px<GW+90){
-      var active=P.hasObj;
-      gx.save();gx.translate(px,FLOOR);
-      if(active){gx.strokeStyle='rgba(70,255,122,'+(0.5+0.4*Math.sin(t*6))+')';gx.lineWidth=2;gx.beginPath();gx.arc(0,-52,30+4*Math.sin(t*6),0,7);gx.stroke();}
+    /* escape phone (each floor, far left) — only live once he is on you */
+    function drawPhoneBooth(x,active,label,color){
+      if(x<-90||x>GW+90)return;
+      gx.save();gx.translate(x,FLOOR);
+      if(active){gx.strokeStyle=color;gx.lineWidth=2;gx.beginPath();gx.arc(0,-52,30+4*Math.sin(t*6),0,7);gx.stroke();
+        gx.beginPath();gx.arc(0,-52,42+6*Math.sin(t*6+1),0,7);gx.stroke();}
       gx.fillStyle='#10160f';gx.fillRect(-24,-118,48,118);
-      gx.strokeStyle=active?'#46ff7a':'#2f5a38';gx.lineWidth=2;gx.strokeRect(-24,-118,48,118);
-      gx.fillStyle=active?'#46ff7a':'#5c7263';gx.font='26px monospace';gx.textAlign='center';gx.fillText('☎',0,-66);
-      gx.font='10px monospace';gx.fillText('☎',0,-126);
+      gx.strokeStyle=active?color:'#2f5a38';gx.lineWidth=2;gx.strokeRect(-24,-118,48,118);
+      gx.fillStyle=active?color:'#5c7263';gx.font='26px monospace';gx.textAlign='center';gx.fillText('☎',0,-66);
+      gx.font='9px monospace';gx.fillText(label,0,-128);
       gx.restore();
     }
-    /* elevator (far right) */
-    var ex=2690-cam;
-    if(ex>-110&&ex<GW+110){
-      gx.fillStyle='#1b211c';gx.fillRect(ex-42,FLOOR-206,84,206);
-      gx.strokeStyle='#46544a';gx.lineWidth=2;gx.strokeRect(ex-42,FLOOR-206,84,206);
-      gx.beginPath();gx.moveTo(ex,FLOOR-206);gx.lineTo(ex,FLOOR);gx.stroke();
-      gx.fillStyle=(A&&A.active)?'#ff3b30':'#46ff7a';gx.fillRect(ex-3,FLOOR-218,6,6);
+    drawPhoneBooth(LV.escapeX-cam,!!(A&&(A.transformed||A.state==='glitch')),'ESCAPE','#ffb340');
+    if(LV.exit==='phone')drawPhoneBooth(LV.finalPhoneX-cam,true,'RINGING','#46ff7a');
+    /* elevator (far right, floors 1-3) */
+    if(LV.exit==='elevator'){
+      var ex=LV.elevatorX-cam;
+      if(ex>-110&&ex<GW+110){
+        var open=objectiveDone();
+        gx.fillStyle='#1b211c';gx.fillRect(ex-42,FLOOR-206,84,206);
+        if(open){gx.fillStyle='rgba(70,255,122,.20)';gx.fillRect(ex-30,FLOOR-196,60,196);}
+        gx.strokeStyle=open?'#46ff7a':'#46544a';gx.lineWidth=2;gx.strokeRect(ex-42,FLOOR-206,84,206);
+        gx.beginPath();
+        gx.moveTo(ex-(open?30:0),FLOOR-206);gx.lineTo(ex-(open?30:0),FLOOR);
+        if(open){gx.moveTo(ex+30,FLOOR-206);gx.lineTo(ex+30,FLOOR);}
+        gx.stroke();
+        gx.fillStyle=open?'#46ff7a':'#7a5a16';gx.fillRect(ex-3,FLOOR-218,6,6);
+        gx.font='10px monospace';gx.textAlign='center';gx.fillText(open?'▼ LIFT':'LIFT',ex,FLOOR-228);
+      }
     }
   }
   function drawCaught(){
@@ -441,13 +567,70 @@
     renderScene(t);
     gx.restore();
     if(caughtT>=0)drawCaught();
+    if(transition)drawTransition(t);
+  }
+  function drawTransition(t){
+    var tr=transition,p=tr.t/tr.dur;
+    if(tr.kind==='escape'){
+      gx.fillStyle='rgba(0,0,0,'+Math.min(1,Math.sin(Math.PI*Math.min(1,p))*1.4)+')';gx.fillRect(0,0,GW,GH);
+      gx.fillStyle='#46ff7a';gx.font='15px monospace';gx.textAlign='center';
+      for(var i=0;i<40;i++)gx.fillText('01アイウエオカキク'[i%9],(i*97)%GW,((i*61)+tr.t*500)%GH);
+      gx.font='bold 22px Rajdhani,monospace';gx.fillText('EMERGENCY JACK-OUT',GW/2,GH/2);
+      gx.font='11px monospace';gx.fillText('OPERATOR: GOT YOU. BACK UP A FLOOR.',GW/2,GH/2+26);
+      return;
+    }
+    /* elevator: doors close, counter drops, code in the gap, doors open */
+    var close=tr.t<0.6?tr.t/0.6:(tr.t>2.4?Math.max(0,1-(tr.t-2.4)/0.6):1);
+    var shake=(tr.t>=0.6&&tr.t<=2.4)?Math.sin(tr.t*40)*1.5:0;
+    gx.save();gx.translate(0,shake);
+    gx.fillStyle='#141a16';
+    gx.fillRect(0,0,GW/2*close,GH);gx.fillRect(GW-GW/2*close,0,GW/2*close,GH);
+    gx.strokeStyle='#3a4a3e';gx.lineWidth=2;
+    for(var d=0;d<6;d++){
+      gx.beginPath();gx.moveTo(GW/2*close-d*46,0);gx.lineTo(GW/2*close-d*46,GH);gx.stroke();
+      gx.beginPath();gx.moveTo(GW-GW/2*close+d*46,0);gx.lineTo(GW-GW/2*close+d*46,GH);gx.stroke();
+    }
+    if(close>0.92){
+      var to=LEVELS_ALL[tr.toId]||LV;
+      var mid=tr.t>=1.5;
+      gx.fillStyle='rgba(70,255,122,.5)';gx.font='13px monospace';gx.textAlign='center';
+      for(var c=0;c<18;c++)gx.fillText('01アイウエオカキク'[c%9],GW/2+((c%3)-1)*8,((c*53)+tr.t*340)%GH);
+      gx.fillStyle='#0d1710';gx.fillRect(GW/2-56,34,112,46);
+      gx.strokeStyle='#46ff7a';gx.strokeRect(GW/2-56,34,112,46);
+      gx.fillStyle='#46ff7a';gx.font='bold 30px Rajdhani,monospace';
+      gx.fillText('▼ '+(mid?to.floorNo:tr.from.floorNo),GW/2,68);
+      gx.font='11px monospace';gx.fillStyle='rgba(214,255,224,.85)';
+      gx.fillText('OPERATOR: '+(tr.from.operator||'KEEP MOVING.').toUpperCase(),GW/2,GH-42);
+      gx.fillText(to.name.toUpperCase(),GW/2,GH-22);
+    }
+    gx.restore();
   }
   function renderScene(t){
     var cam=Math.max(0,Math.min(WORLD-GW,P.x-GW/2));
     drawOffice(cam,t);
-    /* agent (behind player when farther left is fine — simple order) */
-    if(A.active){
-      drawFigure(A.x-cam,FLOOR,A.dir,A.phase,{coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:true,crouch:false});
+    /* office workers, two depth lanes — one of them is not a worker */
+    var laneOrder=[0,1];
+    for(var li2=0;li2<2;li2++){
+      for(var wi=0;wi<workers.length;wi++){
+        var w=workers[wi];
+        if(w.lane!==laneOrder[li2])continue;
+        if(A&&w===A.host&&(A.transformed||A.state==='glitch'))continue;
+        if(Math.abs(w.x-cam-GW/2)>GW/2+80)continue;
+        drawFigure(w.x-cam,w.lane===0?FLOOR-24:FLOOR-8,w.dir,w.phase,
+          {coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
+           agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.86:0.95,alpha:w.lane===0?0.75:0.92});
+      }
+    }
+    if(A&&A.state==='glitch'){
+      for(var g2=0;g2<3;g2++){
+        drawFigure(A.x-cam+(Math.random()-0.5)*14,FLOOR,A.dir,A.phase,
+          {coat:g2?'#123d22':'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
+           agent:!!g2,moving:false,crouch:false,alpha:g2?0.45:0.9});
+      }
+      gx.fillStyle='#46ff7a';gx.font='13px monospace';gx.textAlign='center';
+      for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],A.x-cam+((gc*37)%60)-30,FLOOR-((gc*29)%120));
+    }else if(A&&A.transformed){
+      drawFigure(A.x-cam,FLOOR,A.dir,A.phase,{coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false});
       if(A.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',A.x-cam,FLOOR-128+Math.sin(t*8)*3);}
     }
     /* player */
@@ -460,18 +643,13 @@
     }
     /* prompts — single words only */
     gx.font='12px monospace';gx.textAlign='center';
-    var pSpot=P.hasObj?null:nearSpot();
+    var pSpot=nearSpot();
     var pTerm=nearTerm();
     if(pSpot&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'SEARCH',P.x-cam,FLOOR-122);}
     else if(pTerm&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HACK',P.x-cam,FLOOR-122);}
     else if(inZone&&!P.hidden){gx.fillStyle='rgba(214,255,224,.75)';gx.fillText('↓ HIDE',P.x-cam,FLOOR-122);}
-    else if(P.hasObj&&P.x<PHONE_X+130){
-      gx.fillStyle='#46ff7a';gx.fillText('☎',PHONE_X-cam+30,FLOOR-150);
-    }
-    if(!A.active){
-      gx.fillStyle='rgba(255,179,64,.9)';gx.font='11px monospace';gx.textAlign='right';
-      gx.fillText('AGENT '+Math.max(0,Math.ceil(9-elapsed)),GW-14,26);
-    }
+    else if(LV.exit==='elevator'&&objectiveDone()){gx.fillStyle='#46ff7a';gx.fillText('ELEVATOR ▶',P.x-cam,FLOOR-122);}
+    else if(LV.exit==='phone'){gx.fillStyle='#46ff7a';gx.fillText('☎ ▶',P.x-cam,FLOOR-122);}
   }
   function rotateBlocking(){
     var rh=document.getElementById('rotateHint');
@@ -486,10 +664,10 @@
     if(gameRunning)gameRaf=requestAnimationFrame(gameLoop);
   }
   function startGame(){
-    if(window.JackLevels)JackLevels.applyCurrent();
+    var startId=(window.JackLevels&&JackLevels.current())||1;
     resizeGame();
-    resetGame();gameRunning=true;lastT=performance.now();
+    resetGame(startId);gameRunning=true;lastT=performance.now();
     cancelAnimationFrame(gameRaf);gameRaf=requestAnimationFrame(gameLoop);
-    flash('◎ FIND DRIVE','var(--green)');
+    flash(LV.name.toUpperCase(),'var(--green)');
   }
   function stopGame(){gameRunning=false;cancelAnimationFrame(gameRaf);searchWrap.classList.add('hidden');if(tSBtn)tSBtn.classList.remove('ready');if(tHBtn)tHBtn.classList.remove('ready');}

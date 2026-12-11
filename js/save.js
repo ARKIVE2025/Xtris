@@ -36,10 +36,11 @@ window.JackSave=(function(){
       newBest=!prev||seconds<prev.time;
     }
     var unlockedNext=false;
-    if(!isUnlocked(id+1)){data.unlocked.push(id+1);unlockedNext=true;}
+    if(id<4&&!isUnlocked(id+1)){data.unlocked.push(id+1);unlockedNext=true;}
     persist();
     return {newBest:newBest,unlockedNext:unlockedNext,best:data.best[id]};
   }
+  function unlock(id){if(id<=4&&!isUnlocked(id)){data.unlocked.push(id);persist();}}
   function getSetting(k){return data.settings[k];}
   function setSetting(k,v){data.settings[k]=v;persist();}
   function reset(){data=defaults();persist();}
@@ -49,6 +50,6 @@ window.JackSave=(function(){
     return m+':'+(r<10?'0':'')+r;
   }
   return {data:function(){return data;},isUnlocked:isUnlocked,best:best,
-    recordWin:recordWin,getSetting:getSetting,setSetting:setSetting,
+    recordWin:recordWin,unlock:unlock,getSetting:getSetting,setSetting:setSetting,
     reset:reset,fmtTime:fmtTime};
 })();
