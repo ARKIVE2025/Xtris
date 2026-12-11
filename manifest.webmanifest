@@ -1,0 +1,26 @@
+{
+  "name": "Jack In",
+  "short_name": "Jack In",
+  "description": "Leave the ship, enter the office, find the drive before the agent finds you.",
+  "id": ".",
+  "start_url": ".",
+  "scope": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#010403",
+  "theme_color": "#050706",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

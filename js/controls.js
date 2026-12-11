@@ -1,0 +1,41 @@
+/* Jack In — keyboard + touch controls */
+"use strict";
+  document.addEventListener('keydown',function(e){
+    if(!overlay.classList.contains('open'))return;
+    keys[e.code]=true;
+    if(gameRunning){
+      if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0)e.preventDefault();
+      if((e.code==='ArrowDown'||e.code==='KeyS')&&!e.repeat)toggleHide();
+      if(e.code==='KeyF'&&!e.repeat)throwDecoy();
+    }
+  });
+  document.addEventListener('keyup',function(e){keys[e.code]=false;});
+  overlay.addEventListener('contextmenu',function(e){e.preventDefault();});
+  overlay.addEventListener('selectstart',function(e){e.preventDefault();});
+  function clearInput(){
+    keys={};touch.l=touch.r=touch.s=touch.spr=false;
+    var held=document.querySelectorAll('.touch-controls button.held');
+    for(var i=0;i<held.length;i++)held[i].classList.remove('held');
+  }
+  window.addEventListener('blur',clearInput);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)clearInput();});
+  function bindHold(id,prop){
+    var el=document.getElementById(id);if(!el)return;
+    function on(e){e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(err){}touch[prop]=true;el.classList.add('held');}
+    function off(){touch[prop]=false;el.classList.remove('held');}
+    el.addEventListener('pointerdown',on);
+    el.addEventListener('pointerup',off);
+    el.addEventListener('pointercancel',off);
+    el.addEventListener('lostpointercapture',off);
+  }
+  bindHold('tL','l');bindHold('tR','r');bindHold('tS','s');bindHold('tSpr','spr');
+  function bindTap(el,fn){
+    if(!el)return;
+    var lastDown=0;
+    el.addEventListener('pointerdown',function(e){e.preventDefault();lastDown=Date.now();fn();});
+    /* suppress only the click that immediately follows the pointerdown —
+       a later keyboard Enter/Space click must still fire */
+    el.addEventListener('click',function(){if(Date.now()-lastDown<600)return;fn();});
+  }
+  bindTap(document.getElementById('tH'),toggleHide);
+  bindTap(document.getElementById('tT'),throwDecoy);
