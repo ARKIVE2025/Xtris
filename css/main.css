@@ -176,6 +176,7 @@
   .touch-controls button:active{background:var(--green);color:#021206}
   .touch-controls button.held{background:var(--green);color:#021206}
   .touch-controls button.ready{border-color:var(--green);color:#fff;background:rgba(70,255,122,.28);box-shadow:0 0 14px rgba(70,255,122,.55)}
+  .touch-controls button.ready.held{background:var(--green);color:#021206}
   @media (pointer:coarse){.touch-controls{display:flex}}
   @media (max-width:760px){.touch-controls{display:flex}}
   /* Landscape phones: short screen — slim everything, play area wins */

@@ -13,8 +13,9 @@
   document.addEventListener('keyup',function(e){keys[e.code]=false;});
   overlay.addEventListener('contextmenu',function(e){e.preventDefault();});
   overlay.addEventListener('selectstart',function(e){e.preventDefault();});
+  var holdPointers={};
   function clearInput(){
-    keys={};touch.l=touch.r=touch.s=touch.spr=false;
+    keys={};touch.l=touch.r=touch.s=touch.spr=false;holdPointers={};
     var held=document.querySelectorAll('.touch-controls button.held');
     for(var i=0;i<held.length;i++)held[i].classList.remove('held');
   }
@@ -22,8 +23,12 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden)clearInput();});
   function bindHold(id,prop){
     var el=document.getElementById(id);if(!el)return;
-    function on(e){e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(err){}touch[prop]=true;el.classList.add('held');}
-    function off(){touch[prop]=false;el.classList.remove('held');}
+    function on(e){e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(err){}
+      (holdPointers[prop]||(holdPointers[prop]={}))[e.pointerId]=true;
+      touch[prop]=true;el.classList.add('held');}
+    function off(e){var m=holdPointers[prop];if(m&&e&&e.pointerId!=null)delete m[e.pointerId];
+      if(m&&Object.keys(m).length)return; /* another finger still holds it */
+      touch[prop]=false;el.classList.remove('held');}
     el.addEventListener('pointerdown',on);
     el.addEventListener('pointerup',off);
     el.addEventListener('pointercancel',off);

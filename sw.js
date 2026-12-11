@@ -1,6 +1,6 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v5';
+var CACHE='jack-in-v6';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css',
@@ -18,16 +18,15 @@ self.addEventListener('activate',function(e){
 });
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
+  /* Code/pages: network first, cache only as the offline fallback.
+     Never revalidate files into the versioned cache one at a time, or
+     a deploy can mix new index.html with old js/ (seen live: new
+     mission text, old "FIND DRIVE" HUD). Big assets stay cache-first. */
+  var isAsset=new URL(e.request.url).pathname.indexOf('/assets/')>=0;
   e.respondWith(
     caches.match(e.request,{ignoreSearch:true}).then(function(hit){
-      var net=fetch(e.request).then(function(res){
-        if(res&&res.ok&&new URL(e.request.url).origin===self.location.origin){
-          var copy=res.clone();
-          caches.open(CACHE).then(function(c){c.put(e.request,copy);});
-        }
-        return res;
-      }).catch(function(){return hit;});
-      return hit||net;
+      if(isAsset&&hit)return hit;
+      return fetch(e.request).catch(function(){return hit;});
     })
   );
 });

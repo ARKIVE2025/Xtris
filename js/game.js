@@ -44,7 +44,7 @@
   function updateObjList(){
     if(!objList)return;
     var need=LV.objective==='hack'?(LV.requiredHacks||1):terms.length;
-    objList.textContent=(objectiveDone()&&LV.objective!=='escape'?'▣ ':'▢ ')+'⚡'+hacks+'/'+need+' ◉'+throwsLeft;
+    objList.textContent=(objectiveDone()&&LV.objective!=='escape'?'▣ ':'▢ ')+'⚡'+Math.min(hacks,need)+'/'+need+' ◉'+throwsLeft;
   }
   function setObjectiveText(){
     objText.textContent=objectiveDone()?LV.doneText:LV.findText;
@@ -253,11 +253,12 @@
     var wantSearch=(keys.KeyE||touch.s)&&!P.hidden;
     var spot=nearSpot();
     var term=spot?null:nearTerm();
-    if(tSBtn)tSBtn.classList.toggle('ready',!!(spot||term));
+    if(tSBtn){tSBtn.classList.toggle('ready',!!(spot||term));tSBtn.textContent=term?'HACK':'SEARCH';}
     if(tHBtn)tHBtn.classList.toggle('ready',inHideZone()&&!P.hidden);
     if(wantSearch&&!prevWantSearch&&!spot&&!term)flash('NOTHING HERE','var(--amber)');
     prevWantSearch=wantSearch;
     P.searching=!!(wantSearch&&(spot||term));
+    if(P.searching){P.moving=false;P.sprinting=false;} /* feet are planted: no sprint Trace/hearing while you work */
     if(P.searching){
       var curTarget=spot||term;
       if(P.searchTarget!==curTarget){P.searchTarget=curTarget;P.searchP=0;}
@@ -645,8 +646,8 @@
     gx.font='12px monospace';gx.textAlign='center';
     var pSpot=nearSpot();
     var pTerm=nearTerm();
-    if(pSpot&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'SEARCH',P.x-cam,FLOOR-122);}
-    else if(pTerm&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HACK',P.x-cam,FLOOR-122);}
+    if(pSpot&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HOLD SEARCH',P.x-cam,FLOOR-122);}
+    else if(pTerm&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HOLD HACK',P.x-cam,FLOOR-122);}
     else if(inZone&&!P.hidden){gx.fillStyle='rgba(214,255,224,.75)';gx.fillText('↓ HIDE',P.x-cam,FLOOR-122);}
     else if(LV.exit==='elevator'&&objectiveDone()){gx.fillStyle='#46ff7a';gx.fillText('ELEVATOR ▶',P.x-cam,FLOOR-122);}
     else if(LV.exit==='phone'){gx.fillStyle='#46ff7a';gx.fillText('☎ ▶',P.x-cam,FLOOR-122);}
@@ -658,7 +659,7 @@
   function gameLoop(ts){
     if(!gameRunning)return;
     if(rotateBlocking()||(window.JackPause&&JackPause.paused)){lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
-    var dt=Math.min(0.05,(ts-lastT)/1000||0.016);lastT=ts;
+    var dt=Math.max(0,Math.min(0.05,(ts-lastT)/1000||0.016));lastT=ts;
     updateGame(dt);
     if(gameRunning)renderGame(elapsed);
     if(gameRunning)gameRaf=requestAnimationFrame(gameLoop);
