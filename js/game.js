@@ -609,6 +609,11 @@
   function renderScene(t){
     var cam=Math.max(0,Math.min(WORLD-GW,P.x-GW/2));
     drawOffice(cam,t);
+    /* Ground lines: FLOOR is the wall/floor seam, not where feet go.
+       People stand IN the 64px floor strip below it — back lane just
+       inside it, front lane / player / Agent on one shared line.
+       (Workers used to draw at FLOOR-24/FLOOR-8, up on the wall.) */
+    var BACK_GROUND=FLOOR+4,GROUND=FLOOR+14;
     /* office workers, two depth lanes — one of them is not a worker */
     var laneOrder=[0,1];
     for(var li2=0;li2<2;li2++){
@@ -617,40 +622,45 @@
         if(w.lane!==laneOrder[li2])continue;
         if(A&&w===A.host&&(A.transformed||A.state==='glitch'))continue;
         if(Math.abs(w.x-cam-GW/2)>GW/2+80)continue;
-        drawFigure(w.x-cam,w.lane===0?FLOOR-24:FLOOR-8,w.dir,w.phase,
+        drawFigure(w.x-cam,w.lane===0?BACK_GROUND:GROUND,w.dir,w.phase,
           {coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
-           agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.86:0.95,alpha:w.lane===0?0.75:0.92});
+           agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.90:0.95,alpha:w.lane===0?0.78:0.92});
       }
     }
     if(A&&A.state==='glitch'){
+      /* ease from the host's lane onto the player's ground line, so
+         transforming never pops him up or down */
+      var gp=1-Math.max(0,Math.min(1,A.glitchT/(LV.transformTime||1)));
+      var hostY=(A.host&&A.host.lane===0)?BACK_GROUND:GROUND;
+      var hostS=(A.host&&A.host.lane===0)?0.90:0.95;
       for(var g2=0;g2<3;g2++){
-        drawFigure(A.x-cam+(Math.random()-0.5)*14,FLOOR,A.dir,A.phase,
+        drawFigure(A.x-cam+(Math.random()-0.5)*14,hostY+(GROUND-hostY)*gp,A.dir,A.phase,
           {coat:g2?'#123d22':'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
-           agent:!!g2,moving:false,crouch:false,alpha:g2?0.45:0.9});
+           agent:!!g2,moving:false,crouch:false,scale:hostS+(1-hostS)*gp,alpha:g2?0.45:0.9});
       }
       gx.fillStyle='#46ff7a';gx.font='13px monospace';gx.textAlign='center';
-      for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],A.x-cam+((gc*37)%60)-30,FLOOR-((gc*29)%120));
+      for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],A.x-cam+((gc*37)%60)-30,GROUND-((gc*29)%120));
     }else if(A&&A.transformed){
-      drawFigure(A.x-cam,FLOOR,A.dir,A.phase,{coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false});
-      if(A.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',A.x-cam,FLOOR-128+Math.sin(t*8)*3);}
+      drawFigure(A.x-cam,GROUND,A.dir,A.phase,{coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false});
+      if(A.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',A.x-cam,GROUND-128+Math.sin(t*8)*3);}
     }
     /* player */
-    if(noise){var nx=noise.x-cam,pr=(t*40)%50;gx.strokeStyle='rgba(255,179,64,'+(1-pr/50)+')';gx.lineWidth=2;gx.beginPath();gx.arc(nx,FLOOR-10,8+pr,0,7);gx.stroke();gx.fillStyle='#ffb340';gx.fillRect(nx-4,FLOOR-8,8,8);}
+    if(noise){var nx=noise.x-cam,pr=(t*40)%50;gx.strokeStyle='rgba(255,179,64,'+(1-pr/50)+')';gx.lineWidth=2;gx.beginPath();gx.arc(nx,GROUND-4,8+pr,0,7);gx.stroke();gx.fillStyle='#ffb340';gx.fillRect(nx-4,GROUND-8,8,8);}
     if(proj){var px=proj.x0+(proj.x1-proj.x0)*proj.t-cam,py=FLOOR-70-Math.sin(Math.PI*proj.t)*90;gx.fillStyle='#ffb340';gx.fillRect(px-3,py-3,6,6);}
     var inZone=inHideZone();
-    drawFigure(P.x-cam,FLOOR,P.dir,P.phase,{coat:'#181d1a',pants:'#10130f',skin:'#e0ac82',hair:'#0d0d0d',agent:false,moving:P.moving,crouch:P.hidden});
+    drawFigure(P.x-cam,GROUND,P.dir,P.phase,{coat:'#181d1a',pants:'#10130f',skin:'#e0ac82',hair:'#0d0d0d',agent:false,moving:P.moving,crouch:P.hidden});
     if(P.hidden){
-      gx.fillStyle='rgba(10,16,11,.55)';gx.fillRect(P.x-cam-24,FLOOR-96,48,96);
+      gx.fillStyle='rgba(10,16,11,.55)';gx.fillRect(P.x-cam-24,GROUND-96,48,96);
     }
     /* prompts — single words only */
     gx.font='12px monospace';gx.textAlign='center';
     var pSpot=nearSpot();
     var pTerm=nearTerm();
-    if(pSpot&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HOLD SEARCH',P.x-cam,FLOOR-122);}
-    else if(pTerm&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HOLD HACK',P.x-cam,FLOOR-122);}
-    else if(inZone&&!P.hidden){gx.fillStyle='rgba(214,255,224,.75)';gx.fillText('↓ HIDE',P.x-cam,FLOOR-122);}
-    else if(LV.exit==='elevator'&&objectiveDone()){gx.fillStyle='#46ff7a';gx.fillText('ELEVATOR ▶',P.x-cam,FLOOR-122);}
-    else if(LV.exit==='phone'){gx.fillStyle='#46ff7a';gx.fillText('☎ ▶',P.x-cam,FLOOR-122);}
+    if(pSpot&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HOLD SEARCH',P.x-cam,GROUND-122);}
+    else if(pTerm&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HOLD HACK',P.x-cam,GROUND-122);}
+    else if(inZone&&!P.hidden){gx.fillStyle='rgba(214,255,224,.75)';gx.fillText('↓ HIDE',P.x-cam,GROUND-122);}
+    else if(LV.exit==='elevator'&&objectiveDone()){gx.fillStyle='#46ff7a';gx.fillText('ELEVATOR ▶',P.x-cam,GROUND-122);}
+    else if(LV.exit==='phone'){gx.fillStyle='#46ff7a';gx.fillText('☎ ▶',P.x-cam,GROUND-122);}
   }
   function rotateBlocking(){
     var rh=document.getElementById('rotateHint');
