@@ -1,12 +1,12 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v3';
+var CACHE='jack-in-v4';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css',
   'levels/level1.js',
   'js/save.js','js/ship.js','js/overlay.js','js/game.js','js/controls.js','js/pause.js','js/levelselect.js','js/main.js','js/music.js',
-  'assets/icon.svg','assets/ship-bridge.svg','assets/operator-chair.svg','assets/cybermatrix.mp3.b64'
+  'assets/icon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','assets/ship-bridge.svg','assets/operator-chair.svg','assets/cybermatrix.mp3.b64'
 ];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
