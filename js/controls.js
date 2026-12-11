@@ -2,6 +2,7 @@
 "use strict";
   document.addEventListener('keydown',function(e){
     if(!overlay.classList.contains('open'))return;
+    if(window.JackPause&&JackPause.paused)return;
     keys[e.code]=true;
     if(gameRunning){
       if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0)e.preventDefault();

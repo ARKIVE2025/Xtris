@@ -1,0 +1,54 @@
+/* Jack In — save system plug-in.
+   localStorage, versioned key, corrupt-data tolerant.
+   Stores unlocked levels, best time/score per level, settings stub. */
+"use strict";
+window.JackSave=(function(){
+  var KEY='jackin-save-v1';
+  function defaults(){return {v:1,unlocked:[1],best:{},settings:{music:true}};}
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      if(!raw)return defaults();
+      var d=JSON.parse(raw);
+      if(!d||typeof d!=='object')return defaults();
+      var out=defaults();
+      if(Array.isArray(d.unlocked))out.unlocked=d.unlocked.filter(function(n){return typeof n==='number'&&n>0;});
+      if(out.unlocked.indexOf(1)<0)out.unlocked.push(1);
+      if(d.best&&typeof d.best==='object')out.best=d.best;
+      if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
+      return out;
+    }catch(e){return defaults();}
+  }
+  var data=load();
+  function persist(){
+    try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+  }
+  function isUnlocked(id){return data.unlocked.indexOf(id)>=0;}
+  function best(id){return data.best[id]||null;}
+  /* Record a win. Returns {newBest, unlockedNext} for the result screen. */
+  function recordWin(id,seconds,score){
+    var prev=data.best[id],newBest=false;
+    if(!prev||seconds<prev.time||score>prev.score){
+      data.best[id]={
+        time:prev?Math.min(prev.time,seconds):seconds,
+        score:prev?Math.max(prev.score,score):score
+      };
+      newBest=!prev||seconds<prev.time;
+    }
+    var unlockedNext=false;
+    if(!isUnlocked(id+1)){data.unlocked.push(id+1);unlockedNext=true;}
+    persist();
+    return {newBest:newBest,unlockedNext:unlockedNext,best:data.best[id]};
+  }
+  function getSetting(k){return data.settings[k];}
+  function setSetting(k,v){data.settings[k]=v;persist();}
+  function reset(){data=defaults();persist();}
+  function fmtTime(s){
+    if(s==null||!isFinite(s))return '--:--';
+    var m=Math.floor(s/60),r=Math.floor(s%60);
+    return m+':'+(r<10?'0':'')+r;
+  }
+  return {data:function(){return data;},isUnlocked:isUnlocked,best:best,
+    recordWin:recordWin,getSetting:getSetting,setSetting:setSetting,
+    reset:reset,fmtTime:fmtTime};
+})();

@@ -2,6 +2,14 @@
 "use strict";
 
   function endDive(ok,title,text){
+    if(window.JackPause)JackPause.resume();
+    if(ok&&window.JackSave&&window.JackLevels){
+      var lvl=JackLevels.current();
+      var score=Math.max(0,Math.round(1000-elapsed*2+hacks*60+throwsLeft*40-Math.floor(trace)));
+      var res=JackSave.recordWin(lvl,elapsed,score);
+      text='Time '+JackSave.fmtTime(elapsed)+' · Best '+JackSave.fmtTime(res.best.time)+(res.newBest?' ★':'')+(res.unlockedNext?' · L'+(lvl+1)+' unlocked':'');
+      JackLevels.refresh();
+    }
     clearTimers();stopRain();stopGame();clearInput();
     document.querySelector('.overlay .inner').classList.remove('game-mode');
     phaseSeat.classList.add('hidden');phaseIn.classList.add('hidden');phaseEnd.classList.remove('hidden');
@@ -40,7 +48,7 @@
       startGame();
     },4300);
   }
-  function closeOverlay(){try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}clearTimers();stopRain();stopGame();clearInput();document.querySelector('.overlay .inner').classList.remove('game-mode');overlay.classList.remove('open');document.body.style.overflow='';}
+  function closeOverlay(){if(window.JackPause)JackPause.resume();if(window.JackLevels)JackLevels.refresh();try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}clearTimers();stopRain();stopGame();clearInput();document.querySelector('.overlay .inner').classList.remove('game-mode');overlay.classList.remove('open');document.body.style.overflow='';}
   var jackBtns=document.querySelectorAll('[data-jackin]');
   for(var j=0;j<jackBtns.length;j++)jackBtns[j].addEventListener('click',openJackIn);
   document.getElementById('abortBtn').addEventListener('click',closeOverlay);
@@ -50,7 +58,11 @@
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){
     if(!overlay.classList.contains('open'))return;
-    if(e.key==='Escape')closeOverlay();
+    if(e.key==='Escape'||e.code==='KeyP'){
+      if(window.JackPause&&JackPause.paused)JackPause.resume();
+      else if(gameRunning&&!phaseIn.classList.contains('hidden')&&window.JackPause)JackPause.pause();
+      else if(e.key==='Escape')closeOverlay();
+    }
     else if(e.code==='KeyR'&&!e.repeat&&(gameRunning||!phaseEnd.classList.contains('hidden')))retryGame();
   });
 

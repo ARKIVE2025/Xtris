@@ -221,3 +221,18 @@
 /* music toggle */
 #musicToggle{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #musicToggle.off{opacity:.45;text-decoration:line-through}
+
+  /* ---------- LEVEL SELECT (ship) ---------- */
+  .level-select{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .lvl-card{border:1px solid var(--line-bright);background:rgba(4,12,6,.78);backdrop-filter:blur(6px);color:var(--ink);font-family:var(--mono);padding:10px 4px;cursor:pointer;min-height:3.4rem;text-align:center}
+  .lvl-card b{display:block;font-size:1.05rem;letter-spacing:.14em;color:var(--green)}
+  .lvl-card small{display:block;font-size:.6rem;letter-spacing:.14em;color:var(--muted);margin-top:3px}
+  .lvl-card.sel{border-color:var(--green);box-shadow:0 0 16px rgba(70,255,122,.35)}
+  .lvl-card.locked,.lvl-card.soon{opacity:.42;cursor:default}
+  .lvl-card.locked b,.lvl-card.soon b{color:var(--muted)}
+  .lvl-card.open:hover{border-color:var(--green)}
+  /* ---------- PAUSE MENU ---------- */
+  .pause-menu{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(1,4,3,.78);backdrop-filter:blur(3px)}
+  .pause-box{display:flex;flex-direction:column;gap:10px;width:min(300px,80vw);text-align:center}
+  .pause-box .status{margin-bottom:6px}
+  .pause-box .btn{min-height:3.2rem;font-size:.95rem}

@@ -479,13 +479,14 @@
   }
   function gameLoop(ts){
     if(!gameRunning)return;
-    if(rotateBlocking()){lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
+    if(rotateBlocking()||(window.JackPause&&JackPause.paused)){lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
     var dt=Math.min(0.05,(ts-lastT)/1000||0.016);lastT=ts;
     updateGame(dt);
     if(gameRunning)renderGame(elapsed);
     if(gameRunning)gameRaf=requestAnimationFrame(gameLoop);
   }
   function startGame(){
+    if(window.JackLevels)JackLevels.applyCurrent();
     resizeGame();
     resetGame();gameRunning=true;lastT=performance.now();
     cancelAnimationFrame(gameRaf);gameRaf=requestAnimationFrame(gameLoop);

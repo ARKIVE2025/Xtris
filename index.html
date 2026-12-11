@@ -19,11 +19,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/main.css" />
+<script defer src="js/save.js"></script>
 <script defer src="levels/level1.js"></script>
 <script defer src="js/ship.js"></script>
 <script defer src="js/overlay.js"></script>
 <script defer src="js/game.js"></script>
 <script defer src="js/controls.js"></script>
+<script defer src="js/pause.js"></script>
+<script defer src="js/levelselect.js"></script>
 <script defer src="js/main.js"></script>
 <script defer src="js/music.js"></script>
 </head>
@@ -65,6 +68,7 @@
         <button id="viewChair" aria-pressed="false">◎ OPERATOR CHAIR</button>
       </div>
       <button class="jackin" data-jackin>Sit in the chair<small>Play in landscape</small></button>
+      <div id="levelSelect" class="level-select" role="group" aria-label="Select level"></div>
       <div class="scrollhint">▼ BELOW</div>
     </div>
   </div>
@@ -181,7 +185,8 @@
     <div id="phaseIn" class="hidden">
       <div class="game-hud">
         <div class="hud-top">
-          <div class="status" style="color:var(--amber)">L1</div>
+          <div class="status" id="hudLevel" style="color:var(--amber)">L1</div>
+          <button class="btn panic" id="pauseBtn" aria-label="Pause">❚❚</button>
           <button class="btn panic" id="restartBtn" aria-label="Restart level">RESTART</button>
           <button class="btn panic" id="panicBtn" aria-label="Hard disconnect — exit game">EXIT</button>
         </div>
@@ -192,7 +197,7 @@
           <div class="val"><span>TRACE</span><span id="tracePct">0%</span></div>
           <div class="tracebar"><i id="traceBar"></i></div>
         </div>
-        <div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · E SEARCH/HACK · DOWN HIDE · F THROW · R RETRY</div>
+        <div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · E SEARCH/HACK · DOWN HIDE · F THROW · R RETRY · ESC PAUSE</div>
       </div>
       <div class="game-wrap">
         <canvas id="game" width="960" height="420" aria-label="Level 1 game"></canvas>
@@ -209,6 +214,14 @@
             <button id="tH" class="pill" aria-label="Hide or come out">HIDE</button>
             <button id="tT" class="pill" aria-label="Throw decoy">THROW</button>
           </div>
+        </div>
+      </div>
+      <div id="pauseMenu" class="pause-menu hidden" role="dialog" aria-label="Paused">
+        <div class="pause-box">
+          <div class="status">❚❚ PAUSED</div>
+          <button class="btn primary" id="pauseResume">▶ RESUME</button>
+          <button class="btn" id="pauseRestart">RESTART</button>
+          <button class="btn" id="pauseQuit">QUIT TO SHIP</button>
         </div>
       </div>
       <p class="controls-hint" aria-hidden="true"></p>
