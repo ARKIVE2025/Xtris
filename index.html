@@ -23,8 +23,9 @@
     --mono:"Share Tech Mono",ui-monospace,monospace; --cond:"Rajdhani",system-ui,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent} html{scroll-behavior:smooth}
-  .overlay,.overlay *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .overlay,.overlay *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
   .touch-controls button,#game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+  .game-wrap{touch-action:none}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--cond);overflow-x:hidden}
   ::selection{background:var(--green);color:#021206}
   img{display:block;max-width:100%}
@@ -184,7 +185,7 @@
   @keyframes rotpulse{0%,100%{transform:rotate(0deg)}50%{transform:rotate(90deg)}}
   @media (orientation:portrait) and (pointer:coarse){#rotateHint{display:grid}}
   @media (orientation:portrait) and (max-width:760px) and (max-height:900px){.touch-controls{display:flex}#rotateHint{display:grid}}
-  .touch-controls{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:flex-end;gap:10px;padding:8px 10px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));pointer-events:none}
+  .touch-controls{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:flex-end;gap:10px;padding:8px 10px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));pointer-events:none}
   .tc-cluster{display:flex;gap:8px;pointer-events:auto;align-items:flex-end}
   .touch-controls button{width:60px;height:60px;border-radius:50%;font-family:var(--mono);font-size:1.2rem;background:rgba(7,16,9,.82);border:1px solid var(--line-bright);color:var(--green-pale);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
   .touch-controls button.pill{width:auto;border-radius:999px;padding:0 14px;font-size:.72rem;letter-spacing:.06em;height:52px}
@@ -374,8 +375,8 @@
       <div class="game-hud">
         <div class="hud-top">
           <div class="status" style="color:var(--amber)">L1</div>
-          <button class="btn panic" id="restartBtn" aria-label="Restart level">↻ RESTART</button>
-          <button class="btn panic" id="panicBtn" aria-label="Hard disconnect — exit game">✕ EXIT</button>
+          <button class="btn panic" id="restartBtn" aria-label="Restart level">RESTART</button>
+          <button class="btn panic" id="panicBtn" aria-label="Hard disconnect — exit game">EXIT</button>
         </div>
         <p id="objText" class="mono">◎ FIND DRIVE</p>
         <div id="objList" class="mono" aria-label="Progress"></div>
@@ -384,7 +385,7 @@
           <div class="val"><span>TRACE</span><span id="tracePct">0%</span></div>
           <div class="tracebar"><i id="traceBar"></i></div>
         </div>
-        <div class="key-legend mono" aria-hidden="true">←→ MOVE · SHIFT RUN · E SEARCH/HACK · ↓ HIDE · F THROW · R RETRY</div>
+        <div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · E SEARCH/HACK · DOWN HIDE · F THROW · R RETRY</div>
       </div>
       <div class="game-wrap">
         <canvas id="game" width="960" height="420" aria-label="Level 1 game"></canvas>
@@ -412,7 +413,7 @@
       <h2 id="endTitle">Out.</h2>
       <p id="endText"></p>
       <div class="btnrow">
-        <button class="btn primary" id="againBtn">↻ RETRY</button>
+        <button class="btn primary" id="againBtn">RETRY</button>
         <button class="btn" id="closeBtn">SHIP</button>
       </div>
     </div>
@@ -546,7 +547,7 @@
     terms=TERM_DEFS.map(function(t){return {x:t.x,hacked:false};});
     hacks=0;camWarnT=-9;noise=null;proj=null;throwsLeft=2;caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
-    P={x:170,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,spot:null,term:null};
+    P={x:170,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
     A={x:2690,dir:-1,phase:0,active:false,state:'patrol',target:1500,lastSeen:0,loseT:0};
     trace=0;hunted=false;dead=false;elapsed=0;
     traceBar.style.width='0%';tracePct.textContent='0%';
@@ -580,6 +581,7 @@
     var d=tx-A.x;
     if(Math.abs(d)>4){A.dir=d>0?1:-1;A.x+=A.dir*sp*dt;A.phase+=dt*11;}
   }
+  function randomPatrolX(){return 90+Math.random()*(WORLD-180);}
   function updateGame(dt){
     elapsed+=dt;
     if(caughtT>=0){caughtT+=dt;if(caughtT>1.7)endDive(false,'Caught.','Drive not delivered.');return;}
@@ -599,12 +601,14 @@
     prevWantSearch=wantSearch;
     P.searching=!!(wantSearch&&(spot||term));
     if(P.searching){
+      var curTarget=spot||term;
+      if(P.searchTarget!==curTarget){P.searchTarget=curTarget;P.searchP=0;}
       P.spot=spot;P.term=term;P.searchP+=dt/(spot?2.1:2.4);
       searchWrap.classList.remove('hidden');
       searchLabel.textContent=spot?'SEARCHING…':'HACKING…';
       searchBar.style.width=Math.min(100,P.searchP*100)+'%';
       if(P.searchP>=1){
-        P.searching=false;P.searchP=0;searchWrap.classList.add('hidden');
+        P.searching=false;P.searchP=0;P.searchTarget=null;searchWrap.classList.add('hidden');
         if(spot){
           spot.searched=true;
           if(spots.indexOf(spot)===objIdx){
@@ -618,7 +622,7 @@
         }else if(term){
           term.hacked=true;hacks++;
           trace=Math.max(0,trace-22);
-          if(hunted){hunted=false;A.state='patrol';A.target=spots[Math.floor(Math.random()*spots.length)].x;flash('TRACE CUT ✓','var(--green)');}
+          if(hunted){hunted=false;A.state='patrol';A.target=randomPatrolX();flash('TRACE CUT ✓','var(--green)');}
           else if(!P.hasObj){flash('DRIVE → '+roomName(spots[objIdx].x),'var(--green)');}
           else{flash('TRACE −22%','var(--green)');}
           updateObjList();
@@ -627,9 +631,15 @@
       }
     }else{
       if(P.searchP>0){
-        P.searchP=Math.max(0,P.searchP-dt*0.45);
-        if(P.searchP>0){searchWrap.classList.remove('hidden');searchBar.style.width=(P.searchP*100)+'%';}
-        else searchWrap.classList.add('hidden');
+        var nearTarget=spot||term;
+        if(P.searchTarget&&nearTarget&&nearTarget!==P.searchTarget){
+          /* progress belongs to the old target only — a new target starts at 0 */
+          P.searchP=0;P.searchTarget=null;searchWrap.classList.add('hidden');
+        }else{
+          P.searchP=Math.max(0,P.searchP-dt*0.45);
+          if(P.searchP>0){searchWrap.classList.remove('hidden');searchBar.style.width=(P.searchP*100)+'%';}
+          else{P.searchTarget=null;searchWrap.classList.add('hidden');}
+        }
       }else searchWrap.classList.add('hidden');
       if(P.moving){
         P.dir=mv;P.x+=mv*(P.sprinting?278:168)*dt;
@@ -671,14 +681,21 @@
       if(elapsed>=9){A.active=true;A.x=2690;flash('\u26A0 AGENT','var(--red)');}
     }else{
       var dist=Math.abs(A.x-P.x);
-      var sees=!P.hidden&&(hunted?dist<560:dist<300);
+      /* a sounding decoy shrinks his effective sight to close range (300px) */
+      var sightRange=hunted?(noise?300:560):300;
+      var sees=!P.hidden&&dist<sightRange;
       var hears=!P.hidden&&((P.searching&&dist<580)||(P.sprinting&&dist<440));
-      if(sees){A.state='chase';A.lastSeen=P.x;A.loseT=0;}
+      /* hunted: trace is blown, so he comes for the player from anywhere on
+         the floor — unless a decoy is sounding and the player is out of
+         close sight, in which case the decoy still pulls him away */
+      var hunting=hunted&&!P.hidden&&!(noise&&dist>=300);
+      if(hunting||sees){A.state='chase';A.lastSeen=P.x;A.loseT=0;}
       else if(A.state==='chase'){A.loseT+=dt;if(A.loseT>1.5){A.state='seek';}}
-      if(A.state==='chase'){moveAgentToward(P.x,hunted?212:196,dt);}
+      if(hunting){moveAgentToward(P.x,185,dt);}
+      else if(A.state==='chase'){moveAgentToward(P.x,hunted?212:196,dt);}
       else if(noise){
         if(Math.abs(noise.x-A.x)>8){A.dir=noise.x>A.x?1:-1;moveAgentToward(noise.x,150,dt);}
-        else{noise.wait+=dt;if(noise.wait>3){noise=null;A.state='patrol';A.target=spots[Math.floor(Math.random()*spots.length)].x;}}
+        else{noise.wait+=dt;if(noise.wait>3){noise=null;A.state='patrol';A.target=randomPatrolX();}}
       }
       else if(A.state==='seek'){
         moveAgentToward(A.lastSeen,150,dt);
@@ -686,7 +703,7 @@
       }
       else if(hears){moveAgentToward(P.x,138,dt);}
       else{
-        if(Math.abs(A.x-A.target)<10){A.target=spots[Math.floor(Math.random()*spots.length)].x;}
+        if(Math.abs(A.x-A.target)<10){A.target=randomPatrolX();}
         moveAgentToward(A.target,96,dt);
       }
       if(dist<30&&!P.hidden){
@@ -843,7 +860,7 @@
     for(var lx=40;lx<WORLD;lx+=300){var lsx=lx-cam;if(lsx>-130&&lsx<GW+30)gx.fillRect(lsx,16,120,6);}
     /* room labels */
     gx.font='11px monospace';gx.textAlign='left';gx.fillStyle='rgba(157,184,163,.65)';
-    var rooms=[[150,'LOBBY'],[640,'CUBICLES'],[1230,'OFFICE'],[1830,'SERVER'],[2230,'BREAK'],[2560,'LIFT']];
+    var rooms=[[150,'LOBBY'],[592,'CUBICLES'],[1230,'OFFICE'],[1830,'SERVER'],[2230,'BREAK'],[2560,'LIFT']];
     for(var ri=0;ri<rooms.length;ri++){var rx=rooms[ri][0]-cam;if(rx>-160&&rx<GW)gx.fillText(rooms[ri][1],rx,FLOOR-88);}
     /* floor */
     gx.fillStyle='#182119';gx.fillRect(0,FLOOR,GW,GH-FLOOR);
@@ -1004,9 +1021,11 @@
   bindHold('tL','l');bindHold('tR','r');bindHold('tS','s');bindHold('tSpr','spr');
   function bindTap(el,fn){
     if(!el)return;
-    var skipClick=false;
-    el.addEventListener('pointerdown',function(e){e.preventDefault();skipClick=true;fn();});
-    el.addEventListener('click',function(){if(skipClick){skipClick=false;return;}fn();});
+    var lastDown=0;
+    el.addEventListener('pointerdown',function(e){e.preventDefault();lastDown=Date.now();fn();});
+    /* suppress only the click that immediately follows the pointerdown —
+       a later keyboard Enter/Space click must still fire */
+    el.addEventListener('click',function(){if(Date.now()-lastDown<600)return;fn();});
   }
   bindTap(document.getElementById('tH'),toggleHide);
   bindTap(document.getElementById('tT'),throwDecoy);
