@@ -8,6 +8,7 @@
       if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0)e.preventDefault();
       if((e.code==='ArrowDown'||e.code==='KeyS')&&!e.repeat)toggleHide();
       if(e.code==='KeyF'&&!e.repeat)throwDecoy();
+      if((e.code==='KeyC'||e.code==='KeyV')&&!e.repeat)toggleCodeVision();
     }
   });
   document.addEventListener('keyup',function(e){keys[e.code]=false;});
@@ -45,3 +46,4 @@
   }
   bindTap(document.getElementById('tH'),toggleHide);
   bindTap(document.getElementById('tT'),throwDecoy);
+  bindTap(document.getElementById('tC'),toggleCodeVision);

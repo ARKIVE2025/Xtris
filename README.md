@@ -1,4 +1,4 @@
-# Jack In
+# XTRIX — Jack In
 
 Matrix-style browser game. Jack in from the ship, go down through the
 Meridian Office, and get the manifest out before the Agent lays a hand
@@ -20,13 +20,34 @@ you are sent back up a floor (Floor 1 restarts Floor 1); caught first
 is game over. Trace carries between floors, eases in the elevator,
 and is capped after an emergency jack-out. No abilities yet (Phase 2).
 
+## The technology
+
+- **Code vision** (CODE button / C): the office falls into code for
+  about 4 seconds. People, cameras, terminals, blind spots and phones
+  show as nodes and the host/Agent burns bright — but every search
+  spot looks the same, so it never marks the keycard or drive. It
+  drains, recharges, raises Trace while on, and the elevator upload
+  tops it up.
+- **Operator phone**: a cellphone pops up during play (the game does
+  not stop) with short scripted messages from real game state — dive
+  start, floors, Trace, cameras, glitch/Agent, objective, escape.
+  `js/phone.js` is built so a live model backend can replace the
+  scripted lines later; no API calls or keys today.
+- **Terminals** show a real terminal screen while you hold the hack.
+- **The system fights back**: brief glitch tears and flicker as Trace
+  climbs past 50.
+- **Two Runners**, male and female, selectable on the ship and saved.
+  Same gameplay. Callsigns in `js/characters.js` are placeholders
+  until the Character Bible is approved — not canon.
+
 ## Structure (plug-in files — index stays thin)
 
 - `index.html` — thin shell: loading screen, page containers, links to css/js
 - `css/main.css` — all styling
 - `js/ship.js` — ship front end (clock, hero view, chair parts)
 - `js/overlay.js` — jack-in overlay + code rain
-- `js/game.js` — engine: floors, workers/possession, elevator, escape phones
+- `js/game.js` — engine: floors, workers/possession, elevator, escape phones, code vision
+- `js/phone.js` / `js/characters.js` — Operator phone lines, character placeholders
 - `js/controls.js` — keyboard + touch controls
 - `js/save.js` / `js/pause.js` / `js/levelselect.js` — save, pause, floor select
 - `js/main.js` — dive flow, boot loader, service worker registration

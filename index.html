@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Jack In" />
 <meta name="theme-color" content="#050706" />
 <meta name="description" content="Jack In — leave the ship, enter the office, find the drive before the agent finds you." />
-<title>Jack In — The Ship</title>
+<title>XTRIX — Jack In</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
@@ -21,6 +21,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/main.css" />
 <script defer src="js/save.js"></script>
+<script defer src="js/characters.js"></script>
+<script defer src="js/phone.js"></script>
 <script defer src="levels/level1.js"></script>
 <script defer src="levels/level2.js"></script>
 <script defer src="levels/level3.js"></script>
@@ -72,6 +74,7 @@
         <button id="viewChair" aria-pressed="false">◎ OPERATOR CHAIR</button>
       </div>
       <button class="jackin" data-jackin>Sit in the chair<small>Play in landscape</small></button>
+      <div id="runnerSelect" class="runner-select" role="group" aria-label="Choose your Runner"></div>
       <div id="levelSelect" class="level-select" role="group" aria-label="Select level"></div>
       <div class="scrollhint">▼ BELOW</div>
     </div>
@@ -151,6 +154,9 @@
         <ul>
           <li>Floor 1: find the keycard. Floor 2: hack security. Floor 3: take the drive. Floor 4: run</li>
           <li>Hold SEARCH (or E) until the bar fills — a tap does nothing</li>
+          <li>CODE button (or C): see the office as code for a few seconds — people, cameras, terminals and phones as nodes, the host burning bright. It drains, recharges, and raises Trace, and it never marks the keycard or drive</li>
+          <li>Your phone pops up with the Operator. The game does not stop — tap it to dismiss</li>
+          <li>Pick the male or female Runner on the ship. Same rules either way (placeholder callsigns for now)</li>
           <li>The elevator takes you down when the floor's job is done</li>
           <li>Workers are everywhere — one of them can glitch and become the Agent</li>
           <li>He only sees where he is facing. Hide, or throw a decoy, to break the chase</li>
@@ -202,16 +208,20 @@
           <div class="val"><span>TRACE</span><span id="tracePct">0%</span></div>
           <div class="tracebar"><i id="traceBar"></i></div>
         </div>
-        <div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · HOLD E SEARCH/HACK · DOWN HIDE · F THROW · R RETRY · ESC PAUSE</div>
+        <div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · HOLD E SEARCH/HACK · C CODE VISION · DOWN HIDE · F THROW · R RETRY · ESC PAUSE</div>
       </div>
       <div class="game-wrap">
         <canvas id="game" width="960" height="420" aria-label="Meridian Office game"></canvas>
         <div id="rotateHint" aria-hidden="true"><div><div class="rot-ico">90&deg;</div><p>ROTATE · LANDSCAPE</p></div></div>
         <div id="searchWrap" class="hidden"><span id="searchLabel">…</span><div class="searchbar"><i id="searchBar"></i></div></div>
+        <div id="codeWrap" aria-hidden="true"><span>CODE</span><div class="searchbar"><i id="codeBar"></i></div></div>
+        <div id="phoneHud" class="hidden" role="status" aria-label="Operator phone — tap to dismiss"><div id="phoneFrom">☎ OPERATOR</div><p id="phoneBody"></p></div>
+        <div id="termHud" class="hidden" aria-hidden="true"><div class="term-head">MERIDIAN.SYS // TERMINAL</div><pre id="termLog"></pre><div class="searchbar"><i id="termBar"></i></div></div>
         <div class="touch-controls">
           <div class="tc-cluster">
             <button id="tL" aria-label="Move left">◀</button>
             <button id="tR" aria-label="Move right">▶</button>
+            <button id="tC" class="pill" aria-label="Code vision — see the system">CODE</button>
           </div>
           <div class="tc-cluster">
             <button id="tSpr" class="pill" aria-label="Run — hold">RUN</button>

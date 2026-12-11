@@ -21,6 +21,61 @@
   var hacks=0,totalHacks=0,camWarnT=-9,transition=null;
   var noise=null,proj=null,throwsLeft=2,caughtT=-1,prevWantSearch=false;
   var tSBtn=document.getElementById('tS'),tHBtn=document.getElementById('tH');
+  /* CODE VISION: see the system, briefly. 100 charge, drains 25/s
+     (about 4 seconds), recharges 8/s while off, needs 25 to start,
+     and adds 1.5 Trace/s — looking at the system lets it look back.
+     It shows nodes (spots, terminals, cameras, phones, people) and
+     the host/Agent burns bright, but every search spot looks the
+     same: it never marks the keycard or the drive. */
+  var codeVision={on:false,charge:100};
+  var traceMsg={t50:false,t75:false,t100:false,cam:false};
+  var termResultT=0;
+  function runnerLook(){
+    return (window.XtrixCharacters&&XtrixCharacters.runner().look)||
+      {coat:'#181d1a',pants:'#10130f',skin:'#e0ac82',hair:'#0d0d0d',accent:'#46ff7a',longHair:false};
+  }
+  function phoneCtx(){return {floorNo:LV.floorNo,floorName:LV.short,trace:trace,
+    objective:LV.objective,runner:window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM'};}
+  function phone(event,urgent){if(window.JackPhone)JackPhone.send(event,phoneCtx(),!!urgent);}
+  function toggleCodeVision(){
+    if(!gameRunning||dead||transition)return codeVision.on;
+    if(codeVision.on){codeVision.on=false;}
+    else if(codeVision.charge>=25){codeVision.on=true;flash('CODE VISION','var(--green)');}
+    else flash('CODE VISION RECHARGING','var(--amber)');
+    var b=document.getElementById('tC');if(b)b.classList.toggle('held',codeVision.on);
+    return codeVision.on;
+  }
+  function updateCodeVision(dt){
+    if(codeVision.on){
+      codeVision.charge=Math.max(0,codeVision.charge-25*dt);
+      if(!hunted)trace=Math.min(100,trace+1.5*dt);
+      if(codeVision.charge<=0){codeVision.on=false;phone('codeLow');
+        var b=document.getElementById('tC');if(b)b.classList.remove('held');}
+    }else codeVision.charge=Math.min(100,codeVision.charge+8*dt);
+    var bar=document.getElementById('codeBar');
+    if(bar)bar.style.width=codeVision.charge+'%';
+  }
+  function checkTraceMsgs(){
+    if(trace<40)traceMsg.t50=false;
+    if(trace<65)traceMsg.t75=false;
+    if(trace<90)traceMsg.t100=false;
+    if(trace>=100&&!traceMsg.t100){traceMsg.t100=true;phone('trace100',true);}
+    else if(trace>=75&&!traceMsg.t75){traceMsg.t75=true;phone('trace75');}
+    else if(trace>=50&&!traceMsg.t50){traceMsg.t50=true;phone('trace50');}
+  }
+  /* Terminal overlay: hacking looks like hacking. Same hold, same
+     timing — this only shows the work. */
+  function paintTerminal(progress,result){
+    var box=document.getElementById('termHud');if(!box)return;
+    if(progress==null&&!result){box.classList.add('hidden');return;}
+    var log=document.getElementById('termLog'),bar=document.getElementById('termBar');
+    var steps=['> handshake MERIDIAN.SYS … ok','> spoofing badge id … ok',
+      '> trace route found: '+Math.floor(trace)+'%','> burning route …','> writing false signal …'];
+    var n=result?steps.length:Math.max(1,Math.ceil(progress*steps.length));
+    if(log)log.textContent=steps.slice(0,n).join('\n')+(result?'\n> '+result:'');
+    if(bar)bar.style.width=Math.min(100,(result?1:progress)*100)+'%';
+    box.classList.remove('hidden');
+  }
   var objList=document.getElementById('objList');
   function resizeGame(){
     var r=gameCv.parentElement.getBoundingClientRect();
@@ -90,7 +145,7 @@
     spots=LV.spots.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false,searchable:LV.objective==='search'};});
     hides=LV.hides.map(function(h){return {x:h.x};});
     terms=LV.terminals.map(function(t){return {x:t.x,hacked:false};});
-    hacks=0;camWarnT=-9;noise=null;proj=null;throwsLeft=2;caughtT=-1;prevWantSearch=false;
+    hacks=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=2;caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
     P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
     spawnWorkers();possess(pickHost(null));
@@ -100,6 +155,8 @@
   }
   function resetGame(startId){
     trace=0;hunted=false;elapsed=0;totalHacks=0;transition=null;
+    codeVision={on:false,charge:100};traceMsg={t50:false,t75:false,t100:false,cam:false};termResultT=0;paintTerminal(null);
+    if(window.JackPhone)JackPhone.reset();
     loadFloor(startId||1);
     traceBar.style.width='0%';tracePct.textContent='0%';gameMsg.textContent='';
   }
@@ -158,7 +215,7 @@
       var hears=!P.hidden&&((P.searching&&dist<520)||(P.sprinting&&dist<380));
       if(canSee(LV.sight)||trace>=75){
         A.state='glitch';A.glitchT=LV.transformTime||1;
-        A.dir=P.x>=A.x?1:-1;flash('⚠ —','var(--red)');
+        A.dir=P.x>=A.x?1:-1;flash('⚠ —','var(--red)');phone('glitch',true);
       }else if(hears){
         moveToward(A,P.x,82,dt);
       }else if(A.cycle%5<3.2&&dist>380){
@@ -173,7 +230,7 @@
     }
     if(A.state==='glitch'){
       A.glitchT-=dt;A.dir=P.x>=A.x?1:-1;
-      if(A.glitchT<=0){A.transformed=true;A.state='chase';A.lastSeen=P.x;flash('⚠ AGENT','var(--red)');}
+      if(A.glitchT<=0){A.transformed=true;A.state='chase';A.lastSeen=P.x;flash('⚠ AGENT','var(--red)');phone('agent');}
       syncHost();return;
     }
     /* transformed */
@@ -211,7 +268,7 @@
     if(Math.abs(A.x-P.x)<30&&!P.hidden){
       dead=true;caughtT=0;P.searching=false;P.moving=false;
       A.dir=P.x>A.x?1:-1;searchWrap.classList.add('hidden');
-      flash('CAUGHT','var(--red)');
+      flash('CAUGHT','var(--red)');phone('caught',true);
       try{if(navigator.vibrate)navigator.vibrate([120,60,200]);}catch(e){}
     }
   }
@@ -236,6 +293,9 @@
     }
     if(transition.t>=transition.dur){
       var kind=transition.kind;transition=null;
+      codeVision.on=false;
+      if(kind==='elevator'){codeVision.charge=100;phone('upload');phone(LV.objective==='escape'?'lobby':'floor');}
+      else phone('escape');
       flash(kind==='elevator'?LV.name.toUpperCase():'BACK UP — '+LV.short,'var(--green)');
       setObjectiveText();
     }
@@ -244,6 +304,8 @@
     elapsed+=dt;
     if(transition){updateTransition(dt);return;}
     if(caughtT>=0){caughtT+=dt;if(caughtT>1.7)endDive(false,'Caught.','The Agent laid a hand on you.');return;}
+    updateCodeVision(dt);checkTraceMsgs();
+    if(termResultT>0){termResultT-=dt;if(termResultT<=0)paintTerminal(null);}
     var mv=0;
     if(keys.ArrowLeft||keys.KeyA||touch.l)mv-=1;
     if(keys.ArrowRight||keys.KeyD||touch.r)mv+=1;
@@ -266,11 +328,12 @@
       searchWrap.classList.remove('hidden');
       searchLabel.textContent=spot?'SEARCHING…':'HACKING…';
       searchBar.style.width=Math.min(100,P.searchP*100)+'%';
+      if(term)paintTerminal(P.searchP);else if(termResultT<=0)paintTerminal(null);
       if(P.searchP>=1){
         P.searching=false;P.searchP=0;P.searchTarget=null;searchWrap.classList.add('hidden');
         if(spot){
           spot.searched=true;
-          if(spots.indexOf(spot)===objIdx){P.hasObj=true;flash(LV.item+' ✓ → ELEVATOR ▶','var(--green)');}
+          if(spots.indexOf(spot)===objIdx){P.hasObj=true;flash(LV.item+' ✓ → ELEVATOR ▶','var(--green)');phone('objective');}
           else flash('EMPTY','var(--amber)');
         }else if(term){
           term.hacked=true;hacks++;totalHacks++;
@@ -279,10 +342,14 @@
           else if(LV.objective==='search'&&!P.hasObj)flash(LV.item+' → '+roomName(spots[objIdx].x),'var(--green)');
           else if(LV.objective==='hack'&&objectiveDone())flash('SECURITY DOWN ✓ → ELEVATOR ▶','var(--green)');
           else flash('HACKED ✓','var(--green)');
+          paintTerminal(1,'ACCESS ✓  TRACE '+Math.floor(trace)+'%'+(LV.objective==='search'&&!P.hasObj?'  ·  '+LV.item+' → '+roomName(spots[objIdx].x):''));
+          termResultT=1.6;
+          if(LV.objective==='hack'&&objectiveDone())phone('objective');else phone('hacked');
         }
         setObjectiveText();P.spot=null;P.term=null;
       }
     }else{
+      if(termResultT<=0)paintTerminal(null);
       if(P.searchP>0){
         var nearTarget=spot||term;
         if(P.searchTarget&&nearTarget&&nearTarget!==P.searchTarget){
@@ -323,7 +390,7 @@
     }
     if(onCam){
       trace=Math.min(100,trace+dt*5.5);
-      if(elapsed-camWarnT>2.6){camWarnT=elapsed;flash('⚠ CAM','var(--amber)');}
+      if(elapsed-camWarnT>2.6){camWarnT=elapsed;flash('⚠ CAM','var(--amber)');if(!traceMsg.cam){traceMsg.cam=true;phone('camera');}}
       if(trace>=100&&!hunted){hunted=true;flash('⚠ FOUND — RUN / HIDE','var(--red)');}
     }
     traceBar.style.width=trace+'%';
@@ -356,6 +423,8 @@
     gx.beginPath();gx.moveTo(-5,-74+cr);gx.lineTo(-8-asw,-47+cr);gx.stroke();
     gx.fillStyle=o.skin;gx.beginPath();gx.arc(1,-90+cr,8,0,7);gx.fill();
     gx.fillStyle=o.hair;gx.beginPath();gx.arc(1,-93+cr,8,Math.PI,0);gx.fill();gx.fillRect(-7,-93+cr,16,3);
+    if(o.longHair){gx.fillStyle=o.hair;gx.fillRect(-9,-94+cr,7,34);gx.beginPath();gx.arc(0,-92+cr,9,Math.PI,0);gx.fill();}
+    if(o.accent){gx.fillStyle=o.accent;gx.fillRect(-2,-64+cr,4,3);}
     gx.fillStyle='#040404';gx.fillRect(-5,-91+cr,13,4);
     if(o.agent){gx.strokeStyle='#3a3a3a';gx.lineWidth=1;gx.beginPath();gx.moveTo(7,-88+cr);gx.quadraticCurveTo(12,-79+cr,8,-71+cr);gx.stroke();}
     gx.restore();
@@ -565,7 +634,7 @@
   function renderGame(t){
     gx.save();
     if(caughtT>=0){var k=Math.max(0,1-caughtT*1.2)*9;gx.translate((Math.random()-.5)*k,(Math.random()-.5)*k);}
-    renderScene(t);
+    renderScene(t);drawSystemGlitch(t);
     gx.restore();
     if(caughtT>=0)drawCaught();
     if(transition)drawTransition(t);
@@ -602,13 +671,75 @@
       gx.fillText('▼ '+(mid?to.floorNo:tr.from.floorNo),GW/2,68);
       gx.font='11px monospace';gx.fillStyle='rgba(214,255,224,.85)';
       gx.fillText('OPERATOR: '+(tr.from.operator||'KEEP MOVING.').toUpperCase(),GW/2,GH-42);
-      gx.fillText(to.name.toUpperCase(),GW/2,GH-22);
+      gx.fillText(to.name.toUpperCase()+'  ·  UPLOADING FLOOR PLAN…',GW/2,GH-22);
     }
     gx.restore();
   }
+  var CODE_GLYPHS='01アイウエオカキクケコサシスセソZ*+=<>';
+  function drawCodeField(cam,t){
+    gx.fillStyle='#000402';gx.fillRect(0,0,GW,GH);
+    gx.font='13px monospace';gx.textAlign='center';
+    var cols=Math.ceil(GW/26)+1,rows=Math.ceil(GH/22)+1;
+    for(var c=0;c<cols;c++){
+      var wx=c+Math.floor(cam/26),speed=30+ph(wx,7)*70;
+      for(var r=0;r<rows;r++){
+        var y=((r*22+t*speed)%(GH+22))-11;
+        var a=.08+.30*ph(wx,r+Math.floor(t*2));
+        gx.fillStyle='rgba(70,255,122,'+a+')';
+        gx.fillText(CODE_GLYPHS[Math.floor(ph(wx*3,r*7+Math.floor(t*3))*CODE_GLYPHS.length)%CODE_GLYPHS.length],c*26-(cam%26)+10,y);
+      }
+    }
+    gx.strokeStyle='rgba(70,255,122,.65)';gx.lineWidth=1;
+    gx.beginPath();gx.moveTo(0,FLOOR+14);gx.lineTo(GW,FLOOR+14);gx.stroke();
+    function node(x,y,col,label,ring){
+      var sx=x-cam;if(sx<-60||sx>GW+60)return;
+      gx.strokeStyle=col;gx.fillStyle=col;
+      if(ring){gx.beginPath();gx.arc(sx,y,15+3*Math.sin(t*5),0,7);gx.stroke();}
+      gx.save();gx.translate(sx,y);gx.rotate(Math.PI/4);gx.fillRect(-5,-5,10,10);gx.restore();
+      gx.beginPath();gx.moveTo(sx,y+8);gx.lineTo(sx,FLOOR+14);gx.stroke();
+      gx.font='9px monospace';gx.fillText(label,sx,y-22);gx.font='13px monospace';
+    }
+    /* every search spot is the same node — the item is never marked */
+    spots.forEach(function(s){if(!s.searched)node(s.x,FLOOR-52,'rgba(70,255,122,.9)','DATA');});
+    terms.forEach(function(x){node(x.x,FLOOR-64,x.hacked?'rgba(120,150,130,.5)':'#37e0ff',x.hacked?'BURNED':'TERMINAL',!x.hacked);});
+    hides.forEach(function(h){node(h.x,FLOOR-70,'rgba(157,184,163,.55)','BLIND SPOT');});
+    LV.cameras.forEach(function(c2){
+      var ctr=c2.x+Math.sin(t*0.7+c2.ph)*150;
+      gx.fillStyle='rgba(255,59,48,.10)';
+      gx.beginPath();gx.moveTo(c2.x-cam,26);gx.lineTo(ctr-cam-78,FLOOR+14);gx.lineTo(ctr-cam+78,FLOOR+14);gx.closePath();gx.fill();
+      node(c2.x,30,'#ff3b30','CAM');
+    });
+    node(LV.escapeX,FLOOR-80,'#ffb340','ESCAPE ☎',true);
+    if(LV.exit==='phone')node(LV.finalPhoneX,FLOOR-80,'#46ff7a','EXIT ☎',true);
+    if(LV.exit==='elevator')node(LV.elevatorX,FLOOR-110,objectiveDone()?'#46ff7a':'rgba(255,179,64,.7)','ELEVATOR',objectiveDone());
+  }
+  function codeLook(base,bright){
+    if(!codeVision.on)return base;
+    var o={};for(var k in base)o[k]=base[k];
+    o.coat=bright?'rgba(255,70,50,.92)':'rgba(20,120,55,.75)';
+    o.pants=bright?'rgba(255,70,50,.8)':'rgba(12,80,38,.75)';
+    o.skin=bright?'#ffffff':'rgba(140,255,180,.9)';
+    o.hair=bright?'#ffffff':'rgba(70,255,122,.9)';
+    return o;
+  }
+  /* The system fights back: brief tears/flicker as Trace climbs.
+     Short bursts only, a few rectangles — cheap and not nauseating. */
+  function drawSystemGlitch(t){
+    if(trace<50||transition)return;
+    var k=(trace-50)/50,period=2.4-k*1.4,phase=t%period;
+    if(phase>0.13)return;
+    gx.fillStyle='rgba(0,0,0,'+(.18*k+0.08)+')';gx.fillRect(0,0,GW,GH);
+    for(var i=0;i<5;i++){
+      var y=ph(i,Math.floor(t/period))*GH,h=3+ph(i,9)*10*k+2;
+      gx.fillStyle=i%2?'rgba(70,255,122,'+(.25+k*.4)+')':'rgba(255,59,48,'+(.15+k*.3)+')';
+      gx.fillRect((ph(i,4)-.5)*60*k,y,GW,h);
+    }
+    gx.fillStyle='rgba(214,255,224,'+(.35+k*.4)+')';gx.font='10px monospace';gx.textAlign='left';
+    gx.fillText(trace>=85?'SYS // SIGNAL LOCK':'SYS // DEJA VU',12,20);
+  }
   function renderScene(t){
     var cam=Math.max(0,Math.min(WORLD-GW,P.x-GW/2));
-    drawOffice(cam,t);
+    if(codeVision.on)drawCodeField(cam,t);else drawOffice(cam,t);
     /* Ground lines: FLOOR is the wall/floor seam, not where feet go.
        People stand IN the 64px floor strip below it — back lane just
        inside it, front lane / player / Agent on one shared line.
@@ -623,8 +754,9 @@
         if(A&&w===A.host&&(A.transformed||A.state==='glitch'))continue;
         if(Math.abs(w.x-cam-GW/2)>GW/2+80)continue;
         drawFigure(w.x-cam,w.lane===0?BACK_GROUND:GROUND,w.dir,w.phase,
-          {coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
-           agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.90:0.95,alpha:w.lane===0?0.78:0.92});
+          codeLook({coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
+           agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.90:0.95,alpha:w.lane===0?0.78:0.92},
+           !!(A&&w===A.host)));
       }
     }
     if(A&&A.state==='glitch'){
@@ -641,14 +773,17 @@
       gx.fillStyle='#46ff7a';gx.font='13px monospace';gx.textAlign='center';
       for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],A.x-cam+((gc*37)%60)-30,GROUND-((gc*29)%120));
     }else if(A&&A.transformed){
-      drawFigure(A.x-cam,GROUND,A.dir,A.phase,{coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false});
+      drawFigure(A.x-cam,GROUND,A.dir,A.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false},true));
       if(A.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',A.x-cam,GROUND-128+Math.sin(t*8)*3);}
     }
     /* player */
     if(noise){var nx=noise.x-cam,pr=(t*40)%50;gx.strokeStyle='rgba(255,179,64,'+(1-pr/50)+')';gx.lineWidth=2;gx.beginPath();gx.arc(nx,GROUND-4,8+pr,0,7);gx.stroke();gx.fillStyle='#ffb340';gx.fillRect(nx-4,GROUND-8,8,8);}
     if(proj){var px=proj.x0+(proj.x1-proj.x0)*proj.t-cam,py=FLOOR-70-Math.sin(Math.PI*proj.t)*90;gx.fillStyle='#ffb340';gx.fillRect(px-3,py-3,6,6);}
     var inZone=inHideZone();
-    drawFigure(P.x-cam,GROUND,P.dir,P.phase,{coat:'#181d1a',pants:'#10130f',skin:'#e0ac82',hair:'#0d0d0d',agent:false,moving:P.moving,crouch:P.hidden});
+    var rl=runnerLook();
+    var pLook={coat:rl.coat,pants:rl.pants,skin:rl.skin,hair:rl.hair,accent:rl.accent,longHair:rl.longHair,agent:false,moving:P.moving,crouch:P.hidden};
+    if(codeVision.on){pLook.coat='rgba(30,160,190,.85)';pLook.pants='rgba(20,110,140,.85)';pLook.skin='#eaffff';pLook.hair=rl.accent;}
+    drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
     if(P.hidden){
       gx.fillStyle='rgba(10,16,11,.55)';gx.fillRect(P.x-cam-24,GROUND-96,48,96);
     }
@@ -679,6 +814,6 @@
     resizeGame();
     resetGame(startId);gameRunning=true;lastT=performance.now();
     cancelAnimationFrame(gameRaf);gameRaf=requestAnimationFrame(gameLoop);
-    flash(LV.name.toUpperCase(),'var(--green)');
+    flash(LV.name.toUpperCase(),'var(--green)');phone('diveStart');if(LV.objective==='escape')phone('lobby');
   }
-  function stopGame(){gameRunning=false;cancelAnimationFrame(gameRaf);searchWrap.classList.add('hidden');if(tSBtn)tSBtn.classList.remove('ready');if(tHBtn)tHBtn.classList.remove('ready');}
+  function stopGame(){gameRunning=false;codeVision.on=false;paintTerminal(null);if(window.JackPhone)JackPhone.reset();cancelAnimationFrame(gameRaf);searchWrap.classList.add('hidden');if(tSBtn)tSBtn.classList.remove('ready');if(tHBtn)tHBtn.classList.remove('ready');}
