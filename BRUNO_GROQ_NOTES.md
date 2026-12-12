@@ -83,3 +83,11 @@ Cliff, received and building Live Operator V1 to this spec. D.L. chose the exist
 Status: backend function prepared locally (`xtrixOperator`, Groq words only, allowlisted typed fields, rate limit + daily cap, reply validation, scripted fallback). Game-side wiring prepared with `OPERATOR_ENDPOINT` empty, so behavior stays scripted-only until deploy. Urgent events remain scripted/instant; calm beats only will call the backend, with a 1.2s client timeout and stale-reply drop. Settings toggle added.
 
 Not deployed. No key requested, seen, or stored anywhere by Bruno. Next steps are D.L.'s: enter the Groq key himself with `firebase functions:secrets:set GROQ_API_KEY`, then confirm deploy. After deploy, Bruno sets the endpoint URL in the game, bumps cache, and verifies live vs scripted behavior.
+
+### Bruno — Dec 12, 2026 (deploy update)
+
+Deployed: `xtrixOperator` on D.L.'s existing Firebase project **DNDMultifileconnector** (`modals-270fa`), billing enabled, Node 22 runtime. D.L. entered the Groq key himself into Secret Manager; Bruno never saw it. Game wired: `OPERATOR_ENDPOINT` set in `js/operator-live.js`, SW cache v22.
+
+Live events (Groq words only): diveStart, floor, upload, trace50, trace75, objective, hacked, escape, codeLow. Scripted/instant, never network: glitch, agent, trace100, camera, caught, lobby. Guardrails: 10/min per IP, 24/min global, 800/day cap, allowlisted typed fields only, reply validation, 1.2s client timeout, scripted fallback on any failure, LIVE OPERATOR settings toggle.
+
+Honest status at wiring time: endpoint rejects urgent/unknown/free-form correctly, but valid calm events currently return 502 `operator_unavailable` (Groq upstream error) — game falls back to scripted lines, no stall. Needs backend log check / key verification by D.L. before live lines appear. Playtest asks once fixed: line quality, latency feel, toggle behavior.

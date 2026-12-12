@@ -8,7 +8,7 @@
    No API key ever belongs in this public game. */
 "use strict";
 window.XtrixOperatorLive=(function(){
-  var OPERATOR_ENDPOINT='';
+  var OPERATOR_ENDPOINT='https://us-central1-modals-270fa.cloudfunctions.net/xtrixOperator';
   var URGENT={trace100:1,camera:1,glitch:1,agent:1,lobby:1,caught:1};
   var CALM={diveStart:1,floor:1,upload:1,trace50:1,trace75:1,
     objective:1,hacked:1,escape:1,codeLow:1};
