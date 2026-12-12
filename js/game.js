@@ -149,7 +149,7 @@
     hacks=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=2;caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
     P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
-    spawnWorkers();possess(pickHost(null));
+    spawnWorkers();possess(pickHost(null));resetPlayerAnim();
     dead=false;hunted=trace>=100;
     searchWrap.classList.add('hidden');
     setObjectiveText();
@@ -344,8 +344,8 @@
   }
   function updateGame(dt){
     elapsed+=dt;
-    if(transition){updateTransition(dt);return;}
-    if(caughtT>=0){caughtT+=dt;if(caughtT>1.7)endDive(false,'Caught.','The Agent laid a hand on you.');return;}
+    if(transition){updatePlayerAnim(dt);updateTransition(dt);return;}
+    if(caughtT>=0){caughtT+=dt;updatePlayerAnim(dt);if(caughtT>1.7)endDive(false,'Caught.','The Agent laid a hand on you.');return;}
     updateCodeVision(dt);checkTraceMsgs();
     if(termResultT>0){termResultT-=dt;if(termResultT<=0)paintTerminal(null);}
     var mv=0;
@@ -404,10 +404,12 @@
       }else searchWrap.classList.add('hidden');
       if(P.moving){
         P.dir=mv;P.x+=mv*(P.sprinting?278:168)*dt;
-        P.phase+=dt*(P.sprinting?14:10.5);
+        /* stride phase advances in updatePlayerAnim, eased between
+           walk/sprint rates so the cycle never pops or slides */
         P.x=Math.max(28,Math.min(WORLD-28,P.x));
       }
     }
+    updatePlayerAnim(dt);
     /* exits are checked before the Agent moves: reaching the phone
        or the elevator first is reaching it first */
     if(LV.exit==='phone'&&P.x>LV.finalPhoneX-44){
@@ -472,9 +474,123 @@
     gx.restore();
   }
 
-  /* Runner sprites: one repaired pose per state. This is pose switching
-     with a restrained bob, not a full walk/run animation cycle. */
+  /* Runner animation: one repaired pose per state, brought alive with a
+     real procedural cycle — delta-time stride phase eased between
+     walk/sprint, contact squash + passing stretch, weight lean, turn
+     squash instead of mirror-pop, pose crossfades, breathing idle,
+     search/hack rhythm, hide settle, caught struggle, footstep dust.
+     Visual only: speeds, catch distance and difficulty timings are
+     untouched. Agent/worker animation is deliberately not changed. */
   var spriteImgs={},spriteTints={};
+  var REDUCED_MOTION=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var MOTION=REDUCED_MOTION?0.35:1;
+  var playerAnim=null;
+  var dustPool=[];
+  for(var dpi=0;dpi<24;dpi++)dustPool.push({x:0,age:9,life:0.45,vx:0});
+  var dustIdx=0,lastStepCycle=0;
+  function resetPlayerAnim(){
+    playerAnim={pose:'idle',prevPose:null,fade:1,poseT:0,rate:0,lean:0,
+      squash:0,visDir:1,turnT:0,turnFrom:1,breath:Math.random()*6};
+    lastStepCycle=0;
+    for(var i=0;i<dustPool.length;i++)dustPool[i].age=9;
+  }
+  resetPlayerAnim();
+  function poseLean(pose){
+    return pose==='run'?0.055:pose==='walk'?0.022:pose==='search'?0.06:
+      pose==='hack'?0.042:pose==='crouch'?0.03:pose==='caught'?-0.07:0;
+  }
+  function updatePlayerAnim(dt){
+    if(!P||dt<=0)return;
+    var a=playerAnim,pose=runnerPose();
+    if(pose!==a.pose){
+      a.prevPose=a.pose;a.pose=pose;a.fade=0;a.poseT=0;
+      /* anticipation / settle impulses, recovered by the spring below */
+      if(pose==='walk'||pose==='run')a.squash=Math.max(a.squash,0.035);
+      else if(pose==='idle')a.squash=Math.min(a.squash,-0.045);
+      else if(pose==='crouch')a.squash=Math.min(a.squash,-0.055);
+      else if(pose==='caught')a.squash=Math.max(a.squash,0.05);
+    }
+    a.poseT+=dt;
+    a.fade=Math.min(1,a.fade+dt/0.09);
+    a.breath+=dt;
+    /* stride: phase rate eases walk<->sprint, phase itself never resets,
+       so feet keep their place in the cycle across speed changes */
+    var targetRate=P.moving?(P.sprinting?15:10.5):0;
+    a.rate+=(targetRate-a.rate)*Math.min(1,dt*(P.moving?7:11));
+    if(a.rate>0.01)P.phase+=dt*a.rate;
+    /* footstep dust on each contact (phase crossing a multiple of PI) */
+    var cyc=Math.floor(P.phase/Math.PI);
+    if(P.moving&&cyc!==lastStepCycle){
+      lastStepCycle=cyc;
+      if(!REDUCED_MOTION){
+        var d=dustPool[dustIdx];dustIdx=(dustIdx+1)%dustPool.length;
+        d.x=P.x-P.dir*6;d.age=0;d.life=P.sprinting?0.55:0.4;
+        d.vx=-P.dir*(P.sprinting?46:24);
+      }
+    }
+    for(var i=0;i<dustPool.length;i++){
+      var p=dustPool[i];
+      if(p.age<p.life){p.age+=dt;p.x+=p.vx*dt;}
+    }
+    /* lean eases toward the state's weight; squash springs back */
+    a.lean+=(poseLean(pose)*MOTION-a.lean)*Math.min(1,dt*9);
+    a.squash+=(0-a.squash)*Math.min(1,dt*10);
+    /* direction change: quick turn squash, flip at the midpoint */
+    if(P.dir!==a.visDir&&a.turnT<=0){a.turnT=0.14;a.turnFrom=a.visDir;}
+    if(a.turnT>0){
+      a.turnT-=dt;
+      if(a.turnT<=0.07)a.visDir=P.dir;
+      if(a.turnT<=0){a.turnT=0;a.visDir=P.dir;}
+    }
+  }
+  /* Transform for the current frame of the cycle. Contact = |sin| low
+     (both feet down, squash), passing = |sin| high (stretch, airborne
+     on sprint). Returns into a reused object: no per-frame allocation. */
+  var animOut={bob:0,sway:0,lean:0,sx:1,sy:1,shadow:1};
+  function playerTransform(){
+    var a=playerAnim,pose=a.pose,o=animOut;
+    var s=Math.sin(P.phase),lift=Math.abs(s);
+    o.bob=0;o.sway=0;o.sx=1;o.sy=1;o.shadow=1;
+    if(pose==='walk'||pose==='run'){
+      var run=pose==='run';
+      o.bob=run?(-5.5-lift*3.6):(-lift*2.4);
+      o.sway=s*(run?2.0:1.3);
+      var cyc=(lift-0.5)*2; /* -1 contact .. +1 passing */
+      o.sy=1+cyc*(run?0.035:0.022);
+      o.sx=1-cyc*(run?0.02:0.013);
+      o.shadow=1-lift*(run?0.34:0.16);
+    }else if(pose==='idle'){
+      o.bob=Math.sin(a.breath*1.7)*0.8;
+      o.sway=Math.sin(a.breath*0.85)*0.7;
+      o.sy=1+Math.sin(a.breath*1.7)*0.008;
+    }else if(pose==='search'){
+      var pulse=Math.abs(Math.sin(P.searchP*Math.PI*4));
+      o.bob=-pulse*1.6;o.sway=Math.sin(P.searchP*Math.PI*8)*0.8;
+      o.sy=1-pulse*0.02;
+    }else if(pose==='hack'){
+      var tap=Math.abs(Math.sin(a.poseT*9));
+      o.bob=-tap*0.7;o.sway=Math.sin(a.poseT*18)*0.35;
+    }else if(pose==='crouch'){
+      o.bob=Math.sin(a.breath*1.3)*0.55;
+      o.sy=1+Math.sin(a.breath*1.3)*0.01;
+    }else if(pose==='caught'){
+      var k=Math.max(0,1-caughtT*0.9);
+      o.sway=Math.sin(caughtT*26)*3.2*k;
+      o.bob=-Math.abs(Math.sin(caughtT*13))*2.4*k;
+      o.sy=1+Math.sin(caughtT*26)*0.02*k;
+    }
+    o.bob*=MOTION;o.sway*=MOTION;
+    o.sy=1+(o.sy-1)*MOTION;o.sx=1+(o.sx-1)*MOTION;
+    /* settle/anticipation spring + turn squash */
+    o.sy*=1+a.squash*MOTION;
+    o.sx*=1-a.squash*0.6*MOTION;
+    if(a.turnT>0){
+      var tp=1-a.turnT/0.14;
+      o.sx*=Math.max(0.12,Math.abs(Math.cos(tp*Math.PI)));
+    }
+    o.lean=a.lean+(pose==='walk'||pose==='run'?s*0.012*MOTION:0);
+    return o;
+  }
   function runnerPose(){
     if(caughtT>=0)return 'caught';
     if(P.hidden)return 'crouch';
@@ -499,21 +615,43 @@
     x.globalCompositeOperation='source-in';x.fillStyle=color||'rgba(55,224,255,.88)';x.fillRect(0,0,c.width,c.height);
     spriteTints[key]=c;return c;
   }
-  function drawRunnerSprite(x,feet){
-    var id=window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM';
-    var pose=runnerPose();
-    var d=id==='agent'?(window.XtrixAgentSprites&&XtrixAgentSprites[pose]):(window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose]);
+  function drawRunnerPose(id,pose,tr,alpha){
+    var d=window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose];
     var img=spriteImage(id,pose);
     if(!d||!img||img._failed||!img.complete||!img.naturalWidth)return false;
-    var bob=pose==='walk'?-Math.abs(Math.sin(P.phase))*2:
-      pose==='run'?-7-Math.abs(Math.sin(P.phase))*3:0;
-    gx.save();gx.translate(x,feet);
-    gx.fillStyle='rgba(0,0,0,.45)';gx.beginPath();gx.ellipse(0,5,22,5,0,0,7);gx.fill();
-    gx.scale(P.dir<0?-1:1,1);
-    if(pose==='run')gx.rotate(0.025);
+    gx.save();
+    gx.globalAlpha=alpha;
+    gx.translate(tr.sway,tr.bob);
+    gx.scale(playerAnim.visDir*tr.sx,tr.sy);
+    gx.rotate(tr.lean);
     var src=codeVision.on?tintedSprite(id+':'+pose,img):img;
-    gx.drawImage(src,-d.ax/2,-d.ay/2+bob,img.naturalWidth/2,img.naturalHeight/2);
+    gx.drawImage(src,-d.ax/2,-d.ay/2,img.naturalWidth/2,img.naturalHeight/2);
     gx.restore();return true;
+  }
+  function drawRunnerSprite(x,feet){
+    var id=window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM';
+    var a=playerAnim,tr=playerTransform();
+    /* footstep dust, behind the feet, grounded on the floor line */
+    var cam=P.x-x;
+    for(var i=0;i<dustPool.length;i++){
+      var p=dustPool[i];
+      if(p.age>=p.life)continue;
+      var k=p.age/p.life;
+      gx.fillStyle='rgba(157,184,163,'+(0.28*(1-k))+')';
+      gx.beginPath();gx.ellipse(p.x-cam,feet+3-k*4,4+k*9,2+k*2.5,0,0,7);gx.fill();
+    }
+    gx.save();gx.translate(x,feet);
+    /* shadow stays planted: it shrinks/lightens as the cycle lifts him */
+    gx.fillStyle='rgba(0,0,0,'+(0.45*tr.shadow)+')';
+    gx.beginPath();gx.ellipse(0,5,22*tr.shadow+4,5,0,0,7);gx.fill();
+    var ok=true;
+    if(a.fade<1&&a.prevPose){
+      /* sprint ghost: the outgoing pose trails as a motion smear */
+      var ghost=a.pose==='run'?0.35:1;
+      ok=drawRunnerPose(id,a.prevPose,tr,(1-a.fade)*ghost)&&ok;
+    }
+    ok=drawRunnerPose(id,a.pose,tr,(a.fade<1&&a.prevPose)?a.fade:1)&&ok;
+    gx.restore();return ok;
   }
 
   /* Agent sprites: transformed Agent only. The untransformed host
