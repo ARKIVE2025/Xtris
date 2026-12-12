@@ -193,7 +193,10 @@
   }
   function moveToward(o,tx,sp,dt){
     var d=tx-o.x;
-    if(Math.abs(d)>4){o.dir=d>0?1:-1;o.x+=o.dir*sp*dt;o.phase+=dt*11;o.moving=true;return true;}
+    /* clamp the step to the remaining distance: at low frame rates a
+       full step can overshoot the 4px arrival zone and oscillate
+       around the target forever, which reads as a stall */
+    if(Math.abs(d)>4){o.dir=d>0?1:-1;o.x+=o.dir*Math.min(sp*dt,Math.abs(d));o.phase+=dt*11;o.moving=true;return true;}
     o.moving=false;return false;
   }
   function randomPatrolX(){return 120+Math.random()*(WORLD-240);}
@@ -226,8 +229,11 @@
         A.dir=P.x>=A.x?1:-1;flash('⚠ —','var(--red)');phone('glitch',true);
       }else if(hears){
         moveToward(A,P.x,82,dt);
-      }else if(A.cycle%5<3.2&&dist>380){
-        moveToward(A,P.x,LV.hostSpeed||60,dt); /* drifts your way, a little too steady */
+      }else if(A.cycle%5<3.2){
+        /* drifts your way, a little too steady — and keeps closing.
+           The old dist>380 gate parked him just outside sight range,
+           loitering until the player supplied the last 60px. */
+        moveToward(A,P.x,LV.hostSpeed||60,dt);
       }else if(A.cycle%5>=3.2){
         A.dir=P.x>=A.x?1:-1; /* stands and stares */
       }else{
@@ -244,11 +250,15 @@
     /* transformed */
     var sees=canSee((LV.sight||320)+40);
     var hears2=!P.hidden&&((P.searching&&dist<520)||(P.sprinting&&dist<380));
-    if(noise&&!(sees&&dist<150)){
+    if(noise&&!((sees||dist<100)&&dist<150)){
       A.state='decoy'; /* a decoy really does break the chase */
     }else if(P.hidden){
       if(A.state==='chase'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;} /* hiding breaks it too */
-    }else if(sees||(hunted&&dist<100)){ /* trace lock re-acquires up close, not through walls */
+    }else if(sees||(dist<100&&(hunted||A.state==='seek'||A.state==='decoy'||A.state==='chase'))){
+      /* Sight, or close presence while he is hunting: he never scans
+         or waits beside a visible player. Hidden stays hidden (the
+         branch above), and a patrol that lost you can still be
+         slipped past from behind. */
       A.state='chase';A.lastSeen=P.x;A.lostT=0;A.sawHide=false;A.hideX=null;
     }else if(A.state==='chase'){
       A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;
