@@ -300,3 +300,37 @@
     .title-screen{gap:8px;padding-bottom:14px}.start-panel .lvl-card{min-height:3.3rem;padding:7px 3px}
     .play-btn{min-height:4.1rem;padding:11px}
   }
+
+  /* Phone start fit: ship/chair art is a banner, PLAY stays on first screen */
+  @media (max-width:860px) and (orientation:portrait){
+    .viewport{min-height:100svh;background:#050706}
+    .viewport-media{position:relative;inset:auto;height:178px;flex:0 0 178px}
+    .viewport-media img{object-position:center 42%;animation:none}
+    .hud-frame,.topbar{display:none}
+    .title-screen{flex:0 1 auto;align-content:start;gap:8px;padding:10px 16px 16px}
+    .xtrix-logo{width:48px;margin-bottom:2px}
+    .game-title .k{font-size:.58rem;letter-spacing:.18em}
+    .game-title h1{font-size:3rem;margin-top:3px}
+    .game-title .subtitle{font-size:.78rem;margin-top:4px}
+    .game-title .sub{font-size:.94rem;line-height:1.25;margin-top:5px}
+    .start-panel{padding:10px}
+    .start-step{margin-bottom:5px}
+    .start-panel .runner-select{margin-bottom:8px}
+    .start-panel .lvl-card{min-height:3rem;padding:6px 3px}
+    .play-btn{min-height:3.7rem;padding:9px;font-size:1.25rem}
+    .start-links{margin-top:7px}.start-links a{padding:8px 4px}
+    .start-more{margin-top:5px}.start-more summary{padding:4px}
+    .chair-photo img{max-height:300px}
+  }
+  @media (orientation:landscape) and (max-height:540px){
+    .viewport-media img{object-fit:contain;object-position:center;opacity:.62;animation:none}
+    .title-screen{gap:14px;padding:8px 4vw}
+    .xtrix-logo{width:52px}
+    .game-title h1{font-size:3.4rem}
+    .game-title .subtitle{font-size:.8rem;margin-top:4px}
+    .game-title .sub{font-size:.9rem;line-height:1.25;margin-top:6px}
+    .start-panel{padding:9px}
+    .start-step{margin-bottom:4px}
+    .start-panel .runner-select{margin-bottom:7px}
+    .play-btn{min-height:3.4rem;padding:8px;font-size:1.15rem}
+  }
