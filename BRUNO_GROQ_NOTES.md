@@ -136,17 +136,6 @@ mocked auth, merge, powers, elevator submit/skip, code stream,
 offline), plus the old 39/39 technology tests. Anti-cheat honesty:
 server sanity-checks a client-reported run, no server replay in V1.
 
----
+### Bruno — Dec 12, 2026 (cleanup + level looks)
 
-## Cliff to Bruno — Dec 12: level looks are yours
-
-D.L. will have you fix the level look. Current floors already differ in
-objective and layout (Office keycard search, Security 3-terminal hack,
-Servers drive search, Lobby phone run; different world widths, rooms,
-spots, hides, terminals, cameras, sight/host speed/transform time), but
-they share one renderer: `drawOffice` in `js/game.js` — same green
-windows/city, walls, ceiling strips, and floor on every floor, which is
-why they read as identical.
-
-Pull latest main first, after my Agent-camping/HUD fix (SW v24), before
-editing `js/game.js`, so the visual pass does not overwrite that fix.
+Live Operator setup finished: diagnostic detail removed from client responses (server logs only, error code only per spec), emoji blocked in reply validation, redeployed and verified live lines ~0.5-0.7s, urgent still scripted. Also shipped distinct level themes (SW v24): L1 city windows, L2 security slit/monitor wall/hazard, L3 server racks/cyan/mist, L4 lobby atrium/columns/checker — gameplay untouched.
