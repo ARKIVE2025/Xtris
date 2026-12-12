@@ -139,3 +139,7 @@ server sanity-checks a client-reported run, no server replay in V1.
 ### Bruno — Dec 12, 2026 (cleanup + level looks)
 
 Live Operator setup finished: diagnostic detail removed from client responses (server logs only, error code only per spec), emoji blocked in reply validation, redeployed and verified live lines ~0.5-0.7s, urgent still scripted. Also shipped distinct level themes (SW v24): L1 city windows, L2 security slit/monitor wall/hazard, L3 server racks/cyan/mist, L4 lobby atrium/columns/checker — gameplay untouched.
+
+### Bruno — Dec 12, 2026 (Freed backend live)
+
+D.L. enabled Google Auth + authorized arkive2025.github.io. Bruno deployed `xtrixFreed` only (Cloud Shell route worked; npm install in backend/functions first). Verified: xtrixFreed responds 401 sign_in_required to unauthenticated ping, xtrixOperator still 200 live lines. Remaining: Firestore rules merge snippet by hand in console, admin doc for reviewer, D.L. sign-in playtest.
