@@ -444,23 +444,23 @@
   function spriteImage(id,pose){
     var key=id+':'+pose;
     if(spriteImgs[key])return spriteImgs[key];
-    var d=window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose];
+    var d=id==='agent'?(window.XtrixAgentSprites&&XtrixAgentSprites[pose]):(window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose]);
     if(!d||typeof Image==='undefined')return null;
     var img=new Image();img._failed=false;
     img.onerror=function(){img._failed=true;};img.src=d.src;
     spriteImgs[key]=img;return img;
   }
-  function tintedSprite(key,img){
+  function tintedSprite(key,img,color){
     if(spriteTints[key])return spriteTints[key];
     var c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
     var x=c.getContext('2d');x.drawImage(img,0,0);
-    x.globalCompositeOperation='source-in';x.fillStyle='rgba(55,224,255,.88)';x.fillRect(0,0,c.width,c.height);
+    x.globalCompositeOperation='source-in';x.fillStyle=color||'rgba(55,224,255,.88)';x.fillRect(0,0,c.width,c.height);
     spriteTints[key]=c;return c;
   }
   function drawRunnerSprite(x,feet){
     var id=window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM';
     var pose=runnerPose();
-    var d=window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose];
+    var d=id==='agent'?(window.XtrixAgentSprites&&XtrixAgentSprites[pose]):(window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose]);
     var img=spriteImage(id,pose);
     if(!d||!img||img._failed||!img.complete||!img.naturalWidth)return false;
     var bob=pose==='walk'?-Math.abs(Math.sin(P.phase))*2:
@@ -470,6 +470,31 @@
     gx.scale(P.dir<0?-1:1,1);
     if(pose==='run')gx.rotate(0.025);
     var src=codeVision.on?tintedSprite(id+':'+pose,img):img;
+    gx.drawImage(src,-d.ax/2,-d.ay/2+bob,img.naturalWidth/2,img.naturalHeight/2);
+    gx.restore();return true;
+  }
+
+  /* Agent sprites: transformed Agent only. The untransformed host
+     stays an ordinary code-drawn worker, so possession stays hidden. */
+  function agentPose(){
+    if(caughtT>=0)return 'grab';
+    if(A.state==='glitch')return 'transform';
+    if(!A.moving)return 'idle';
+    if(A.state==='chase')return 'chase';
+    return 'walk';
+  }
+  function drawAgentSprite(x,feet){
+    var pose=agentPose();
+    var d=window.XtrixAgentSprites&&XtrixAgentSprites[pose];
+    var img=spriteImage('agent',pose);
+    if(!d||!img||img._failed||!img.complete||!img.naturalWidth)return false;
+    var bob=pose==='walk'?-Math.abs(Math.sin(A.phase))*2:
+      pose==='chase'?-5-Math.abs(Math.sin(A.phase))*3:0;
+    gx.save();gx.translate(x,feet);
+    gx.fillStyle='rgba(0,0,0,.5)';gx.beginPath();gx.ellipse(0,5,22,5,0,0,7);gx.fill();
+    gx.scale(A.dir<0?-1:1,1);
+    if(pose==='chase')gx.rotate(0.025);
+    var src=codeVision.on?tintedSprite('agent:'+pose,img,'rgba(255,70,50,.92)'):img;
     gx.drawImage(src,-d.ax/2,-d.ay/2+bob,img.naturalWidth/2,img.naturalHeight/2);
     gx.restore();return true;
   }
@@ -809,7 +834,7 @@
       var gp=1-Math.max(0,Math.min(1,A.glitchT/(LV.transformTime||1)));
       var hostY=(A.host&&A.host.lane===0)?BACK_GROUND:GROUND;
       var hostS=(A.host&&A.host.lane===0)?0.90:0.95;
-      for(var g2=0;g2<3;g2++){
+      if(!drawAgentSprite(A.x-cam+(Math.random()-0.5)*8,hostY+(GROUND-hostY)*gp))for(var g2=0;g2<3;g2++){
         drawFigure(A.x-cam+(Math.random()-0.5)*14,hostY+(GROUND-hostY)*gp,A.dir,A.phase,
           {coat:g2?'#123d22':'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
            agent:!!g2,moving:false,crouch:false,scale:hostS+(1-hostS)*gp,alpha:g2?0.45:0.9});
@@ -817,7 +842,7 @@
       gx.fillStyle='#46ff7a';gx.font='13px monospace';gx.textAlign='center';
       for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],A.x-cam+((gc*37)%60)-30,GROUND-((gc*29)%120));
     }else if(A&&A.transformed){
-      drawFigure(A.x-cam,GROUND,A.dir,A.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false},true));
+      if(!drawAgentSprite(A.x-cam,GROUND))drawFigure(A.x-cam,GROUND,A.dir,A.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false},true));
       if(A.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',A.x-cam,GROUND-128+Math.sin(t*8)*3);}
     }
     /* player */
