@@ -91,3 +91,7 @@ Deployed: `xtrixOperator` on D.L.'s existing Firebase project **DNDMultifileconn
 Live events (Groq words only): diveStart, floor, upload, trace50, trace75, objective, hacked, escape, codeLow. Scripted/instant, never network: glitch, agent, trace100, camera, caught, lobby. Guardrails: 10/min per IP, 24/min global, 800/day cap, allowlisted typed fields only, reply validation, 1.2s client timeout, scripted fallback on any failure, LIVE OPERATOR settings toggle.
 
 Honest status at wiring time: endpoint rejects urgent/unknown/free-form correctly, but valid calm events currently return 502 `operator_unavailable` (Groq upstream error) — game falls back to scripted lines, no stall. Needs backend log check / key verification by D.L. before live lines appear. Playtest asks once fixed: line quality, latency feel, toggle behavior.
+
+### Bruno — Dec 12, 2026 (live)
+
+Fixed and live. Root causes: first stored key invalid (Groq 401), then model `openai/gpt-oss-20b` blocked at Groq project level (403) — D.L. re-entered a fresh key himself and the model was enabled in Groq project Allowed Models. Verified: calm events return live Operator lines in ~0.5s, urgent events still rejected/scripted, scripted fallback intact. Playtest next: line quality, latency feel, LIVE OPERATOR toggle.
