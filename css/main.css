@@ -349,3 +349,19 @@
     .viewport-media{height:150px;flex-basis:150px}
     .title-screen{grid-template-columns:1fr 1fr!important;margin-top:-112px;gap:14px;padding:0 4vw 10px}
   }
+
+  /* D.L.'s Runner portraits: cinematic cards, compact enough for PLAY */
+  .start-panel .runner-card{position:relative;overflow:hidden;height:164px;min-height:164px;padding:0;background:radial-gradient(circle at 50% 28%,rgba(70,255,122,.20),rgba(2,8,4,.96) 68%)}
+  .runner-portrait{position:absolute;inset:0 0 24px;width:100%;height:calc(100% - 24px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 10px rgba(70,255,122,.28))}
+  .runner-card:not(.sel) .runner-portrait{opacity:.72;filter:saturate(.82) brightness(.82)}
+  .runner-label{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14px 3px 6px;background:linear-gradient(transparent,rgba(0,0,0,.94) 42%)}
+  .runner-card.no-art{height:auto;min-height:3.4rem;padding:10px 4px}.runner-card.no-art .runner-label{position:static;background:none;padding:0}
+  @media (orientation:portrait){
+    .start-panel .runner-card{height:148px;min-height:148px}
+    .game-title .sub{max-width:42ch}
+  }
+  @media (orientation:landscape) and (max-height:600px){
+    .start-panel .runner-card{height:108px;min-height:108px}
+    .runner-label{padding-top:10px;padding-bottom:4px}
+    .runner-label b{font-size:.86rem}.runner-label small{font-size:.52rem}
+  }

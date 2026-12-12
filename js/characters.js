@@ -42,8 +42,12 @@ window.XtrixCharacters=(function(){
       b.type='button';b.className='lvl-card runner-card'+(id===runnerId()?' sel':'');
       b.setAttribute('aria-label','Play as '+c.role+', placeholder callsign '+c.callsign);
       b.setAttribute('aria-pressed',id===runnerId()?'true':'false');
-      b.innerHTML='<b>'+(id==='runnerM'?'♂':'♀')+' '+c.callsign+'</b><small>'+
-        (id==='runnerM'?'MALE RUNNER':'FEMALE RUNNER')+' · PLACEHOLDER</small>';
+      var art=window.XtrixRunnerArt&&XtrixRunnerArt[id];
+      b.innerHTML=(art?'<img class="runner-portrait" src="'+art+'" alt="" />':'')+
+        '<span class="runner-label"><b>'+(id==='runnerM'?'♂':'♀')+' '+c.callsign+'</b><small>'+
+        (id==='runnerM'?'MALE RUNNER':'FEMALE RUNNER')+' · PLACEHOLDER</small></span>';
+      var img=b.querySelector('img');
+      if(img)img.addEventListener('error',function(){img.remove();b.classList.add('no-art');});
       b.addEventListener('click',function(){setRunner(id);});
       box.appendChild(b);
     });
