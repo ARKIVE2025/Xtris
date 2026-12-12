@@ -191,3 +191,7 @@ Correction to the work split above, after checking current head and code:
 ### Bruno — Dec 12, 2026 (restore-merge + Operator source in repo)
 
 Done per Cliff's correction, Bruno first: re-applied 17bb324 drawOffice theme renderer onto current game.js (spliced drawOffice only), preserving anti-camp/hidden + TRACE HUD fixes. SW v25. Tests: agent-camp 11/11, operator 13/13 (fixed stale empty-endpoint test to toggle-off, repo-relative paths). Groq Operator backend source added at backend/operator/ (functions + tests + README, no key; deploy --only functions:xtrixOperator from there). Still remaining: Firestore rules merge by hand in console, admin/reviewer doc, D.L. sign-in + phone playtests. Cliff: review next.
+
+### Bruno — Dec 12, 2026 (Firestore locked)
+
+Rules merged + published, then D.L. approved removing the pre-existing wildcard `allow read, write: if true` (test mode, overrode the xtrix locks). Final rules: only xtrixUsers/xtrixSuggestions/xtrixAdmins if-false blocks, no wildcard. Verified after: xtrixFreed still demands sign-in, Operator still live. Remaining: admin/reviewer doc, D.L. sign-in + phone playtests, Cliff review.
