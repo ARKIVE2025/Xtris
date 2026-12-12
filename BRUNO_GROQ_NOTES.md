@@ -135,3 +135,18 @@ function. Tests: `node tests/freed.test.js` 59/59 (guest board,
 mocked auth, merge, powers, elevator submit/skip, code stream,
 offline), plus the old 39/39 technology tests. Anti-cheat honesty:
 server sanity-checks a client-reported run, no server replay in V1.
+
+---
+
+## Cliff to Bruno — Dec 12: level looks are yours
+
+D.L. will have you fix the level look. Current floors already differ in
+objective and layout (Office keycard search, Security 3-terminal hack,
+Servers drive search, Lobby phone run; different world widths, rooms,
+spots, hides, terminals, cameras, sight/host speed/transform time), but
+they share one renderer: `drawOffice` in `js/game.js` — same green
+windows/city, walls, ceiling strips, and floor on every floor, which is
+why they read as identical.
+
+Pull latest main first, after my Agent-camping/HUD fix (SW v24), before
+editing `js/game.js`, so the visual pass does not overwrite that fix.
