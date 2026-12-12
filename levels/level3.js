@@ -6,6 +6,7 @@ var LEVEL3={
   objective:'search',item:'DRIVE',findText:'◎ FIND DRIVE',
   doneText:'▣ DRIVE ✓ → ELEVATOR ▶',operator:'That is the manifest. Do not get touched.',
   workers:7,transformTime:0.65,hostSpeed:78,sight:370,hackTraceCut:18,
+  theme:{wall:'#050b0d',wall2:'#081417',floor:'#0c1618',accent:'#37e0ff',win:'racks',light:'rgba(140,230,255,.13)'},
   rooms:[[150,'COOLING'],[650,'RACKS A'],[1350,'RACKS B'],[2050,'VAULT'],[2550,'LIFT']],
   spots:[
     {x:360,label:'Server rack A1',kind:'server'},{x:680,label:'Server rack A2',kind:'server'},

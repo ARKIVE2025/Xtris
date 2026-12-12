@@ -6,6 +6,7 @@ var LEVEL2={
   objective:'hack',requiredHacks:3,findText:'⚡ HACK 3 TERMINALS',
   doneText:'⚡ SECURITY DOWN ✓ → ELEVATOR ▶',operator:'Cameras are blind. Going down.',
   workers:7,transformTime:0.9,hostSpeed:64,sight:340,hackTraceCut:12,
+  theme:{wall:'#0a0f16',wall2:'#101826',floor:'#141a24',accent:'#ff5040',win:'slit',light:'rgba(160,200,255,.14)'},
   rooms:[[150,'CHECKPOINT'],[650,'MONITORS'],[1300,'SECURITY'],[1950,'CAMERAS'],[2500,'LIFT']],
   spots:[
     {x:340,label:'Checkpoint desk',kind:'desk'},{x:820,label:'Monitor bank',kind:'server'},

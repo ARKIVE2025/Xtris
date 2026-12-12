@@ -6,6 +6,7 @@ var LEVEL4={
   objective:'escape',findText:'☎ RUN — PHONE ▶▶',doneText:'☎ PHONE ▶▶',
   operator:'Phone is ringing. Run.',
   workers:7,transformTime:0.8,hostSpeed:72,sight:350,hackTraceCut:18,
+  theme:{wall:'#141a12',wall2:'#1e2618',floor:'#232a1e',accent:'#ffb340',win:'atrium',light:'rgba(255,230,180,.20)'},
   rooms:[[150,'LIFT'],[600,'LOBBY'],[1300,'ATRIUM'],[1950,'DESK'],[2350,'PHONE']],
   spots:[
     {x:420,label:'Planter',kind:'plant'},{x:900,label:'Lobby desk',kind:'desk'},
