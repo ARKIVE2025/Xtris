@@ -38,8 +38,8 @@
 </head>
 <body>
 <div id="bootLoader" role="status" aria-label="Loading Jack In">
-  <img src="assets/icon.svg" alt="" />
-  <div class="boot-title">JACK IN</div>
+  <img src="assets/xtrix-logo.svg" alt="" />
+  <div class="boot-title">XTRIX</div>
   <div class="boot-bar"><i id="bootBar"></i></div>
   <div class="boot-pct" id="bootPct">ESTABLISHING LINK… 0%</div>
 </div>
@@ -62,26 +62,53 @@
     </div>
   </div>
 
-  <div class="hero-bottom">
-    <div class="hero-copy">
-      <p class="k">You are out. This is real.</p>
-      <h1>The ship.<br>The chair.<br><em>Then you go in.</em></h1>
-      <p class="sub">No simulation here — cold steel, cracked leather, and a needle that goes in the back of your head. Take a look around the deck and get the chair right. When you're ready, sit down and jack in.</p>
+  <div class="title-screen">
+    <div class="game-title">
+      <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
+      <p class="k">BETA · BOARD 1 — MERIDIAN OFFICE</p>
+      <h1>XTRIX</h1>
+      <p class="subtitle">JACK IN</p>
+      <p class="sub">Steal the manifest. Trust nobody. Reach the ringing phone.</p>
     </div>
-    <div class="hero-actions">
-      <div class="viewswitch" role="group" aria-label="Camera view">
-        <button id="viewBridge" aria-pressed="true">◉ BROADCAST DECK</button>
-        <button id="viewChair" aria-pressed="false">◎ OPERATOR CHAIR</button>
-      </div>
-      <button class="jackin" data-jackin>Sit in the chair<small>Play in landscape</small></button>
+    <div class="start-panel" aria-label="Start the game">
+      <p class="start-step"><b>1</b> CHOOSE YOUR RUNNER</p>
       <div id="runnerSelect" class="runner-select" role="group" aria-label="Choose your Runner"></div>
-      <div id="levelSelect" class="level-select" role="group" aria-label="Select level"></div>
-      <div class="scrollhint">▼ BELOW</div>
+      <p class="start-step"><b>2</b> START</p>
+      <button class="jackin play-btn" data-jackin>▶ PLAY — JACK IN<small>Best in landscape · sound on</small></button>
+      <div class="start-links">
+        <a href="#howto">? HOW TO PLAY</a>
+        <a href="#chair">EXPLORE THE SHIP ↓</a>
+      </div>
+      <details class="start-more">
+        <summary>FLOOR SELECT · CAMERA</summary>
+        <div id="levelSelect" class="level-select" role="group" aria-label="Select level"></div>
+        <div class="viewswitch" role="group" aria-label="Camera view">
+          <button id="viewBridge" aria-pressed="true">◉ BROADCAST DECK</button>
+          <button id="viewChair" aria-pressed="false">◎ OPERATOR CHAIR</button>
+        </div>
+      </details>
     </div>
   </div>
 </div>
 
 <main class="wrap">
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <section id="howto" aria-labelledby="howto-h">
+    <div class="sec-head">
+      <span class="no">START HERE</span><h2 id="howto-h">How to play</h2>
+      <p>Turn your phone sideways. Four floors down: <b>keycard → hack 3 terminals → take the drive → run to the ringing phone.</b></p>
+    </div>
+    <div class="howto-grid">
+      <article class="howto-card"><span>◀ ▶</span><h3>Move</h3><p>Hold the arrows. Hold <b>RUN</b> to move faster — running is louder and raises Trace.</p><small>Keys: A/D or ←/→ · Shift = run</small></article>
+      <article class="howto-card"><span>◎</span><h3>Hold, don’t tap</h3><p>Stand at a glowing spot or terminal and <b>hold SEARCH / HACK</b> until the bar fills.</p><small>Key: hold E</small></article>
+      <article class="howto-card"><span>CODE</span><h3>See the system</h3><p><b>CODE</b> shows people, cameras and phones as code for about 4 seconds. The hidden host burns bright — but Trace rises, and the item is never marked.</p><small>Key: C · recharges over time</small></article>
+      <article class="howto-card"><span>!</span><h3>Trust nobody</h3><p>One worker is the Agent’s host. He mostly sees where he is facing. <b>HIDE</b> in a closet or cubicle, or <b>THROW</b> a decoy — 2 per floor.</p><small>Keys: ↓/S = hide · F = throw</small></article>
+      <article class="howto-card"><span>☎</span><h3>Phones</h3><p>When the Agent is on you, the escape phone at the far left sends you back up a floor. The ringing lobby phone is the only real exit.</p><small>Operator messages don’t pause play — tap to dismiss</small></article>
+      <article class="howto-card danger"><span>✕</span><h3>Don’t get touched</h3><p>If the Agent lays a hand on you, the dive is over. Watch Trace, avoid cameras, and keep moving.</p><small>Keys: Esc/P = pause · R = retry</small></article>
+    </div>
+    <button class="jackin howto-play" data-jackin>▶ PLAY — JACK IN<small>Board 1 · Meridian · Landscape</small></button>
+  </section>
 
   <!-- ============ CHAIR BAY ============ -->
   <section id="chair" aria-labelledby="chair-h">
