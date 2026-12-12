@@ -135,7 +135,8 @@
   }
   function possess(w){
     A={host:w,x:w.x,dir:w.dir,phase:w.phase,state:'host',transformed:false,
-       glitchT:0,lastSeen:P.x,lostT:0,cycle:0,target:w.x};
+       glitchT:0,lastSeen:P.x,lostT:0,cycle:0,target:w.x,
+       sawHide:false,hideX:null,seekPhase:'go',seekT:0,seekX:0,checkX:null};
   }
   function loadFloor(id){
     LV=LEVELS_ALL[id]||LEVEL1;WORLD=LV.world;PHONE_X=LV.escapeX;
@@ -173,7 +174,14 @@
   function toggleHide(){
     if(!gameRunning||dead||transition)return;
     if(P.hidden){P.hidden=false;flash('','var(--muted)');}
-    else if(inHideZone()){P.hidden=true;P.searching=false;flash('HIDDEN','var(--green)');}
+    else if(inHideZone()){
+      /* Fair stealth: he only knows the spot if he watched you enter it.
+         Otherwise lastSeen stays where he actually lost sight of you. */
+      if(A&&A.transformed&&(canSee((LV.sight||320)+40)||(hunted&&Math.abs(A.x-P.x)<260))){
+        A.sawHide=true;A.hideX=P.x;
+      }else if(A){A.sawHide=false;A.hideX=null;}
+      P.hidden=true;P.searching=false;flash('HIDDEN','var(--green)');
+    }
     else flash('NO HIDING HERE','var(--amber)');
   }
   function throwDecoy(){
@@ -239,13 +247,14 @@
     if(noise&&!(sees&&dist<150)){
       A.state='decoy'; /* a decoy really does break the chase */
     }else if(P.hidden){
-      if(A.state==='chase')A.state='seek'; /* hiding breaks it too */
-    }else if(sees||hunted){
-      A.state='chase';A.lastSeen=P.x;A.lostT=0;
+      if(A.state==='chase'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;} /* hiding breaks it too */
+    }else if(sees||(hunted&&dist<100)){ /* trace lock re-acquires up close, not through walls */
+      A.state='chase';A.lastSeen=P.x;A.lostT=0;A.sawHide=false;A.hideX=null;
     }else if(A.state==='chase'){
-      A.state='seek';
+      A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;
     }else if(hears2&&(A.state==='seek'||A.state==='patrol')){
-      A.lastSeen=P.x;A.state='seek';
+      A.lastSeen=P.x+(Math.random()*240-120);A.sawHide=false;A.hideX=null; /* noise is a direction, not an address */
+      if(A.state==='patrol'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;}
     }
     if(A.state==='chase'){
       moveToward(A,hunted?P.x:A.lastSeen,hunted?188:196,dt);
@@ -253,7 +262,40 @@
       if(Math.abs(noise.x-A.x)>8)moveToward(A,noise.x,156,dt);
       else{noise.wait+=dt;if(noise.wait>3){noise=null;A.state='patrol';A.lostT=0;A.target=P.x<WORLD/2?WORLD-200:200;}}
     }else if(A.state==='seek'){
-      if(!moveToward(A,A.lastSeen,150,dt)){A.state='patrol';A.lostT=0;A.target=P.x<WORLD/2?WORLD-200:200;}
+      /* Search, don't camp: go to where he lost you (or near the spot he
+         saw you enter), look around, check one more point, then give up
+         and patrol away — guaranteeing an exit window. */
+      if(A.seekPhase==='go'){
+        var gx=A.sawHide?A.hideX+(A.x<A.hideX?-110:110):A.lastSeen;
+        if(!moveToward(A,gx,150,dt)){A.seekPhase='look';A.seekT=0;A.seekDir=A.dir;}
+      }else if(A.seekPhase==='look'){
+        A.moving=false;A.seekT+=dt;
+        A.dir=A.seekT<0.65?A.seekDir:-A.seekDir; /* turns, scans */
+        if(A.seekT>=1.3){
+          A.seekPhase='check';A.seekT=0;
+          A.checkX=A.sawHide?A.hideX
+            :Math.max(80,Math.min(WORLD-80,A.lastSeen+(A.x<A.lastSeen?170:-170)));
+        }
+      }else if(A.seekPhase==='check'){
+        if(!moveToward(A,A.checkX,132,dt)){
+          if(A.sawHide&&P.hidden&&Math.abs(A.x-P.x)<40){
+            /* he watched you enter and you stayed: dragged out */
+            dead=true;caughtT=0;P.hidden=false;P.searching=false;P.moving=false;
+            A.dir=P.x>A.x?1:-1;searchWrap.classList.add('hidden');
+            flash('FOUND','var(--red)');phone('caught',true);
+            try{if(navigator.vibrate)navigator.vibrate([120,60,200]);}catch(e){}
+          }else{A.seekPhase='look2';A.seekT=0;A.seekDir=A.dir;}
+        }
+      }else{ /* look2: last scan, then he loses interest */
+        A.moving=false;A.seekT+=dt;
+        A.dir=A.seekT<0.5?A.seekDir:-A.seekDir;
+        if(A.seekT>=1.0){
+          A.state='patrol';A.lostT=0;A.sawHide=false;A.hideX=null;
+          A.target=P.x<WORLD/2?WORLD-200:200; /* far zone: exit window */
+          trace=Math.max(0,trace-35);
+          if(hunted&&trace<100){hunted=false;flash('HE LOST YOU','var(--green)');}
+        }
+      }
     }else{ /* patrol: once he is off your screen, he may be someone else */
       A.state='patrol';A.lostT+=dt;
       if(A.lostT>2&&dist>650){
