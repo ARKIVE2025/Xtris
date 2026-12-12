@@ -1,0 +1,144 @@
+/* XTRIX Freed Developer V1 — ONE additive HTTPS function: xtrixFreed.
+   Project modals-270fa (D.L.'s pick for XTRIX, same as Bruno's
+   xtrixOperator, which this file does NOT define or touch).
+   Deploy ONLY this function:  firebase deploy --only functions:xtrixFreed
+   Never a bare `firebase deploy` from here — xtrixOperator's source is
+   not in this folder and a full deploy could offer to delete it.
+
+   All cloud data goes through here with a verified Google Auth ID
+   token. The browser never talks to Firestore directly, `freed` is
+   only ever written here, and no email is stored in any document.
+   Collections (all xtrix-prefixed, the project may serve another app):
+     xtrixUsers/{uid}        save, freed, freedName, submit counters
+     xtrixSuggestions/{id}   reviewed pipeline; pending is visible to
+                             Freed players (the code), never auto-applied
+     xtrixAdmins/{uid}       existence = reviewer (add by hand in the
+                             Firebase console; no hardcoded email), or
+                             a custom claim {admin:true} */
+"use strict";
+const {onRequest}=require("firebase-functions/v2/https");
+const admin=require("firebase-admin");
+const L=require("./lib");
+admin.initializeApp();
+const db=admin.firestore();
+const ORIGINS=["https://arkive2025.github.io","http://localhost:5000",
+  "http://127.0.0.1:5000","http://localhost:8000","http://127.0.0.1:8000"];
+const MAX_PER_DAY=6, COOLDOWN_MS=20000;
+
+async function userRefAndData(uid){
+  const ref=db.collection("xtrixUsers").doc(uid);
+  const snap=await ref.get();
+  return {ref,data:snap.exists?snap.data():null};
+}
+function publicProfile(data,isAdmin){
+  return {freed:!!(data&&data.freed),
+    freedName:(data&&data.freedName)||null,
+    save:data&&data.save?L.sanitizeSave(data.save):null,
+    isAdmin:!!isAdmin};
+}
+exports.xtrixFreed=onRequest(
+  {region:"us-central1",memory:"256MiB",timeoutSeconds:30,maxInstances:5},
+  async (req,res)=>{
+    const origin=req.get("origin")||"";
+    if(ORIGINS.includes(origin)){
+      res.set("Access-Control-Allow-Origin",origin);
+      res.set("Vary","Origin");
+      res.set("Access-Control-Allow-Headers","Authorization, Content-Type");
+      res.set("Access-Control-Allow-Methods","POST, OPTIONS");
+    }
+    if(req.method==="OPTIONS")return res.status(204).send("");
+    if(req.method!=="POST")return res.status(405).json({error:"post_only"});
+    const m=/^Bearer (.+)$/.exec(req.get("authorization")||"");
+    if(!m)return res.status(401).json({error:"sign_in_required"});
+    let token;
+    try{token=await admin.auth().verifyIdToken(m[1]);}
+    catch(e){return res.status(401).json({error:"bad_token"});}
+    const uid=token.uid, body=(req.body&&typeof req.body==="object")?req.body:{};
+    try{
+      const adminSnap=await db.collection("xtrixAdmins").doc(uid).get();
+      const isAdmin=adminSnap.exists||token.admin===true;
+      const {ref,data}=await userRefAndData(uid);
+      const now=Date.now();
+
+      if(body.action==="profile"){
+        return res.json(publicProfile(data,isAdmin));
+      }
+      if(body.action==="syncSave"){
+        const merged=L.mergeSave(data&&data.save,body.save);
+        await ref.set({save:merged,updatedAt:now,
+          createdAt:(data&&data.createdAt)||now},{merge:true});
+        return res.json({save:merged,freed:!!(data&&data.freed),
+          freedName:(data&&data.freedName)||null,isAdmin});
+      }
+      if(body.action==="claimFreed"){
+        if(data&&data.freed)return res.json(publicProfile(data,isAdmin));
+        const bad=L.validateFreedClaim(body.run);
+        if(bad)return res.status(400).json({error:bad});
+        await ref.set({freed:true,freedAt:now,updatedAt:now,
+          freedRun:{elapsed:Math.round(body.run.elapsed),
+            totalHacks:body.run.totalHacks,runner:body.run.runner},
+          createdAt:(data&&data.createdAt)||now},{merge:true});
+        const fresh=(await ref.get()).data();
+        return res.json(publicProfile(fresh,isAdmin));
+      }
+      if(body.action==="setFreedName"){
+        if(!(data&&data.freed))return res.status(403).json({error:"not_freed"});
+        const name=L.sanitizeFreedName(body.freedName);
+        if(!name)return res.status(400).json({error:"bad_name"});
+        await ref.set({freedName:name,updatedAt:now},{merge:true});
+        return res.json({freed:true,freedName:name});
+      }
+      if(body.action==="submitSuggestion"){
+        if(!(data&&data.freed))return res.status(403).json({error:"not_freed"});
+        const v=L.validateSuggestion(body);
+        if(v.error)return res.status(400).json({error:v.error});
+        const day=new Date(now).toISOString().slice(0,10);
+        const doc=await db.runTransaction(async tx=>{
+          const snap=await tx.get(ref), u=snap.data()||{};
+          if(!u.freed)throw Object.assign(new Error("not_freed"),{code:403});
+          if(u.lastSubmitAt&&now-u.lastSubmitAt<COOLDOWN_MS)
+            throw Object.assign(new Error("too_fast"),{code:429});
+          const count=u.submitDay===day?(u.submitCount||0):0;
+          if(count>=MAX_PER_DAY)
+            throw Object.assign(new Error("daily_limit"),{code:429});
+          const sRef=db.collection("xtrixSuggestions").doc();
+          const entry={...v.value,uid,freedName:u.freedName||"FREED",
+            status:"pending",createdAt:now,updatedAt:now};
+          tx.set(sRef,entry);
+          tx.set(ref,{lastSubmitAt:now,submitDay:day,submitCount:count+1,
+            updatedAt:now},{merge:true});
+          return {id:sRef.id,...entry};
+        });
+        const {uid:_drop,...safe}=doc;
+        return res.json({suggestion:{...safe,mine:true},
+          note:"Queued for review. Nothing changes in the game until a human approves and ships it."});
+      }
+      if(body.action==="listSuggestions"){
+        if(!(data&&data.freed)&&!isAdmin)
+          return res.status(403).json({error:"not_freed"});
+        const snap=await db.collection("xtrixSuggestions")
+          .orderBy("createdAt","desc").limit(50).get();
+        const items=snap.docs.map(d=>{
+          const s=d.data();
+          return {id:d.id,category:s.category,title:s.title,details:s.details,
+            context:s.context||{},status:s.status,freedName:s.freedName||"FREED",
+            createdAt:s.createdAt,mine:s.uid===uid};
+        });
+        return res.json({suggestions:items});
+      }
+      if(body.action==="reviewSuggestion"){
+        if(!isAdmin)return res.status(403).json({error:"not_admin"});
+        if(!L.STATUSES.includes(body.status)||typeof body.id!=="string")
+          return res.status(400).json({error:"bad_review"});
+        const sRef=db.collection("xtrixSuggestions").doc(body.id.slice(0,64));
+        if(!(await sRef.get()).exists)return res.status(404).json({error:"not_found"});
+        await sRef.set({status:body.status,updatedAt:now,reviewedAt:now},{merge:true});
+        return res.json({id:sRef.id,status:body.status});
+      }
+      return res.status(400).json({error:"unknown_action"});
+    }catch(e){
+      if(e&&e.code)return res.status(e.code).json({error:e.message});
+      console.error("xtrixFreed",e&&e.message);
+      return res.status(500).json({error:"server_error"});
+    }
+  });

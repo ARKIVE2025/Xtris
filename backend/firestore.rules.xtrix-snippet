@@ -1,0 +1,21 @@
+// XTRIX collections — MERGE SNIPPET, DO NOT DEPLOY AS A WHOLE FILE.
+// modals-270fa may serve another app and its current Firestore rules
+// could not be read from the Firebase CLI (there is no rules-get
+// command), so Cliff did NOT deploy rules on Dec 12, 2026.
+// To use: Firebase console -> Firestore -> Rules, paste these three
+// match blocks INSIDE the existing
+//   match /databases/{database}/documents { ... }
+// next to whatever is already there, then Publish. Do not replace the
+// existing file. The game never talks to Firestore from the browser —
+// everything goes through the xtrixFreed function (Admin SDK, which
+// bypasses rules) — so clients need no access at all, and `freed`
+// is never client-writable.
+    match /xtrixUsers/{uid} {
+      allow read, write: if false;
+    }
+    match /xtrixSuggestions/{id} {
+      allow read, write: if false;
+    }
+    match /xtrixAdmins/{uid} {
+      allow read, write: if false;
+    }

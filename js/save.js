@@ -22,6 +22,19 @@ window.JackSave=(function(){
   var data=load();
   function persist(){
     try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+    /* Freed/cloud sync listens; guests have no listener cost beyond this. */
+    try{window.dispatchEvent(new Event('xtrix-save'));}catch(e){}
+  }
+  /* Replace with an already-merged save (cloud + local). Same shape
+     checks as load(), so a bad cloud doc can never break the game. */
+  function replace(d){
+    if(!d||typeof d!=='object')return data;
+    var out=defaults();
+    if(Array.isArray(d.unlocked))out.unlocked=d.unlocked.filter(function(n){return typeof n==='number'&&n>0&&n<=4;});
+    if(out.unlocked.indexOf(1)<0)out.unlocked.push(1);
+    if(d.best&&typeof d.best==='object')out.best=d.best;
+    if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
+    data=out;persist();return data;
   }
   function isUnlocked(id){return data.unlocked.indexOf(id)>=0;}
   function best(id){return data.best[id]||null;}
@@ -51,5 +64,5 @@ window.JackSave=(function(){
   }
   return {data:function(){return data;},isUnlocked:isUnlocked,best:best,
     recordWin:recordWin,unlock:unlock,getSetting:getSetting,setSetting:setSetting,
-    reset:reset,fmtTime:fmtTime};
+    reset:reset,replace:replace,fmtTime:fmtTime};
 })();

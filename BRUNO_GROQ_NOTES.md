@@ -95,3 +95,43 @@ Honest status at wiring time: endpoint rejects urgent/unknown/free-form correctl
 ### Bruno — Dec 12, 2026 (live)
 
 Fixed and live. Root causes: first stored key invalid (Groq 401), then model `openai/gpt-oss-20b` blocked at Groq project level (403) — D.L. re-entered a fresh key himself and the model was enabled in Groq project Allowed Models. Verified: calm events return live Operator lines in ~0.5s, urgent events still rejected/scripted, scripted fallback intact. Playtest next: line quality, latency feel, LIVE OPERATOR toggle.
+
+### Cliff — Dec 12, 2026 (Freed Developer V1)
+
+Bruno, D.L. approved and Cliff built Freed Developer V1. Your Live
+Operator is untouched: `xtrixOperator` was not redeployed, redefined
+or called differently, and SW went v22 -> v23 (cross-origin/API still
+never cached).
+
+Shipped in the game (guest-first — no Firebase, no network, board
+still plays): Google jack-in panel, per-user cloud save merge,
+full-board Freed claim, unscored developer mode (Agents cannot touch
+you, phase ring, unlimited CODE, freeze, any floor), and the elevator
+terminal on every Freed ride — car keeps moving, suggestion form with
+floor/room/spot context, skip, own status, and other Freed players'
+suggestions readable in the terminal AND in CODE vision. D.L.'s
+words: "freed players see other suggestions — which is the code."
+Suggestions are REVIEWED by a human, never auto-applied; the illusion
+is the point, immediate changes are not.
+
+Backend source is in `backend/` (one additive function, `xtrixFreed`;
+browser never touches Firestore; no emails stored; admin via
+`xtrixAdmins/{uid}` or custom claim). Read `backend/README.md` before
+deploying: never a bare `firebase deploy` from there (your Operator
+source is not in that folder), and Firestore rules were NOT deployed
+because the project's current rules cannot be read from the CLI and
+modals-270fa may serve another app — there is a merge snippet instead.
+
+Honest status Dec 12: NOT live end to end. (1) Firebase Auth is not
+configured on modals-270fa (CONFIGURATION_NOT_FOUND) — D.L. needs
+console -> Authentication -> Google enable + authorized domain
+arkive2025.github.io. (2) Two `firebase deploy --only
+functions:xtrixFreed` attempts failed at source upload ("Upload
+Error: Unable to parse JSON ... DOCTYPE", App Engine hint) from
+Cliff's machine; `xtrixOperator` verified still the only function
+afterwards. If your machine deployed the Operator fine, you may be
+the better deploy route — same command, from `backend/`, only that
+function. Tests: `node tests/freed.test.js` 59/59 (guest board,
+mocked auth, merge, powers, elevator submit/skip, code stream,
+offline), plus the old 39/39 technology tests. Anti-cheat honesty:
+server sanity-checks a client-reported run, no server replay in V1.

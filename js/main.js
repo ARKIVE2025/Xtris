@@ -3,13 +3,24 @@
 
   function endDive(ok,title,text){
     if(window.JackPause)JackPause.resume();
-    if(ok&&window.JackSave&&window.JackLevels){
+    var devDive=!!(window.XtrixFreed&&XtrixFreed.developerMode());
+    if(ok&&window.JackSave&&window.JackLevels&&!devDive){
       var lvl=JackLevels.current();
       var score=Math.max(0,Math.round(1600-elapsed*2+totalHacks*60+throwsLeft*40-Math.floor(trace)));
       var res=JackSave.recordWin(lvl,elapsed,score);
       text='Meridian Office clear · Score '+score+' · Time '+JackSave.fmtTime(elapsed)+' · Best '+JackSave.fmtTime(res.best.time)+(res.newBest?' ★':'')+(res.unlockedNext?' · L'+(lvl+1)+' unlocked':'');
       if(JackLevels.setCurrent)JackLevels.setCurrent(1); /* retry = the whole board */
       JackLevels.refresh();
+    }else if(ok&&devDive){
+      text='Developer dive · unscored — best times stay honest.';
+      if(window.JackLevels&&JackLevels.setCurrent)JackLevels.setCurrent(1);
+    }
+    if(ok&&window.XtrixFreed&&window.XtrixFreedGame){
+      /* guest note / Freed claim; never blocks the result screen */
+      XtrixFreed.onWin(XtrixFreedGame.run()).then(function(note){
+        var t=document.getElementById('endText');
+        if(t&&note&&t.textContent.indexOf(note)<0)t.textContent=(t.textContent?t.textContent+' ':'')+note;
+      }).catch(function(){});
     }
     clearTimers();stopRain();stopGame();clearInput();
     document.querySelector('.overlay .inner').classList.remove('game-mode');
@@ -58,6 +69,7 @@
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){
+    if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return; /* elevator typing */
     if(!overlay.classList.contains('open'))return;
     if(e.key==='Escape'||e.code==='KeyP'){
       if(window.JackPause&&JackPause.paused)JackPause.resume();

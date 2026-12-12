@@ -30,6 +30,11 @@
   var codeVision={on:false,charge:100};
   var traceMsg={t50:false,t75:false,t100:false,cam:false};
   var termResultT=0;
+  /* Freed Developer: which floors this dive actually saw, so a Freed
+     claim means the whole board, not a lobby-only level select. */
+  var runInfo={startId:1,visited:[1]};
+  function freedDev(){return !!(window.XtrixFreed&&XtrixFreed.developerMode());}
+  function freedFrozen(){return !!(window.XtrixFreed&&XtrixFreed.frozen());}
   function runnerLook(){
     return (window.XtrixCharacters&&XtrixCharacters.runner().look)||
       {coat:'#181d1a',pants:'#10130f',skin:'#e0ac82',hair:'#0d0d0d',accent:'#46ff7a',longHair:false};
@@ -40,13 +45,15 @@
   function toggleCodeVision(){
     if(!gameRunning||dead||transition)return codeVision.on;
     if(codeVision.on){codeVision.on=false;}
-    else if(codeVision.charge>=25){codeVision.on=true;flash('CODE VISION','var(--green)');}
+    else if(freedDev()||codeVision.charge>=25){codeVision.on=true;flash(freedDev()?'CODE — THE SUGGESTIONS ARE THE CODE':'CODE VISION','var(--green)');}
     else flash('CODE VISION RECHARGING','var(--amber)');
     var b=document.getElementById('tC');if(b)b.classList.toggle('held',codeVision.on);
     return codeVision.on;
   }
   function updateCodeVision(dt){
-    if(codeVision.on){
+    if(codeVision.on&&freedDev()){
+      codeVision.charge=100; /* Freed read the system for as long as they like */
+    }else if(codeVision.on){
       codeVision.charge=Math.max(0,codeVision.charge-25*dt);
       if(!hunted)trace=Math.min(100,trace+1.5*dt);
       if(codeVision.charge<=0){codeVision.on=false;phone('codeLow');
@@ -151,11 +158,14 @@
     P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
     spawnWorkers();possess(pickHost(null));resetPlayerAnim();
     dead=false;hunted=trace>=100;
+    if(runInfo.visited.indexOf(LV.id)<0)runInfo.visited.push(LV.id);
     searchWrap.classList.add('hidden');
     setObjectiveText();
   }
   function resetGame(startId){
     trace=0;hunted=false;elapsed=0;totalHacks=0;transition=null;
+    runInfo={startId:startId||1,visited:[]};
+    if(window.XtrixFreed)XtrixFreed.closeElevator(false);
     codeVision={on:false,charge:100};traceMsg={t50:false,t75:false,t100:false,cam:false};termResultT=0;paintTerminal(null);
     if(window.JackPhone)JackPhone.reset();
     loadFloor(startId||1);
@@ -288,7 +298,7 @@
         }
       }else if(A.seekPhase==='check'){
         if(!moveToward(A,A.checkX,132,dt)){
-          if(A.sawHide&&P.hidden&&Math.abs(A.x-P.x)<40){
+          if(A.sawHide&&P.hidden&&Math.abs(A.x-P.x)<40&&!freedDev()){
             /* he watched you enter and you stayed: dragged out */
             dead=true;caughtT=0;P.hidden=false;P.searching=false;P.moving=false;
             A.dir=P.x>A.x?1:-1;searchWrap.classList.add('hidden');
@@ -317,7 +327,10 @@
       moveToward(A,A.target,100,dt);
     }
     syncHost();
-    if(Math.abs(A.x-P.x)<30&&!P.hidden){
+    if(freedDev()&&Math.abs(A.x-P.x)<46){
+      /* he reaches — and the code will not let him close his hand */
+      A.x=P.x+(A.x<P.x?-46:46);A.moving=false;syncHost();
+    }else if(Math.abs(A.x-P.x)<30&&!P.hidden){
       dead=true;caughtT=0;P.searching=false;P.moving=false;
       A.dir=P.x>A.x?1:-1;searchWrap.classList.add('hidden');
       flash('CAUGHT','var(--red)');phone('caught',true);
@@ -325,10 +338,28 @@
     }
   }
   function beginTransition(kind,toId){
-    transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,
-      dur:kind==='elevator'?3.0:1.2};
+    var devRide=(kind==='elevator'&&freedDev());
+    transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,devRide:devRide,
+      /* a Freed ride lasts as long as the writing does; submit/skip ends it */
+      dur:devRide?86400:(kind==='elevator'?3.0:1.2)};
     P.searching=false;P.moving=false;searchWrap.classList.add('hidden');
     if(typeof clearInput==='function')clearInput();
+    if(devRide){
+      var from=LV,near=null,best=1e9;
+      spots.forEach(function(s){var d=Math.abs(s.x-P.x);if(d<best){best=d;near=s;}});
+      var ctx={floorId:from.id,floorName:from.short,room:roomName(P.x),
+        spot:near?near.label:null,
+        toFloorName:(LEVELS_ALL[toId]||{}).short||'',
+        runner:window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM'};
+      setTimeout(function(){
+        if(transition&&transition.devRide&&window.XtrixFreed)
+          XtrixFreed.openElevator(ctx,function(){
+            if(transition&&transition.devRide)transition.dur=transition.t+0.6;});
+      },650); /* doors close first, then the terminal wakes */
+    }else if(kind==='elevator'&&window.XtrixFreed&&!XtrixFreed.isFreed()){
+      /* tease, no terminal: the panel is dark for the unFreed */
+      setTimeout(function(){if(transition)flash('DEVELOPER TERMINAL — DARK','var(--amber)');},900);
+    }
   }
   function updateTransition(dt){
     transition.t+=dt;
@@ -353,7 +384,7 @@
     }
   }
   function updateGame(dt){
-    elapsed+=dt;
+    if(!(transition&&transition.devRide))elapsed+=dt; /* writing time is not run time */
     if(transition){updatePlayerAnim(dt);updateTransition(dt);return;}
     if(caughtT>=0){caughtT+=dt;updatePlayerAnim(dt);if(caughtT>1.7)endDive(false,'Caught.','The Agent laid a hand on you.');return;}
     updateCodeVision(dt);checkTraceMsgs();
@@ -431,7 +462,7 @@
     if((A.transformed||A.state==='glitch')&&P.x<LV.escapeX+44){
       beginTransition('escape',Math.max(1,LV.id-1));return;
     }
-    if(!hunted){
+    if(!hunted&&!freedFrozen()){
       trace=Math.min(100,trace+dt*0.5+(P.searching?dt*1.7:0)+(P.sprinting?dt*0.9:0));
       if(trace>=100){hunted=true;flash('⚠ FOUND — RUN / HIDE','var(--red)');}
     }
@@ -442,7 +473,7 @@
         if(Math.abs(P.x-cc)<72){onCam=true;break;}
       }
     }
-    if(onCam){
+    if(onCam&&!freedFrozen()){
       trace=Math.min(100,trace+dt*5.5);
       if(elapsed-camWarnT>2.6){camWarnT=elapsed;flash('⚠ CAM','var(--amber)');if(!traceMsg.cam){traceMsg.cam=true;phone('camera');}}
       if(trace>=100&&!hunted){hunted=true;flash('⚠ FOUND — RUN / HIDE','var(--red)');}
@@ -451,8 +482,8 @@
     tracePct.textContent=Math.floor(trace)+'%'+(hunted?' ⚠':(onCam?' CAM':''));
     if(proj){proj.t+=dt/0.45;if(proj.t>=1){noise={x:proj.x1,age:0,wait:0};proj=null;flash('NOISE','var(--amber)');}}
     if(noise){noise.age+=dt;if(noise.age>10)noise=null;}
-    updateWorkers(dt);
-    updateAgent(dt);
+    if(!freedFrozen()){updateWorkers(dt);updateAgent(dt);}
+    /* frozen: the floor holds still, the Freed player walks it */
   }
   /* ---------- sprite + scenery drawing ---------- */
   function drawFigure(x,feet,dir,ph,o){
@@ -909,8 +940,8 @@
       return;
     }
     /* elevator: doors close, counter drops, code in the gap, doors open */
-    var close=tr.t<0.6?tr.t/0.6:(tr.t>2.4?Math.max(0,1-(tr.t-2.4)/0.6):1);
-    var shake=(tr.t>=0.6&&tr.t<=2.4)?Math.sin(tr.t*40)*1.5:0;
+    var close=tr.t<0.6?tr.t/0.6:(tr.t>tr.dur-0.6?Math.max(0,1-(tr.t-(tr.dur-0.6))/0.6):1);
+    var shake=(tr.t>=0.6&&tr.t<=tr.dur-0.6)?Math.sin(tr.t*40)*1.5:0; /* moving the whole Freed ride */
     gx.save();gx.translate(0,shake);
     gx.fillStyle='#141a16';
     gx.fillRect(0,0,GW/2*close,GH);gx.fillRect(GW-GW/2*close,0,GW/2*close,GH);
@@ -971,6 +1002,18 @@
     node(LV.escapeX,FLOOR-80,'#ffb340','ESCAPE ☎',true);
     if(LV.exit==='phone')node(LV.finalPhoneX,FLOOR-80,'#46ff7a','EXIT ☎',true);
     if(LV.exit==='elevator')node(LV.elevatorX,FLOOR-110,objectiveDone()?'#46ff7a':'rgba(255,179,64,.7)','ELEVATOR',objectiveDone());
+    /* Freed: the other developers' suggestions, readable in the code */
+    if(window.XtrixFreed){
+      var lines=XtrixFreed.codeLines();
+      if(lines.length){
+        gx.textAlign='left';gx.font='11px monospace';
+        gx.fillStyle='rgba(0,10,4,.72)';gx.fillRect(10,8,Math.min(GW-20,560),18+lines.length*15);
+        gx.fillStyle='#46ff7a';gx.fillText('// FREED CODE — REVIEWED BY A HUMAN, NEVER AUTO-SHIPPED',18,24);
+        gx.fillStyle='rgba(180,255,205,.92)';
+        lines.forEach(function(s,i){gx.fillText(s,18,42+i*15);});
+        gx.textAlign='center';
+      }
+    }
   }
   function codeLook(base,bright){
     if(!codeVision.on)return base;
@@ -1042,6 +1085,13 @@
     var rl=runnerLook();
     var pLook={coat:rl.coat,pants:rl.pants,skin:rl.skin,hair:rl.hair,accent:rl.accent,longHair:rl.longHair,agent:false,moving:P.moving,crouch:P.hidden};
     if(codeVision.on){pLook.coat='rgba(30,160,190,.85)';pLook.pants='rgba(20,110,140,.85)';pLook.skin='#eaffff';pLook.hair=rl.accent;}
+    if(freedDev()){
+      /* visible phase: the system can see you, it just cannot touch you */
+      gx.strokeStyle='rgba(55,224,255,'+(0.55+0.3*Math.sin(t*4))+')';gx.lineWidth=2;
+      gx.beginPath();gx.ellipse(P.x-cam,GROUND-46,30,52,0,0,7);gx.stroke();
+      gx.fillStyle='#37e0ff';gx.font='10px monospace';gx.textAlign='center';
+      gx.fillText('FREED',P.x-cam,GROUND-106);
+    }
     if(!drawRunnerSprite(P.x-cam,GROUND))drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
     if(P.hidden){
       gx.fillStyle='rgba(10,16,11,.38)';gx.fillRect(P.x-cam-28,GROUND-92,56,92);
@@ -1073,6 +1123,23 @@
     resizeGame();
     resetGame(startId);gameRunning=true;lastT=performance.now();
     cancelAnimationFrame(gameRaf);gameRaf=requestAnimationFrame(gameLoop);
+    if(window.XtrixFreed)XtrixFreed.refreshHud();
     flash(LV.name.toUpperCase(),'var(--green)');phone('diveStart');if(LV.objective==='escape')phone('lobby');
   }
   function stopGame(){gameRunning=false;codeVision.on=false;paintTerminal(null);if(window.JackPhone)JackPhone.reset();cancelAnimationFrame(gameRaf);searchWrap.classList.add('hidden');if(tSBtn)tSBtn.classList.remove('ready');if(tHBtn)tHBtn.classList.remove('ready');}
+
+  /* Freed Developer bridge — the only door freed.js has into the engine. */
+  window.XtrixFreedGame={
+    run:function(){return {startFloor:runInfo.startId,visited:runInfo.visited.slice(),
+      elapsed:elapsed,totalHacks:totalHacks,trace:trace,
+      developerMode:freedDev(),
+      runner:window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM'};},
+    goFloor:function(id){
+      if(!freedDev()||!LEVELS_ALL[id]||!gameRunning)return false;
+      transition=null;dead=false;caughtT=-1;hunted=false;
+      if(window.XtrixFreed)XtrixFreed.closeElevator(false);
+      loadFloor(id);flash(LV.name.toUpperCase()+' — FREED','var(--green)');
+      setObjectiveText();return true;},
+    context:function(){return {floorId:LV.id,floorName:LV.short,
+      room:P?roomName(P.x):null};}
+  };

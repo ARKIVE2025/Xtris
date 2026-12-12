@@ -1,6 +1,8 @@
 /* Jack In — keyboard + touch controls */
 "use strict";
   document.addEventListener('keydown',function(e){
+    /* typing in the elevator terminal (or any field) is not gameplay */
+    if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
     if(!overlay.classList.contains('open'))return;
     if(window.JackPause&&JackPause.paused)return;
     keys[e.code]=true;

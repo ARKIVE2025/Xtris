@@ -1,0 +1,345 @@
+/* XTRIX — Freed Developer V1 (client).
+   Play free as a guest, always: if Firebase, the network or this file's
+   backend fails for any reason, the board still plays and local save
+   still works. Registering (Google) is jacking in — it saves progress
+   per user. Reaching the ringing phone on a full registered board
+   makes you Freed: an actual developer of XTRIX, whose suggestions
+   are REVIEWED by a human. Nothing a player submits ever changes the
+   game by itself; the elevator terminal only feels like it might.
+   Freed players see each other's suggestions — that stream IS the code.
+   No email is stored or shown anywhere in here. */
+"use strict";
+window.XtrixFreed=(function(){
+  var SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+  var state={user:null,freed:false,freedName:null,isAdmin:false,
+    mode:false,frozen:false,suggestions:[],message:'',busy:false,cloudOk:null};
+  try{state.mode=localStorage.getItem('xtrix-freed-mode')!=='off';}catch(e){state.mode=true;}
+  var auth=null,built=false,applyingCloud=false,syncTimer=null,elevatorCtx=null,elevatorResume=null;
+
+  /* ---------- pure helpers (unit-tested) ---------- */
+  function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function mergeSave(local,cloud){
+    local=local||{};cloud=cloud||{};
+    var unlocked=[1];
+    [local.unlocked,cloud.unlocked].forEach(function(list){
+      (Array.isArray(list)?list:[]).forEach(function(n){
+        if(n>=1&&n<=4&&unlocked.indexOf(n)<0)unlocked.push(n);});});
+    var best={},ids={};
+    [local.best,cloud.best].forEach(function(b){if(b)Object.keys(b).forEach(function(k){ids[k]=1;});});
+    Object.keys(ids).forEach(function(id){
+      var a=local.best&&local.best[id],b=cloud.best&&cloud.best[id];
+      best[id]=!a?b:!b?a:{time:Math.min(a.time,b.time),score:Math.max(a.score,b.score)};});
+    return {v:1,unlocked:unlocked.sort(),best:best,
+      settings:Object.assign({},cloud.settings||{},local.settings||{})};
+  }
+  function codeLineFor(s){
+    return '// ['+String(s.status||'pending').toUpperCase()+'] '+
+      String(s.freedName||'FREED')+': '+String(s.title||'').slice(0,64);
+  }
+  function suggestionStreamHTML(items){
+    if(!items||!items.length)
+      return '<p class="freed-dim">// the code is quiet. nobody has written here yet.</p>';
+    return items.map(function(s){
+      var c=s.context||{};
+      return '<div class="freed-sug'+(s.mine?' mine':'')+'">'+
+        '<div class="freed-sug-head"><span class="freed-status st-'+escapeHtml(s.status)+'">'+
+        escapeHtml(String(s.status||'pending').toUpperCase())+'</span> '+
+        '<b>'+escapeHtml(s.freedName||'FREED')+'</b>'+(s.mine?' <span class="freed-dim">(you)</span>':'')+
+        ' <span class="freed-dim">'+escapeHtml(s.category||'')+
+        (c.floorName?' · '+escapeHtml(c.floorName):'')+(c.room?' · '+escapeHtml(c.room):'')+'</span></div>'+
+        '<div class="freed-sug-title">'+escapeHtml(s.title)+'</div>'+
+        '<div class="freed-sug-body">'+escapeHtml(s.details)+'</div></div>';
+    }).join('');
+  }
+
+  /* ---------- state the engine asks about ---------- */
+  function isFreed(){return !!state.freed;}
+  function developerMode(){return !!(state.freed&&state.mode);}
+  function frozen(){return !!(developerMode()&&state.frozen);}
+  function codeLines(){
+    if(!developerMode())return [];
+    return state.suggestions.slice(0,6).map(codeLineFor);
+  }
+
+  /* ---------- backend ---------- */
+  function api(action,payload){
+    if(!state.user)return Promise.reject(new Error('sign_in_required'));
+    return state.user.getIdToken().then(function(tok){
+      var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+      var timer=ctl?setTimeout(function(){ctl.abort();},9000):null;
+      return fetch(window.XTRIX_FREED_ENDPOINT,{method:'POST',
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
+        body:JSON.stringify(Object.assign({action:action},payload||{})),
+        signal:ctl?ctl.signal:undefined
+      }).then(function(r){
+        if(timer)clearTimeout(timer);
+        return r.json().catch(function(){return {};}).then(function(d){
+          if(!r.ok)throw new Error(d.error||('http_'+r.status));
+          return d;});
+      });
+    });
+  }
+  function applyProfile(d){
+    if(!d)return;
+    if(typeof d.freed==='boolean')state.freed=d.freed;
+    if('freedName' in d)state.freedName=d.freedName;
+    if(typeof d.isAdmin==='boolean')state.isAdmin=d.isAdmin;
+    if(d.save&&window.JackSave){
+      applyingCloud=true;
+      try{JackSave.replace(mergeSave(JackSave.data(),d.save));}catch(e){}
+      applyingCloud=false;
+      if(window.JackLevels)JackLevels.refresh();
+      if(window.XtrixCharacters)XtrixCharacters.refresh();
+    }
+    renderPanel();refreshHud();
+  }
+  function syncSave(){
+    if(!state.user||!window.JackSave)return Promise.resolve(null);
+    return api('syncSave',{save:JackSave.data()}).then(function(d){
+      state.cloudOk=true;applyProfile(d);return d;
+    }).catch(function(){state.cloudOk=false;renderPanel();return null;});
+    /* offline / backend not deployed yet: local save already has it */
+  }
+  function loadSuggestions(){
+    if(!state.freed&&!state.isAdmin)return Promise.resolve([]);
+    return api('listSuggestions').then(function(d){
+      state.suggestions=d.suggestions||[];return state.suggestions;
+    }).catch(function(){return state.suggestions;});
+  }
+  function onUser(user){
+    state.user=user||null;
+    if(!user){state.freed=false;state.freedName=null;state.isAdmin=false;
+      state.suggestions=[];state.frozen=false;renderPanel();refreshHud();return;}
+    syncSave().then(function(){return loadSuggestions();})
+      .then(function(){renderPanel();refreshHud();});
+  }
+
+  /* ---------- auth (lazy, failure = guest) ---------- */
+  function loadScript(src){
+    return new Promise(function(resolve,reject){
+      var s=document.createElement('script');s.src=src;s.async=true;
+      s.onload=resolve;s.onerror=reject;
+      setTimeout(reject,8000);document.head.appendChild(s);});
+  }
+  function ensureAuth(){
+    if(auth)return Promise.resolve(auth);
+    var ready=(window.firebase&&window.firebase.auth)?Promise.resolve()
+      :loadScript(SDK+'firebase-app-compat.js')
+        .then(function(){return loadScript(SDK+'firebase-auth-compat.js');});
+    return ready.then(function(){
+      if(!window.firebase||!window.XTRIX_FIREBASE_CONFIG)throw new Error('no_firebase');
+      if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(window.XTRIX_FIREBASE_CONFIG);
+      auth=firebase.auth();
+      auth.onAuthStateChanged(onUser);
+      return auth;
+    });
+  }
+  function signIn(){
+    state.message='Opening Google sign-in…';renderPanel();
+    return ensureAuth().then(function(a){
+      return a.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    }).then(function(){state.message='';renderPanel();})
+    .catch(function(e){
+      var code=(e&&e.code)||'';
+      state.message=(code==='auth/operation-not-allowed'||code==='auth/configuration-not-found')
+        ? 'Google sign-in is not switched on yet in Firebase (Authentication → Sign-in method → Google). Guest play still works.'
+        : code==='auth/unauthorized-domain'
+        ? 'This domain is not authorized in Firebase Authentication settings yet. Guest play still works.'
+        : code==='auth/popup-closed-by-user' ? ''
+        : 'Sign-in did not go through. Guest play still works — try again when you are online.';
+      renderPanel();
+    });
+  }
+  function signOut(){
+    if(auth)auth.signOut().catch(function(){});
+    onUser(null);
+  }
+
+  /* ---------- win / freed ---------- */
+  function onWin(run){
+    if(developerMode())
+      return Promise.resolve('Developer dive — unscored. The Agents could not touch you.');
+    if(!state.user)
+      return Promise.resolve('Guest dive. Jack in with Google and clear the whole board registered to become Freed.');
+    if(state.freed)return syncSave().then(function(){return 'Freed. The elevator terminal is yours on the next dive.';});
+    return api('claimFreed',{run:run}).then(function(d){
+      applyProfile(d);return loadSuggestions();
+    }).then(function(){
+      return 'YOU ARE FREED. You are a developer of XTRIX now — write code in the elevator. A human reviews every suggestion; nothing changes by itself.';
+    }).catch(function(e){
+      return (e&&e.message==='not_full_board')
+        ? 'Out — but Freed takes the whole board, floor 1 to the ringing phone, in one registered dive.'
+        : 'Out. The Freed claim could not reach the ship (offline?) — clear it again while signed in.';
+    });
+  }
+
+  /* ---------- elevator terminal ---------- */
+  function el(id){return document.getElementById(id);}
+  function closeElevator(resume){
+    var box=el('freedTerminal');if(box)box.classList.add('hidden');
+    var r=elevatorResume;elevatorResume=null;elevatorCtx=null;
+    if(resume&&r)r();
+  }
+  function openElevator(ctx,resume){
+    elevatorCtx=ctx||{};elevatorResume=resume||null;
+    var box=el('freedTerminal');
+    if(!box){closeElevator(true);return;} /* never trap the player in the car */
+    box.classList.remove('hidden');
+    var c=elevatorCtx;
+    el('freedCtx').textContent='// '+(c.floorName||'')+(c.room?' · '+c.room:'')+
+      (c.spot?' · near '+c.spot:'')+'  →  '+(c.toFloorName||'');
+    el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
+    el('freedFormMsg').textContent='';
+    el('freedTitle').value='';el('freedDetails').value='';
+    el('freedSubmit').disabled=false;el('freedSkip').textContent='SKIP — RIDE ON';
+    loadSuggestions().then(function(){
+      if(el('freedTerminal')&&!el('freedTerminal').classList.contains('hidden'))
+        el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
+    });
+  }
+  function submitSuggestion(){
+    var msg=el('freedFormMsg'),btn=el('freedSubmit');
+    btn.disabled=true;msg.textContent='Writing into the code…';
+    var c=elevatorCtx||{};
+    return api('submitSuggestion',{
+      category:el('freedCategory').value,
+      title:el('freedTitle').value,details:el('freedDetails').value,
+      context:{floorId:c.floorId,room:c.room,spot:c.spot,runner:c.runner}
+    }).then(function(d){
+      if(d.suggestion)state.suggestions.unshift(d.suggestion);
+      el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
+      msg.textContent='In the code, PENDING. A human reviews it — the game does not change by itself, even if the car feels like it did.';
+      el('freedSkip').textContent='CONTINUE RIDE ▶';
+    }).catch(function(e){
+      btn.disabled=false;
+      var m=e&&e.message;
+      msg.textContent=m==='daily_limit'?'Daily limit reached (6). Ride on — write tomorrow.'
+        :m==='too_fast'?'Too fast. Give the code a few seconds.'
+        :m==='no_emails'?'No email addresses in the code, please.'
+        :m==='details_too_short'?'Say a little more — what should change, and why?'
+        :m==='title_too_short'?'Give it a short title.'
+        :'Could not reach the ship (offline?). Your words are still in the box — try again, or ride on.';
+    });
+  }
+
+  /* ---------- UI ---------- */
+  function renderPanel(){
+    var box=el('freedPanel');if(!box)return;
+    var h='';
+    if(!state.user){
+      h='<p class="freed-dim">Playing as a guest — free, local save only.</p>'+
+        '<button type="button" class="btn" id="freedSignIn">JACK IN WITH GOOGLE — SAVE MY PROGRESS</button>'+
+        '<p class="freed-dim">Clear the whole board registered and you become Freed: an actual developer of XTRIX.</p>';
+    }else if(!state.freed){
+      h='<p>Jacked in.'+(state.cloudOk===false?
+        ' Cloud save is not reachable yet — playing on local save.':
+        ' Progress saves to your account.')+'</p>'+
+        '<p class="freed-dim">Clear the whole board — floor 1 to the ringing phone — to become Freed.</p>'+
+        '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
+    }else{
+      h='<p><b>FREED'+(state.freedName?' — '+escapeHtml(state.freedName):'')+'</b> · developer of XTRIX</p>';
+      if(!state.freedName)
+        h+='<label class="freed-dim">Your Freed name (shown in the code, never your email) '+
+           '<input id="freedNameInput" maxlength="24" autocomplete="off" /></label> '+
+           '<button type="button" class="btn" id="freedNameSave">SAVE NAME</button>';
+      h+='<label class="freed-toggle"><input type="checkbox" id="freedModeBox"'+
+         (state.mode?' checked':'')+' /> DEVELOPER MODE — Agents cannot touch you, unlimited CODE, freeze, any floor, elevator terminal. Developer dives are unscored.</label>'+
+         '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
+    }
+    if(state.message)h+='<p class="freed-msg">'+escapeHtml(state.message)+'</p>';
+    box.innerHTML=h;
+    var si=el('freedSignIn');if(si)si.addEventListener('click',signIn);
+    var so=el('freedSignOut');if(so)so.addEventListener('click',signOut);
+    var mb=el('freedModeBox');
+    if(mb)mb.addEventListener('change',function(){
+      state.mode=mb.checked;state.frozen=false;
+      try{localStorage.setItem('xtrix-freed-mode',state.mode?'on':'off');}catch(e){}
+      refreshHud();});
+    var ns=el('freedNameSave');
+    if(ns)ns.addEventListener('click',function(){
+      api('setFreedName',{freedName:el('freedNameInput').value})
+        .then(applyProfile)
+        .catch(function(){state.message='That name did not save — 2-24 letters, numbers, spaces.';renderPanel();});
+    });
+  }
+  function refreshHud(){
+    var hud=el('freedHud');if(!hud)return;
+    hud.classList.toggle('hidden',!developerMode());
+    var f=el('freedFreeze');
+    if(f){f.textContent=state.frozen?'▶ UNFREEZE':'❄ FREEZE';f.classList.toggle('held',state.frozen);}
+  }
+  function buildUI(){
+    if(!document.body||built)return; built=true;
+    var panel=document.createElement('div');
+    panel.id='freedPanel';panel.className='freed-panel';
+    panel.setAttribute('aria-label','Account and Freed developer status');
+    var links=document.querySelector('.start-links');
+    if(links&&links.parentNode)links.parentNode.insertBefore(panel,links);
+    else document.body.appendChild(panel);
+
+    var wrap=document.querySelector('.game-wrap');
+    if(wrap){
+      var hud=document.createElement('div');
+      hud.id='freedHud';hud.className='freed-hud hidden';
+      hud.innerHTML='<span class="freed-tag">FREED · UNSCORED</span>'+
+        '<button type="button" id="freedFreeze">❄ FREEZE</button>'+
+        [1,2,3,4].map(function(n){
+          return '<button type="button" data-freed-floor="'+n+'" aria-label="Go to floor '+n+'">L'+n+'</button>';}).join('');
+      wrap.appendChild(hud);
+      el('freedFreeze').addEventListener('click',function(){
+        state.frozen=!state.frozen;refreshHud();});
+      hud.querySelectorAll('[data-freed-floor]').forEach(function(b){
+        b.addEventListener('click',function(){
+          if(developerMode()&&window.XtrixFreedGame)
+            XtrixFreedGame.goFloor(Number(b.getAttribute('data-freed-floor')));});
+      });
+      var term=document.createElement('div');
+      term.id='freedTerminal';term.className='freed-terminal hidden';
+      term.setAttribute('role','dialog');
+      term.setAttribute('aria-label','Elevator developer terminal');
+      term.innerHTML=
+        '<div class="freed-term-head">▼ ELEVATOR // DEVELOPER TERMINAL <span class="freed-dim">the car is moving. so is the code.</span></div>'+
+        '<div id="freedCtx" class="freed-dim"></div>'+
+        '<div id="freedStream" class="freed-stream" aria-label="Suggestions from Freed players — the code"></div>'+
+        '<div class="freed-form">'+
+        '<label>WHAT <select id="freedCategory">'+
+        ['bug','floor','agent','ability','story','controls','sound','other'].map(function(c){
+          return '<option value="'+c+'">'+c.toUpperCase()+'</option>';}).join('')+
+        '</select></label>'+
+        '<label>TITLE <input id="freedTitle" maxlength="80" autocomplete="off" placeholder="one line, like code" /></label>'+
+        '<label>DETAILS <textarea id="freedDetails" maxlength="800" rows="3" placeholder="What should change here, and why? A human reviews this. Nothing ships by itself."></textarea></label>'+
+        '<p id="freedFormMsg" class="freed-msg" aria-live="polite"></p>'+
+        '<div class="freed-btns"><button type="button" class="btn primary" id="freedSubmit">WRITE IT INTO THE CODE</button>'+
+        '<button type="button" class="btn" id="freedSkip">SKIP — RIDE ON</button></div></div>';
+      wrap.appendChild(term);
+      el('freedSubmit').addEventListener('click',submitSuggestion);
+      el('freedSkip').addEventListener('click',function(){closeElevator(true);});
+      /* typing must never drive the Runner */
+      ['keydown','keyup'].forEach(function(t){
+        term.addEventListener(t,function(e){e.stopPropagation();});});
+    }
+    renderPanel();refreshHud();
+  }
+  function init(){
+    buildUI();
+    /* Returning registered players get their session back quietly;
+       any failure simply leaves a working guest game. */
+    ensureAuth().catch(function(){});
+  }
+  if(typeof window!=='undefined'&&window.addEventListener)
+    window.addEventListener('xtrix-save',function(){
+      if(applyingCloud||!state.user)return;
+      clearTimeout(syncTimer);syncTimer=setTimeout(syncSave,1500);});
+  if(typeof document!=='undefined'){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+    else init();
+  }
+  return {isFreed:isFreed,developerMode:developerMode,frozen:frozen,
+    codeLines:codeLines,onWin:onWin,openElevator:openElevator,
+    closeElevator:closeElevator,refreshHud:refreshHud,signIn:signIn,
+    signOut:signOut,syncSave:syncSave,
+    /* pure helpers, exported for the runtime tests */
+    mergeSave:mergeSave,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
+    suggestionStreamHTML:suggestionStreamHTML};
+})();

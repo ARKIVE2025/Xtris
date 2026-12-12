@@ -1,0 +1,91 @@
+/* XTRIX Freed Developer — pure validation/merge helpers (no Firebase here,
+   so they can be unit-tested with plain node). */
+"use strict";
+const CATEGORIES=["bug","floor","agent","ability","story","controls","sound","other"];
+const STATUSES=["pending","approved","rejected","shipped"];
+const FLOORS={1:"OFFICE",2:"SECURITY",3:"SERVERS",4:"LOBBY"};
+function clampStr(v,max){
+  if(typeof v!=="string")return "";
+  return v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").trim().slice(0,max);
+}
+function looksLikeEmail(s){return /[^\s@]+@[^\s@]+\.[^\s@]{2,}/.test(String(s||""));}
+function sanitizeSave(input){
+  const d=(input&&typeof input==="object")?input:{};
+  const unlocked=Array.isArray(d.unlocked)
+    ? [...new Set(d.unlocked.filter(n=>Number.isInteger(n)&&n>=1&&n<=4))] : [];
+  if(!unlocked.includes(1))unlocked.push(1);
+  unlocked.sort();
+  const best={};
+  if(d.best&&typeof d.best==="object"){
+    for(const id of [1,2,3,4]){
+      const b=d.best[id]||d.best[String(id)];
+      if(b&&isFinite(b.time)&&isFinite(b.score)){
+        best[String(id)]={time:Math.max(0,Math.min(86400,Number(b.time))),
+          score:Math.max(0,Math.min(100000,Math.round(Number(b.score))))};
+      }
+    }
+  }
+  const s=(d.settings&&typeof d.settings==="object")?d.settings:{};
+  const settings={};
+  if(s.runner==="runnerM"||s.runner==="runnerF")settings.runner=s.runner;
+  for(const k of ["music","sfx","vibration","liveOperator"])
+    if(typeof s[k]==="boolean")settings[k]=s[k];
+  return {v:1,unlocked,best,settings};
+}
+/* Union merge: never wipes progress from either side. `incoming`
+   settings win (the device the player is on right now). */
+function mergeSave(existing,incoming){
+  const a=sanitizeSave(existing),b=sanitizeSave(incoming);
+  const best={};
+  for(const id of new Set([...Object.keys(a.best),...Object.keys(b.best)])){
+    const x=a.best[id],y=b.best[id];
+    best[id]=!x?y:!y?x:{time:Math.min(x.time,y.time),score:Math.max(x.score,y.score)};
+  }
+  return {v:1,
+    unlocked:[...new Set([...a.unlocked,...b.unlocked])].sort(),
+    best,settings:{...a.settings,...b.settings}};
+}
+function sanitizeFreedName(v){
+  const n=clampStr(v,24).replace(/\s+/g," ");
+  if(n.length<2||looksLikeEmail(n))return null;
+  if(!/^[\p{L}\p{N} _.\-]+$/u.test(n))return null;
+  return n;
+}
+/* Honest limits: the run is client-reported. This checks the claim is
+   a plausible FULL board (started floor 1, saw 1-4, security hacks
+   done, time a human could do it in) and that the caller is signed in.
+   It is not server replay — a determined cheater calling the API by
+   hand can still forge a plausible run. Real anti-cheat needs the
+   server simulating the board, which V1 does not do. */
+function validateFreedClaim(run){
+  if(!run||typeof run!=="object")return "no_run";
+  if(run.startFloor!==1)return "not_full_board";
+  const visited=Array.isArray(run.visited)?run.visited:[];
+  for(const f of [1,2,3,4])if(!visited.includes(f))return "not_full_board";
+  if(run.developerMode) return "developer_mode";
+  const e=Number(run.elapsed);
+  if(!isFinite(e)||e<45||e>14400)return "implausible_time";
+  const h=Number(run.totalHacks);
+  if(!Number.isInteger(h)||h<3||h>30)return "implausible_hacks";
+  const t=Number(run.trace);
+  if(!isFinite(t)||t<0||t>100)return "implausible_trace";
+  if(run.runner!=="runnerM"&&run.runner!=="runnerF")return "bad_runner";
+  return null;
+}
+function validateSuggestion(input){
+  const d=(input&&typeof input==="object")?input:{};
+  const category=CATEGORIES.includes(d.category)?d.category:null;
+  const title=clampStr(d.title,80),details=clampStr(d.details,800);
+  if(!category)return {error:"bad_category"};
+  if(title.length<3)return {error:"title_too_short"};
+  if(details.length<10)return {error:"details_too_short"};
+  if(looksLikeEmail(title)||looksLikeEmail(details))return {error:"no_emails"};
+  const c=(d.context&&typeof d.context==="object")?d.context:{};
+  const floorId=[1,2,3,4].includes(c.floorId)?c.floorId:null;
+  return {value:{category,title,details,context:{
+    board:"meridian",floorId,floorName:floorId?FLOORS[floorId]:null,
+    room:clampStr(c.room,40)||null,spot:clampStr(c.spot,60)||null,
+    runner:(c.runner==="runnerM"||c.runner==="runnerF")?c.runner:null}}};
+}
+module.exports={CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
+  mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion};

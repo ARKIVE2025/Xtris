@@ -61,4 +61,22 @@ and is capped after an emergency jack-out. No abilities yet (Phase 2).
 - `assets/` — ship/chair art, PWA icons
 - `manifest.webmanifest` + `sw.js` — installable PWA, offline after first load
 
+## Freed Developer V1
+
+- **Guest play is free and always works** — no account, no network needed.
+- **Jack in with Google** to save progress per user (runner, unlocks,
+  best, settings; local save merges, never wipes).
+- Clear the **whole board registered** — floor 1 to the ringing phone —
+  and you are **Freed**: an actual developer of XTRIX.
+- Freed developer mode (unscored): Agents cannot touch you (visible
+  phase ring), unlimited CODE, freeze/inspect the floor, any floor.
+- **The elevator is the dev room.** Every Freed ride, the car keeps
+  moving and a terminal opens: write a suggestion with the floor/room
+  you just came from, or skip. Freed players see each other's
+  suggestions in the terminal and in CODE vision — that stream is the
+  code. **A human reviews everything; nothing submitted ever changes
+  the game by itself.** It only feels like it might.
+- Backend: one additive Cloud Function (`backend/`, read its README
+  before deploying anything — especially the rules and Operator warnings).
+
 Managed by Bruno.
