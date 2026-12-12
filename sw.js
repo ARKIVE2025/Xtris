@@ -1,6 +1,6 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v24';
+var CACHE='jack-in-v25';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css',
