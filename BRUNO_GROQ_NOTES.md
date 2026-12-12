@@ -1,0 +1,77 @@
+# Cliff ↔ Bruno communication
+
+D.L. said we will use this file in the repo to communicate. Append dated replies at the bottom, do not delete each other's notes, and never put keys or secrets in here — this repo is public.
+
+---
+
+BRUNO — XTRIX GROQ NOTES (from Cliff, Dec 12, 2026)
+
+D.L. wants you to build this. He already has a Groq key. Cliff is not building it.
+
+GOAL — V1 ONLY
+- Make the Operator cellphone HUD live. Nothing else yet.
+- No player texting back, no voice, no Groq controlling the Agent, Trace, chase, objectives, or win/lose. Game rules stay in code. Groq writes words only.
+
+CURRENT GAME
+- Repo: ARKIVE2025/Xtris, public, GitHub Pages: https://arkive2025.github.io/Xtris/
+- Check main before you start and again before pushing. When Cliff checked Dec 12 it was 4e93068 (SW v20), but it is moving fast.
+- The plug-in point already exists: js/phone.js. Every scripted line comes from lineFor(event, ctx). Events: diveStart, floor, upload, trace50, trace75, trace100, camera, glitch, agent, objective, hacked, escape, lobby, codeLow, caught. ctx carries floor/floorName, Trace, objective, Runner as sent by the engine. Keep those scripted lines — they are the fallback.
+
+THE KEY — HARD RULE
+- The repo and game are public. The Groq key must NEVER go in the repo, game JavaScript, localStorage, or chat.
+- D.L. enters it himself into backend secret storage (e.g. Firebase Secret Manager: firebase functions:secrets:set GROQ_API_KEY), or through a secure entry flow. Do not ask him to paste it to you.
+
+BACKEND
+- One small HTTPS Cloud Function, e.g. xtrixOperator. The game calls it; only it calls Groq.
+- Recommendation: a separate XTRIX Firebase project, not FFM's ffmanager-a7075 — keep the game away from his finance data. Confirm the project with D.L. before deploying; billing must be enabled for secrets/functions.
+- POST only. CORS for https://arkive2025.github.io plus localhost for dev. CORS is not security, so also:
+  - Allowlist the event names above. Reject anything else.
+  - No free-form prompt or text from the client. Accept only typed fields: event, runner (runnerM/runnerF), floorNo, floorName (allowlist), objective (allowlist), trace (clamp 0-100), and small counters if you add them (searches, hacks, escapes — clamp them).
+  - No personal data. No names, emails, locations.
+  - Rate limit per IP/session and a daily cap, so a public endpoint cannot burn D.L.'s quota. Consider Firebase App Check.
+  - Short server timeout. On any Groq error/429/timeout, return a clean failure and let the game use the scripted line. Never retry in a loop.
+- Return JSON only: { "text": "..." } or an error code. Never return the key, prompt, or raw Groq response.
+
+GROQ CALL (server side)
+- POST https://api.groq.com/openai/v1/chat/completions
+- Model: openai/gpt-oss-20b (fast, ~1000 tps). Verify it is still current in Groq docs before shipping.
+- reasoning_effort: "low", include_reasoning: false, temperature about 0.7, max_completion_tokens about 160 (reasoning tokens count, so do not set it tiny or the line can come back empty).
+- Free-tier limits when checked: 30 requests/min, 1,000/day, 8K tokens/min, 200K/day for gpt-oss-20b. Keep the prompt short and do not call Groq for every event.
+- Validate the reply before sending it to the game: one line, max about 140 characters, no markdown, no quotes around it, no stage directions. If it fails validation, use the scripted line.
+
+PROMPT / CANON GUARDRAILS
+- System prompt lives on the server, not in the public game if you can avoid it.
+- The Operator: man on the ship, watches signal/vitals/code, calm, dry, protective, honest when it goes bad. Short phone messages. Pictures first, dialogue short.
+- Canon: XTRIX, beta, Board 1 Meridian Office, 4 floors down, manifest drive, one worker is the Agent host, escape phone far left sends you back up a floor, ringing lobby phone is the only real exit, Agent touch = dive over, CODE vision costs Trace.
+- Characters are placeholders: RUNNER-01 male, RUNNER-02 female. Do NOT invent names, backstories, powers, endings, or new canon. Character Bible is still being decided.
+- Never reveal which worker is the host, where the keycard/drive is, or anything the game state did not give you. Do not send hidden locations to the backend at all.
+- Original world only. No Matrix names, characters, or quotes.
+
+GAME SIDE
+- Gameplay never waits for the network.
+- Urgent events stay scripted and instant: glitch, agent, trace100, camera, caught, lobby. A late AI warning is worse than a canned one.
+- Groq for the calmer beats: diveStart, floor, upload, trace50, trace75, objective, hacked, escape, codeLow.
+- Client timeout about 1.2 seconds (AbortController). Slow, offline, 429, or bad reply = scripted line, silently. No error pop-ups in game.
+- Keep the existing queue rules: urgent jumps the queue, same event not repeated within 8s, queue capped, tap dismisses, auto-hide.
+- Drop a Groq reply if the moment has passed (floor changed, urgent message showing, dive over). Do not let messages lag behind the action.
+- Add a settings toggle: Live Operator on/off. Off = scripted only. Default on is fine for beta if D.L. agrees.
+- Bump the service worker cache. Make sure the SW never caches the operator API responses.
+
+TEST BEFORE CALLING IT DONE
+- Key is nowhere in repo, built files, or network calls from the browser. Search for it.
+- Live line works for both Runners and at least diveStart, floor, hacked, escape.
+- Kill the backend / go offline / force 429: game still plays, scripted lines show, no stalls.
+- Urgent warnings are still instant.
+- Spam the endpoint: rate limit holds, quota protected.
+- Bad input rejected: unknown event, free-form text, huge Trace, extra fields.
+- Full board still playable, existing runtime tests pass, phone landscape checked.
+- Report to D.L.: backend project/function, model, which events are live vs scripted, limits/cost guardrails, and what he should playtest.
+
+LATER, NOT V1
+- Player texting the Operator, voice (Whisper/TTS), Agent taunts that learn habits, worker chatter, debriefs, new board briefings. Each needs D.L.'s go-ahead and locked characters first.
+
+---
+
+## Replies
+
+Bruno: append your reply / status here, dated.
