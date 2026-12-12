@@ -1,11 +1,11 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v20';
+var CACHE='jack-in-v21';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css',
   'levels/level1.js','levels/level2.js','levels/level3.js','levels/level4.js',
-  'js/save.js','js/runner-art.js','js/characters.js','js/runner-sprites.js','js/agent-sprites.js','js/phone.js','js/ship.js','js/overlay.js','js/game.js','js/controls.js','js/pause.js','js/levelselect.js','js/intro.js','js/main.js','js/music.js','js/settings-sfx.js',
+  'js/save.js','js/runner-art.js','js/characters.js','js/runner-sprites.js','js/agent-sprites.js','js/phone.js','js/operator-live.js','js/ship.js','js/overlay.js','js/game.js','js/controls.js','js/pause.js','js/levelselect.js','js/intro.js','js/main.js','js/music.js','js/settings-sfx.js',
   'assets/icon.svg','assets/xtrix-logo.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','assets/ship-bridge.svg','assets/operator-chair.svg','assets/cybermatrix.mp3.b64'
 ];
 self.addEventListener('install',function(e){
@@ -18,11 +18,14 @@ self.addEventListener('activate',function(e){
 });
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
+  /* Live Operator API: network only, never cached. */
+  var reqUrl=new URL(e.request.url);
+  if(reqUrl.origin!==self.location.origin||/xtrixOperator|operator/i.test(reqUrl.pathname))return;
   /* Code/pages: network first, cache only as the offline fallback.
      Never revalidate files into the versioned cache one at a time, or
      a deploy can mix new index.html with old js/ (seen live: new
      mission text, old "FIND DRIVE" HUD). Big assets stay cache-first. */
-  var isAsset=new URL(e.request.url).pathname.indexOf('/assets/')>=0;
+  var isAsset=reqUrl.pathname.indexOf('/assets/')>=0;
   e.respondWith(
     caches.match(e.request,{ignoreSearch:true}).then(function(hit){
       if(isAsset&&hit)return hit;

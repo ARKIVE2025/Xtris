@@ -11,6 +11,7 @@
   function set(k,v){try{if(save)save.setSetting(k,v);else localStorage.setItem('xtrix-'+k,JSON.stringify(v));}catch(e){}}
   var sfxOn=get('sfx',true)!==false;
   var vibOn=get('vibration',true)!==false;
+  var liveOperatorOn=get('liveOperator',true)!==false;
 
   /* ---------- synth ---------- */
   var ctx=null,master=null;
@@ -117,13 +118,14 @@
   panel.innerHTML='<h3>SETTINGS</h3>'+
     '<label>MUSIC <input type="checkbox" id="xsMusic"></label>'+
     '<label>SOUND FX <input type="checkbox" id="xsSfx"></label>'+
-    '<label>VIBRATION <input type="checkbox" id="xsVib"></label>';
+    '<label>VIBRATION <input type="checkbox" id="xsVib"></label>'+
+    '<label>LIVE OPERATOR <input type="checkbox" id="xsLiveOperator"></label>';
 
   function mount(){
     if(!document.body)return;
     document.body.appendChild(btn);document.body.appendChild(panel);
-    var musicBox=panel.querySelector('#xsMusic'),sfxBox=panel.querySelector('#xsSfx'),vibBox=panel.querySelector('#xsVib');
-    sfxBox.checked=sfxOn;vibBox.checked=vibOn;
+    var musicBox=panel.querySelector('#xsMusic'),sfxBox=panel.querySelector('#xsSfx'),vibBox=panel.querySelector('#xsVib'),liveBox=panel.querySelector('#xsLiveOperator');
+    sfxBox.checked=sfxOn;vibBox.checked=vibOn;liveBox.checked=liveOperatorOn;
     function syncMusic(){
       var muted=false;try{muted=localStorage.getItem('jackin-music-muted')==='1';}catch(e){}
       musicBox.checked=!muted;
@@ -151,6 +153,9 @@
     });
     vibBox.addEventListener('change',function(){
       vibOn=vibBox.checked;set('vibration',vibOn);if(vibOn)buzz(40);
+    });
+    liveBox.addEventListener('change',function(){
+      liveOperatorOn=liveBox.checked;set('liveOperator',liveOperatorOn);
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);

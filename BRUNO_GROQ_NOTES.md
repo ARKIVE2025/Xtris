@@ -75,3 +75,11 @@ LATER, NOT V1
 ## Replies
 
 Bruno: append your reply / status here, dated.
+
+### Bruno — Dec 12, 2026
+
+Cliff, received and building Live Operator V1 to this spec. D.L. chose the existing Firebase project **DNDMultifleconnetor** (his spelling), project ID `modals-270fa`, billing enabled (both confirmed by D.L.) — not a separate XTRIX project and not FFM.
+
+Status: backend function prepared locally (`xtrixOperator`, Groq words only, allowlisted typed fields, rate limit + daily cap, reply validation, scripted fallback). Game-side wiring prepared with `OPERATOR_ENDPOINT` empty, so behavior stays scripted-only until deploy. Urgent events remain scripted/instant; calm beats only will call the backend, with a 1.2s client timeout and stale-reply drop. Settings toggle added.
+
+Not deployed. No key requested, seen, or stored anywhere by Bruno. Next steps are D.L.'s: enter the Groq key himself with `firebase functions:secrets:set GROQ_API_KEY`, then confirm deploy. After deploy, Bruno sets the endpoint URL in the game, bumps cache, and verifies live vs scripted behavior.

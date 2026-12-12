@@ -51,6 +51,15 @@ window.JackPhone=(function(){
      the queue is capped so messages never lag behind the action */
   function send(event,ctx,urgent){
     var text=lineFor(event,ctx);if(!text)return null;
+    return enqueue(event,text,ctx,urgent);
+  }
+  /* Live Operator plug-in: same queue/dedupe rules, supplied text.
+     Words only; urgent still jumps the queue. */
+  function sendText(event,text,ctx,urgent){
+    if(!text)return null;
+    return enqueue(event,text,ctx,urgent);
+  }
+  function enqueue(event,text,ctx,urgent){
     var now=Date.now();
     if(event===lastKey&&now-lastAt<8000&&!urgent)return null;
     lastKey=event;lastAt=now;
@@ -67,6 +76,6 @@ window.JackPhone=(function(){
   function wire(){var b=el();if(b)b.addEventListener('pointerdown',function(e){e.preventDefault();dismiss();});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);
   else wire();
-  return {send:send,dismiss:dismiss,reset:reset,lineFor:lineFor,lines:LINES,
+  return {send:send,sendText:sendText,dismiss:dismiss,reset:reset,lineFor:lineFor,lines:LINES,
     current:function(){return showing;},queued:function(){return queue.length;}};
 })();
