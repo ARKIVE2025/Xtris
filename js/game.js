@@ -429,6 +429,50 @@
     if(o.agent){gx.strokeStyle='#3a3a3a';gx.lineWidth=1;gx.beginPath();gx.moveTo(7,-88+cr);gx.quadraticCurveTo(12,-79+cr,8,-71+cr);gx.stroke();}
     gx.restore();
   }
+
+  /* Runner sprites: one repaired pose per state. This is pose switching
+     with a restrained bob, not a full walk/run animation cycle. */
+  var spriteImgs={},spriteTints={};
+  function runnerPose(){
+    if(caughtT>=0)return 'caught';
+    if(P.hidden)return 'crouch';
+    if(P.searching)return P.term?'hack':'search';
+    if(P.sprinting)return 'run';
+    if(P.moving)return 'walk';
+    return 'idle';
+  }
+  function spriteImage(id,pose){
+    var key=id+':'+pose;
+    if(spriteImgs[key])return spriteImgs[key];
+    var d=window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose];
+    if(!d||typeof Image==='undefined')return null;
+    var img=new Image();img._failed=false;
+    img.onerror=function(){img._failed=true;};img.src=d.src;
+    spriteImgs[key]=img;return img;
+  }
+  function tintedSprite(key,img){
+    if(spriteTints[key])return spriteTints[key];
+    var c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    var x=c.getContext('2d');x.drawImage(img,0,0);
+    x.globalCompositeOperation='source-in';x.fillStyle='rgba(55,224,255,.88)';x.fillRect(0,0,c.width,c.height);
+    spriteTints[key]=c;return c;
+  }
+  function drawRunnerSprite(x,feet){
+    var id=window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM';
+    var pose=runnerPose();
+    var d=window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose];
+    var img=spriteImage(id,pose);
+    if(!d||!img||img._failed||!img.complete||!img.naturalWidth)return false;
+    var bob=pose==='walk'?-Math.abs(Math.sin(P.phase))*2:
+      pose==='run'?-7-Math.abs(Math.sin(P.phase))*3:0;
+    gx.save();gx.translate(x,feet);
+    gx.fillStyle='rgba(0,0,0,.45)';gx.beginPath();gx.ellipse(0,5,22,5,0,0,7);gx.fill();
+    gx.scale(P.dir<0?-1:1,1);
+    if(pose==='run')gx.rotate(0.025);
+    var src=codeVision.on?tintedSprite(id+':'+pose,img):img;
+    gx.drawImage(src,-d.ax/2,-d.ay/2+bob,img.naturalWidth/2,img.naturalHeight/2);
+    gx.restore();return true;
+  }
   function drawProp(s,cam,t){
     var x=s.x-cam;if(x<-70||x>GW+70)return;
     gx.save();gx.translate(x,FLOOR);
@@ -783,9 +827,9 @@
     var rl=runnerLook();
     var pLook={coat:rl.coat,pants:rl.pants,skin:rl.skin,hair:rl.hair,accent:rl.accent,longHair:rl.longHair,agent:false,moving:P.moving,crouch:P.hidden};
     if(codeVision.on){pLook.coat='rgba(30,160,190,.85)';pLook.pants='rgba(20,110,140,.85)';pLook.skin='#eaffff';pLook.hair=rl.accent;}
-    drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
+    if(!drawRunnerSprite(P.x-cam,GROUND))drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
     if(P.hidden){
-      gx.fillStyle='rgba(10,16,11,.55)';gx.fillRect(P.x-cam-24,GROUND-96,48,96);
+      gx.fillStyle='rgba(10,16,11,.38)';gx.fillRect(P.x-cam-28,GROUND-92,56,92);
     }
     /* prompts — single words only */
     gx.font='12px monospace';gx.textAlign='center';
