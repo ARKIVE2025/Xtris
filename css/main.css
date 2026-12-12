@@ -334,3 +334,18 @@
     .start-panel .runner-select{margin-bottom:7px}
     .play-btn{min-height:3.4rem;padding:8px;font-size:1.15rem}
   }
+
+  /* Safe game-first default (mirrors critical inline fit): no status topbar,
+     art is a cinematic banner, title and PLAY do not depend on phone width. */
+  .topbar,.hud-frame{display:none!important}
+  .viewport{min-height:100vh;min-height:100svh;background:#050706}
+  .viewport-media{position:relative!important;inset:auto!important;height:240px;flex:0 0 240px}
+  .title-screen{margin-top:-170px;align-items:start!important;gap:20px;padding:0 4vw 18px}
+  @media (orientation:portrait){
+    .viewport-media{height:176px;flex-basis:176px}
+    .title-screen{grid-template-columns:1fr!important;max-width:620px;margin-top:-128px;gap:8px;padding:0 16px 16px}
+  }
+  @media (orientation:landscape) and (max-height:600px){
+    .viewport-media{height:150px;flex-basis:150px}
+    .title-screen{grid-template-columns:1fr 1fr!important;margin-top:-112px;gap:14px;padding:0 4vw 10px}
+  }

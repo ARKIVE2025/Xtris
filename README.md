@@ -4,9 +4,10 @@ Matrix-style browser game. Jack in from the ship, go down through the
 Meridian Office, and get the manifest out before the Agent lays a hand
 on you. Mobile-first, landscape. Live: https://arkive2025.github.io/Xtris/
 
-The start page is a title screen: XTRIX logo and name, Runner choice,
-one PLAY — JACK IN button, floor/camera options tucked below, and a
-short How to Play section before the ship material.
+A short, skippable theatrical intro — black screen, letterbox, signal
+trace and code rain into the original XTRIX logo — cuts to the title
+screen: Runner choice, one PLAY — JACK IN button, floor/camera options
+tucked below, and a short How to Play section before the ship material.
 
 ## Board 1 — Meridian Office (4 floors, one dive)
 

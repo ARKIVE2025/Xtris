@@ -19,30 +19,52 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=11" />
+<link rel="stylesheet" href="css/main.css?v=12" />
 <style id="xtrix-start-fit">
-  /* Critical title fit — game first, art second, even if CSS is cached */
+  /* Critical title + intro: game first at every width, even if CSS is cached */
   .topbar,.hud-frame{display:none!important}
-  .viewport{min-height:100svh;background:#050706}
-  .viewport-media{position:relative!important;inset:auto!important;height:280px;flex:0 0 280px}
+  .viewport{min-height:100vh;min-height:100svh;background:#050706}
+  .viewport-media{position:relative!important;inset:auto!important;height:240px;flex:0 0 240px}
   .viewport-media img{animation:none!important}
-  .title-screen{position:relative;z-index:3;margin-top:-196px;align-items:start}
-  @media (max-width:860px){
+  .title-screen{position:relative;z-index:3;margin-top:-170px;align-items:start!important;gap:20px;padding:0 4vw 18px}
+  .xtrix-logo{width:64px!important}.game-title h1{font-size:clamp(3.4rem,8vw,6rem)!important}
+  .start-panel{padding:12px!important}.play-btn{min-height:4rem!important}
+  @media (orientation:portrait){
     .viewport-media{height:176px;flex-basis:176px}
-    .title-screen{grid-template-columns:1fr!important;margin-top:-126px;gap:8px;padding:0 16px 16px;align-content:start}
-    .xtrix-logo{width:50px!important}
-    .game-title h1{font-size:3.1rem!important}
+    .title-screen{grid-template-columns:1fr!important;max-width:620px;margin-top:-128px;gap:8px;padding:0 16px 16px;align-content:start}
+    .xtrix-logo{width:48px!important}.game-title h1{font-size:3.1rem!important}
     .game-title .sub{font-size:.94rem!important;margin-top:5px}
-    .start-panel{padding:10px!important}
-    .play-btn{min-height:3.7rem!important;padding:9px!important}
+    .start-panel{padding:10px!important}.play-btn{min-height:3.7rem!important;padding:9px!important}
   }
-  @media (orientation:landscape) and (max-height:540px){
+  @media (orientation:landscape) and (max-height:600px){
     .viewport-media{height:150px;flex-basis:150px}
     .viewport-media img{object-fit:cover!important;opacity:.72}
     .title-screen{grid-template-columns:1fr 1fr!important;margin-top:-112px;gap:14px;padding:0 4vw 10px}
-    .xtrix-logo{width:46px!important}
-    .game-title h1{font-size:3rem!important}
+    .xtrix-logo{width:46px!important}.game-title h1{font-size:3rem!important}
+    .start-panel{padding:9px!important}.play-btn{min-height:3.4rem!important;padding:8px!important}
   }
+  #bootLoader{position:fixed;inset:0;z-index:500;background:#000;color:#d6ffe0;overflow:hidden;opacity:1;transition:opacity .38s ease;cursor:pointer}
+  #bootLoader.done{opacity:0;pointer-events:none}
+  #introRain{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s ease}
+  #bootLoader.signal #introRain{opacity:.52}
+  #bootLoader.title #introRain{opacity:.22}
+  .intro-bar{position:absolute;left:0;right:0;height:9vh;background:#000;z-index:4;transition:height .5s ease}
+  .intro-bar.top{top:0}.intro-bar.bottom{bottom:0}
+  #bootLoader.title .intro-bar{height:6vh}
+  .intro-stage{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12vh 20px}
+  .intro-trace{font-family:"Share Tech Mono",monospace;font-size:.72rem;letter-spacing:.28em;color:#46ff7a;min-height:1.2em;opacity:0;transition:opacity .3s}
+  #bootLoader.signal .intro-trace{opacity:1}
+  .intro-logo{width:92px;height:auto;margin:18px 0 4px;opacity:0;transform:scale(.86);filter:drop-shadow(0 0 24px rgba(70,255,122,.55));transition:opacity .65s ease,transform .9s ease}
+  #bootLoader.logo .intro-logo{opacity:1;transform:scale(1)}
+  .intro-name{font-family:Rajdhani,system-ui,sans-serif;font-weight:700;font-size:clamp(4rem,15vw,8rem);line-height:.85;letter-spacing:.1em;text-indent:.1em;color:#fff;text-shadow:0 0 12px rgba(214,255,224,.65),0 0 48px rgba(70,255,122,.5);opacity:0;transform:translateY(14px) scale(1.04);transition:opacity .7s ease,transform 1s ease}
+  #bootLoader.title .intro-name{opacity:1;transform:none}
+  .intro-jack{font-family:"Share Tech Mono",monospace;letter-spacing:.8em;text-indent:.8em;color:#46ff7a;margin-top:12px;opacity:0;transition:opacity .5s ease}
+  #bootLoader.jack .intro-jack{opacity:1}
+  .intro-progress{width:min(320px,70vw);height:2px;background:rgba(70,255,122,.18);margin-top:26px;overflow:hidden}
+  .intro-progress i{display:block;height:100%;width:0;background:#46ff7a}
+  .intro-skip{position:absolute;z-index:5;right:18px;bottom:calc(6vh + 12px);font-family:"Share Tech Mono",monospace;font-size:.7rem;letter-spacing:.2em;color:#9db8a3;border:1px solid rgba(70,255,122,.35);padding:8px 10px;background:rgba(0,0,0,.55)}
+  @media (orientation:landscape) and (max-height:600px){.intro-logo{width:58px;margin-top:8px}.intro-name{font-size:4.2rem}.intro-progress{margin-top:14px}}
+  @media (prefers-reduced-motion:reduce){#introRain{display:none}.intro-logo,.intro-name{transition:none;transform:none}}
 </style>
 <script defer src="js/save.js"></script>
 <script defer src="js/characters.js"></script>
@@ -57,15 +79,22 @@
 <script defer src="js/controls.js"></script>
 <script defer src="js/pause.js"></script>
 <script defer src="js/levelselect.js"></script>
-<script defer src="js/main.js"></script>
+<script defer src="js/intro.js?v=12"></script>
+<script defer src="js/main.js?v=12"></script>
 <script defer src="js/music.js"></script>
 </head>
 <body>
-<div id="bootLoader" role="status" aria-label="Loading Jack In">
-  <img src="assets/xtrix-logo.svg" alt="" />
-  <div class="boot-title">XTRIX</div>
-  <div class="boot-bar"><i id="bootBar"></i></div>
-  <div class="boot-pct" id="bootPct">ESTABLISHING LINK… 0%</div>
+<div id="bootLoader" role="status" aria-label="XTRIX intro. Tap to skip.">
+  <canvas id="introRain" aria-hidden="true"></canvas>
+  <div class="intro-bar top"></div><div class="intro-bar bottom"></div>
+  <div class="intro-stage">
+    <div class="intro-trace" id="bootPct">SIGNAL FOUND</div>
+    <img class="intro-logo" src="assets/xtrix-logo.svg" alt="" />
+    <div class="intro-name">XTRIX</div>
+    <div class="intro-jack">JACK IN</div>
+    <div class="intro-progress"><i id="bootBar"></i></div>
+  </div>
+  <div class="intro-skip">TAP TO SKIP</div>
 </div>
 
 <!-- ============ OUTSIDE: THE SHIP ============ -->

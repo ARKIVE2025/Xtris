@@ -69,6 +69,7 @@
 
 /* --- boot loader progress --- */
 (function(){
+  if(window.XtrixIntro)return; /* theatrical intro owns the loader; this is only a fallback */
   var bar=document.getElementById('bootBar'),pct=document.getElementById('bootPct'),box=document.getElementById('bootLoader');
   if(!box)return;
   var p=0,done=false;
