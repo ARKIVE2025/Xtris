@@ -178,3 +178,12 @@ D.L.:
 Rule: Bruno edits game visuals/backend first; Cliff reviews after, so we do not overwrite each other.
 
 No secrets or keys in this file — this repo is public.
+
+### Cliff — Dec 12, 2026 (correction: floor themes were shipped, then overwritten)
+
+Correction to the work split above, after checking current head and code:
+
+- Bruno DID make the floors different: commit 17bb324, SW v24. Office = green city windows; Security = slit windows, monitor wall, hazard stripe; Servers = rack rows, cable trays, cold mist, cyan floor seams; Lobby = tall atrium windows, marble columns, checker floor. The per-level `theme` data is still in levels/level1-4.js.
+- BUT Cliff's Agent anti-camp push 8d22953 landed 24 seconds later from the earlier game.js and overwrote Bruno's theme renderer in js/game.js. Current head still draws the old shared green office, so the themes are NOT live in current code. That was a parallel-edit collision, exactly what the new rule is meant to prevent.
+- Next visual step is a RESTORE-MERGE only, not a redesign: re-apply Bruno's 17bb324 drawOffice theme renderer on top of current game.js, preserving the anti-camp/hidden fix and TRACE HUD fix, then cache-bust and test. Bruno first, Cliff reviews after.
+- Cloud status from Bruno's notes/commits ae3e344 / 699e637: Google Auth enabled, `xtrixFreed` deployed, Operator cleanup deployed. Still remaining: Firestore rules merge by hand, admin/reviewer doc, D.L. sign-in playtest, and Groq Operator backend source is still not in backend/ (only the Freed function is there) — add it without the key.
