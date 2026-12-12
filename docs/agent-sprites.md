@@ -1,6 +1,6 @@
 # XTRIX Agent sprites — 2026-12-12
 
-D.L. supplied a generated Agent portrait and three pose sheets (all JPEG/RGB, no alpha, dark scenic backgrounds with labels/reflections).
+D.L. supplied an Agent portrait and three pose sheets (all JPEG/RGB, no alpha, dark scenic backgrounds with labels/reflections).
 
 ## Check and choice
 - Sheet 2 (walk/chase/blue-gold transform/grab): grab includes a hooded victim.

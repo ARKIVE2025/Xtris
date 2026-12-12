@@ -1,4 +1,4 @@
-/* D.L.-generated XTRIX Agent sprites (sheet 3: idle/walk/chase/transform/solo grab).
+/* D.L.-supplied XTRIX Agent sprites (sheet 3: idle/walk/chase/transform/solo grab).
    Scenic background, labels and reflections removed; true-alpha WebP.
    One pose per state, not a full animation cycle. ax/ay = body/feet anchor
    in 2x image pixels; game draws at 0.5. See docs/agent-sprites.md. */
