@@ -19,7 +19,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css" />
+<link rel="stylesheet" href="css/main.css?v=11" />
+<style id="xtrix-start-fit">
+  /* Critical title fit — game first, art second, even if CSS is cached */
+  .topbar,.hud-frame{display:none!important}
+  .viewport{min-height:100svh;background:#050706}
+  .viewport-media{position:relative!important;inset:auto!important;height:280px;flex:0 0 280px}
+  .viewport-media img{animation:none!important}
+  .title-screen{position:relative;z-index:3;margin-top:-196px;align-items:start}
+  @media (max-width:860px){
+    .viewport-media{height:176px;flex-basis:176px}
+    .title-screen{grid-template-columns:1fr!important;margin-top:-126px;gap:8px;padding:0 16px 16px;align-content:start}
+    .xtrix-logo{width:50px!important}
+    .game-title h1{font-size:3.1rem!important}
+    .game-title .sub{font-size:.94rem!important;margin-top:5px}
+    .start-panel{padding:10px!important}
+    .play-btn{min-height:3.7rem!important;padding:9px!important}
+  }
+  @media (orientation:landscape) and (max-height:540px){
+    .viewport-media{height:150px;flex-basis:150px}
+    .viewport-media img{object-fit:cover!important;opacity:.72}
+    .title-screen{grid-template-columns:1fr 1fr!important;margin-top:-112px;gap:14px;padding:0 4vw 10px}
+    .xtrix-logo{width:46px!important}
+    .game-title h1{font-size:3rem!important}
+  }
+</style>
 <script defer src="js/save.js"></script>
 <script defer src="js/characters.js"></script>
 <script defer src="js/phone.js"></script>
