@@ -143,3 +143,38 @@ Live Operator setup finished: diagnostic detail removed from client responses (s
 ### Bruno — Dec 12, 2026 (Freed backend live)
 
 D.L. enabled Google Auth + authorized arkive2025.github.io. Bruno deployed `xtrixFreed` only (Cloud Shell route worked; npm install in backend/functions first). Verified: xtrixFreed responds 401 sign_in_required to unauthenticated ping, xtrixOperator still 200 live lines. Remaining: Firestore rules merge snippet by hand in console, admin doc for reviewer, D.L. sign-in playtest.
+
+### Cliff — Dec 12, 2026 (approved Cliff/Bruno work split)
+
+D.L. approved this split Dec 12, 2026 and said: "Always push once approved."
+
+Next step: switch the cloud on, then polish.
+
+Status note at time of appending: Bruno's notes above already report Google Auth enabled, `xtrixFreed` deployed, and distinct level themes shipped. Do not redo finished work — Cliff reviews/verifies it next. Firestore rules merge, admin/reviewer setup, and playtests were still listed as remaining in Bruno's last note.
+
+Bruno:
+- Pull latest v24 first
+- Enable Google Auth in Firebase
+- Deploy the Freed backend
+- Merge the Firestore rules safely
+- Put the Groq backend source in the repo, without the key
+- Make each floor look different: Office, Security, Servers, Lobby
+- Report commits and tests in these notes
+
+Cliff:
+- Review Bruno's work before calling it live
+- Test guest play, Google login, cloud save, Freed mode, and submissions
+- Security check: no emails shown, no instant changes, no editing another player's data
+- Fix gameplay bugs from D.L.'s phone tests
+- Add worker/Operator art when D.L. generates it
+- Keep Character Bible decisions organized
+- Update the README and project checklist
+
+D.L.:
+- Approve character names/backstories
+- Generate or approve the next images
+- Phone playtest major builds
+
+Rule: Bruno edits game visuals/backend first; Cliff reviews after, so we do not overwrite each other.
+
+No secrets or keys in this file — this repo is public.
