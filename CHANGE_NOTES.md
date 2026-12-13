@@ -169,3 +169,8 @@ Each note should include:
 - Speed + hide proximity (D.L.): player walk 168->182, sprint 278->296 (Agent chase stays 188-196, still superior in a straight chase but the gap is fairer); Lobby dash counts new speeds. Hide exit: coming out within 170px behind a just-passed Agent is sensed even standing still — checkback scan then seek. Following within 320px still triggers; exiting away once he is well past keeps grace.
 - Service worker `jack-in-v44`. Files: `js/game.js`, `sw.js`, `tests/agent-camp.test.js`, `CHANGE_NOTES.md`.
 - Tests: agent-camp 34/34, lobby 25/25, comic 16/16, overlap 26/26, board2 69/69, freed 60/60, props 32/32.
+
+## 2026-12-13 08:52 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Version on load (D.L.): VERSION v45 under JACK IN on the boot/intro screen, and v45 on the title screen. Bump both with the SW cache each release.
+- Service worker `jack-in-v45`. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`.

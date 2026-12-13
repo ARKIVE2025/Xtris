@@ -59,6 +59,8 @@
   #bootLoader.logo .intro-logo{opacity:1;transform:scale(1)}
   .intro-name{font-family:Rajdhani,system-ui,sans-serif;font-weight:700;font-size:clamp(4rem,15vw,8rem);line-height:.85;letter-spacing:.1em;text-indent:.1em;color:#fff;text-shadow:0 0 12px rgba(214,255,224,.65),0 0 48px rgba(70,255,122,.5);opacity:0;transform:translateY(14px) scale(1.04);transition:opacity .7s ease,transform 1s ease}
   #bootLoader.title .intro-name{opacity:1;transform:none}
+  .intro-version{font-family:var(--mono,monospace);font-size:.72rem;letter-spacing:.34em;color:rgba(157,255,190,.75);opacity:0;transition:opacity .5s;margin-top:10px;text-align:center}
+  #bootLoader.title .intro-version,#bootLoader.jack .intro-version{opacity:1}
   .intro-jack{font-family:"Share Tech Mono",monospace;letter-spacing:.8em;text-indent:.8em;color:#46ff7a;margin-top:12px;opacity:0;transition:opacity .5s ease}
   #bootLoader.jack .intro-jack{opacity:1}
   .intro-progress{width:min(320px,70vw);height:2px;background:rgba(70,255,122,.18);margin-top:26px;overflow:hidden}
@@ -103,6 +105,7 @@
     <img class="intro-logo" src="assets/xtrix-logo.svg" alt="" />
     <div class="intro-name">XTRIX</div>
     <div class="intro-jack">JACK IN</div>
+    <div class="intro-version" id="introVersion">VERSION v45</div>
     <div class="intro-progress"><i id="bootBar"></i></div>
   </div>
   <div class="intro-skip">TAP TO SKIP</div>
@@ -129,7 +132,7 @@
   <div class="title-screen">
     <div class="game-title">
       <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
-      <p class="k">BETA · BOARD 1 — MERIDIAN OFFICE</p>
+      <p class="k">BETA · BOARD 1 — MERIDIAN OFFICE · <span id="titleVersion">v45</span></p>
       <h1>XTRIX</h1>
       <p class="subtitle">JACK IN</p>
       <p class="sub">Steal the manifest. Trust nobody. Reach the ringing phone.</p>
