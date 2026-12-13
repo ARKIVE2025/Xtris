@@ -121,3 +121,10 @@ Each note should include:
 - Files: css/board2.css, index.html (css v38), sw.js, tests/board2.test.js, CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md.
 - Tests: board2 69/69 (new layout regression: reservation measured against the real settings/music CSS, 44px targets, narrow own-row), agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, overlap 26/26, freed 59/59, syntax clean.
 - Next: D.L. phone recheck of Board 2 header and fit.
+
+## 2026-12-13 06:35 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Fixed flaky overlap test: 'spots searchable after item' read spots/objIdx from the previous floor before setup loaded level 1; now uses a deterministic spot. 26/26 across 5 runs.
+- Backend freedBoard: profile/syncSave/setFreedName return freedBoard (default 1 for existing Freed), claimFreed stores freedBoard:1. Source only — deploy pending (firebase deploy --only functions:xtrixFreed from backend/).
+- Files: `tests/overlap.test.js`, `backend/functions/index.js`, `CHANGE_NOTES.md`. No game code/SW change.
+- Tests: overlap 26/26 x5, freed run before push, syntax clean.

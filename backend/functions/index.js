@@ -32,6 +32,7 @@ async function userRefAndData(uid){
 }
 function publicProfile(data,isAdmin){
   return {freed:!!(data&&data.freed),
+    freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,
     freedName:(data&&data.freedName)||null,
     save:data&&data.save?L.sanitizeSave(data.save):null,
     isAdmin:!!isAdmin};
@@ -68,13 +69,14 @@ exports.xtrixFreed=onRequest(
         await ref.set({save:merged,updatedAt:now,
           createdAt:(data&&data.createdAt)||now},{merge:true});
         return res.json({save:merged,freed:!!(data&&data.freed),
+          freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,
           freedName:(data&&data.freedName)||null,isAdmin});
       }
       if(body.action==="claimFreed"){
         if(data&&data.freed)return res.json(publicProfile(data,isAdmin));
         const bad=L.validateFreedClaim(body.run);
         if(bad)return res.status(400).json({error:bad});
-        await ref.set({freed:true,freedAt:now,updatedAt:now,
+        await ref.set({freed:true,freedBoard:1,freedAt:now,updatedAt:now,
           freedRun:{elapsed:Math.round(body.run.elapsed),
             totalHacks:body.run.totalHacks,runner:body.run.runner},
           createdAt:(data&&data.createdAt)||now},{merge:true});
@@ -86,7 +88,7 @@ exports.xtrixFreed=onRequest(
         const name=L.sanitizeFreedName(body.freedName);
         if(!name)return res.status(400).json({error:"bad_name"});
         await ref.set({freedName:name,updatedAt:now},{merge:true});
-        return res.json({freed:true,freedName:name});
+        return res.json({freed:true,freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,freedName:name});
       }
       if(body.action==="submitSuggestion"){
         if(!(data&&data.freed))return res.status(403).json({error:"not_freed"});

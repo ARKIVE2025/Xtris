@@ -130,7 +130,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     setup(2,1078);T('outside 72px nothing',!nearInteract().term&&!nearInteract().spot);
     setup(2,1180);keys={KeyE:true};step(10);var p0=P.searchP;keys={};step(20);
     T('slow decay kept',P.searchP>0&&Math.abs((p0-P.searchP)-0.18)<0.02);
-    setup(1,spots[objIdx].x);P.hasObj=true;
+    setup(1,300);P.hasObj=true; /* deterministic spot: objIdx/spots were previous floor's */
     T('spots searchable after item',!!nearInteract().spot);
   `));
   console.log(pass+' passed, '+fail.length+' failed');
