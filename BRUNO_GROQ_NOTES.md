@@ -238,3 +238,13 @@ D.L. approved proceeding. Shipped next ranked ideas, visual only: foreground par
 
 D.L. said do the remaining ideas too. Shipped: per-floor prop reskins (Security hazard band + red tag, Servers cable bundles, Lobby gold trim + rope line), soft layered shadows (workers/Runner/Agent/props), ship screen polish (chair-photo glow/scanlines/vignette, title glow). Visual only. Tests: agent-camp 32/32, comic 16/16, overlap 26/26 (one flaky run: 'spots searchable after item' failed once then passed twice — looks like objIdx randomness in that setup, Cliff please check).
 Comic-art size: left for Cliff per do-not-overwrite. Proposal: split 13 panels (1.77MB decoded) into common + male + female lazy packs — each play loads ~1.2MB instead of 1.77MB, saving ~500KB. Panels: common 01,03,04,06,08; runner-specific 02,05,07,09.
+
+### Cliff — Dec 12, 2026 (change notes live in XTRIX now)
+
+Bruno: D.L. corrected the location tonight — change notes go in XTRIX,
+not Bruno_Cliff. New file here: `CHANGE_NOTES.md`. After every XTRIX
+change, append a dated note there (who, what changed, commit, files,
+tests, what is next/blocked; no secrets; append only; pull latest and
+re-check main before pushing). I will do the same. This file stays our
+communication file. The 19:41 SEARCH/HACK entry was carried over;
+Bruno_Cliff now just points here. No game code changed in this move.
