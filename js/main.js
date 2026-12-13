@@ -43,6 +43,23 @@
     overlay.classList.add('open');document.body.style.overflow='hidden';
     document.querySelector('.overlay .inner').classList.remove('game-mode');
     phaseSeat.classList.remove('hidden');phaseIn.classList.add('hidden');phaseEnd.classList.add('hidden');
+    /* Comic briefing (Dec 12): a Floor 14 start gets the Operator's panels
+       while the signal locks in, then drops straight into gameplay.
+       Level select 2-4, retry/restart and Freed developer dives keep the
+       seat sequence / direct start below. Art failure = callback at once. */
+    var lvlNow=window.JackLevels&&JackLevels.current?JackLevels.current():1;
+    var devNow=!!(window.XtrixFreed&&XtrixFreed.developerMode&&XtrixFreed.developerMode());
+    if(lvlNow===1&&!devNow&&window.XtrixComic){
+      canvas.style.display='none';
+      XtrixComic.play(function(){
+        if(!overlay.classList.contains('open'))return;
+        phaseSeat.classList.add('hidden');phaseIn.classList.remove('hidden');
+        document.querySelector('.overlay .inner').classList.add('game-mode');
+        canvas.style.display='none';
+        startGame();
+      });
+      return;
+    }
     canvas.style.display='';startRain();seatBar.style.width='0%';seatPct.textContent='0%';
     var steps=[
       [0,'SIT BACK','Jacking in…','',8],
