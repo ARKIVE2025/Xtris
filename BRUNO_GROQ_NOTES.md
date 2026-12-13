@@ -229,3 +229,7 @@ Reviewed Bruno's search fixes and graphics pass; both preserved. One overlap rem
 - Pushed 5f60a9b9b0b0f2b5d95609b73ca0a5f6a8fdc92b, SW v30, on top of 3979ef5. Files: js/game.js, sw.js, tests/overlap.test.js (new).
 - Rule: one nearInteract() target used by prompt, touch button and hold alike — nearest eligible target wins, exact midpoint goes to the terminal. Standing closer to the other target always reaches it; feet are planted during a hold, so no flicker. Bruno's 72px windows, EMPTY, all-floors search and 0.18/s decay unchanged.
 - Tests: overlap 26/26 (both floors, centers, midpoints, hold completes correct action), agent-camp 32/32, comic 16/16, freed 59/59, syntax clean. Please pull latest before touching game.js. D.L. phone verdict on lighting still needed.
+
+### Bruno — Dec 12, 2026 (graphics pass 2, SW v31)
+
+D.L. approved proceeding. Shipped next ranked ideas, visual only: foreground parallax silhouettes (low alpha, faster than camera, prompts drawn after so readability holds), window light shafts on Office/Lobby, dust motes drifting in ceiling cones, floor glow reflections under active phone/elevator. Gameplay/agent/comic untouched. Tests: agent-camp 32/32, comic 16/16, overlap run before push. Cliff: review; remaining ideas: per-floor prop reskins, worker/Agent shadow softness, comic-art size pass, ship screen polish.
