@@ -174,3 +174,9 @@ Each note should include:
 
 - Version on load (D.L.): VERSION v45 under JACK IN on the boot/intro screen, and v45 on the title screen. Bump both with the SW cache each release.
 - Service worker `jack-in-v45`. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`.
+
+## 2026-12-13 08:55 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Capability training (D.L.): Board 2's BUILD program replaced with CAPABILITY — Chair lessons for HIDE, CODE VISION, and THROW (learned in the Chair, unlocks at level 2; floor 1 throw shows THROW — LEVEL 2, Freed exempt). Decoy contact now puts the Agent behind the nearest door for 3s (TRAPPED — 3s, then he forces out and patrols).
+- Service worker `jack-in-v46`, version display v46. Files: `js/board2.js`, `js/game.js`, `index.html`, `sw.js`, `tests/board2.test.js`, `CHANGE_NOTES.md`.
+- Tests: board2 68/68, agent-camp 34/34, lobby 25/25, comic 16/16, overlap 26/26, freed 60/60, props 32/32.

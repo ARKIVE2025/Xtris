@@ -239,6 +239,9 @@
   }
   function throwDecoy(){
     if(!gameRunning||dead||transition||P.hidden||proj)return;
+    /* Capability (D.L.): THROW is learned in the Chair and unlocks
+       at level 2 — floor 1 you run, hide, and hack only. */
+    if(LV.id<2&&!freedDev()){flash('THROW — LEVEL 2','var(--amber)');return;}
     if(throwsLeft<=0){flash('NO DECOYS','var(--amber)');return;}
     throwsLeft--;
     proj={x0:P.x,x1:Math.max(40,Math.min(WORLD-40,P.x+P.dir*300)),t:0};
@@ -437,9 +440,20 @@
     }
     if(A.state==='chase'){
       moveToward(A,hunted?P.x:A.lastSeen,hunted?188:196,dt);
+    }else if(A.state==='trapped'){
+      /* Decoy contact (D.L.): the noise puts him behind the nearest
+         door for 3s — he has to force his way back out. */
+      A.trapT-=dt;A.moving=false;
+      if(A.trapT<=0){A.state='patrol';A.lostT=0;A.target=farPatrolX();flash('HE\u2019S OUT','var(--amber)');}
     }else if(A.state==='decoy'&&noise){
-      if(Math.abs(noise.x-A.x)>8)moveToward(A,noise.x,156,dt);
-      else{noise.wait+=dt;if(noise.wait>3){noise=null;A.state='patrol';A.lostT=0;A.target=P.x<WORLD/2?WORLD-200:200;}}
+      if(Math.abs(noise.x-A.x)>30)moveToward(A,noise.x,156,dt);
+      else{
+        var nd=null,ndd=1e9;
+        hides.forEach(function(h){var d=Math.abs(h.x-A.x);if(d<ndd){ndd=d;nd=h;}});
+        if(nd){A.x=nd.x;syncHost();}
+        noise=null;A.state='trapped';A.trapT=3;A.moving=false;
+        flash('TRAPPED — 3s','var(--green)');phone('hacked');
+      }
     }else if(A.state==='seek'){
       /* Search, don't camp: go to where he lost you look around, check one more point, then give up
          and patrol away — guaranteeing an exit window. */

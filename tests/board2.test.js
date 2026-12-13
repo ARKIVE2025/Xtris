@@ -26,10 +26,10 @@ T('terminal chain order',B.validate('terminal',5,['cd ..','cat documents/manifes
 T('terminal chain reversed fails',!B.validate('terminal',5,['cat documents/manifest-copy.txt','cd ..']).ok);
 T('valid HTML heading',B.level('code').steps[0].answer==='<h1>SIGNAL</h1>');
 T('valid CSS width',B.level('code').steps[5].answer==='width: 160px;');
-T('real bug fix',B.level('build').steps[2].answer==='<button>RUN</button>');
+T('capability throw unlock',B.level('build').name==='CAPABILITY'&&B.level('build').steps[2].answer==='Level 2');
 let wrong=B.validate('files',0,'pictures');
 T('wrong answer teaches, no game over',!wrong.ok&&/manifest/.test(wrong.hint));
-T('preset choices accepted',B.level('build').steps[4].options.every(o=>B.validate('build',4,o).ok));
+T('capability trap rule',B.level('build').steps[4].answer==='Behind the nearest door, 3s');
 T('unknown preset rejected',!B.validate('build',4,'red;evil').ok);
 let store={};const storage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=String(v)};
 let p=B.fresh();
