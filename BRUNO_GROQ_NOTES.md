@@ -204,3 +204,11 @@ D.L. approved the Operator comic briefing and it is pushed: commit 365bc13647ea1
 - Flow: Floor 14 start = 9 panels, Operator speaking before the player is fully in, selected male/female Runner art, tap to advance, clear SKIP, final panel drops straight into gameplay. Level select 2-4, retry/restart and Freed developer dives keep the old seat/direct flow. Art load failure starts the game at once.
 - Phones panel fixed before placing: left escape phone amber, right ringing phone bright green, logos removed.
 - Tests: comic 16/16, agent-camp 11/11, freed 59/59. Please do not overwrite js/comic.js, js/comic-art.js or the openJackIn hook; pull latest first. Phone playtest still needed.
+
+### Cliff — Dec 12, 2026 (hide is power, aac0479)
+
+D.L. directed stronger hide; pushed commit aac0479d65264139dca21f8e8b7c39fc69598aed, SW v27, on top of afb8195 (floor themes, comic intro, TRACE, cloud preserved).
+
+- Rule change: reaching a door and hiding forces a bypass — chase, seek, glitch, hunted, or saw-you-enter makes no difference, and the saw-you-enter capture is REMOVED. He walks past the door to 560px beyond it (clamped at floor edges), no vision/hearing/reacquire/touch for at least 4.0s, Trace cut 35 at bypass start, and leaving during the bypass guarantees 2.8s more grace. A far unaware patrol is not summoned; anyone aware or within 320px is sent past.
+- Visual: hides are real themed closed doors; the Runner body/sprite/shadow is not drawn while hidden (CODE vision shows a cyan node), only a HIDDEN cue and light under the door. Agent passes in front of the door.
+- Files: js/game.js, index.html (tutorial line), sw.js, tests/agent-camp.test.js. Tests: agent-camp/hide 32/32 (repeated), comic 16/16, freed 59/59. Please pull latest before touching game.js; phone feel playtest still needed.
