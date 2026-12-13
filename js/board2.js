@@ -2,7 +2,9 @@
    Ship hub + four real-world computer skill programs. Separate module:
    Board 1 gameplay, Freed backend and Bruno's v35 fixes are untouched.
    Freed is per-board, so this board grants no Board 1 developer powers.
-   Progress and the signal page are local only; nothing is published. */
+   Progress is local only; nothing is published. CAPABILITY is the
+   white room: the Runner in the middle, AR holograms demonstrating
+   the real Board 1 rules (D.L., 2026-12-13). */
 "use strict";
 (function(root){
   var KEY='xtrix-board2-v1';
@@ -129,6 +131,34 @@
         hint:'Your capability now.',out:'Puck away. He is behind the door.'})
     ]}
   ];
+  /* CAPABILITY white room (D.L., 2026-12-13). Every number here is
+     read from the live Board 1 code, not invented for the lesson:
+     hide bypass >=4s / Trace -35 / exit grace 2.8s (game.js
+     HIDE_BYPASS_MIN, startBypass, HIDE_EXIT_GRACE); CODE about 4s on
+     a full charge, Trace +1.5/s, the item is never marked; THROW
+     unlocks at level 2, 2 decoys a floor, thrown the way you face;
+     decoy contact puts him behind the nearest door for 3s. The
+     holograms demonstrate those intended rules; Board 1 gameplay
+     itself is untouched by this pass. */
+  var CAP_INTRO=[
+    'White room. Just you.',
+    'Nothing in here can touch you. Watch the holograms.',
+    'Hide. Code vision. Throw. I will load them one at a time.'
+  ];
+  var CAP_SCENES=[
+   {id:'hide',no:'CAPABILITY 01',name:'HIDE',status:'AGENT CLOSING',after:'HE WALKED PAST',
+    specs:['A DOOR IS POWER','BYPASS 4s+ · TRACE −35','EXIT GRACE 2.8s']},
+   {id:'code',no:'CAPABILITY 02',name:'CODE VISION',status:'THE WORLD, UNDERNEATH',after:'NODES LIT',
+    specs:['ABOUT 4s, FULL CHARGE','TRACE +1.5/s','THE ITEM IS NEVER MARKED']},
+   {id:'throw',no:'CAPABILITY 03',name:'THROW',status:'FLOOR 1 — LOCKED',after:'LEVEL 2 — YOURS',
+    specs:['UNLOCKS AT LEVEL 2','2 DECOYS A FLOOR','THROWS THE WAY YOU FACE']},
+   {id:'noise',no:'CAPABILITY 03',name:'THROW',status:'NOISE IS A DIRECTION',after:'HE TURNS TO THE SOUND',
+    specs:['THE PUCK MAKES THE NOISE','HE GOES TO IT, NOT TO YOU']},
+   {id:'trap',no:'CAPABILITY 03',name:'THROW',status:'CONTACT',after:'TRAPPED — 3s',
+    specs:['CONTACT → NEAREST DOOR','3 SECONDS BEHIND IT','THREE SECONDS IS A HEAD START']},
+   {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 3s. RUN.',
+    specs:['TAP A SIDE OF THE WHITE','THROWS THE WAY YOU FACE']}
+  ];
   function level(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];return null;}
   function sanitizeText(v,max){
     return String(v==null?'':v).replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,max||80);
@@ -167,11 +197,9 @@
   function complete(p,id,choices,runnerName){
     p=clean(p);
     if(level(id)&&p.done.indexOf(id)<0)p.done.push(id);
-    if(id==='build'&&choices){
-      p.signal={name:sanitizeText(runnerName,32)||'RUNNER',line:sanitizeText(choices.line,80),
-        button:sanitizeText(choices.button,20)||'JACK IN',
-        color:/^#[0-9a-f]{6}$/i.test(choices.color||'')?choices.color:'#46ff7a',localOnly:true};
-    }
+    /* CAPABILITY makes no page and writes no new save fields: the
+       same KEY, the same 'build' completion id. clean() still keeps
+       a signal saved by an older build, so no local data is lost. */
     return clean(p);
   }
   function lights(p){p=clean(p);return LEVELS.map(function(L){return p.done.indexOf(L.id)>=0;});}
@@ -179,7 +207,8 @@
 
   var api={KEY:KEY,ART:ART,LEVELS:LEVELS,level:level,fresh:fresh,clean:clean,load:load,
     save:save,validate:validate,complete:complete,lights:lights,
-    sanitizeText:sanitizeText,board2Powers:board2Powers};
+    sanitizeText:sanitizeText,board2Powers:board2Powers,
+    CAP_INTRO:CAP_INTRO,CAP_SCENES:CAP_SCENES};
   root.XtrixBoard2=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
@@ -240,7 +269,7 @@
     });return row;
   }
   function hub(message){
-    session=null;paused=false;progress=load();ensure();box.innerHTML='';
+    capClearTimers();session=null;paused=false;progress=load();ensure();box.innerHTML='';
     box.className='b2 b2-ship';
     box.appendChild(bg(runnerId()==='runnerF'?ART.shipF:ART.shipM));
     box.appendChild(el('div','b2-shade'));
@@ -264,14 +293,12 @@
       grid.appendChild(b);
     });
     box.appendChild(grid);
-    if(progress.signal){
-      var s=el('div','b2-saved-signal','Your signal page is saved on this device only.');
-      box.appendChild(s);
-    }
   }
   function start(id){
     var L=level(id);if(!L)return;
-    session={id:id,idx:0,log:[],choices:{},mistakes:0,seq:[],feedback:null};
+    capClearTimers();
+    session={id:id,idx:0,log:[],choices:{},mistakes:0,seq:[],feedback:null,
+      capIntro:id==='build'?0:null,capThrow:null,capTimers:[]};
     paused=false;render();
   }
   function stage(){
@@ -299,15 +326,6 @@
       if(!n)room.appendChild(el('span','b2-empty','empty room · no exit'));
       d.appendChild(room);
       d.appendChild(el('pre','b2-codelog',session.log.join('\n')));
-    }else{
-      var page=el('div','b2-signal');
-      var color=session.choices.color||'#ffb340';page.style.borderColor=color;
-      page.appendChild(el('small','','SIGNAL PAGE · LOCAL ONLY'));
-      page.appendChild(el('h3','',runnerName()));
-      page.appendChild(el('p','',session.choices.line||(session.idx<3?'broken page…':'your line here')));
-      var b=el('span','b2-signalbtn',session.choices.button||'RUN');b.style.background=color;
-      page.appendChild(b);d.appendChild(page);
-      d.appendChild(el('pre','b2-codelog',session.log.slice(-3).join('\n')));
     }
     return d;
   }
@@ -331,16 +349,9 @@
     var msg=L.done+(progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
     hub(msg);
   }
-  function render(){
-    if(!session)return hub();
-    var L=level(session.id),st=L.steps[session.idx];
-    ensure();box.innerHTML='';box.className='b2 b2-level';
-    box.appendChild(bg(ART[L.art],'b2-bg-level'));
-    box.appendChild(el('div','b2-shade b2-shade-level'));
-    box.appendChild(topBar('0'+L.no+' · '+L.name,'BOARD 2 · STEP '+(session.idx+1)+' / '+L.steps.length+' · LEARNER'));
-    var main=el('div','b2-main');main.appendChild(stage());
-    var card=el('div','b2-card');card.style.setProperty('--a',L.accent);
-    if(session.feedback){
+  function lessonCard(L,st,onOption,extraCls){
+    var card=el('div','b2-card'+(extraCls?' '+extraCls:''));card.style.setProperty('--a',L.accent);
+    if(session.feedback){card.classList.add('b2-feedback');
       card.appendChild(el('span','b2-kicker','✓ IT WORKED'));
       card.appendChild(el('pre','b2-out',session.feedback));
       var cont=el('button','b2-primary',session.idx+1>=L.steps.length?'BACK TO THE CHAIR':'CONTINUE ▶');
@@ -361,7 +372,8 @@
             if(session.seq.indexOf(o)>=0||session.seq.length>=st.sequence.length)return;
             session.seq.push(o);
             if(session.seq.length===st.sequence.length)answer(session.seq.slice());else render();
-          }else answer(o);
+          }else if(onOption)onOption(o);
+          else answer(o);
         });
         opts.appendChild(b);
       });
@@ -377,7 +389,193 @@
       card.appendChild(row);
       if(session.hint)card.appendChild(el('p','b2-hint',session.hint));
     }
-    main.appendChild(card);box.appendChild(main);
+    return card;
+  }
+  function render(){
+    if(!session)return hub();
+    if(session.id==='build')return renderCapability();
+    var L=level(session.id),st=L.steps[session.idx];
+    ensure();box.innerHTML='';box.className='b2 b2-level';
+    box.appendChild(bg(ART[L.art],'b2-bg-level'));
+    box.appendChild(el('div','b2-shade b2-shade-level'));
+    box.appendChild(topBar('0'+L.no+' · '+L.name,'BOARD 2 · STEP '+(session.idx+1)+' / '+L.steps.length+' · LEARNER'));
+    var main=el('div','b2-main');main.appendChild(stage());
+    main.appendChild(lessonCard(L,st));box.appendChild(main);
+  }
+  /* ---------- CAPABILITY: the white room ----------
+     More cinematic and nostalgic than the other programs (D.L.):
+     a pure white screen, the selected Runner in the middle with a
+     soft shadow, and AR holograms that act out each real capability
+     around them. Same six steps, same validate(), same save. */
+  function capReduced(){
+    try{return !!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+    catch(e){return false;}
+  }
+  function capClearTimers(){
+    if(session&&session.capTimers)session.capTimers.forEach(function(t){clearTimeout(t);});
+    if(session)session.capTimers=[];
+  }
+  function capLater(ms,fn){
+    var t=setTimeout(function(){
+      if(!session||session.id!=='build')return;
+      if(paused){capLater(300,fn);return;} /* never play on under the pause menu */
+      fn();
+    },ms);
+    session.capTimers.push(t);
+  }
+  function capSrc(kind,pose){
+    var d=null;
+    if(kind==='runner'){
+      var id=runnerId();
+      d=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[id]&&root.XtrixRunnerSprites[id][pose||'idle'];
+      if(d&&d.src)return d.src;
+      return (root.XtrixRunnerArt&&root.XtrixRunnerArt[id])||null; /* portrait fallback */
+    }
+    if(kind==='agent')d=root.XtrixAgentSprites&&root.XtrixAgentSprites[pose||'idle'];
+    else d=root.XtrixPropSprites&&root.XtrixPropSprites[kind];
+    return d&&d.src?d.src:null;
+  }
+  function capImg(cls,src){
+    if(!src)return el('div',cls+' cap-noart');
+    var img=el('img',cls);img.alt='';img.decoding='async';img.draggable=false;
+    img.addEventListener('error',function(){img.classList.add('cap-noart');img.removeAttribute('src');});
+    img.src=src;return img;
+  }
+  function capPanel(sc,after){
+    var p=el('div','cap-panel');
+    p.appendChild(el('small','',sc.no));
+    p.appendChild(el('b','',sc.name));
+    sc.specs.forEach(function(x){p.appendChild(el('span','',x));});
+    p.appendChild(el('i','cap-panel-status',after?sc.after:sc.status));
+    return p;
+  }
+  function capArc(cls){
+    var d=el('div','cap-arc '+(cls||''));
+    /* Static, code-drawn trajectory — no player data in this markup. */
+    d.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+      '<path d="M50 62 Q 36 6 21 88" fill="none" stroke="currentColor" stroke-width="0.7" '+
+      'stroke-dasharray="2.4 2.4" vector-effect="non-scaling-stroke"/></svg>';
+    return d;
+  }
+  function capNodes(){
+    var wrap=el('div','cap-nodes');
+    /* The real CODE nodes from game.js; every search spot is DATA. */
+    [['DATA',13,62],['TERMINAL',27,44],['BLIND SPOT',39,68],['CAM',66,18],
+     ['DATA',74,62],['ESCAPE ☎',88,42]].forEach(function(n){
+      var s=el('span','cap-node',n[0]);
+      s.style.left=n[1]+'%';s.style.top=n[2]+'%';wrap.appendChild(s);
+    });
+    return wrap;
+  }
+  function capScene(sc,after){
+    var th=session.capThrow;
+    var d=el('div','cap-scene cap-'+(sc?sc.id:'intro')+(after?' is-after':'')+
+      (th?' cap-throw-'+th.phase+(th.dir<0?' cap-left':' cap-right'):''));
+    if(th)d.style.setProperty('--land',th.dir<0?'21%':'79%');
+    d.appendChild(el('div','cap-horizon'));
+    d.appendChild(el('div','cap-ring'));
+    d.appendChild(el('div','cap-scan'));
+    if(sc){
+      d.appendChild(capPanel(sc,after));
+      var tag=el('div','cap-tag',runnerName()+' · WHITE ROOM');d.appendChild(tag);
+      if(sc.id==='code')d.appendChild(capNodes());
+      if(sc.id==='noise'||sc.id==='trap')d.appendChild(capArc());
+      if(sc.id==='live'&&th)d.appendChild(capArc(th.dir<0?'':'cap-arc-flip'));
+      if(sc.id==='hide'||sc.id==='trap'||(sc.id==='live'&&th&&th.phase==='trapped'))
+        d.appendChild(capImg('cap-door',capSrc('hideDoorOffice')));
+      if(sc.id!=='throw')
+        d.appendChild(capImg('cap-agent',capSrc('agent',
+          sc.id==='hide'&&!after?'chase':sc.id==='code'?'idle':'walk')));
+      if(sc.id==='throw'){
+        d.appendChild(el('div','cap-gate cap-gate-1','FLOOR 1 · LOCKED'));
+        d.appendChild(el('div','cap-gate cap-gate-2','LEVEL 2 · THROW'));
+      }
+      if(sc.id==='throw'||sc.id==='noise'||sc.id==='trap'||sc.id==='live'){
+        d.appendChild(el('div','cap-noise-rings'));
+        d.appendChild(capImg('cap-puck',capSrc('decoy')));
+      }
+      if(sc.id==='trap'||(sc.id==='live'&&th&&th.phase==='trapped'))
+        d.appendChild(el('div','cap-count','3s'));
+      if(sc.id==='live'&&!th&&!after)
+        d.appendChild(el('div','cap-tap','TAP THE WHITE TO THROW'));
+    }
+    /* The player stays in the middle of the white in every scene. */
+    d.appendChild(el('div','cap-shadow'));
+    var runner=capImg('cap-runner',capSrc('runner',
+      sc&&sc.id==='hide'&&after?'crouch':'idle'));
+    if(th&&th.dir<0)runner.classList.add('cap-face-left');
+    d.appendChild(runner);
+    return d;
+  }
+  function capFinishThrow(){
+    capClearTimers();
+    if(session.capThrow)session.capThrow.phase='trapped';
+    if(!session.feedback)answer('THROW');
+  }
+  function capThrow(dir){
+    if(session.capThrow||session.feedback)return;
+    session.capThrow={dir:dir<0?-1:1,phase:'flight'};
+    if(capReduced()){capFinishThrow();return;} /* reduced motion: straight to the result */
+    render();
+    capLater(700,function(){session.capThrow.phase='noise';render();
+      capLater(1100,function(){session.capThrow.phase='trapped';render();
+        capLater(900,capFinishThrow);});});
+  }
+  function renderCapability(){
+    var L=level(session.id);
+    ensure();box.innerHTML='';box.className='b2 b2-capability';
+    box.appendChild(el('div','cap-film'));
+    if(session.capIntro!=null){
+      box.appendChild(topBar('04 · CAPABILITY','BOARD 2 · THE WHITE ROOM'));
+      var intro=capScene(null,false);intro.classList.add('cap-intro-scene');
+      intro.setAttribute('role','button');
+      intro.setAttribute('aria-label','Operator. Tap to continue.');
+      intro.addEventListener('click',function(){
+        session.capIntro++;
+        if(session.capIntro>=CAP_INTRO.length)session.capIntro=null;
+        render();
+      });
+      box.appendChild(intro);
+      var line=el('div','cap-line');
+      line.appendChild(el('span','','☎ OPERATOR'));
+      line.appendChild(el('p','',CAP_INTRO[session.capIntro]));
+      line.appendChild(el('small','','TAP THE WHITE TO CONTINUE'));
+      var skip=el('button','cap-skip','SKIP');
+      skip.addEventListener('click',function(){session.capIntro=null;render();});
+      line.appendChild(skip);box.appendChild(line);
+      return;
+    }
+    var st=L.steps[session.idx],sc=CAP_SCENES[session.idx];
+    box.appendChild(topBar('04 · CAPABILITY',
+      'THE WHITE ROOM · STEP '+(session.idx+1)+' / '+L.steps.length));
+    var main=el('div','cap-main');
+    var scene=capScene(sc,!!session.feedback);
+    if(sc.id==='live'&&!session.capThrow&&!session.feedback){
+      scene.classList.add('cap-tappable');
+      scene.setAttribute('role','button');
+      scene.setAttribute('aria-label','Tap a side of the white room to throw the decoy that way.');
+      scene.addEventListener('click',function(e){
+        var r=scene.getBoundingClientRect();
+        /* Board 1 throws the way you face, a fixed distance — the tap
+           chooses the facing, it does not aim a free landing spot. */
+        capThrow((e.clientX-r.left)<r.width/2?-1:1);
+      });
+    }
+    main.appendChild(scene);
+    if(session.capThrow&&!session.feedback){
+      var demo=el('div','b2-card cap-card');demo.style.setProperty('--a',L.accent);
+      demo.appendChild(el('span','b2-kicker','☎ OPERATOR'));
+      demo.appendChild(el('p','b2-teach',
+        session.capThrow.phase==='flight'?'Puck away.':
+        session.capThrow.phase==='noise'?'He goes to the sound, not to you.':
+        'Behind the nearest door. Three seconds.'));
+      var sd=el('button','b2-hintbtn cap-skipdemo','SKIP DEMO');
+      sd.addEventListener('click',capFinishThrow);demo.appendChild(sd);
+      main.appendChild(demo);
+    }else{
+      main.appendChild(lessonCard(L,st,sc.id==='live'?function(){capThrow(1);}:null,'cap-card cap-card-'+sc.id));
+    }
+    box.appendChild(main);
   }
   function showPause(){
     if(paused||!session)return;paused=true;
@@ -406,7 +604,7 @@
     hub();loadArt().then(function(){if(box&&!box.classList.contains('hidden')){session?render():hub();}});
   }
   function close(){
-    session=null;paused=false;root.XTRIX_BOARD=1;
+    capClearTimers();session=null;paused=false;root.XTRIX_BOARD=1;
     if(box){box.classList.add('hidden');box.innerHTML='';}
     doc.body.style.overflow='';
     try{if(doc.fullscreenElement&&doc.exitFullscreen)doc.exitFullscreen();}catch(e){}

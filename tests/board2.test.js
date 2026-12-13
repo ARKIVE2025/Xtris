@@ -43,9 +43,12 @@ T('corrupt save safe',B.clean({done:['files','hack','files'],signal:{name:'<x>',
 p=B.complete(p,'build',{line:'<script>alert(1)</script> Hi',color:'#37e0ff',button:'<b>RUN</b>'},'RUNNER-01');
 T('all lights',B.lights(p).every(Boolean));
 T('board cleared locally',p.cleared===true);
-T('signal local only',p.signal.localOnly===true);
-T('signal sanitized',!/[<>&]/.test(p.signal.line+p.signal.button));
-T('signal color kept',p.signal.color==='#37e0ff');
+T('capability makes no page',p.signal===null);
+T('same progress key',B.KEY==='xtrix-board2-v1');
+const legacy=B.clean({done:['build'],signal:{name:'RUNNER-01',line:'<b>old</b> line',
+  button:'RUN',color:'#37e0ff',localOnly:true}});
+T('older local signal kept, sanitized',legacy.signal.localOnly===true&&
+  !/[<>&]/.test(legacy.signal.line)&&legacy.signal.color==='#37e0ff');
 T('replay keeps completion',B.complete(p,'files',{},'RUNNER-01').done.length===4);
 T('no Board1 powers in Board2',B.board2Powers()===false);
 const js=fs.readFileSync(path.join(R,'js/board2.js'),'utf8');
@@ -83,5 +86,34 @@ T('same topBar hub and levels',(js.match(/topBar\(/g)||[]).length>=3&&js.include
 T('tools 44px tap targets',/\.b2-tool\{min-height:44px;min-width:44px/.test(b2css)&&!/\.b2-tool\{min-height:3/.test(b2css));
 T('narrow tools own row',/@media \(max-width:640px\)\{[\s\S]*?\.b2-tools\{flex-basis:100%/.test(b2css));
 T('safe-area top kept',b2css.includes('env(safe-area-inset-top,0px) + 10px'));
+/* CAPABILITY white room (D.L. 2026-12-13): white screen, Runner in
+   the middle, AR holograms, real Board 1 numbers, no old page UI. */
+T('no signal page leftovers',!/(SIGNAL PAGE|broken page|your line here|b2-signal)/.test(js+b2css));
+T('six AR scenes',B.CAP_SCENES.map(x=>x.id).join()==='hide,code,throw,noise,trap,live');
+T('cinematic intro lines',B.CAP_INTRO.length===3&&/White room/.test(B.CAP_INTRO[0]));
+T('real hide numbers',B.CAP_SCENES[0].specs.join().includes('4s+')&&
+  B.CAP_SCENES[0].specs.join().includes('2.8s'));
+T('real code numbers',B.CAP_SCENES[1].specs.join().includes('+1.5/s')&&
+  B.CAP_SCENES[1].specs.join().includes('NEVER MARKED'));
+T('real throw numbers',B.CAP_SCENES[2].specs.join().includes('2 DECOYS')&&
+  B.CAP_SCENES[4].specs.join().includes('3 SECONDS'));
+const game=fs.readFileSync(path.join(R,'js/game.js'),'utf8');
+T('numbers match Board 1 code',game.includes('HIDE_BYPASS_MIN=4.0')&&
+  game.includes('HIDE_EXIT_GRACE=2.8')&&game.includes('trace+1.5*dt')&&
+  game.includes('throwsLeft=2')&&game.includes('A.trapT=3')&&game.includes("LV.id<2"));
+T('pure white, runner middle',b2css.includes('.b2-capability{background:#fff')&&
+  /\.cap-runner\{position:absolute;left:50%/.test(b2css)&&b2css.includes('.cap-shadow'));
+T('selected runner and hologram sprites',js.includes('XtrixRunnerSprites')&&
+  js.includes('XtrixAgentSprites')&&js.includes('hideDoorOffice')&&js.includes("capSrc('decoy')"));
+T('tap advance, skip, tap to throw',js.includes('TAP THE WHITE TO CONTINUE')&&
+  js.includes("'SKIP'")&&js.includes('TAP THE WHITE TO THROW')&&js.includes('SKIP DEMO'));
+T('capability reduced motion',js.includes('capReduced()')&&
+  /prefers-reduced-motion:reduce\)\{[\s\S]*?\.b2-capability/.test(b2css));
+T('capability phone layouts',b2css.includes('.cap-card:not(.b2-feedback){display:grid')&&
+  /orientation:portrait\)\{[\s\S]*?\.cap-scene/.test(b2css)&&
+  /max-height:480px\)\{[\s\S]*?\.cap-scene/.test(b2css));
+T('version display matches SW',(()=>{const v=sw.match(/jack-in-(v\d+)/)[1];
+  return html.includes('VERSION '+v)&&html.includes('id="titleVersion">'+v)&&
+    html.includes('js/board2.js?v='+v.slice(1))&&html.includes('css/board2.css?v='+v.slice(1))})());
 console.log('board2 '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL: '+fail.join('; '):''));
 process.exit(fail.length?1:0);
