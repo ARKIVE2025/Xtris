@@ -45,7 +45,7 @@
     hub();
   }
   function close(){
-    stopTimer();state=null;root.XTRIX_BOARD=1;
+    stopTimer();if(typeof stopRun==='function')stopRun();state=null;root.XTRIX_BOARD=1;
     if(box){box.classList.add('hidden');box.innerHTML='';}
     doc.body.style.overflow='';
   }
@@ -72,17 +72,141 @@
     box.appendChild(c);
   }
 
+  /* Running level: side-scroll hotel floor. Run to the maintenance
+     door (the hide) — only inside do you see the switchboard.
+     After patching, run to the ringing escape phone. */
+  var run=null,runKeys={},runRAF=null;
   function door(f){
-    box.innerHTML='';artBg('door');
-    var c=el('div','b3-card b3-door');
-    c.appendChild(el('p','b3-k','MAINTENANCE'));
-    c.appendChild(el('h2','',f.name));
-    c.appendChild(el('p','b3-dim','⚠ PHONE LINES DAMAGED — MANUAL PATCH REQUIRED'));
-    var b=el('button','b3-primary','OPEN THE DOOR');
-    b.addEventListener('click',function(){start(f);});
+    stopRun();box.innerHTML='';artBg('lobby');
+    var wrap=el('div','b3-board');
+    var head=el('div','b3-head');
+    head.appendChild(el('span','b3-k',f.name+' — FIND THE MAINTENANCE DOOR'));
+    var x=el('button','b3-exit','EXIT');x.addEventListener('click',hub);head.appendChild(x);
+    wrap.appendChild(head);
+    var cv=doc.createElement('canvas');cv.className='b3-run';cv.width=1100;cv.height=420;
+    wrap.appendChild(cv);
+    var ctl=el('div','b3-controls');
+    [['◀','left'],['▶','right'],['ENTER','enter']].forEach(function(b){
+      var btn=el('button','b3-ctl',b[0]);
+      btn.addEventListener('pointerdown',function(e){e.preventDefault();runKeys[b[1]]=true;});
+      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+        btn.addEventListener(ev,function(){runKeys[b[1]]=false;});});
+      ctl.appendChild(btn);
+    });
+    wrap.appendChild(ctl);
+    wrap.appendChild(el('p','b3-msg','Run with ◀ ▶ or arrow keys. ENTER at the maintenance door.'));
+    box.appendChild(wrap);
+    run={floor:f,x:120,world:2600,doorX:1900,phoneX:2450,patched:false,face:1,step:0};
+    drawRun(cv);
+    var last=performance.now();
+    function loop(now){
+      if(!run)return;
+      var dt=Math.min(0.05,(now-last)/1000);last=now;
+      var sp=runKeys.shift?330:215;
+      if(runKeys.left){run.x-=sp*dt;run.face=-1;run.step+=dt*9;}
+      if(runKeys.right){run.x+=sp*dt;run.face=1;run.step+=dt*9;}
+      run.x=Math.max(40,Math.min(run.world-40,run.x));
+      if(runKeys.enter){
+        runKeys.enter=false;
+        if(Math.abs(run.x-run.doorX)<70&&!run.patched){stopRun();start(f);return;}
+        if(run.patched&&Math.abs(run.x-run.phoneX)<70){stopRun();finishRun(f);return;}
+      }
+      drawRun(cv);
+      runRAF=requestAnimationFrame(loop);
+    }
+    runRAF=requestAnimationFrame(loop);
+  }
+  function stopRun(){run=null;if(runRAF)cancelAnimationFrame(runRAF);runRAF=null;}
+  function drawRun(cv){
+    var g=cv.getContext('2d'),W=cv.width,H=cv.height;
+    var cam=Math.max(0,Math.min(run.world-W,run.x-W/2));
+    g.clearRect(0,0,W,H);
+    var grad=g.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'#06231a');grad.addColorStop(.75,'#03150d');grad.addColorStop(1,'#010805');
+    g.fillStyle=grad;g.fillRect(0,0,W,H);
+    /* hotel corridor: columns, doors, sconces */
+    for(var wx=80;wx<run.world;wx+=260){
+      var sx=wx-cam;if(sx<-160||sx>W+160)continue;
+      g.fillStyle='rgba(20,70,45,.85)';g.fillRect(sx,60,26,H-150);
+      g.fillStyle='rgba(255,200,110,.9)';
+      g.beginPath();g.arc(sx+13,110,7,0,7);g.fill();
+      var lg=g.createRadialGradient(sx+13,110,4,sx+13,110,120);
+      lg.addColorStop(0,'rgba(255,190,90,.28)');lg.addColorStop(1,'rgba(255,190,90,0)');
+      g.fillStyle=lg;g.fillRect(sx-110,0,246,260);
+      g.fillStyle='rgba(8,34,22,.95)';g.fillRect(sx+70,150,84,H-240);
+      g.strokeStyle='rgba(255,200,110,.35)';g.strokeRect(sx+70,150,84,H-240);
+      g.fillStyle='rgba(255,220,150,.8)';g.fillRect(sx+140,265,5,5);
+    }
+    /* carpet + floor */
+    g.fillStyle='#0a2e1c';g.fillRect(0,H-90,W,90);
+    g.fillStyle='rgba(180,40,60,.55)';g.fillRect(0,H-90,W,10);
+    g.fillStyle='rgba(255,210,130,.5)';
+    for(var fx=-(cam%90);fx<W;fx+=90)g.fillRect(fx,H-46,44,3);
+    /* maintenance door (the hide) */
+    var dx=run.doorX-cam;
+    g.fillStyle=run.patched?'#123524':'#1a2b33';g.fillRect(dx-46,120,92,H-210);
+    g.strokeStyle=run.patched?'#46ff7a':'#ffb340';g.lineWidth=3;g.strokeRect(dx-46,120,92,H-210);
+    g.fillStyle=run.patched?'#46ff7a':'#ffb340';
+    g.font='700 15px monospace';g.textAlign='center';
+    g.fillText(run.patched?'✓ LINES FIXED':'MAINTENANCE',dx,105);
+    g.fillRect(dx+30,268,7,7);
+    if(!run.patched&&Math.abs(run.x-run.doorX)<70){
+      g.fillStyle='#eafff1';g.font='700 18px monospace';
+      g.fillText('ENTER — OPEN THE DOOR',dx,78);
+    }
+    /* escape phone */
+    var px=run.phoneX-cam;
+    g.fillStyle=run.patched?'#46ff7a':'rgba(120,160,140,.5)';
+    g.font='700 15px monospace';g.fillText(run.patched?'☎ ESCAPE':'☎',px,150);
+    g.fillRect(px-16,170,32,120);
+    if(run.patched){
+      var pulse=8+Math.sin(performance.now()/160)*5;
+      g.strokeStyle='rgba(70,255,122,.8)';g.lineWidth=2;
+      g.beginPath();g.arc(px,190,pulse+14,0,7);g.stroke();
+      if(Math.abs(run.x-run.phoneX)<70){
+        g.fillStyle='#eafff1';g.font='700 18px monospace';
+        g.fillText('ENTER — JACK OUT',px,120);
+      }
+    }
+    /* runner */
+    var rx=run.x-cam,ry=H-90,bob=Math.abs(Math.sin(run.step))*5;
+    g.fillStyle='rgba(0,0,0,.45)';
+    g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
+    g.save();g.translate(rx,ry-bob);g.scale(run.face,1);
+    g.fillStyle='#0d0d12'; /* long coat */
+    g.beginPath();g.moveTo(-13,-108);g.lineTo(13,-108);g.lineTo(20,-8);g.lineTo(-20,-8);g.closePath();g.fill();
+    g.fillStyle='#c1272d';g.fillRect(8,-104,5,88); /* red lining */
+    g.fillStyle='#5b3a29';g.beginPath();g.arc(0,-122,13,0,7);g.fill(); /* head */
+    g.fillStyle='#111';g.fillRect(-13,-138,26,10); /* hair */
+    g.strokeStyle='#0d0d12';g.lineWidth=8;g.lineCap='round';
+    var sw=Math.sin(run.step)*16;
+    g.beginPath();g.moveTo(0,-96);g.lineTo(sw,-58);g.stroke();
+    g.beginPath();g.moveTo(0,-96);g.lineTo(-sw,-58);g.stroke();
+    g.beginPath();g.moveTo(-6,-10);g.lineTo(sw*.8,0);g.stroke();
+    g.beginPath();g.moveTo(6,-10);g.lineTo(-sw*.8,0);g.stroke();
+    g.restore();
+    /* objective */
+    g.fillStyle='rgba(214,255,224,.92)';g.font='16px monospace';g.textAlign='left';
+    g.fillText(run.patched?'Lines fixed. Get to the ringing phone ▸':
+      'The lines are damaged. Find the maintenance door ▸',18,30);
+  }
+  function finishRun(f){
+    state={floor:f,score:state?state.score:0,done:true};
+    if(f.id===3&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(3);
+    box.innerHTML='';artBg('lobby');
+    var c=el('div','b3-card');
+    c.appendChild(el('p','b3-k',f.name));
+    c.appendChild(el('h2','','Out. Lines restored.'));
+    c.appendChild(el('p','b3-dim','Score '+state.score+'.'+
+      (f.id===3?' ACT 3 COMPLETE — the hotel can hear itself again.':'')));
+    var next=FLOORS[f.id];
+    var b=el('button','b3-primary',next?'NEXT FLOOR':'BACK TO FLOORS');
+    b.addEventListener('click',function(){if(next)door(next);else hub();});
     c.appendChild(b);
-    var back=el('button','b3-exit','BACK');back.addEventListener('click',hub);c.appendChild(back);
+    var back=el('button','b3-exit','BACK TO FLOORS');
+    back.addEventListener('click',hub);c.appendChild(back);
     box.appendChild(c);
+    if(root.XtrixSfx)XtrixSfx.play('success');
   }
 
   function start(f){
@@ -181,7 +305,11 @@
       state.idx++;state.score+=250+Math.ceil(state.time)*5;
       state.msg='✓ '+call[0]+' connected to '+dest+'.';
       if(root.XtrixSfx)XtrixSfx.play('success');
-      if(state.idx>=state.floor.need){finish(true);return;}
+      if(state.idx>=state.floor.need){
+        var f2=state.floor,sc=state.score;state.done=true;stopTimer();
+        door(f2);run.patched=true;run.x=run.doorX;
+        state={floor:f2,score:sc,done:false};
+        return;}
       render();
     }else{
       state.time=Math.max(0,state.time-4);state.score=Math.max(0,state.score-100);
@@ -225,7 +353,16 @@
   if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',wire);else wire();
   doc.addEventListener('keydown',function(e){
     if(!box||box.classList.contains('hidden'))return;
-    if(e.key==='Escape')hub();
+    if(e.key==='Escape'){stopRun();hub();return;}
+    if(e.key==='ArrowLeft'||e.key==='a')runKeys.left=true;
+    if(e.key==='ArrowRight'||e.key==='d')runKeys.right=true;
+    if(e.key==='Shift')runKeys.shift=true;
+    if(e.key==='Enter'||e.key==='e')runKeys.enter=true;
+  });
+  doc.addEventListener('keyup',function(e){
+    if(e.key==='ArrowLeft'||e.key==='a')runKeys.left=false;
+    if(e.key==='ArrowRight'||e.key==='d')runKeys.right=false;
+    if(e.key==='Shift')runKeys.shift=false;
   });
   root.XtrixBoard3={open:open,close:close,unlocked:unlocked,
     _state:function(){return state;},FLOORS:FLOORS};

@@ -238,3 +238,8 @@ Each note should include:
 ## 2026-12-13 17:15 CST - Bruno - XTRIX Board 3 art (ARKIVE2025/Xtris)
 
 - Graphical pass (D.L.: best graphical experience): generated hotel lobby, maintenance door, and switchboard room art (webp, lazy embedded js/board3-art.js like comic/board2 art), used as cinematic faded backgrounds for hub, door, and board. SW `jack-in-v54`, version v54. Files: `js/board3-art.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone verdict on art/readability.
+
+## 2026-12-13 17:20 CST - Bruno - XTRIX Board 3 running level (ARKIVE2025/Xtris)
+
+- D.L. correction: Board 3 keeps the running level. Each hotel floor is now a side-scrolling run (corridor, columns, sconces, carpet, Runner in long coat) — the switchboard is only seen inside the maintenance door (the hide). Patch the lines, come back out, run to the ringing escape phone to jack out. Touch ◀ ▶ ENTER + arrow keys/Shift.
+- SW `jack-in-v55`, version v55. Files: `js/board3.js`, `css/board3.css`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.

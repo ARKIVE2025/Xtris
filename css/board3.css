@@ -49,3 +49,9 @@
   background:radial-gradient(circle at 50% 50%,#000 0 34%,#0d2b1a 36% 62%,#1d4d30 100%);
   border:3px solid rgba(157,255,190,.5)}
 .b3-msg{text-align:center;color:#9fd8b4;letter-spacing:.06em;margin:14px 0 0}
+
+.b3-run{width:100%;height:auto;display:block;margin-top:14px;border:1px solid rgba(70,255,122,.4);background:#03150d}
+.b3-controls{display:flex;gap:14px;justify-content:center;margin-top:14px}
+.b3-ctl{min-width:92px;padding:18px 22px;font-family:inherit;font-size:1.05rem;cursor:pointer;
+  background:rgba(0,40,22,.8);color:#d6ffe0;border:1px solid rgba(70,255,122,.6);touch-action:none;user-select:none}
+.b3-ctl:active{background:rgba(0,255,140,.3)}
