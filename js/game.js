@@ -143,7 +143,7 @@
   function possess(w){
     A={host:w,x:w.x,dir:w.dir,phase:w.phase,state:'host',transformed:false,
        glitchT:0,lastSeen:P.x,lostT:0,cycle:0,target:w.x,
-       sawHide:false,hideX:null,seekPhase:'go',seekT:0,seekX:0,checkX:null};
+       bypass:null,seekPhase:'go',seekT:0,seekX:0,checkX:null};
   }
   function loadFloor(id){
     LV=LEVELS_ALL[id]||LEVEL1;WORLD=LV.world;PHONE_X=LV.escapeX;
@@ -180,19 +180,48 @@
     for(var i=0;i<terms.length;i++){if(!terms[i].hacked&&Math.abs(P.x-terms[i].x)<48)return terms[i];}
     return null;
   }
-  function inHideZone(){for(var i=0;i<hides.length;i++){if(Math.abs(P.x-hides[i].x)<42)return true;}return false;}
+  function nearestHide(){var best=null,bd=1e9;
+    for(var i=0;i<hides.length;i++){var d=Math.abs(P.x-hides[i].x);if(d<bd){bd=d;best=hides[i];}}
+    return bd<42?best:null;}
+  function inHideZone(){return !!nearestHide();}
+  /* HIDE IS POWER (D.L., Dec 12): if you make it to a door and get
+     behind it, he MUST bypass you — chasing, seeking, glitching, or
+     watching you enter makes no difference. There is no saw-you-enter
+     capture any more. He walks past the door to a point 560px beyond
+     it (clamped at the floor edge), cannot see, hear, reacquire or
+     touch you for at least 4 seconds, and leaving the door during
+     the bypass guarantees 2.8 more seconds of grace, so the player
+     always gets a real head start forward. Trace is cut when the
+     bypass starts: reaching the door is the reward. */
+  var HIDE_BYPASS_DIST=560,HIDE_BYPASS_MIN=4.0,HIDE_EXIT_GRACE=2.8;
+  function startBypass(){
+    if(!A)return;
+    var hideX=P.x,d=hideX-A.x,dir;
+    if(Math.abs(d)>60)dir=d>0?1:-1; /* keep coming — and go past */
+    else{dir=A.dir||1; /* already at the door: leave the way with room */
+      if((dir>0?WORLD-80-hideX:hideX-80)<380)dir=-dir;}
+    A.bypass={hideX:hideX,dir:dir,t:0,graceT:0,
+      targetX:Math.max(80,Math.min(WORLD-80,hideX+dir*HIDE_BYPASS_DIST))};
+    if(A.state!=='glitch')A.state='bypass';
+    trace=Math.max(0,trace-35);
+    if(hunted&&trace<100)hunted=false;
+  }
+  function unhide(){
+    if(!P.hidden)return;
+    P.hidden=false;
+    if(A&&A.bypass)A.bypass.graceT=Math.max(A.bypass.graceT,HIDE_EXIT_GRACE);
+  }
   function toggleHide(){
     if(!gameRunning||dead||transition)return;
-    if(P.hidden){P.hidden=false;flash('','var(--muted)');}
-    else if(inHideZone()){
-      /* Fair stealth: he only knows the spot if he watched you enter it.
-         Otherwise lastSeen stays where he actually lost sight of you. */
-      if(A&&A.transformed&&(canSee((LV.sight||320)+40)||(hunted&&Math.abs(A.x-P.x)<260))){
-        A.sawHide=true;A.hideX=P.x;
-      }else if(A){A.sawHide=false;A.hideX=null;}
-      P.hidden=true;P.searching=false;flash('HIDDEN','var(--green)');
+    if(P.hidden){unhide();flash('','var(--muted)');}
+    else{
+      var h=nearestHide();
+      if(!h){flash('NO HIDING HERE','var(--amber)');return;}
+      P.x=h.x; /* behind the door, not beside it */
+      P.hidden=true;P.searching=false;P.moving=false;
+      if(A&&A.bypass)startBypass(); /* re-hiding restarts the bypass at the new door */
+      flash('HIDDEN','var(--green)');
     }
-    else flash('NO HIDING HERE','var(--amber)');
   }
   function throwDecoy(){
     if(!gameRunning||dead||transition||P.hidden||proj)return;
@@ -235,9 +264,37 @@
     }
   }
   function syncHost(){A.host.x=A.x;A.host.dir=A.dir;A.host.phase=A.phase;A.host.moving=A.moving;}
+  function updateBypass(dt){
+    var b=A.bypass;b.t+=dt;
+    if(b.graceT>0)b.graceT-=dt;
+    if(A.state==='glitch'){
+      /* the transform finishes, then even the fresh Agent walks past */
+      A.glitchT-=dt;
+      if(A.glitchT<=0){A.transformed=true;A.state='bypass';
+        flash('⚠ AGENT','var(--red)');phone('agent');}
+      return;
+    }
+    A.state='bypass';
+    var sp=A.transformed?172:Math.max(105,(LV.hostSpeed||60)+45);
+    var arrived=!moveToward(A,b.targetX,sp,dt);
+    if(arrived)A.dir=b.dir; /* facing away from the door, never back at it */
+    if(arrived&&b.t>=HIDE_BYPASS_MIN&&b.graceT<=0){
+      var dir=b.dir;A.bypass=null;A.lostT=0;A.lastSeen=A.x;A.cycle=0;
+      A.state=A.transformed?'patrol':'host';
+      var cont=Math.max(80,Math.min(WORLD-80,A.x+dir*420));
+      A.target=Math.abs(cont-P.x)>=320?cont:farPatrolX();
+    }
+  }
   function updateAgent(dt){
     var dist=Math.abs(A.x-P.x);
     A.moving=false;
+    /* A hidden player is never a target. Anyone aware of you, and
+       anyone who comes near the door, is sent past it. A far-away
+       unaware patrol is NOT summoned — hiding must not call him. */
+    if(P.hidden&&!A.bypass&&(A.state==='glitch'||A.state==='chase'||
+        (A.state==='seek'&&dist<=900)||(A.transformed&&hunted&&dist<=760)||dist<=320))
+      startBypass();
+    if(A.bypass){updateBypass(dt);syncHost();return;} /* no vision, no hearing, no touch */
     if(A.state==='host'){
       A.cycle+=dt;
       var hears=!P.hidden&&((P.searching&&dist<520)||(P.sprinting&&dist<380));
@@ -271,7 +328,7 @@
     }
     if(A.state==='glitch'){
       A.glitchT-=dt;if(!P.hidden)A.dir=P.x>=A.x?1:-1;
-      if(A.glitchT<=0){A.transformed=true;A.state=P.hidden&&!A.sawHide?'seek':'chase';
+      if(A.glitchT<=0){A.transformed=true;A.state=P.hidden?'seek':'chase';
         if(A.state==='seek'){A.seekPhase='go';A.seekT=0;A.checkX=null;} /* lastSeen stays where he lost you */
         else if(!P.hidden)A.lastSeen=P.x;
         flash('⚠ AGENT','var(--red)');phone('agent');}
@@ -289,11 +346,11 @@
          or waits beside a visible player. Hidden stays hidden (the
          branch above), and a patrol that lost you can still be
          slipped past from behind. */
-      A.state='chase';A.lastSeen=P.x;A.lostT=0;A.sawHide=false;A.hideX=null;
+      A.state='chase';A.lastSeen=P.x;A.lostT=0;
     }else if(A.state==='chase'){
       A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;
     }else if(hears2&&(A.state==='seek'||A.state==='patrol')){
-      A.lastSeen=P.x+(Math.random()*240-120);A.sawHide=false;A.hideX=null; /* noise is a direction, not an address */
+      A.lastSeen=P.x+(Math.random()*240-120); /* noise is a direction, not an address */
       if(A.state==='patrol'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;}
     }
     if(A.state==='chase'){
@@ -302,35 +359,25 @@
       if(Math.abs(noise.x-A.x)>8)moveToward(A,noise.x,156,dt);
       else{noise.wait+=dt;if(noise.wait>3){noise=null;A.state='patrol';A.lostT=0;A.target=P.x<WORLD/2?WORLD-200:200;}}
     }else if(A.state==='seek'){
-      /* Search, don't camp: go to where he lost you (or near the spot he
-         saw you enter), look around, check one more point, then give up
+      /* Search, don't camp: go to where he lost you look around, check one more point, then give up
          and patrol away — guaranteeing an exit window. */
       if(A.seekPhase==='go'){
-        var gx=A.sawHide?A.hideX+(A.x<A.hideX?-110:110):A.lastSeen;
+        var gx=A.lastSeen;
         if(!moveToward(A,gx,150,dt)){A.seekPhase='look';A.seekT=0;A.seekDir=A.dir;}
       }else if(A.seekPhase==='look'){
         A.moving=false;A.seekT+=dt;
         A.dir=A.seekT<0.65?A.seekDir:-A.seekDir; /* turns, scans */
         if(A.seekT>=1.3){
           A.seekPhase='check';A.seekT=0;
-          A.checkX=A.sawHide?A.hideX
-            :Math.max(80,Math.min(WORLD-80,A.lastSeen+(A.x<A.lastSeen?170:-170)));
+          A.checkX=Math.max(80,Math.min(WORLD-80,A.lastSeen+(A.x<A.lastSeen?170:-170)));
         }
       }else if(A.seekPhase==='check'){
-        if(!moveToward(A,A.checkX,132,dt)){
-          if(A.sawHide&&P.hidden&&Math.abs(A.x-P.x)<40&&!freedDev()){
-            /* he watched you enter and you stayed: dragged out */
-            dead=true;caughtT=0;P.hidden=false;P.searching=false;P.moving=false;
-            A.dir=P.x>A.x?1:-1;searchWrap.classList.add('hidden');
-            flash('FOUND','var(--red)');phone('caught',true);
-            try{if(navigator.vibrate)navigator.vibrate([120,60,200]);}catch(e){}
-          }else{A.seekPhase='look2';A.seekT=0;A.seekDir=A.dir;}
-        }
+        if(!moveToward(A,A.checkX,132,dt)){A.seekPhase='look2';A.seekT=0;A.seekDir=A.dir;}
       }else{ /* look2: last scan, then he loses interest */
         A.moving=false;A.seekT+=dt;
         A.dir=A.seekT<0.5?A.seekDir:-A.seekDir;
         if(A.seekT>=1.0){
-          A.state='patrol';A.lostT=0;A.sawHide=false;A.hideX=null;
+          A.state='patrol';A.lostT=0;
           A.target=P.x<WORLD/2?WORLD-200:200; /* far zone: exit window */
           trace=Math.max(0,trace-35);
           if(hunted&&trace<100){hunted=false;flash('HE LOST YOU','var(--green)');}
@@ -343,8 +390,8 @@
         old.pauseT=2;old.target=randomPatrolX();
         return;
       }
-      if(Math.abs(A.x-A.target)<10||(P.hidden&&!A.sawHide&&Math.abs(A.target-P.x)<320))
-        A.target=P.hidden&&!A.sawHide?farPatrolX():randomPatrolX();
+      if(Math.abs(A.x-A.target)<10||(P.hidden&&Math.abs(A.target-P.x)<320))
+        A.target=P.hidden?farPatrolX():randomPatrolX();
       moveToward(A,A.target,100,dt);
     }
     syncHost();
@@ -413,7 +460,7 @@
     var mv=0;
     if(keys.ArrowLeft||keys.KeyA||touch.l)mv-=1;
     if(keys.ArrowRight||keys.KeyD||touch.r)mv+=1;
-    if(P.hidden&&mv!==0)P.hidden=false;
+    if(P.hidden&&mv!==0)unhide();
     P.moving=(mv!==0&&!P.hidden);
     P.sprinting=P.moving&&(keys.ShiftLeft||keys.ShiftRight||touch.spr);
     var wantSearch=(keys.KeyE||touch.s)&&!P.hidden;
@@ -916,14 +963,33 @@
     }
     gx.strokeStyle='rgba(0,0,0,.35)';
     for(var fx=-((cam)%90);fx<GW;fx+=90){gx.beginPath();gx.moveTo(fx,FLOOR+4);gx.lineTo(fx-14,GH);gx.stroke();}
-    /* hide zones: tall cubicle / closet */
+    /* hide zones: real closed doors, themed per floor. The Runner
+       is BEHIND the occupied one — no body is drawn at all, and the
+       Agent walks in front of it when he bypasses. */
     for(var hi=0;hi<hides.length;hi++){
       var hx=hides[hi].x-cam;if(hx<-70||hx>GW+70)continue;
-      gx.fillStyle='#232d26';gx.fillRect(hx-32,FLOOR-104,64,104);
-      gx.strokeStyle='#3a4a3e';gx.strokeRect(hx-32,FLOOR-104,64,104);
-      gx.fillStyle='#0e130f';gx.fillRect(hx-3,FLOOR-96,6,88);
-      gx.fillStyle='rgba(157,184,163,.8)';gx.font='10px monospace';gx.textAlign='center';
-      gx.fillText('↓',hx,FLOOR-114);
+      var occupied=P.hidden&&Math.abs(P.x-hides[hi].x)<4;
+      gx.fillStyle='rgba(0,0,0,.45)';gx.fillRect(hx-36,FLOOR-150,72,164); /* frame shadow */
+      gx.fillStyle=TH.wall2;gx.fillRect(hx-33,FLOOR-148,66,162);
+      gx.strokeStyle=occupied?'#46ff7a':TH.accent;gx.globalAlpha=occupied?1:.45;gx.lineWidth=occupied?2:1;
+      gx.strokeRect(hx-33,FLOOR-148,66,162);gx.globalAlpha=1;gx.lineWidth=1;
+      gx.fillStyle=TH.wall;gx.fillRect(hx-27,FLOOR-142,54,156); /* door leaf */
+      gx.strokeStyle='rgba(0,0,0,.6)';
+      gx.strokeRect(hx-20,FLOOR-134,40,52);gx.strokeRect(hx-20,FLOOR-72,40,58); /* panels */
+      gx.strokeStyle='rgba(255,255,255,.10)';
+      gx.strokeRect(hx-19,FLOOR-133,38,50);gx.strokeRect(hx-19,FLOOR-71,38,56);
+      if(TH.win==='racks'){gx.fillStyle='rgba(55,224,255,.5)';for(var dv=0;dv<4;dv++)gx.fillRect(hx-16,FLOOR-128+dv*7,32,2);}
+      else if(TH.win==='slit'){gx.fillStyle='rgba(255,80,64,.55)';gx.fillRect(hx-27,FLOOR-100,54,5);}
+      else if(TH.win==='atrium'){gx.fillStyle='rgba(255,179,64,.35)';gx.fillRect(hx-27,FLOOR-148,54,4);}
+      gx.fillStyle=occupied?'#46ff7a':'#9db8a3';
+      gx.beginPath();gx.arc(hx+19,FLOOR-76,3.5,0,7);gx.fill(); /* handle */
+      gx.fillRect(hx+19,FLOOR-77.5,8,3);
+      if(occupied){ /* light under the door: someone is in there */
+        gx.fillStyle='rgba(70,255,122,.75)';gx.fillRect(hx-27,FLOOR+12,54,2);
+      }else{
+        gx.fillStyle='rgba(157,184,163,.8)';gx.font='10px monospace';gx.textAlign='center';
+        gx.fillText('↓',hx,FLOOR-158);
+      }
     }
     /* hackable terminals — they run the trace; hacking one burns it */
     for(var ti=0;ti<terms.length;ti++){
@@ -1156,17 +1222,26 @@
     var rl=runnerLook();
     var pLook={coat:rl.coat,pants:rl.pants,skin:rl.skin,hair:rl.hair,accent:rl.accent,longHair:rl.longHair,agent:false,moving:P.moving,crouch:P.hidden};
     if(codeVision.on){pLook.coat='rgba(30,160,190,.85)';pLook.pants='rgba(20,110,140,.85)';pLook.skin='#eaffff';pLook.hair=rl.accent;}
-    if(freedDev()){
+    if(freedDev()&&!P.hidden){
       /* visible phase: the system can see you, it just cannot touch you */
       gx.strokeStyle='rgba(55,224,255,'+(0.55+0.3*Math.sin(t*4))+')';gx.lineWidth=2;
       gx.beginPath();gx.ellipse(P.x-cam,GROUND-46,30,52,0,0,7);gx.stroke();
       gx.fillStyle='#37e0ff';gx.font='10px monospace';gx.textAlign='center';
       gx.fillText('FREED',P.x-cam,GROUND-106);
     }
-    if(!drawRunnerSprite(P.x-cam,GROUND))drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
     if(P.hidden){
-      gx.fillStyle='rgba(10,16,11,.38)';gx.fillRect(P.x-cam-28,GROUND-92,56,92);
-    }
+      /* Behind the closed door: no sprite, no body, no shadow.
+         Only a cue for the player — HIDDEN over the door, and in
+         CODE vision a cyan node where the door is. */
+      if(codeVision.on){
+        gx.strokeStyle='#37e0ff';gx.fillStyle='#37e0ff';gx.lineWidth=1;
+        gx.save();gx.translate(P.x-cam,GROUND-70);gx.rotate(Math.PI/4);
+        gx.fillRect(-5,-5,10,10);gx.restore();
+        gx.beginPath();gx.arc(P.x-cam,GROUND-70,14+3*Math.sin(t*5),0,7);gx.stroke();
+      }
+      gx.fillStyle='#46ff7a';gx.font='11px monospace';gx.textAlign='center';
+      gx.fillText('HIDDEN',P.x-cam,GROUND-168);
+    }else if(!drawRunnerSprite(P.x-cam,GROUND))drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
     /* prompts — single words only */
     gx.font='12px monospace';gx.textAlign='center';
     var pSpot=nearSpot();
@@ -1174,8 +1249,8 @@
     if(pSpot&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HOLD SEARCH',P.x-cam,GROUND-122);}
     else if(pTerm&&!P.hidden){gx.fillStyle='#d6ffe0';gx.fillText(P.searching?'…':'HOLD HACK',P.x-cam,GROUND-122);}
     else if(inZone&&!P.hidden){gx.fillStyle='rgba(214,255,224,.75)';gx.fillText('↓ HIDE',P.x-cam,GROUND-122);}
-    else if(LV.exit==='elevator'&&objectiveDone()){gx.fillStyle='#46ff7a';gx.fillText('ELEVATOR ▶',P.x-cam,GROUND-122);}
-    else if(LV.exit==='phone'){gx.fillStyle='#46ff7a';gx.fillText('☎ ▶',P.x-cam,GROUND-122);}
+    else if(!P.hidden&&LV.exit==='elevator'&&objectiveDone()){gx.fillStyle='#46ff7a';gx.fillText('ELEVATOR ▶',P.x-cam,GROUND-122);}
+    else if(!P.hidden&&LV.exit==='phone'){gx.fillStyle='#46ff7a';gx.fillText('☎ ▶',P.x-cam,GROUND-122);}
   }
   function rotateBlocking(){
     var rh=document.getElementById('rotateHint');

@@ -1,4 +1,4 @@
-/* XTRIX Agent anti-camp tests: node tests/agent-camp.test.js */
+/* XTRIX Agent anti-camp + hide-bypass tests (hide is power, Dec 12): node tests/agent-camp.test.js */
 "use strict";
 "use strict";
 const fs=require('fs'),vm=require('vm'),path=require('path');
@@ -83,7 +83,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     gameRunning=true;
     function fresh(ax){resetGame(1);__parked=false;trace=10;hunted=false;noise=null;
       P.x=1490;P.hidden=true;P.searching=false;P.sprinting=false;
-      A.x=ax;A.target=ax;A.state='host';A.transformed=false;A.cycle=0;A.sawHide=false;A.hideX=null;syncHost();}
+      A.x=ax;A.target=ax;A.state='host';A.transformed=false;A.cycle=0;A.bypass=null;syncHost();}
     function sim(sec){var max=0,stillNear=0,far=0;
       for(var i=0;i<sec*20;i++){updateAgent(0.05);var d=Math.abs(A.x-P.x);
         max=Math.max(max,d);if(d>320)far++;if(d<200&&!A.moving)stillNear++;}
@@ -96,30 +96,91 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     fresh(2100);r=sim(30);
     T('host from right never camps',r.max>320&&r.stillNear===0&&!dead);
     fresh(1490);trace=90;r=sim(120);
-    T('long hidden: windows, no park, no trace transform',r.far>200&&r.stillNear===0&&A.state==='host'&&!dead);
+    T('long hidden: windows, no park, no trace transform',r.far>200&&r.stillNear===0&&!A.transformed&&!dead);
     // visible behaviour unchanged
     fresh(1200);P.hidden=false;A.dir=1;updateAgent(0.05);
     T('visible sight still glitches',A.state==='glitch');
     // glitch finishing while hidden learns no exact x
     fresh(900);A.state='glitch';A.glitchT=0.01;A.lastSeen=700;updateAgent(0.05);
-    T('hidden glitch keeps stale lastSeen',A.transformed&&A.state==='seek'&&A.lastSeen===700);
+    T('hidden glitch transforms into bypass',A.transformed&&!!A.bypass&&A.state==='bypass');
     // transformed seek at the closet gives up and leaves
     fresh(900);A.transformed=true;A.state='chase';A.lastSeen=1490;r=sim(40);
     T('transformed seek exits',r.max>320&&!dead);
-    // saw you enter: fairness kept, staying gets you found
-    fresh(1000);A.transformed=true;A.state='chase';A.sawHide=true;A.hideX=1490;A.lastSeen=1490;
-    sim(20);T('sawHide still found',dead===true);
+    // saw you enter: NO capture any more — he must bypass the door
+    fresh(1000);P.hidden=false;P.x=1470;A.x=1300;A.dir=1;A.transformed=true;A.state='chase';A.lastSeen=1470;
+    toggleHide();T('hide snaps behind door',P.hidden&&P.x===1490);
+    var crossed=false;for(var i=0;i<400;i++){updateAgent(0.05);if(A.x>1490)crossed=true;}
+    T('saw-enter bypasses, never found',crossed&&!dead);
     // decoy breaks off and does not camp the closet
-    fresh(900);A.transformed=true;A.state='chase';A.lastSeen=1490;
-    noise={x:2400,age:0,wait:0};var sawDecoy=false;
-    for(var i=0;i<600;i++){updateAgent(0.05);if(A.state==='decoy')sawDecoy=true;}
-    T('decoy taken then released',sawDecoy&&A.state!=='decoy'&&!dead);
+    fresh(900);P.hidden=false;A.transformed=true;A.state='chase';A.lastSeen=1490;
+    noise={x:300,age:0,wait:0};var sawDecoy=false;
+    for(var i=0;i<200;i++){updateAgent(0.05);if(A.state==='decoy')sawDecoy=true;}
+    T('decoy still taken when visible',sawDecoy&&!dead);
+    fresh(1100);A.transformed=true;A.state='chase';A.lastSeen=1490;
+    noise={x:300,age:0,wait:0};updateAgent(0.05);
+    T('hide overrides decoy',!!A.bypass&&A.bypass.targetX===2050);
+
+    /* ---- hide is power: bypass distance, time, edges, visual ---- */
+    function track(sec){var o={crossedR:false,crossedL:false,max:0,stillNear:0};
+      for(var i=0;i<sec*20;i++){updateAgent(0.05);
+        if(A.x>P.x+10)o.crossedR=true;if(A.x<P.x-10)o.crossedL=true;
+        o.max=Math.max(o.max,Math.abs(A.x-P.x));
+        if(Math.abs(A.x-P.x)<200&&!A.moving)o.stillNear++;}
+      return o;}
+    fresh(1100);A.transformed=true;A.state='chase';A.lastSeen=1490;updateAgent(0.05);
+    T('chase-left bypass target 560 past door',A.bypass&&A.bypass.targetX===2050&&A.bypass.dir===1);
+    r=track(8);T('chase-left passes and clears',r.crossedR&&r.max>=540&&!dead);
+    fresh(1900);A.transformed=true;A.state='chase';A.lastSeen=1490;updateAgent(0.05);
+    T('chase-right bypass target 560 past door',A.bypass&&A.bypass.targetX===930&&A.bypass.dir===-1);
+    r=track(8);T('chase-right passes and clears',r.crossedL&&r.max>=540&&!dead);
+    fresh(1490);A.transformed=true;A.state='chase';r=track(30);
+    T('agent on door cannot touch hidden',!dead&&r.max>320);
+    fresh(1350);updateAgent(0.05);
+    T('host near door bypasses',!!A.bypass&&!A.transformed);
+    r=track(10);T('host passes, stays host',r.crossedR&&!dead&&!A.transformed);
+    fresh(1200);A.state='glitch';A.glitchT=0.5;var wasAgent=false;r=(function(){var o={crossedR:false,max:0};for(var i=0;i<200;i++){updateAgent(0.05);if(A.transformed)wasAgent=true;if(A.x>P.x+10)o.crossedR=true;o.max=Math.max(o.max,Math.abs(A.x-P.x));}return o;})();
+    T('glitch then bypass',wasAgent&&r.crossedR&&!dead);
+    fresh(1200);A.transformed=true;A.state='chase';trace=100;hunted=true;updateAgent(0.05);
+    T('hunted hide cuts trace',trace===65&&hunted===false&&!!A.bypass);
+    // exit during bypass: 2.8s grace, no reacquire, no touch
+    fresh(1100);A.transformed=true;A.state='chase';for(var i=0;i<40;i++)updateAgent(0.05);
+    unhide();var graceHeld=0;
+    for(var i=0;i<54;i++){P.x+=168*0.05;updateAgent(0.05);if(A.bypass)graceHeld++;}
+    T('exit grace holds ~2.8s',graceHeld>=50&&!dead);
+    // wait for the full bypass, then leave: he is 560 away, facing away
+    fresh(1100);A.transformed=true;A.state='chase';
+    for(var i=0;i<400&&!(i>20&&!A.bypass);i++)updateAgent(0.05);
+    T('full bypass head start',!A.bypass&&Math.abs(A.x-P.x)>=500&&!dead);
+    // far unaware patrol is not summoned by hiding
+    fresh(300);A.transformed=true;A.state='patrol';A.target=300;
+    for(var i=0;i<10;i++)updateAgent(0.05);
+    T('far patrol not summoned',!A.bypass&&!dead);
+    // floor edges: right-edge and left-edge doors, no wall stall, no capture
+    resetGame(3);__parked=false;trace=10;hunted=false;noise=null;
+    P.x=2620;P.hidden=true;A.x=2300;A.transformed=true;A.state='chase';A.bypass=null;syncHost();
+    updateAgent(0.05);T('right edge clamped target',A.bypass&&A.bypass.targetX===2820);
+    r=track(30);T('right edge safe long hidden',!dead&&r.crossedR);
+    resetGame(3);trace=10;hunted=false;noise=null;
+    P.x=540;P.hidden=true;A.x=820;A.transformed=true;A.state='chase';A.bypass=null;syncHost();
+    updateAgent(0.05);T('left edge clamped target',A.bypass&&A.bypass.targetX===80);
+    r=track(30);T('left edge safe long hidden',!dead&&r.crossedL);
+    // visual: hidden body is never drawn; HIDDEN cue is; exit restores sprite
+    fresh(900);var bodyDraws=0,texts=[];
+    var realSprite=drawRunnerSprite;drawRunnerSprite=function(){bodyDraws++;return true;};
+    gx.fillText=function(t){texts.push(String(t));};
+    codeVision.on=false;renderScene(0);
+    T('hidden body not drawn',bodyDraws===0&&texts.indexOf('HIDDEN')>=0);
+    codeVision.on=true;renderScene(0);
+    T('code vision hidden is node not body',bodyDraws===0);
+    codeVision.on=false;P.hidden=false;renderScene(0);
+    T('exit restores sprite',bodyDraws===1);
+    drawRunnerSprite=realSprite;
     // Freed developer cannot be touched, even seen hiding
     var realDev=XtrixFreed.developerMode;XtrixFreed.developerMode=function(){return true;};
     fresh(1470);P.hidden=false;A.transformed=true;A.state='chase';A.lastSeen=1490;updateAgent(0.05);
     T('freed untouched visible',!dead&&Math.abs(A.x-P.x)>=46);
-    fresh(1000);A.transformed=true;A.state='chase';A.sawHide=true;A.hideX=1490;A.lastSeen=1490;sim(20);
-    T('freed untouched sawHide',!dead);
+    fresh(1000);A.transformed=true;A.state='chase';A.lastSeen=1490;sim(20);
+    T('freed untouched hidden',!dead);
     XtrixFreed.developerMode=realDev;
   `));
   console.log(pass+' passed, '+fail.length+' failed');
