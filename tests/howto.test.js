@@ -77,23 +77,14 @@ T('close from pause stays paused',!g.P.howtoOpen()&&g.paused());
 g.sb.gameRunning=false;g.setPaused(false);
 T('never opens when no game is running',g.P.openHowto()===false&&!g.P.howtoOpen());
 /* Copy matches the code that is actually live */
-T('THROW: level 2, locked on Floor 14, 2 a floor, facing',
-  brief.includes('THROW — LEVEL 2')&&brief.includes('Level 1 (Floor 14) it is locked')&&
-  brief.includes('2 decoys a floor, thrown the way you face')&&
-  game.includes("LV.id<2&&!freedDev()")&&game.includes('throwsLeft=2')&&game.includes('P.x+P.dir*300'));
-T('gate unchanged, button shows the lock',game.includes('function throwLocked(){return LV.id<2&&!freedDev();}')&&
-  game.includes("locked?'🔒 THROW L2':'THROW'")&&
-  game.includes("'Throw locked — unlocks at level 2'")&&
-  (game.match(/paintThrowBtn\(\);/g)||[]).length>=2&&
-  css.includes('.touch-controls button.locked{'));
-T('locked tap is never silent',game.includes("flash('THROW LOCKED — LEVEL 2'")&&
-  game.includes("phone('throwLocked')")&&
-  make().P.lineFor('throwLocked',{})==='Throw is locked on level 1. Run, hide, hack — it unlocks at level 2.');
-T('locked button stays tappable (not disabled)',!/tTBtn\.disabled/.test(game)&&
-  html.includes('id="tT" class="pill"'));
-T('trap not over-promised (sight can pull him back)',
-  brief.includes('about 3s if you break sight')&&brief.includes('unless he is right on you')&&
-  game.includes('A.trapT=3'));
+T('THROW basic then trap, 2 a floor, facing',
+  brief.includes('THROW → THROW+')&&brief.includes('Level 1: basic noise decoy')&&
+  brief.includes('Pass level 1 and THROW+ traps him')&&brief.includes('2 a floor, thrown the way you face')&&
+  game.includes('function throwUpgraded()')&&!game.includes('LV.id<2')&&
+  game.includes('throwsLeft=2')&&game.includes('P.x+P.dir*300'));
+T('trap is the full 3s, no touch in there',
+  brief.includes('full 3s')&&brief.includes('cannot touch you in there')&&game.includes('A.trapT=3'));
+T('no locked THROW copy anywhere',!/THROW LOCKED|throwLocked|FLOOR 1 · LOCKED|unlocks at level 2/.test(game+phone+html));
 T('capture as coded, no dead decoy penalty claimed',
   brief.includes('Trace 85, +30s')&&brief.includes('Floor 14 resets')&&
   !/decoy gone|dive is over/.test(brief)&&game.includes('elapsed+=30')&&game.includes('trace=85'));
@@ -107,7 +98,7 @@ T('hide, code, trace, hold, objective numbers',
   game.includes('HIDE_BYPASS_MIN=4.0')&&game.includes('trace+1.5*dt'));
 T('no host or item locations leaked',!/objIdx|pickHost|roomName|spots\[/.test(phone+brief));
 T('title tutorial no longer contradicts it',
-  !html.includes('the dive is over')&&html.includes('locked on Floor 14'));
+  !html.includes('the dive is over')&&html.includes('pass level 1 and it traps him'));
 /* Comic skip and every level start still land in startGame */
 T('comic flow untouched',main.includes('XtrixComic.play(function(){')&&
   main.includes("lvlNow===1&&!devNow")&&!main.includes('howto'));

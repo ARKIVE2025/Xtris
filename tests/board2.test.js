@@ -26,7 +26,7 @@ T('terminal chain order',B.validate('terminal',5,['cd ..','cat documents/manifes
 T('terminal chain reversed fails',!B.validate('terminal',5,['cat documents/manifest-copy.txt','cd ..']).ok);
 T('valid HTML heading',B.level('code').steps[0].answer==='<h1>SIGNAL</h1>');
 T('valid CSS width',B.level('code').steps[5].answer==='width: 160px;');
-T('capability throw unlock',B.level('build').name==='CAPABILITY'&&B.level('build').steps[2].answer==='Level 2');
+T('capability throw from level 1',B.level('build').name==='CAPABILITY'&&B.level('build').steps[2].answer==='Level 1 — from the start');
 let wrong=B.validate('files',0,'pictures');
 T('wrong answer teaches, no game over',!wrong.ok&&/manifest/.test(wrong.hint));
 T('capability trap rule',B.level('build').steps[4].answer==='Behind the nearest door, 3s');
@@ -101,7 +101,7 @@ T('real throw numbers',B.CAP_SCENES[2].specs.join().includes('2 DECOYS')&&
 const game=fs.readFileSync(path.join(R,'js/game.js'),'utf8');
 T('numbers match Board 1 code',game.includes('HIDE_BYPASS_MIN=4.0')&&
   game.includes('HIDE_EXIT_GRACE=2.8')&&game.includes('trace+1.5*dt')&&
-  game.includes('throwsLeft=2')&&game.includes('A.trapT=3')&&game.includes("LV.id<2"));
+  game.includes('throwsLeft=2')&&game.includes('A.trapT=3')&&game.includes('function throwUpgraded()')&&!game.includes('LV.id<2'));
 T('black, runner middle, rim and reflection',b2css.includes('.b2-capability{background:#000')&&
   /\.cap-runner\{position:absolute;left:50%/.test(b2css)&&b2css.includes('.cap-shadow')&&
   b2css.includes('.cap-reflection{')&&/\.cap-runner\{[\s\S]*?drop-shadow\(0 0 22px/.test(b2css));

@@ -80,10 +80,10 @@ T('CODE scene: real nodes, item never marked',g.cls('cap-code').length===1&&
   g.cls('cap-node').length===6&&g.text().includes('TERMINAL')&&
   g.text().includes('THE ITEM IS NEVER MARKED')&&g.text().includes('TRACE +1.5/s'));
 g.btn('Data nodes and the code').click();g.btn('CONTINUE ▶').click();
-T('THROW scene: floor 1 locked, level 2, puck',g.cls('cap-throw').length===1&&
-  g.text().includes('FLOOR 1 · LOCKED')&&g.text().includes('2 DECOYS A FLOOR')&&
+T('THROW scene: basic level 1, trap gate, puck',g.cls('cap-throw').length===1&&
+  g.text().includes('LEVEL 1 · BASIC')&&g.text().includes('PASS IT · TRAP')&&g.text().includes('2 DECOYS A FLOOR')&&
   g.cls('cap-puck')[0].src.endsWith('PUCK'));
-g.btn('Level 2').click();g.btn('CONTINUE ▶').click();
+g.btn('Level 1 — from the start').click();g.btn('CONTINUE ▶').click();
 T('NOISE scene: trajectory, rings, Agent',g.cls('cap-noise').length===1&&
   g.cls('cap-arc').length===1&&g.cls('cap-noise-rings').length===1&&g.cls('cap-agent').length===1);
 g.btn('Investigates the noise').click();g.btn('CONTINUE ▶').click();
@@ -108,7 +108,7 @@ g.B.open();g.B.start('build');
 T('female Runner in the middle',g.cls('cap-runner')[0].src.endsWith('F-IDLE'));
 g.btn('SKIP').click();
 T('skip lands on step 1',g.cls('cap-hide').length===1);
-['Hide behind the door','Data nodes and the code','Level 2',
+['Hide behind the door','Data nodes and the code','Level 1 — from the start',
  'Investigates the noise','Behind the nearest door, 3s'].forEach(a=>{
   g.btn(a).click();g.btn('CONTINUE ▶').click();});
 g.btn('THROW').click();

@@ -229,12 +229,12 @@
 .cap-node:after{content:"";position:absolute;left:50%;top:14px;width:1px;height:9vh;
   background:linear-gradient(180deg,rgba(70,255,150,.9),transparent)}
 .cap-code:not(.is-after) .cap-nodes{opacity:.82}
-/* THROW, locked then yours: two gates, the puck materialising. */
+/* THROW, basic then the trap: two gates, the puck materialising. */
 .cap-gate{position:absolute;z-index:2;bottom:8%;width:min(150px,24vw);height:68%;
   transform:translateX(-50%);display:grid;place-items:start center;padding-top:10px;
   font-family:"Share Tech Mono",monospace;font-size:.64rem;letter-spacing:.1em;text-align:center;
   border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.05);color:#c2cec6}
-.cap-gate-1{left:19%}.cap-gate-2{left:82%;border-color:rgba(70,255,150,.9);color:#7dff9d;
+.cap-gate-1{left:19%;border-color:rgba(70,255,150,.65);color:#b9f5cd}.cap-gate-2{left:82%;border-color:rgba(70,255,150,.9);color:#7dff9d;
   text-shadow:0 0 10px rgba(70,255,150,.7)}
 .cap-throw.is-after .cap-gate-2{background:rgba(0,255,150,.14);
   box-shadow:0 0 34px rgba(0,255,150,.5),inset 0 0 26px rgba(0,255,150,.18)}

@@ -237,24 +237,28 @@
       flash('HIDDEN','var(--green)');
     }
   }
-  /* The gate stays (v46, D.L. has not chosen to change it), but the
-     button must never look dead: level 1 it reads locked, and a tap
-     gets the Operator, not silence. Freed developer is exempt, as
-     the throw itself already was. */
-  function throwLocked(){return LV.id<2&&!freedDev();}
+  /* THROW skill (D.L., 2026-12-13): level 1 from the start it is a
+     basic noise decoy; passing level 1 gives it the higher skill —
+     contact traps him behind the nearest door for 3s. Progression
+     is the existing save (level 2 unlocked in the elevator), so a
+     level 1 replay keeps the upgrade; Freed/developer have it too.
+     Same 2 decoys a floor and facing throw at both tiers. */
+  function throwUpgraded(){
+    return freedDev()||LV.id>=2||
+      !!(window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
+      !!(window.JackSave&&JackSave.isUnlocked&&JackSave.isUnlocked(2));
+  }
   function paintThrowBtn(){
     if(!tTBtn)return;
-    var locked=throwLocked();
-    tTBtn.textContent=locked?'🔒 THROW L2':'THROW';
-    tTBtn.classList.toggle('locked',locked);
-    tTBtn.setAttribute('aria-label',locked?
-      'Throw locked — unlocks at level 2':'Throw decoy');
+    var up=throwUpgraded();
+    tTBtn.textContent=up?'THROW+':'THROW';
+    tTBtn.classList.toggle('upgraded',up);
+    tTBtn.setAttribute('aria-label',up?
+      'Throw upgraded decoy — traps him for 3 seconds':
+      'Throw basic decoy — noise only');
   }
   function throwDecoy(){
     if(!gameRunning||dead||transition||P.hidden||proj)return;
-    /* Capability (D.L.): THROW is learned in the Chair and unlocks
-       at level 2 — floor 1 you run, hide, and hack only. */
-    if(throwLocked()){flash('THROW LOCKED — LEVEL 2','var(--amber)');phone('throwLocked');return;}
     if(throwsLeft<=0){flash('NO DECOYS','var(--amber)');return;}
     throwsLeft--;
     proj={x0:P.x,x1:Math.max(40,Math.min(WORLD-40,P.x+P.dir*300)),t:0};
@@ -356,7 +360,7 @@
     if(P.moving&&P.dir>0)lobbyDash+=(P.sprinting?296:182)*dt; /* walk counts too: strolling past him is not an exit */
     else lobbyDash=Math.max(0,lobbyDash-120*dt);
     if(lobbyCooldown>0||lobbyDash<lobbyDashLimit())return;
-    if(A.bypass||(noise&&A.state==='decoy'))return; /* protection first */
+    if(A.bypass||A.state==='trapped'||(noise&&A.state==='decoy'))return; /* protection first */
     var target=Math.min(P.x+560,LV.finalPhoneX-170);
     if(target-P.x<420)return; /* too close to the phone to be fair */
     var best=null,bd=1e9;
@@ -380,6 +384,15 @@
       if(Math.abs(A.x-A.target)<10||Math.abs(A.target-P.x)<320)A.target=farPatrolX();
       moveToward(A,A.target,LV.hostSpeed||60,dt);
       if(Math.abs(A.x-P.x)<46)A.x=P.x+(A.x<P.x?-46:46);
+      syncHost();return;
+    }
+    /* Trapped is trapped: behind the door for the full 3s. Sight,
+       close presence, hiding and the Lobby intercept do not cancel
+       it, and he cannot touch you from in there. Then he forces
+       his way out and patrols — fairness after, not during. */
+    if(A.state==='trapped'){
+      A.trapT-=dt;A.moving=false;
+      if(A.trapT<=0){A.state='patrol';A.lostT=0;A.target=farPatrolX();flash('HE\u2019S OUT','var(--amber)');}
       syncHost();return;
     }
     updateLobbyIntercept(dt);
@@ -453,19 +466,20 @@
     }
     if(A.state==='chase'){
       moveToward(A,hunted?P.x:A.lastSeen,hunted?188:196,dt);
-    }else if(A.state==='trapped'){
-      /* Decoy contact (D.L.): the noise puts him behind the nearest
-         door for 3s — he has to force his way back out. */
-      A.trapT-=dt;A.moving=false;
-      if(A.trapT<=0){A.state='patrol';A.lostT=0;A.target=farPatrolX();flash('HE\u2019S OUT','var(--amber)');}
     }else if(A.state==='decoy'&&noise){
       if(Math.abs(noise.x-A.x)>30)moveToward(A,noise.x,156,dt);
-      else{
+      else if(throwUpgraded()){
         var nd=null,ndd=1e9;
         hides.forEach(function(h){var d=Math.abs(h.x-A.x);if(d<ndd){ndd=d;nd=h;}});
         if(nd){A.x=nd.x;syncHost();}
         noise=null;A.state='trapped';A.trapT=3;A.moving=false;
         flash('TRAPPED — 3s','var(--green)');phone('hacked');
+      }else{
+        /* Basic decoy: he took the bait and searches the noise.
+           No trap yet, and seeing you still beats the search. */
+        A.lastSeen=noise.x;noise=null;A.state='seek';
+        A.seekPhase='look';A.seekT=0;A.seekDir=A.dir;A.checkX=null;
+        flash('HE TOOK THE BAIT','var(--amber)');
       }
     }else if(A.state==='seek'){
       /* Search, don't camp: go to where he lost you look around, check one more point, then give up
@@ -517,6 +531,8 @@
   function beginTransition(kind,toId){
     var devRide=(kind==='elevator'&&freedDev());
     transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,devRide:devRide,
+      throwUpgrade:kind==='elevator'&&toId===2&&
+        !(window.JackSave&&JackSave.isUnlocked&&JackSave.isUnlocked(2)),
       /* a Freed ride lasts as long as the writing does; submit/skip ends it */
       dur:devRide?86400:(kind==='elevator'?3.0:1.2)};
     P.searching=false;P.moving=false;searchWrap.classList.add('hidden');
@@ -558,11 +574,12 @@
       loadFloor(transition.toId);
     }
     if(transition.t>=transition.dur){
-      var kind=transition.kind;transition=null;
+      var kind=transition.kind,upgraded=transition.throwUpgrade;transition=null;
       codeVision.on=false;
       if(kind==='elevator'){codeVision.charge=100;phone('upload');phone(LV.objective==='escape'?'lobby':'floor');}
       else phone('escape');
-      flash(kind==='elevator'?LV.name.toUpperCase():kind==='caught'?'CAUGHT — BACK UP · TRACE 85':'BACK UP — '+LV.short,kind==='caught'?'var(--red)':'var(--green)');
+      if(upgraded){phone('throwUpgrade',true);flash('THROW+ — TRAP UNLOCKED','var(--green)');paintThrowBtn();}
+      else flash(kind==='elevator'?LV.name.toUpperCase():kind==='caught'?'CAUGHT — BACK UP · TRACE 85':'BACK UP — '+LV.short,kind==='caught'?'var(--red)':'var(--green)');
       setObjectiveText();
     }
   }

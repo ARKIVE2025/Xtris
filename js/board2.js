@@ -103,8 +103,8 @@
         hint:'The button is yours.',out:'Door open.'})
     ]},
    {id:'build',no:4,name:'CAPABILITY',art:'build',accent:'#ffb340',
-    intro:'The Chair teaches what the Runner can do. Capabilities unlock as you climb.',
-    done:'Capability learned. THROW is yours from level 2.',
+    intro:'The Chair teaches what the Runner can do. Hide, code vision, throw — and the trap it earns.',
+    done:'Capability learned. THROW from level 1; the trap after you pass it.',
     steps:[
      S({teach:'Capability 1 — HIDE. A door is power: reach it and he must walk past.',
         q:'The Agent is closing. A door is beside you. You…',
@@ -114,15 +114,16 @@
         q:'Code vision shows you…',
         options:['Only walls','Data nodes and the code','The future','Nothing'],answer:'Data nodes and the code',
         hint:'The suggestions are the code.',out:'Nodes lit.'}),
-     S({teach:'Capability 3 — THROW. Learned here, unlocked at level 2. Floor 1: run, hide, hack.',
-        q:'When does THROW unlock?',
-        options:['Floor 1','Level 2','Never','Only Freed'],answer:'Level 2',
-        hint:'The Chair teaches, the climb unlocks.',out:'THROW — level 2.'}),
+     S({teach:'Capability 3 — THROW. Yours from level 1: a basic noise decoy, 2 a floor, thrown the way you face.',
+        q:'When can you throw?',
+        options:['Level 1 — from the start','Only in the Lobby','Never','Only Freed'],
+        answer:'Level 1 — from the start',
+        hint:'The puck is yours on the first floor.',out:'THROW — level 1.'}),
      S({teach:'Throw a noise puck. He goes to the sound, not to you.',
         q:'You throw the puck left. The Agent…',
         options:['Chases you','Investigates the noise','Freezes forever','Leaves the floor'],answer:'Investigates the noise',
         hint:'Noise is a direction.',out:'He turns to the sound.'}),
-     S({teach:'If he touches the puck, it puts him behind the nearest door for 3 seconds.',
+     S({teach:'Pass level 1 and THROW gains the trap: if he touches the puck, it puts him behind the nearest door for 3 seconds.',
         q:'Agent contacts the decoy. He is…',
         options:['Caught forever','Behind the nearest door, 3s','Faster','Invisible'],answer:'Behind the nearest door, 3s',
         hint:'Three seconds is a head start.',out:'TRAPPED — 3s. Run.'}),
@@ -137,10 +138,11 @@
      hide bypass >=4s / Trace -35 / exit grace 2.8s (game.js
      HIDE_BYPASS_MIN, startBypass, HIDE_EXIT_GRACE); CODE about 4s on
      a full charge, Trace +1.5/s, the item is never marked; THROW
-     unlocks at level 2, 2 decoys a floor, thrown the way you face;
-     decoy contact puts him behind the nearest door for 3s. The
+     THROW is basic noise from level 1, 2 decoys a floor, thrown the
+     way you face; passing level 1 (level 2 in the save) upgrades it
+     so contact traps him behind the nearest door for the full 3s. The
      holograms demonstrate those intended rules; Board 1 gameplay
-     itself is untouched by this pass. */
+     itself is the same code the numbers came from. */
   var CAP_INTRO=[
     'Black room. Just you.',
     'Nothing in here can touch you. Watch the holograms.',
@@ -151,12 +153,12 @@
     specs:['A DOOR IS POWER','BYPASS 4s+ · TRACE −35','EXIT GRACE 2.8s']},
    {id:'code',no:'CAPABILITY 02',name:'CODE VISION',status:'THE WORLD, UNDERNEATH',after:'NODES LIT',
     specs:['ABOUT 4s, FULL CHARGE','TRACE +1.5/s','THE ITEM IS NEVER MARKED']},
-   {id:'throw',no:'CAPABILITY 03',name:'THROW',status:'FLOOR 1 — LOCKED',after:'LEVEL 2 — YOURS',
-    specs:['UNLOCKS AT LEVEL 2','2 DECOYS A FLOOR','THROWS THE WAY YOU FACE']},
+   {id:'throw',no:'CAPABILITY 03',name:'THROW',status:'BASIC — NOISE',after:'YOURS FROM LEVEL 1',
+    specs:['LEVEL 1 — FROM THE START','2 DECOYS A FLOOR','THROWS THE WAY YOU FACE']},
    {id:'noise',no:'CAPABILITY 03',name:'THROW',status:'NOISE IS A DIRECTION',after:'HE TURNS TO THE SOUND',
-    specs:['THE PUCK MAKES THE NOISE','HE GOES TO IT, NOT TO YOU']},
-   {id:'trap',no:'CAPABILITY 03',name:'THROW',status:'CONTACT',after:'TRAPPED — 3s',
-    specs:['CONTACT → NEAREST DOOR','3 SECONDS BEHIND IT','THREE SECONDS IS A HEAD START']},
+    specs:['BASIC: THE PUCK MAKES THE NOISE','HE GOES TO IT, NOT TO YOU']},
+   {id:'trap',no:'CAPABILITY 03+',name:'THROW+',status:'PASS LEVEL 1 — THE TRAP',after:'TRAPPED — 3s',
+    specs:['UPGRADED: CONTACT → NEAREST DOOR','FULL 3 SECONDS BEHIND IT','HE CANNOT TOUCH YOU IN THERE']},
    {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 3s. RUN.',
     specs:['TAP A SIDE OF THE DARK','THROWS THE WAY YOU FACE']}
   ];
@@ -489,8 +491,8 @@
         d.appendChild(capImg('cap-agent',capSrc('agent',
           sc.id==='hide'&&!after?'chase':sc.id==='code'?'idle':'walk')));
       if(sc.id==='throw'){
-        d.appendChild(el('div','cap-gate cap-gate-1','FLOOR 1 · LOCKED'));
-        d.appendChild(el('div','cap-gate cap-gate-2','LEVEL 2 · THROW'));
+        d.appendChild(el('div','cap-gate cap-gate-1','LEVEL 1 · BASIC'));
+        d.appendChild(el('div','cap-gate cap-gate-2','PASS IT · TRAP'));
       }
       if(sc.id==='throw'||sc.id==='noise'||sc.id==='trap'||sc.id==='live'){
         d.appendChild(el('div','cap-noise-rings'));
