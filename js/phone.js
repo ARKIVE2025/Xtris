@@ -28,6 +28,7 @@ window.JackPhone=(function(){
     escape:function(){return 'Got you. Back up a floor. Breathe, then go again.';},
     lobby:function(){return 'Phone is ringing. That is the only real door. RUN.';},
     codeLow:function(){return 'Code vision drained. It recharges — your eyes until then.';},
+    throwLocked:function(){return 'Throw is locked on level 1. Run, hide, hack — it unlocks at level 2.';},
     caught:function(){return 'Signal lost —';}
   };
   function lineFor(event,ctx){

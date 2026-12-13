@@ -457,3 +457,7 @@
 }
 @media (prefers-reduced-motion:reduce){#howtoBtn.howto-cue{animation:none}}
 #pauseHowto{font-size:.8rem;letter-spacing:.06em}
+
+/* THROW on level 1: visibly locked, still tappable for the Operator cue */
+.touch-controls button.locked{opacity:.72;color:#ffd18a;border-color:rgba(255,179,64,.75);
+  font-size:.62rem;letter-spacing:.03em;padding:0 10px}

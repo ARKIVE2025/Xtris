@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=50" />
-<link rel="stylesheet" href="css/board2.css?v=50" />
+<link rel="stylesheet" href="css/main.css?v=51" />
+<link rel="stylesheet" href="css/board2.css?v=51" />
 <style id="xtrix-start-fit">
   /* Critical title + intro: game first at every width, even if CSS is cached */
   .topbar,.hud-frame{display:none!important}
@@ -77,7 +77,7 @@
 <script defer src="js/runner-sprites.js?v=15"></script>
 <script defer src="js/agent-sprites.js?v=16"></script>
 <script defer src="js/prop-sprites.js?v=34"></script>
-<script defer src="js/phone.js?v=50"></script>
+<script defer src="js/phone.js?v=51"></script>
 <script defer src="js/operator-live.js"></script>
 <script defer src="levels/level1.js"></script>
 <script defer src="levels/level2.js"></script>
@@ -85,14 +85,14 @@
 <script defer src="levels/level4.js"></script>
 <script defer src="js/ship.js"></script>
 <script defer src="js/overlay.js"></script>
-<script defer src="js/game.js?v=48"></script>
+<script defer src="js/game.js?v=51"></script>
 <script defer src="js/controls.js"></script>
 <script defer src="js/pause.js"></script>
 <script defer src="js/levelselect.js"></script>
 <script defer src="js/intro.js?v=12"></script>
 <script defer src="js/comic.js?v=26"></script>
 <script defer src="js/main.js?v=12"></script>
-<script defer src="js/board2.js?v=50"></script>
+<script defer src="js/board2.js?v=51"></script>
 <script defer src="js/music.js"></script>
 <script defer src="js/settings-sfx.js"></script>
 </head>
@@ -105,7 +105,7 @@
     <img class="intro-logo" src="assets/xtrix-logo.svg" alt="" />
     <div class="intro-name">XTRIX</div>
     <div class="intro-jack">JACK IN</div>
-    <div class="intro-version" id="introVersion">VERSION v50</div>
+    <div class="intro-version" id="introVersion">VERSION v51</div>
     <div class="intro-progress"><i id="bootBar"></i></div>
   </div>
   <div class="intro-skip">TAP TO SKIP</div>
@@ -132,7 +132,7 @@
   <div class="title-screen">
     <div class="game-title">
       <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
-      <p class="k">BETA · BOARD 1 — MERIDIAN OFFICE · <span id="titleVersion">v50</span></p>
+      <p class="k">BETA · BOARD 1 — MERIDIAN OFFICE · <span id="titleVersion">v51</span></p>
       <h1>XTRIX</h1>
       <p class="subtitle">JACK IN</p>
       <p class="sub">Steal the manifest. Trust nobody. Reach the ringing phone.</p>
@@ -347,7 +347,7 @@
             <article><h3>TRUST NOBODY</h3><p>One worker is the Agent’s secret host. He mostly sees where he is facing, senses you point-blank, and high Trace wakes him.</p></article>
             <article><h3>HIDE</h3><p>Reach a door and <b>HIDE</b>. He cannot touch you there; an aware Agent must walk past (4s+, Trace −35).</p><small>↓ / S</small></article>
             <article><h3>CODE VISION</h3><p>About 4s on a full charge: nodes lit, the host burns bright, Trace +1.5/s. The keycard or drive is never marked.</p><small>C · recharges</small></article>
-            <article><h3>THROW — LEVEL 2</h3><p><b>Locked on Floor 14.</b> From level 2: 2 decoys a floor, thrown the way you face. The noise draws him unless he is right on you; contact puts him behind the nearest door for about 3s if you break sight.</p><small>F</small></article>
+            <article><h3>THROW — LEVEL 2</h3><p><b>Level 1 (Floor 14) it is locked — run, hide, hack.</b> From level 2: 2 decoys a floor, thrown the way you face. The noise draws him unless he is right on you; contact puts him behind the nearest door for about 3s if you break sight.</p><small>F</small></article>
             <article><h3>TRACE</h3><p>Rises with time, searching, sprinting, cameras and CODE. At 100% you are FOUND. Hide and terminals cut it.</p></article>
             <article><h3>PHONES</h3><p>The far-left escape phone works once he is glitching or transformed: back up a floor, Trace capped at 60. The ringing lobby phone is the only real exit.</p></article>
             <article class="danger"><h3>CAUGHT</h3><p>Not the end, but it costs: back up a floor (Floor 14 resets), Trace 85, +30s on the clock. The escape phone is cheaper.</p><small>Esc/P = pause · R = retry</small></article>

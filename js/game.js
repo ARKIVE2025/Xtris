@@ -20,7 +20,7 @@
   var spots=[],hides=[],terms=[],workers=[],objIdx=0,P=null,A=null;
   var hacks=0,totalHacks=0,camWarnT=-9,transition=null;
   var noise=null,proj=null,throwsLeft=2,caughtT=-1,prevWantSearch=false;
-  var tSBtn=document.getElementById('tS'),tHBtn=document.getElementById('tH');
+  var tSBtn=document.getElementById('tS'),tHBtn=document.getElementById('tH'),tTBtn=document.getElementById('tT');
   /* CODE VISION: see the system, briefly. 100 charge, drains 25/s
      (about 4 seconds), recharges 8/s while off, needs 25 to start,
      and adds 1.5 Trace/s — looking at the system lets it look back.
@@ -160,7 +160,7 @@
     dead=false;hunted=trace>=100;
     if(runInfo.visited.indexOf(LV.id)<0)runInfo.visited.push(LV.id);
     searchWrap.classList.add('hidden');
-    setObjectiveText();
+    setObjectiveText();paintThrowBtn();
   }
   function resetGame(startId){
     trace=0;hunted=false;elapsed=0;totalHacks=0;transition=null;
@@ -237,11 +237,24 @@
       flash('HIDDEN','var(--green)');
     }
   }
+  /* The gate stays (v46, D.L. has not chosen to change it), but the
+     button must never look dead: level 1 it reads locked, and a tap
+     gets the Operator, not silence. Freed developer is exempt, as
+     the throw itself already was. */
+  function throwLocked(){return LV.id<2&&!freedDev();}
+  function paintThrowBtn(){
+    if(!tTBtn)return;
+    var locked=throwLocked();
+    tTBtn.textContent=locked?'🔒 THROW L2':'THROW';
+    tTBtn.classList.toggle('locked',locked);
+    tTBtn.setAttribute('aria-label',locked?
+      'Throw locked — unlocks at level 2':'Throw decoy');
+  }
   function throwDecoy(){
     if(!gameRunning||dead||transition||P.hidden||proj)return;
     /* Capability (D.L.): THROW is learned in the Chair and unlocks
        at level 2 — floor 1 you run, hide, and hack only. */
-    if(LV.id<2&&!freedDev()){flash('THROW — LEVEL 2','var(--amber)');return;}
+    if(throwLocked()){flash('THROW LOCKED — LEVEL 2','var(--amber)');phone('throwLocked');return;}
     if(throwsLeft<=0){flash('NO DECOYS','var(--amber)');return;}
     throwsLeft--;
     proj={x0:P.x,x1:Math.max(40,Math.min(WORLD-40,P.x+P.dir*300)),t:0};
@@ -1499,6 +1512,7 @@
     resetGame(startId);gameRunning=true;lastT=performance.now();
     cancelAnimationFrame(gameRaf);gameRaf=requestAnimationFrame(gameLoop);
     if(window.XtrixFreed)XtrixFreed.refreshHud();
+    paintThrowBtn(); /* developer mode may only be known by now */
     flash(LV.name.toUpperCase(),'var(--green)');phone('diveStart');if(LV.objective==='escape')phone('lobby');
   }
   function stopGame(){gameRunning=false;codeVision.on=false;paintTerminal(null);if(window.JackPhone)JackPhone.reset();cancelAnimationFrame(gameRaf);searchWrap.classList.add('hidden');if(tSBtn)tSBtn.classList.remove('ready');if(tHBtn)tHBtn.classList.remove('ready');}

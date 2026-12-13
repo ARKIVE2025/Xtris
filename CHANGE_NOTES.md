@@ -212,3 +212,10 @@ Each note should include:
 - Copy checked against live game.js: job/elevator, move/RUN, hold SEARCH/HACK, secret host/facing, HIDE 4s+ Trace −35, CODE ~4s +1.5/s item never marked, THROW level 2 locked on Floor 14 (2 a floor, facing; trap about 3s if you break sight — not over-promised), Trace/FOUND, escape phone Trace cap 60 vs ringing lobby exit, caught = back up, Trace 85, +30s (the reset decoy penalty is not claimed). Title tutorial contradictions fixed to match (THROW level 2, caught is not "dive over").
 - Service worker `jack-in-v50`, version display v50. Files: `js/phone.js`, `css/main.css`, `index.html`, `sw.js`, `tests/howto.test.js`, `CHANGE_NOTES.md`.
 - Tests: howto 23/23, capability 26/26, board2 84/84, agent-camp 34/34, comic 16/16, freed-terminal 24/24, freed 62/62, lobby 25/25, overlap 26/26, props 32/32, operator 13/13, syntax clean. D.L. phone playtest still needed.
+
+## 2026-12-13 - Cliff - XTRIX THROW locked state is visible
+
+- D.L. asked why THROW is not working on level 1: it is the intentional v46 gate (learned in the Chair, unlocks at level 2), and the gate is NOT changed. What was missing was the explanation on the control itself.
+- Level 1 the touch button now reads 🔒 THROW L2 in amber (aria: "Throw locked — unlocks at level 2"), still tappable: a tap or F flashes THROW LOCKED — LEVEL 2 and the Operator says "Throw is locked on level 1. Run, hide, hack — it unlocks at level 2." From level 2 (and Freed developer, already exempt) it reads THROW again; repainted on every floor load and game start. Briefing now says "Level 1 (Floor 14) it is locked" in those words.
+- Service worker `jack-in-v51`, version display v51. Files: `js/game.js`, `js/phone.js`, `css/main.css`, `index.html`, `sw.js`, `tests/howto.test.js`, `CHANGE_NOTES.md`.
+- Tests: howto 26/26, capability 26/26, board2 84/84, agent-camp 34/34, comic 16/16, freed-terminal 24/24, freed 62/62, lobby 25/25, overlap 26/26, props 32/32, operator 13/13, syntax clean.
