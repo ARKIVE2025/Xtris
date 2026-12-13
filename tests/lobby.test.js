@@ -93,18 +93,18 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       return hit;}
     // exploit: agent passed/behind, sprint for the phone
     fresh(10);var h=sprint(10);
-    T('low trace clean run no intercept',!h&&P.x>=2476&&!dead);
+    T('low trace still intercepts a full stroll/sprint',!!h&&!dead);
     fresh(30);var h30=sprint(10);
     fresh(60);var h60=sprint(10);
     fresh(100);var h100=sprint(10);
     T('trace 30 intercepts',!!h30);
     T('scaling: higher trace = sooner',h100.t<h60.t&&h60.t<h30.t);
-    T('limits approx',Math.abs((1250-9.7*50)-765)<1&&Math.abs((1250-9.7*100)-280)<1);
+    T('limits approx',Math.abs((1400-9.7*50)-915)<1&&Math.abs((1400-9.7*100)-430)<1);
     T('fair gap at least 420',h30.gap>=420&&h60.gap>=420&&h100.gap>=420);
     T('glitch tell ~1.1s',h60.glitchT>0.95&&h60.glitchT<=1.1);
     T('never instant touch',!dead);
     // re-possesses a real worker ahead when one is there
-    fresh(80);var w3=workers.filter(function(w){return w!==A.host;})[0];w3.x=1500;h=sprint(5);
+    fresh(80);var w3=workers.filter(function(w){return w!==A.host;})[0];w3.x=1700;h=sprint(5);
     T('re-possesses worker ahead',!!h&&A.host===w3&&h.gap>=420);
     // already ahead: no teleport, dash resets
     fresh(90,500,1200);lobbyDash=900;updateAgent(0.05);
@@ -126,10 +126,10 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     // cooldown stops chains
     fresh(100,900,300);lobbyDash=900;lobbyCooldown=2.5;updateAgent(0.05);
     T('cooldown',A.x<P.x);
-    // walking is not the dash
+    // walking counts too (D.L.: strolling past him was too easy)
     fresh(90,900,300);P.sprinting=false;lobbyDash=0;
     for(var i=0;i<100;i++)updateLobbyIntercept(0.05);
-    T('walk does not build dash',lobbyDash===0&&A.x<P.x);
+    T('walk builds dash and intercepts',lobbyDash===0&&A.x>P.x);
     // levels 1-3 unchanged
     [1,2,3].forEach(function(id){fresh(100,900,300,id);lobbyDash=2000;updateLobbyIntercept(0.05);
       T('level '+id+' unchanged',A.x===300);});

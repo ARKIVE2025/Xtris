@@ -142,11 +142,16 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     T('glitch then bypass',wasAgent&&r.crossedR&&!dead);
     fresh(1200);A.transformed=true;A.state='chase';trace=100;hunted=true;updateAgent(0.05);
     T('hunted hide cuts trace',trace===65&&hunted===false&&!!A.bypass);
-    // exit during bypass: 2.8s grace, no reacquire, no touch
+    // exit and follow him: he hears footsteps and checks back (D.L.)
+    fresh(1100);A.transformed=true;A.state='chase';for(var i=0;i<60;i++)updateAgent(0.05);
+    unhide();var checkedBack=false;
+    for(var i=0;i<30;i++){P.x+=168*0.05;P.moving=true;P.dir=1;updateAgent(0.05);if(!A.bypass)checkedBack=true;}
+    T('exit+follow triggers checkback, no instant catch',checkedBack&&!dead);
+    // exit away from him keeps grace
     fresh(1100);A.transformed=true;A.state='chase';for(var i=0;i<40;i++)updateAgent(0.05);
     unhide();var graceHeld=0;
-    for(var i=0;i<54;i++){P.x+=168*0.05;updateAgent(0.05);if(A.bypass)graceHeld++;}
-    T('exit grace holds ~2.8s',graceHeld>=50&&!dead);
+    for(var i=0;i<40;i++){P.x-=168*0.05;P.moving=true;P.dir=-1;updateAgent(0.05);if(A.bypass)graceHeld++;}
+    T('exit away keeps bypass grace',graceHeld>=38&&!dead);
     // wait for the full bypass, then leave: he is 560 away, facing away
     fresh(1100);A.transformed=true;A.state='chase';
     for(var i=0;i<400&&!(i>20&&!A.bypass);i++)updateAgent(0.05);

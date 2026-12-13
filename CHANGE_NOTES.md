@@ -92,3 +92,10 @@ Each note should include:
 - Files: `js/prop-sprites.js`, `js/game.js`, `index.html`, `sw.js`, `tests/props.test.js`, `CHANGE_NOTES.md`.
 - Tests: props 32/32, agent-camp 32/32, comic 16/16, freed 59/59, lobby 25/25, overlap 26/26.
 - Next: D.L. phone playtest (door/elevator size, phone readability); Batch 2 search props when generated.
+
+## 2026-12-12 23:10 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- D.L. gameplay fixes: (1) exiting a hide and following the Agent within 320px triggers a checkback — he hears footsteps, scans 1.2s (HE HEARD YOU), then seeks; exiting away keeps grace. (2) Lobby intercept now counts walking too and has no low-Trace exemption (limit 1400-9.7*Trace), so strolling past him no longer walks out free. (3) Freed: Agent no longer sticks to the Freed player — host patrols unaware, never chases. Freed is per-board: developerMode requires freedBoard===current board (Board 2 recycles, must be cleared to become Freed there).
+- Service worker `jack-in-v35`. Files: `js/game.js`, `js/freed.js`, `sw.js`, `tests/agent-camp.test.js`, `tests/lobby.test.js`, `CHANGE_NOTES.md`.
+- Tests: agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, overlap 26/26.
+- Still open: D.L. phone verdict on checkback fairness and Lobby walk intercept; backend freedBoard field when Board 2 exists.

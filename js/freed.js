@@ -11,7 +11,7 @@
 "use strict";
 window.XtrixFreed=(function(){
   var SDK='https://www.gstatic.com/firebasejs/10.14.1/';
-  var state={user:null,freed:false,freedName:null,isAdmin:false,
+  var state={user:null,freed:false,freedBoard:1,freedName:null,isAdmin:false,
     mode:false,frozen:false,suggestions:[],message:'',busy:false,cloudOk:null};
   try{state.mode=localStorage.getItem('xtrix-freed-mode')!=='off';}catch(e){state.mode=true;}
   var auth=null,built=false,applyingCloud=false,syncTimer=null,elevatorCtx=null,elevatorResume=null;
@@ -55,7 +55,11 @@ window.XtrixFreed=(function(){
 
   /* ---------- state the engine asks about ---------- */
   function isFreed(){return !!state.freed;}
-  function developerMode(){return !!(state.freed&&state.mode);}
+  function developerMode(){
+    /* Freed is per-board (D.L. Dec 12): freed on this board only.
+       Board 2 recycles — it must be cleared to become Freed there. */
+    var board=(window.XTRIX_BOARD||1);
+    return !!(state.freed&&state.mode&&state.freedBoard===board);}
   function frozen(){return !!(developerMode()&&state.frozen);}
   function codeLines(){
     if(!developerMode())return [];
@@ -83,6 +87,7 @@ window.XtrixFreed=(function(){
   function applyProfile(d){
     if(!d)return;
     if(typeof d.freed==='boolean')state.freed=d.freed;
+    if(typeof d.freedBoard==='number')state.freedBoard=d.freedBoard;
     if('freedName' in d)state.freedName=d.freedName;
     if(typeof d.isAdmin==='boolean')state.isAdmin=d.isAdmin;
     if(d.save&&window.JackSave){

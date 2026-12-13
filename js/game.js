@@ -289,6 +289,16 @@
       return;
     }
     A.state='bypass';
+    /* Exiting and following him is not a free tail (D.L. Dec 12):
+       footsteps behind him within 320px after the first second make
+       him check back — bypass ends, he seeks where you are. Exiting
+       away from him, or waiting until he is far, keeps full grace. */
+    if(!P.hidden&&P.moving&&P.dir===b.dir&&b.t>=1.0&&Math.abs(A.x-P.x)<320&&(P.x-A.x)*b.dir<0){
+      A.bypass=null;A.lastSeen=P.x;A.lostT=0;
+      A.state=A.transformed?'seek':'host';A.checkbackT=1.2;
+      if(A.transformed){A.seekPhase='look';A.seekT=0;A.seekDir=-b.dir;A.checkX=null;}
+      flash('⚠ HE HEARD YOU','var(--amber)');syncHost();return;
+    }
     var sp=A.transformed?172:Math.max(105,(LV.hostSpeed||60)+45);
     var arrived=!moveToward(A,b.targetX,sp,dt);
     if(arrived)A.dir=b.dir; /* facing away from the door, never back at it */
@@ -320,15 +330,15 @@
      answers after it), never if he is already ahead, and never in
      Freed developer mode. 2.5s cooldown stops chain intercepts. */
   var lobbyDash=0,lobbyCooldown=0;
-  function lobbyDashLimit(){return 1250-9.7*trace;}
+  function lobbyDashLimit(){return 1400-9.7*trace;}
   function updateLobbyIntercept(dt){
     if(LV.id!==4||freedDev()||!A||!P)return;
     if(lobbyCooldown>0)lobbyCooldown-=dt;
     if(A.x>P.x+60){lobbyDash=0;return;} /* he is already between you and the phone */
     if(P.hidden)return;
-    if(P.sprinting&&P.dir>0)lobbyDash+=278*dt; /* sprint speed, updateGame */
+    if(P.moving&&P.dir>0)lobbyDash+=(P.sprinting?278:168)*dt; /* walk counts too: strolling past him is not an exit */
     else lobbyDash=Math.max(0,lobbyDash-120*dt);
-    if(trace<25||lobbyCooldown>0||lobbyDash<lobbyDashLimit())return;
+    if(lobbyCooldown>0||lobbyDash<lobbyDashLimit())return;
     if(A.bypass||(noise&&A.state==='decoy'))return; /* protection first */
     var target=Math.min(P.x+560,LV.finalPhoneX-170);
     if(target-P.x<420)return; /* too close to the phone to be fair */
@@ -346,6 +356,15 @@
     syncHost();
   }
   function updateAgent(dt){
+    if(freedDev()){
+      /* Freed: he cannot touch you AND does not stick to you — the
+         host just patrols like a worker, unaware (D.L. Dec 12). */
+      A.moving=false;
+      if(Math.abs(A.x-A.target)<10||Math.abs(A.target-P.x)<320)A.target=farPatrolX();
+      moveToward(A,A.target,LV.hostSpeed||60,dt);
+      if(Math.abs(A.x-P.x)<46)A.x=P.x+(A.x<P.x?-46:46);
+      syncHost();return;
+    }
     updateLobbyIntercept(dt);
     var dist=Math.abs(A.x-P.x);
     A.moving=false;
@@ -396,6 +415,7 @@
       syncHost();return;
     }
     /* transformed */
+    if(A.checkbackT>0){A.checkbackT-=dt;A.moving=false;A.dir=P.x>=A.x?1:-1;syncHost();return;}
     var sees=canSee((LV.sight||320)+40);
     var hears2=!P.hidden&&((P.searching&&dist<520)||(P.sprinting&&dist<380));
     if(noise&&!((sees||dist<100)&&dist<150)){
