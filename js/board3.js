@@ -131,7 +131,8 @@
     var cv=doc.createElement('canvas');cv.className='b3-run';cv.width=1100;cv.height=420;
     wrap.appendChild(cv);
     var ctl=el('div','b3-controls');
-    [['◀','left'],['▶','right'],['ENTER','enter']].forEach(function(b){
+    [['◀ MOVE','left'],['MOVE ▶','right'],['RUN','shift'],['HIDE','hide'],
+     ['CODE','code'],['THROW','throw'],['ENTER','enter']].forEach(function(b){
       var btn=el('button','b3-ctl',b[0]);
       btn.addEventListener('pointerdown',function(e){e.preventDefault();runKeys[b[1]]=true;});
       ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
@@ -139,9 +140,13 @@
       ctl.appendChild(btn);
     });
     wrap.appendChild(ctl);
-    wrap.appendChild(el('p','b3-msg','Run with ◀ ▶ or arrow keys. ENTER at the maintenance door.'));
+    wrap.appendChild(el('p','b3-msg','Same controls as Board 1: MOVE, RUN, HIDE at doors, CODE vision, THROW decoy. ENTER the maintenance door to patch lines.'));
     box.appendChild(wrap);
-    run={floor:f,x:120,world:2600,doorX:1900,phoneX:2450,patched:false,face:1,step:0};
+    run={floor:f,x:120,world:2600,doorX:1900,phoneX:2450,patched:false,face:1,step:0,
+      trace:0,hidden:false,code:0,decoys:2,decoy:null,caught:0,
+      npcs:[{x:700,dir:1,role:'CONCIERGE',host:false},{x:1250,dir:-1,role:'GUEST',host:false},
+            {x:1650,dir:1,role:'HOUSEKEEPING',host:true},{x:2200,dir:-1,role:'BELLHOP',host:false}],
+      agent:null};
     drawRun(cv);
     var last=performance.now();
     function loop(now){
@@ -151,6 +156,57 @@
       if(runKeys.left){run.x-=sp*dt;run.face=-1;run.step+=dt*9;}
       if(runKeys.right){run.x+=sp*dt;run.face=1;run.step+=dt*9;}
       run.x=Math.max(40,Math.min(run.world-40,run.x));
+      /* NPCs patrol the hotel floor; one is the secret host */
+      run.npcs.forEach(function(n){
+        if(run.agent&&n.host)return;
+        n.x+=n.dir*55*dt;
+        if(n.x<200)n.dir=1;if(n.x>run.world-200)n.dir=-1;
+      });
+      /* Trace rises when running near people; host transforms */
+      var nearNpc=run.npcs.some(function(n){return Math.abs(n.x-run.x)<260;});
+      if(!run.hidden)run.trace=Math.min(100,run.trace+dt*(runKeys.shift&&nearNpc?7:nearNpc?2.5:0.6));
+      if(!run.agent&&run.trace>=55){
+        var host=run.npcs.filter(function(n){return n.host;})[0];
+        run.agent={x:host.x,state:'chase',timer:0};
+        run.msg='⚠ HE IS HERE — hide in the maintenance room!';
+        if(root.XtrixSfx)XtrixSfx.play('warn');
+      }
+      if(run.agent){
+        var a=run.agent;
+        if(run.decoy&&Math.abs(a.x-run.decoy.x)<60){
+          a.state='trapped';a.timer=3;run.decoy=null;run.msg='TRAPPED — 3s';
+        }
+        if(a.state==='trapped'){a.timer-=dt;if(a.timer<=0){a.state='chase';run.msg="HE'S OUT";}}
+        else if(run.hidden){
+          a.x+= (a.x<run.doorX?1:-1)*190*dt; /* bypass the hide */
+          if(Math.abs(a.x-run.doorX)>560){run.agent=null;run.trace=20;run.msg='He passed. You are clear — for now.';}
+        }else{
+          var target=run.decoy?run.decoy.x:run.x;
+          a.x+=Math.sign(target-a.x)*196*dt;
+          if(Math.abs(a.x-run.x)<42){
+            run.caught++;run.trace=85;run.agent=null;run.x=120;
+            run.msg='CAUGHT — back to the start of the floor. Trace 85.';
+            if(root.XtrixSfx)XtrixSfx.play('caught');
+            if(navigator.vibrate)try{navigator.vibrate(160);}catch(e){}
+          }
+        }
+      }
+      if(runKeys.hide){
+        runKeys.hide=false;
+        if(Math.abs(run.x-run.doorX)<80){
+          run.hidden=!run.hidden;
+          run.msg=run.hidden?'HIDDEN — he will bypass the door.':'Out of the hide.';
+          if(run.hidden)run.trace=Math.max(0,run.trace-35);
+        }else run.msg='HIDE works at the maintenance door.';
+      }
+      if(runKeys.code){runKeys.code=false;run.code=run.code>0?0:4;}
+      if(run.code>0)run.code-=dt;
+      if(runKeys.throw){
+        runKeys.throw=false;
+        if(run.decoys>0){run.decoys--;run.decoy={x:run.x+run.face*320};
+          run.msg='Decoy thrown. '+run.decoys+' left.';}
+        else run.msg='No decoys left this floor.';
+      }
       if(runKeys.enter){
         runKeys.enter=false;
         if(Math.abs(run.x-run.doorX)<70&&!run.patched){stopRun();start(f);return;}
@@ -280,6 +336,50 @@
       g.beginPath();g.moveTo(6,-10);g.lineTo(-sw*.8,0);g.stroke();
       g.restore();
     }
+    /* NPCs + Agent */
+    run.npcs.forEach(function(n){
+      if(run.agent&&n.host)return;
+      var nx=n.x-cam;if(nx<-80||nx>W+80)return;
+      g.save();g.translate(nx,ry);g.scale(n.dir,1);
+      g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='CONCIERGE'?'#5b2333':'#333a45';
+      g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
+      g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();
+      g.fillStyle='#1a1a1a';g.fillRect(-11,-128,22,8);
+      g.restore();
+      g.fillStyle=run.code>0?(n.host?'#ff5c5c':'#37e0ff'):'rgba(214,255,224,.75)';
+      g.font='11px monospace';g.textAlign='center';
+      g.fillText(run.code>0?(n.host?'HOST':'CODE') : n.role,nx,ry-140);
+    });
+    if(run.agent){
+      var ax=run.agent.x-cam;
+      g.save();g.translate(ax,ry);g.scale(run.agent.x<run.x?1:-1,1);
+      g.shadowColor='rgba(255,60,60,.8)';g.shadowBlur=18;
+      g.fillStyle='#050507';
+      g.beginPath();g.moveTo(-14,-112);g.lineTo(14,-112);g.lineTo(20,-6);g.lineTo(-20,-6);g.closePath();g.fill();
+      g.fillStyle='#e8e0d0';g.beginPath();g.arc(0,-126,12,0,7);g.fill();
+      g.fillStyle='#000';g.fillRect(-12,-140,24,9);
+      g.fillStyle='#d4af37';g.fillRect(2,-122,10,5); /* gold shades */
+      g.fillStyle='#c1272d';g.fillRect(8,-100,5,10); /* pocket square */
+      g.restore();
+      g.fillStyle='#ff5c5c';g.font='700 13px monospace';g.textAlign='center';
+      g.fillText(run.agent.state==='trapped'?'TRAPPED':'AGENT',ax,ry-152);
+    }
+    if(run.decoy){
+      g.fillStyle='#ffb340';g.beginPath();
+      g.arc(run.decoy.x-cam,ry-8,7+Math.sin(performance.now()/120)*2,0,7);g.fill();
+    }
+    if(run.hidden){
+      g.fillStyle='rgba(1,10,6,.55)';g.fillRect(0,46,W,H-46);
+      g.fillStyle='#46ff7a';g.font='700 20px monospace';g.textAlign='center';
+      g.fillText('HIDDEN',W/2,90);
+    }
+    if(run.code>0){g.fillStyle='rgba(55,224,255,.08)';g.fillRect(0,46,W,H-46);}
+    /* Trace bar */
+    g.fillStyle='rgba(0,5,3,.8)';g.fillRect(W-270,54,250,18);
+    g.fillStyle=run.trace>70?'#ff5c5c':run.trace>40?'#ffb340':'#46ff7a';
+    g.fillRect(W-268,56,246*run.trace/100,14);
+    g.fillStyle='#eafff1';g.font='12px monospace';g.textAlign='right';
+    g.fillText('TRACE '+Math.round(run.trace),W-24,67);
     /* objective */
     g.fillStyle='rgba(0,5,3,.72)';g.fillRect(0,0,W,46);
     g.fillStyle='rgba(214,255,224,.96)';g.font='16px monospace';g.textAlign='left';
@@ -308,7 +408,7 @@
   }
 
   function start(f){
-    state={floor:f,calls:shuffle(f.calls),idx:0,score:0,time:f.time,
+    state={floor:f,calls:shuffle(f.calls),dests:shuffle(f.dests),idx:0,score:0,time:f.time,
       selected:null,patched:{},done:false};
     render();
     stopTimer();
@@ -352,7 +452,7 @@
     var board=el('div','b3-grid');
     var svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('class','b3-cables');board.appendChild(svg);
-    shuffle(f.dests).forEach(function(dest){
+    state.dests.forEach(function(dest){
       var patched=state.patched[dest]!=null;
       var cell=el('button','b3-jack'+(patched?' patched':''));
       cell.innerHTML='<span class="b3-jack-name">'+dest+'</span>'+
@@ -458,6 +558,9 @@
     if(e.key==='ArrowRight'||e.key==='d')runKeys.right=true;
     if(e.key==='Shift')runKeys.shift=true;
     if(e.key==='Enter'||e.key==='e')runKeys.enter=true;
+    if(e.key==='h')runKeys.hide=true;
+    if(e.key==='c')runKeys.code=true;
+    if(e.key==='f')runKeys.throw=true;
   });
   doc.addEventListener('keyup',function(e){
     if(e.key==='ArrowLeft'||e.key==='a')runKeys.left=false;
