@@ -156,3 +156,10 @@ Each note should include:
 - Service worker `jack-in-v42`. Files: `js/save.js`, `js/freed.js`, `backend/functions/lib.js`, `levels/level1.js`, `levels/level2.js`, `levels/level4.js`, `tests/overlap.test.js`, `tests/freed.test.js`, `sw.js`, `CHANGE_NOTES.md`.
 - Tests: overlap 26/26, agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, board2 69/69, freed 60/60.
 - Still open: backend deploy (freedBoard + boards) via Cloud Shell.
+
+## 2026-12-13 08:45 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Sound redesign (D.L.: old sound bytes): synth v2 in js/settings-sfx.js, still zero audio files. Layered sub/body/air, filter sweeps, stereo width, generated impulse reverb, feedback delay, soft compression. New voices: glass click, carrier jack-in with data rain, warm success lift, keystroke hack into access chord, sonar warn, detuned dread Agent swell, impact caught, soft modern phone ring, whoosh throw, door-seal hide, glass-rain code vision, muted deny thock.
+- Service worker `jack-in-v43`. Files: `js/settings-sfx.js`, `sw.js`, `CHANGE_NOTES.md`.
+- Tests: board2 69/69, freed 60/60, agent-camp 33/33, comic 16/16, overlap 26/26, syntax clean.
+- Still open: D.L. phone verdict on sound balance vs music; backend deploy via Cloud Shell.
