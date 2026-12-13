@@ -1,4 +1,4 @@
-/* XTRIX CAPABILITY white-room runtime tests: node tests/capability.test.js
+/* XTRIX CAPABILITY black-room runtime tests: node tests/capability.test.js
    Fake DOM, no dependencies: plays the real js/board2.js end to end. */
 "use strict";
 const fs=require('fs'),vm=require('vm'),path=require('path');
@@ -54,12 +54,13 @@ function make(runner,reduced,stored){
     btn:t=>walk(box()).find(e=>e.tagName==='BUTTON'&&e._text===t),
     text:()=>box().textContent};
 }
-/* Male Runner: cinematic intro, every scene, tap the white to throw. */
+/* Male Runner: cinematic intro, every scene, tap the dark to throw. */
 let g=make('runnerM',false);
 g.B.open();g.B.start('build');
-T('white room class',g.box()._cls.has('b2-capability'));
-T('intro: runner in the white',g.cls('cap-intro-scene').length===1&&
-  g.cls('cap-runner')[0].src.endsWith('M-IDLE')&&g.text().includes('White room. Just you.'));
+T('black room class',g.box()._cls.has('b2-capability'));
+T('intro: runner in the dark, with reflection',g.cls('cap-intro-scene').length===1&&
+  g.cls('cap-runner')[0].src.endsWith('M-IDLE')&&
+  g.cls('cap-reflection')[0].src.endsWith('M-IDLE')&&g.text().includes('Black room. Just you.'));
 T('intro has EXIT and SKIP',!!g.btn('EXIT')&&!!g.btn('SKIP'));
 g.cls('cap-intro-scene')[0].click();
 T('tap advances the Operator line',g.text().includes('Nothing in here can touch you'));
@@ -90,7 +91,7 @@ T('TRAP scene: nearest door, 3s',g.cls('cap-trap').length===1&&
   g.text().includes('CONTACT → NEAREST DOOR')&&g.cls('cap-count')[0]._text==='3s');
 g.btn('Behind the nearest door, 3s').click();g.btn('CONTINUE ▶').click();
 T('final scene is tappable',g.cls('cap-live').length===1&&g.cls('cap-tappable').length===1&&
-  g.text().includes('TAP THE WHITE TO THROW'));
+  g.text().includes('TAP THE DARK TO THROW'));
 g.cls('cap-scene')[0].click({clientX:100}); /* left side: face left, fixed throw */
 T('tap throws the way the Runner faces',g.B._state().session.capThrow.dir===-1&&
   g.cls('cap-throw-flight').length===1&&!!g.btn('SKIP DEMO'));

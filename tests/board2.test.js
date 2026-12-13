@@ -86,11 +86,12 @@ T('same topBar hub and levels',(js.match(/topBar\(/g)||[]).length>=3&&js.include
 T('tools 44px tap targets',/\.b2-tool\{min-height:44px;min-width:44px/.test(b2css)&&!/\.b2-tool\{min-height:3/.test(b2css));
 T('narrow tools own row',/@media \(max-width:640px\)\{[\s\S]*?\.b2-tools\{flex-basis:100%/.test(b2css));
 T('safe-area top kept',b2css.includes('env(safe-area-inset-top,0px) + 10px'));
-/* CAPABILITY white room (D.L. 2026-12-13): white screen, Runner in
-   the middle, AR holograms, real Board 1 numbers, no old page UI. */
+/* CAPABILITY black room (D.L. 2026-12-13: black, not white, so the
+   colours show up): Runner in the middle, neon AR holograms, real
+   Board 1 numbers, no old page UI. */
 T('no signal page leftovers',!/(SIGNAL PAGE|broken page|your line here|b2-signal)/.test(js+b2css));
 T('six AR scenes',B.CAP_SCENES.map(x=>x.id).join()==='hide,code,throw,noise,trap,live');
-T('cinematic intro lines',B.CAP_INTRO.length===3&&/White room/.test(B.CAP_INTRO[0]));
+T('cinematic intro lines',B.CAP_INTRO.length===3&&/Black room/.test(B.CAP_INTRO[0]));
 T('real hide numbers',B.CAP_SCENES[0].specs.join().includes('4s+')&&
   B.CAP_SCENES[0].specs.join().includes('2.8s'));
 T('real code numbers',B.CAP_SCENES[1].specs.join().includes('+1.5/s')&&
@@ -101,12 +102,20 @@ const game=fs.readFileSync(path.join(R,'js/game.js'),'utf8');
 T('numbers match Board 1 code',game.includes('HIDE_BYPASS_MIN=4.0')&&
   game.includes('HIDE_EXIT_GRACE=2.8')&&game.includes('trace+1.5*dt')&&
   game.includes('throwsLeft=2')&&game.includes('A.trapT=3')&&game.includes("LV.id<2"));
-T('pure white, runner middle',b2css.includes('.b2-capability{background:#fff')&&
-  /\.cap-runner\{position:absolute;left:50%/.test(b2css)&&b2css.includes('.cap-shadow'));
+T('black, runner middle, rim and reflection',b2css.includes('.b2-capability{background:#000')&&
+  /\.cap-runner\{position:absolute;left:50%/.test(b2css)&&b2css.includes('.cap-shadow')&&
+  b2css.includes('.cap-reflection{')&&/\.cap-runner\{[\s\S]*?drop-shadow\(0 0 22px/.test(b2css));
+T('neon AR over black, no white capability surfaces',
+  b2css.includes('border-left:3px solid #46ff7a')&&b2css.includes('#5ceeff')&&
+  b2css.includes('.cap-arc{position:absolute;inset:0;z-index:2;color:#ffb340')&&
+  !/\.b2-capability\{background:#fff|\.cap-(scene|line|card)\{[^}]*background:(#fff|rgba\(255,255,255)/.test(b2css));
+T('code level white room untouched',b2css.includes('.b2-stage-code{background:rgba(248,250,252,.9)')&&
+  b2css.includes('.b2-coderoom{'));
+T('no white-room copy left in capability',!/WHITE ROOM|White room|TAP THE WHITE|SIDE OF THE WHITE/.test(js));
 T('selected runner and hologram sprites',js.includes('XtrixRunnerSprites')&&
   js.includes('XtrixAgentSprites')&&js.includes('hideDoorOffice')&&js.includes("capSrc('decoy')"));
-T('tap advance, skip, tap to throw',js.includes('TAP THE WHITE TO CONTINUE')&&
-  js.includes("'SKIP'")&&js.includes('TAP THE WHITE TO THROW')&&js.includes('SKIP DEMO'));
+T('tap advance, skip, tap to throw',js.includes('TAP THE DARK TO CONTINUE')&&
+  js.includes("'SKIP'")&&js.includes('TAP THE DARK TO THROW')&&js.includes('SKIP DEMO'));
 T('capability reduced motion',js.includes('capReduced()')&&
   /prefers-reduced-motion:reduce\)\{[\s\S]*?\.b2-capability/.test(b2css));
 T('capability phone layouts',b2css.includes('.cap-card:not(.b2-feedback){display:grid')&&

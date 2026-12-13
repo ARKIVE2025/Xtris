@@ -3,7 +3,7 @@
    Board 1 gameplay, Freed backend and Bruno's v35 fixes are untouched.
    Freed is per-board, so this board grants no Board 1 developer powers.
    Progress is local only; nothing is published. CAPABILITY is the
-   white room: the Runner in the middle, AR holograms demonstrating
+   black room: the Runner in the middle, AR holograms demonstrating
    the real Board 1 rules (D.L., 2026-12-13). */
 "use strict";
 (function(root){
@@ -131,7 +131,8 @@
         hint:'Your capability now.',out:'Puck away. He is behind the door.'})
     ]}
   ];
-  /* CAPABILITY white room (D.L., 2026-12-13). Every number here is
+  /* CAPABILITY black room (D.L., 2026-12-13: black, not white, so
+     the AR colours and graphics show up). Every number here is
      read from the live Board 1 code, not invented for the lesson:
      hide bypass >=4s / Trace -35 / exit grace 2.8s (game.js
      HIDE_BYPASS_MIN, startBypass, HIDE_EXIT_GRACE); CODE about 4s on
@@ -141,7 +142,7 @@
      holograms demonstrate those intended rules; Board 1 gameplay
      itself is untouched by this pass. */
   var CAP_INTRO=[
-    'White room. Just you.',
+    'Black room. Just you.',
     'Nothing in here can touch you. Watch the holograms.',
     'Hide. Code vision. Throw. I will load them one at a time.'
   ];
@@ -157,7 +158,7 @@
    {id:'trap',no:'CAPABILITY 03',name:'THROW',status:'CONTACT',after:'TRAPPED — 3s',
     specs:['CONTACT → NEAREST DOOR','3 SECONDS BEHIND IT','THREE SECONDS IS A HEAD START']},
    {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 3s. RUN.',
-    specs:['TAP A SIDE OF THE WHITE','THROWS THE WAY YOU FACE']}
+    specs:['TAP A SIDE OF THE DARK','THROWS THE WAY YOU FACE']}
   ];
   function level(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];return null;}
   function sanitizeText(v,max){
@@ -402,11 +403,12 @@
     var main=el('div','b2-main');main.appendChild(stage());
     main.appendChild(lessonCard(L,st));box.appendChild(main);
   }
-  /* ---------- CAPABILITY: the white room ----------
+  /* ---------- CAPABILITY: the black room ----------
      More cinematic and nostalgic than the other programs (D.L.):
-     a pure white screen, the selected Runner in the middle with a
-     soft shadow, and AR holograms that act out each real capability
-     around them. Same six steps, same validate(), same save. */
+     a black screen so the colours pop, the selected Runner in the
+     middle in a pool of floor light, and neon AR holograms that act
+     out each real capability around them. Same six steps, same
+     validate(), same save. */
   function capReduced(){
     try{return !!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);}
     catch(e){return false;}
@@ -477,7 +479,7 @@
     d.appendChild(el('div','cap-scan'));
     if(sc){
       d.appendChild(capPanel(sc,after));
-      var tag=el('div','cap-tag',runnerName()+' · WHITE ROOM');d.appendChild(tag);
+      var tag=el('div','cap-tag',runnerName()+' · BLACK ROOM');d.appendChild(tag);
       if(sc.id==='code')d.appendChild(capNodes());
       if(sc.id==='noise'||sc.id==='trap')d.appendChild(capArc());
       if(sc.id==='live'&&th)d.appendChild(capArc(th.dir<0?'':'cap-arc-flip'));
@@ -497,14 +499,20 @@
       if(sc.id==='trap'||(sc.id==='live'&&th&&th.phase==='trapped'))
         d.appendChild(el('div','cap-count','3s'));
       if(sc.id==='live'&&!th&&!after)
-        d.appendChild(el('div','cap-tap','TAP THE WHITE TO THROW'));
+        d.appendChild(el('div','cap-tap','TAP THE DARK TO THROW'));
     }
-    /* The player stays in the middle of the white in every scene. */
+    /* The player stays in the middle of the dark in every scene. */
     d.appendChild(el('div','cap-shadow'));
-    var runner=capImg('cap-runner',capSrc('runner',
-      sc&&sc.id==='hide'&&after?'crouch':'idle'));
+    var pose=sc&&sc.id==='hide'&&after?'crouch':'idle';
+    var runner=capImg('cap-runner',capSrc('runner',pose));
     if(th&&th.dir<0)runner.classList.add('cap-face-left');
     d.appendChild(runner);
+    /* Faint floor reflection under the horizon (black room only):
+       same selected Runner, mirrored, clipped by the scene. */
+    var reflection=capImg('cap-reflection',capSrc('runner',pose));
+    reflection.setAttribute('aria-hidden','true');
+    if(th&&th.dir<0)reflection.classList.add('cap-face-left');
+    d.appendChild(reflection);
     return d;
   }
   function capFinishThrow(){
@@ -526,7 +534,7 @@
     ensure();box.innerHTML='';box.className='b2 b2-capability';
     box.appendChild(el('div','cap-film'));
     if(session.capIntro!=null){
-      box.appendChild(topBar('04 · CAPABILITY','BOARD 2 · THE WHITE ROOM'));
+      box.appendChild(topBar('04 · CAPABILITY','BOARD 2 · THE BLACK ROOM'));
       var intro=capScene(null,false);intro.classList.add('cap-intro-scene');
       intro.setAttribute('role','button');
       intro.setAttribute('aria-label','Operator. Tap to continue.');
@@ -539,7 +547,7 @@
       var line=el('div','cap-line');
       line.appendChild(el('span','','☎ OPERATOR'));
       line.appendChild(el('p','',CAP_INTRO[session.capIntro]));
-      line.appendChild(el('small','','TAP THE WHITE TO CONTINUE'));
+      line.appendChild(el('small','','TAP THE DARK TO CONTINUE'));
       var skip=el('button','cap-skip','SKIP');
       skip.addEventListener('click',function(){session.capIntro=null;render();});
       line.appendChild(skip);box.appendChild(line);
@@ -547,13 +555,13 @@
     }
     var st=L.steps[session.idx],sc=CAP_SCENES[session.idx];
     box.appendChild(topBar('04 · CAPABILITY',
-      'THE WHITE ROOM · STEP '+(session.idx+1)+' / '+L.steps.length));
+      'THE BLACK ROOM · STEP '+(session.idx+1)+' / '+L.steps.length));
     var main=el('div','cap-main');
     var scene=capScene(sc,!!session.feedback);
     if(sc.id==='live'&&!session.capThrow&&!session.feedback){
       scene.classList.add('cap-tappable');
       scene.setAttribute('role','button');
-      scene.setAttribute('aria-label','Tap a side of the white room to throw the decoy that way.');
+      scene.setAttribute('aria-label','Tap a side of the black room to throw the decoy that way.');
       scene.addEventListener('click',function(e){
         var r=scene.getBoundingClientRect();
         /* Board 1 throws the way you face, a fixed distance — the tap
