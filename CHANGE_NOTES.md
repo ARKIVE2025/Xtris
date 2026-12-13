@@ -148,3 +148,11 @@ Each note should include:
 - Act gate (D.L.): Board 2 / Act 2 cannot be started cold. Entry button locked (🔒 Complete Board 1 to unlock Act 2) and Board2.open() refuses until Board 1 is complete in save (boards[1], set on full-board win), or the player is Freed / has a recorded floor-4 win from before the gate. Same rule will gate each next act.
 - Service worker `jack-in-v41`. Files: `js/save.js`, `js/main.js`, `js/board2.js`, `sw.js`, `CHANGE_NOTES.md`.
 - Tests: board2 69/69, freed 59/59, agent-camp 33/33, comic 16/16.
+
+## 2026-12-13 08:40 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Act 2 gate save fix (user approved): boards completion union/sanitized in client mergeSave, JackSave.replace, and backend mergeSave/sanitizeSave — signing in after a guest Board 1 clear no longer re-locks Act 2; completion syncs cross-device once backend deploys.
+- Door/prop spacing (D.L.): audited all floors for door/prop/terminal overlap; moved L1 terminal 1450->1225 (was inside hide door 1490), L2 filing cabinet 1180->1280 and hide door 2620->2660 (clear of storage shelf), L4 terminal 2050->1820 (clear of reception desk). No overlaps remain.
+- Service worker `jack-in-v42`. Files: `js/save.js`, `js/freed.js`, `backend/functions/lib.js`, `levels/level1.js`, `levels/level2.js`, `levels/level4.js`, `tests/overlap.test.js`, `tests/freed.test.js`, `sw.js`, `CHANGE_NOTES.md`.
+- Tests: overlap 26/26, agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, board2 69/69, freed 60/60.
+- Still open: backend deploy (freedBoard + boards) via Cloud Shell.

@@ -5,6 +5,13 @@
 window.JackSave=(function(){
   var KEY='jackin-save-v1';
   function defaults(){return {v:1,unlocked:[1],best:{},boards:{},settings:{music:true}};}
+  /* Completed boards (Act gate): only true flags, sane ids. */
+  function cleanBoards(b){
+    var out={};
+    if(b&&typeof b==='object')Object.keys(b).forEach(function(k){
+      var n=Number(k);if(Number.isInteger(n)&&n>=1&&n<=20&&b[k]===true)out[n]=true;});
+    return out;
+  }
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
@@ -15,8 +22,7 @@ window.JackSave=(function(){
       if(Array.isArray(d.unlocked))out.unlocked=d.unlocked.filter(function(n){return typeof n==='number'&&n>0;});
       if(out.unlocked.indexOf(1)<0)out.unlocked.push(1);
       if(d.best&&typeof d.best==='object')out.best=d.best;
-    if(d.boards&&typeof d.boards==='object')out.boards=d.boards;
-      if(d.boards&&typeof d.boards==='object')out.boards=d.boards;
+    out.boards=cleanBoards(d.boards);
       if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
       return out;
     }catch(e){return defaults();}
@@ -35,6 +41,7 @@ window.JackSave=(function(){
     if(Array.isArray(d.unlocked))out.unlocked=d.unlocked.filter(function(n){return typeof n==='number'&&n>0&&n<=4;});
     if(out.unlocked.indexOf(1)<0)out.unlocked.push(1);
     if(d.best&&typeof d.best==='object')out.best=d.best;
+    out.boards=cleanBoards(d.boards);
     if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
     data=out;persist();return data;
   }

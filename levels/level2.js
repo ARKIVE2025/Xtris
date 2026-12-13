@@ -10,9 +10,9 @@ var LEVEL2={
   rooms:[[150,'CHECKPOINT'],[650,'MONITORS'],[1300,'SECURITY'],[1950,'CAMERAS'],[2500,'LIFT']],
   spots:[
     {x:340,label:'Checkpoint desk',kind:'desk'},{x:820,label:'Monitor bank',kind:'server'},
-    {x:1180,label:'Filing cabinet',kind:'cabinet'},{x:1700,label:'Safe',kind:'safe'},
+    {x:1280,label:'Filing cabinet',kind:'cabinet'},{x:1700,label:'Safe',kind:'safe'},
     {x:2200,label:'Lockers',kind:'locker'},{x:2580,label:'Storage',kind:'shelf'}],
-  hides:[{x:620},{x:1420},{x:2050},{x:2620}],
+  hides:[{x:620},{x:1420},{x:2050},{x:2660}],
   terminals:[{x:500},{x:1150},{x:1800},{x:2450}],
   cameras:[{x:760,ph:0},{x:1480,ph:2.2},{x:2180,ph:4.1}]
 };

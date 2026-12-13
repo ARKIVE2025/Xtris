@@ -30,7 +30,12 @@ window.XtrixFreed=(function(){
     Object.keys(ids).forEach(function(id){
       var a=local.best&&local.best[id],b=cloud.best&&cloud.best[id];
       best[id]=!a?b:!b?a:{time:Math.min(a.time,b.time),score:Math.max(a.score,b.score)};});
-    return {v:1,unlocked:unlocked.sort(),best:best,
+    var boards={};
+    [local.boards,cloud.boards].forEach(function(b){
+      if(b&&typeof b==='object')Object.keys(b).forEach(function(k){
+        var n=Number(k);
+        if(Number.isInteger(n)&&n>=1&&n<=20&&b[k]===true)boards[n]=true;});});
+    return {v:1,unlocked:unlocked.sort(),best:best,boards:boards,
       settings:Object.assign({},cloud.settings||{},local.settings||{})};
   }
   function codeLineFor(s){

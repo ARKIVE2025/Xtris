@@ -12,6 +12,6 @@ var LEVEL4={
     {x:420,label:'Planter',kind:'plant'},{x:900,label:'Lobby desk',kind:'desk'},
     {x:1450,label:'Planter',kind:'plant'},{x:2000,label:'Reception desk',kind:'desk'}],
   hides:[{x:700},{x:1600},{x:2200}],
-  terminals:[{x:1150},{x:2050}],
+  terminals:[{x:1150},{x:1820}],
   cameras:[{x:850,ph:0.6},{x:1800,ph:2.8}]
 };

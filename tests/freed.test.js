@@ -14,8 +14,11 @@ function T(name,cond){cond?pass++:fail.push(name);}
 T('lib merge never wipes',JSON.stringify(lib.mergeSave(
   {unlocked:[1,2],best:{4:{time:300,score:900}},settings:{runner:'runnerF'}},
   {unlocked:[1,3],best:{4:{time:250,score:800}},settings:{music:false}}))
-  ===JSON.stringify({v:1,unlocked:[1,2,3],best:{4:{time:250,score:900}},
+  ===JSON.stringify({v:1,unlocked:[1,2,3],best:{4:{time:250,score:900}},boards:{},
     settings:{runner:'runnerF',music:false}}));
+T('lib merge keeps completed boards',lib.mergeSave(
+  {unlocked:[1],best:{},settings:{}},
+  {unlocked:[1],best:{},boards:{1:true},settings:{}}).boards[1]===true);
 T('lib save clamps junk',lib.sanitizeSave({unlocked:[1,99,'x'],best:{9:{time:1,score:1}},
   settings:{runner:'hax',evil:1}}).unlocked.join()==='1');
 T('claim full board ok',lib.validateFreedClaim({startFloor:1,visited:[1,2,3,4],

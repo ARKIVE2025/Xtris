@@ -30,7 +30,14 @@ function sanitizeSave(input){
   if(s.runner==="runnerM"||s.runner==="runnerF")settings.runner=s.runner;
   for(const k of ["music","sfx","vibration","liveOperator"])
     if(typeof s[k]==="boolean")settings[k]=s[k];
-  return {v:1,unlocked,best,settings};
+  const boards={};
+  if(d.boards&&typeof d.boards==="object"){
+    for(const k of Object.keys(d.boards)){
+      const n=Number(k);
+      if(Number.isInteger(n)&&n>=1&&n<=20&&d.boards[k]===true)boards[String(n)]=true;
+    }
+  }
+  return {v:1,unlocked,best,boards,settings};
 }
 /* Union merge: never wipes progress from either side. `incoming`
    settings win (the device the player is on right now). */
@@ -43,7 +50,8 @@ function mergeSave(existing,incoming){
   }
   return {v:1,
     unlocked:[...new Set([...a.unlocked,...b.unlocked])].sort(),
-    best,settings:{...a.settings,...b.settings}};
+    best,boards:{...a.boards,...b.boards},
+    settings:{...a.settings,...b.settings}};
 }
 function sanitizeFreedName(v){
   const n=clampStr(v,24).replace(/\s+/g," ");
