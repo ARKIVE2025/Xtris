@@ -150,7 +150,7 @@
     if(window.JackLevels&&JackLevels.setCurrent)JackLevels.setCurrent(LV.id);
     var tag=document.getElementById('hudLevel');
     if(tag)tag.textContent='L'+LV.id+' · '+LV.short;
-    spots=LV.spots.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false,searchable:LV.objective==='search'};});
+    spots=LV.spots.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false,searchable:true};});
     hides=LV.hides.map(function(h){return {x:h.x};});
     terms=LV.terminals.map(function(t){return {x:t.x,hacked:false};});
     hacks=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=2;caughtT=-1;prevWantSearch=false;
@@ -172,12 +172,11 @@
     traceBar.style.width='0%';tracePct.textContent='0%';gameMsg.textContent='';
   }
   function nearSpot(){
-    if(LV.objective!=='search'||P.hasObj)return null;
-    for(var i=0;i<spots.length;i++){if(!spots[i].searched&&Math.abs(P.x-spots[i].x)<48)return spots[i];}
+    for(var i=0;i<spots.length;i++){if(!spots[i].searched&&Math.abs(P.x-spots[i].x)<72)return spots[i];}
     return null;
   }
   function nearTerm(){
-    for(var i=0;i<terms.length;i++){if(!terms[i].hacked&&Math.abs(P.x-terms[i].x)<48)return terms[i];}
+    for(var i=0;i<terms.length;i++){if(!terms[i].hacked&&Math.abs(P.x-terms[i].x)<72)return terms[i];}
     return null;
   }
   function nearestHide(){var best=null,bd=1e9;
@@ -484,7 +483,7 @@
         P.searching=false;P.searchP=0;P.searchTarget=null;searchWrap.classList.add('hidden');
         if(spot){
           spot.searched=true;
-          if(spots.indexOf(spot)===objIdx){P.hasObj=true;flash(LV.item+' ✓ → ELEVATOR ▶','var(--green)');phone('objective');}
+          if(LV.objective==='search'&&!P.hasObj&&spots.indexOf(spot)===objIdx){P.hasObj=true;flash(LV.item+' ✓ → ELEVATOR ▶','var(--green)');phone('objective');}
           else flash('EMPTY','var(--amber)');
         }else if(term){
           term.hacked=true;hacks++;totalHacks++;
@@ -506,7 +505,7 @@
         if(P.searchTarget&&nearTarget&&nearTarget!==P.searchTarget){
           P.searchP=0;P.searchTarget=null;searchWrap.classList.add('hidden');
         }else{
-          P.searchP=Math.max(0,P.searchP-dt*0.45);
+          P.searchP=Math.max(0,P.searchP-dt*0.18);
           if(P.searchP>0){searchWrap.classList.remove('hidden');searchBar.style.width=(P.searchP*100)+'%';}
           else{P.searchTarget=null;searchWrap.classList.add('hidden');}
         }
