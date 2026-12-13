@@ -1,0 +1,109 @@
+/* XTRIX Board 2 — The Chair. Separate file; Board 1 CSS untouched. */
+.board2-entry{width:100%;margin-top:9px;border-color:rgba(255,179,64,.75)!important;
+  background:linear-gradient(180deg,rgba(255,179,64,.24),rgba(255,179,64,.07))!important;
+  font-size:1.05rem!important;padding:11px!important}
+.b2{position:fixed;inset:0;z-index:400;background:#07090c;color:#eef6f0;overflow:hidden;
+  font-family:Rajdhani,system-ui,sans-serif;display:flex;flex-direction:column}
+.b2.hidden{display:none}
+.b2-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.b2-bg-level{filter:saturate(1.05)}
+.b2-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.08) 34%,rgba(0,0,0,.18) 55%,rgba(0,0,0,.88))}
+.b2-shade-level{background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,.42)),linear-gradient(180deg,rgba(0,0,0,.68),transparent 30%,rgba(0,0,0,.62))}
+.b2-top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px max(14px,env(safe-area-inset-left)) 8px}
+.b2-title b{display:block;font-size:1.35rem;letter-spacing:.18em;line-height:1;text-shadow:0 2px 14px #000}
+.b2-title small{font-family:"Share Tech Mono",monospace;color:#ffd18a;letter-spacing:.16em;font-size:.66rem}
+.b2-tools{display:flex;gap:7px}
+.b2-tool{min-height:42px;padding:8px 13px;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.45);
+  font-family:"Share Tech Mono",monospace;letter-spacing:.1em;cursor:pointer}
+.b2-hub-mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 14px}
+.b2-lights{display:flex;gap:18px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.2);padding:7px 14px}
+.b2-light{display:flex;flex-direction:column;align-items:center;gap:2px;color:#8d9790}
+.b2-light i{width:13px;height:13px;border-radius:50%;background:#222;border:1px solid #555}
+.b2-light.on{color:#fff}.b2-light.on i{background:var(--a);border-color:var(--a);box-shadow:0 0 16px var(--a)}
+.b2-light small{font-family:"Share Tech Mono",monospace;font-size:.58rem;letter-spacing:.12em}
+.b2-operator{max-width:680px;text-align:center;background:rgba(0,0,0,.68);border-left:3px solid #ffb340;padding:7px 14px}
+.b2-operator span{font-family:"Share Tech Mono",monospace;color:#ffb340;font-size:.66rem;letter-spacing:.18em}
+.b2-operator p{margin:2px 0 0;font-size:1.05rem;font-weight:600;line-height:1.2}
+.b2-programs{position:relative;z-index:2;margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;
+  padding:10px max(14px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}
+.b2-program{text-align:left;min-height:104px;padding:11px 12px;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,rgba(5,10,14,.82),rgba(5,10,14,.94));border:1px solid rgba(255,255,255,.28);
+  border-top:3px solid var(--a);font-family:Rajdhani,system-ui,sans-serif}
+.b2-program.next{box-shadow:0 0 0 1px var(--a),0 0 24px rgba(255,255,255,.14)}
+.b2-program.done{border-color:var(--a)}
+.b2-program small{display:block;font-family:"Share Tech Mono",monospace;color:var(--a);font-size:.62rem;letter-spacing:.13em}
+.b2-program b{display:block;font-size:1.35rem;letter-spacing:.12em;line-height:1.05;margin:3px 0}
+.b2-program span{display:block;color:#c8d4cb;font-size:.86rem;line-height:1.15;font-weight:500}
+.b2-saved-signal{position:relative;z-index:2;text-align:center;font-family:"Share Tech Mono",monospace;
+  font-size:.66rem;color:#ffd18a;padding:0 10px 7px}
+.b2-main{position:relative;z-index:2;flex:1;min-height:0;display:grid;grid-template-columns:42% 58%;gap:12px;
+  padding:6px max(14px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));align-items:end}
+.b2-stage{min-height:190px;background:rgba(3,7,10,.72);border:1px solid color-mix(in srgb,var(--a) 65%,transparent);
+  padding:14px;backdrop-filter:blur(4px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.b2-path{font-family:"Share Tech Mono",monospace;color:#bfe4ff;border:1px solid rgba(89,183,255,.55);
+  padding:8px 10px;text-align:center;background:rgba(0,20,40,.75)}
+.b2-doors{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.b2-folder{min-height:76px;display:grid;place-items:end center;padding:7px 2px;color:#dff2ff;
+  font-family:"Share Tech Mono",monospace;font-size:.72rem;background:linear-gradient(180deg,rgba(89,183,255,.12),rgba(89,183,255,.34));
+  border:1px solid rgba(89,183,255,.65);clip-path:polygon(0 12%,38% 12%,48% 0,100% 0,100% 100%,0 100%)}
+.b2-folder.open{box-shadow:inset 0 0 28px rgba(89,183,255,.75);color:#fff}
+.b2-file{align-self:center;background:#f4f7ff;color:#123;padding:10px 16px;font-family:"Share Tech Mono",monospace;
+  box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.b2-term,.b2-codelog,.b2-out{margin:0;white-space:pre-wrap;font-family:"Share Tech Mono",monospace;
+  font-size:.92rem;line-height:1.45;color:#7dff9d}
+.b2-term{min-height:150px;background:rgba(0,0,0,.88);border:1px solid rgba(70,255,122,.5);padding:12px}
+.b2-gates{font-family:"Share Tech Mono",monospace;color:#46ff7a;letter-spacing:.16em;text-align:center}
+.b2-stage-code{background:rgba(248,250,252,.9);color:#17202a}
+.b2-coderoom{min-height:160px;border:1px solid #cbd5e1;background:
+  linear-gradient(#e2e8f0 1px,transparent 1px),linear-gradient(90deg,#e2e8f0 1px,transparent 1px);
+  background-size:22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px}
+.b2-coderoom h3{margin:0;letter-spacing:.2em}
+.b2-codedoor{width:76px;height:104px;background:rgba(55,224,255,.12)}
+.b2-codedoor.bordered{border:3px solid #37e0ff}
+.b2-codedoor.open{background:rgba(70,255,122,.28);box-shadow:0 0 28px rgba(70,255,122,.55)}
+.b2-codebtn{background:#17202a;color:#fff;padding:7px 16px;font-family:"Share Tech Mono",monospace}
+.b2-empty{font-family:"Share Tech Mono",monospace;color:#64748b}
+.b2-stage-code .b2-codelog{color:#075985;font-size:.78rem}
+.b2-signal{border:2px solid #ffb340;background:rgba(20,12,4,.92);padding:18px;text-align:center}
+.b2-signal small{font-family:"Share Tech Mono",monospace;color:#ffd18a;letter-spacing:.14em}
+.b2-signal h3{font-size:1.7rem;letter-spacing:.14em;margin:7px 0 2px}
+.b2-signal p{margin:4px 0 14px;color:#e8dcc8}
+.b2-signalbtn{display:inline-block;color:#111;font-weight:700;letter-spacing:.16em;padding:9px 18px}
+.b2-card{max-height:100%;overflow:auto;background:rgba(3,8,10,.92);border:1px solid rgba(255,255,255,.25);
+  border-top:3px solid var(--a);padding:14px 16px;backdrop-filter:blur(7px)}
+.b2-kicker{font-family:"Share Tech Mono",monospace;color:var(--a);font-size:.68rem;letter-spacing:.18em}
+.b2-teach{margin:5px 0 4px;color:#cfe0d4;font-size:1rem;line-height:1.3;font-weight:500}
+.b2-card h2{margin:3px 0 11px;font-size:1.35rem;line-height:1.12}
+.b2-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.b2-option{min-height:52px;padding:9px 11px;text-align:left;background:rgba(255,255,255,.07);color:#fff;
+  border:1px solid rgba(255,255,255,.35);font-family:"Share Tech Mono",monospace;font-size:.92rem;line-height:1.25;cursor:pointer}
+.b2-option:hover,.b2-option.picked{border-color:var(--a);background:rgba(255,255,255,.15)}
+.b2-swatch{border-left:18px solid var(--sw)}
+.b2-seq{font-family:"Share Tech Mono",monospace;color:#7dff9d;background:#000;border:1px solid rgba(70,255,122,.45);
+  padding:9px;margin-bottom:8px;min-height:42px}
+.b2-row{display:flex;gap:8px;margin-top:9px}
+.b2-hintbtn{min-height:42px;padding:7px 13px;background:transparent;color:#ffd18a;border:1px solid rgba(255,179,64,.65);
+  font-family:"Share Tech Mono",monospace;cursor:pointer}
+.b2-hint{color:#ffd18a;line-height:1.3;margin:9px 0 0;font-weight:600}
+.b2-out{background:#000;border:1px solid rgba(255,255,255,.22);padding:13px;margin:10px 0}
+.b2-primary{width:100%;min-height:52px;margin-top:8px;background:var(--a,#46ff7a);color:#071009;border:0;
+  font-family:Rajdhani,system-ui,sans-serif;font-weight:700;letter-spacing:.16em;font-size:1.05rem;cursor:pointer}
+.b2-pause{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.78);display:grid;place-items:center}
+.b2-pausebox{width:min(330px,88vw);background:#07100b;border:1px solid #46ff7a;padding:18px;text-align:center}
+.b2-pausebox b{letter-spacing:.2em}
+@keyframes b2glitch{0%,100%{transform:none}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.b2-glitch{animation:b2glitch .28s steps(2) 1}
+@media (max-height:480px){
+  .b2-top{padding-top:6px;padding-bottom:4px}.b2-title b{font-size:1.08rem}
+  .b2-tool{min-height:36px;padding:5px 10px}.b2-program{min-height:88px;padding:8px 10px}
+  .b2-program span{font-size:.78rem}.b2-operator p{font-size:.95rem}
+  .b2-stage{min-height:150px;padding:10px}.b2-card{padding:10px 12px}
+  .b2-card h2{font-size:1.12rem;margin-bottom:7px}.b2-teach{font-size:.9rem}
+  .b2-option{min-height:44px;font-size:.82rem;padding:7px 9px}.b2-term{min-height:112px}
+}
+@media (orientation:portrait){
+  .b2-main{grid-template-columns:1fr;align-items:end}.b2-stage{min-height:132px}
+  .b2-programs{grid-template-columns:1fr 1fr}.b2-options{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.b2-glitch{animation:none}}

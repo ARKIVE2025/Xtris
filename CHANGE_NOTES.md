@@ -99,3 +99,12 @@ Each note should include:
 - Service worker `jack-in-v35`. Files: `js/game.js`, `js/freed.js`, `sw.js`, `tests/agent-camp.test.js`, `tests/lobby.test.js`, `CHANGE_NOTES.md`.
 - Tests: agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, overlap 26/26.
 - Still open: D.L. phone verdict on checkback fairness and Lobby walk intercept; backend freedBoard field when Board 2 exists.
+
+## 2026-12-12 23:22 CST - Cliff - XTRIX (ARKIVE2025/Xtris)
+
+- Board 2 — The Chair built V1 at D.L.'s direction, SW v36, on Bruno v35 (dded044). Separate module, Board 1 game.js untouched. Entry: BOARD 2 — THE CHAIR on the start panel (beta-selectable). Ship chair hub with 4 program lights; Files (folders/paths/extensions/backup), Terminal (real pwd/ls/cd/cat/mkdir + two-command gate), Code (valid HTML/CSS, build your own exit live), Build (find/read/fix </button> bug/test, personal signal page). No Agent/phones/Trace, mistakes glitch + Operator hint, no game over, pause/chair/exit/replay, local progress only, signal page local only and sanitized.
+- Cliff-created images this time (D.L.): ship broadcast deck male + female Runner variants, Files blue archive, Terminal black/green corridor, Code white grid room, Build warm workshop. Visually checked, no baked labels/UI text/logos, cropped/optimized 1280px WebP, lazy-loaded js/board2-art.js (~603KB) with CSS fallback.
+- Freed per-board respected: XTRIX_BOARD=2 in Board 2, no Board 1 powers, clearing marks local cleared only. Backend freedBoard field still needed; existing Freed backend/claims untouched.
+- Files: js/board2.js, js/board2-art.js, css/board2.css, index.html (entry + includes), sw.js, docs/XTRIX_BOARD2_THE_CHAIR.md, tests/board2.test.js, CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md.
+- Tests: board2 64/64 plus fake-DOM end-to-end solve of all 4 levels; agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, overlap 26/26, freed 59/59, syntax clean.
+- Next: D.L. phone playtest (landscape fit, card size, art crop, lesson feel); backend freedBoard.

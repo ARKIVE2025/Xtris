@@ -1,0 +1,70 @@
+/* XTRIX Board 2 tests: node tests/board2.test.js */
+"use strict";
+const fs=require('fs'),path=require('path');
+const R=path.join(__dirname,'..');
+const B=require(path.join(R,'js/board2.js'));
+let pass=0;const fail=[];
+function T(n,c){c?pass++:fail.push(n)}
+function solve(id){
+  const L=B.level(id),choices={};
+  L.steps.forEach((st,i)=>{
+    const v=st.sequence?st.sequence.slice():(st.any?st.options[1]:st.answer);
+    const r=B.validate(id,i,v);
+    T(id+' step '+(i+1)+' solves',r.ok);
+    if(st.key)choices[st.key]=v;
+  });
+  return choices;
+}
+T('four levels',B.LEVELS.length===4);
+T('level order',B.LEVELS.map(x=>x.id).join()=== 'files,terminal,code,build');
+T('all art keys',Object.keys(B.ART).length===6);
+const choices={};
+B.LEVELS.forEach(L=>choices[L.id]=solve(L.id));
+T('files path accurate',B.level('files').steps[3].answer==='home/documents/manifest-copy.txt');
+T('terminal commands real',['pwd','ls','cd ship','cat log.txt','mkdir backups'].every((c,i)=>B.level('terminal').steps[i].answer===c));
+T('terminal chain order',B.validate('terminal',5,['cd ..','cat documents/manifest-copy.txt']).ok);
+T('terminal chain reversed fails',!B.validate('terminal',5,['cat documents/manifest-copy.txt','cd ..']).ok);
+T('valid HTML heading',B.level('code').steps[0].answer==='<h1>SIGNAL</h1>');
+T('valid CSS width',B.level('code').steps[5].answer==='width: 160px;');
+T('real bug fix',B.level('build').steps[2].answer==='<button>RUN</button>');
+let wrong=B.validate('files',0,'pictures');
+T('wrong answer teaches, no game over',!wrong.ok&&/manifest/.test(wrong.hint));
+T('preset choices accepted',B.level('build').steps[4].options.every(o=>B.validate('build',4,o).ok));
+T('unknown preset rejected',!B.validate('build',4,'red;evil').ok);
+let store={};const storage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=String(v)};
+let p=B.fresh();
+T('starts no lights',B.lights(p).every(x=>!x));
+p=B.complete(p,'files',choices.files,'RUNNER-01');
+T('one light',B.lights(p).join()=== 'true,false,false,false');
+p=B.save(p,storage);
+T('progress reloads',B.load(storage).done.join()=== 'files');
+T('corrupt save safe',B.clean({done:['files','hack','files'],signal:{name:'<x>',color:'evil'}}).done.join()=== 'files');
+['terminal','code'].forEach(id=>p=B.complete(p,id,choices[id],'RUNNER-01'));
+p=B.complete(p,'build',{line:'<script>alert(1)</script> Hi',color:'#37e0ff',button:'<b>RUN</b>'},'RUNNER-01');
+T('all lights',B.lights(p).every(Boolean));
+T('board cleared locally',p.cleared===true);
+T('signal local only',p.signal.localOnly===true);
+T('signal sanitized',!/[<>&]/.test(p.signal.line+p.signal.button));
+T('signal color kept',p.signal.color==='#37e0ff');
+T('replay keeps completion',B.complete(p,'files',{},'RUNNER-01').done.length===4);
+T('no Board1 powers in Board2',B.board2Powers()===false);
+const js=fs.readFileSync(path.join(R,'js/board2.js'),'utf8');
+const html=fs.readFileSync(path.join(R,'index.html'),'utf8');
+const sw=fs.readFileSync(path.join(R,'sw.js'),'utf8');
+const freed=fs.readFileSync(path.join(R,'js/freed.js'),'utf8');
+T('visible beta entry',html.includes('id="board2Btn"')&&html.includes('BOARD 2 — THE CHAIR'));
+T('board guard set/restored',js.includes('root.XTRIX_BOARD=2')&&js.includes('root.XTRIX_BOARD=1'));
+T('Bruno per-board guard preserved',freed.includes('state.freedBoard===board'));
+T('exit chair pause replay',js.includes('BACK TO CHAIR')&&js.includes('RESTART PROGRAM')&&js.includes("'EXIT'"));
+T('male female ship art',js.includes('ship-male')&&js.includes('ship-female'));
+T('art lazy loaded',js.includes("sc.src='js/board2-art.js?v=36'")&&!html.includes('board2-art.js'));
+T('no external publish',!/(fetch|XMLHttpRequest|xtrixFreed|https?:\/\/)/.test(js));
+T('SW v36 assets',sw.includes('jack-in-v36')&&sw.includes('js/board2.js')&&sw.includes('js/board2-art.js')&&sw.includes('css/board2.css'));
+const artPath=path.join(R,'js/board2-art.js');
+T('art file exists',fs.existsSync(artPath));
+if(fs.existsSync(artPath)){
+  const art=fs.readFileSync(artPath,'utf8');
+  ['ship-male','ship-female','files','terminal','code','build'].forEach(k=>T('art '+k,art.includes('"'+k+'":"data:image/webp;base64,')));
+}
+console.log('board2 '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL: '+fail.join('; '):''));
+process.exit(fail.length?1:0);
