@@ -163,3 +163,9 @@ Each note should include:
 - Service worker `jack-in-v43`. Files: `js/settings-sfx.js`, `sw.js`, `CHANGE_NOTES.md`.
 - Tests: board2 69/69, freed 60/60, agent-camp 33/33, comic 16/16, overlap 26/26, syntax clean.
 - Still open: D.L. phone verdict on sound balance vs music; backend deploy via Cloud Shell.
+
+## 2026-12-13 08:48 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Speed + hide proximity (D.L.): player walk 168->182, sprint 278->296 (Agent chase stays 188-196, still superior in a straight chase but the gap is fairer); Lobby dash counts new speeds. Hide exit: coming out within 170px behind a just-passed Agent is sensed even standing still — checkback scan then seek. Following within 320px still triggers; exiting away once he is well past keeps grace.
+- Service worker `jack-in-v44`. Files: `js/game.js`, `sw.js`, `tests/agent-camp.test.js`, `CHANGE_NOTES.md`.
+- Tests: agent-camp 34/34, lobby 25/25, comic 16/16, overlap 26/26, board2 69/69, freed 60/60, props 32/32.

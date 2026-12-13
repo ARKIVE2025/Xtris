@@ -293,7 +293,8 @@
        footsteps behind him within 320px after the first second make
        him check back — bypass ends, he seeks where you are. Exiting
        away from him, or waiting until he is far, keeps full grace. */
-    if(!P.hidden&&P.moving&&P.dir===b.dir&&b.t>=1.0&&Math.abs(A.x-P.x)<320&&(P.x-A.x)*b.dir<0){
+    if(!P.hidden&&b.t>=0.6&&(P.x-A.x)*b.dir<0&&
+        (Math.abs(A.x-P.x)<170||(P.moving&&P.dir===b.dir&&Math.abs(A.x-P.x)<320))){
       A.bypass=null;A.lastSeen=P.x;A.lostT=0;
       A.state=A.transformed?'seek':'host';A.checkbackT=1.2;
       if(A.transformed){A.seekPhase='look';A.seekT=0;A.seekDir=-b.dir;A.checkX=null;}
@@ -336,7 +337,7 @@
     if(lobbyCooldown>0)lobbyCooldown-=dt;
     if(A.x>P.x+60){lobbyDash=0;return;} /* he is already between you and the phone */
     if(P.hidden)return;
-    if(P.moving&&P.dir>0)lobbyDash+=(P.sprinting?278:168)*dt; /* walk counts too: strolling past him is not an exit */
+    if(P.moving&&P.dir>0)lobbyDash+=(P.sprinting?296:182)*dt; /* walk counts too: strolling past him is not an exit */
     else lobbyDash=Math.max(0,lobbyDash-120*dt);
     if(lobbyCooldown>0||lobbyDash<lobbyDashLimit())return;
     if(A.bypass||(noise&&A.state==='decoy'))return; /* protection first */
@@ -602,7 +603,7 @@
         }
       }else searchWrap.classList.add('hidden');
       if(P.moving){
-        P.dir=mv;P.x+=mv*(P.sprinting?278:168)*dt;
+        P.dir=mv;P.x+=mv*(P.sprinting?296:182)*dt;
         /* stride phase advances in updatePlayerAnim, eased between
            walk/sprint rates so the cycle never pops or slides */
         P.x=Math.max(28,Math.min(WORLD-28,P.x));

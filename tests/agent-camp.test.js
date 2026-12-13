@@ -147,11 +147,16 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     unhide();var checkedBack=false;
     for(var i=0;i<30;i++){P.x+=168*0.05;P.moving=true;P.dir=1;updateAgent(0.05);if(!A.bypass)checkedBack=true;}
     T('exit+follow triggers checkback, no instant catch',checkedBack&&!dead);
-    // exit away from him keeps grace
-    fresh(1100);A.transformed=true;A.state='chase';for(var i=0;i<40;i++)updateAgent(0.05);
+    // exit away from him keeps grace (once he is well past)
+    fresh(1100);A.transformed=true;A.state='chase';for(var i=0;i<80;i++)updateAgent(0.05);
     unhide();var graceHeld=0;
     for(var i=0;i<40;i++){P.x-=168*0.05;P.moving=true;P.dir=-1;updateAgent(0.05);if(A.bypass)graceHeld++;}
     T('exit away keeps bypass grace',graceHeld>=38&&!dead);
+    // exit right behind a just-passed Agent: proximity sense (D.L.)
+    fresh(1100);A.transformed=true;A.state='chase';for(var i=0;i<55;i++)updateAgent(0.05);
+    unhide();P.moving=false;var sensed=false;
+    for(var i=0;i<20;i++){updateAgent(0.05);if(!A.bypass)sensed=true;}
+    T('close exit behind him is sensed',sensed&&!dead);
     // wait for the full bypass, then leave: he is 560 away, facing away
     fresh(1100);A.transformed=true;A.state='chase';
     for(var i=0;i<400&&!(i>20&&!A.bypass);i++)updateAgent(0.05);
