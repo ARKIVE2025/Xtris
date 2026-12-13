@@ -19,10 +19,32 @@
      dests:['PENTHOUSE','MANAGER','FIRE STN','RADIO','BAKERY','BANK','DOCK 7','HOSPITAL','AIRPORT','POLICE HQ'],
      calls:[['Penthouse guest','PENTHOUSE'],['Hotel manager','MANAGER'],['Fire chief','FIRE STN'],
             ['DJ','RADIO'],['Baker','BAKERY'],['Banker','BANK'],['Captain','DOCK 7'],
-            ['Surgeon','HOSPITAL'],['Tower','AIRPORT'],['Officer Bennett','POLICE HQ']]}
+            ['Surgeon','HOSPITAL'],['Tower','AIRPORT'],['Officer Bennett','POLICE HQ']]},
+    {id:4,name:'FLOOR 4 — ROOF EXCHANGE',time:60,need:8,
+     dests:['HELIPAD','ANTENNA','WATER TOWER','SKY BAR','OBSERVATORY','SIGNAL','BEACON','OPERATOR'],
+     calls:[['Pilot','HELIPAD'],['Engineer','ANTENNA'],['Plumber','WATER TOWER'],
+            ['Bartender','SKY BAR'],['Astronomer','OBSERVATORY'],['Signal tech','SIGNAL'],
+            ['Beacon keeper','BEACON'],['Operator','OPERATOR']]}
   ];
   var COLORS=['#37e0ff','#ffb340','#ff5c8a','#46ff7a','#c792ff','#ff7847','#4dd0e1','#ffd54f','#81c784','#f06292'];
   var box=null,state=null,timer=null;
+  /* Lines must match floor to floor, in order, for the phone to ring.
+     Each floor's patched lines are kept; the escape phone only rings
+     once every floor's lines are connected in sequence. */
+  function linesDone(){
+    try{return JSON.parse(localStorage.getItem('xtrix-board3-lines')||'[]');}
+    catch(e){return [];}
+  }
+  function markFloorLines(id){
+    var d=linesDone();if(d.indexOf(id)<0)d.push(id);
+    d.sort();try{localStorage.setItem('xtrix-board3-lines',JSON.stringify(d));}catch(e){}
+    return d;
+  }
+  function nextFloorNeeded(){
+    var d=linesDone();
+    for(var i=1;i<=FLOORS.length;i++)if(d.indexOf(i)<0)return i;
+    return 0; /* all connected */
+  }
 
   function el(tag,cls,text){var e=doc.createElement(tag);if(cls)e.className=cls;
     if(text!=null)e.textContent=text;return e;}
@@ -63,8 +85,17 @@
     c.appendChild(el('p','b3-k','ACT 3 — THE SWITCHBOARD'));
     c.appendChild(el('h2','','The lines are damaged.'));
     c.appendChild(el('p','b3-dim','The hotel lines are down. Behind every maintenance door, a switchboard. Patch each incoming call to the correct jack before it drops. Wrong jack: spark, time lost.'));
+    var done=linesDone(),need=nextFloorNeeded();
+    c.appendChild(el('p','b3-dim','Line chain: '+FLOORS.map(function(f){
+      return (done.indexOf(f.id)>=0?'✓':'○')+' Floor '+f.id;}).join(' → ')+
+      (need===0?' — all lines match. The phone can ring.':
+       ' — connect Floor '+need+' next, in order, or the phone will not ring.')));
     FLOORS.forEach(function(f){
-      var b=el('button','b3-floor',f.name+'  ·  '+f.need+' calls  ·  '+f.time+'s');
+      var locked=f.id!==need&&done.indexOf(f.id)<0;
+      var b=el('button','b3-floor',
+        (locked?'🔒 ':'')+f.name+'  ·  '+f.need+' calls  ·  '+f.time+'s'+
+        (done.indexOf(f.id)>=0?'  ✓ lines connected':''));
+      b.disabled=locked;
       b.addEventListener('click',function(){door(f);});
       c.appendChild(b);
     });
@@ -109,7 +140,10 @@
       if(runKeys.enter){
         runKeys.enter=false;
         if(Math.abs(run.x-run.doorX)<70&&!run.patched){stopRun();start(f);return;}
-        if(run.patched&&Math.abs(run.x-run.phoneX)<70){stopRun();finishRun(f);return;}
+        if(run.patched&&Math.abs(run.x-run.phoneX)<70){
+          if(run.rings){stopRun();finishRun(f);return;}
+          run.msg='The phone is silent — lines must match floor to floor, in order. Next: Floor '+nextFloorNeeded()+'.';
+        }
       }
       drawRun(cv);
       runRAF=requestAnimationFrame(loop);
@@ -159,7 +193,7 @@
     g.fillStyle=run.patched?'#46ff7a':'rgba(120,160,140,.5)';
     g.font='700 15px monospace';g.fillText(run.patched?'☎ ESCAPE':'☎',px,150);
     g.fillRect(px-16,170,32,120);
-    if(run.patched){
+    if(run.patched&&run.rings){
       var pulse=8+Math.sin(performance.now()/160)*5;
       g.strokeStyle='rgba(70,255,122,.8)';g.lineWidth=2;
       g.beginPath();g.arc(px,190,pulse+14,0,7);g.stroke();
@@ -187,18 +221,20 @@
     g.restore();
     /* objective */
     g.fillStyle='rgba(214,255,224,.92)';g.font='16px monospace';g.textAlign='left';
-    g.fillText(run.patched?'Lines fixed. Get to the ringing phone ▸':
-      'The lines are damaged. Find the maintenance door ▸',18,30);
+    g.fillText(run.msg||(run.patched?
+      (run.rings?'All lines match. The phone is ringing ▸':
+       'Floor lines connected. Next floor in order: Floor '+nextFloorNeeded()+' — exit and continue ▸'):
+      'The lines are damaged. Find the maintenance door ▸'),18,30);
   }
   function finishRun(f){
     state={floor:f,score:state?state.score:0,done:true};
-    if(f.id===3&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(3);
+    if(f.id===FLOORS.length&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(3);
     box.innerHTML='';artBg('lobby');
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k',f.name));
     c.appendChild(el('h2','','Out. Lines restored.'));
     c.appendChild(el('p','b3-dim','Score '+state.score+'.'+
-      (f.id===3?' ACT 3 COMPLETE — the hotel can hear itself again.':'')));
+      (f.id===FLOORS.length?' ACT 3 COMPLETE — the hotel can hear itself again.':'')));
     var next=FLOORS[f.id];
     var b=el('button','b3-primary',next?'NEXT FLOOR':'BACK TO FLOORS');
     b.addEventListener('click',function(){if(next)door(next);else hub();});
@@ -307,7 +343,9 @@
       if(root.XtrixSfx)XtrixSfx.play('success');
       if(state.idx>=state.floor.need){
         var f2=state.floor,sc=state.score;state.done=true;stopTimer();
+        markFloorLines(f2.id);
         door(f2);run.patched=true;run.x=run.doorX;
+        run.rings=nextFloorNeeded()===0;
         state={floor:f2,score:sc,done:false};
         return;}
       render();

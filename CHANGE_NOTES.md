@@ -243,3 +243,8 @@ Each note should include:
 
 - D.L. correction: Board 3 keeps the running level. Each hotel floor is now a side-scrolling run (corridor, columns, sconces, carpet, Runner in long coat) — the switchboard is only seen inside the maintenance door (the hide). Patch the lines, come back out, run to the ringing escape phone to jack out. Touch ◀ ▶ ENTER + arrow keys/Shift.
 - SW `jack-in-v55`, version v55. Files: `js/board3.js`, `css/board3.css`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-13 17:25 CST - Bruno - XTRIX Board 3 line chain (ARKIVE2025/Xtris)
+
+- D.L.: 3-4 levels; lines must match floor to floor in order for the phone to ring. Now 4 floors (Lobby / Guest Floors / Penthouse / Roof exchanges). Each floor's connected lines persist (xtrix-board3-lines); floors unlock in sequence only; hub shows the line chain; escape phone stays SILENT until every floor's lines are connected in order, then rings for jack-out. Act 3 completes on Floor 4.
+- SW `jack-in-v56`, version v56. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
