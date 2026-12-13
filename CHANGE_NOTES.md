@@ -135,3 +135,10 @@ Each note should include:
 - Service worker `jack-in-v39`. Files: `js/game.js`, `sw.js`, `tests/board2.test.js`, `CHANGE_NOTES.md`.
 - Tests: agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, overlap 26/26, board2 69/69, freed 59/59.
 - Still open: backend freedBoard deploy (needs Cloud Shell); D.L. phone verdict on capture cost.
+
+## 2026-12-13 07:05 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Act 2 transition (D.L.): completing Board 1 in one dive (floor 1 start, floors 1-4 visited, ringing phone) shows ACT 1 COMPLETE on the result screen with an ACT 2 — THE CHAIR button that closes the dive overlay and opens Board 2. Partial/level-select wins do not show it.
+- Service worker `jack-in-v40`. Files: `index.html`, `js/main.js`, `sw.js`, `CHANGE_NOTES.md`.
+- Tests: board2 69/69, agent-camp 33/33, lobby 25/25, comic 16/16, freed 59/59.
+- Still open: backend freedBoard deploy; D.L. phone verdicts (capture cost, Act 2 flow).

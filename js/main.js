@@ -29,6 +29,21 @@
     document.getElementById('endStatus').style.color=ok?'var(--green)':'var(--red)';
     document.getElementById('endTitle').textContent=title;
     document.getElementById('endText').textContent=text||'';
+    /* Board 1 complete -> Act 2 transition (D.L.): full board only,
+       floor 1 through the ringing phone in one dive. */
+    var act2=document.getElementById('act2Btn');
+    if(act2){
+      var run=(window.XtrixFreedGame&&XtrixFreedGame.run)?XtrixFreedGame.run():null;
+      var fullBoard=!!(ok&&run&&run.startFloor===1&&
+        [1,2,3,4].every(function(n){return run.visited.indexOf(n)>=0;}));
+      act2.classList.toggle('hidden',!fullBoard);
+      if(fullBoard)document.getElementById('endText').textContent=
+        (text?text+' · ':'')+'ACT 1 COMPLETE — the Chair is waiting.';
+    }
+  }
+  function goAct2(){
+    closeOverlay();
+    if(window.XtrixBoard2&&XtrixBoard2.open)XtrixBoard2.open();
   }
   function retryGame(){
     clearTimers();stopRain();stopGame();clearInput();
@@ -83,6 +98,7 @@
   document.getElementById('abortBtn').addEventListener('click',closeOverlay);
   document.getElementById('panicBtn').addEventListener('click',function(){endDive(false,'Disconnected.','');});
   document.getElementById('againBtn').addEventListener('click',retryGame);
+  var act2B=document.getElementById('act2Btn');if(act2B)act2B.addEventListener('click',goAct2);
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){
