@@ -569,7 +569,7 @@
   /* ---------- sprite + scenery drawing ---------- */
   function drawFigure(x,feet,dir,ph,o){
     gx.save();if(o.alpha!=null)gx.globalAlpha=o.alpha;gx.translate(x,feet);gx.scale(dir*(o.scale||1),o.scale||1);
-    gx.fillStyle='rgba(0,0,0,.45)';gx.beginPath();gx.ellipse(0,5,21,5,0,0,7);gx.fill();
+    gx.fillStyle='rgba(0,0,0,.18)';gx.beginPath();gx.ellipse(0,6,27,7,0,0,7);gx.fill();gx.fillStyle='rgba(0,0,0,.42)';gx.beginPath();gx.ellipse(0,5,20,5,0,0,7);gx.fill();
     var cr=o.crouch?12:0;
     var sw=o.moving?Math.sin(ph)*7:0,sw2=o.moving?Math.sin(ph+Math.PI)*7:0;
     gx.strokeStyle=o.pants;gx.lineWidth=6;gx.lineCap='round';
@@ -764,6 +764,8 @@
     }
     gx.save();gx.translate(x,feet);
     /* shadow stays planted: it shrinks/lightens as the cycle lifts him */
+    gx.fillStyle='rgba(0,0,0,'+(0.18*tr.shadow)+')';
+    gx.beginPath();gx.ellipse(0,6,30*tr.shadow+4,7,0,0,7);gx.fill();
     gx.fillStyle='rgba(0,0,0,'+(0.45*tr.shadow)+')';
     gx.beginPath();gx.ellipse(0,5,22*tr.shadow+4,5,0,0,7);gx.fill();
     var ok=true;
@@ -793,7 +795,7 @@
     var bob=pose==='walk'?-Math.abs(Math.sin(A.phase))*2:
       pose==='chase'?-5-Math.abs(Math.sin(A.phase))*3:0;
     gx.save();gx.translate(x,feet);
-    gx.fillStyle='rgba(0,0,0,.5)';gx.beginPath();gx.ellipse(0,5,22,5,0,0,7);gx.fill();
+    gx.fillStyle='rgba(0,0,0,.2)';gx.beginPath();gx.ellipse(0,6,29,7,0,0,7);gx.fill();gx.fillStyle='rgba(0,0,0,.5)';gx.beginPath();gx.ellipse(0,5,22,5,0,0,7);gx.fill();
     gx.scale(A.dir<0?-1:1,1);
     if(pose==='chase')gx.rotate(0.025);
     var src=codeVision.on?tintedSprite('agent:'+pose,img,'rgba(255,70,50,.92)'):img;
@@ -803,7 +805,7 @@
   function drawProp(s,cam,t){
     var x=s.x-cam;if(x<-70||x>GW+70)return;
     gx.save();gx.translate(x,FLOOR);
-    gx.fillStyle='rgba(0,0,0,.4)';gx.beginPath();gx.ellipse(0,4,30,5,0,0,7);gx.fill();
+    gx.fillStyle='rgba(0,0,0,.16)';gx.beginPath();gx.ellipse(0,5,38,7,0,0,7);gx.fill();gx.fillStyle='rgba(0,0,0,.4)';gx.beginPath();gx.ellipse(0,4,30,5,0,0,7);gx.fill();
     if(s.kind==='desk'){
       gx.fillStyle='#3a3f3a';gx.fillRect(-30,-44,60,8);gx.fillRect(-27,-36,6,36);gx.fillRect(21,-36,6,36);
       gx.fillStyle='#101812';gx.fillRect(-13,-66,26,17);gx.strokeStyle='#2f5a38';gx.strokeRect(-13,-66,26,17);
@@ -835,6 +837,23 @@
       gx.fillStyle='#5a4632';gx.fillRect(-26,-52,16,20);gx.fillStyle='#31435a';gx.fillRect(-4,-76,18,20);gx.fillStyle='#59323a';gx.fillRect(12,-52,14,20);
     }
     gx.fillStyle='rgba(255,255,255,.13)';gx.fillRect(-30,-97,60,2); /* rim light */
+    /* per-floor prop reskin accents */
+    var pwin=LV.theme&&LV.theme.win;
+    if(pwin==='slit'){ /* security: hazard band + red tag */
+      gx.fillStyle='rgba(255,179,64,.75)';gx.fillRect(-30,-14,60,5);
+      gx.fillStyle='rgba(0,0,0,.7)';for(var hb=-28;hb<28;hb+=12)gx.fillRect(hb,-14,6,5);
+      gx.fillStyle='#ff3b30';gx.fillRect(20,-92,8,12);
+    }else if(pwin==='racks'){ /* servers: cable bundle dropping to floor */
+      gx.strokeStyle='rgba(55,224,255,.5)';gx.lineWidth=2;
+      gx.beginPath();gx.moveTo(-24,-70);gx.quadraticCurveTo(-38,-34,-30,0);gx.stroke();
+      gx.strokeStyle='rgba(70,255,122,.4)';
+      gx.beginPath();gx.moveTo(24,-60);gx.quadraticCurveTo(36,-28,28,0);gx.stroke();gx.lineWidth=1;
+    }else if(pwin==='atrium'){ /* lobby: gold trim + rope line */
+      gx.fillStyle='rgba(255,179,64,.55)';gx.fillRect(-30,-6,60,3);
+      gx.strokeStyle='rgba(180,40,50,.8)';gx.lineWidth=3;
+      gx.beginPath();gx.moveTo(-34,-34);gx.quadraticCurveTo(0,-22,34,-34);gx.stroke();gx.lineWidth=1;
+      gx.fillStyle='#c9a227';gx.fillRect(-36,-40,4,40);gx.fillRect(32,-40,4,40);
+    }
     if(s.searched){gx.fillStyle='rgba(0,0,0,.38)';gx.fillRect(-32,-98,64,98);}
     gx.restore();
     if(!s.searchable){}

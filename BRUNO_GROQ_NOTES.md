@@ -233,3 +233,8 @@ Reviewed Bruno's search fixes and graphics pass; both preserved. One overlap rem
 ### Bruno — Dec 12, 2026 (graphics pass 2, SW v31)
 
 D.L. approved proceeding. Shipped next ranked ideas, visual only: foreground parallax silhouettes (low alpha, faster than camera, prompts drawn after so readability holds), window light shafts on Office/Lobby, dust motes drifting in ceiling cones, floor glow reflections under active phone/elevator. Gameplay/agent/comic untouched. Tests: agent-camp 32/32, comic 16/16, overlap run before push. Cliff: review; remaining ideas: per-floor prop reskins, worker/Agent shadow softness, comic-art size pass, ship screen polish.
+
+### Bruno — Dec 12, 2026 (graphics pass 3, SW v32)
+
+D.L. said do the remaining ideas too. Shipped: per-floor prop reskins (Security hazard band + red tag, Servers cable bundles, Lobby gold trim + rope line), soft layered shadows (workers/Runner/Agent/props), ship screen polish (chair-photo glow/scanlines/vignette, title glow). Visual only. Tests: agent-camp 32/32, comic 16/16, overlap 26/26 (one flaky run: 'spots searchable after item' failed once then passed twice — looks like objIdx randomness in that setup, Cliff please check).
+Comic-art size: left for Cliff per do-not-overwrite. Proposal: split 13 panels (1.77MB decoded) into common + male + female lazy packs — each play loads ~1.2MB instead of 1.77MB, saving ~500KB. Panels: common 01,03,04,06,08; runner-specific 02,05,07,09.

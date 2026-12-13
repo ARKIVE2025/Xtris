@@ -407,3 +407,11 @@
 .freed-btns .btn{min-height:44px}
 @media (max-height:480px){.freed-stream{max-height:30%}.freed-terminal{inset:0}}
 .freed-terminal,.freed-hud{touch-action:auto;-webkit-user-select:text;user-select:text}
+
+  /* ship screen polish: match comic-panel grade */
+  .chair-photo{box-shadow:0 0 0 1px rgba(70,255,122,.18),0 18px 50px rgba(0,0,0,.65),0 0 44px rgba(70,255,122,.10)}
+  .chair-photo::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
+    radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.5) 100%)}
+  .ship-id b{text-shadow:0 0 18px rgba(70,255,122,.45)}
+  .chip{box-shadow:inset 0 0 12px rgba(70,255,122,.06)}
