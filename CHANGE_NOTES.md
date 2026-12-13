@@ -108,3 +108,9 @@ Each note should include:
 - Files: js/board2.js, js/board2-art.js, css/board2.css, index.html (entry + includes), sw.js, docs/XTRIX_BOARD2_THE_CHAIR.md, tests/board2.test.js, CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md.
 - Tests: board2 64/64 plus fake-DOM end-to-end solve of all 4 levels; agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, overlap 26/26, freed 59/59, syntax clean.
 - Next: D.L. phone playtest (landscape fit, card size, art crop, lesson feel); backend freedBoard.
+
+## 2026-12-12 23:24 CST - Cliff - XTRIX (ARKIVE2025/Xtris)
+
+- Board 2 art cleanup, SW v37: zoomed check found tiny pseudo-text ticks on the first Code panel frame and gold pseudo-lettering on the Build pedestal. Code room regenerated completely blank; Build pedestal marks cleaned. No gameplay change.
+- Files: js/board2-art.js, js/board2.js, index.html, sw.js, tests/board2.test.js, docs/XTRIX_BOARD2_THE_CHAIR.md, CHANGE_NOTES.md.
+- Tests: board2 64/64, syntax clean. Next: D.L. phone playtest.

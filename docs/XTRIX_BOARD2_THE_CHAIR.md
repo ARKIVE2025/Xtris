@@ -1,6 +1,6 @@
 # XTRIX Board 2 — The Chair
 
-Status: BUILT V1, 2026-12-12, SW v36. Separate js/board2.js + css/board2.css + lazy js/board2-art.js (Cliff-created images: ship male/female, Files, Terminal, Code, Build). Entry: BOARD 2 — THE CHAIR on the start panel. Local progress only; backend freedBoard still needed.
+Status: BUILT V1, 2026-12-12, SW v37. Separate js/board2.js + css/board2.css + lazy js/board2-art.js (Cliff-created images: ship male/female, Files, Terminal, Code, Build). Entry: BOARD 2 — THE CHAIR on the start panel. Local progress only; backend freedBoard still needed.
 
 ## Locked direction
 

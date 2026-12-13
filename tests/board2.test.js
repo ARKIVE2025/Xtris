@@ -59,7 +59,7 @@ T('exit chair pause replay',js.includes('BACK TO CHAIR')&&js.includes('RESTART P
 T('male female ship art',js.includes('ship-male')&&js.includes('ship-female'));
 T('art lazy loaded',js.includes("sc.src='js/board2-art.js?v=36'")&&!html.includes('board2-art.js'));
 T('no external publish',!/(fetch|XMLHttpRequest|xtrixFreed|https?:\/\/)/.test(js));
-T('SW v36 assets',sw.includes('jack-in-v36')&&sw.includes('js/board2.js')&&sw.includes('js/board2-art.js')&&sw.includes('css/board2.css'));
+T('SW v37 assets',sw.includes('jack-in-v37')&&sw.includes('js/board2.js')&&sw.includes('js/board2-art.js')&&sw.includes('css/board2.css'));
 const artPath=path.join(R,'js/board2-art.js');
 T('art file exists',fs.existsSync(artPath));
 if(fs.existsSync(artPath)){
