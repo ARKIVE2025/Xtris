@@ -227,3 +227,10 @@ Each note should include:
 - Operator briefing, Capability black room (basic demo, then the trap it earns), title tutorial and tests updated; nothing says THROW is locked or unlocks later.
 - Service worker `jack-in-v52`, version display v52. Files: `js/game.js`, `js/phone.js`, `js/board2.js`, `css/main.css`, `css/board2.css`, `index.html`, `sw.js`, `tests/throw.test.js`, `tests/howto.test.js`, `tests/board2.test.js`, `tests/capability.test.js`, `CHANGE_NOTES.md`.
 - Tests: throw 15/15 (fresh L1 basic/no trap, elevator cue/save, L2 full trap in his face, Lobby, replay, Freed), howto 24/24, capability 26/26, board2 84/84, agent-camp 34/34, comic 16/16, freed-terminal 24/24, freed 62/62, lobby 25/25, overlap 26/26, props 32/32, operator 13/13, syntax clean.
+
+## 2026-12-13 17:05 CST - Bruno - XTRIX Board 3 Act 3 (ARKIVE2025/Xtris)
+
+- Board 3 — The Switchboard (D.L.): the building is a hotel, phone lines damaged. Three floors (Hotel Lobby / Guest Floors / Penthouse exchanges), each behind a maintenance door: patch incoming calls to the correct jack on a switchboard grid before time drops; wrong jack sparks (-4s). Cables draw from patched sockets, score + timer, game UI colors (dark green/arc-cyan/mono), example image re-skinned to match.
+- Gate: Act 3 unlocks by completing Board 2 (completeBoard(2) now recorded when Chair cleared) or Freed. Entry button on title screen with locked state. Clearing Floor 3 records completeBoard(3).
+- Service worker `jack-in-v53`, version v53. Files: `js/board3.js`, `css/board3.css`, `js/board2.js`, `js/main.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`.
+- Tests: board2 84/84, capability 26/26, howto 24/24, throw 15/15, agent-camp 34/34, comic 16/16, overlap 26/26, syntax clean. Cliff: review; D.L. phone playtest needed.

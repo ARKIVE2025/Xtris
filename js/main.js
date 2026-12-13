@@ -111,8 +111,16 @@
     b.innerHTML=done?'BOARD 2 — THE CHAIR<small>You made it out · learn real computer skills</small>'
       :'🔒 BOARD 2 — THE CHAIR<small>Complete Board 1 to unlock Act 2</small>';
   }
-  window.refreshBoard2Gate=refreshBoard2Gate;refreshBoard2Gate();
-  setInterval(refreshBoard2Gate,3000);
+  function refreshBoard3Gate(){
+    var b=document.getElementById('board3Btn');if(!b)return;
+    var done=!!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
+      (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed()));
+    b.disabled=!done;b.classList.toggle('locked',!done);
+    b.innerHTML=done?'BOARD 3 — THE SWITCHBOARD<small>The hotel lines are down · patch them</small>'
+      :'🔒 BOARD 3 — THE SWITCHBOARD<small>Complete Board 2 to unlock Act 3</small>';
+  }
+  window.refreshBoard2Gate=refreshBoard2Gate;refreshBoard2Gate();refreshBoard3Gate();
+  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();},3000);
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){

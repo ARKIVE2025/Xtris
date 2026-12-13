@@ -349,6 +349,7 @@
     var L=level(session.id);session.feedback=null;session.seq=[];session.idx++;
     if(session.idx<L.steps.length){render();return;}
     progress=save(complete(progress,L.id,session.choices,runnerName()));
+    if(progress.cleared&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(2);
     var msg=L.done+(progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
     hub(msg);
   }

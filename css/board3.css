@@ -1,0 +1,51 @@
+/* XTRIX Board 3 — The Switchboard. Game UI: dark green, arc-cyan, mono. */
+.b3{position:fixed;inset:0;z-index:400;background:radial-gradient(120% 90% at 50% 0%,#0a1f14 0%,#04120a 55%,#010604 100%);
+  color:#d6ffe0;font-family:"Share Tech Mono",monospace;overflow:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.b3.hidden{display:none}
+.b3-k{letter-spacing:.28em;font-size:.72rem;color:#46ff7a;margin:0 0 8px}
+.b3-dim{color:#9fd8b4;line-height:1.5}
+.b3-card{max-width:640px;margin:8vh auto;background:rgba(2,18,10,.88);border:1px solid rgba(70,255,122,.45);
+  padding:26px;box-shadow:0 0 44px rgba(0,255,140,.14),inset 0 0 60px rgba(0,0,0,.55)}
+.b3-card h2{margin:0 0 10px;font-size:1.7rem;letter-spacing:.06em;color:#eafff1}
+.b3-door{text-align:center;border-color:rgba(255,179,64,.55)}
+.b3-floor,.b3-primary{display:block;width:100%;margin:12px 0;padding:16px;cursor:pointer;
+  background:rgba(0,40,22,.7);color:#d6ffe0;border:1px solid rgba(70,255,122,.55);
+  font-family:inherit;font-size:.95rem;letter-spacing:.08em;text-align:left}
+.b3-primary{background:rgba(0,255,140,.16);color:#46ff7a;text-align:center;font-size:1.05rem}
+.b3-floor:hover,.b3-primary:hover{background:rgba(0,255,140,.24)}
+.b3-exit{background:none;border:1px solid rgba(157,255,190,.35);color:#9fd8b4;
+  font-family:inherit;padding:9px 16px;cursor:pointer;letter-spacing:.18em;font-size:.75rem}
+.b3-board{max-width:1180px;margin:0 auto}
+.b3-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  border:1px solid rgba(70,255,122,.4);background:rgba(2,18,10,.9);padding:12px 16px}
+.b3-hud b{color:#37e0ff}
+.b3-main{display:grid;grid-template-columns:300px 1fr;gap:14px;margin-top:14px}
+@media(max-width:760px){.b3-main{grid-template-columns:1fr}}
+.b3-calls{border:1px solid rgba(70,255,122,.35);background:rgba(2,14,8,.88);padding:14px}
+.b3-call{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;cursor:pointer;
+  font-family:inherit;background:rgba(0,30,17,.65);color:#7fae90;border:1px solid rgba(70,255,122,.25)}
+.b3-call.active{color:#eafff1;border-color:#ffb340;background:rgba(255,179,64,.13);
+  animation:b3ring .7s ease-in-out infinite alternate}
+.b3-call.done{color:#46ff7a;opacity:.75}
+@keyframes b3ring{from{box-shadow:0 0 0 rgba(255,179,64,0)}to{box-shadow:0 0 18px rgba(255,179,64,.55)}}
+.b3-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;border:1px solid rgba(55,224,255,.35);background:linear-gradient(180deg,rgba(4,26,18,.95),rgba(1,10,6,.97));
+  padding:16px;box-shadow:inset 0 0 70px rgba(0,0,0,.6)}
+.b3-cables{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.b3-jack{position:relative;z-index:1;padding:16px 12px 20px;cursor:pointer;font-family:inherit;
+  background:linear-gradient(180deg,rgba(10,44,28,.92),rgba(3,20,12,.95));
+  border:1px solid rgba(70,255,122,.4);color:#d6ffe0;text-align:center}
+.b3-jack:hover{border-color:#37e0ff}
+.b3-jack.patched{border-color:rgba(70,255,122,.8);cursor:default}
+.b3-jack.spark{animation:b3spark .4s steps(2) 2;border-color:#ff5c5c}
+@keyframes b3spark{50%{background:rgba(255,60,60,.35);transform:translateX(2px)}}
+.b3-jack-name{display:block;letter-spacing:.14em;font-size:.92rem;margin-bottom:10px}
+.b3-lights{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.b3-lights i{width:9px;height:9px;border-radius:50%;background:#123324;display:block}
+.b3-lights i.on-red{background:#ff5c5c;box-shadow:0 0 8px #ff5c5c}
+.b3-lights i.on-green{background:#46ff7a;box-shadow:0 0 8px #46ff7a}
+.b3-socket{display:block;width:34px;height:34px;margin:0 auto;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#000 0 34%,#0d2b1a 36% 62%,#1d4d30 100%);
+  border:3px solid rgba(157,255,190,.5)}
+.b3-msg{text-align:center;color:#9fd8b4;letter-spacing:.06em;margin:14px 0 0}
