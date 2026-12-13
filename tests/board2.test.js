@@ -59,12 +59,29 @@ T('exit chair pause replay',js.includes('BACK TO CHAIR')&&js.includes('RESTART P
 T('male female ship art',js.includes('ship-male')&&js.includes('ship-female'));
 T('art lazy loaded',js.includes("sc.src='js/board2-art.js?v=36'")&&!html.includes('board2-art.js'));
 T('no external publish',!/(fetch|XMLHttpRequest|xtrixFreed|https?:\/\/)/.test(js));
-T('SW v37 assets',sw.includes('jack-in-v37')&&sw.includes('js/board2.js')&&sw.includes('js/board2-art.js')&&sw.includes('css/board2.css'));
+T('SW v38 assets',sw.includes('jack-in-v38')&&sw.includes('js/board2.js')&&sw.includes('js/board2-art.js')&&sw.includes('css/board2.css'));
 const artPath=path.join(R,'js/board2-art.js');
 T('art file exists',fs.existsSync(artPath));
 if(fs.existsSync(artPath)){
   const art=fs.readFileSync(artPath,'utf8');
   ['ship-male','ship-female','files','terminal','code','build'].forEach(k=>T('art '+k,art.includes('"'+k+'":"data:image/webp;base64,')));
 }
+/* Layout regression (D.L. 2026-12-12: EXIT hidden behind settings/music).
+   Fixed circles: music right:10px/42px (main.css), settings right:60px/42px
+   (settings-sfx.js), so they occupy 102px from the safe-area right edge.
+   .b2-top must reserve at least that, in hub and every level (same topBar). */
+const b2css=fs.readFileSync(path.join(R,'css/board2.css'),'utf8');
+const maincss=fs.readFileSync(path.join(R,'css/main.css'),'utf8');
+const settings=fs.readFileSync(path.join(R,'js/settings-sfx.js'),'utf8');
+const musicR=+maincss.match(/#musicToggle\{[^}]*right:calc\(env\(safe-area-inset-right,0px\) \+ (\d+)px\)/)[1];
+const musicW=+maincss.match(/#musicToggle\{[^}]*width:(\d+)px/)[1];
+const setR=+settings.match(/#xtrixSettingsBtn\{[^}]*right:calc\(env\(safe-area-inset-right,0px\) \+ (\d+)px\)/)[1];
+const setW=+settings.match(/#xtrixSettingsBtn\{[^}]*width:(\d+)px/)[1];
+const reserve=+b2css.match(/\.b2-top\{[^}]*calc\(env\(safe-area-inset-right,0px\) \+ (\d+)px\)/)[1];
+T('header clears settings+music',reserve>=Math.max(musicR+musicW,setR+setW)+8);
+T('same topBar hub and levels',(js.match(/topBar\(/g)||[]).length>=3&&js.includes("el('div','b2-top')"));
+T('tools 44px tap targets',/\.b2-tool\{min-height:44px;min-width:44px/.test(b2css)&&!/\.b2-tool\{min-height:3/.test(b2css));
+T('narrow tools own row',/@media \(max-width:640px\)\{[\s\S]*?\.b2-tools\{flex-basis:100%/.test(b2css));
+T('safe-area top kept',b2css.includes('env(safe-area-inset-top,0px) + 10px'));
 console.log('board2 '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL: '+fail.join('; '):''));
 process.exit(fail.length?1:0);

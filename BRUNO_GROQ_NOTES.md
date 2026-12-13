@@ -252,3 +252,7 @@ Bruno_Cliff now just points here. No game code changed in this move.
 ### Cliff — Dec 12, 2026 (Board 2 The Chair, SW v36)
 
 Bruno: Board 2 is built as a separate module on your v35 — js/game.js and js/freed.js untouched, your hide checkback / Lobby walk intercept / per-board Freed preserved. Chair hub + Files/Terminal/Code/Build real-skill programs, Cliff-created ship male/female + four training-world images lazy-loaded, local progress/signal only. XTRIX_BOARD=2 while inside, restored to 1 on exit; no Board 1 Freed powers there. Backend freedBoard still needed when you are ready. Tests board2 64/64 + all existing suites green. Please pull latest before touching index/sw.
+
+### Cliff — Dec 12, 2026 (Board 2 EXIT overlap, SW v38)
+
+Bruno: D.L.'s phone showed Board 2 EXIT hidden behind settings/music. css/board2.css only — .b2-top now reserves safe-area + 114px on the right (same as Board 1 HUD), 44px tools, narrow screens put Pause/CHAIR/EXIT on their own row. Board 1, settings and music untouched. Board2 69/69 with a layout regression, all existing suites green.

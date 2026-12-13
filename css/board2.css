@@ -10,11 +10,15 @@
 .b2-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.08) 34%,rgba(0,0,0,.18) 55%,rgba(0,0,0,.88))}
 .b2-shade-level{background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,.42)),linear-gradient(180deg,rgba(0,0,0,.68),transparent 30%,rgba(0,0,0,.62))}
 .b2-top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:10px max(14px,env(safe-area-inset-left)) 8px}
+  padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 114px) 8px max(14px,env(safe-area-inset-left))}
+  /* 114px clears the fixed settings (right:60px) + music (right:10px)
+     42px circles, same reservation as Board 1's .game-hud. Without it
+     EXIT sat hidden under them (D.L. phone report 2026-12-12). */
+.b2-title{min-width:0}
 .b2-title b{display:block;font-size:1.35rem;letter-spacing:.18em;line-height:1;text-shadow:0 2px 14px #000}
 .b2-title small{font-family:"Share Tech Mono",monospace;color:#ffd18a;letter-spacing:.16em;font-size:.66rem}
-.b2-tools{display:flex;gap:7px}
-.b2-tool{min-height:42px;padding:8px 13px;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.45);
+.b2-tools{display:flex;gap:7px;flex:0 0 auto}
+.b2-tool{min-height:44px;min-width:44px;padding:8px 13px;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.45);
   font-family:"Share Tech Mono",monospace;letter-spacing:.1em;cursor:pointer}
 .b2-hub-mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 14px}
 .b2-lights{display:flex;gap:18px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.2);padding:7px 14px}
@@ -95,12 +99,19 @@
 @keyframes b2glitch{0%,100%{transform:none}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
 .b2-glitch{animation:b2glitch .28s steps(2) 1}
 @media (max-height:480px){
-  .b2-top{padding-top:6px;padding-bottom:4px}.b2-title b{font-size:1.08rem}
-  .b2-tool{min-height:36px;padding:5px 10px}.b2-program{min-height:88px;padding:8px 10px}
+  .b2-top{padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:4px}.b2-title b{font-size:1.08rem}
+  .b2-tool{padding:5px 10px}.b2-program{min-height:88px;padding:8px 10px}
   .b2-program span{font-size:.78rem}.b2-operator p{font-size:.95rem}
   .b2-stage{min-height:150px;padding:10px}.b2-card{padding:10px 12px}
   .b2-card h2{font-size:1.12rem;margin-bottom:7px}.b2-teach{font-size:.9rem}
   .b2-option{min-height:44px;font-size:.82rem;padding:7px 9px}.b2-term{min-height:112px}
+}
+@media (max-width:640px){
+  /* Narrow screens: tools take their own row under the title, still
+     inside the 114px fixed-button reservation, so Pause/CHAIR/EXIT
+     stay fully visible instead of squeezing under settings/music. */
+  .b2-top{flex-wrap:wrap}
+  .b2-tools{flex-basis:100%;justify-content:flex-end}
 }
 @media (orientation:portrait){
   .b2-main{grid-template-columns:1fr;align-items:end}.b2-stage{min-height:132px}

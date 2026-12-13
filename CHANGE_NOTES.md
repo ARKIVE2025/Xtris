@@ -114,3 +114,10 @@ Each note should include:
 - Board 2 art cleanup, SW v37: zoomed check found tiny pseudo-text ticks on the first Code panel frame and gold pseudo-lettering on the Build pedestal. Code room regenerated completely blank; Build pedestal marks cleaned. No gameplay change.
 - Files: js/board2-art.js, js/board2.js, index.html, sw.js, tests/board2.test.js, docs/XTRIX_BOARD2_THE_CHAIR.md, CHANGE_NOTES.md.
 - Tests: board2 64/64, syntax clean. Next: D.L. phone playtest.
+
+## 2026-12-12 23:35 CST - Cliff - XTRIX (ARKIVE2025/Xtris)
+
+- Board 2 EXIT overlap fixed, SW v38. D.L. phone report: EXIT was hidden behind the fixed settings and music buttons. Cause: .b2-top reserved no space for the 42px settings (right:60px) + music (right:10px) circles. Fix in css/board2.css only: header padding-right calc(safe-area + 114px), same reservation as Board 1's .game-hud, safe-area top kept, tools 44px minimum tap targets, and under 640px Pause/CHAIR/EXIT take their own row under the title. Same topBar, so hub and all 4 levels are clear; settings/music and Board 1 untouched.
+- Files: css/board2.css, index.html (css v38), sw.js, tests/board2.test.js, CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md.
+- Tests: board2 69/69 (new layout regression: reservation measured against the real settings/music CSS, 44px targets, narrow own-row), agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, overlap 26/26, freed 59/59, syntax clean.
+- Next: D.L. phone recheck of Board 2 header and fit.
