@@ -171,13 +171,28 @@
     loadFloor(startId||1);
     traceBar.style.width='0%';tracePct.textContent='0%';gameMsg.textContent='';
   }
-  function nearSpot(){
-    for(var i=0;i<spots.length;i++){if(!spots[i].searched&&Math.abs(P.x-spots[i].x)<72)return spots[i];}
-    return null;
+  function nearSpot(){var best=null,bd=72;
+    for(var i=0;i<spots.length;i++){var d=Math.abs(P.x-spots[i].x);
+      if(!spots[i].searched&&d<bd){bd=d;best=spots[i];}}
+    return best;
   }
-  function nearTerm(){
-    for(var i=0;i<terms.length;i++){if(!terms[i].hacked&&Math.abs(P.x-terms[i].x)<72)return terms[i];}
-    return null;
+  function nearTerm(){var best=null,bd=72;
+    for(var i=0;i<terms.length;i++){var d=Math.abs(P.x-terms[i].x);
+      if(!terms[i].hacked&&d<bd){bd=d;best=terms[i];}}
+    return best;
+  }
+  /* One interaction target, used by prompt, button and hold alike.
+     Bruno's wider 72px windows can overlap (Security spot 1180 /
+     terminal 1150, Lobby 2000 / 2050), so the NEAREST eligible
+     target wins; an exact midpoint goes to the terminal. Standing
+     closer to the other one always reaches it, and feet are planted
+     during a hold, so the choice cannot flicker mid-action. */
+  function nearInteract(){
+    var spot=nearSpot(),term=nearTerm();
+    if(spot&&term){
+      if(Math.abs(P.x-term.x)<=Math.abs(P.x-spot.x))spot=null;else term=null;
+    }
+    return {spot:spot,term:term};
   }
   function nearestHide(){var best=null,bd=1e9;
     for(var i=0;i<hides.length;i++){var d=Math.abs(P.x-hides[i].x);if(d<bd){bd=d;best=hides[i];}}
@@ -463,8 +478,7 @@
     P.moving=(mv!==0&&!P.hidden);
     P.sprinting=P.moving&&(keys.ShiftLeft||keys.ShiftRight||touch.spr);
     var wantSearch=(keys.KeyE||touch.s)&&!P.hidden;
-    var spot=nearSpot();
-    var term=spot?null:nearTerm();
+    var interact=nearInteract(),spot=interact.spot,term=interact.term;
     if(tSBtn){tSBtn.classList.toggle('ready',!!(spot||term));tSBtn.textContent=term?'HACK':'SEARCH';}
     if(tHBtn)tHBtn.classList.toggle('ready',inHideZone()&&!P.hidden);
     if(wantSearch&&!prevWantSearch&&!spot&&!term)flash('NOTHING HERE','var(--amber)');
@@ -1275,8 +1289,7 @@
     /* prompts — single words only */
     gx.font='12px monospace';gx.textAlign='center';
     var promptTxt=null;
-    var pSpot=nearSpot();
-    var pTerm=nearTerm();
+    var pInteract=nearInteract(),pSpot=pInteract.spot,pTerm=pInteract.term;
     if(pSpot&&!P.hidden){promptTxt=P.searching?'…':'HOLD SEARCH';}
     else if(pTerm&&!P.hidden){promptTxt=P.searching?'…':'HOLD HACK';}
     else if(inZone&&!P.hidden){promptTxt='↓ HIDE';}
