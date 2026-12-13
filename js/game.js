@@ -518,6 +518,8 @@
       if(transition.kind==='elevator'){
         trace=Math.max(0,trace-15);hunted=false; /* the car is a breather, not a reset */
         if(window.JackSave&&JackSave.unlock)JackSave.unlock(transition.toId);
+      }else if(transition.kind==='caught'){
+        trace=85;hunted=false; /* they have your signal now */
       }else{
         trace=Math.min(trace,60);hunted=false; /* you got out, but they know your signal */
       }
@@ -528,14 +530,22 @@
       codeVision.on=false;
       if(kind==='elevator'){codeVision.charge=100;phone('upload');phone(LV.objective==='escape'?'lobby':'floor');}
       else phone('escape');
-      flash(kind==='elevator'?LV.name.toUpperCase():'BACK UP — '+LV.short,'var(--green)');
+      flash(kind==='elevator'?LV.name.toUpperCase():kind==='caught'?'CAUGHT — BACK UP · TRACE 85':'BACK UP — '+LV.short,kind==='caught'?'var(--red)':'var(--green)');
       setObjectiveText();
     }
   }
   function updateGame(dt){
     if(!(transition&&transition.devRide))elapsed+=dt; /* writing time is not run time */
     if(transition){updatePlayerAnim(dt);updateTransition(dt);return;}
-    if(caughtT>=0){caughtT+=dt;updatePlayerAnim(dt);if(caughtT>1.7)endDive(false,'Caught.','The Agent laid a hand on you.');return;}
+    if(caughtT>=0){caughtT+=dt;updatePlayerAnim(dt);
+      if(caughtT>1.7){
+        /* Capture costs MORE than reaching the escape phone (D.L.):
+           phone = back one floor, Trace capped 60. Caught = back one
+           floor (floor 1 resets), Trace 85, +30s on the clock, a decoy
+           gone. Letting him take you is never the cheap exit. */
+        caughtT=-1;dead=false;elapsed+=30;throwsLeft=Math.max(0,throwsLeft-1);
+        beginTransition('caught',Math.max(1,LV.id-1));
+      }return;}
     updateCodeVision(dt);checkTraceMsgs();
     if(termResultT>0){termResultT-=dt;if(termResultT<=0)paintTerminal(null);}
     var mv=0;

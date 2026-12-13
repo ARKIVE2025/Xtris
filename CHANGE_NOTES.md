@@ -128,3 +128,10 @@ Each note should include:
 - Backend freedBoard: profile/syncSave/setFreedName return freedBoard (default 1 for existing Freed), claimFreed stores freedBoard:1. Source only — deploy pending (firebase deploy --only functions:xtrixFreed from backend/).
 - Files: `tests/overlap.test.js`, `backend/functions/index.js`, `CHANGE_NOTES.md`. No game code/SW change.
 - Tests: overlap 26/26 x5, freed run before push, syntax clean.
+
+## 2026-12-13 07:02 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Capture penalty (D.L.: letting the Agent take you was cheaper than the escape phone). Caught no longer just ends the dive: back one floor (floor 1 resets), Trace 85 (phone caps at 60), +30s on the clock, one decoy gone. Board2 SW test made version-agnostic.
+- Service worker `jack-in-v39`. Files: `js/game.js`, `sw.js`, `tests/board2.test.js`, `CHANGE_NOTES.md`.
+- Tests: agent-camp 33/33, lobby 25/25, comic 16/16, props 32/32, overlap 26/26, board2 69/69, freed 59/59.
+- Still open: backend freedBoard deploy (needs Cloud Shell); D.L. phone verdict on capture cost.
