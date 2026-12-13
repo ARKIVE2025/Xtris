@@ -190,3 +190,10 @@ Each note should include:
 
 - Developer credit on title screen: DEVELOPER — HOMEY STARK linking to https://arkive2025.github.io/HomeyStark/ (proof-of-concept data vault site, live via GitHub Pages; Muse access to HomeyStark repo confirmed).
 - Service worker `jack-in-v47`, version display v47. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`.
+
+## 2026-12-13 - Cliff - XTRIX Freed elevator terminal fix
+
+- D.L.: in Freed mode he had never seen the elevator developer terminal open. Root cause was a narrow, silent path, not the overlay: it only opened if the backend profile had loaded that session, developer mode was on, the floor objective was finished, AND he took the physical elevator — the L1-L4 buttons teleported past the car, the lift stayed objective-locked even for Freed, a slow/offline backend demoted a Freed player for the session, and nothing said why the panel was dark.
+- Fix: Freed developer lift is always open (unscored; normal/guest lift still objective-locked, 3s ride unchanged); L1-L4 any-floor buttons ride the elevator with the terminal; terminal opening is driven by the game loop, not a lone timer; last server-confirmed Freed profile cached per uid (+ one sync retry, pre-v35/missing/0 freedBoard = Board 1) so offline still opens gracefully with an unreachable note and working skip; dark panel now flashes the exact reason (guest / not Freed / mode off / wrong board), locked lift prompts FINISH THE FLOOR. Per-board intent, Act gate, submit/skip, suggestions-as-code, gameplay, Capability white room, Groq and Bruno's Homey Stark credit preserved.
+- Service worker `jack-in-v48`, version display v48 (also re-aligned board2/game/freed cache queries). Files: `js/freed.js`, `js/game.js`, `index.html`, `sw.js`, `tests/freed.test.js`, `tests/freed-terminal.test.js`, `CHANGE_NOTES.md`.
+- Tests: freed-terminal 24/24 (pre-v35, board 0, offline cache, guest, non-Freed, mode off, wrong uid/board), freed 62/62, board2, capability 26/26, agent-camp 34/34, comic 16/16, lobby 25/25, overlap 26/26, props 32/32, syntax clean.

@@ -212,9 +212,13 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       updateAgent(0.05);
       T('agent cannot touch freed',caughtT<0&&Math.abs(A.x-P.x)>=46);
       renderGame(elapsed);T('phase ring renders',true);
-      // any floor
-      T('any floor',XtrixFreedGame.goFloor(3)&&LV.id===3);
-      XtrixFreedGame.goFloor(1);
+      // any floor = the elevator, terminal included (Dec 13 fix)
+      T('any floor starts dev ride',XtrixFreedGame.goFloor(3)&&transition&&transition.devRide);
+      step(30);T('L-button terminal open',!document.getElementById('freedTerminal').classList.contains('hidden'));
+      document.getElementById('freedSkip').listeners.click[0]();step(30);
+      T('any floor arrived',!transition&&LV.id===3);
+      XtrixFreedGame.goFloor(1);step(30);
+      document.getElementById('freedSkip').listeners.click[0]();step(30);
       // elevator: extended moving ride + terminal
       park();clearFloor1();park();P.x=LV.elevatorX;step(1);
       T('dev ride held',transition&&transition.devRide&&transition.dur>1000);
@@ -255,7 +259,9 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       document.getElementById('freedFreeze').listeners.click[0]();
       // unscored developer win
       const bestBefore=JSON.stringify(JackSave.data().best);
-      XtrixFreedGame.goFloor(4);park();P.x=LV.finalPhoneX;step(1);
+      XtrixFreedGame.goFloor(4);step(30);
+      document.getElementById('freedSkip').listeners.click[0]();step(30);
+      park();P.x=LV.finalPhoneX;step(1);
       T('dev win unscored',JSON.stringify(JackSave.data().best)===bestBefore);
       T('backend actions used',__calls.includes('syncSave')&&
         __calls.includes('listSuggestions')&&__calls.includes('submitSuggestion'));

@@ -511,22 +511,26 @@
     if(devRide){
       var from=LV,near=null,best=1e9;
       spots.forEach(function(s){var d=Math.abs(s.x-P.x);if(d<best){best=d;near=s;}});
-      var ctx={floorId:from.id,floorName:from.short,room:roomName(P.x),
+      transition.ctx={floorId:from.id,floorName:from.short,room:roomName(P.x),
         spot:near?near.label:null,
         toFloorName:(LEVELS_ALL[toId]||{}).short||'',
         runner:window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM'};
-      setTimeout(function(){
-        if(transition&&transition.devRide&&window.XtrixFreed)
-          XtrixFreed.openElevator(ctx,function(){
-            if(transition&&transition.devRide)transition.dur=transition.t+0.6;});
-      },650); /* doors close first, then the terminal wakes */
-    }else if(kind==='elevator'&&window.XtrixFreed&&!XtrixFreed.isFreed()){
-      /* tease, no terminal: the panel is dark for the unFreed */
-      setTimeout(function(){if(transition)flash('DEVELOPER TERMINAL — DARK','var(--amber)');},900);
+      /* updateTransition opens the terminal at t>=0.65 — driven by the
+         game loop itself, not a lone timer that can be throttled/lost */
+    }else if(kind==='elevator'&&window.XtrixFreed){
+      /* never silent: the dark panel says WHY it is dark */
+      var why=XtrixFreed.terminalLockReason?XtrixFreed.terminalLockReason():null;
+      if(why)setTimeout(function(){if(transition)flash(why,'var(--amber)');},900);
     }
   }
   function updateTransition(dt){
     transition.t+=dt;
+    if(transition.devRide&&!transition.termOpened&&transition.t>=0.65){
+      transition.termOpened=true; /* doors closed: the terminal wakes */
+      if(window.XtrixFreed)XtrixFreed.openElevator(transition.ctx,function(){
+        if(transition&&transition.devRide)transition.dur=transition.t+0.6;});
+      else transition.dur=transition.t+0.6; /* never trap the player */
+    }
     var swapAt=transition.kind==='elevator'?1.1:0.5;
     if(!transition.swapped&&transition.t>=swapAt){
       transition.swapped=true;
@@ -629,7 +633,10 @@
     if(LV.exit==='phone'&&P.x>LV.finalPhoneX-44){
       dead=true;gameRunning=false;endDive(true,'Out clean ✓','');return;
     }
-    if(LV.exit==='elevator'&&objectiveDone()&&P.x>LV.elevatorX-48){
+    if(LV.exit==='elevator'&&(objectiveDone()||freedDev())&&P.x>LV.elevatorX-48){
+      /* Freed developer (unscored, any floor anyway): the lift is
+         always theirs — objective-gating it meant D.L. could walk
+         to the elevator in Freed mode and nothing ever happened */
       beginTransition('elevator',LV.id+1);return;
     }
     if((A.transformed||A.state==='glitch')&&P.x<LV.escapeX+44){
@@ -1232,7 +1239,7 @@
     if(LV.exit==='elevator'){
       var ex=LV.elevatorX-cam;
       if(ex>-110&&ex<GW+110){
-        var open=objectiveDone();
+        var open=objectiveDone()||freedDev();
         var liftArt=drawPropSprite(open?'elevatorOpen':'elevatorClosed',ex,FLOOR+8,214,136);
         if(!liftArt){
         gx.fillStyle='#1b211c';gx.fillRect(ex-42,FLOOR-206,84,206);
@@ -1463,7 +1470,9 @@
     if(pSpot&&!P.hidden){promptTxt=P.searching?'…':'HOLD SEARCH';}
     else if(pTerm&&!P.hidden){promptTxt=P.searching?'…':'HOLD HACK';}
     else if(inZone&&!P.hidden){promptTxt='↓ HIDE';}
+    else if(!P.hidden&&LV.exit==='elevator'&&freedDev()){promptTxt='ELEVATOR ▶ TERMINAL';}
     else if(!P.hidden&&LV.exit==='elevator'&&objectiveDone()){promptTxt='ELEVATOR ▶';}
+    else if(!P.hidden&&LV.exit==='elevator'&&P.x>LV.elevatorX-160){promptTxt='LIFT LOCKED — FINISH THE FLOOR';}
     else if(!P.hidden&&LV.exit==='phone'){promptTxt='☎ ▶';}
     if(promptTxt){
       var pw=((gx.measureText(promptTxt)||{}).width||80)+18;
@@ -1502,10 +1511,13 @@
       runner:window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM'};},
     goFloor:function(id){
       if(!freedDev()||!LEVELS_ALL[id]||!gameRunning)return false;
-      transition=null;dead=false;caughtT=-1;hunted=false;
-      if(window.XtrixFreed)XtrixFreed.closeElevator(false);
-      loadFloor(id);flash(LV.name.toUpperCase()+' — FREED','var(--green)');
-      setObjectiveText();return true;},
+      if(transition)return false;
+      dead=false;caughtT=-1;hunted=false;
+      if(id===LV.id){loadFloor(id);flash(LV.name.toUpperCase()+' — FREED','var(--green)');setObjectiveText();return true;}
+      /* Any-floor IS the elevator: the L1-L4 buttons used to teleport
+         past the car, so the developer terminal could never open on
+         the route a Freed player actually takes. Skip rides on. */
+      beginTransition('elevator',id);return true;},
     context:function(){return {floorId:LV.id,floorName:LV.short,
       room:P?roomName(P.x):null};}
   };

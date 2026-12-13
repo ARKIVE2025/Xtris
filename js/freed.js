@@ -12,7 +12,7 @@
 window.XtrixFreed=(function(){
   var SDK='https://www.gstatic.com/firebasejs/10.14.1/';
   var state={user:null,freed:false,freedBoard:1,freedName:null,isAdmin:false,
-    mode:false,frozen:false,suggestions:[],message:'',busy:false,cloudOk:null};
+    mode:false,frozen:false,suggestions:[],message:'',busy:false,cloudOk:null,streamOk:null};
   try{state.mode=localStorage.getItem('xtrix-freed-mode')!=='off';}catch(e){state.mode=true;}
   var auth=null,built=false,applyingCloud=false,syncTimer=null,elevatorCtx=null,elevatorResume=null;
 
@@ -65,6 +65,16 @@ window.XtrixFreed=(function(){
        Board 2 recycles — it must be cleared to become Freed there. */
     var board=(window.XTRIX_BOARD||1);
     return !!(state.freed&&state.mode&&state.freedBoard===board);}
+  function normalizeFreedBoard(v){
+    /* Pre-v35 profiles have freed:true with freedBoard missing (and a
+       stray 0 must never lock Board 1 out): that Freed WAS Board 1. */
+    return (Number.isInteger(v)&&v>=1)?v:1;}
+  function terminalLockReason(){
+    if(developerMode())return null;
+    if(!state.user)return 'DEVELOPER TERMINAL DARK — JACK IN WITH GOOGLE';
+    if(!state.freed)return 'DEVELOPER TERMINAL DARK — CLEAR BOARD 1 REGISTERED TO BECOME FREED';
+    if(!state.mode)return 'DEVELOPER TERMINAL DARK — DEVELOPER MODE IS OFF (TITLE SCREEN)';
+    return 'DEVELOPER TERMINAL DARK — YOU ARE FREED ON BOARD '+state.freedBoard+', NOT THIS BOARD';}
   function frozen(){return !!(developerMode()&&state.frozen);}
   function codeLines(){
     if(!developerMode())return [];
@@ -92,7 +102,7 @@ window.XtrixFreed=(function(){
   function applyProfile(d){
     if(!d)return;
     if(typeof d.freed==='boolean')state.freed=d.freed;
-    if(typeof d.freedBoard==='number')state.freedBoard=d.freedBoard;
+    state.freedBoard=normalizeFreedBoard(d.freedBoard);
     if('freedName' in d)state.freedName=d.freedName;
     if(typeof d.isAdmin==='boolean')state.isAdmin=d.isAdmin;
     if(d.save&&window.JackSave){
@@ -102,8 +112,24 @@ window.XtrixFreed=(function(){
       if(window.JackLevels)JackLevels.refresh();
       if(window.XtrixCharacters)XtrixCharacters.refresh();
     }
+    /* Remember the last SERVER-confirmed profile for this uid, so a
+       cold/slow/offline backend on the next load cannot silently
+       demote a Freed player for the whole session (Dec 13 bug: the
+       terminal simply never opened). Submissions are still checked
+       server-side; this cache grants nothing on the backend. */
+    if(state.user&&state.user.uid){try{
+      if(state.freed)localStorage.setItem('xtrix-freed-profile',JSON.stringify(
+        {uid:state.user.uid,freed:true,freedBoard:state.freedBoard,freedName:state.freedName}));
+      else localStorage.removeItem('xtrix-freed-profile');
+    }catch(e){}}
     renderPanel();refreshHud();
   }
+  function restoreCachedProfile(user){
+    try{var d=JSON.parse(localStorage.getItem('xtrix-freed-profile')||'null');
+      if(d&&user&&d.uid===user.uid&&d.freed===true){
+        state.freed=true;state.freedBoard=normalizeFreedBoard(d.freedBoard);
+        state.freedName=d.freedName||null;}
+    }catch(e){}}
   function syncSave(){
     if(!state.user||!window.JackSave)return Promise.resolve(null);
     return api('syncSave',{save:JackSave.data()}).then(function(d){
@@ -114,14 +140,17 @@ window.XtrixFreed=(function(){
   function loadSuggestions(){
     if(!state.freed&&!state.isAdmin)return Promise.resolve([]);
     return api('listSuggestions').then(function(d){
-      state.suggestions=d.suggestions||[];return state.suggestions;
-    }).catch(function(){return state.suggestions;});
+      state.suggestions=d.suggestions||[];state.streamOk=true;return state.suggestions;
+    }).catch(function(){state.streamOk=false;return state.suggestions;});
   }
   function onUser(user){
     state.user=user||null;
     if(!user){state.freed=false;state.freedName=null;state.isAdmin=false;
       state.suggestions=[];state.frozen=false;renderPanel();refreshHud();return;}
-    syncSave().then(function(){return loadSuggestions();})
+    restoreCachedProfile(user);renderPanel();refreshHud();
+    syncSave().then(function(d){
+        if(!d)setTimeout(function(){if(state.user===user)syncSave().then(loadSuggestions);},4000);
+        return loadSuggestions();})
       .then(function(){renderPanel();refreshHud();});
   }
 
@@ -193,6 +222,7 @@ window.XtrixFreed=(function(){
   }
   function openElevator(ctx,resume){
     elevatorCtx=ctx||{};elevatorResume=resume||null;
+    if(!el('freedTerminal')){built=false;buildUI();}
     var box=el('freedTerminal');
     if(!box){closeElevator(true);return;} /* never trap the player in the car */
     box.classList.remove('hidden');
@@ -200,12 +230,15 @@ window.XtrixFreed=(function(){
     el('freedCtx').textContent='// '+(c.floorName||'')+(c.room?' · '+c.room:'')+
       (c.spot?' · near '+c.spot:'')+'  →  '+(c.toFloorName||'');
     el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
-    el('freedFormMsg').textContent='';
+    el('freedFormMsg').textContent=(state.cloudOk===false||state.streamOk===false)
+      ?'// ship unreachable — the terminal is open, but suggestions cannot load or send right now. SKIP still rides on.':'';
     el('freedTitle').value='';el('freedDetails').value='';
     el('freedSubmit').disabled=false;el('freedSkip').textContent='SKIP — RIDE ON';
     loadSuggestions().then(function(){
-      if(el('freedTerminal')&&!el('freedTerminal').classList.contains('hidden'))
+      if(el('freedTerminal')&&!el('freedTerminal').classList.contains('hidden')){
         el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
+        if(state.streamOk===false&&!el('freedFormMsg').textContent)
+          el('freedFormMsg').textContent='// ship unreachable — suggestions cannot load or send right now. SKIP still rides on.';}
     });
   }
   function submitSuggestion(){
@@ -255,6 +288,7 @@ window.XtrixFreed=(function(){
            '<button type="button" class="btn" id="freedNameSave">SAVE NAME</button>';
       h+='<label class="freed-toggle"><input type="checkbox" id="freedModeBox"'+
          (state.mode?' checked':'')+' /> DEVELOPER MODE — Agents cannot touch you, unlimited CODE, freeze, any floor, elevator terminal. Developer dives are unscored.</label>'+
+         '<p class="freed-dim">Terminal: in Board 1 developer mode, ride any elevator (far right, objective or not) or tap an L1-L4 floor button — the coding terminal opens in the car.</p>'+
          '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }
     if(state.message)h+='<p class="freed-msg">'+escapeHtml(state.message)+'</p>';
@@ -280,7 +314,7 @@ window.XtrixFreed=(function(){
     if(f){f.textContent=state.frozen?'▶ UNFREEZE':'❄ FREEZE';f.classList.toggle('held',state.frozen);}
   }
   function buildUI(){
-    if(!document.body||built)return; built=true;
+    if(!document.body||built)return; if(!document.querySelector('.game-wrap'))return; built=true;
     var panel=document.createElement('div');
     panel.id='freedPanel';panel.className='freed-panel';
     panel.setAttribute('aria-label','Account and Freed developer status');
@@ -347,9 +381,9 @@ window.XtrixFreed=(function(){
   }
   return {isFreed:isFreed,developerMode:developerMode,frozen:frozen,
     codeLines:codeLines,onWin:onWin,openElevator:openElevator,
-    closeElevator:closeElevator,refreshHud:refreshHud,signIn:signIn,
+    closeElevator:closeElevator,refreshHud:refreshHud,signIn:signIn,terminalLockReason:terminalLockReason,
     signOut:signOut,syncSave:syncSave,
     /* pure helpers, exported for the runtime tests */
     mergeSave:mergeSave,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
-    suggestionStreamHTML:suggestionStreamHTML};
+    suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard};
 })();
