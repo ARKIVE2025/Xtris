@@ -248,3 +248,7 @@ Each note should include:
 
 - D.L.: 3-4 levels; lines must match floor to floor in order for the phone to ring. Now 4 floors (Lobby / Guest Floors / Penthouse / Roof exchanges). Each floor's connected lines persist (xtrix-board3-lines); floors unlock in sequence only; hub shows the line chain; escape phone stays SILENT until every floor's lines are connected in order, then rings for jack-out. Act 3 completes on Floor 4.
 - SW `jack-in-v56`, version v56. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-13 17:20 CST - Bruno - XTRIX Board 3 fixed jacks (ARKIVE2025/Xtris)
+
+- Fix: switchboard jacks shuffled once on entering the maintenance room, then stay put (was reshuffling after every patch, cables jumped). SW `jack-in-v57`, version v57. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`.

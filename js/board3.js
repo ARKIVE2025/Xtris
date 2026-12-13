@@ -246,7 +246,7 @@
   }
 
   function start(f){
-    state={floor:f,calls:shuffle(f.calls),idx:0,score:0,time:f.time,
+    state={floor:f,calls:shuffle(f.calls),dests:shuffle(f.dests),idx:0,score:0,time:f.time,
       selected:null,patched:{},done:false};
     render();
     stopTimer();
@@ -290,7 +290,7 @@
     var board=el('div','b3-grid');
     var svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('class','b3-cables');board.appendChild(svg);
-    shuffle(f.dests).forEach(function(dest){
+    state.dests.forEach(function(dest){
       var patched=state.patched[dest]!=null;
       var cell=el('button','b3-jack'+(patched?' patched':''));
       cell.innerHTML='<span class="b3-jack-name">'+dest+'</span>'+
