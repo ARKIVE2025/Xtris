@@ -71,11 +71,70 @@ window.JackPhone=(function(){
     return msg;
   }
   function dismiss(){next();}
+  /* HOW TO PLAY through the Operator (D.L., 2026-12-13). A static,
+     scripted briefing in index.html — no live-model/API call, no
+     host or item locations. The button is on the game screen from
+     the first floor (and in the pause menu); opening it pauses the
+     game loop through JackPause, so the Agent, Trace, cameras and
+     every dt timer hold still, and the phone message timer is held
+     too. Closing returns exactly where you were: straight back into
+     play, or back to the pause menu if you opened it from there. */
+  var howtoOpen=false,howtoWasPaused=false,howtoOpener=null;
+  function openHowto(opener){
+    if(howtoOpen)return true;
+    if(typeof gameRunning==='undefined'||!gameRunning)return false;
+    var box=document.getElementById('howtoBrief');if(!box)return false;
+    howtoWasPaused=!!(window.JackPause&&window.JackPause.paused);
+    if(!howtoWasPaused&&window.JackPause)window.JackPause.pause();
+    if(!(window.JackPause&&window.JackPause.paused))return false; /* never read under a live Agent */
+    if(timer){clearTimeout(timer);timer=null;}
+    howtoOpen=true;howtoOpener=opener||document.getElementById('howtoBtn');
+    var cue=document.getElementById('howtoBtn');
+    if(cue)cue.classList.remove('howto-cue'); /* seen it: the button stays, the pulse goes */
+    var pm=document.getElementById('pauseMenu');
+    if(pm)pm.classList.add('hidden'); /* one dialog at a time */
+    box.classList.remove('hidden');
+    var close=document.getElementById('howtoClose');
+    if(close&&close.focus)close.focus();
+    return true;
+  }
+  function closeHowto(){
+    if(!howtoOpen)return;
+    howtoOpen=false;
+    var box=document.getElementById('howtoBrief');
+    if(box)box.classList.add('hidden');
+    if(showing&&!timer)timer=setTimeout(next,3600);
+    if(howtoWasPaused){var pm=document.getElementById('pauseMenu');
+      if(pm)pm.classList.remove('hidden');}
+    else if(window.JackPause)window.JackPause.resume();
+    if(howtoOpener&&howtoOpener.focus)howtoOpener.focus();
+    howtoOpener=null;
+  }
   function reset(){queue=[];showing=null;lastKey='';lastAt=0;
     if(timer){clearTimeout(timer);timer=null;}paint();}
-  function wire(){var b=el();if(b)b.addEventListener('pointerdown',function(e){e.preventDefault();dismiss();});}
+  function wire(){
+    var b=el();if(b)b.addEventListener('pointerdown',function(e){e.preventDefault();dismiss();});
+    [['howtoBtn'],['pauseHowto']].forEach(function(x){
+      var btn=document.getElementById(x[0]);
+      if(btn)btn.addEventListener('click',function(){openHowto(btn);});
+    });
+    var close=document.getElementById('howtoClose');
+    if(close)close.addEventListener('click',closeHowto);
+    var box=document.getElementById('howtoBrief');
+    if(box)box.addEventListener('click',function(e){if(e.target===box)closeHowto();});
+    /* Capture, so Esc/P/R under the briefing can never resume or
+       restart the game behind it. Tab and the close button still work. */
+    document.addEventListener('keydown',function(e){
+      if(!howtoOpen)return;
+      if(e.key==='Tab')return;
+      if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.id==='howtoClose')return;
+      e.preventDefault();e.stopPropagation();
+      if(e.key==='Escape'||e.code==='KeyP'||e.code==='KeyH')closeHowto();
+    },true);
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);
   else wire();
   return {send:send,sendText:sendText,dismiss:dismiss,reset:reset,lineFor:lineFor,lines:LINES,
-    current:function(){return showing;},queued:function(){return queue.length;}};
+    current:function(){return showing;},queued:function(){return queue.length;},
+    openHowto:openHowto,closeHowto:closeHowto,howtoOpen:function(){return howtoOpen;}};
 })();
