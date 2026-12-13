@@ -55,3 +55,27 @@
 .b3-ctl{min-width:92px;padding:18px 22px;font-family:inherit;font-size:1.05rem;cursor:pointer;
   background:rgba(0,40,22,.8);color:#d6ffe0;border:1px solid rgba(70,255,122,.6);touch-action:none;user-select:none}
 .b3-ctl:active{background:rgba(0,255,140,.3)}
+
+/* Cinematic treatment (graphics only): vignette + subtle film grain
+   over the art, never over the controls' hit areas. */
+.b3::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(120% 95% at 50% 42%,transparent 55%,rgba(0,2,1,.55) 100%)}
+.b3::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;
+  background-image:repeating-conic-gradient(#d6ffe0 0 .0001%,transparent .0002% .0003%);
+  background-size:180px 180px}
+.b3-card,.b3-board{position:relative;z-index:2}
+.b3-card{background:linear-gradient(180deg,rgba(2,16,9,.82),rgba(1,8,5,.9));
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 44px rgba(0,255,140,.12),inset 0 0 60px rgba(0,0,0,.55)}
+.b3-run{border:1px solid rgba(255,200,110,.35);
+  box-shadow:0 22px 60px rgba(0,0,0,.75),0 0 0 6px rgba(0,3,2,.85),0 0 38px rgba(0,255,170,.12)}
+/* Switchboard close-up: room art glows around a darkened, readable panel */
+.b3-grid{background:linear-gradient(180deg,rgba(3,14,9,.88),rgba(1,6,4,.94));
+  border-color:rgba(255,200,110,.4);
+  box-shadow:0 22px 60px rgba(0,0,0,.7),inset 0 0 80px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,210,130,.25)}
+.b3-calls{background:rgba(2,12,7,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.b3-jack{background:linear-gradient(180deg,rgba(14,38,24,.94),rgba(3,16,10,.97));
+  box-shadow:inset 0 1px 0 rgba(255,210,130,.18),0 6px 16px rgba(0,0,0,.5)}
+.b3-head{background:rgba(2,14,8,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.b3-msg{background:rgba(0,5,3,.72);padding:8px 12px;width:fit-content;margin-left:auto;margin-right:auto}
+@media(prefers-reduced-motion:reduce){.b3-call.active,.b3-jack.spark{animation:none}}

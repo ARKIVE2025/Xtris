@@ -75,10 +75,24 @@
 
   function artBg(key){
     var a=root.XTRIX_BOARD3_ART;
+    /* Cinematic, not a faded wash: art stays visible, edges/bottom
+       fall to black so the panels and controls read on top. */
     box.style.backgroundImage=a&&a[key]?
-      'linear-gradient(rgba(1,8,5,.72),rgba(1,8,5,.88)),url('+a[key]+')':'';
+      'radial-gradient(115% 90% at 50% 38%,rgba(1,8,5,.08) 0%,rgba(1,8,5,.42) 62%,rgba(0,3,2,.88) 100%),'+
+      'linear-gradient(rgba(1,8,5,.18),rgba(1,8,5,.08) 40%,rgba(0,3,2,.72)),url('+a[key]+')':'';
     box.style.backgroundSize='cover';box.style.backgroundPosition='center';
   }
+  /* Graphics-only image cache (Board 3 art + existing Runner/phone sprites). */
+  var imgCache={};
+  function cachedImg(key,src){
+    if(!src)return null;
+    if(!imgCache[key]){var i=new Image();i.src=src;imgCache[key]=i;}
+    var im=imgCache[key];return im.complete&&im.naturalWidth?im:null;
+  }
+  function b3Img(key){var a=root.XTRIX_BOARD3_ART;return cachedImg('b3:'+key,a&&a[key]);}
+  /* Side-on floor art per exchange; y aligns each painting's floor
+     lane with the Runner's feet (canvas H-90). Gameplay unchanged. */
+  var RUN_ART={1:{key:'run1',y:-68},2:{key:'run2',y:-78},3:{key:'run3',y:-52},4:{key:'run4',y:-30}};
   function hub(){
     stopTimer();state=null;box.innerHTML='';artBg('lobby');
     var c=el('div','b3-card');
@@ -108,7 +122,7 @@
      After patching, run to the ringing escape phone. */
   var run=null,runKeys={},runRAF=null;
   function door(f){
-    stopRun();box.innerHTML='';artBg('lobby');
+    stopRun();box.innerHTML='';artBg((RUN_ART[f.id]||RUN_ART[1]).key);
     var wrap=el('div','b3-board');
     var head=el('div','b3-head');
     head.appendChild(el('span','b3-k',f.name+' — FIND THE MAINTENANCE DOOR'));
@@ -158,31 +172,57 @@
     var grad=g.createLinearGradient(0,0,0,H);
     grad.addColorStop(0,'#06231a');grad.addColorStop(.75,'#03150d');grad.addColorStop(1,'#010805');
     g.fillStyle=grad;g.fillRect(0,0,W,H);
-    /* hotel corridor: columns, doors, sconces */
-    for(var wx=80;wx<run.world;wx+=260){
-      var sx=wx-cam;if(sx<-160||sx>W+160)continue;
-      g.fillStyle='rgba(20,70,45,.85)';g.fillRect(sx,60,26,H-150);
-      g.fillStyle='rgba(255,200,110,.9)';
-      g.beginPath();g.arc(sx+13,110,7,0,7);g.fill();
-      var lg=g.createRadialGradient(sx+13,110,4,sx+13,110,120);
-      lg.addColorStop(0,'rgba(255,190,90,.28)');lg.addColorStop(1,'rgba(255,190,90,0)');
-      g.fillStyle=lg;g.fillRect(sx-110,0,246,260);
-      g.fillStyle='rgba(8,34,22,.95)';g.fillRect(sx+70,150,84,H-240);
-      g.strokeStyle='rgba(255,200,110,.35)';g.strokeRect(sx+70,150,84,H-240);
-      g.fillStyle='rgba(255,220,150,.8)';g.fillRect(sx+140,265,5,5);
+    /* Cinematic side-on floor painting, mirrored tiles (no seams),
+       scrolling 1:1 with the camera. Flat corridor stays as the
+       fallback until the embedded WebP decodes. */
+    var ra=RUN_ART[run.floor.id]||RUN_ART[1],bg=b3Img(ra.key);
+    if(bg){
+      var bh=470,bw=bh*bg.naturalWidth/bg.naturalHeight;
+      var first=Math.floor(cam/bw);
+      for(var ti=first;ti*bw<cam+W;ti++){
+        var tx=ti*bw-cam;
+        if(Math.abs(ti%2)===1){g.save();g.translate(tx+bw,0);g.scale(-1,1);
+          g.drawImage(bg,0,ra.y,bw,bh);g.restore();}
+        else g.drawImage(bg,tx,ra.y,bw,bh);
+      }
+      /* ground contact shadow + top/bottom cinematic falloff */
+      var fg=g.createLinearGradient(0,0,0,H);
+      fg.addColorStop(0,'rgba(0,3,2,.55)');fg.addColorStop(.22,'rgba(0,3,2,0)');
+      fg.addColorStop(.8,'rgba(0,3,2,0)');fg.addColorStop(1,'rgba(0,3,2,.62)');
+      g.fillStyle=fg;g.fillRect(0,0,W,H);
+      g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,H-90,W,3);
+    }else{
+      /* hotel corridor: columns, doors, sconces */
+      for(var wx=80;wx<run.world;wx+=260){
+        var sx=wx-cam;if(sx<-160||sx>W+160)continue;
+        g.fillStyle='rgba(20,70,45,.85)';g.fillRect(sx,60,26,H-150);
+        g.fillStyle='rgba(255,200,110,.9)';
+        g.beginPath();g.arc(sx+13,110,7,0,7);g.fill();
+        var lg=g.createRadialGradient(sx+13,110,4,sx+13,110,120);
+        lg.addColorStop(0,'rgba(255,190,90,.28)');lg.addColorStop(1,'rgba(255,190,90,0)');
+        g.fillStyle=lg;g.fillRect(sx-110,0,246,260);
+        g.fillStyle='rgba(8,34,22,.95)';g.fillRect(sx+70,150,84,H-240);
+        g.strokeStyle='rgba(255,200,110,.35)';g.strokeRect(sx+70,150,84,H-240);
+        g.fillStyle='rgba(255,220,150,.8)';g.fillRect(sx+140,265,5,5);
+      }
+      /* carpet + floor */
+      g.fillStyle='#0a2e1c';g.fillRect(0,H-90,W,90);
+      g.fillStyle='rgba(180,40,60,.55)';g.fillRect(0,H-90,W,10);
+      g.fillStyle='rgba(255,210,130,.5)';
+      for(var fx=-(cam%90);fx<W;fx+=90)g.fillRect(fx,H-46,44,3);
     }
-    /* carpet + floor */
-    g.fillStyle='#0a2e1c';g.fillRect(0,H-90,W,90);
-    g.fillStyle='rgba(180,40,60,.55)';g.fillRect(0,H-90,W,10);
-    g.fillStyle='rgba(255,210,130,.5)';
-    for(var fx=-(cam%90);fx<W;fx+=90)g.fillRect(fx,H-46,44,3);
     /* maintenance door (the hide) */
     var dx=run.doorX-cam;
-    g.fillStyle=run.patched?'#123524':'#1a2b33';g.fillRect(dx-46,120,92,H-210);
-    g.strokeStyle=run.patched?'#46ff7a':'#ffb340';g.lineWidth=3;g.strokeRect(dx-46,120,92,H-210);
+    var doorImg=b3Img('door');
+    g.save();g.shadowColor=run.patched?'rgba(70,255,122,.85)':'rgba(255,179,64,.7)';g.shadowBlur=26;
+    if(doorImg)g.drawImage(doorImg,535,80,340,590,dx-64,112,128,H-202);
+    else{g.fillStyle=run.patched?'#123524':'#1a2b33';g.fillRect(dx-46,120,92,H-210);}
+    g.restore();
+    g.strokeStyle=run.patched?'#46ff7a':'#ffb340';g.lineWidth=3;g.strokeRect(dx-64,112,128,H-202);
     g.fillStyle=run.patched?'#46ff7a':'#ffb340';
     g.font='700 15px monospace';g.textAlign='center';
-    g.fillText(run.patched?'✓ LINES FIXED':'MAINTENANCE',dx,105);
+    g.fillStyle='rgba(0,5,3,.78)';g.fillRect(dx-82,86,164,24);g.fillStyle=run.patched?'#46ff7a':'#ffb340';
+    g.fillText(run.patched?'✓ LINES FIXED':'MAINTENANCE',dx,103);
     g.fillRect(dx+30,268,7,7);
     if(!run.patched&&Math.abs(run.x-run.doorX)<70){
       g.fillStyle='#eafff1';g.font='700 18px monospace';
@@ -190,9 +230,18 @@
     }
     /* escape phone */
     var px=run.phoneX-cam;
-    g.fillStyle=run.patched?'#46ff7a':'rgba(120,160,140,.5)';
-    g.font='700 15px monospace';g.fillText(run.patched?'☎ ESCAPE':'☎',px,150);
-    g.fillRect(px-16,170,32,120);
+    g.fillStyle=run.patched?'#46ff7a':'rgba(180,220,195,.85)';
+    g.font='700 15px monospace';
+    g.fillStyle='rgba(0,5,3,.78)';g.fillRect(px-52,132,104,24);
+    g.fillStyle=run.patched?'#46ff7a':'rgba(180,220,195,.9)';
+    g.fillText(run.patched?'☎ ESCAPE':'☎',px,149);
+    var propKey=run.patched&&run.rings?'phoneRinging':(run.patched?'phoneEscapeOn':'phoneEscapeOff');
+    var prop=root.XtrixPropSprites&&root.XtrixPropSprites[propKey];
+    var phoneImg=cachedImg('prop:'+propKey,prop&&prop.src);
+    if(phoneImg){var ph=168,pw=ph*phoneImg.naturalWidth/phoneImg.naturalHeight;
+      g.save();if(run.patched){g.shadowColor='rgba(70,255,122,.9)';g.shadowBlur=24;}
+      g.drawImage(phoneImg,px-pw/2,H-90-ph,pw,ph);g.restore();}
+    else g.fillRect(px-16,170,32,120);
     if(run.patched&&run.rings){
       var pulse=8+Math.sin(performance.now()/160)*5;
       g.strokeStyle='rgba(70,255,122,.8)';g.lineWidth=2;
@@ -206,21 +255,34 @@
     var rx=run.x-cam,ry=H-90,bob=Math.abs(Math.sin(run.step))*5;
     g.fillStyle='rgba(0,0,0,.45)';
     g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
-    g.save();g.translate(rx,ry-bob);g.scale(run.face,1);
-    g.fillStyle='#0d0d12'; /* long coat */
-    g.beginPath();g.moveTo(-13,-108);g.lineTo(13,-108);g.lineTo(20,-8);g.lineTo(-20,-8);g.closePath();g.fill();
-    g.fillStyle='#c1272d';g.fillRect(8,-104,5,88); /* red lining */
-    g.fillStyle='#5b3a29';g.beginPath();g.arc(0,-122,13,0,7);g.fill(); /* head */
-    g.fillStyle='#111';g.fillRect(-13,-138,26,10); /* hair */
-    g.strokeStyle='#0d0d12';g.lineWidth=8;g.lineCap='round';
-    var sw=Math.sin(run.step)*16;
-    g.beginPath();g.moveTo(0,-96);g.lineTo(sw,-58);g.stroke();
-    g.beginPath();g.moveTo(0,-96);g.lineTo(-sw,-58);g.stroke();
-    g.beginPath();g.moveTo(-6,-10);g.lineTo(sw*.8,0);g.stroke();
-    g.beginPath();g.moveTo(6,-10);g.lineTo(-sw*.8,0);g.stroke();
-    g.restore();
+    var rid=root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';
+    var moving=runKeys.left||runKeys.right;
+    var spr=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
+      root.XtrixRunnerSprites[rid][moving?'run':'idle'];
+    var sprImg=spr&&cachedImg('runner:'+rid+':'+(moving?'run':'idle'),spr.src);
+    if(sprImg){
+      var sc=.82;g.save();g.translate(rx,ry);g.scale(run.face,1);
+      g.shadowColor='rgba(70,255,170,.45)';g.shadowBlur=14;
+      g.drawImage(sprImg,-spr.ax*sc,-spr.ay*sc-(moving?bob:0),
+        sprImg.naturalWidth*sc,sprImg.naturalHeight*sc);g.restore();
+    }else{
+      g.save();g.translate(rx,ry-bob);g.scale(run.face,1);
+      g.fillStyle='#0d0d12'; /* long coat */
+      g.beginPath();g.moveTo(-13,-108);g.lineTo(13,-108);g.lineTo(20,-8);g.lineTo(-20,-8);g.closePath();g.fill();
+      g.fillStyle='#c1272d';g.fillRect(8,-104,5,88); /* red lining */
+      g.fillStyle='#5b3a29';g.beginPath();g.arc(0,-122,13,0,7);g.fill(); /* head */
+      g.fillStyle='#111';g.fillRect(-13,-138,26,10); /* hair */
+      g.strokeStyle='#0d0d12';g.lineWidth=8;g.lineCap='round';
+      var sw=Math.sin(run.step)*16;
+      g.beginPath();g.moveTo(0,-96);g.lineTo(sw,-58);g.stroke();
+      g.beginPath();g.moveTo(0,-96);g.lineTo(-sw,-58);g.stroke();
+      g.beginPath();g.moveTo(-6,-10);g.lineTo(sw*.8,0);g.stroke();
+      g.beginPath();g.moveTo(6,-10);g.lineTo(-sw*.8,0);g.stroke();
+      g.restore();
+    }
     /* objective */
-    g.fillStyle='rgba(214,255,224,.92)';g.font='16px monospace';g.textAlign='left';
+    g.fillStyle='rgba(0,5,3,.72)';g.fillRect(0,0,W,46);
+    g.fillStyle='rgba(214,255,224,.96)';g.font='16px monospace';g.textAlign='left';
     g.fillText(run.msg||(run.patched?
       (run.rings?'All lines match. The phone is ringing ▸':
        'Floor lines connected. Next floor in order: Floor '+nextFloorNeeded()+' — exit and continue ▸'):
@@ -246,7 +308,7 @@
   }
 
   function start(f){
-    state={floor:f,calls:shuffle(f.calls),dests:shuffle(f.dests),idx:0,score:0,time:f.time,
+    state={floor:f,calls:shuffle(f.calls),idx:0,score:0,time:f.time,
       selected:null,patched:{},done:false};
     render();
     stopTimer();
@@ -290,7 +352,7 @@
     var board=el('div','b3-grid');
     var svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('class','b3-cables');board.appendChild(svg);
-    state.dests.forEach(function(dest){
+    shuffle(f.dests).forEach(function(dest){
       var patched=state.patched[dest]!=null;
       var cell=el('button','b3-jack'+(patched?' patched':''));
       cell.innerHTML='<span class="b3-jack-name">'+dest+'</span>'+
