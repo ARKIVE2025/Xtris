@@ -77,3 +77,10 @@ Each note should include:
 - Service worker `jack-in-v33`. Files: `js/game.js`, `sw.js`, `tests/lobby.test.js`, `CHANGE_NOTES.md`.
 - Tests: lobby 25/25, agent-camp 32/32, comic 16/16, overlap 26/26 (one earlier flaky run), freed 59/59, syntax clean.
 - Still open: D.L. phone playtest — is the intercept fair at high Trace, and does the glitch tell read in time?
+
+## 2026-12-12 21:56 CST - Cliff - XTRIX (ARKIVE2025/Xtris)
+
+- D.L. asked for sprites for the terminals, computers and other props, and an MD file so the generator knows what to create. Added `docs/XTRIX_PROP_SPRITES.md`: 42 sprites in 3 batches (15 core interactive, 16 search props unsearched/searched, 11 floor variants/dressing), taken from the actual prop kinds, states, palettes and pixel sizes in `js/game.js` and `levels/level1-4.js` at SW v33.
+- Hard rules in the brief: one prop per image, true transparent PNG, no text/logos/people/baked shadows or cones, exact filenames, state variants are the same object with only lights/screen/open parts changed.
+- Files: `docs/XTRIX_PROP_SPRITES.md`, `CHANGE_NOTES.md`. No game code changed, no SW bump.
+- Next: D.L. generates Batch 1 first; implementation keeps code-drawn fallbacks and CODE vision nodes.
