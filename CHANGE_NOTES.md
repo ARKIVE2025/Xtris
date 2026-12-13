@@ -142,3 +142,9 @@ Each note should include:
 - Service worker `jack-in-v40`. Files: `index.html`, `js/main.js`, `sw.js`, `CHANGE_NOTES.md`.
 - Tests: board2 69/69, agent-camp 33/33, lobby 25/25, comic 16/16, freed 59/59.
 - Still open: backend freedBoard deploy; D.L. phone verdicts (capture cost, Act 2 flow).
+
+## 2026-12-13 07:08 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Act gate (D.L.): Board 2 / Act 2 cannot be started cold. Entry button locked (🔒 Complete Board 1 to unlock Act 2) and Board2.open() refuses until Board 1 is complete in save (boards[1], set on full-board win), or the player is Freed / has a recorded floor-4 win from before the gate. Same rule will gate each next act.
+- Service worker `jack-in-v41`. Files: `js/save.js`, `js/main.js`, `js/board2.js`, `sw.js`, `CHANGE_NOTES.md`.
+- Tests: board2 69/69, freed 59/59, agent-camp 33/33, comic 16/16.

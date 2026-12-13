@@ -37,6 +37,7 @@
       var fullBoard=!!(ok&&run&&run.startFloor===1&&
         [1,2,3,4].every(function(n){return run.visited.indexOf(n)>=0;}));
       act2.classList.toggle('hidden',!fullBoard);
+      if(fullBoard&&window.JackSave&&JackSave.completeBoard)JackSave.completeBoard(1);
       if(fullBoard)document.getElementById('endText').textContent=
         (text?text+' · ':'')+'ACT 1 COMPLETE — the Chair is waiting.';
     }
@@ -99,6 +100,19 @@
   document.getElementById('panicBtn').addEventListener('click',function(){endDive(false,'Disconnected.','');});
   document.getElementById('againBtn').addEventListener('click',retryGame);
   var act2B=document.getElementById('act2Btn');if(act2B)act2B.addEventListener('click',goAct2);
+  /* Act 2 gate (D.L.): Board 2 unlocks only by completing Board 1.
+     Freed players have by definition. Locked button says so. */
+  function refreshBoard2Gate(){
+    var b=document.getElementById('board2Btn');if(!b)return;
+    var done=!!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(1))||
+      (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
+      (window.JackSave&&JackSave.best&&JackSave.best(4)));
+    b.disabled=!done;b.classList.toggle('locked',!done);
+    b.innerHTML=done?'BOARD 2 — THE CHAIR<small>You made it out · learn real computer skills</small>'
+      :'🔒 BOARD 2 — THE CHAIR<small>Complete Board 1 to unlock Act 2</small>';
+  }
+  window.refreshBoard2Gate=refreshBoard2Gate;refreshBoard2Gate();
+  setInterval(refreshBoard2Gate,3000);
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){

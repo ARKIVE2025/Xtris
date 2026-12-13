@@ -395,6 +395,11 @@
     m.appendChild(c);box.appendChild(m);
   }
   function open(){
+    /* Act gate: Board 2 only after Board 1 is complete (or Freed). */
+    var done=!!((root.JackSave&&JackSave.boardDone&&JackSave.boardDone(1))||
+      (root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
+      (root.JackSave&&JackSave.best&&JackSave.best(4)));
+    if(!done)return;
     progress=load();ensure();
     root.XTRIX_BOARD=2; /* Bruno v35 per-board Freed guard reads this */
     box.classList.remove('hidden');doc.body.style.overflow='hidden';

@@ -4,7 +4,7 @@
 "use strict";
 window.JackSave=(function(){
   var KEY='jackin-save-v1';
-  function defaults(){return {v:1,unlocked:[1],best:{},settings:{music:true}};}
+  function defaults(){return {v:1,unlocked:[1],best:{},boards:{},settings:{music:true}};}
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
@@ -15,6 +15,8 @@ window.JackSave=(function(){
       if(Array.isArray(d.unlocked))out.unlocked=d.unlocked.filter(function(n){return typeof n==='number'&&n>0;});
       if(out.unlocked.indexOf(1)<0)out.unlocked.push(1);
       if(d.best&&typeof d.best==='object')out.best=d.best;
+    if(d.boards&&typeof d.boards==='object')out.boards=d.boards;
+      if(d.boards&&typeof d.boards==='object')out.boards=d.boards;
       if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
       return out;
     }catch(e){return defaults();}
@@ -53,6 +55,8 @@ window.JackSave=(function(){
     persist();
     return {newBest:newBest,unlockedNext:unlockedNext,best:data.best[id]};
   }
+  function completeBoard(id){if(!data.boards)data.boards={};data.boards[id]=true;persist();}
+  function boardDone(id){return !!(data.boards&&data.boards[id]);}
   function unlock(id){if(id<=4&&!isUnlocked(id)){data.unlocked.push(id);persist();}}
   function getSetting(k){return data.settings[k];}
   function setSetting(k,v){data.settings[k]=v;persist();}
@@ -63,6 +67,6 @@ window.JackSave=(function(){
     return m+':'+(r<10?'0':'')+r;
   }
   return {data:function(){return data;},isUnlocked:isUnlocked,best:best,
-    recordWin:recordWin,unlock:unlock,getSetting:getSetting,setSetting:setSetting,
+    recordWin:recordWin,unlock:unlock,completeBoard:completeBoard,boardDone:boardDone,getSetting:getSetting,setSetting:setSetting,
     reset:reset,replace:replace,fmtTime:fmtTime};
 })();
