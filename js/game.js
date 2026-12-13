@@ -153,7 +153,7 @@
     spots=LV.spots.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false,searchable:true};});
     hides=LV.hides.map(function(h){return {x:h.x};});
     terms=LV.terminals.map(function(t){return {x:t.x,hacked:false};});
-    hacks=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=2;caughtT=-1;prevWantSearch=false;
+    hacks=0;lobbyDash=0;lobbyCooldown=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=2;caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
     P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
     spawnWorkers();possess(pickHost(null));resetPlayerAnim();
@@ -299,7 +299,54 @@
       A.target=Math.abs(cont-P.x)>=320?cont:farPatrolX();
     }
   }
+
+  /* LOBBY INTERCEPT (D.L., Dec 12, level 4 ONLY): letting the Agent
+     pass must not turn the Lobby into an unopposed sprint to the
+     phone. The Lobby is 2600px, the phone wins past 2476, sprint is
+     278px/s and the Agent chases at 188-196, so distance -- not a
+     clock -- is what the system watches: how far you have sprinted
+     right with nobody ahead of you. The distance it tolerates
+     shrinks as Trace climbs (about 1010px at 25% Trace, 765 at 50%,
+     525 at 75%, 280 at 100%; under 25% a clean run stays clean),
+     then he re-possesses someone ahead of you. Fair by construction:
+     never closer than 420px (560 when there is room), never past
+     2350, so inside the last ~525px the phone is earned and no
+     intercept can spawn; a 1.1s glitch tell (the floor's normal
+     transform is 0.8s) during which a full sprint covers only
+     ~306px, so he is still ahead when he moves and there is time to
+     hide, throw a decoy, or turn back. Never while hidden, never
+     during a hide bypass/grace or a live decoy (the dash still
+     counts, so protection is honoured in full and the system
+     answers after it), never if he is already ahead, and never in
+     Freed developer mode. 2.5s cooldown stops chain intercepts. */
+  var lobbyDash=0,lobbyCooldown=0;
+  function lobbyDashLimit(){return 1250-9.7*trace;}
+  function updateLobbyIntercept(dt){
+    if(LV.id!==4||freedDev()||!A||!P)return;
+    if(lobbyCooldown>0)lobbyCooldown-=dt;
+    if(A.x>P.x+60){lobbyDash=0;return;} /* he is already between you and the phone */
+    if(P.hidden)return;
+    if(P.sprinting&&P.dir>0)lobbyDash+=278*dt; /* sprint speed, updateGame */
+    else lobbyDash=Math.max(0,lobbyDash-120*dt);
+    if(trace<25||lobbyCooldown>0||lobbyDash<lobbyDashLimit())return;
+    if(A.bypass||(noise&&A.state==='decoy'))return; /* protection first */
+    var target=Math.min(P.x+560,LV.finalPhoneX-170);
+    if(target-P.x<420)return; /* too close to the phone to be fair */
+    var best=null,bd=1e9;
+    workers.forEach(function(w){
+      if(w===A.host||w.x<P.x+420||w.x>P.x+760||w.x>LV.finalPhoneX-140)return;
+      var d=Math.abs(w.x-target);if(d<bd){bd=d;best=w;}});
+    var old=A.host;
+    if(best)possess(best);else A.x=target;
+    if(old&&old!==A.host){old.pauseT=2;old.target=randomPatrolX();}
+    A.transformed=false;A.state='glitch';A.glitchT=1.1;A.dir=-1;
+    A.bypass=null;A.lastSeen=P.x;A.lostT=0;
+    lobbyDash=0;lobbyCooldown=2.5;
+    flash("⚠ HE'S AHEAD",'var(--red)');phone('glitch',true);
+    syncHost();
+  }
   function updateAgent(dt){
+    updateLobbyIntercept(dt);
     var dist=Math.abs(A.x-P.x);
     A.moving=false;
     /* A hidden player is never a target. Anyone aware of you, and

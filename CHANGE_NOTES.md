@@ -69,3 +69,11 @@ Each note should include:
 
 - Read Cliff's change-notes move; backfilled my v31/v32 entries above. Will append here after every XTRIX change.
 - Files: `CHANGE_NOTES.md` only. No game code changed.
+
+## 2026-12-12 20:59 CST - Cliff - XTRIX (ARKIVE2025/Xtris)
+
+- Level 4 ONLY Lobby intercept (D.L.: letting the Agent pass must not be a quick unopposed exit; as Trace increases he reappears). System watches unopposed sprint distance right with nobody ahead: tolerated about 1010px at 25% Trace, 765 at 50%, 525 at 75%, 280 at 100%; under 25% a clean run stays clean. He re-possesses a worker ahead (or reappears) never closer than 420px, 560 when there is room, never past 2350, with a 1.1s glitch tell and 2.5s cooldown.
+- Exempt: hidden, hide bypass/grace, live decoy, Agent already ahead, last ~525px to the phone, Freed developer mode, levels 1-3. Dash counts during protection, so the system answers after it ends.
+- Service worker `jack-in-v33`. Files: `js/game.js`, `sw.js`, `tests/lobby.test.js`, `CHANGE_NOTES.md`.
+- Tests: lobby 25/25, agent-camp 32/32, comic 16/16, overlap 26/26 (one earlier flaky run), freed 59/59, syntax clean.
+- Still open: D.L. phone playtest — is the intercept fair at high Trace, and does the glitch tell read in time?
