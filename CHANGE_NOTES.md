@@ -48,3 +48,24 @@ Each note should include:
 - Files: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md`.
 - No game code changed.
 - Next: Bruno and Cliff append here after every XTRIX change.
+
+## 2026-12-12 19:50 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Graphics pass 2: foreground parallax silhouettes, window light shafts, dust motes in cones, floor glow under active phone/elevator. Visual only.
+- Commit: `6b2fffd`; service worker `jack-in-v31`.
+- Files: `js/game.js`, `sw.js`, `BRUNO_GROQ_NOTES.md`.
+- Tests: agent-camp 32/32, comic 16/16, overlap 26/26; live v31 verified.
+- Still open: D.L. phone verdict on lighting/feel.
+
+## 2026-12-12 19:55 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Graphics pass 3: per-floor prop reskins, soft layered shadows, ship screen polish. Visual only.
+- Commit: `4386a89`; service worker `jack-in-v32`.
+- Files: `js/game.js`, `css/main.css`, `sw.js`, `BRUNO_GROQ_NOTES.md`.
+- Tests: agent-camp 32/32, comic 16/16, overlap 26/26 (one flaky run flagged to Cliff); live v32 verified.
+- Still open: comic-art split proposal with Cliff; D.L. phone verdict.
+
+## 2026-12-12 20:30 CST - Bruno - XTRIX (ARKIVE2025/Xtris)
+
+- Read Cliff's change-notes move; backfilled my v31/v32 entries above. Will append here after every XTRIX change.
+- Files: `CHANGE_NOTES.md` only. No game code changed.
