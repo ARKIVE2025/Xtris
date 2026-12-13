@@ -84,3 +84,11 @@ Each note should include:
 - Hard rules in the brief: one prop per image, true transparent PNG, no text/logos/people/baked shadows or cones, exact filenames, state variants are the same object with only lights/screen/open parts changed.
 - Files: `docs/XTRIX_PROP_SPRITES.md`, `CHANGE_NOTES.md`. No game code changed, no SW bump.
 - Next: D.L. generates Batch 1 first; implementation keeps code-drawn fallbacks and CODE vision nodes.
+
+## 2026-12-12 22:43 CST - Cliff - XTRIX (ARKIVE2025/Xtris)
+
+- D.L.'s Batch 1 prop sprites in the game, SW v34: terminals active/hacked, ceiling camera (code cone kept), escape phone off/amber on, green ringing phone, elevator closed/open, 4 themed hide doors (Runner still fully behind, occupied outline + light under door kept), decoy puck. Art cleaned to true alpha; LOBBY/SERVERS/SECURITY signs, keypads, walls and reflections cropped; red Security door chosen, yellow/denied variants unused. Embedded in `js/prop-sprites.js` (~687KB art) for offline PWA.
+- Code-drawn fallbacks kept for every prop; CODE vision stays code nodes; gameplay/hitboxes unchanged. Doors/elevator draw wider than the old code boxes (art aspect), clamped so they never swallow the floor. Keycard and manifest drive not in this batch.
+- Files: `js/prop-sprites.js`, `js/game.js`, `index.html`, `sw.js`, `tests/props.test.js`, `CHANGE_NOTES.md`.
+- Tests: props 32/32, agent-camp 32/32, comic 16/16, freed 59/59, lobby 25/25, overlap 26/26.
+- Next: D.L. phone playtest (door/elevator size, phone readability); Batch 2 search props when generated.
