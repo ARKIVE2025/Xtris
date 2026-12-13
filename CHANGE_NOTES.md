@@ -180,3 +180,8 @@ Each note should include:
 - Capability training (D.L.): Board 2's BUILD program replaced with CAPABILITY — Chair lessons for HIDE, CODE VISION, and THROW (learned in the Chair, unlocks at level 2; floor 1 throw shows THROW — LEVEL 2, Freed exempt). Decoy contact now puts the Agent behind the nearest door for 3s (TRAPPED — 3s, then he forces out and patrols).
 - Service worker `jack-in-v46`, version display v46. Files: `js/board2.js`, `js/game.js`, `index.html`, `sw.js`, `tests/board2.test.js`, `CHANGE_NOTES.md`.
 - Tests: board2 68/68, agent-camp 34/34, lobby 25/25, comic 16/16, overlap 26/26, freed 60/60, props 32/32.
+
+## 2026-12-13 09:15 CST - Bruno - XTRIX backend deploy
+
+- Cloud Shell deploy done (D.L. present): fresh clone of main, npm install, `firebase deploy --only functions:xtrixFreed --project modals-270fa` — successful update, Node 22 2nd Gen. Now live: freedBoard per-board field + boards completion merge (cross-device Act 2 unlock). Operator untouched. Verified Freed demands sign-in (401).
+- No repo files changed by the deploy; this note only.
