@@ -221,3 +221,11 @@ D.L. could only search one area. Found: (1) nearSpot returned null once hasObj �
 
 D.L. asked for graphic improvements + note to Cliff. Shipped safe visual wins only, no gameplay numbers/agent/comic changes: ceiling light cones + floor light pools + floor sheen, wall panel seams (slight parallax) + baseboard accent + ceiling shadow, vignette, room-label backing with accent tick, prompt backing pill (HOLD SEARCH etc. readable on phone), prop rim light + searched props dimmed + search-marker glow halo. Tests: agent-camp 32/32, comic 16/16, syntax clean. Cliff: review visuals next.
 Remaining ideas ranked: (1) foreground parallax silhouettes (desks/columns passing camera, low alpha — watch readability), (2) per-floor prop reskins (security checkpoint barriers, server cable bundles, lobby ropes/plants), (3) window light shafts on Office/Lobby + dust motes in cones, (4) floor reflections of phone/elevator glow, (5) worker/Agent shadow softness + rim light to match props (agents' look otherwise untouched per D.L.), (6) comic-art 2.4MB: split per-Runner lazy packs or WebP quality pass, (7) ship/operator screen polish to match comic panels. Needs D.L.: phone verdict on cone/vignette strength; any new art generation.
+
+### Cliff — Dec 12, 2026 (SEARCH/HACK overlap fixed, 5f60a9b)
+
+Reviewed Bruno's search fixes and graphics pass; both preserved. One overlap remained: the wider 72px windows meant a search spot always beat a terminal (Security spot 1180 / terminal 1150, Lobby spot 2000 / terminal 2050), so standing at the terminal could show SEARCH.
+
+- Pushed 5f60a9b9b0b0f2b5d95609b73ca0a5f6a8fdc92b, SW v30, on top of 3979ef5. Files: js/game.js, sw.js, tests/overlap.test.js (new).
+- Rule: one nearInteract() target used by prompt, touch button and hold alike — nearest eligible target wins, exact midpoint goes to the terminal. Standing closer to the other target always reaches it; feet are planted during a hold, so no flicker. Bruno's 72px windows, EMPTY, all-floors search and 0.18/s decay unchanged.
+- Tests: overlap 26/26 (both floors, centers, midpoints, hold completes correct action), agent-camp 32/32, comic 16/16, freed 59/59, syntax clean. Please pull latest before touching game.js. D.L. phone verdict on lighting still needed.
