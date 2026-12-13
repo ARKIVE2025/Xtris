@@ -51,8 +51,14 @@
   }
   function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 
+  function artBg(key){
+    var a=root.XTRIX_BOARD3_ART;
+    box.style.backgroundImage=a&&a[key]?
+      'linear-gradient(rgba(1,8,5,.72),rgba(1,8,5,.88)),url('+a[key]+')':'';
+    box.style.backgroundSize='cover';box.style.backgroundPosition='center';
+  }
   function hub(){
-    stopTimer();state=null;box.innerHTML='';
+    stopTimer();state=null;box.innerHTML='';artBg('lobby');
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k','ACT 3 — THE SWITCHBOARD'));
     c.appendChild(el('h2','','The lines are damaged.'));
@@ -67,7 +73,7 @@
   }
 
   function door(f){
-    box.innerHTML='';
+    box.innerHTML='';artBg('door');
     var c=el('div','b3-card b3-door');
     c.appendChild(el('p','b3-k','MAINTENANCE'));
     c.appendChild(el('h2','',f.name));
@@ -94,7 +100,7 @@
   }
 
   function render(){
-    var f=state.floor;box.innerHTML='';
+    var f=state.floor;box.innerHTML='';artBg('board');
     var wrap=el('div','b3-board');
     var head=el('div','b3-head');
     head.appendChild(el('span','b3-k',f.name));

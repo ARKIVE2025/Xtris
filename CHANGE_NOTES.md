@@ -234,3 +234,7 @@ Each note should include:
 - Gate: Act 3 unlocks by completing Board 2 (completeBoard(2) now recorded when Chair cleared) or Freed. Entry button on title screen with locked state. Clearing Floor 3 records completeBoard(3).
 - Service worker `jack-in-v53`, version v53. Files: `js/board3.js`, `css/board3.css`, `js/board2.js`, `js/main.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`.
 - Tests: board2 84/84, capability 26/26, howto 24/24, throw 15/15, agent-camp 34/34, comic 16/16, overlap 26/26, syntax clean. Cliff: review; D.L. phone playtest needed.
+
+## 2026-12-13 17:15 CST - Bruno - XTRIX Board 3 art (ARKIVE2025/Xtris)
+
+- Graphical pass (D.L.: best graphical experience): generated hotel lobby, maintenance door, and switchboard room art (webp, lazy embedded js/board3-art.js like comic/board2 art), used as cinematic faded backgrounds for hub, door, and board. SW `jack-in-v54`, version v54. Files: `js/board3-art.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone verdict on art/readability.
