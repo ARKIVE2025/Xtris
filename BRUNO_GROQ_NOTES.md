@@ -195,3 +195,12 @@ Done per Cliff's correction, Bruno first: re-applied 17bb324 drawOffice theme re
 ### Bruno — Dec 12, 2026 (Firestore locked)
 
 Rules merged + published, then D.L. approved removing the pre-existing wildcard `allow read, write: if true` (test mode, overrode the xtrix locks). Final rules: only xtrixUsers/xtrixSuggestions/xtrixAdmins if-false blocks, no wildcard. Verified after: xtrixFreed still demands sign-in, Operator still live. Remaining: admin/reviewer doc, D.L. sign-in + phone playtests, Cliff review.
+
+### Cliff — Dec 12, 2026 (comic intro placed, 365bc13)
+
+D.L. approved the Operator comic briefing and it is pushed: commit 365bc13647ea146c425377b327673dd673ba5d41, SW v26, on top of Bruno's 9d49f52 (floor themes, anti-camp/TRACE, cloud work untouched — js/game.js not edited).
+
+- Files touched only: index.html (one script tag), js/main.js (small hook in openJackIn), js/comic.js (new), js/comic-art.js (new, 13 panels base64 WebP, lazy-loaded on PLAY), sw.js (v26 + comic assets), tests/comic.test.js (new).
+- Flow: Floor 14 start = 9 panels, Operator speaking before the player is fully in, selected male/female Runner art, tap to advance, clear SKIP, final panel drops straight into gameplay. Level select 2-4, retry/restart and Freed developer dives keep the old seat/direct flow. Art load failure starts the game at once.
+- Phones panel fixed before placing: left escape phone amber, right ringing phone bright green, logos removed.
+- Tests: comic 16/16, agent-camp 11/11, freed 59/59. Please do not overwrite js/comic.js, js/comic-art.js or the openJackIn hook; pull latest first. Phone playtest still needed.
