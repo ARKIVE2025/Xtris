@@ -380,3 +380,8 @@ Each note should include:
 
 - D.L.: Board 2 is where we return after each playable board (Board 1 -> Chair, Board 3 -> Chair); one thing to learn per visit, once chosen no re-choosing. Board 3 full clear now RETURN TO THE CHAIR (returnToChair resets the visit choice); Chair hub locks other programs once a choice is made (LOCKED THIS VISIT), choice persists in xtrix-chair-visit until the next board return. Checked notes + main (v74) immediately before push.
 - SW `jack-in-v75`, version v75. Files: `js/board2.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-13 21:25 CST - Bruno - XTRIX CAPABILITY always open in Chair (ARKIVE2025/Xtris)
+
+- D.L.: cycle continues until all Chair options are used; CAPABILITY is the only one that can be entered and exited freely — new capabilities will all live in that section. CAPABILITY now exempt from the one-lesson lock (never locks, never counts as the visit choice, marked ALWAYS OPEN); FILES/TERMINAL/CODE remain one choice per return until used up. Checked notes + main before push.
+- SW `jack-in-v76`, version v76. Files: `js/board2.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.

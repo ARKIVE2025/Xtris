@@ -296,11 +296,11 @@
     var v=visit();
     LEVELS.forEach(function(L){
       var done=progress.done.indexOf(L.id)>=0;
-      var locked=v.choice&&v.choice!==L.id;
+      var locked=L.id!=='build'&&v.choice&&v.choice!==L.id;
       var b=el('button','b2-program'+(done?' done':'')+(next&&next.id===L.id?' next':''));
       b.style.setProperty('--a',L.accent);
       if(locked){b.disabled=true;b.style.opacity='.35';}
-      b.innerHTML='<small>PROGRAM 0'+L.no+(done?' · DONE ✓':locked?' · LOCKED THIS VISIT':v.choice===L.id?' · YOUR CHOICE':next&&next.id===L.id?' · NEXT':'')+'</small><b>'+esc(L.name)+'</b><span>'+esc(locked?'One lesson per return. Finish a board, come back, choose again.':L.intro)+'</span>';
+      b.innerHTML='<small>PROGRAM 0'+L.no+(done?' · DONE ✓':locked?' · LOCKED THIS VISIT':L.id==='build'?' · ALWAYS OPEN':v.choice===L.id?' · YOUR CHOICE':next&&next.id===L.id?' · NEXT':'')+'</small><b>'+esc(L.name)+'</b><span>'+esc(locked?'One lesson per return. Finish a board, come back, choose again.':L.intro)+'</span>';
       b.addEventListener('click',function(){start(L.id);});
       grid.appendChild(b);
     });
@@ -309,8 +309,10 @@
   function start(id){
     var L=level(id);if(!L)return;
     var v=visit();
-    if(v.choice&&v.choice!==id){hub('One lesson per return. You chose '+v.choice.toUpperCase()+'.');return;}
-    if(!v.choice){v.choice=id;setVisit(v);}
+    if(id!=='build'){
+      if(v.choice&&v.choice!==id){hub('One lesson per return. You chose '+v.choice.toUpperCase()+'.');return;}
+      if(!v.choice){v.choice=id;setVisit(v);}
+    }
     capClearTimers();
     session={id:id,idx:0,log:[],choices:{},mistakes:0,seq:[],feedback:null,
       capIntro:id==='build'?0:null,capThrow:null,capTimers:[]};
