@@ -168,6 +168,13 @@
    {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 3s. RUN.',
     specs:['TAP A SIDE OF THE DARK','THROWS THE WAY YOU FACE']}
   ];
+  /* FASTER RUN (D.L., Dec 14 2026): a player skill to run faster,
+     added as a capability but LOCKED until further notice. It is
+     display only - no step, no lesson, no completion, no save field,
+     and nothing in the shared engine reads it, so player speed is
+     unchanged for everyone, Freed/developer included. */
+  var CAP_LOCKED=[{id:'faster-run',no:'CAPABILITY 05',name:'FASTER RUN',
+    status:'LOCKED UNTIL FURTHER NOTICE',locked:true}];
   function level(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];return null;}
   function sanitizeText(v,max){
     return String(v==null?'':v).replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,max||80);
@@ -217,7 +224,7 @@
   var api={KEY:KEY,ART:ART,LEVELS:LEVELS,level:level,fresh:fresh,clean:clean,load:load,
     save:save,validate:validate,complete:complete,lights:lights,
     sanitizeText:sanitizeText,board2Powers:board2Powers,
-    CAP_INTRO:CAP_INTRO,CAP_SCENES:CAP_SCENES};
+    CAP_INTRO:CAP_INTRO,CAP_SCENES:CAP_SCENES,CAP_LOCKED:CAP_LOCKED};
   root.XtrixBoard2=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
@@ -510,6 +517,14 @@
     d.appendChild(el('div','cap-horizon'));
     d.appendChild(el('div','cap-ring'));
     d.appendChild(el('div','cap-scan'));
+    CAP_LOCKED.forEach(function(lk){
+      var chip=el('div','cap-locked');
+      chip.appendChild(el('small','',lk.no));
+      chip.appendChild(el('b','','🔒 '+lk.name));
+      chip.appendChild(el('i','',lk.status));
+      chip.setAttribute('aria-label',lk.name+'. '+lk.status+'.');
+      d.appendChild(chip);
+    });
     if(sc){
       d.appendChild(capPanel(sc,after));
       var tag=el('div','cap-tag',runnerName()+' · BLACK ROOM');d.appendChild(tag);

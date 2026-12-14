@@ -52,8 +52,11 @@ T('basic bait is a search, not a trap',A.state==='seek'&&!noise&&A.lastSeen===13
 /* Passing level 1: elevator cue + save progression */
 resetGame(1);gameRunning=true;beginTransition('elevator',2);
 for(let i=0;i<80&&transition;i++)updateTransition(0.05);
-T('elevator passes L1 into the save',LV.id===2&&JackSave.isUnlocked(2)&&throwUpgraded());
-T('Operator upgrade moment',!!JackPhone.current()&&/Throw upgraded/.test(JackPhone.current().text)&&
+T('elevator passes L1, trap still locked (v80)',LV.id===2&&JackSave.isUnlocked(2)&&!throwUpgraded());
+/* CAPABILITY in the Chair is what earns the trap */
+localStorage.setItem('xtrix-board2-v1',JSON.stringify({v:1,done:['build'],signal:null,cleared:false}));
+resetGame(2);gameRunning=true;
+T('Capability earns THROW+',throwUpgraded()&&
   document.getElementById('tT').textContent==='THROW+');
 /* Level 2 trap: full 3s despite sight and close presence */
 resetGame(2);gameRunning=true;agentAt(1300,500);noise={x:1300,age:0,wait:0};

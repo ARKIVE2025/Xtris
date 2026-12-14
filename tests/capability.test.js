@@ -90,6 +90,9 @@ g.btn('Investigates the noise').click();g.btn('CONTINUE ▶').click();
 T('TRAP scene: nearest door, 3s',g.cls('cap-trap').length===1&&
   g.text().includes('CONTACT → NEAREST DOOR')&&g.cls('cap-count')[0]._text==='3s');
 g.btn('Behind the nearest door, 3s').click();g.btn('CONTINUE ▶').click();
+T('POINT-BLANK scene (v87)',g.cls('cap-pointblank').length===1&&
+  g.text().includes('FASTER RUN')&&g.text().includes('LOCKED UNTIL FURTHER NOTICE'));
+g.btn('Traps him anyway').click();g.btn('CONTINUE ▶').click();
 T('final scene is tappable',g.cls('cap-live').length===1&&g.cls('cap-tappable').length===1&&
   g.text().includes('TAP THE DARK TO THROW'));
 g.cls('cap-scene')[0].click({clientX:100}); /* left side: face left, fixed throw */
@@ -109,7 +112,7 @@ T('female Runner in the middle',g.cls('cap-runner')[0].src.endsWith('F-IDLE'));
 g.btn('SKIP').click();
 T('skip lands on step 1',g.cls('cap-hide').length===1);
 ['Hide behind the door','Data nodes and the code','Level 1 — from the start',
- 'Investigates the noise','Behind the nearest door, 3s'].forEach(a=>{
+ 'Investigates the noise','Behind the nearest door, 3s','Traps him anyway'].forEach(a=>{
   g.btn(a).click();g.btn('CONTINUE ▶').click();});
 g.btn('THROW').click();
 T('reduced motion: no flight, result at once',g.cls('cap-throw-trapped').length===1&&

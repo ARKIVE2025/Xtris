@@ -1049,6 +1049,87 @@
     if(caughtT>=0)drawCaught();
     if(transition)drawTransition(t);
   }
+  /* FPV elevator (D.L., Dec 14 2026): no sprite in the image - you
+     ARE the Runner, so the selection can never mismatch. One painted
+     car (js/elevator-art.js, baked displays blanked) with the doors,
+     real floor counter, flicker, passing glow and seam code drawn
+     over it. Timing is the old ride exactly: doors 0.6s, swap behind
+     closed doors at 1.1s, Freed terminal at 0.65s in the same car.
+     No art / caught ride: the code-drawn doors below still run. */
+  var elevatorImg=null,elevatorImgTried=false;
+  function elevatorArt(){
+    if(!elevatorImgTried){elevatorImgTried=true;
+      try{var a=window.XtrixElevatorArt;
+        if(a&&a.src){elevatorImg=new Image();elevatorImg.src=a.src;}}catch(e){elevatorImg=null;}}
+    return (elevatorImg&&elevatorImg.complete&&elevatorImg.naturalWidth)?elevatorImg:null;
+  }
+  function drawFpvElevator(tr,close){
+    var art=window.XtrixElevatorArt,img=art&&elevatorArt();
+    if(!img)return false;
+    var D=art.door,C=art.counter;
+    var sc=Math.max(GW/art.w,GH/art.h);
+    /* cover the canvas, doors kept in frame in portrait too */
+    var dx=Math.max(GW-art.w*sc,Math.min(0,GW/2-(D.x+D.r)/2*sc));
+    var dy=Math.max(GH-art.h*sc,Math.min(0,GH/2-(D.y+D.b)/2*sc));
+    var X=function(v){return dx+v*sc;},Y=function(v){return dy+v*sc;};
+    var to=LEVELS_ALL[tr.toId]||LV;
+    var moving=tr.t>=0.6&&tr.t<=tr.dur-0.6;
+    gx.drawImage(img,dx,dy,art.w*sc,art.h*sc);
+    /* sliding doors: the floor beyond, then the painted panels */
+    var gap=1-close,theme=(tr.swapped?to:tr.from).theme||{};
+    gx.save();
+    gx.beginPath();gx.rect(X(D.x),Y(D.y),(D.r-D.x)*sc,(D.b-D.y)*sc);gx.clip();
+    var g=gx.createLinearGradient(0,Y(D.y),0,Y(D.b));
+    g.addColorStop(0,theme.wall2||'#16281a');g.addColorStop(1,theme.wall||'#0c1610');
+    gx.fillStyle=g;gx.fillRect(X(D.x),Y(D.y),(D.r-D.x)*sc,(D.b-D.y)*sc);
+    /* the floor beyond: its own light, a back wall and a floor line */
+    gx.globalAlpha=0.20+0.25*gap;gx.fillStyle=theme.accent||'#46ff7a';
+    gx.fillRect(X(D.x+36),Y(D.y+30),(D.r-D.x-72)*sc,(D.b-D.y-120)*sc);
+    gx.globalAlpha=1;gx.fillStyle='rgba(0,0,0,.55)';
+    gx.fillRect(X(D.x),Y(D.b-86),(D.r-D.x)*sc,86*sc);
+    gx.fillStyle=theme.accent||'#46ff7a';gx.globalAlpha=.7;
+    gx.fillRect(X(D.x+36),Y(D.y+30),(D.r-D.x-72)*sc,3);gx.globalAlpha=1;
+    var lw=D.seam-D.x,rw=D.r-D.seam;
+    gx.drawImage(img,D.x,D.y,lw,D.b-D.y,X(D.x-gap*lw*0.94),Y(D.y),lw*sc,(D.b-D.y)*sc);
+    gx.drawImage(img,D.seam,D.y,rw,D.b-D.y,X(D.seam+gap*rw*0.94),Y(D.y),rw*sc,(D.b-D.y)*sc);
+    gx.restore();
+    if(moving&&!REDUCED_MOTION){
+      /* passing floors: a band of light runs down the steel */
+      var py=((tr.t*0.9)%1)*GH;
+      var lg=gx.createLinearGradient(0,py-46,0,py+46);
+      lg.addColorStop(0,'rgba(120,255,180,0)');lg.addColorStop(0.5,'rgba(120,255,180,.13)');
+      lg.addColorStop(1,'rgba(120,255,180,0)');
+      gx.fillStyle=lg;gx.fillRect(0,py-46,GW,92);
+      /* ceiling flicker, rare and short */
+      if(Math.sin(tr.t*23.7)>0.965){gx.fillStyle='rgba(0,0,0,.38)';gx.fillRect(0,0,GW,GH);}
+    }
+    /* real counter from game state: from floor to destination */
+    var cp=Math.max(0,Math.min(1,(tr.t-0.6)/0.9));
+    var no=Math.round(tr.from.floorNo+(to.floorNo-tr.from.floorNo)*cp);
+    var arrow=to.floorNo<tr.from.floorNo?'▼':to.floorNo>tr.from.floorNo?'▲':'●';
+    gx.textAlign='center';
+    if(X(C.x)>-10){ /* the panel display itself, when in frame */
+      gx.fillStyle='#46ff7a';gx.font='bold '+Math.max(9,22*sc)+'px monospace';
+      gx.fillText(String(no),X(C.x+C.w/2),Y(C.y+C.h/2)+7*sc);
+    }
+    if(close>0.8&&!REDUCED_MOTION){ /* code in the seam */
+      gx.fillStyle='rgba(70,255,122,.65)';gx.font='12px monospace';
+      for(var c=0;c<16;c++)
+        gx.fillText('01アイウエオカキク'[c%9],X(D.seam)+((c%3)-1)*7,
+          Y(D.y)+(((c*53)+tr.t*300)%((D.b-D.y)*sc)));
+    }
+    if(close>0.92){
+      gx.fillStyle='rgba(4,12,8,.92)';gx.fillRect(GW/2-56,26,112,46);
+      gx.strokeStyle='#46ff7a';gx.lineWidth=1;gx.strokeRect(GW/2-56,26,112,46);
+      gx.fillStyle='#46ff7a';gx.font='bold 30px Rajdhani,monospace';
+      gx.fillText(arrow+' '+no,GW/2,60);
+      gx.fillStyle='rgba(0,0,0,.62)';gx.fillRect(0,GH-62,GW,62);
+      gx.font='11px monospace';gx.fillStyle='rgba(214,255,224,.92)';
+      gx.fillText('OPERATOR: '+(tr.from.operator||'KEEP MOVING.').toUpperCase(),GW/2,GH-40);
+      gx.fillText(to.name.toUpperCase()+'  ·  UPLOADING FLOOR PLAN…',GW/2,GH-20);
+    }
+    return true;
+  }
   function drawTransition(t){
     var tr=transition,p=tr.t/tr.dur;
     if(tr.kind==='escape'){
@@ -1061,8 +1142,9 @@
     }
     /* elevator: doors close, counter drops, code in the gap, doors open */
     var close=tr.t<0.6?tr.t/0.6:(tr.t>tr.dur-0.6?Math.max(0,1-(tr.t-(tr.dur-0.6))/0.6):1);
-    var shake=(tr.t>=0.6&&tr.t<=tr.dur-0.6)?Math.sin(tr.t*40)*1.5:0; /* moving the whole Freed ride */
+    var shake=(tr.t>=0.6&&tr.t<=tr.dur-0.6&&!REDUCED_MOTION)?Math.sin(tr.t*40)*1.5:0; /* moving the whole Freed ride */
     gx.save();gx.translate(0,shake);
+    if(tr.kind==='elevator'&&drawFpvElevator(tr,close)){gx.restore();return;}
     gx.fillStyle='#141a16';
     gx.fillRect(0,0,GW/2*close,GH);gx.fillRect(GW-GW/2*close,0,GW/2*close,GH);
     gx.strokeStyle='#3a4a3e';gx.lineWidth=2;

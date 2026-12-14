@@ -90,7 +90,7 @@ T('safe-area top kept',b2css.includes('env(safe-area-inset-top,0px) + 10px'));
    colours show up): Runner in the middle, neon AR holograms, real
    Board 1 numbers, no old page UI. */
 T('no signal page leftovers',!/(SIGNAL PAGE|broken page|your line here|b2-signal)/.test(js+b2css));
-T('six AR scenes',B.CAP_SCENES.map(x=>x.id).join()==='hide,code,throw,noise,trap,live');
+T('seven AR scenes (Point-Blank v87)',B.CAP_SCENES.map(x=>x.id).join()==='hide,code,throw,noise,trap,pointblank,live');
 T('cinematic intro lines',B.CAP_INTRO.length===3&&/Black room/.test(B.CAP_INTRO[0]));
 T('real hide numbers',B.CAP_SCENES[0].specs.join().includes('4s+')&&
   B.CAP_SCENES[0].specs.join().includes('2.8s'));

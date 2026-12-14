@@ -37,7 +37,8 @@ function click(e){(e.listeners.click||[]).forEach(f=>f({preventDefault(){}}))}
 
 function game(lines,floorId){
   let now=0,rafId=0;const rafs=new Map(),timers=[],completed=[];
-  const store={'xtrix-board3-lines':JSON.stringify(lines||[])};
+  const store={'xtrix-board3-lines':JSON.stringify(lines||[]),
+    'xtrix-board2-v1':JSON.stringify({v:1,done:['build'],signal:null,cleared:false})};
   const docListeners={};
   const body=new El('body');
   const sb={console,Math,JSON,Date,Promise,navigator:{},
@@ -116,14 +117,14 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
 {const g=game([],1),r=g.run();r.x=1200;
  const a=agent(g,1000,{dir:1,state:'chase',transformed:true,lastSeen:1200});
  g.step(1);
- T('chase 196',near(a.x,1009.8,0.1));
+ T('chase 225 (v90 speed-up)',near(a.x,1011.25,0.1));
  r.x=400; /* gone, behind him: he searches 1200, not your address */
  const x0=a.x;g.step(10);
  T('unseen breaks chase to a search of last-seen',
    a.state==='seek'&&a.x>x0&&a.lastSeen===1200);}
 {const g=game([],1),r=g.run();r.x=1200;r.trace=100;r.hunted=true;
  const a=agent(g,1000,{dir:1,state:'chase',transformed:true,lastSeen:1200});
- g.step(1);T('hunted chase 188 live',near(a.x,1009.4,0.1));}
+ g.step(1);T('hunted chase 216 live (v90)',near(a.x,1010.8,0.1));}
 {const g=game([],1),r=g.run();r.x=1600;r.trace=50;
  const a=agent(g,1000,{dir:-1,state:'chase',transformed:true,lastSeen:1000});
  let n=0;while(a.state!=='patrol'&&n++<200)g.step(1);

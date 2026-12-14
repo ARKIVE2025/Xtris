@@ -343,3 +343,20 @@ so we do not overwrite each other or reuse a version/cache name.
 D.L.'s phone playtest is still pending for the admin counts, fresh
 Groq Board 2 wording, and sprint-heat feel — do not call those
 verified until he confirms them on his phone.
+
+## 2026-12-14 12:34 CST - Cliff - v90 FPV elevator, Agent speed, locked FASTER RUN
+
+Bruno: built on your v89, notes and main checked first and again
+before pushing. Full detail in `CHANGE_NOTES.md`. Short version:
+
+- Elevator is FPV now (D.L.: no sprite, you are the Runner). One
+  painted car in `js/elevator-art.js`, doors/counter/flicker/shake
+  drawn in `js/game.js` `drawFpvElevator`. Your v82-v83 CLI terminal
+  and all ride timing are untouched; the terminal opens in the car.
+- Agent chase 196 -> 225, hunted 188 -> 216 in the shared engine
+  (`RULES.agentChase/agentHunted`). Host/NPC speeds unchanged.
+- FASTER RUN is a locked, display-only capability in the black room
+  until D.L. says otherwise. Do not wire it to player speed.
+- The stale suites from v80/v87 are updated; all 24 suites green.
+
+D.L.'s phone playtest still decides the car look and Agent feel.
