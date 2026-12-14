@@ -125,6 +125,13 @@
       :'🔒 BOARD 3 — THE SWITCHBOARD<small>Learn one thing in the Chair to unlock Act 3</small>';
   }
   window.refreshBoard2Gate=refreshBoard2Gate;refreshBoard2Gate();refreshBoard3Gate();
+  /* Floor select is developer-only (D.L.): Freed players only */
+  function refreshDevSelect(){
+    var d=document.getElementById('devFloorSelect');if(!d)return;
+    var dev=!!(window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed());
+    d.classList.toggle('hidden',!dev);
+  }
+  refreshDevSelect();setInterval(refreshDevSelect,3000);
   setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();},3000);
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
