@@ -239,8 +239,9 @@
     run={floor:f,x:120,world:2600,doorX:1900,phoneX:2450,patched:false,face:1,step:0,
       trace:0,hidden:false,code:0,decoys:2,decoy:null,caught:0,t:0,
       terms:b3Props().terms,cams:b3Props().cams,hackP:0,hackTarget:null,camWarnT:-9,
-      npcs:[{x:700,dir:1,role:'CONCIERGE',host:false},{x:1250,dir:-1,role:'GUEST',host:false},
-            {x:1650,dir:1,role:'HOUSEKEEPING',host:true},{x:2200,dir:-1,role:'BELLHOP',host:false}],
+      npcs:(function(){var roles=['CONCIERGE','GUEST','HOUSEKEEPING','BELLHOP'];
+        var hostIdx=Math.floor(Math.random()*roles.length);
+        return roles.map(function(r,i){return {x:700+i*500,dir:i%2?-1:1,role:r,host:i===hostIdx};});})(),
       agent:null};
     drawRun(cv);
     var last=performance.now();
@@ -267,7 +268,7 @@
         run.hackP=Math.max(0,run.hackP-dt*0.18);
         if(!run.hackP||!term||term!==run.hackTarget){run.hackP=0;run.hackTarget=null;}
       }
-      var sp=runKeys.shift?330:215;
+      var sp=runKeys.shift?296:182; /* Board 1 speeds: Agent 196 beats walk, not sprint */
       if(!hacking){ /* feet planted while you work */
         if(runKeys.left){run.x-=sp*dt;run.face=-1;run.step+=dt*9;}
         if(runKeys.right){run.x+=sp*dt;run.face=1;run.step+=dt*9;}
@@ -281,7 +282,7 @@
       });
       /* Trace rises when running near people; host transforms */
       var nearNpc=run.npcs.some(function(n){return Math.abs(n.x-run.x)<260;});
-      if(!run.hidden)run.trace=Math.min(100,run.trace+dt*(runKeys.shift&&nearNpc?7:nearNpc?2.5:0.6));
+      if(!run.hidden)run.trace=Math.min(100,run.trace+dt*(runKeys.shift&&nearNpc?10:nearNpc?4:1.2));
       /* Level 1 cameras: sweeping cone, +5.5/s inside 72px of its
          centre, hidden exempt, throttled warning. */
       var onCam=!run.hidden&&run.cams.some(function(c){
@@ -292,7 +293,7 @@
         if(run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='\u26a0 CAM';
           if(root.XtrixSfx)XtrixSfx.play('warn');}
       }
-      if(!run.agent&&run.trace>=55){
+      if(!run.agent&&run.trace>=55&&run.t>(run.agentCooldown||0)){
         var host=run.npcs.filter(function(n){return n.host;})[0];
         run.agent={x:host.x,state:'chase',timer:0};
         run.msg='⚠ HE IS HERE — hide in the maintenance room!';
@@ -311,8 +312,9 @@
           var target=run.decoy?run.decoy.x:run.x;
           a.x+=Math.sign(target-a.x)*196*dt;
           if(Math.abs(a.x-run.x)<42){
-            run.caught++;run.trace=85;run.agent=null;run.x=120;
-            run.msg='CAUGHT — back to the start of the floor. Trace 85.';
+            run.caught++;run.trace=40;run.agent=null;run.x=120;
+            run.agentCooldown=run.t+6; /* no instant respawn loop */
+            run.msg='CAUGHT — back to the start of the floor. Trace 40, he is searching.';
             if(root.XtrixSfx)XtrixSfx.play('caught');
             if(navigator.vibrate)try{navigator.vibrate(160);}catch(e){}
           }
