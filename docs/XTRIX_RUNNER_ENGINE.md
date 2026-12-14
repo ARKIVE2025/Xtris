@@ -81,3 +81,12 @@ caught > crouch (hidden) > hack/search > run (sprint) > walk (move)
 > idle, with procedural crossfade, lean, squash, breathing idle,
 hack tap, and caught struggle. No board may ship run/idle only.
 Covered by `tests/runner-anim.test.js`.
+
+## Capability standard (D.L. 2026-12-14)
+
+Every capability must be learned in the Chair under CAPABILITY
+before it can be used in a board. Until learned, it is locked —
+no unlocking by passing a level. CAPABILITY is always open to
+enter/exit; all future capabilities live in that section.
+Example: THROW+ trap unlocks only when CAPABILITY is done
+(xtrix-board2-v1 'build'); basic THROW is the starting tool.

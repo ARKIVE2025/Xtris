@@ -410,3 +410,8 @@ Each note should include:
 
 - D.L.: level 2 decoy (transports Agent to door) only after Board 2 CAPABILITY lesson; locked until then. throwUpgraded() now requires CAPABILITY done (xtrix-board2-v1 'build') or Freed/dev — passing level 1 no longer unlocks it. Board 3 upgraded flag same gate (was always true). Basic THROW noise decoy unchanged from level 1. Checked notes + main (v79) immediately before push.
 - SW `jack-in-v80`, version v80. Files: `js/game.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 06:48 CST - Bruno - XTRIX capability standard documented (ARKIVE2025/Xtris)
+
+- D.L.: standard for any capability created — must be learned in the Chair under CAPABILITY before use, locked until then. Written into docs/XTRIX_RUNNER_ENGINE.md. Checked notes + main (v80) before push. No game code change.
+- Files: `docs/XTRIX_RUNNER_ENGINE.md`, `CHANGE_NOTES.md`. Cliff: review.
