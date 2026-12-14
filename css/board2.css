@@ -342,3 +342,59 @@
 .cap-locked i{display:block;margin-top:3px;font-style:normal;font-family:"Share Tech Mono",monospace;
   font-size:.58rem;letter-spacing:.12em;color:#ffb340}
 @media (max-height:480px){.cap-locked{top:30px;padding:5px 8px}.cap-locked b{font-size:.86rem}}
+
+/* Cinematic choice (D.L., Dec 14 2026: not a questionnaire, the
+   user chooses). Teaching card, two ability cards, confirm, try,
+   upload. Block flow over the old lesson grid, phone-first: the
+   choice buttons stack before they can clip, EXIT stays in the
+   same .b2-top reservation as every other Chair screen. */
+.cap-card.cap-flow{display:block;overflow:auto}
+.cap-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.cap-actions .b2-primary{flex:1 1 200px;width:auto;margin-top:0}
+.cap-actions .b2-hintbtn{flex:0 1 auto}
+.cap-not{color:#ffd18a;font-weight:600;line-height:1.3;margin:3px 0 0}
+.cap-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cap-ability{text-align:left;min-height:118px;padding:12px 13px;color:#eef6f0;cursor:pointer;
+  background:linear-gradient(180deg,rgba(0,30,24,.92),rgba(2,7,6,.97));
+  border:1px solid rgba(70,255,150,.55);border-top:3px solid #46ff7a;
+  font-family:Rajdhani,system-ui,sans-serif;
+  box-shadow:0 0 20px rgba(0,255,150,.12),inset 0 0 18px rgba(0,255,150,.05)}
+.cap-ability-pointBlank{border-color:rgba(92,238,255,.6);border-top-color:#5ceeff;
+  box-shadow:0 0 20px rgba(55,224,255,.14),inset 0 0 18px rgba(55,224,255,.05)}
+.cap-ability:hover,.cap-ability:focus-visible{border-color:#fff;outline:none;
+  box-shadow:0 0 28px rgba(0,255,150,.35)}
+.cap-ability small{display:block;font-family:"Share Tech Mono",monospace;color:#7dff9d;
+  font-size:.62rem;letter-spacing:.18em}
+.cap-ability-pointBlank small{color:#5ceeff}
+.cap-ability b{display:block;font-size:1.45rem;letter-spacing:.14em;line-height:1.05;margin:3px 0 5px;
+  text-shadow:0 0 14px rgba(70,255,150,.55)}
+.cap-ability span{display:block;font-size:.95rem;line-height:1.25;font-weight:500;color:#d3ecdc}
+.cap-ability .cap-not{font-size:.88rem;margin-top:6px}
+.cap-unlock-card h2{color:#7dff9d;text-shadow:0 0 18px rgba(70,255,150,.65);letter-spacing:.1em}
+/* POINT-BLANK hologram: he is right on the Runner, then turns to
+   the puck anyway. No door, no trap count. */
+.cap-pointblank .cap-agent{left:66%}
+.cap-pointblank.is-after .cap-agent{animation:capPointBlank 1.6s ease-in-out both}
+@keyframes capPointBlank{0%{left:66%}35%{left:66%}100%{left:24%;transform:translateX(-50%) scaleX(-1)}}
+.cap-pointblank .cap-puck{left:21%;bottom:8%}
+.cap-pointblank .cap-noise-rings{left:21%}
+/* Hands-on try: THROW+ ends behind the door; POINT-BLANK starts
+   with him close and ends with him on the noise, Runner walking by. */
+.cap-try-pointBlank .cap-agent{left:68%}
+.cap-throw-passby .cap-puck{left:var(--land);bottom:8%}
+.cap-throw-passby .cap-noise-rings{display:block;left:var(--land)}
+.cap-throw-passby .cap-agent{left:var(--land)}
+.cap-throw-passby .cap-runner{animation:capWalkBy 1.2s ease-in-out both}
+@keyframes capWalkBy{from{left:50%}to{left:74%}}
+@media (orientation:portrait){
+  .cap-choice-grid{grid-template-columns:1fr}
+  .cap-ability{min-height:0}
+  .cap-pointblank .cap-agent,.cap-try-pointBlank .cap-agent{left:72%}
+}
+@media (max-height:480px){
+  .cap-ability{min-height:0;padding:8px 10px}
+  .cap-ability b{font-size:1.12rem}
+  .cap-ability span{font-size:.84rem;line-height:1.18}
+  .cap-actions{margin-top:6px}
+  .cap-actions .b2-primary{min-height:46px}
+}

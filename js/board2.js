@@ -103,38 +103,13 @@
         hint:'The button is yours.',out:'Door open.'})
     ]},
    {id:'build',no:4,name:'CAPABILITY',art:'build',accent:'#ffb340',
-    intro:'The Chair teaches what the Runner can do. Hide, code vision, throw — and the trap it earns.',
-    done:'Capability learned. THROW from level 1; the trap after you pass it.',
-    steps:[
-     S({teach:'Capability 1 — HIDE. A door is power: reach it and he must walk past.',
-        q:'The Agent is closing. A door is beside you. You…',
-        options:['Stand still','Hide behind the door','Run at him','Search a desk'],answer:'Hide behind the door',
-        hint:'Hide is power.',out:'He bypasses the door.'}),
-     S({teach:'Capability 2 — CODE VISION. See the code under the world: spots, terminals, suggestions.',
-        q:'Code vision shows you…',
-        options:['Only walls','Data nodes and the code','The future','Nothing'],answer:'Data nodes and the code',
-        hint:'The suggestions are the code.',out:'Nodes lit.'}),
-     S({teach:'Capability 3 — THROW. Yours from level 1: a basic noise decoy, 2 a floor, thrown the way you face.',
-        q:'When can you throw?',
-        options:['Level 1 — from the start','Only in the Lobby','Never','Only Freed'],
-        answer:'Level 1 — from the start',
-        hint:'The puck is yours on the first floor.',out:'THROW — level 1.'}),
-     S({teach:'Throw a noise puck. He goes to the sound, not to you.',
-        q:'You throw the puck left. The Agent…',
-        options:['Chases you','Investigates the noise','Freezes forever','Leaves the floor'],answer:'Investigates the noise',
-        hint:'Noise is a direction.',out:'He turns to the sound.'}),
-     S({teach:'Learned here in the Chair, THROW gains the trap: if he touches the puck, it puts him behind the nearest door for 3 seconds.',
-        q:'Agent contacts the decoy. He is…',
-        options:['Caught forever','Behind the nearest door, 3s','Faster','Invisible'],answer:'Behind the nearest door, 3s',
-        hint:'Three seconds is a head start.',out:'TRAPPED — 3s. Run.'}),
-     S({teach:'POINT-BLANK. Close in, a basic decoy fools nobody — he is staring at you. Learned here, THROW+ traps at any distance.',
-        q:'He is on you, point-blank. With POINT-BLANK learned, THROW+…',
-        options:['Does nothing','Traps him anyway','Makes you faster','Hides you'],answer:'Traps him anyway',
-        hint:'That is the capability.',out:'POINT-BLANK learned. Any distance.'}),
-     S({action:true,teach:'Capability learned. Use the 3 seconds well.',
-        q:'Throw the puck.',options:['THROW'],answer:'THROW',
-        hint:'Your capability now.',out:'Puck away. He is behind the door.'})
-    ]}
+    intro:'The Chair loads what the Runner can do. Board 1 earns one new capability — you choose.',
+    done:'Capability yours. The other waits after Board 3.',
+    /* No steps on purpose (D.L., Dec 14 2026: "This is not a
+       questionnaire"). The black room below SHOWS the abilities
+       working, then the player chooses one earned capability.
+       Files, Terminal and Code keep their lessons untouched. */
+    steps:[]}
   ];
   /* CAPABILITY black room (D.L., 2026-12-13: black, not white, so
      the AR colours and graphics show up). Every number here is
@@ -143,31 +118,53 @@
      HIDE_BYPASS_MIN, startBypass, HIDE_EXIT_GRACE); CODE about 4s on
      a full charge, Trace +1.5/s, the item is never marked; THROW
      THROW is basic noise from level 1, 2 decoys a floor, thrown the
-     way you face; passing level 1 (level 2 in the save) upgrades it
-     so contact traps him behind the nearest door for the full 3s. The
-     holograms demonstrate those intended rules; Board 1 gameplay
-     itself is the same code the numbers came from. */
+     way you face. Completing Board 1 earns ONE new capability,
+     chosen here: THROW+ (contact traps him for the full 3s, still
+     needs 150px) or POINT-BLANK (any distance, basic decoy too,
+     pass-by, no trap). Board 3 earns the other. The holograms
+     demonstrate those rules; gameplay itself is the same code the
+     numbers came from (js/capabilities.js, js/runner-engine.js). */
   var CAP_INTRO=[
     'Black room. Just you.',
     'Nothing in here can touch you. Watch the holograms.',
-    'Hide. Code vision. Throw. I will load them one at a time.'
+    'No questions in here. I will load them, and you will watch them work.'
   ];
   var CAP_SCENES=[
    {id:'hide',no:'CAPABILITY 01',name:'HIDE',status:'AGENT CLOSING',after:'HE WALKED PAST',
-    specs:['A DOOR IS POWER','BYPASS 4s+ · TRACE −35','EXIT GRACE 2.8s']},
+    specs:['A DOOR IS POWER','BYPASS 4s+ · TRACE −35','EXIT GRACE 2.8s'],
+    line:'Hide. Reach a door and he has to walk past you. You already know this one.'},
    {id:'code',no:'CAPABILITY 02',name:'CODE VISION',status:'THE WORLD, UNDERNEATH',after:'NODES LIT',
-    specs:['ABOUT 4s, FULL CHARGE','TRACE +1.5/s','THE ITEM IS NEVER MARKED']},
+    specs:['ABOUT 4s, FULL CHARGE','TRACE +1.5/s','THE ITEM IS NEVER MARKED'],
+    line:'Code vision. The world underneath, for about four seconds. The item stays hidden.'},
    {id:'throw',no:'CAPABILITY 03',name:'THROW',status:'BASIC — NOISE',after:'YOURS FROM LEVEL 1',
-    specs:['LEVEL 1 — FROM THE START','2 DECOYS A FLOOR','THROWS THE WAY YOU FACE']},
+    specs:['LEVEL 1 — FROM THE START','2 DECOYS A FLOOR','THROWS THE WAY YOU FACE'],
+    line:'Throw. Yours from level 1 — two pucks a floor, thrown the way you face.'},
    {id:'noise',no:'CAPABILITY 03',name:'THROW',status:'NOISE IS A DIRECTION',after:'HE TURNS TO THE SOUND',
-    specs:['BASIC: THE PUCK MAKES THE NOISE','HE GOES TO IT, NOT TO YOU']},
-   {id:'trap',no:'CAPABILITY 03+',name:'THROW+',status:'LEARNED HERE — THE TRAP',after:'TRAPPED — 3s',
-    specs:['UPGRADED: CONTACT → NEAREST DOOR','FULL 3 SECONDS BEHIND IT','HE CANNOT TOUCH YOU IN THERE']},
-   {id:'pointblank',no:'CAPABILITY 04',name:'POINT-BLANK',status:'HE IS ON YOU',after:'TRAPPED ANYWAY',
-    specs:['BASIC DECOY NEEDS 150px','THROW+ + POINT-BLANK: ANY DISTANCE']},
+    specs:['BASIC: THE PUCK MAKES THE NOISE','HE GOES TO IT, NOT TO YOU','WHILE HE IS ON IT, WALK BY'],
+    line:'Noise is a direction. He goes to the sound, and while he is on it you can walk straight by him.'},
+   {id:'trap',no:'CAPABILITY 03+',name:'THROW+',status:'NEW — THE TRAP',after:'TRAPPED — 3s',
+    specs:['CONTACT → TRAPPED','FULL 3 SECONDS','STILL NEEDS 150px TO THROW'],
+    line:'Throw plus. Contact traps him for three full seconds. Close in, he still sees it coming.'},
+   {id:'pointblank',no:'CAPABILITY 04',name:'POINT-BLANK',status:'NEW — HE IS ON YOU',after:'HE TURNS ANYWAY',
+    specs:['ANY DISTANCE, BASIC DECOY TOO','HE CHECKS IT · YOU WALK BY','NO TRAP'],
+    line:'Point-blank. He is staring at you and the decoy still takes him. No trap — he checks the noise while you walk by.'},
    {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 3s. RUN.',
     specs:['TAP A SIDE OF THE DARK','THROWS THE WAY YOU FACE']}
   ];
+  /* The two earned capabilities, exactly as the shared engine
+     plays them. Each card says what it does AND what it does not. */
+  var CAP_CHOICE={
+    throwPlus:{id:'throwPlus',scene:'trap',no:'CAPABILITY 03+',name:'THROW+',
+      does:'Contact traps him for the full 3 seconds. He cannot touch you in there.',
+      not:'Does not work close in — the throw still needs 150px.',
+      tryLine:'Your turn. Tap a side of the dark and watch the door take him.',
+      yours:'Three seconds is a head start. Use them.'},
+    pointBlank:{id:'pointBlank',scene:'pointblank',no:'CAPABILITY 04',name:'POINT-BLANK',
+      does:'The decoy works at any distance, even with him on you. He checks the noise and you walk or run straight by.',
+      not:'No trap. He checks it, then he is hunting again.',
+      tryLine:'Your turn. He is right on you. Tap a side of the dark anyway.',
+      yours:'Close is not caught any more. Throw, then walk by.'}
+  };
   /* FASTER RUN (D.L., Dec 14 2026): a player skill to run faster,
      added as a capability but LOCKED until further notice. It is
      display only - no step, no lesson, no completion, no save field,
@@ -224,7 +221,8 @@
   var api={KEY:KEY,ART:ART,LEVELS:LEVELS,level:level,fresh:fresh,clean:clean,load:load,
     save:save,validate:validate,complete:complete,lights:lights,
     sanitizeText:sanitizeText,board2Powers:board2Powers,
-    CAP_INTRO:CAP_INTRO,CAP_SCENES:CAP_SCENES,CAP_LOCKED:CAP_LOCKED};
+    CAP_INTRO:CAP_INTRO,CAP_SCENES:CAP_SCENES,CAP_LOCKED:CAP_LOCKED,
+    CAP_CHOICE:CAP_CHOICE};
   root.XtrixBoard2=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
@@ -332,11 +330,14 @@
     capClearTimers();
     session={id:id,idx:0,log:[],choices:{},mistakes:0,seq:[],feedback:null,
       capIntro:id==='build'?0:null,capThrow:null,capTimers:[],
+      capIdx:0,capPhase:'teach',capPick:null,capReward:null,
       /* Groq wording only, Files/Terminal/Code; Capability scripted.
          Started now, never waited on: steps shown before a reply
          lands use scripted mission wording. */
       live:root.XtrixBoard2Live?XtrixBoard2Live.begin(id):null};
-    paused=false;render();
+    paused=false;
+    if(id==='build')capBegin();
+    render();
   }
   function stage(){
     var L=level(session.id),d=el('div','b2-stage b2-stage-'+L.id);
@@ -383,7 +384,6 @@
     var L=level(session.id);session.feedback=null;session.seq=[];session.idx++;
     if(session.idx<L.steps.length){render();return;}
     progress=save(complete(progress,L.id,session.choices,runnerName()));
-    if(L.id==='build'){try{localStorage.setItem('xtrix-cap-pointblank','1');}catch(e){}}
     if(progress.cleared&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(2);
     var msg=L.done+(progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
     hub(msg);
@@ -447,8 +447,8 @@
      More cinematic and nostalgic than the other programs (D.L.):
      a black screen so the colours pop, the selected Runner in the
      middle in a pool of floor light, and neon AR holograms that act
-     out each real capability around them. Same six steps, same
-     validate(), same save. */
+     out each real capability around them. No questionnaire:
+     watch them work, choose one earned capability, try it. */
   function capReduced(){
     try{return !!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);}
     catch(e){return false;}
@@ -512,6 +512,7 @@
   function capScene(sc,after){
     var th=session.capThrow;
     var d=el('div','cap-scene cap-'+(sc?sc.id:'intro')+(after?' is-after':'')+
+      (sc&&sc.id==='live'&&session.capPick?' cap-try-'+session.capPick:'')+
       (th?' cap-throw-'+th.phase+(th.dir<0?' cap-left':' cap-right'):''));
     if(th)d.style.setProperty('--land',th.dir<0?'21%':'79%');
     d.appendChild(el('div','cap-horizon'));
@@ -529,7 +530,7 @@
       d.appendChild(capPanel(sc,after));
       var tag=el('div','cap-tag',runnerName()+' · BLACK ROOM');d.appendChild(tag);
       if(sc.id==='code')d.appendChild(capNodes());
-      if(sc.id==='noise'||sc.id==='trap')d.appendChild(capArc());
+      if(sc.id==='noise'||sc.id==='trap'||sc.id==='pointblank')d.appendChild(capArc());
       if(sc.id==='live'&&th)d.appendChild(capArc(th.dir<0?'':'cap-arc-flip'));
       if(sc.id==='hide'||sc.id==='trap'||(sc.id==='live'&&th&&th.phase==='trapped'))
         d.appendChild(capImg('cap-door',capSrc('hideDoorOffice')));
@@ -538,9 +539,9 @@
           sc.id==='hide'&&!after?'chase':sc.id==='code'?'idle':'walk')));
       if(sc.id==='throw'){
         d.appendChild(el('div','cap-gate cap-gate-1','LEVEL 1 · BASIC'));
-        d.appendChild(el('div','cap-gate cap-gate-2','PASS IT · TRAP'));
+        d.appendChild(el('div','cap-gate cap-gate-2','BOARD 1 · CHOOSE ONE'));
       }
-      if(sc.id==='throw'||sc.id==='noise'||sc.id==='trap'||sc.id==='live'){
+      if(sc.id==='throw'||sc.id==='noise'||sc.id==='trap'||sc.id==='pointblank'||sc.id==='live'){
         d.appendChild(el('div','cap-noise-rings'));
         d.appendChild(capImg('cap-puck',capSrc('decoy')));
       }
@@ -563,22 +564,84 @@
     d.appendChild(reflection);
     return d;
   }
+  /* ---- the earned choice (D.L., Dec 14 2026) ----
+     Teaching in motion, then ONE capability for completing
+     Board 1, the other after Board 3. js/capabilities.js owns
+     ownership, claimed rewards and migration; this room only
+     shows, asks for the pick, and lets the player try it. */
+  function capStatus(){
+    if(root.XtrixCapabilities)return root.XtrixCapabilities.status();
+    return {throwPlus:false,pointBlank:false,claimed:{1:null,3:null},
+      boards:{1:false,3:false},missing:['throwPlus','pointBlank'],
+      canChoose:false,canClaimBoard3:false,board3Ability:null};
+  }
+  function capSfx(n){try{if(root.XtrixSfx)XtrixSfx.play(n);}catch(e){}}
+  function capMarkDone(){
+    /* The chair program is done once a capability is claimed,
+       whichever one: choosing POINT-BLANK opens the Board 3 gate
+       exactly like THROW+ did, without granting THROW+. */
+    if(progress.done.indexOf('build')<0){
+      progress=save(complete(progress,'build',{},runnerName()));
+      if(progress.cleared&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(2);
+    }
+  }
+  function capBegin(){
+    var st=capStatus();
+    if(st.claimed[1])capMarkDone();
+    session.capReward=st.canChoose?'board1':st.canClaimBoard3?'board3':null;
+    session.capPick=session.capReward==='board3'?st.board3Ability:null;
+    session.capPhase='teach';session.capIdx=0;session.capThrow=null;
+  }
+  function capSceneById(id){
+    for(var i=0;i<CAP_SCENES.length;i++)if(CAP_SCENES[i].id===id)return CAP_SCENES[i];
+    return null;
+  }
+  function capBtn(label,cls,fn){
+    var b=el('button',cls||'b2-primary',label);
+    b.addEventListener('click',fn);return b;
+  }
+  function capCard(cls){
+    var c=el('div','b2-card cap-card cap-flow '+(cls||''));
+    c.style.setProperty('--a',level('build').accent);return c;
+  }
+  function capAfterTeaching(){
+    session.capPhase=session.capReward==='board1'?'choice':
+      session.capReward==='board3'?'claim':'summary';
+    render();
+  }
+  function capGrant(){
+    var ok=null;
+    if(root.XtrixCapabilities)
+      ok=session.capReward==='board1'?root.XtrixCapabilities.choose(session.capPick):
+        session.capReward==='board3'?root.XtrixCapabilities.claimBoard3():null;
+    if(!ok){capBegin();session.capPhase='summary';render();return;}
+    capMarkDone();capSfx('hack');
+    session.capThrow=null;session.capPhase='try';render();
+  }
+  function capFinalPhase(){return session.capPick==='pointBlank'?'passby':'trapped';}
   function capFinishThrow(){
     capClearTimers();
-    if(session.capThrow)session.capThrow.phase='trapped';
-    if(!session.feedback)answer('THROW');
+    if(session.capThrow)session.capThrow.phase=capFinalPhase();
+    session.capPhase='unlock';capSfx('success');render();
   }
   function capThrow(dir){
-    if(session.capThrow||session.feedback)return;
+    if(session.capThrow)return;
     session.capThrow={dir:dir<0?-1:1,phase:'flight'};
     if(capReduced()){capFinishThrow();return;} /* reduced motion: straight to the result */
     render();
     capLater(700,function(){session.capThrow.phase='noise';render();
-      capLater(1100,function(){session.capThrow.phase='trapped';render();
+      capLater(1100,function(){session.capThrow.phase=capFinalPhase();render();
         capLater(900,capFinishThrow);});});
   }
+  function capAbilityCard(info,extra){
+    var c=capCard(extra);
+    c.appendChild(el('span','b2-kicker','☎ OPERATOR · '+info.no));
+    c.appendChild(el('h2','',info.name));
+    c.appendChild(el('p','b2-teach',info.does));
+    c.appendChild(el('p','cap-not',info.not));
+    return c;
+  }
   function renderCapability(){
-    var L=level(session.id);
     ensure();box.innerHTML='';box.className='b2 b2-capability';
     box.appendChild(el('div','cap-film'));
     if(session.capIntro!=null){
@@ -597,41 +660,158 @@
       line.appendChild(el('p','',CAP_INTRO[session.capIntro]));
       line.appendChild(el('small','','TAP THE DARK TO CONTINUE'));
       var skip=el('button','cap-skip','SKIP');
-      skip.addEventListener('click',function(){session.capIntro=null;render();});
+      skip.addEventListener('click',function(){
+        session.capIntro=null;
+        /* A reward waiting is never skipped past: SKIP lands on it. */
+        if(session.capReward)capAfterTeaching();else render();
+      });
       line.appendChild(skip);box.appendChild(line);
       return;
     }
-    var st=L.steps[session.idx],sc=CAP_SCENES[session.idx];
-    box.appendChild(topBar('04 · CAPABILITY',
-      'THE BLACK ROOM · STEP '+(session.idx+1)+' / '+L.steps.length));
-    var main=el('div','cap-main');
-    var scene=capScene(sc,!!session.feedback);
-    if(sc.id==='live'&&!session.capThrow&&!session.feedback){
+    var teach=CAP_SCENES.slice(0,6),phase=session.capPhase;
+    var sub=phase==='teach'?'THE BLACK ROOM · WATCH '+(session.capIdx+1)+' / '+teach.length:
+      phase==='choice'?'THE BLACK ROOM · BOARD 1 COMPLETE':
+      phase==='claim'?'THE BLACK ROOM · BOARD 3 COMPLETE':
+      phase==='try'?'THE BLACK ROOM · YOUR TURN':
+      phase==='unlock'?'THE BLACK ROOM · UPLOAD COMPLETE':'THE BLACK ROOM';
+    box.appendChild(topBar('04 · CAPABILITY',sub));
+    var main=el('div','cap-main');box.appendChild(main);
+    var info=session.capPick?CAP_CHOICE[session.capPick]:null;
+
+    if(phase==='teach'){
+      var sc=teach[session.capIdx];
+      var scene=capScene(sc,true); /* in motion, not a question */
       scene.classList.add('cap-tappable');
       scene.setAttribute('role','button');
-      scene.setAttribute('aria-label','Tap a side of the black room to throw the decoy that way.');
-      scene.addEventListener('click',function(e){
-        var r=scene.getBoundingClientRect();
-        /* Board 1 throws the way you face, a fixed distance — the tap
-           chooses the facing, it does not aim a free landing spot. */
-        capThrow((e.clientX-r.left)<r.width/2?-1:1);
+      scene.setAttribute('aria-label','Operator is showing '+sc.name+'. Tap to continue.');
+      var advance=function(){
+        if(session.capIdx+1<teach.length){session.capIdx++;render();}
+        else capAfterTeaching();
+      };
+      scene.addEventListener('click',advance);
+      main.appendChild(scene);
+      var card=capCard('cap-teach-card');
+      card.appendChild(el('span','b2-kicker','☎ OPERATOR'));
+      card.appendChild(el('p','b2-teach',sc.line));
+      var row=el('div','cap-actions');
+      row.appendChild(capBtn(session.capIdx+1<teach.length?'NEXT ▶':
+        session.capReward==='board1'?'THE CHOICE ▶':
+        session.capReward==='board3'?'YOUR REWARD ▶':'FINISH ▶','b2-primary',advance));
+      if(session.capReward)
+        row.appendChild(capBtn(session.capReward==='board1'?'SKIP TO CHOICE':'SKIP TO REWARD',
+          'b2-hintbtn',capAfterTeaching));
+      card.appendChild(row);main.appendChild(card);
+      return;
+    }
+    if(phase==='choice'){
+      main.appendChild(capScene(null,false));
+      var cc=capCard('cap-choice-card');
+      cc.appendChild(el('span','b2-kicker','☎ OPERATOR · BOARD 1 COMPLETE'));
+      cc.appendChild(el('h2','','One capability. You choose.'));
+      cc.appendChild(el('p','b2-teach',
+        'You got out, so the Chair owes you one. The other waits after Board 3. Faster Run stays locked.'));
+      var grid=el('div','cap-choice-grid');
+      ['throwPlus','pointBlank'].forEach(function(id){
+        var a=CAP_CHOICE[id];
+        var b=el('button','cap-ability cap-ability-'+id);
+        b.appendChild(el('small','',a.no));
+        b.appendChild(el('b','',a.name));
+        b.appendChild(el('span','',a.does));
+        b.appendChild(el('span','cap-not',a.not));
+        b.addEventListener('click',function(){
+          session.capPick=id;session.capPhase='confirm';capSfx('click');render();});
+        grid.appendChild(b);
       });
+      cc.appendChild(grid);main.appendChild(cc);
+      return;
     }
-    main.appendChild(scene);
-    if(session.capThrow&&!session.feedback){
-      var demo=el('div','b2-card cap-card');demo.style.setProperty('--a',L.accent);
-      demo.appendChild(el('span','b2-kicker','☎ OPERATOR'));
-      demo.appendChild(el('p','b2-teach',
-        session.capThrow.phase==='flight'?'Puck away.':
-        session.capThrow.phase==='noise'?'He goes to the sound, not to you.':
-        'Behind the nearest door. Three seconds.'));
-      var sd=el('button','b2-hintbtn cap-skipdemo','SKIP DEMO');
-      sd.addEventListener('click',capFinishThrow);demo.appendChild(sd);
-      main.appendChild(demo);
+    if(phase==='claim'||phase==='confirm'){
+      main.appendChild(capScene(capSceneById(info.scene),true));
+      var ac=capAbilityCard(info,'cap-confirm-card');
+      var acts=el('div','cap-actions');
+      if(phase==='claim'){
+        ac.appendChild(el('p','b2-teach',
+          'Board 3 is done. This is the one that waited.'));
+        acts.appendChild(capBtn('TAKE '+info.name+' ▶','b2-primary',function(){
+          session.capPhase='confirm';render();}));
+      }else{
+        acts.appendChild(capBtn('CONFIRM — '+info.name,'b2-primary',capGrant));
+        acts.appendChild(capBtn('BACK','b2-hintbtn',function(){
+          session.capPhase=session.capReward==='board1'?'choice':'claim';render();}));
+      }
+      ac.appendChild(acts);main.appendChild(ac);
+      return;
+    }
+    if(phase==='try'||phase==='unlock'){
+      var live=Object.assign({},capSceneById('live'),
+        session.capPick==='pointBlank'?
+          {no:'CAPABILITY 04',name:'POINT-BLANK',after:'HE CHECKS IT · WALK BY',
+           specs:['ANY DISTANCE','NO TRAP · PASS-BY']}:
+          {no:'CAPABILITY 03+',name:'THROW+'});
+      var ls=capScene(live,phase==='unlock');
+      if(phase==='try'&&!session.capThrow){
+        ls.classList.add('cap-tappable');
+        ls.setAttribute('role','button');
+        ls.setAttribute('aria-label','Tap a side of the black room to throw the decoy that way.');
+        ls.addEventListener('click',function(e){
+          var r=ls.getBoundingClientRect();
+          /* Board 1 throws the way you face, a fixed distance — the
+             tap chooses the facing, it does not aim a landing spot. */
+          capThrow((e.clientX-r.left)<r.width/2?-1:1);
+        });
+      }
+      main.appendChild(ls);
+      if(phase==='try'){
+        var tc=capCard('cap-try-card');
+        tc.appendChild(el('span','b2-kicker','☎ OPERATOR · '+info.name));
+        tc.appendChild(el('p','b2-teach',!session.capThrow?info.tryLine:
+          session.capThrow.phase==='flight'?'Puck away.':
+          session.capThrow.phase==='noise'?'He goes to the sound, not to you.':
+          session.capThrow.phase==='passby'?'He is on the noise. Walk straight by him.':
+          'Trapped. Three seconds.'));
+        var ta=el('div','cap-actions');
+        if(!session.capThrow)ta.appendChild(capBtn('THROW','b2-primary',function(){capThrow(1);}));
+        else ta.appendChild(capBtn('SKIP DEMO','b2-hintbtn cap-skipdemo',capFinishThrow));
+        tc.appendChild(ta);main.appendChild(tc);
+      }else{
+        var uc=capCard('cap-unlock-card');
+        uc.appendChild(el('span','b2-kicker','UPLOAD COMPLETE'));
+        uc.appendChild(el('h2','',info.name+' — YOURS'));
+        uc.appendChild(el('p','b2-teach',info.yours));
+        var ua=el('div','cap-actions');
+        var st=capStatus();
+        if(st.canClaimBoard3)
+          ua.appendChild(capBtn('BOARD 3 REWARD ▶','b2-primary',function(){
+            session.capReward='board3';session.capPick=st.board3Ability;
+            session.capThrow=null;session.capPhase='claim';render();}));
+        ua.appendChild(capBtn('BACK TO THE CHAIR',
+          st.canClaimBoard3?'b2-hintbtn':'b2-primary',function(){
+            hub(info.name+' is yours. '+(capStatus().missing.length?
+              'The other capability waits after Board 3.':'Both capabilities are yours.')); }));
+        uc.appendChild(ua);main.appendChild(uc);
+      }
+      return;
+    }
+    /* Summary: teaching is always open, choosing is not repeatable. */
+    main.appendChild(capScene(null,false));
+    var s2=capStatus(),sc2=capCard('cap-summary-card');
+    sc2.appendChild(el('span','b2-kicker','☎ OPERATOR'));
+    if(!s2.missing.length){
+      sc2.appendChild(el('h2','','Both capabilities are yours.'));
+      sc2.appendChild(el('p','b2-teach',
+        'THROW+ and POINT-BLANK together trap him at any distance. Faster Run stays locked.'));
+    }else if(s2.claimed[1]){
+      sc2.appendChild(el('h2','',CAP_CHOICE[s2.claimed[1]].name+' is yours.'));
+      sc2.appendChild(el('p','b2-teach',
+        CAP_CHOICE[s2.missing[0]].name+' waits after Board 3. No re-choosing, and replays mint nothing.'));
     }else{
-      main.appendChild(lessonCard(L,st,sc.id==='live'?function(){capThrow(1);}:null,'cap-card cap-card-'+sc.id));
+      sc2.appendChild(el('h2','','The choice is locked.'));
+      sc2.appendChild(el('p','b2-teach',
+        'Complete Board 1 — floor 1 through the ringing phone — and the Chair owes you one capability: THROW+ or POINT-BLANK.'));
     }
-    box.appendChild(main);
+    var sa=el('div','cap-actions');
+    sa.appendChild(capBtn('BACK TO THE CHAIR','b2-primary',function(){hub();}));
+    sc2.appendChild(sa);main.appendChild(sc2);
   }
   function showPause(){
     if(paused||!session)return;paused=true;

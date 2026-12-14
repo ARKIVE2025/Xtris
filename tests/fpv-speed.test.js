@@ -66,13 +66,13 @@ const B=require(path.join(R,'js/board2.js'));
 T('locked capability exported',Array.isArray(B.CAP_LOCKED)&&B.CAP_LOCKED.length===1&&
   B.CAP_LOCKED[0].name==='FASTER RUN'&&B.CAP_LOCKED[0].locked===true);
 T('no faster-run lesson step',!B.level('build').steps.some(s=>/FASTER RUN/i.test(s.teach+s.q)));
-T('capability steps/scenes intact',B.level('build').steps.length===7&&B.CAP_SCENES.length===7);
+T('capability cinematic, no steps',B.level('build').steps.length===0&&B.CAP_SCENES.length===7);
 {const p=B.complete(B.fresh(),'build',{},'R');
  T('completion writes no faster-run unlock',!JSON.stringify(p).includes('faster'));}
 const b2=read('js/board2.js'),eng=read('js/runner-engine.js');
 T('locked chip rendered, not a button',b2.includes("el('div','cap-locked')"));
 T('engine never reads faster run',!/faster-run|FASTER RUN/.test(eng));
-T('v94 version/cache',idx.includes('VERSION v94')&&sw.includes("jack-in-v94"));
+T('v95 version/cache',idx.includes('VERSION v95')&&sw.includes("jack-in-v95"));
 
 console.log('fpv-speed '+(n-f)+'/'+n);
 process.exit(f?1:0);

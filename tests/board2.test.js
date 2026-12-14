@@ -26,11 +26,11 @@ T('terminal chain order',B.validate('terminal',5,['cd ..','cat documents/manifes
 T('terminal chain reversed fails',!B.validate('terminal',5,['cat documents/manifest-copy.txt','cd ..']).ok);
 T('valid HTML heading',B.level('code').steps[0].answer==='<h1>SIGNAL</h1>');
 T('valid CSS width',B.level('code').steps[5].answer==='width: 160px;');
-T('capability throw from level 1',B.level('build').name==='CAPABILITY'&&B.level('build').steps[2].answer==='Level 1 — from the start');
+T('capability is not a questionnaire',B.level('build').name==='CAPABILITY'&&B.level('build').steps.length===0&&B.CAP_SCENES[2].specs.join().includes('LEVEL 1'));
 let wrong=B.validate('files',0,'pictures');
 T('wrong answer teaches, no game over',!wrong.ok&&/manifest/.test(wrong.hint));
-T('capability trap rule',B.level('build').steps[4].answer==='Behind the nearest door, 3s');
-T('unknown preset rejected',!B.validate('build',4,'red;evil').ok);
+T('capability choice rules',B.CAP_CHOICE.throwPlus.does.includes('full 3 seconds')&&B.CAP_CHOICE.throwPlus.not.includes('150px')&&B.CAP_CHOICE.pointBlank.does.includes('any distance')&&B.CAP_CHOICE.pointBlank.not.includes('No trap'));
+T('no capability answers to validate',!B.validate('build',0,'red;evil').ok);
 let store={};const storage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=String(v)};
 let p=B.fresh();
 T('starts no lights',B.lights(p).every(x=>!x));

@@ -157,14 +157,18 @@
      bypassed 3 decoys). The old code re-checked 150px + sight
      every frame, so the 0.45s flight could carry a good throw
      inside the gate, and sight flipped him back to chase while he
-     was walking to a noise he had already taken. THROW+ with
-     POINT-BLANK works at any distance; otherwise the throw must
+     was walking to a noise he had already taken. POINT-BLANK
+     works at any distance, with the basic decoy too (D.L., Dec 14
+     2026: Board 1 earns ONE capability and the user chooses, so
+     POINT-BLANK alone must be real - noise, check, pass-by, no
+     trap; THROW+ alone keeps this gate and the 3s trap; both
+     together trap at any distance). Otherwise the throw must
      start 150px out (or unseen and not right on you). A throw
      inside the gate says so instead of failing silently, and can
      still latch later if the gap genuinely opens. */
   function decoyPull(S){
     if(!S.agent)return true;
-    if(S.upgraded&&S.pointBlank)return true;
+    if(S.pointBlank)return true;
     var dist=Math.abs(S.agent.x-S.player.x);
     var sees=S.agent.transformed&&canSee(S,tune(S).sight+40);
     return !((sees||dist<100)&&dist<RULES.decoyGate);

@@ -80,7 +80,7 @@ T('never opens when no game is running',g.P.openHowto()===false&&!g.P.howtoOpen(
 /* Copy matches the code that is actually live */
 T('THROW basic then trap, 2 a floor, facing',
   brief.includes('THROW → THROW+')&&brief.includes('Level 1: basic noise decoy')&&
-  brief.includes('Learn CAPABILITY in the Chair and THROW+ traps him')&&brief.includes('2 a floor, thrown the way you face')&&
+  brief.includes('Complete Board 1 and choose one capability in the Chair')&&brief.includes('POINT-BLANK')&&brief.includes('The other waits after Board 3')&&brief.includes('2 a floor, thrown the way you face')&&
   game.includes('function throwUpgraded()')&&!game.includes('LV.id<2')&&
   eng.includes('decoysPerFloor:2')&&eng.includes('throwDist:300')&&game.includes('E.throwDecoy'));
 T('trap is the full 3s, no touch in there',
@@ -99,7 +99,7 @@ T('hide, code, trace, hold, objective numbers',
   eng.includes('hideBypassMin:4.0')&&eng.includes('traceCode:1.5'));
 T('no host or item locations leaked',!/objIdx|pickHost|roomName|spots\[/.test(phone+brief));
 T('title tutorial no longer contradicts it',
-  !html.includes('the dive is over')&&html.includes('learn CAPABILITY in the Chair and it traps him'));
+  !html.includes('the dive is over')&&html.includes('choose one capability'));
 /* Comic skip and every level start still land in startGame */
 T('comic flow untouched',main.includes('XtrixComic.play(function(){')&&
   main.includes("lvlNow===1&&!devNow")&&!main.includes('howto'));

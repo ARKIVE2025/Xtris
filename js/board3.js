@@ -173,9 +173,11 @@
       agent:run.agent,people:run.npcs,hides:[{x:run.doorX}],
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
       throws:run.decoys,code:{on:run.codeOn,charge:run.codeCharge},
-      working:run.hacking,freed:false,upgraded:(function(){try{
-        var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
-        return !!(cp.done&&cp.done.indexOf('build')>=0);}catch(e){return false;}})(),pointBlank:(function(){try{return localStorage.getItem('xtrix-cap-pointblank')==='1';}catch(e){return false;}})(),trap:'place',
+      working:run.hacking,freed:false,
+      /* Earned choice, same source as Board 1 (js/capabilities.js):
+         the Capability program being done is not THROW+ ownership. */
+      upgraded:!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus')),
+      pointBlank:!!(root.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),trap:'place',
       margin:40,intercept:{finalX:run.phoneX},dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0,caught:false,
       onEvent:function(name,S){syncEngine(S);
         if(name==='glitch'){run.msg='⚠ —';sfx('warn');}
@@ -396,6 +398,12 @@
     bindHold('b3L','left');bindHold('b3R','right');
     bindHold('b3Spr','shift');bindHold('b3S','enter');
     bindTap('b3H','hide');bindTap('b3T','throw');bindTap('b3C','code');
+    /* The button tells the truth about the chosen capability. */
+    var tb=q('#b3T');
+    if(tb){var up=!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));
+      tb.textContent=up?'THROW+':'THROW';tb.classList.toggle('upgraded',up);
+      tb.setAttribute('aria-label',up?'Throw upgraded decoy — traps him for 3 seconds':
+        'Throw basic decoy — noise only');}
     runUi.phone.addEventListener('pointerdown',function(e){
       e.preventDefault();if(run)run.phoneOff=run.phoneKey;runUi.phone.classList.add('hidden');});
     q('#b3ExitBtn').addEventListener('click',hub);

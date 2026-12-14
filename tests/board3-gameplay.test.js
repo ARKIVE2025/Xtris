@@ -6,7 +6,7 @@
 "use strict";
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const R=path.join(__dirname,'..')+'/';
-const code=fs.readFileSync(R+'js/runner-engine.js','utf8')+'\n;\n'+fs.readFileSync(R+'js/board3.js','utf8');
+const code=fs.readFileSync(R+'js/capabilities.js','utf8')+'\n;\n'+fs.readFileSync(R+'js/runner-engine.js','utf8')+'\n;\n'+fs.readFileSync(R+'js/board3.js','utf8');
 let pass=0;const fail=[];
 const T=(n,c)=>{c?pass++:fail.push(n);};
 const near=(a,b,e)=>Math.abs(a-b)<=(e||0.6);
@@ -38,7 +38,8 @@ function click(e){(e.listeners.click||[]).forEach(f=>f({preventDefault(){}}))}
 function game(lines,floorId){
   let now=0,rafId=0;const rafs=new Map(),timers=[],completed=[];
   const store={'xtrix-board3-lines':JSON.stringify(lines||[]),
-    'xtrix-board2-v1':JSON.stringify({v:1,done:['build'],signal:null,cleared:false})};
+    'xtrix-board2-v1':JSON.stringify({v:1,done:['build'],signal:null,cleared:false}),
+    'xtrix-capabilities-v1':JSON.stringify({v:1,throwPlus:true,pointBlank:false,claimed:{1:'throwPlus'}})};
   const docListeners={};
   const body=new El('body');
   const sb={console,Math,JSON,Date,Promise,navigator:{},

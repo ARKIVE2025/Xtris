@@ -31,7 +31,7 @@ const sb={console,Math,JSON,Date,Promise,Event:class{constructor(t){this.type=t}
 sb.window=sb;sb.window.addEventListener=()=>{};sb.window.devicePixelRatio=1;
 sb.window.getComputedStyle=()=>({display:'none'});sb.__els=els;
 vm.createContext(sb);
-const files=['js/save.js','js/phone.js','levels/level1.js','levels/level2.js',
+const files=['js/save.js','js/capabilities.js','js/phone.js','levels/level1.js','levels/level2.js',
   'levels/level3.js','levels/level4.js','js/overlay.js','js/runner-engine.js','js/game.js'];
 vm.runInContext(files.map(f=>fs.readFileSync(R+f,'utf8')).join('\n;\n')+`
 let __p=0,__f=[];function T(n,c){c?__p++:__f.push(n)}
@@ -55,10 +55,13 @@ T('basic bait is a search, not a trap',A.state==='seek'&&!noise&&A.lastSeen===13
 resetGame(1);gameRunning=true;beginTransition('elevator',2);
 for(let i=0;i<80&&transition;i++)updateTransition(0.05);
 T('elevator passes L1, trap still locked (v80)',LV.id===2&&JackSave.isUnlocked(2)&&!throwUpgraded());
-/* CAPABILITY in the Chair is what earns the trap */
+/* The chosen capability is what earns the trap: the Capability
+   program being done alone is not THROW+ ownership (v95). */
 localStorage.setItem('xtrix-board2-v1',JSON.stringify({v:1,done:['build'],signal:null,cleared:false}));
+T('build done alone is not THROW+',!throwUpgraded());
+localStorage.setItem('xtrix-capabilities-v1',JSON.stringify({v:1,throwPlus:true,pointBlank:false,claimed:{1:'throwPlus'}}));
 resetGame(2);gameRunning=true;
-T('Capability earns THROW+',throwUpgraded()&&
+T('chosen THROW+ earns the trap',throwUpgraded()&&
   document.getElementById('tT').textContent==='THROW+');
 /* Level 2 trap: full 3s despite sight and close presence */
 resetGame(2);gameRunning=true;agentAt(1300,500);noise={x:1300,age:0,wait:0};

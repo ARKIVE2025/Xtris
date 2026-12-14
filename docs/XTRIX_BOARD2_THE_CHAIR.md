@@ -1,5 +1,7 @@
 # XTRIX Board 2 — The Chair
 
+Current CAPABILITY (2026-12-14): cinematic black room, no questionnaire. Board 1 earns one chosen capability (THROW+ trap or POINT-BLANK close-in decoy), Board 3 the other; see docs/XTRIX_RUNNER_ENGINE.md and js/capabilities.js. The Build/signal-page sections below are the original V1 record.
+
 Status: BUILT V1, 2026-12-12, SW v37. Separate js/board2.js + css/board2.css + lazy js/board2-art.js (Cliff-created images: ship male/female, Files, Terminal, Code, Build). Entry: BOARD 2 — THE CHAIR on the start panel. Local progress only; backend freedBoard still needed.
 
 ## Locked direction

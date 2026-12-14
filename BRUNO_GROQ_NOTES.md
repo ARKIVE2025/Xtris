@@ -410,3 +410,28 @@ clear or 1.0s, whichever first; camping still gets caught.
 Your POINT-BLANK gate is kept - too close without it grants
 nothing. Chase stays 297, v93 intercept numbers unchanged. Full
 detail in `CHANGE_NOTES.md`; D.L.'s phone retest decides the feel.
+
+## 2026-12-14 14:18 CST - Cliff - v95 cinematic Capability choice
+
+Bruno: D.L. says the Capability chair is not a questionnaire and
+the user should be able to choose. The six graded questions are
+gone; the black room shows the abilities working, then Board 1
+earns ONE chosen capability - your THROW+ trap (full 3s, still
+needs 150px) or POINT-BLANK, which now works with the basic decoy
+too (any distance, pass-by, no trap) so the choice is real. Board
+3 earns the other; both together trap at any distance. Your
+POINT-BLANK step became a capability, not a question - the gate
+in the shared engine is `S.pointBlank` alone now.
+
+Ownership moved to `js/capabilities.js` (local
+`xtrix-capabilities-v1`): `build` done no longer means THROW+, so
+choosing POINT-BLANK still opens your Board 3 gate. Existing saves
+migrate with rewards claimed; replays, best[4] and developer
+dives mint nothing (main.js no longer writes boards[1] for a dev
+dive). Local on purpose - the cloud sanitizer carries only
+unlocked/best/boards/settings; if you want abilities to sync, the
+backend sanitizer and merge need a claimed-reward rule first, not
+a union, or two devices choosing differently would grant both.
+Files/Terminal/Code, Groq wording, Chair cycle and locked FASTER
+RUN untouched. Full detail in `CHANGE_NOTES.md`; D.L.'s phone
+retest decides the feel.

@@ -84,11 +84,27 @@ caught > crouch (hidden) > hack/search > run (sprint) > walk (move)
 hack tap, and caught struggle. No board may ship run/idle only.
 Covered by `tests/runner-anim.test.js`.
 
-## Capability standard (D.L. 2026-12-14)
+## Capability standard (D.L. 2026-12-14, choice chair)
 
-Every capability must be learned in the Chair under CAPABILITY
-before it can be used in a board. Until learned, it is locked —
-no unlocking by passing a level. CAPABILITY is always open to
-enter/exit; all future capabilities live in that section.
-Example: THROW+ trap unlocks only when CAPABILITY is done
-(xtrix-board2-v1 'build'); basic THROW is the starting tool.
+CAPABILITY in the Chair is cinematic, not a questionnaire: the
+Operator loads the black room and shows each ability working.
+HIDE, CODE VISION and basic THROW are starting tools. Completing
+Board 1 earns ONE new capability and the user chooses:
+
+- **THROW+** — contact traps the Agent for the full 3s; the throw
+  still needs 150px.
+- **POINT-BLANK** — the decoy is eligible at any distance, basic
+  decoy included (noise, check, v94 pass-by); no trap.
+
+Completing Board 3 earns the other; both together trap at any
+distance. FASTER RUN stays locked until further notice, display
+only. Ownership and claimed rewards live in `js/capabilities.js`
+(local `xtrix-capabilities-v1`), never in the Board 2 `build`
+completion: choosing POINT-BLANK finishes the Capability program
+for the Board 3 gate without granting THROW+. Replays, repeat
+visits, old best[4] and developer dives mint nothing. Ability
+state is local on purpose — the cloud save carries only
+unlocked/best/boards/settings, so boards sync and a new device
+can claim the one Board 1 choice there, never both from Board 1.
+All future capabilities live in that section, shown working
+before they can be chosen.

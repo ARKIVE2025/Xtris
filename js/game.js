@@ -50,7 +50,7 @@
     return {world:WORLD,floor:LV.id,player:P,agent:A,people:workers,
       hides:hides,trace:trace,hunted:hunted,noise:noise,proj:proj,
       throws:throwsLeft,code:codeVision,working:!!(P&&P.searching),
-      freed:freedDev(),upgraded:throwUpgraded(),pointBlank:(function(){try{return localStorage.getItem('xtrix-cap-pointblank')==='1';}catch(e){return false;}})(),trap:'door',margin:28,
+      freed:freedDev(),upgraded:throwUpgraded(),pointBlank:!!(window.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),trap:'door',margin:28,
       intercept:{finalX:LV.elevatorX||LV.finalPhoneX},
       dash:lobbyDash,cooldown:lobbyCooldown,sprintT:sprintT,caught:false,
       onEvent:function(name,S){syncEngine(S);
@@ -247,17 +247,16 @@
       flash('HIDDEN','var(--green)');
     }
   }
-  /* THROW skill (D.L., 2026-12-13): level 1 from the start it is a
-     basic noise decoy; passing level 1 gives it the higher skill —
-     contact traps him behind the nearest door for 3s. Progression
-     is the existing save (level 2 unlocked in the elevator), so a
-     level 1 replay keeps the upgrade; Freed/developer have it too.
-     Same 2 decoys a floor and facing throw at both tiers. */
+  /* THROW skill: level 1 from the start it is a basic noise
+     decoy. Completing Board 1 earns ONE capability, chosen in the
+     Chair (D.L., Dec 14 2026): THROW+ (the full 3s trap, still
+     needs 150px) or POINT-BLANK (any distance, no trap); Board 3
+     earns the other. js/capabilities.js owns ownership - the
+     Capability program being done no longer means THROW+.
+     Freed/developer keep their Board 1 trap bypass. Same 2 decoys
+     a floor and facing throw at every tier. */
   function throwUpgraded(){
-    /* THROW+ trap locked until CAPABILITY learned in the Chair (D.L.) */
-    var cap=false;
-    try{var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
-      cap=!!(cp.done&&cp.done.indexOf('build')>=0);}catch(e){}
+    var cap=!!(window.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));
     return cap||freedDev()||
       !!(window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed());
   }
