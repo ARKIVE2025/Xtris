@@ -48,5 +48,5 @@ ok(js.includes("if(!drawProp(g,tm.hacked")&&js.includes("if(!drawProp(g,'cameraC
  "a.timer=3","completeBoard(3)","dests:shuffle(f.dests)"].forEach(t=>
   ok(js.includes(t),'unchanged: '+t));
 ok(!/terms.*patched|patched.*hacked/.test(js),'terminals never gate patching');
-ok(sw.includes("jack-in-v61")&&idx.includes('board3.js?v=61')&&idx.includes('VERSION v61'),'v61 consistent');
+ok(sw.includes("jack-in-v62")&&idx.includes('board3.js?v=62')&&idx.includes('VERSION v62'),'v62 consistent');
 console.log(`board3-props ${n-f}/${n}`);process.exit(f?1:0);

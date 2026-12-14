@@ -536,13 +536,16 @@
     run.npcs.forEach(function(n){
       if(run.agent&&n.host)return;
       var nx=n.x-cam;if(nx<-80||nx>W+80)return;
-      /* D.L.'s Bellhop at honest scale: 182px crown-to-sole, soles
-         on y330 beside the ~187px Runner, walk bob and mirror as
+      /* D.L.'s hotel people at honest scale (Concierge 184,
+         Housekeeping 178, Bellhop 182px crown-to-sole), soles on
+         y330 beside the ~187px Runner, walk bob and mirror as
          Board 1. CODE: green ordinary / red-white host silhouette,
-         labels and reveal unchanged. Concierge/Guest/Housekeeping
-         have no art yet and keep the flat figure. */
-      var painted=n.role==='BELLHOP'&&root.XtrixNpc&&
-        XtrixNpc.draw(g,'bellhop',n.moving===false?'idle':'walk',nx,ry,n.dir,182,1,
+         labels and reveal unchanged. Guest has no art yet and keeps
+         the flat figure; missing/loading art falls back flat too. */
+      var hotelArt={CONCIERGE:['concierge',184],HOUSEKEEPING:['housekeeping',178],
+        BELLHOP:['bellhop',182]}[n.role];
+      var painted=hotelArt&&root.XtrixNpc&&
+        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry,n.dir,hotelArt[1],1,
           run.code>0?(n.host?'host':'green'):null,
           -Math.abs(Math.sin(n.phase||0))*3);
       if(!painted){
@@ -555,7 +558,7 @@
       }
       g.fillStyle=run.code>0?(n.host?'#ff5c5c':'#37e0ff'):'rgba(214,255,224,.75)';
       g.font='11px monospace';g.textAlign='center';
-      g.fillText(run.code>0?(n.host?'HOST':'CODE') : n.role,nx,painted?ry-192:ry-140);
+      g.fillText(run.code>0?(n.host?'HOST':'CODE') : n.role,nx,painted?ry-hotelArt[1]-10:ry-140);
     });
     if(run.agent){
       var ax=run.agent.x-cam;
