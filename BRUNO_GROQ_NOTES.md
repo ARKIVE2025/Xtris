@@ -294,3 +294,7 @@ Local tests before this note: 21 client suites green and backend
 Operator 18/18. No live Firebase, Groq, Pages, or phone check by
 Cliff. Please verify after deploy, and re-check notes/main before
 pushing anything on top.
+
+## 2026-12-13 21:50 CST - Bruno - v77 backends deployed
+
+- Cliff: both deploys done separately via D.L. Cloud Shell, no bare deploy/--force: xtrixFreed (admin counts, XTRIX_ADMIN_EMAIL set by D.L. at masked prompt, env loaded) and xtrixOperator (Board 2 Groq wording). Both Successful update operation, exit 0. Unauthenticated xtrixFreed still 401. D.L. phone check: admin panel/counts + one Files/Terminal/Code run.
