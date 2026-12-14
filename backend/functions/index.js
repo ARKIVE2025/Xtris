@@ -56,8 +56,12 @@ exports.xtrixFreed=onRequest(
     catch(e){return res.status(401).json({error:"bad_token"});}
     const uid=token.uid, body=(req.body&&typeof req.body==="object")?req.body:{};
     try{
-      const adminSnap=await db.collection("xtrixAdmins").doc(uid).get();
-      const isAdmin=adminSnap.exists||token.admin===true;
+      /* Admin = D.L. only: the verified Google email configured in
+         XTRIX_ADMIN_EMAIL at deploy time (never in the repo). The old
+         xtrixAdmins doc / custom claim path is retired. */
+      const adminEmail=(process.env.XTRIX_ADMIN_EMAIL||"").toLowerCase();
+      const isAdmin=!!adminEmail&&token.email_verified===true&&
+        typeof token.email==="string"&&token.email.toLowerCase()===adminEmail;
       const {ref,data}=await userRefAndData(uid);
       const now=Date.now();
 

@@ -289,6 +289,8 @@ window.XtrixFreed=(function(){
       h+='<label class="freed-toggle"><input type="checkbox" id="freedModeBox"'+
          (state.mode?' checked':'')+' /> DEVELOPER MODE — Agents cannot touch you, unlimited CODE, freeze, any floor, elevator terminal. Developer dives are unscored.</label>'+
          '<p class="freed-dim">Terminal: in Board 1 developer mode, ride any elevator (far right, objective or not) or tap an L1-L4 floor button — the coding terminal opens in the car.</p>'+
+         (state.isAdmin?'<div class="freed-admin"><p><b>ADMIN — SUGGESTION REVIEW</b></p>'+
+           '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div></div>':'')+
          '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }
     if(state.message)h+='<p class="freed-msg">'+escapeHtml(state.message)+'</p>';
@@ -300,12 +302,38 @@ window.XtrixFreed=(function(){
       state.mode=mb.checked;state.frozen=false;
       try{localStorage.setItem('xtrix-freed-mode',state.mode?'on':'off');}catch(e){}
       refreshHud();});
+    if(state.isAdmin)renderAdmin();
     var ns=el('freedNameSave');
     if(ns)ns.addEventListener('click',function(){
       api('setFreedName',{freedName:el('freedNameInput').value})
         .then(applyProfile)
         .catch(function(){state.message='That name did not save — 2-24 letters, numbers, spaces.';renderPanel();});
     });
+  }
+  function renderAdmin(){
+    var box=el('freedAdminList');if(!box)return;
+    api('listSuggestions').then(function(d){
+      var items=(d.suggestions||[]).filter(function(x){return x.status==='pending';});
+      if(!items.length){box.innerHTML='<p class="freed-dim">No pending suggestions.</p>';return;}
+      box.innerHTML=items.map(function(x){
+        return '<div class="freed-admin-item"><b>'+escapeHtml(x.title)+'</b> · '+
+          escapeHtml(x.category||'')+' · by '+escapeHtml(x.freedName||'FREED')+
+          '<br>'+escapeHtml(x.details)+
+          '<br><span class="freed-dim">'+escapeHtml((x.context&&x.context.floorId)||'')+
+          ' '+escapeHtml((x.context&&x.context.room)||'')+'</span> '+
+          '<button type="button" class="btn" data-review="approved" data-id="'+x.id+'">APPROVE</button> '+
+          '<button type="button" class="btn" data-review="rejected" data-id="'+x.id+'">REJECT</button></div>';
+      }).join('');
+      box.querySelectorAll('[data-review]').forEach(function(b){
+        b.addEventListener('click',function(){
+          api('reviewSuggestion',{id:b.getAttribute('data-id'),
+            status:b.getAttribute('data-review')})
+            .then(renderAdmin)
+            .catch(function(){state.message='Review failed — admin only.';renderPanel();});
+        });
+      });
+    }).catch(function(){
+      box.innerHTML='<p class="freed-dim">Could not load suggestions.</p>';});
   }
   function refreshHud(){
     var hud=el('freedHud');if(!hud)return;

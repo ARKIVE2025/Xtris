@@ -279,3 +279,8 @@ Each note should include:
 ## 2026-12-13 18:40 CST - Bruno - XTRIX elevator developer-mode verification
 
 - D.L. asked for a system to verify developer mode at the elevator. Added `tests/elevator-verify.test.js` (19 checks, all passing against live v59 code): Freed+mode+per-board gate, lock reasons, offline cached profile, devRide held open while writing, terminal opens from game loop at t>=0.65 with floor/room/spot context, submit/skip resumes +0.6s, floor swap Trace -15, writing time not counted, never-trapped fallback, PENDING review + limits. Existing freed 62/62 and freed-terminal 24/24 also green. No game code changed, no SW bump. Still needs D.L.'s signed-in phone ride to confirm feel.
+
+## 2026-12-13 18:45 CST - Bruno - XTRIX admin review under Developer
+
+- D.L.: admin under developer, only his email. Backend: isAdmin now ONLY the verified Google email in XTRIX_ADMIN_EMAIL env at deploy (never in repo); xtrixAdmins doc/claim path retired. Client: ADMIN — SUGGESTION REVIEW section inside the Freed/developer panel, rendered only when server says isAdmin; lists PENDING suggestions with APPROVE/REJECT via reviewSuggestion.
+- SW `jack-in-v60`, version v60. Files: `backend/functions/index.js`, `js/freed.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Tests freed 62/62, elevator-verify 19/19. Deploy pending: xtrixFreed with XTRIX_ADMIN_EMAIL set to D.L.'s email via Cloud Shell.
