@@ -18,17 +18,27 @@ const sandbox={console,document:{createElement:()=>({getContext:()=>ctx([])})},
 sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(npcJs,sandbox);
 const S=sandbox.XtrixNpcSprites,N=sandbox.XtrixNpc;
 
-/* art: nine people, idle+walk, real WebP, spec heights, sane size */
-ok(Object.keys(S).join()=== 'office01,office02,office03,office05,security01,bellhop,concierge,housekeeping,guest','nine people');
+/* art: twelve people (v97 adds guest02, guest03, housekeeping02 so
+   Board 3 has seven unique people, no clones), idle+walk, real WebP,
+   spec heights, sane size. Missing new keys fail by name, nothing
+   else in this suite depends on them. */
+ok(Object.keys(S).sort().join()=== 'bellhop,concierge,guest,guest02,guest03,housekeeping,housekeeping02,office01,office02,office03,office05,security01','twelve people');
+['guest02','guest03','housekeeping02'].forEach(k=>
+  ok(!!S[k],'ART MISSING: js/npc-sprites.js key '+k));
 ok([S.office01.h,S.office02.h,S.office03.h,S.office05.h,S.security01.h,S.bellhop.h,S.concierge.h,S.housekeeping.h,S.guest.h].join()===
   '111,110,109,108,113,182,184,178,180','per-person heights');
+ok(['guest02','guest03','housekeeping02'].every(k=>S[k]&&S[k].h>=168&&S[k].h<=192),
+  'ART MISSING/height: new hotel people at honest scale');
+ok(new Set(Object.values(S).map(p=>p.idle.src)).size===Object.keys(S).length&&
+   new Set(Object.values(S).map(p=>p.walk.src)).size===Object.keys(S).length,
+  'no clone art: every person their own idle and walk');
 let bytes=0;
 Object.values(S).forEach(p=>['idle','walk'].forEach(pose=>{
   const m=p[pose].src.match(/^data:image\/webp;base64,(.+)$/);
   ok(!!m&&Buffer.from(m[1],'base64').slice(0,4).toString()==='RIFF',pose+' real webp');
   bytes+=Buffer.from(m[1],'base64').length;
   ok(p[pose].ay>430&&p[pose].ay<455,'sole anchor near 440 embedded px');}));
-ok(bytes>200000&&bytes<450000,'art total reasonable: '+bytes);
+ok(bytes>200000&&bytes<650000,'art total reasonable: '+bytes);
 ok(S.office01.idle.src!==S.office01.walk.src,'idle and walk differ');
 
 /* cast: 7 slots, 5 painted, no duplicate, front lane all painted,
@@ -76,8 +86,13 @@ ok(game.includes('workers:7')===false&&game.includes('var n=LV.workers||7'),'spa
   ok(game.includes(t),'Board1 unchanged: '+t));
 
 /* Board 3 hotel people + fallback + labels */
-ok(b3.includes("CONCIERGE:['concierge',184]")&&b3.includes("HOUSEKEEPING:['housekeeping',178]")&&
-  b3.includes("GUEST:['guest',180]")&&b3.includes("BELLHOP:['bellhop',182]"),'hotel spec heights, all four painted');
+ok(b3.includes("{id:'concierge',role:'CONCIERGE',art:'concierge',h:184}")&&
+  b3.includes("{id:'bellhop',role:'BELLHOP',art:'bellhop',h:182}")&&
+  b3.includes("{id:'guest01',role:'GUEST',art:'guest',h:180}")&&
+  b3.includes("art:'guest02'")&&b3.includes("art:'guest03'")&&
+  b3.includes("{id:'housekeeping01',role:'HOUSEKEEPING',art:'housekeeping',h:178}")&&
+  b3.includes("art:'housekeeping02'"),'seven unique hotel people, role-only labels');
+ok(b3.includes("(spr&&spr.h)||n.h||180"),'draw prefers the sprite own height');
 ok(b3.includes('XtrixNpc.draw(g,hotelArt[0]')&&b3.includes('hotelArt[1],1,'),'hotel painted draw');
 ok(b3.includes('ry=H-90')&&420-90===330,'soles y330');
 ok(b3.includes("run.codeOn?(n.host?'host':'green'):null"),'hotel CODE silhouette, reveal unchanged');

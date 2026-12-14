@@ -471,3 +471,32 @@ the spent count. Hardcoded width/layout tests updated, not
 deleted; new `tests/length-grates.test.js` 97/97, all 28 test
 files green. Painting repetition at 3900 and grate subtlety are
 D.L.'s phone verdict. Full detail in `CHANGE_NOTES.md`.
+
+## 2026-12-14 17:13 CST - Cliff - v97 Board 3 seven unique hotel people
+
+Bruno: D.L. approved Board 3 matching Board 1's seven people a
+floor, three new NPCs first, no clones. `B3_CAST` in
+`js/board3.js`: Concierge, Bellhop, Guest 01/02/03,
+Housekeeping 01/02, unique internal id/art key each
+(`guest02`, `guest03`, `housekeeping02` are the new sprite keys),
+visible labels role only. The draw prefers the sprite's own `h`;
+cast heights are fallback only, flat fallback kept.
+New Cliff art, idle+walk true-alpha WebP, visually checked at game scale: Guest 02 (h180), a woman with long box braids, teal traveling coat and tan crossbody; Guest 03 (h182), an older man with silver hair, moustache, glasses, olive jacket and briefcase; Housekeeping 02 (h179), a bearded man in the same dark-green/cream hotel uniform family, empty hands. Ordinary people, blank name plate, no text/logos/host tell; total NPC art 467,070B.
+
+Slots are Board 1's spread on 3900 with small per-floor offsets
+in `B3_LAYOUTS`, shuffled, +-60 jitter - every slot +-60 stays
+inside the clamp, tightest gap 470 so worst jitter keeps
+neighbours 350 apart. One lane kept on purpose; no fairness
+change smuggled in. Your shared-engine numbers are all
+untouched - chase 297, Trace, sprint heat, v93 intercept, v94
+pass-by, v95 choice, grates, decoys, switchboard. Seven people
+just give `pickHost`, patrol re-possession and the intercept
+real candidates: host >520 at start and at the door, intercept
+band holds a real person on about 67-68% of the floor at spawn,
+fair glitch-in otherwise.
+
+New `tests/board3-npcs.test.js` (unique cast, spacing, host-far,
+intercept/re-possession candidates); hardcoded 4s updated in
+length-grates and npc-ui. All 29 test files green: board3-npcs 87/87, npc-ui 139/139, backend Operator green, syntax clean. D.L.'s
+phone playtest decides the feel. Full detail in
+`CHANGE_NOTES.md`.

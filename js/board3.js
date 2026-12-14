@@ -111,13 +111,13 @@
      objective, and its phone leg is long enough to be opposed. */
   var B3_LAYOUTS={
     1:{world:3900,doorX:2350,phoneX:3780,grate:'stone',grates:[650,1350,2000,2750,3400],
-       terms:[900,1700,3050],cams:[{x:1050,ph:0},{x:1800,ph:2.2},{x:3100,ph:4.1}],slots:[750,1500,2600,3400]},
+       terms:[900,1700,3050],cams:[{x:1050,ph:0},{x:1800,ph:2.2},{x:3100,ph:4.1}],slots:[420,940,1510,2000,2570,3060,3620]},
     2:{world:3900,doorX:2150,phoneX:3800,grate:'guest',grates:[600,1250,1850,2550,3250],
-       terms:[900,1600,2900],cams:[{x:1050,ph:1.1},{x:2350,ph:3.2},{x:3450,ph:5.0}],slots:[800,1500,2700,3500]},
+       terms:[900,1600,2900],cams:[{x:1050,ph:1.1},{x:2350,ph:3.2},{x:3450,ph:5.0}],slots:[450,980,1460,2050,2520,3120,3650]},
     3:{world:3900,doorX:2500,phoneX:3820,grate:'stone',grates:[700,1400,2050,2900,3500],
-       terms:[1000,1750,3200],cams:[{x:1200,ph:.6},{x:2250,ph:2.8},{x:3300,ph:4.7}],slots:[850,1650,3000,3600]},
+       terms:[1000,1750,3200],cams:[{x:1200,ph:.6},{x:2250,ph:2.8},{x:3300,ph:4.7}],slots:[430,930,1520,1990,2590,3060,3600]},
     4:{world:3900,doorX:2250,phoneX:3790,grate:'roof',grates:[600,1300,1950,2700,3400],
-       terms:[950,1650,3050],cams:[{x:1100,ph:0},{x:2150,ph:2.4},{x:3200,ph:4.4}],slots:[750,1550,2850,3550]}};
+       terms:[950,1650,3050],cams:[{x:1100,ph:0},{x:2150,ph:2.4},{x:3200,ph:4.4}],slots:[460,990,1490,2060,2530,3100,3630]}};
   function b3Layout(id){return B3_LAYOUTS[id]||B3_LAYOUTS[1];}
   function b3Props(id){var L=b3Layout(id);return {
     terms:L.terms.map(function(x){return {x:x,hacked:false};}),
@@ -229,17 +229,38 @@
   function withEngine(fn){var S=engineState(),r=fn(S);syncEngine(S);return r;}
   function cutTrace(n){withEngine(function(S){E.cutTrace(S,n);});}
   function possess3(n){withEngine(function(S){E.possess(S,n);});}
-  /* Hotel people patrol like Board 1 workers. Spawn spots are
-     shuffled with jitter (shared-engine fix: fixed spots made the
-     post-patch host always Concierge or Guest, a learnable tell);
-     the engine picks a random ordinary host >520px away. */
+  /* Hotel people patrol like Board 1 workers (D.L., Dec 14 2026:
+     seven unique people a floor, no clones). id/art are internal
+     only - the label over a person stays the role (GUEST,
+     HOUSEKEEPING), never which guest. One lane, as before: lanes
+     would change who reads as reachable, and nothing here needs
+     that fairness change. h is only the fallback if a sprite entry
+     carries no height; the draw prefers the sprite's own h.
+     Slots are Board 1's spread on 3900 (420 to 3620, about 533
+     apart) with small per-floor offsets, shuffled so no role owns
+     a spot (fixed spots made the post-patch host a learnable tell),
+     jittered +-60 like Board 1. Every slot +-60 stays inside the
+     360..world-140 clamp, so the clamp never collapses spacing;
+     the tightest slot gap is 470, so even worst-case jitter keeps
+     neighbours 350 apart. The engine picks a random ordinary host
+     >520px away, and seven people leave it real candidates at the
+     start, at the maintenance door, and for re-possession and the
+     sprint intercept. */
+  var B3_CAST=[
+    {id:'concierge',role:'CONCIERGE',art:'concierge',h:184},
+    {id:'bellhop',role:'BELLHOP',art:'bellhop',h:182},
+    {id:'guest01',role:'GUEST',art:'guest',h:180},
+    {id:'guest02',role:'GUEST',art:'guest02',h:180},
+    {id:'guest03',role:'GUEST',art:'guest03',h:180},
+    {id:'housekeeping01',role:'HOUSEKEEPING',art:'housekeeping',h:178},
+    {id:'housekeeping02',role:'HOUSEKEEPING',art:'housekeeping02',h:178}];
   function spawnHotel(startX){
-    var roles=['CONCIERGE','GUEST','HOUSEKEEPING','BELLHOP'];
     var slots=shuffle(b3Layout(run.floor.id).slots.slice());
-    run.npcs=roles.map(function(r,i){
+    run.npcs=B3_CAST.map(function(c,i){
       var x=Math.max(360,Math.min(run.world-140,
-        slots[i]+(Math.random()*240-120)));
-      return {x:x,dir:Math.random()<0.5?-1:1,role:r,host:false,
+        slots[i]+(Math.random()*120-60)));
+      return {x:x,dir:Math.random()<0.5?-1:1,id:c.id,art:c.art,role:c.role,
+        h:c.h,host:false,
         phase:Math.random()*6,target:x,pauseT:Math.random()*2,
         speed:42+Math.random()*26,moving:false};});
     withEngine(function(S){E.possess(S,E.pickHost(S,null));});
@@ -692,15 +713,16 @@
     run.npcs.forEach(function(n){
       if(n.host&&(run.agent.transformed||run.agent.state==='glitch'))return;
       var nx=n.x-cam;if(nx<-80||nx>W+80)return;
-      /* D.L.'s hotel people at honest scale (Concierge 184,
-         Guest 180, Housekeeping 178, Bellhop 182px crown-to-sole),
+      /* D.L.'s hotel people at honest scale, each person their own
+         sprite (n.art) at that sprite's own crown-to-sole height,
          soles on y330 beside the ~187px Runner, walk bob and mirror
          as Board 1. CODE: green ordinary / red-white host silhouette,
-         labels and reveal unchanged. All four roles painted now;
-         missing/loading art still falls back flat. */
-      var hotelArt={CONCIERGE:['concierge',184],GUEST:['guest',180],
-        HOUSEKEEPING:['housekeeping',178],BELLHOP:['bellhop',182]}[n.role];
-      var painted=hotelArt&&root.XtrixNpc&&
+         labels and reveal unchanged - the label is the role only, so
+         three guests never read as numbered suspects. Missing or
+         loading art still falls back flat. */
+      var spr=root.XtrixNpcSprites&&root.XtrixNpcSprites[n.art];
+      var hotelArt=[n.art,(spr&&spr.h)||n.h||180];
+      var painted=root.XtrixNpc&&
         XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry,n.dir,hotelArt[1],1,
           run.codeOn?(n.host?'host':'green'):null,
           -Math.abs(Math.sin(n.phase||0))*3);
@@ -999,5 +1021,5 @@
   doc.addEventListener('keyup',function(e){kb[e.code]=false;});
   root.XtrixBoard3={open:open,close:close,unlocked:unlocked,
     _state:function(){return state;},_run:function(){return run;},
-    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm},FLOORS:FLOORS};
+    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm},FLOORS:FLOORS};
 })(typeof window!=='undefined'?window:globalThis);

@@ -133,8 +133,8 @@ T('B3 four different layouts',
   T('B3 F'+i+' 5 grates, spacing kept',L.grates.length===5&&
     gaps(L.grates).every(g=>g>=600&&g<=850)&&L.grates[0]-120<=600&&
     L.phoneX-L.grates[4]<=550);
-  T('B3 F'+i+' 3 terminals, 3 cameras, 4 painted people',
-    L.terms.length===3&&L.cams.length===3&&L.slots.length===4);
+  T('B3 F'+i+' 3 terminals, 3 cameras, 7 people',
+    L.terms.length===3&&L.cams.length===3&&L.slots.length===7);
   T('B3 F'+i+' grates clear of terminals/cameras/door/phone',
     L.grates.every(x=>L.terms.every(t=>Math.abs(x-t)>=200)&&
       L.cams.every(c=>Math.abs(x-c.x)>=200)&&Math.abs(x-L.doorX)>=250&&
@@ -299,7 +299,7 @@ T('120x30 at the feet, code-drawn fallback, mirrored tiles kept',
   T('B3 F'+i+' load: 3900, own door/phone/grates, decoys full',
     r.world===3900&&r.doorX===LAY[i].doorX&&r.phoneX===LAY[i].phoneX&&
     r.grates.map(h=>h.x).join()===LAY[i].grates.join()&&r.decoys===2&&
-    r.npcs.length===4);});
+    r.npcs.length===7);});
 T('Board 1 every load path goes through full-decoy loadFloor',
   !gamesrc.includes('carryThrows')&&
   gamesrc.includes('throwsLeft=E.RULES.decoysPerFloor')&&
@@ -325,7 +325,7 @@ T('speeds/gates/timings unchanged',
 T('v95 capability choice source kept',
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes("XtrixCapabilities.has('pointBlank')")&&
-  idx.includes('VERSION v96')&&sw.includes('jack-in-v96'));
+  idx.includes('VERSION v97')&&sw.includes('jack-in-v97'));
 
 console.log('length-grates '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));

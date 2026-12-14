@@ -739,3 +739,33 @@ All `.png`.
   WebP like the Runner/Agent/prop art, and test assignment, host
   indistinguishability, idle/walk, facing flip, both Board 1 lanes, Board 3
   ground line, CODE treatment and fallback before pushing.
+
+## v97 addendum — Board 3 seven unique people (2026-12-14)
+
+The brief above is the v58 record; the hotel roster has since changed.
+D.L. approved Board 3 matching Board 1's seven people a floor, three new
+NPCs first and no clones. The cast in `js/board3.js` (`B3_CAST`) is:
+
+| Internal id | Art key in `js/npc-sprites.js` | Visible label |
+| --- | --- | --- |
+| `concierge` | `concierge` | CONCIERGE |
+| `bellhop` | `bellhop` | BELLHOP |
+| `guest01` | `guest` | GUEST |
+| `guest02` | `guest02` | GUEST |
+| `guest03` | `guest03` | GUEST |
+| `housekeeping01` | `housekeeping` | HOUSEKEEPING |
+| `housekeeping02` | `housekeeping02` | HOUSEKEEPING |
+
+- Ids and art keys are internal only. The label over a person stays the
+  role, so three guests never read as numbered suspects.
+- Each new sprite follows the existing hotel contract: idle + walk,
+  true-alpha WebP data URI, `h` crown-to-sole at honest hotel scale
+  (tests accept 168-192; existing hotel people are 178-184), embedded
+  at half size so 440 embedded px is one person, `ax` body centre and
+  `ay` sole line (430-455), idle and walk sharing that pair scale.
+  The draw prefers the sprite's own `h`; `B3_CAST` heights are only a
+  fallback. Missing or loading art still falls back flat.
+- No clone art: every person their own idle and walk (tested).
+- One lane, as before. Spawn slots are Board 1's spread on the 3900
+  hotel floor with small per-floor offsets, shuffled, jittered +-60;
+  see `B3_LAYOUTS` and `tests/board3-npcs.test.js`.
