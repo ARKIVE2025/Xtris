@@ -233,6 +233,7 @@ window.XtrixFreed=(function(){
     el('freedFormMsg').textContent=(state.cloudOk===false||state.streamOk===false)
       ?'// ship unreachable — the terminal is open, but suggestions cannot load or send right now. SKIP still rides on.':'';
     el('freedTitle').value='';el('freedDetails').value='';
+    elevatorCli(c);
     el('freedSubmit').disabled=false;el('freedSkip').textContent='SKIP — RIDE ON';
     loadSuggestions().then(function(){
       if(el('freedTerminal')&&!el('freedTerminal').classList.contains('hidden')){
@@ -240,6 +241,41 @@ window.XtrixFreed=(function(){
         if(state.streamOk===false&&!el('freedFormMsg').textContent)
           el('freedFormMsg').textContent='// ship unreachable — suggestions cannot load or send right now. SKIP still rides on.';}
     });
+  }
+  /* Cinematic Operator CLI in the car (D.L.): Groq is the Operator,
+     typing line by line, asking for feedback. Scripted fallback. */
+  function elevatorCli(c){
+    var cli=el('freedCli');if(!cli)return;
+    var lines=['> ELEVATOR UPLINK ESTABLISHED','> OPERATOR ON THE LINE.'];
+    cli.textContent='';
+    var li=0;
+    function typeLine(text,done){
+      var i=0;var iv=setInterval(function(){
+        cli.textContent+=text[i++]||'';
+        if(i>=text.length){clearInterval(iv);cli.textContent+='\n';done();}
+      },18);
+    }
+    function next(){
+      if(li<lines.length)typeLine(lines[li++],next);
+      else ask();
+    }
+    function ask(){
+      var fallback='> Talk to me, Runner. What felt wrong in there? Write it below.';
+      var done=false;
+      var timer=setTimeout(function(){if(!done){done=true;typeLine(fallback,function(){});}},2500);
+      try{
+        fetch('https://us-central1-modals-270fa.cloudfunctions.net/xtrixOperator',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({event:'elevator',runner:c.runner||'runnerM',
+            floorNo:c.floorNo||14,floorName:c.floorName||'OFFICE',
+            objective:'escape',trace:0})
+        }).then(function(r){return r.json();}).then(function(d){
+          if(done)return;done=true;clearTimeout(timer);
+          typeLine('> '+(d.text||fallback.slice(2)),function(){});
+        }).catch(function(){if(!done){done=true;clearTimeout(timer);typeLine(fallback,function(){});}});
+      }catch(e){if(!done){done=true;clearTimeout(timer);typeLine(fallback,function(){});}}
+    }
+    next();
   }
   function submitSuggestion(){
     var msg=el('freedFormMsg'),btn=el('freedSubmit');
@@ -395,6 +431,7 @@ window.XtrixFreed=(function(){
       term.innerHTML=
         '<div class="freed-term-head">▼ ELEVATOR // DEVELOPER TERMINAL <span class="freed-dim">the car is moving. so is the code.</span></div>'+
         '<div id="freedCtx" class="freed-dim"></div>'+
+        '<pre id="freedCli" class="freed-cli" aria-live="polite"></pre>'+
         '<div id="freedStream" class="freed-stream" aria-label="Suggestions from Freed players — the code"></div>'+
         '<div class="freed-form">'+
         '<label>WHAT <select id="freedCategory">'+

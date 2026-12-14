@@ -406,7 +406,12 @@ Each note should include:
 - D.L. gameplay gap: users sprinting start-to-end past the Agent. Shared engine sprint heat: 2s grace at normal sprint Trace, then heat rate climbs +7/s per extra second (cap 34/s); heat cools 2.5x when not sprinting. Sim: sprint Trace 2s=3, 4s=20, 6s=65, 8s=100 hunted; walk 8s=4. Applies Board 1 + Board 3 + future running boards. Checked notes + main (v78) immediately before push.
 - SW `jack-in-v79`, version v79. Files: `js/runner-engine.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest feel.
 
-## 2026-12-14 06:52 CST - Bruno - XTRIX floor select developer-only (ARKIVE2025/Xtris)
+## 2026-12-14 06:45 CST - Bruno - XTRIX THROW+ locked until CAPABILITY learned (ARKIVE2025/Xtris)
 
-- D.L.: start page should not list the levels — developers only. FLOOR SELECT details hidden unless Freed (developer mode), rechecked every 3s for sign-in state. Checked notes + main (v80) immediately before push.
-- SW `jack-in-v81`, version v81. Files: `index.html`, `js/main.js`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+- D.L.: level 2 decoy (transports Agent to door) only after Board 2 CAPABILITY lesson; locked until then. throwUpgraded() now requires CAPABILITY done (xtrix-board2-v1 'build') or Freed/dev — passing level 1 no longer unlocks it. Board 3 upgraded flag same gate (was always true). Basic THROW noise decoy unchanged from level 1. Checked notes + main (v79) immediately before push.
+- SW `jack-in-v80`, version v80. Files: `js/game.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 07:00 CST - Bruno - XTRIX elevator Operator CLI (Groq) (ARKIVE2025/Xtris)
+
+- D.L.: Groq during the elevator ride, CLI setup, Operator with game knowledge getting feedback, cinematic. Elevator terminal now types > ELEVATOR UPLINK ESTABLISHED / > OPERATOR ON THE LINE, then a live Groq Operator question (new calm 'elevator' event; canon updated with Chair cycle, CAPABILITY standard, Switchboard, freeing goal), scripted fallback on timeout/offline. Backend source updated — xtrixOperator deploy needed for live lines; fallback works until then. Checked notes + main (v81) immediately before push.
+- SW `jack-in-v82`, version v82. Files: `js/freed.js`, `css/main.css`, `backend/operator/functions/lib/operator.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; deploy xtrixOperator separately.

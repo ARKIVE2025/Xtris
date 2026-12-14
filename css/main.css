@@ -461,3 +461,6 @@
 /* THROW+ after level 1: the upgraded trap reads at a glance */
 .touch-controls button.upgraded{color:#ffd18a;border-color:rgba(255,179,64,.9);
   box-shadow:0 0 14px rgba(255,179,64,.35)}
+.freed-cli{font-family:"Share Tech Mono",monospace;color:#46ff7a;background:rgba(0,20,8,.72);
+border:1px solid rgba(70,255,122,.45);padding:12px 14px;min-height:64px;white-space:pre-wrap;
+text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,140,.12)}
