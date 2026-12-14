@@ -579,16 +579,20 @@
     g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
     var rid=root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';
     var moving=run.moving;
-    /* Standard for every running board (D.L.): full Board 1 pose set */
-    var pose=run.caughtT>=0?'caught':run.hidden?'crouch':
-      run.hacking?'hack':run.sprinting?'run':moving?'walk':'idle';
+    /* Shared Runner pose/animation standard (js/runner-anim.js) */
+    if(!run.anim&&root.XtrixRunnerAnim)run.anim=XtrixRunnerAnim.create();
+    var pose=run.anim?run.anim.update({caught:run.caughtT>=0,hidden:run.hidden,
+      hacking:run.hacking,sprinting:run.sprinting,moving:moving},1/60):
+      (run.caughtT>=0?'caught':moving?'walk':'idle');
+    var off=run.anim?run.anim.offsets(run.step):{bob:bob,sway:0,rot:0,scaleY:1};
     var spr=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
       root.XtrixRunnerSprites[rid][pose];
     var sprImg=spr&&cachedImg('runner:'+rid+':'+pose,spr.src);
     if(sprImg){
-      var sc=.82;g.save();g.translate(rx,ry);g.scale(run.face,1);
+      var sc=.82;g.save();g.translate(rx+off.sway,ry-off.bob);
+      g.rotate(off.rot*run.face);g.scale(run.face,off.scaleY);
       g.shadowColor='rgba(70,255,170,.45)';g.shadowBlur=14;
-      g.drawImage(sprImg,-spr.ax*sc,-spr.ay*sc-(moving?bob:0),
+      g.drawImage(sprImg,-spr.ax*sc,-spr.ay*sc,
         sprImg.naturalWidth*sc,sprImg.naturalHeight*sc);g.restore();
     }else{
       g.save();g.translate(rx,ry-bob);g.scale(run.face,1);

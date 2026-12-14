@@ -370,3 +370,8 @@ Each note should include:
 
 - D.L.: none of the player sprites used other than run; fix all to match Board 1; standard for all boards built on this style. Board 3 runner now uses Board 1 pose priority: caught > crouch (hidden) > hack > run (sprint) > walk (move) > idle. Checked notes + main before push.
 - SW `jack-in-v73`, version v73. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-13 21:10 CST - Bruno - XTRIX shared Runner pose/animation standard (ARKIVE2025/Xtris)
+
+- D.L. approved finishing the sprite standard: new shared `js/runner-anim.js` (XtrixRunnerAnim: Board 1 pose priority + crossfade/lean/squash/breathing/hack tap/caught struggle), Board 3 now draws through it; standard written into docs/XTRIX_RUNNER_ENGINE.md; tests/runner-anim.test.js 10/10. Board 1 keeps its in-engine animation (same poses/values); future boards must use the helper. Checked notes + main (v73) immediately before push.
+- SW `jack-in-v74`, version v74. Files: `js/runner-anim.js`, `js/board3.js`, `index.html`, `sw.js`, `docs/XTRIX_RUNNER_ENGINE.md`, `tests/runner-anim.test.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.

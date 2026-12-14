@@ -1,0 +1,20 @@
+"use strict";
+const fs=require('fs');
+eval(fs.readFileSync(__dirname+'/../js/runner-anim.js','utf8'));
+const A=globalThis.XtrixRunnerAnim;
+let pass=0,fail=0;
+function t(name,cond){if(cond)pass++;else{fail++;console.log('FAIL',name);}}
+t('caught wins',A.pose({caught:true,moving:true})==='caught');
+t('crouch',A.pose({hidden:true})==='crouch');
+t('hack',A.pose({hacking:true,moving:true})==='hack');
+t('search',A.pose({searching:true})==='search');
+t('run',A.pose({sprinting:true,moving:true})==='run');
+t('walk',A.pose({moving:true})==='walk');
+t('idle',A.pose({})==='idle');
+const a=A.create();
+t('anim pose',a.update({moving:true},0.016)==='walk');
+t('offsets finite',isFinite(a.offsets(1).bob));
+const b3=fs.readFileSync(__dirname+'/../js/board3.js','utf8');
+t('board3 uses shared anim',b3.includes('XtrixRunnerAnim'));
+console.log(pass+'/'+(pass+fail)+' runner-anim');
+process.exit(fail?1:0);

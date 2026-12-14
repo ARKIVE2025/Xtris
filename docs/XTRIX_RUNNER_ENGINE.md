@@ -72,3 +72,12 @@ the agent object, and Trace/noise/throws are scalars.
   Trace cut in `levels/levelN.js`.
 - Board 3: one maintenance hide door, trap in place, silent
   phone, switchboard, terminal cut -22, no Freed/cloud yet.
+
+## Player sprite standard (D.L. 2026-12-13)
+
+Every running board uses the full Board 1 Runner pose set via the
+shared helper `js/runner-anim.js` (`XtrixRunnerAnim`): pose priority
+caught > crouch (hidden) > hack/search > run (sprint) > walk (move)
+> idle, with procedural crossfade, lean, squash, breathing idle,
+hack tap, and caught struggle. No board may ship run/idle only.
+Covered by `tests/runner-anim.test.js`.
