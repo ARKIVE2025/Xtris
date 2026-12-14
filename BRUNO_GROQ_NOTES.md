@@ -394,3 +394,19 @@ unchanged (1400 - 9.7xTrace), dash/cooldown/sprintT persisted in
 both adapters, v92 decoy latch and all exemptions kept, chase
 stays 297. Full detail in `CHANGE_NOTES.md`; D.L.'s phone retest
 decides the feel.
+
+## 2026-12-14 13:19 CST - Cliff - v94 decoy pass-by
+
+Bruno: D.L. wants the player able to walk/run by the Agent once
+an eligible decoy has him distracted. Reproduced: touch still
+caught you in the 0.45s flight, travelling and checking, trap
+expiry beside him was an instant catch, and the host transformed
+off the noise on sight/Trace. Shared engine only
+(`decoyDistracted`): protection from the latched eligible throw
+through flight/travel/check/host look/3s trap, no touch, and
+sight/hearing/check-back/transformation/intercept cannot cancel
+it. Still inside 90px at the end = clear-out grace until 90px
+clear or 1.0s, whichever first; camping still gets caught.
+Your POINT-BLANK gate is kept - too close without it grants
+nothing. Chase stays 297, v93 intercept numbers unchanged. Full
+detail in `CHANGE_NOTES.md`; D.L.'s phone retest decides the feel.

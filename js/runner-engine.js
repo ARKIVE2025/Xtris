@@ -27,6 +27,7 @@
     hackTime:2.4,searchTime:2.1,workDecay:0.18,interactRange:72,
     codeMax:100,codeStart:25,codeDrain:25,codeRecharge:8,
     throwDist:300,throwFlight:0.45,noiseLife:10,trapTime:3,decoyGate:150,decoyLook:1.2,
+    decoyPassClear:90,decoyPassGrace:1.0,
     hideBypassDist:560,hideBypassMin:4.0,hideExitGrace:2.8,
     hideTraceCut:35,giveUpTraceCut:35,transformTrace:75,
     pointBlank:72,hostSpawnDist:520,touchDist:30,caughtFreeze:1.7,
@@ -79,7 +80,7 @@
     S.agent={host:w,x:w.x,dir:w.dir,phase:w.phase||0,state:'host',
       transformed:false,glitchT:0,lastSeen:S.player.x,lostT:0,cycle:0,
       target:w.x,bypass:null,seekPhase:'go',seekT:0,seekDir:1,
-      checkX:null,checkbackT:0,trapT:0,hostLookT:0,moving:false};
+      checkX:null,checkbackT:0,trapT:0,hostLookT:0,decoyPass:false,passGraceT:0,moving:false};
     return S.agent;
   }
   function updatePeople(S,dt){
@@ -183,6 +184,19 @@
         S.proj=null;emit(S,'noise');}}
     if(S.noise){S.noise.age+=dt;if(S.noise.age>RULES.noiseLife)S.noise=null;}
   }
+  /* Pass-by (D.L., Dec 14 2026: "Once decoy is thrown, and agent
+     is distracted, player should be able to walk/run by agent").
+     A latched ELIGIBLE decoy distracts from the throw itself -
+     reproduced: a 250px throw in a 297 chase was touch-caught
+     inside the 0.45s flight, and travelling/checking caught you
+     crossing him too. Flight, travelling to the noise, checking
+     it, the host's look and the THROW+ trap all count; a
+     too-close throw grants nothing. */
+  function decoyDistracted(S){
+    var A=S.agent;
+    return !!((S.proj&&S.proj.pull)||(S.noise&&S.noise.pull)||
+      (A&&(A.state==='trapped'||A.hostLookT>0)));
+  }
   /* ---- HIDE IS POWER (D.L., Dec 12) ----
      Behind a door he MUST bypass you. 560px beyond it (clamped),
      no vision/hearing/touch for at least 4s, leaving during it
@@ -259,6 +273,7 @@
     var A=S.agent,P=S.player;
     if(!S.intercept||S.freed||!A||!P)return;
     if(S.cooldown>0)S.cooldown-=dt;
+    if(decoyDistracted(S)||A.passGraceT>0){S.dash=0;return;}
     if(A.x>P.x+60){S.dash=0;return;}
     if(P.hidden)return;
     if(P.moving&&P.dir>0)S.dash+=(P.sprinting?RULES.sprint:RULES.walk)*dt;
@@ -293,6 +308,23 @@
       if(Math.abs(A.x-P.x)<46)A.x=P.x+(A.x<P.x?-46:46);
       syncHost(S);return;
     }
+    /* Distracted = pass-by: no touch, and sight, hearing,
+       check-back, transformation or the intercept cannot cancel
+       it or grab you mid-pass. If you are still beside him
+       (inside 90px) when it ends, a clear-out grace holds him
+       until you are 90px clear or 1.0s passes, whichever is
+       first - camping on him still gets you caught, and normal
+       rules resume the moment you have cleared. */
+    var distracted=decoyDistracted(S);
+    if(A.decoyPass&&!distracted&&!P.hidden&&
+        Math.abs(A.x-P.x)<RULES.decoyPassClear)
+      A.passGraceT=RULES.decoyPassGrace;
+    A.decoyPass=distracted;
+    if(!distracted&&A.passGraceT>0){
+      A.passGraceT-=dt;
+      if(Math.abs(A.x-P.x)>=RULES.decoyPassClear)A.passGraceT=0;
+      else if(A.passGraceT>0){A.moving=false;syncHost(S);return;}
+    }
     /* Trapped is trapped: the full 3s. Nothing cancels it. */
     if(A.state==='trapped'){
       A.trapT-=dt;A.moving=false;
@@ -302,7 +334,8 @@
     updateIntercept(S,dt);A=S.agent;
     var dist=Math.abs(A.x-P.x);
     A.moving=false;
-    if(P.hidden&&!A.bypass&&(A.state==='glitch'||A.state==='chase'||
+    if(distracted){A.bypass=null;A.checkbackT=0;}
+    if(P.hidden&&!distracted&&!A.bypass&&(A.state==='glitch'||A.state==='chase'||
         (A.state==='seek'&&dist<=900)||(A.transformed&&S.hunted&&dist<=760)||dist<=320))
       startBypass(S);
     if(A.bypass){updateBypass(S,dt);syncHost(S);return;}
@@ -318,7 +351,7 @@
       var hears=!P.hidden&&((S.working&&dist<520)||(P.sprinting&&dist<380));
       if(A.hostLookT>0){
         A.hostLookT-=dt;A.moving=false; /* checking the noise, ordinary */
-      }else if(!P.hidden&&(canSee(S,tune(S).sight)||S.trace>=RULES.transformTrace)){
+      }else if(!distracted&&!P.hidden&&(canSee(S,tune(S).sight)||S.trace>=RULES.transformTrace)){
         A.state='glitch';A.glitchT=tune(S).transformTime;
         A.dir=P.x>=A.x?1:-1;emit(S,'glitch');
       }else if(S.noise){
@@ -327,6 +360,8 @@
            beyond behaviour; sight and Trace above still win. */
         if(Math.abs(S.noise.x-A.x)>30)moveToward(A,S.noise.x,82,dt);
         else{S.noise=null;A.hostLookT=1.3;A.moving=false;}
+      }else if(distracted){
+        A.moving=false; /* eligible decoy in flight: no drift, no tell */
       }else if(P.hidden){
         if(Math.abs(A.x-A.target)<10||Math.abs(A.target-P.x)<320)A.target=farPatrolX(S);
         moveToward(A,A.target,tune(S).hostSpeed,dt);
@@ -426,7 +461,8 @@
       moveToward(A,A.target,100,dt);
     }
     syncHost(S);
-    if(Math.abs(A.x-P.x)<RULES.touchDist&&!P.hidden){
+    if(!distracted&&!decoyDistracted(S)&&!(A.passGraceT>0)&&
+        Math.abs(A.x-P.x)<RULES.touchDist&&!P.hidden){
       S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
       emit(S,'caught');
     }
@@ -451,6 +487,7 @@
     updatePeople:updatePeople,movePlayer:movePlayer,cameraX:cameraX,
     onCamera:onCamera,updateTrace:updateTrace,toggleCode:toggleCode,
     updateCode:updateCode,decoyPull:decoyPull,throwDecoy:throwDecoy,updateDecoy:updateDecoy,
+    decoyDistracted:decoyDistracted,
     startBypass:startBypass,unhide:unhide,hideAt:hideAt,
     updateBypass:updateBypass,dashLimit:dashLimit,
     updateIntercept:updateIntercept,updateAgent:updateAgent,
