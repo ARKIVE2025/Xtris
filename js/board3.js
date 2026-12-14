@@ -537,13 +537,13 @@
       if(run.agent&&n.host)return;
       var nx=n.x-cam;if(nx<-80||nx>W+80)return;
       /* D.L.'s hotel people at honest scale (Concierge 184,
-         Housekeeping 178, Bellhop 182px crown-to-sole), soles on
-         y330 beside the ~187px Runner, walk bob and mirror as
-         Board 1. CODE: green ordinary / red-white host silhouette,
-         labels and reveal unchanged. Guest has no art yet and keeps
-         the flat figure; missing/loading art falls back flat too. */
-      var hotelArt={CONCIERGE:['concierge',184],HOUSEKEEPING:['housekeeping',178],
-        BELLHOP:['bellhop',182]}[n.role];
+         Guest 180, Housekeeping 178, Bellhop 182px crown-to-sole),
+         soles on y330 beside the ~187px Runner, walk bob and mirror
+         as Board 1. CODE: green ordinary / red-white host silhouette,
+         labels and reveal unchanged. All four roles painted now;
+         missing/loading art still falls back flat. */
+      var hotelArt={CONCIERGE:['concierge',184],GUEST:['guest',180],
+        HOUSEKEEPING:['housekeeping',178],BELLHOP:['bellhop',182]}[n.role];
       var painted=hotelArt&&root.XtrixNpc&&
         XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry,n.dir,hotelArt[1],1,
           run.code>0?(n.host?'host':'green'):null,

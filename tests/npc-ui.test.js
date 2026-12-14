@@ -18,10 +18,10 @@ const sandbox={console,document:{createElement:()=>({getContext:()=>ctx([])})},
 sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(npcJs,sandbox);
 const S=sandbox.XtrixNpcSprites,N=sandbox.XtrixNpc;
 
-/* art: eight people, idle+walk, real WebP, spec heights, sane size */
-ok(Object.keys(S).join()=== 'office01,office02,office03,office05,security01,bellhop,concierge,housekeeping','eight people');
-ok([S.office01.h,S.office02.h,S.office03.h,S.office05.h,S.security01.h,S.bellhop.h,S.concierge.h,S.housekeeping.h].join()===
-  '111,110,109,108,113,182,184,178','per-person heights');
+/* art: nine people, idle+walk, real WebP, spec heights, sane size */
+ok(Object.keys(S).join()=== 'office01,office02,office03,office05,security01,bellhop,concierge,housekeeping,guest','nine people');
+ok([S.office01.h,S.office02.h,S.office03.h,S.office05.h,S.security01.h,S.bellhop.h,S.concierge.h,S.housekeeping.h,S.guest.h].join()===
+  '111,110,109,108,113,182,184,178,180','per-person heights');
 let bytes=0;
 Object.values(S).forEach(p=>['idle','walk'].forEach(pose=>{
   const m=p[pose].src.match(/^data:image\/webp;base64,(.+)$/);
@@ -77,12 +77,12 @@ ok(game.includes('workers:7')===false&&game.includes('var n=LV.workers||7'),'spa
 
 /* Board 3 hotel people + fallback + labels */
 ok(b3.includes("CONCIERGE:['concierge',184]")&&b3.includes("HOUSEKEEPING:['housekeeping',178]")&&
-  b3.includes("BELLHOP:['bellhop',182]"),'hotel spec heights');
+  b3.includes("GUEST:['guest',180]")&&b3.includes("BELLHOP:['bellhop',182]"),'hotel spec heights, all four painted');
 ok(b3.includes('XtrixNpc.draw(g,hotelArt[0]')&&b3.includes('hotelArt[1],1,'),'hotel painted draw');
 ok(b3.includes('ry=H-90')&&420-90===330,'soles y330');
 ok(b3.includes("run.code>0?(n.host?'host':'green'):null"),'hotel CODE silhouette, reveal unchanged');
 ok(b3.includes("n.role==='HOUSEKEEPING'?'#274b63'")&&b3.includes('painted?ry-hotelArt[1]-10:ry-140')&&
-  !b3.includes("GUEST:["),'Guest flat, fallback + labels kept');
+  b3.includes("n.moving===false?'idle':'walk'"),'fallback + labels + poses kept');
 ok(b3.includes("{x:1650,dir:1,role:'HOUSEKEEPING',host:true}"),'fixed host rule untouched in art pass');
 
 /* Board 3 UI = Level 1 components, labels and order */
@@ -114,7 +114,7 @@ ok(!b3.includes('/* Trace bar */')&&b3.includes('paintRunUi();'),'canvas HUD gon
 ['world:2600,doorX:1900,phoneX:2450','run.trace>=55','196*dt','a.timer=3','run.trace-35',
  'xtrix-board3-lines','time:75,need:6','completeBoard(3)','55*dt'].forEach(t=>
   ok(b3.includes(t),'Board3 rules unchanged: '+t));
-ok(idx.includes('js/npc-sprites.js?v=62')&&sw.includes("'js/npc-sprites.js'")&&
-  sw.includes('jack-in-v62')&&idx.includes('VERSION v62')&&idx.includes('js/board2.js?v=62'),
-  'v62 consistent + precached');
+ok(idx.includes('js/npc-sprites.js?v=63')&&sw.includes("'js/npc-sprites.js'")&&
+  sw.includes('jack-in-v63')&&idx.includes('VERSION v63')&&idx.includes('js/board2.js?v=63'),
+  'v63 consistent + precached');
 console.log(`npc-ui ${n-f}/${n} art=${bytes}B`);process.exit(f?1:0);
