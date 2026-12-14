@@ -26,27 +26,29 @@ const r={x:560,terms:P.b3Props().terms};
 ok(P.nearTerm(r)===r.terms[0],'terminal in reach');
 r.x=700;ok(!P.nearTerm(r),'out of reach');
 r.x=560;r.terms[0].hacked=true;ok(!P.nearTerm(r),'hacked terminal is one-time');
-/* Trace math at Level 1 numbers: camera alone can reach the 55
-   trigger on a careless stand, one hack (-22) keeps a careful run under */
-ok(5.5*10>=55,'careless camera stand reaches Agent trigger');
-ok(24+5.5*4-22<55,'careful run with one hack stays under');
+/* Trace math at Level 1 numbers (v67: host transforms on sight or
+   Trace 75): a careless camera stand reaches it, one hack (-22)
+   keeps a careful run under */
+ok(5.5*14>=75,'careless camera stand reaches Agent trigger');
+ok(24+5.5*4-22<75,'careful run with one hack stays under');
 
 /* wiring */
 ["'terminalHacked':'terminalActive'","'cameraCeiling'","'decoy'",
- "run.hackP+=dt/2.4","run.trace-22","dt*5.5","<72","!run.hidden&&run.cams.some",
- "runKeys.enter&&!term","if(!hacking)","HOLD HACK","HACKING",
+ "run.hackP+=dt/2.4","cutTrace(22)","dt*5.5","<72","!run.hidden&&run.cams.some",
+ "inEnter()&&!term","!run.hacking","HOLD HACK","HACKING",
  "'BURNED':'TERMINAL'","'MAINTENANCE'","'ESCAPE'","'CAM'",
- "runKeys.enter=false"].forEach(t=>ok(js.includes(t),'wired: '+t));
+ "inEnter()&&term"].forEach(t=>ok(js.includes(t),'wired: '+t));
 ok(!js.includes('b3-ctl')&&js.includes("term?'HACK':'ENTER'"),'no new button: ENTER/HACK contextual in Level 1 slot');
 ok(!js.includes('hideDoorOffice')&&js.includes("b3Img('door')"),'hotel maintenance door kept');
 /* fallbacks kept for every reused sprite */
 ok(js.includes("if(!drawProp(g,tm.hacked")&&js.includes("if(!drawProp(g,'cameraCeiling'")
   &&js.includes("if(!drawProp(g,'decoy'"),'code-drawn fallbacks');
-/* untouched: switchboard, lines, save, Agent, HIDE/THROW */
+/* hotel kept; Agent/HIDE/THROW are Board 1 numbers (v67) */
 ["xtrix-board3-lines","world:2600,doorX:1900,phoneX:2450","time:75,need:6",
- "time:60,need:8","state.time-4","run.trace>=55","196*dt","run.trace-35",
- "a.timer=3","completeBoard(3)","dests:shuffle(f.dests)"].forEach(t=>
+ "time:60,need:8","state.time-4","run.trace>=75","run.hunted?188:196","cutTrace(35)",
+ "a.trapT=3","completeBoard(3)","dests:shuffle(f.dests)"].forEach(t=>
   ok(js.includes(t),'unchanged: '+t));
 ok(!/terms.*patched|patched.*hacked/.test(js),'terminals never gate patching');
-ok(sw.includes("jack-in-v63")&&idx.includes('board3.js?v=63')&&idx.includes('VERSION v63'),'v63 consistent');
+const v=sw.match(/jack-in-(v\d+)/)[1];
+ok(idx.includes('board3.js?v='+v.slice(1))&&idx.includes('VERSION '+v),'version consistent with SW');
 console.log(`board3-props ${n-f}/${n}`);process.exit(f?1:0);

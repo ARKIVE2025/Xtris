@@ -13,9 +13,9 @@ ok(!js.includes('.72),rgba(1,8,5,.88)'),'faded wash removed');
 ok(js.includes('XtrixRunnerSprites')&&js.includes('XtrixPropSprites'),'real Runner + phone sprites');
 ok(css.includes('prefers-reduced-motion'),'reduced motion');
 ok(css.includes('pointer-events:none'),'vignette never blocks controls');
-/* gameplay / rules / save / controls exactly as Bruno v56 */
+/* hotel objective / save / controls kept; running rules are Board 1 (v67) */
 ["xtrix-board3-lines","world:2600,doorX:1900,phoneX:2450","time:75,need:6","time:70,need:8",
- "time:65,need:10","time:60,need:8","state.time-4","runKeys.shift?330:215",
+ "time:65,need:10","time:60,need:8","state.time-4","run.sprinting?296:182",
  "Math.abs(run.x-run.doorX)<70","Math.abs(run.x-run.phoneX)<70","completeBoard(3)",
  'id="b3L"','id="b3R"','>ENTER</button>'].forEach(t=>ok(js.includes(t),'unchanged: '+t));
 console.log(`board3-graphics ${n-f}/${n}`);process.exit(f?1:0);

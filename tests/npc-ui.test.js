@@ -80,10 +80,11 @@ ok(b3.includes("CONCIERGE:['concierge',184]")&&b3.includes("HOUSEKEEPING:['house
   b3.includes("GUEST:['guest',180]")&&b3.includes("BELLHOP:['bellhop',182]"),'hotel spec heights, all four painted');
 ok(b3.includes('XtrixNpc.draw(g,hotelArt[0]')&&b3.includes('hotelArt[1],1,'),'hotel painted draw');
 ok(b3.includes('ry=H-90')&&420-90===330,'soles y330');
-ok(b3.includes("run.code>0?(n.host?'host':'green'):null"),'hotel CODE silhouette, reveal unchanged');
+ok(b3.includes("run.codeOn?(n.host?'host':'green'):null"),'hotel CODE silhouette, reveal unchanged');
 ok(b3.includes("n.role==='HOUSEKEEPING'?'#274b63'")&&b3.includes('painted?ry-hotelArt[1]-10:ry-140')&&
   b3.includes("n.moving===false?'idle':'walk'"),'fallback + labels + poses kept');
-ok(b3.includes("{x:1650,dir:1,role:'HOUSEKEEPING',host:true}"),'fixed host rule untouched in art pass');
+ok(b3.includes('function spawnHotel')&&b3.includes('>520')&&
+  !b3.includes("role:'HOUSEKEEPING',host:true"),'random host, spawned far (v64/v67)');
 
 /* Board 3 UI = Level 1 components, labels and order */
 ['class="game-hud"','class="hud-top"','btn panic','class="trace-wrap"','class="tracebar"',
@@ -106,15 +107,17 @@ ok(main.includes('.touch-controls button{width:52px;height:52px')&&
   main.includes('button.pill{height:46px'),'targets >=44px in smallest layout');
 ok(b3css.includes('orientation:portrait')&&b3css.includes('flex-wrap:wrap')&&
   b3css.includes('object-fit:contain'),'portrait wraps, canvas undistorted');
-ok(b3.includes('run.hackP+=dt/2.4')&&b3.includes('runKeys.enter&&!term')&&
+ok(b3.includes('run.hackP+=dt/2.4')&&b3.includes('inEnter()&&!term')&&
   b3.includes("artBg('board')")&&b3.includes('b3-grid'),'hold-HACK and switchboard preserved');
-ok(b3.includes('run.code>0?Math.max(0,run.code/4*100):100')&&
-  b3.includes('run.code=run.code>0?0:4'),'CODE bar presentation, rule unchanged');
+ok(b3.includes('u.codeBar.style.width=run.codeCharge')&&
+  b3.includes('run.codeCharge>=25')&&b3.includes('codeCharge-25*dt'),
+  'CODE bar is the Board 1 charge (v67)');
 ok(!b3.includes('/* Trace bar */')&&b3.includes('paintRunUi();'),'canvas HUD gone');
-['world:2600,doorX:1900,phoneX:2450','run.trace>=55','196*dt','a.timer=3','run.trace-35',
- 'xtrix-board3-lines','time:75,need:6','completeBoard(3)','55*dt'].forEach(t=>
-  ok(b3.includes(t),'Board3 rules unchanged: '+t));
-ok(idx.includes('js/npc-sprites.js?v=63')&&sw.includes("'js/npc-sprites.js'")&&
-  sw.includes('jack-in-v63')&&idx.includes('VERSION v63')&&idx.includes('js/board2.js?v=63'),
-  'v63 consistent + precached');
+['world:2600,doorX:1900,phoneX:2450','run.trace>=75','run.hunted?188:196','a.trapT=3','cutTrace(35)',
+ 'xtrix-board3-lines','time:75,need:6','completeBoard(3)','speed:42+Math.random()*26'].forEach(t=>
+  ok(b3.includes(t),'Board3 hotel kept, rules Board 1: '+t));
+const _v=sw.match(/jack-in-(v\d+)/)[1];
+ok(idx.includes('js/npc-sprites.js?v='+_v.slice(1))&&sw.includes("'js/npc-sprites.js'")&&
+  idx.includes('VERSION '+_v)&&idx.includes('js/board2.js?v='+_v.slice(1)),
+  'version consistent with SW + precached');
 console.log(`npc-ui ${n-f}/${n} art=${bytes}B`);process.exit(f?1:0);
