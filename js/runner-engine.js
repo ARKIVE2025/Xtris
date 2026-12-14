@@ -13,13 +13,12 @@
 (function(root){
   var RULES={
     walk:182,sprint:296,decoysPerFloor:2,
-    /* Agent speed up (D.L., Dec 14 2026): transformed chase
-       196 -> 225, hunted 188 -> 216 (about 15%). Still slower than
-       the 296 sprint so escape stays possible, faster than the 182
-       walk. Host and NPC speeds untouched - no tell. Decoy, seek,
-       bypass and patrol paces stay, so hide grace and the full 3s
-       trap keep their windows. */
-    agentChase:225,agentHunted:216,
+    /* Agent speed (D.L., Dec 14 2026): transformed chase 297,
+       1 faster than the player's 296 sprint - a straight sprint no
+       longer opens distance. Hunted stays 216. Host and NPC speeds
+       untouched - no tell. Decoy, seek, bypass and patrol paces
+       stay, so hide grace and the full 3s trap keep their windows. */
+    agentChase:297,agentHunted:216,
     traceBase:0.5,traceWorking:1.7,traceSprint:0.9,traceCode:1.5,
     /* Sprint heat (D.L.): short bursts fine; sustained sprinting
        spikes Trace hard so nobody sprints a whole board past him. */

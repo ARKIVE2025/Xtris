@@ -19,20 +19,20 @@ function state(opts){
 }
 const step=(S,sec)=>{for(let i=0;i<Math.round(sec*20);i++)E.updateAgent(S,.05)};
 
-/* speeds: chase 196->225, hunted 188->216, player/host untouched */
-T('chase 225 hunted 216',E.RULES.agentChase===225&&E.RULES.agentHunted===216);
+/* speeds: chase 297 (D.L. Dec 14), hunted 216, player/host untouched */
+T('chase 297 hunted 216',E.RULES.agentChase===297&&E.RULES.agentHunted===216);
 T('player walk/sprint unchanged',E.RULES.walk===182&&E.RULES.sprint===296);
-T('faster than walk, slower than sprint',
-  E.RULES.agentChase>182&&E.RULES.agentChase<296&&E.RULES.agentHunted>182&&E.RULES.agentHunted<296);
+T('chase 1 faster than sprint, hunted unchanged below it',
+  E.RULES.agentChase===E.RULES.sprint+1&&E.RULES.agentHunted>182&&E.RULES.agentHunted<296);
 T('host speeds untouched',[58,64,78,72].every((v,i)=>E.RULES.floors[i+1].hostSpeed===v));
 {const S=state();Object.assign(S.agent,{x:700,transformed:true,state:'chase',lastSeen:1000,dir:1});
- E.updateAgent(S,.05);T('chase moves at 225',Math.abs(S.agent.x-(700+225*.05))<.01);}
+ E.updateAgent(S,.05);T('chase moves at 297',Math.abs(S.agent.x-(700+297*.05))<.01);}
 {const S=state({hunted:true,trace:100});Object.assign(S.agent,{x:700,transformed:true,state:'chase',lastSeen:1000,dir:1});
  E.updateAgent(S,.05);T('hunted moves at 216',Math.abs(S.agent.x-(700+216*.05))<.01);}
-/* sprint still opens the gap; walking does not */
+/* straight sprint no longer opens distance (297 vs 296); walking does not */
 {const S=state();Object.assign(S.agent,{x:800,transformed:true,state:'chase',lastSeen:1000,dir:1});
  for(let i=0;i<40;i++){E.movePlayer(S,1,true,.05);S.agent.lastSeen=S.player.x;E.updateAgent(S,.05);}
- T('2s sprint escapes the faster Agent',!S.caught&&S.player.x-S.agent.x>200);}
+ T('2s sprint gap shrinks, not caught from 200',!S.caught&&S.player.x-S.agent.x<200&&S.player.x-S.agent.x>190);}
 {const S=state();Object.assign(S.agent,{x:900,transformed:true,state:'chase',lastSeen:1000,dir:1});
  for(let i=0;i<80&&!S.caught;i++){E.movePlayer(S,1,false,.05);S.agent.lastSeen=S.player.x;E.updateAgent(S,.05);}
  T('walking away gets caught',!!S.caught);}
@@ -72,7 +72,7 @@ T('capability steps/scenes intact',B.level('build').steps.length===7&&B.CAP_SCEN
 const b2=read('js/board2.js'),eng=read('js/runner-engine.js');
 T('locked chip rendered, not a button',b2.includes("el('div','cap-locked')"));
 T('engine never reads faster run',!/faster-run|FASTER RUN/.test(eng));
-T('v90 version/cache',idx.includes('VERSION v90')&&sw.includes("jack-in-v90"));
+T('v91 version/cache',idx.includes('VERSION v91')&&sw.includes("jack-in-v91"));
 
 console.log('fpv-speed '+(n-f)+'/'+n);
 process.exit(f?1:0);

@@ -360,3 +360,12 @@ before pushing. Full detail in `CHANGE_NOTES.md`. Short version:
 - The stale suites from v80/v87 are updated; all 24 suites green.
 
 D.L.'s phone playtest still decides the car look and Agent feel.
+
+## 2026-12-14 12:41 CST - Cliff - v91 Agent chase 297
+
+Bruno: D.L. moved the transformed Agent chase to 297 in the shared
+engine (was 225). Hunted stays 216, player sprint stays 296 - so a
+straight sprint no longer opens distance; that is D.L.'s chosen
+number, do not soften it. Host/NPC speeds, sprint heat, and locked
+FASTER RUN unchanged. Speed tests updated to the new rule.
+D.L.'s phone playtest still decides the feel.

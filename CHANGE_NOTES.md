@@ -480,3 +480,10 @@ Each note should include:
 - Stale-test cleanup Bruno asked for: board2 seven scenes, capability Point-Blank step, howto Chair copy (plus one missed stale line in `index.html`), throw/board3 v80 Capability gate, board3 v90 speeds, cache queries aligned to v90.
 - SW `jack-in-v90`, version v90. Files: `js/elevator-art.js`, `js/game.js`, `js/runner-engine.js`, `js/board2.js`, `css/board2.css`, `index.html`, `sw.js`, `tests/fpv-speed.test.js`, stale updates in `tests/board2.test.js`, `tests/capability.test.js`, `tests/howto.test.js`, `tests/throw.test.js`, `tests/board3-gameplay.test.js`, `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md`.
 - Tests: all 24 suites green (fpv-speed 29/29, elevator-verify 19/19, capability 27/27, board3-gameplay 66/66, runner-engine 33/33, throw 15/15, howto 24/24, backend Operator green). Door geometry mock-rendered and checked. Tests do not prove look or feel: D.L. phone playtest needed for the car, counter, Agent pressure, locked chip.
+
+## 2026-12-14 12:41 CST - Cliff - XTRIX Agent chase 297 (ARKIVE2025/Xtris)
+
+- Notes checked first (`CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md`, current `main` v90 `1e1757a`); main re-checked immediately before push. D.L.: "Move the agent sprint for agent chase to 297"
+- Shared engine only: transformed Agent chase 225 -> 297 (`RULES.agentChase`), Board 1 + Board 3 + future running boards. That is 1 faster than the player's 296 sprint, so a straight sprint no longer opens distance. Hunted stays 216; player walk/sprint, host/NPC speeds, decoy/seek/bypass/patrol paces, sprint heat, and locked FASTER RUN unchanged.
+- SW `jack-in-v91`, version v91. Files: `js/runner-engine.js`, `tests/fpv-speed.test.js`, `tests/board3-gameplay.test.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md`.
+- Tests: all 24 suites green (fpv-speed 29/29, board3-gameplay 66/66, runner-engine 33/33, lobby 25/25, throw 15/15, backend Operator green). D.L. phone playtest still decides the feel, especially Lobby final run and Board 3 escape.
