@@ -579,9 +579,10 @@
     g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
     var rid=root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';
     var moving=run.moving;
+    var pose=run.caughtT>=0?'caught':(moving?'run':'idle');
     var spr=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
-      root.XtrixRunnerSprites[rid][moving?'run':'idle'];
-    var sprImg=spr&&cachedImg('runner:'+rid+':'+(moving?'run':'idle'),spr.src);
+      root.XtrixRunnerSprites[rid][pose];
+    var sprImg=spr&&cachedImg('runner:'+rid+':'+pose,spr.src);
     if(sprImg){
       var sc=.82;g.save();g.translate(rx,ry);g.scale(run.face,1);
       g.shadowColor='rgba(70,255,170,.45)';g.shadowBlur=14;
