@@ -400,3 +400,8 @@ Each note should include:
 
 - D.L. approved cycle fix, held until sync after Cliff v77. Board 1 clear -> ACT 2 now returnToChair(1), resetting the one-lesson visit; Board 3 unlocks after the first Chair lesson (any program done) instead of all four. Cycle: Board 1 -> Chair (one lesson) -> Board 3 -> Chair (next lesson) until all options used; CAPABILITY always open. Synced Cliff v77 first, checked notes + main immediately before push.
 - SW `jack-in-v78`, version v78. Files: `js/main.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest. Note Cliff v77 backends still awaiting deploy (admin counts + Board 2 Groq wording).
+
+## 2026-12-14 06:40 CST - Bruno - XTRIX sprint heat Trace spike (ARKIVE2025/Xtris)
+
+- D.L. gameplay gap: users sprinting start-to-end past the Agent. Shared engine sprint heat: 2s grace at normal sprint Trace, then heat rate climbs +7/s per extra second (cap 34/s); heat cools 2.5x when not sprinting. Sim: sprint Trace 2s=3, 4s=20, 6s=65, 8s=100 hunted; walk 8s=4. Applies Board 1 + Board 3 + future running boards. Checked notes + main (v78) immediately before push.
+- SW `jack-in-v79`, version v79. Files: `js/runner-engine.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest feel.

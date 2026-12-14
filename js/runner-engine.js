@@ -14,6 +14,9 @@
   var RULES={
     walk:182,sprint:296,decoysPerFloor:2,
     traceBase:0.5,traceWorking:1.7,traceSprint:0.9,traceCode:1.5,
+    /* Sprint heat (D.L.): short bursts fine; sustained sprinting
+       spikes Trace hard so nobody sprints a whole board past him. */
+    sprintGrace:2.0,sprintHeatRate:7,sprintHeatMax:34,sprintCoolRate:2.5,
     traceCamera:5.5,cameraRange:72,cameraSweep:150,cameraRate:0.7,
     hackTime:2.4,searchTime:2.1,workDecay:0.18,interactRange:72,
     codeMax:100,codeStart:25,codeDrain:25,codeRecharge:8,
@@ -105,10 +108,15 @@
   /* Trace: no decay. Returns true the frame it finds you. */
   function updateTrace(S,dt,opts){
     opts=opts||{};var found=false;
+    if(S.player.sprinting)S.sprintT=(S.sprintT||0)+dt;
+    else S.sprintT=Math.max(0,(S.sprintT||0)-dt*RULES.sprintCoolRate);
+    var heat=S.sprintT>RULES.sprintGrace?
+      Math.min(RULES.sprintHeatMax,(S.sprintT-RULES.sprintGrace)*RULES.sprintHeatRate):0;
+    S.sprintHeat=heat;
     if(!S.hunted&&!opts.frozen){
       S.trace=Math.min(100,S.trace+dt*RULES.traceBase+
         (opts.working?dt*RULES.traceWorking:0)+
-        (S.player.sprinting?dt*RULES.traceSprint:0));
+        (S.player.sprinting?dt*(RULES.traceSprint+heat):0));
       if(S.trace>=100){S.hunted=true;found=true;}
     }
     if(opts.onCam&&!opts.frozen){
