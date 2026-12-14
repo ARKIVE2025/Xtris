@@ -365,3 +365,8 @@ Each note should include:
 
 - D.L.: when caught, the sprite the player should turn to doesn't show. Board 3 runner pose was only run/idle; now caughtT>=0 uses the Runner 'caught' sprite pose like Board 1. Checked notes + main (v71) immediately before push.
 - SW `jack-in-v72`, version v72. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-13 20:55 CST - Bruno - XTRIX Board 3 full player sprite poses (ARKIVE2025/Xtris)
+
+- D.L.: none of the player sprites used other than run; fix all to match Board 1; standard for all boards built on this style. Board 3 runner now uses Board 1 pose priority: caught > crouch (hidden) > hack > run (sprint) > walk (move) > idle. Checked notes + main before push.
+- SW `jack-in-v73`, version v73. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.

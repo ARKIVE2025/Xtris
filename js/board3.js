@@ -579,7 +579,9 @@
     g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
     var rid=root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';
     var moving=run.moving;
-    var pose=run.caughtT>=0?'caught':(moving?'run':'idle');
+    /* Standard for every running board (D.L.): full Board 1 pose set */
+    var pose=run.caughtT>=0?'caught':run.hidden?'crouch':
+      run.hacking?'hack':run.sprinting?'run':moving?'walk':'idle';
     var spr=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
       root.XtrixRunnerSprites[rid][pose];
     var sprImg=spr&&cachedImg('runner:'+rid+':'+pose,spr.src);
