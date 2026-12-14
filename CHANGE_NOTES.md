@@ -415,3 +415,8 @@ Each note should include:
 
 - D.L.: Groq during the elevator ride, CLI setup, Operator with game knowledge getting feedback, cinematic. Elevator terminal now types > ELEVATOR UPLINK ESTABLISHED / > OPERATOR ON THE LINE, then a live Groq Operator question (new calm 'elevator' event; canon updated with Chair cycle, CAPABILITY standard, Switchboard, freeing goal), scripted fallback on timeout/offline. Backend source updated — xtrixOperator deploy needed for live lines; fallback works until then. Checked notes + main (v81) immediately before push.
 - SW `jack-in-v82`, version v82. Files: `js/freed.js`, `css/main.css`, `backend/operator/functions/lib/operator.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; deploy xtrixOperator separately.
+
+## 2026-12-14 07:05 CST - Bruno - XTRIX red pill elevator framing (ARKIVE2025/Xtris)
+
+- D.L.: elevator CLI/feedback is only for those who want to give feedback or be Freed — red pill / blue pill. Terminal header now 🔴 RED PILL // DEVELOPER TERMINAL; CLI opens > RED PILL TAKEN. Regular players never see it. Checked notes + main (v82) before push.
+- SW `jack-in-v83`, version v83. Files: `js/freed.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review.

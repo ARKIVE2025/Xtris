@@ -246,7 +246,7 @@ window.XtrixFreed=(function(){
      typing line by line, asking for feedback. Scripted fallback. */
   function elevatorCli(c){
     var cli=el('freedCli');if(!cli)return;
-    var lines=['> ELEVATOR UPLINK ESTABLISHED','> OPERATOR ON THE LINE.'];
+    var lines=['> RED PILL TAKEN. ELEVATOR UPLINK ESTABLISHED','> OPERATOR ON THE LINE.'];
     cli.textContent='';
     var li=0;
     function typeLine(text,done){
@@ -429,7 +429,7 @@ window.XtrixFreed=(function(){
       term.setAttribute('role','dialog');
       term.setAttribute('aria-label','Elevator developer terminal');
       term.innerHTML=
-        '<div class="freed-term-head">▼ ELEVATOR // DEVELOPER TERMINAL <span class="freed-dim">the car is moving. so is the code.</span></div>'+
+        '<div class="freed-term-head">🔴 RED PILL // DEVELOPER TERMINAL <span class="freed-dim">the car is moving. so is the code.</span></div>'+
         '<div id="freedCtx" class="freed-dim"></div>'+
         '<pre id="freedCli" class="freed-cli" aria-live="polite"></pre>'+
         '<div id="freedStream" class="freed-stream" aria-label="Suggestions from Freed players — the code"></div>'+
