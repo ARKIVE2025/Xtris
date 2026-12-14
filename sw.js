@@ -1,11 +1,11 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v60';
+var CACHE='jack-in-v61';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css','css/board2.css','css/board3.css',
   'levels/level1.js','levels/level2.js','levels/level3.js','levels/level4.js',
-  'js/save.js','js/firebase-config.js','js/freed.js','js/runner-art.js','js/characters.js','js/runner-sprites.js','js/agent-sprites.js','js/phone.js','js/operator-live.js','js/ship.js','js/overlay.js','js/game.js','js/controls.js','js/pause.js','js/levelselect.js','js/intro.js','js/comic.js','js/comic-art.js','js/prop-sprites.js','js/main.js','js/board2.js','js/board2-art.js','js/board3.js','js/board3-art.js','js/music.js','js/settings-sfx.js',
+  'js/save.js','js/firebase-config.js','js/freed.js','js/runner-art.js','js/characters.js','js/runner-sprites.js','js/agent-sprites.js','js/phone.js','js/operator-live.js','js/ship.js','js/overlay.js','js/game.js','js/controls.js','js/pause.js','js/levelselect.js','js/intro.js','js/comic.js','js/comic-art.js','js/prop-sprites.js','js/npc-sprites.js','js/main.js','js/board2.js','js/board2-art.js','js/board3.js','js/board3-art.js','js/music.js','js/settings-sfx.js',
   'assets/icon.svg','assets/xtrix-logo.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','assets/ship-bridge.svg','assets/operator-chair.svg','assets/cybermatrix.mp3.b64'
 ];
 self.addEventListener('install',function(e){

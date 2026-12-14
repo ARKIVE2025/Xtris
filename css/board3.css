@@ -51,10 +51,6 @@
 .b3-msg{text-align:center;color:#9fd8b4;letter-spacing:.06em;margin:14px 0 0}
 
 .b3-run{width:100%;height:auto;display:block;margin-top:14px;border:1px solid rgba(70,255,122,.4);background:#03150d}
-.b3-controls{display:flex;gap:14px;justify-content:center;margin-top:14px}
-.b3-ctl{min-width:92px;padding:18px 22px;font-family:inherit;font-size:1.05rem;cursor:pointer;
-  background:rgba(0,40,22,.8);color:#d6ffe0;border:1px solid rgba(70,255,122,.6);touch-action:none;user-select:none}
-.b3-ctl:active{background:rgba(0,255,140,.3)}
 
 /* Cinematic treatment (graphics only): vignette + subtle film grain
    over the art, never over the controls' hit areas. */
@@ -79,3 +75,25 @@
 .b3-head{background:rgba(2,14,8,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .b3-msg{background:rgba(0,5,3,.72);padding:8px 12px;width:fit-content;margin-left:auto;margin-right:auto}
 @media(prefers-reduced-motion:reduce){.b3-call.active,.b3-jack.spark{animation:none}}
+
+/* Running level = Level 1 UI (D.L., Dec 13). HUD, Trace/CODE bars,
+   Operator phone, terminal overlay, pause menu and touch clusters
+   are css/main.css rules shared with Board 1; this is only the
+   full-screen glue Board 1 gets from #phaseIn, plus canvas fit.
+   .game-hud already reserves 114px right for settings+music, so
+   EXIT stays clear of them. Hotel art and the switchboard stay. */
+.b3-running{padding:0;overflow:hidden}
+.b3-game{position:relative;z-index:2;height:100dvh;display:flex;flex-direction:column;
+  font-family:var(--cond)}
+.b3-game .b3-run{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;
+  box-shadow:none;object-fit:contain;background:#03150d}
+.b3-game .pause-menu{z-index:9}
+/* Portrait: Board 1 blocks with ROTATE; the hotel stays playable —
+   HUD wraps (main.css), canvas letterboxes undistorted, and the two
+   clusters take a row each instead of overflowing. Every target
+   stays >=44px (52/46px in main.css landscape, 60/52px otherwise). */
+@media (orientation:portrait){
+  .b3-game .touch-controls{flex-wrap:wrap;row-gap:8px}
+  .b3-game .game-hud{flex-wrap:wrap}
+  .b3-game .b3-gameMsg{text-align:left;flex-basis:100%}
+}

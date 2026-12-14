@@ -1,0 +1,117 @@
+/* Painted NPCs + Board 3 Level 1 UI (D.L., Dec 13, 2026).
+   Runtime draw tests with stubs, plus wiring/rules-unchanged checks. */
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const R=path.join(__dirname,'..');
+let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const read=p=>fs.readFileSync(path.join(R,p),'utf8');
+const npcJs=read('js/npc-sprites.js'),game=read('js/game.js'),b3=read('js/board3.js'),
+  main=read('css/main.css'),b3css=read('css/board3.css'),idx=read('index.html'),sw=read('sw.js');
+
+const tints=[];
+function ctx(calls){return {calls:calls||[],save(){},restore(){},beginPath(){},fill(){},
+  ellipse(){},fillRect(){},translate(x,y){this.calls.push(['translate',x,y])},
+  scale(x,y){this.calls.push(['scale',x,y])},
+  drawImage(...a){this.calls.push(['draw',...a])},
+  set fillStyle(v){this._f=v;tints.push(v)},get fillStyle(){return this._f}};}
+const sandbox={console,document:{createElement:()=>({getContext:()=>ctx([])})},
+  Image:class{constructor(){this.complete=true;this.naturalWidth=200;this.naturalHeight=444}}};
+sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(npcJs,sandbox);
+const S=sandbox.XtrixNpcSprites,N=sandbox.XtrixNpc;
+
+/* art: six people, idle+walk, real WebP, spec heights, sane size */
+ok(Object.keys(S).join()=== 'office01,office02,office03,office05,security01,bellhop','six people');
+ok([S.office01.h,S.office02.h,S.office03.h,S.office05.h,S.security01.h,S.bellhop.h].join()===
+  '111,110,109,108,113,182','per-person heights');
+let bytes=0;
+Object.values(S).forEach(p=>['idle','walk'].forEach(pose=>{
+  const m=p[pose].src.match(/^data:image\/webp;base64,(.+)$/);
+  ok(!!m&&Buffer.from(m[1],'base64').slice(0,4).toString()==='RIFF',pose+' real webp');
+  bytes+=Buffer.from(m[1],'base64').length;
+  ok(p[pose].ay>430&&p[pose].ay<455,'sole anchor near 440 embedded px');}));
+ok(bytes>150000&&bytes<350000,'art total reasonable: '+bytes);
+ok(S.office01.idle.src!==S.office01.walk.src,'idle and walk differ');
+
+/* cast: 7 slots, 5 painted, no duplicate, front lane all painted,
+   flat slots only in back lane, Security 01 front on Floor 9 (id 2) */
+[1,2,3,4].forEach(id=>{
+  const c=N.CAST[id],painted=c.filter(Boolean);
+  ok(c.length===7&&painted.length===5,'floor '+id+' 5 of 7 painted');
+  ok(new Set(painted).size===5,'floor '+id+' no duplicate person');
+  ok([1,3,5].every(i=>c[i]),'floor '+id+' front lane painted');
+  ok(c.every((k,i)=>k||i%2===0),'floor '+id+' flat only back lane');
+  ok(painted.includes('security01'),'floor '+id+' guard patrols');});
+ok(N.CAST[2][1]==='security01','Security 01 front lane on Floor 9');
+ok(N.castFor(1,1)==='office01'&&N.castFor(99,1)==='office01','stable cast + fallback floor');
+
+/* draw: sole line, pair scale, mirror, bob, CODE, fallback */
+function draw(...a){const c=ctx([]);const r=N.draw(c,...a);return {r,calls:c.calls};}
+let d=draw('office01','idle',100,370,1,111,.92,null,0);
+ok(d.r===true&&d.calls[0][1]===100&&d.calls[0][2]===370,'feet on ground line');
+let img=d.calls.find(c=>c[0]==='draw');
+ok(Math.abs(img[3]+S.office01.idle.ay*111/440)<1e-9,'soles exactly on anchor');
+ok(Math.abs(img[5]-444*111/440)<1e-9,'idle crown-to-sole scale 111/440');
+let w=draw('office01','walk',100,370,-1,111,.92,null,-2);
+ok(w.calls.some(c=>c[0]==='scale'&&c[1]===-1),'left is mirror flip');
+let wimg=w.calls.find(c=>c[0]==='draw');
+ok(Math.abs(wimg[5]-img[5])<1e-9,'walk shares idle pair scale');
+ok(Math.abs(wimg[3]-(-S.office01.walk.ay*111/440-2))<1e-9,'walk bob applied');
+let back=draw('office01','idle',0,360,1,111*.95,.78,null,0);
+ok(Math.abs(back.calls.find(c=>c[0]==='draw')[5]-444*111*.95/440)<1e-9,'back lane 95%');
+tints.length=0;draw('office02','idle',0,0,1,110,1,'green',0);
+ok(tints.includes('rgba(70,255,122,.82)'),'CODE ordinary green silhouette');
+tints.length=0;let host=draw('office03','idle',0,0,1,109,1,'host',0);
+ok(tints.includes('rgba(255,255,255,.95)')&&tints.includes('rgba(255,70,50,.92)')&&
+  host.calls.filter(c=>c[0]==='draw').length===2,'CODE host red on white');
+ok(N.draw(ctx([]),'office04','idle',0,0,1,112,1,null,0)===false,'missing person -> fallback');
+sandbox.XtrixNpc._imgs['office05:idle']={_failed:true,complete:true,naturalWidth:200};
+ok(N.draw(ctx([]),'office05','idle',0,0,1,108,1,null,0)===false,'failed art -> fallback');
+
+/* Board 1: one draw path, host tell only in CODE, flat fallback kept */
+ok((game.match(/XtrixNpc\.draw/g)||[]).length===1,'host and worker share one draw call');
+ok(game.includes("codeVision.on?((A&&w===A.host)?'host':'green'):null"),'no tell before CODE');
+ok(game.includes("w.moving?'walk':'idle'")&&game.includes('0.95:1')&&
+  game.includes('BACK_GROUND:GROUND')&&game.includes('if(!painted)drawFigure'),'lanes/poses/fallback');
+ok(game.includes('workers:7')===false&&game.includes('var n=LV.workers||7'),'spawn count untouched');
+['speed:42+Math.random()*26','function pickHost','A.state===\'glitch\''].forEach(t=>
+  ok(game.includes(t),'Board1 unchanged: '+t));
+
+/* Board 3 Bellhop + fallback + labels */
+ok(b3.includes("XtrixNpc.draw(g,'bellhop'")&&b3.includes(',182,1,'),'Bellhop 182px soles ry');
+ok(b3.includes('ry=H-90')&&420-90===330,'soles y330');
+ok(b3.includes("run.code>0?(n.host?'host':'green'):null"),'Bellhop CODE silhouette');
+ok(b3.includes("n.role==='HOUSEKEEPING'?'#274b63'")&&b3.includes('painted?ry-192:ry-140'),
+  'other hotel people flat, labels kept');
+
+/* Board 3 UI = Level 1 components, labels and order */
+['class="game-hud"','class="hud-top"','btn panic','class="trace-wrap"','class="tracebar"',
+ 'class="game-wrap b3-wrap"','class="touch-controls"','class="tc-cluster"','pause-menu',
+ 'b3-codeWrap','b3-phoneHud','b3-termHud','b3-searchWrap','key-legend'].forEach(t=>
+  ok(b3.includes(t),'Level1 UI: '+t));
+const order=['id="b3L"','id="b3R"','id="b3C"','id="b3Spr"','id="b3S"','id="b3H"','id="b3T"']
+  .map(t=>b3.indexOf(t));
+ok(order.every((v,i)=>v>0&&(!i||v>order[i-1])),'button order as Level 1');
+ok(b3.includes('>◀</button>')&&b3.includes('>▶</button>')&&!b3.includes('◀ MOVE')&&
+  !b3.includes('b3-ctl')&&!b3css.includes('b3-ctl'),'no MOVE row, no b3 buttons');
+ok(b3.includes("term?'HACK':'ENTER'")&&b3.includes('>THROW+</button>'),'contextual ENTER/HACK, THROW+');
+ok(b3.includes('setPointerCapture')&&b3.includes('Object.keys(m).length'),'multitouch holds as controls.js');
+ok(main.includes('#objText,.b3-objText')&&main.includes('#phoneHud,.b3-phoneHud')&&
+  main.includes('#termHud,.b3-termHud')&&main.includes('#codeWrap,.b3-codeWrap'),
+  'shared main.css rules, not lookalike');
+ok(main.includes('padding-right:calc(env(safe-area-inset-right,0px) + 114px)'),
+  'EXIT clear of settings+music');
+ok(main.includes('.touch-controls button{width:52px;height:52px')&&
+  main.includes('button.pill{height:46px'),'targets >=44px in smallest layout');
+ok(b3css.includes('orientation:portrait')&&b3css.includes('flex-wrap:wrap')&&
+  b3css.includes('object-fit:contain'),'portrait wraps, canvas undistorted');
+ok(b3.includes('run.hackP+=dt/2.4')&&b3.includes('runKeys.enter&&!term')&&
+  b3.includes("artBg('board')")&&b3.includes('b3-grid'),'hold-HACK and switchboard preserved');
+ok(b3.includes('run.code>0?Math.max(0,run.code/4*100):100')&&
+  b3.includes('run.code=run.code>0?0:4'),'CODE bar presentation, rule unchanged');
+ok(!b3.includes('/* Trace bar */')&&b3.includes('paintRunUi();'),'canvas HUD gone');
+['world:2600,doorX:1900,phoneX:2450','run.trace>=55','196*dt','a.timer=3','run.trace-35',
+ 'xtrix-board3-lines','time:75,need:6','completeBoard(3)','55*dt'].forEach(t=>
+  ok(b3.includes(t),'Board3 rules unchanged: '+t));
+ok(idx.includes('js/npc-sprites.js?v=61')&&sw.includes("'js/npc-sprites.js'")&&
+  sw.includes('jack-in-v61')&&idx.includes('VERSION v61')&&idx.includes('js/board2.js?v=61'),
+  'v61 consistent + precached');
+console.log(`npc-ui ${n-f}/${n} art=${bytes}B`);process.exit(f?1:0);

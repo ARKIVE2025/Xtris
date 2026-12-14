@@ -34,10 +34,10 @@ ok(24+5.5*4-22<55,'careful run with one hack stays under');
 /* wiring */
 ["'terminalHacked':'terminalActive'","'cameraCeiling'","'decoy'",
  "run.hackP+=dt/2.4","run.trace-22","dt*5.5","<72","!run.hidden&&run.cams.some",
- "runKeys.enter&&!term","if(!hacking)","HOLD ENTER","HACKING",
+ "runKeys.enter&&!term","if(!hacking)","HOLD HACK","HACKING",
  "'BURNED':'TERMINAL'","'MAINTENANCE'","'ESCAPE'","'CAM'",
  "runKeys.enter=false"].forEach(t=>ok(js.includes(t),'wired: '+t));
-ok((js.match(/b3-ctl/g)||[]).length===1&&js.includes("['ENTER','enter']"),'no new button: ENTER contextual');
+ok(!js.includes('b3-ctl')&&js.includes("term?'HACK':'ENTER'"),'no new button: ENTER/HACK contextual in Level 1 slot');
 ok(!js.includes('hideDoorOffice')&&js.includes("b3Img('door')"),'hotel maintenance door kept');
 /* fallbacks kept for every reused sprite */
 ok(js.includes("if(!drawProp(g,tm.hacked")&&js.includes("if(!drawProp(g,'cameraCeiling'")
@@ -48,5 +48,5 @@ ok(js.includes("if(!drawProp(g,tm.hacked")&&js.includes("if(!drawProp(g,'cameraC
  "a.timer=3","completeBoard(3)","dests:shuffle(f.dests)"].forEach(t=>
   ok(js.includes(t),'unchanged: '+t));
 ok(!/terms.*patched|patched.*hacked/.test(js),'terminals never gate patching');
-ok(sw.includes("jack-in-v59")&&idx.includes('board3.js?v=59')&&idx.includes('VERSION v59'),'v59 consistent');
+ok(sw.includes("jack-in-v61")&&idx.includes('board3.js?v=61')&&idx.includes('VERSION v61'),'v61 consistent');
 console.log(`board3-props ${n-f}/${n}`);process.exit(f?1:0);

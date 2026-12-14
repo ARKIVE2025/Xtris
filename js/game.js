@@ -1434,7 +1434,19 @@
         if(w.lane!==laneOrder[li2])continue;
         if(A&&w===A.host&&(A.transformed||A.state==='glitch'))continue;
         if(Math.abs(w.x-cam-GW/2)>GW/2+80)continue;
-        drawFigure(w.x-cam,w.lane===0?BACK_GROUND:GROUND,w.dir,w.phase,
+        /* Painted NPC if this slot has one (js/npc-sprites.js); the
+           host goes through this same call with no tell — only CODE
+           vision colours him, exactly as the flat figure did. Front
+           lane per-person height, back lane 95% and dimmer; missing
+           or still-loading art keeps the code-drawn worker. */
+        var npcKey=window.XtrixNpc&&XtrixNpc.castFor(LV.id,wi);
+        var npcH=npcKey&&window.XtrixNpcSprites[npcKey].h;
+        var painted=npcKey&&XtrixNpc.draw(gx,npcKey,w.moving?'walk':'idle',w.x-cam,
+          w.lane===0?BACK_GROUND:GROUND,w.dir,npcH*(w.lane===0?0.95:1),
+          w.lane===0?0.78:0.92,
+          codeVision.on?((A&&w===A.host)?'host':'green'):null,
+          w.moving?-Math.abs(Math.sin(w.phase))*2:0);
+        if(!painted)drawFigure(w.x-cam,w.lane===0?BACK_GROUND:GROUND,w.dir,w.phase,
           codeLook({coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
            agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.90:0.95,alpha:w.lane===0?0.78:0.92},
            !!(A&&w===A.host)));

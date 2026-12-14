@@ -17,5 +17,5 @@ ok(css.includes('pointer-events:none'),'vignette never blocks controls');
 ["xtrix-board3-lines","world:2600,doorX:1900,phoneX:2450","time:75,need:6","time:70,need:8",
  "time:65,need:10","time:60,need:8","state.time-4","runKeys.shift?330:215",
  "Math.abs(run.x-run.doorX)<70","Math.abs(run.x-run.phoneX)<70","completeBoard(3)",
- "'◀','left'","'▶','right'","'ENTER','enter'"].forEach(t=>ok(js.includes(t),'unchanged: '+t));
+ 'id="b3L"','id="b3R"','>ENTER</button>'].forEach(t=>ok(js.includes(t),'unchanged: '+t));
 console.log(`board3-graphics ${n-f}/${n}`);process.exit(f?1:0);

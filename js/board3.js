@@ -68,7 +68,7 @@
   }
   function close(){
     stopTimer();if(typeof stopRun==='function')stopRun();state=null;root.XTRIX_BOARD=1;
-    if(box){box.classList.add('hidden');box.innerHTML='';}
+    if(box){box.classList.add('hidden');box.classList.remove('b3-running');box.innerHTML='';}
     doc.body.style.overflow='';
   }
   function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
@@ -112,7 +112,7 @@
      lane with the Runner's feet (canvas H-90). Gameplay unchanged. */
   var RUN_ART={1:{key:'run1',y:-68},2:{key:'run2',y:-78},3:{key:'run3',y:-52},4:{key:'run4',y:-30}};
   function hub(){
-    stopTimer();state=null;box.innerHTML='';artBg('lobby');
+    stopTimer();state=null;box.classList.remove('b3-running');box.innerHTML='';artBg('lobby');
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k','ACT 3 — THE SWITCHBOARD'));
     c.appendChild(el('h2','','The lines are damaged.'));
@@ -138,28 +138,104 @@
   /* Running level: side-scroll hotel floor. Run to the maintenance
      door (the hide) — only inside do you see the switchboard.
      After patching, run to the ringing escape phone. */
-  var run=null,runKeys={},runRAF=null;
+  var run=null,runKeys={},runRAF=null,runUi=null,runPaused=false;
+  var RUN_SHORT={1:'LOBBY',2:'GUEST FLOORS',3:'PENTHOUSE',4:'ROOF'};
+  /* Board 1 UI, reused (D.L., Dec 13: "UI should be the same"): the
+     running level is built from Level 1's own DOM shape and css/main.css
+     classes (.game-hud/.hud-top/.trace-wrap/.game-wrap/.touch-controls/
+     .tc-cluster/.pause-menu, plus shared CODE/phone/terminal/search
+     rules) — not a lookalike row of b3 buttons. Only the wiring below
+     is Board 3's; its rules, numbers and save are unchanged. Board 3
+     CODE has no charge rule (4s, unlimited), so its CODE bar shows
+     time left while on and full while off — presentation only. */
   function door(f){
-    stopRun();box.innerHTML='';artBg((RUN_ART[f.id]||RUN_ART[1]).key);
-    var wrap=el('div','b3-board');
-    var head=el('div','b3-head');
-    head.appendChild(el('span','b3-k',f.name+' — FIND THE MAINTENANCE DOOR'));
-    var x=el('button','b3-exit','EXIT');x.addEventListener('click',hub);head.appendChild(x);
-    wrap.appendChild(head);
-    var cv=doc.createElement('canvas');cv.className='b3-run';cv.width=1100;cv.height=420;
-    wrap.appendChild(cv);
-    var ctl=el('div','b3-controls');
-    [['◀ MOVE','left'],['MOVE ▶','right'],['RUN','shift'],['HIDE','hide'],
-     ['CODE','code'],['THROW','throw'],['ENTER','enter']].forEach(function(b){
-      var btn=el('button','b3-ctl',b[0]);
-      btn.addEventListener('pointerdown',function(e){e.preventDefault();runKeys[b[1]]=true;});
-      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
-        btn.addEventListener(ev,function(){runKeys[b[1]]=false;});});
-      ctl.appendChild(btn);
-    });
-    wrap.appendChild(ctl);
-    wrap.appendChild(el('p','b3-msg','Same controls as Board 1: MOVE, RUN, HIDE at doors, CODE vision, THROW decoy. Hold ENTER at a terminal to hack Trace down; watch the cameras. ENTER the maintenance door to patch lines.'));
+    stopRun();runKeys={};runPaused=false;box.innerHTML='';
+    box.classList.add('b3-running');
+    artBg((RUN_ART[f.id]||RUN_ART[1]).key);
+    var wrap=el('div','b3-game');
+    wrap.innerHTML=
+      '<div class="game-hud">'+
+        '<div class="hud-top">'+
+          '<div class="status" style="color:var(--amber)">B3 · '+RUN_SHORT[f.id]+'</div>'+
+          '<button class="btn panic" id="b3PauseBtn" aria-label="Pause">❚❚</button>'+
+          '<button class="btn panic" id="b3RestartBtn" aria-label="Restart level">RESTART</button>'+
+          '<button class="btn panic" id="b3ExitBtn" aria-label="Exit to floors">EXIT</button>'+
+        '</div>'+
+        '<p class="b3-objText mono"></p>'+
+        '<div class="b3-objList mono" aria-label="Progress"></div>'+
+        '<div class="status b3-gameMsg" aria-live="polite"></div>'+
+        '<div class="trace-wrap"><div class="val"><span>TRACE</span><span class="b3-tracePct">0%</span></div>'+
+        '<div class="tracebar"><i class="b3-traceBar"></i></div></div>'+
+        '<div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · HOLD E ENTER/HACK · C CODE VISION · DOWN HIDE · F THROW · R RETRY · ESC PAUSE</div>'+
+      '</div>'+
+      '<div class="game-wrap b3-wrap">'+
+        '<canvas class="b3-run" width="1100" height="420" aria-label="Hotel floor game"></canvas>'+
+        '<div class="b3-searchWrap hidden"><span class="b3-searchLabel">…</span><div class="searchbar"><i class="b3-searchBar"></i></div></div>'+
+        '<div class="b3-codeWrap" aria-hidden="true"><span>CODE</span><div class="searchbar"><i class="b3-codeBar"></i></div></div>'+
+        '<div class="b3-phoneHud hidden" role="status" aria-label="Operator phone — tap to dismiss"><div class="b3-phoneFrom">☎ OPERATOR</div><p class="b3-phoneBody"></p></div>'+
+        '<div class="b3-termHud hidden" aria-hidden="true"><div class="term-head">HOTEL.SYS // TERMINAL</div><pre class="b3-termLog"></pre><div class="searchbar"><i class="b3-termBar"></i></div></div>'+
+        '<div class="touch-controls">'+
+          '<div class="tc-cluster">'+
+            '<button id="b3L" aria-label="Move left">◀</button>'+
+            '<button id="b3R" aria-label="Move right">▶</button>'+
+            '<button id="b3C" class="pill" aria-label="Code vision — see the system">CODE</button>'+
+          '</div>'+
+          '<div class="tc-cluster">'+
+            '<button id="b3Spr" class="pill" aria-label="Run — hold">RUN</button>'+
+            '<button id="b3S" class="pill" aria-label="Enter or hack — hold at a terminal">ENTER</button>'+
+            '<button id="b3H" class="pill" aria-label="Hide or come out">HIDE</button>'+
+            '<button id="b3T" class="pill upgraded" aria-label="Throw upgraded decoy — traps him for 3 seconds">THROW+</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="pause-menu b3-pauseMenu hidden" role="dialog" aria-label="Paused"><div class="pause-box">'+
+          '<div class="status">❚❚ PAUSED</div>'+
+          '<button class="btn primary" id="b3PauseResume">▶ RESUME</button>'+
+          '<button class="btn" id="b3PauseRestart">RESTART</button>'+
+          '<button class="btn" id="b3PauseQuit">QUIT TO FLOORS</button>'+
+        '</div></div>'+
+      '</div>';
     box.appendChild(wrap);
+    var q=function(sel){return wrap.querySelector(sel);};
+    var cv=q('.b3-run');
+    runUi={obj:q('.b3-objText'),list:q('.b3-objList'),msg:q('.b3-gameMsg'),
+      traceBar:q('.b3-traceBar'),tracePct:q('.b3-tracePct'),codeBar:q('.b3-codeBar'),
+      search:q('.b3-searchWrap'),searchLabel:q('.b3-searchLabel'),searchBar:q('.b3-searchBar'),
+      phone:q('.b3-phoneHud'),phoneFrom:q('.b3-phoneFrom'),phoneBody:q('.b3-phoneBody'),
+      term:q('.b3-termHud'),termLog:q('.b3-termLog'),termBar:q('.b3-termBar'),
+      pause:q('.b3-pauseMenu'),enter:q('#b3S'),hide:q('#b3H'),code:q('#b3C')};
+    /* Level 1 input, mirrored from js/controls.js: pointer capture per
+       finger, a hold survives another finger lifting, taps fire on
+       pointerdown and swallow only the click right after it. */
+    var holdPointers={};
+    function bindHold(id,prop){
+      var b=q('#'+id);if(!b)return;
+      function on(e){e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(err){}
+        (holdPointers[prop]||(holdPointers[prop]={}))[e.pointerId]=true;
+        runKeys[prop]=true;b.classList.add('held');}
+      function off(e){var m=holdPointers[prop];if(m&&e&&e.pointerId!=null)delete m[e.pointerId];
+        if(m&&Object.keys(m).length)return;
+        runKeys[prop]=false;b.classList.remove('held');}
+      b.addEventListener('pointerdown',on);
+      b.addEventListener('pointerup',off);
+      b.addEventListener('pointercancel',off);
+      b.addEventListener('lostpointercapture',off);
+    }
+    function bindTap(id,prop){
+      var b=q('#'+id);if(!b)return;var lastDown=0;
+      b.addEventListener('pointerdown',function(e){e.preventDefault();lastDown=Date.now();runKeys[prop]=true;});
+      b.addEventListener('click',function(){if(Date.now()-lastDown<600)return;runKeys[prop]=true;});
+    }
+    bindHold('b3L','left');bindHold('b3R','right');
+    bindHold('b3Spr','shift');bindHold('b3S','enter');
+    bindTap('b3H','hide');bindTap('b3T','throw');bindTap('b3C','code');
+    runUi.phone.addEventListener('pointerdown',function(e){
+      e.preventDefault();if(run)run.phoneOff=run.phoneKey;runUi.phone.classList.add('hidden');});
+    q('#b3ExitBtn').addEventListener('click',hub);
+    q('#b3RestartBtn').addEventListener('click',function(){door(f);});
+    q('#b3PauseBtn').addEventListener('click',function(){setRunPaused(!runPaused);});
+    q('#b3PauseResume').addEventListener('click',function(){setRunPaused(false);});
+    q('#b3PauseRestart').addEventListener('click',function(){door(f);});
+    q('#b3PauseQuit').addEventListener('click',hub);
     run={floor:f,x:120,world:2600,doorX:1900,phoneX:2450,patched:false,face:1,step:0,
       trace:0,hidden:false,code:0,decoys:2,decoy:null,caught:0,t:0,
       terms:b3Props().terms,cams:b3Props().cams,hackP:0,hackTarget:null,camWarnT:-9,
@@ -170,6 +246,7 @@
     var last=performance.now();
     function loop(now){
       if(!run)return;
+      if(runPaused){last=now;runRAF=requestAnimationFrame(loop);return;}
       var dt=Math.min(0.05,(now-last)/1000);last=now;run.t+=dt;
       /* ENTER is contextual (no new button): near an unhacked
          terminal it is hold-to-HACK, Level 1 numbers — 2.4s,
@@ -183,7 +260,7 @@
         if(run.hackP>=1){
           term.hacked=true;run.hackP=0;run.hackTarget=null;
           run.trace=Math.max(0,run.trace-22);
-          run.msg='HACKED \u2713 TRACE CUT \u2713';
+          run.msg='HACKED \u2713 TRACE CUT \u2713';run.hackDoneT=run.t+1.6;
           if(root.XtrixSfx)XtrixSfx.play('success');
         }
       }else if(run.hackP>0){ /* released: progress decays, Board 1 style */
@@ -199,7 +276,7 @@
       /* NPCs patrol the hotel floor; one is the secret host */
       run.npcs.forEach(function(n){
         if(run.agent&&n.host)return;
-        n.x+=n.dir*55*dt;
+        n.x+=n.dir*55*dt;n.phase=(n.phase||0)+dt*11;
         if(n.x<200)n.dir=1;if(n.x>run.world-200)n.dir=-1;
       });
       /* Trace rises when running near people; host transforms */
@@ -209,6 +286,7 @@
          centre, hidden exempt, throttled warning. */
       var onCam=!run.hidden&&run.cams.some(function(c){
         return Math.abs(run.x-camCentre(c,run.t))<72;});
+      run.onCam=onCam;
       if(onCam){
         run.trace=Math.min(100,run.trace+dt*5.5);
         if(run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='\u26a0 CAM';
@@ -269,7 +347,54 @@
     }
     runRAF=requestAnimationFrame(loop);
   }
-  function stopRun(){run=null;if(runRAF)cancelAnimationFrame(runRAF);runRAF=null;}
+  function setRunPaused(v){
+    runPaused=!!v;runKeys={};
+    if(runUi&&runUi.pause)runUi.pause.classList.toggle('hidden',!runPaused);
+  }
+  function stopRun(){run=null;runPaused=false;if(runRAF)cancelAnimationFrame(runRAF);runRAF=null;}
+  /* Paint Level 1's HUD from Board 3 state. Words and bars only. */
+  function paintRunUi(){
+    if(!run||!runUi)return;
+    var u=runUi,term=run.hidden?null:nearTerm(run);
+    u.obj.textContent=!run.patched?'◎ MAINTENANCE DOOR ▶':
+      run.rings?'☎ PHONE ▶▶':'✓ LINES · FLOOR '+nextFloorNeeded()+' NEXT';
+    u.list.textContent=(run.patched?'▣ ':'▢ ')+'⚡'+
+      run.terms.filter(function(t){return t.hacked;}).length+'/2 ◉'+run.decoys;
+    u.msg.textContent=run.msg||'';
+    u.traceBar.style.width=run.trace+'%';
+    u.tracePct.textContent=Math.floor(run.trace)+'%'+(run.agent?' ⚠':(run.onCam?' CAM':''));
+    u.codeBar.style.width=(run.code>0?Math.max(0,run.code/4*100):100)+'%';
+    u.enter.textContent=term?'HACK':'ENTER';
+    u.enter.classList.toggle('ready',!!(term||
+      (!run.patched&&Math.abs(run.x-run.doorX)<70)||
+      (run.patched&&Math.abs(run.x-run.phoneX)<70)));
+    u.hide.classList.toggle('ready',Math.abs(run.x-run.doorX)<80&&!run.hidden);
+    u.code.classList.toggle('held',run.code>0);
+    var hacking=run.hackP>0,done=run.hackDoneT&&run.t<run.hackDoneT;
+    u.search.classList.toggle('hidden',!hacking);
+    if(hacking){u.searchLabel.textContent='HACKING…';
+      u.searchBar.style.width=Math.min(100,run.hackP*100)+'%';}
+    u.term.classList.toggle('hidden',!(hacking||done));
+    if(hacking||done){
+      var steps=['> handshake HOTEL.SYS … ok','> spoofing staff badge … ok',
+        '> trace route found: '+Math.floor(run.trace)+'%','> burning route …','> writing false signal …'];
+      var n=done?steps.length:Math.max(1,Math.ceil(run.hackP*steps.length));
+      u.termLog.textContent=steps.slice(0,n).join('\n')+
+        (done?'\n> ACCESS ✓  TRACE '+Math.floor(run.trace)+'%':'');
+      u.termBar.style.width=Math.min(100,(done?1:run.hackP)*100)+'%';
+    }
+    var key=!run.patched?'start':run.rings?'ring':'patched';
+    run.phoneKey=key;
+    if(run.phoneOff===key)u.phone.classList.add('hidden');
+    else{
+      u.phoneFrom.textContent='☎ OPERATOR · TRACE '+Math.floor(run.trace)+'%';
+      u.phoneBody.textContent=key==='start'?
+        'The lines are damaged. Maintenance door, then patch them in order. Watch the people.':
+        key==='ring'?'All lines match. That phone is ringing — RUN.':
+        'Floor lines connected. Floor '+nextFloorNeeded()+' next, in order.';
+      u.phone.classList.remove('hidden');
+    }
+  }
   function drawRun(cv){
     var g=cv.getContext('2d'),W=cv.width,H=cv.height;
     var cam=Math.max(0,Math.min(run.world-W,run.x-W/2));
@@ -330,15 +455,6 @@
       }
       if(!tm.hacked){g.fillStyle='rgba(157,184,163,.9)';g.font='12px monospace';
         g.textAlign='center';g.fillText('\u26a1',tx,H-216);}
-      if(run.hackTarget===tm&&run.hackP>0){
-        g.fillStyle='rgba(0,5,3,.85)';g.fillRect(tx-46,H-244,92,12);
-        g.fillStyle='#37e0ff';g.fillRect(tx-44,H-242,88*Math.min(1,run.hackP),8);
-        g.fillStyle='#eafff1';g.font='700 13px monospace';g.textAlign='center';
-        g.fillText('HACKING\u2026',tx,H-252);
-      }else if(!tm.hacked&&!run.hidden&&Math.abs(run.x-tm.x)<70){
-        g.fillStyle='#eafff1';g.font='700 15px monospace';g.textAlign='center';
-        g.fillText('HOLD ENTER \u2014 HACK',tx,H-232);
-      }
     });
     run.cams.forEach(function(c){
       var cx=c.x-cam;if(cx<-260||cx>W+260)return;
@@ -366,10 +482,6 @@
     g.fillStyle='rgba(0,5,3,.78)';g.fillRect(dx-82,86,164,24);g.fillStyle=run.patched?'#46ff7a':'#ffb340';
     g.fillText(run.patched?'✓ LINES FIXED':'MAINTENANCE',dx,103);
     g.fillRect(dx+30,268,7,7);
-    if(!run.patched&&Math.abs(run.x-run.doorX)<70){
-      g.fillStyle='#eafff1';g.font='700 18px monospace';
-      g.fillText('ENTER — OPEN THE DOOR',dx,78);
-    }
     /* escape phone */
     var px=run.phoneX-cam;
     g.fillStyle=run.patched?'#46ff7a':'rgba(180,220,195,.85)';
@@ -388,13 +500,10 @@
       var pulse=8+Math.sin(performance.now()/160)*5;
       g.strokeStyle='rgba(70,255,122,.8)';g.lineWidth=2;
       g.beginPath();g.arc(px,190,pulse+14,0,7);g.stroke();
-      if(Math.abs(run.x-run.phoneX)<70){
-        g.fillStyle='#eafff1';g.font='700 18px monospace';
-        g.fillText('ENTER — JACK OUT',px,120);
-      }
     }
-    /* runner */
+    /* runner — hidden means behind the door: no body, as Level 1 */
     var rx=run.x-cam,ry=H-90,bob=Math.abs(Math.sin(run.step))*5;
+    if(!run.hidden){
     g.fillStyle='rgba(0,0,0,.45)';
     g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
     var rid=root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';
@@ -422,19 +531,31 @@
       g.beginPath();g.moveTo(6,-10);g.lineTo(-sw*.8,0);g.stroke();
       g.restore();
     }
+    }
     /* NPCs + Agent */
     run.npcs.forEach(function(n){
       if(run.agent&&n.host)return;
       var nx=n.x-cam;if(nx<-80||nx>W+80)return;
-      g.save();g.translate(nx,ry);g.scale(n.dir,1);
-      g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='CONCIERGE'?'#5b2333':'#333a45';
-      g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
-      g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();
-      g.fillStyle='#1a1a1a';g.fillRect(-11,-128,22,8);
-      g.restore();
+      /* D.L.'s Bellhop at honest scale: 182px crown-to-sole, soles
+         on y330 beside the ~187px Runner, walk bob and mirror as
+         Board 1. CODE: green ordinary / red-white host silhouette,
+         labels and reveal unchanged. Concierge/Guest/Housekeeping
+         have no art yet and keep the flat figure. */
+      var painted=n.role==='BELLHOP'&&root.XtrixNpc&&
+        XtrixNpc.draw(g,'bellhop',n.moving===false?'idle':'walk',nx,ry,n.dir,182,1,
+          run.code>0?(n.host?'host':'green'):null,
+          -Math.abs(Math.sin(n.phase||0))*3);
+      if(!painted){
+        g.save();g.translate(nx,ry);g.scale(n.dir,1);
+        g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='CONCIERGE'?'#5b2333':'#333a45';
+        g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
+        g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();
+        g.fillStyle='#1a1a1a';g.fillRect(-11,-128,22,8);
+        g.restore();
+      }
       g.fillStyle=run.code>0?(n.host?'#ff5c5c':'#37e0ff'):'rgba(214,255,224,.75)';
       g.font='11px monospace';g.textAlign='center';
-      g.fillText(run.code>0?(n.host?'HOST':'CODE') : n.role,nx,ry-140);
+      g.fillText(run.code>0?(n.host?'HOST':'CODE') : n.role,nx,painted?ry-192:ry-140);
     });
     if(run.agent){
       var ax=run.agent.x-cam;
@@ -459,12 +580,11 @@
         g.arc(ddx,ry-8,7+Math.sin(performance.now()/120)*2,0,7);g.fill();}
     }
     if(run.hidden){
-      g.fillStyle='rgba(1,10,6,.55)';g.fillRect(0,46,W,H-46);
-      g.fillStyle='#46ff7a';g.font='700 20px monospace';g.textAlign='center';
-      g.fillText('HIDDEN',W/2,90);
+      g.fillStyle='#46ff7a';g.font='11px monospace';g.textAlign='center';
+      g.fillText('HIDDEN',rx,ry-230);
     }
     if(run.code>0){
-      g.fillStyle='rgba(55,224,255,.08)';g.fillRect(0,46,W,H-46);
+      g.fillStyle='rgba(55,224,255,.08)';g.fillRect(0,0,W,H);
       /* code-drawn system nodes, Board 1 labels and colours */
       var node=function(x,y,col,label,ring){
         var sx=x-cam;if(sx<-70||sx>W+70)return;
@@ -480,24 +600,26 @@
       node(run.doorX,ry-110,'rgba(255,179,64,.85)','MAINTENANCE',!run.patched);
       node(run.phoneX,ry-100,'#ffb340','ESCAPE',true);
     }
-    /* Trace bar */
-    g.fillStyle='rgba(0,5,3,.8)';g.fillRect(W-270,54,250,18);
-    g.fillStyle=run.trace>70?'#ff5c5c':run.trace>40?'#ffb340':'#46ff7a';
-    g.fillRect(W-268,56,246*run.trace/100,14);
-    g.fillStyle='#eafff1';g.font='12px monospace';g.textAlign='right';
-    g.fillText('TRACE '+Math.round(run.trace),W-24,67);
-    /* objective */
-    g.fillStyle='rgba(0,5,3,.72)';g.fillRect(0,0,W,46);
-    g.fillStyle='rgba(214,255,224,.96)';g.font='16px monospace';g.textAlign='left';
-    g.fillText(run.msg||(run.patched?
-      (run.rings?'All lines match. The phone is ringing ▸':
-       'Floor lines connected. Next floor in order: Floor '+nextFloorNeeded()+' — exit and continue ▸'):
-      'The lines are damaged. Find the maintenance door ▸'),18,30);
+    /* prompts — Level 1's single boxed prompt over the Runner */
+    var pTerm=run.hidden?null:nearTerm(run),promptTxt=null;
+    if(run.hackP>0)promptTxt='…';
+    else if(pTerm)promptTxt='HOLD HACK';
+    else if(!run.hidden&&!run.patched&&Math.abs(run.x-run.doorX)<70)promptTxt='ENTER';
+    else if(!run.hidden&&Math.abs(run.x-run.doorX)<80)promptTxt='↓ HIDE';
+    else if(!run.hidden&&run.patched&&run.rings)promptTxt=Math.abs(run.x-run.phoneX)<70?'ENTER ☎':'☎ ▶';
+    if(promptTxt){
+      g.font='12px monospace';g.textAlign='center';
+      var pw=((g.measureText(promptTxt)||{}).width||80)+18;
+      g.fillStyle='rgba(0,0,0,.62)';g.fillRect(rx-pw/2,ry-228,pw,21);
+      g.strokeStyle='rgba(70,255,122,.55)';g.lineWidth=1;g.strokeRect(rx-pw/2,ry-228,pw,21);
+      g.fillStyle='#d6ffe0';g.fillText(promptTxt,rx,ry-212);
+    }
+    paintRunUi();
   }
   function finishRun(f){
     state={floor:f,score:state?state.score:0,done:true};
     if(f.id===FLOORS.length&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(3);
-    box.innerHTML='';artBg('lobby');
+    box.classList.remove('b3-running');box.innerHTML='';artBg('lobby');
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k',f.name));
     c.appendChild(el('h2','','Out. Lines restored.'));
@@ -528,7 +650,7 @@
   }
 
   function render(){
-    var f=state.floor;box.innerHTML='';artBg('board');
+    var f=state.floor;box.classList.remove('b3-running');box.innerHTML='';artBg('board');
     var wrap=el('div','b3-board');
     var head=el('div','b3-head');
     head.appendChild(el('span','b3-k',f.name));
@@ -659,12 +781,15 @@
   if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',wire);else wire();
   doc.addEventListener('keydown',function(e){
     if(!box||box.classList.contains('hidden'))return;
+    if((e.key==='Escape'||e.code==='KeyP')&&run){setRunPaused(!runPaused);return;}
     if(e.key==='Escape'){stopRun();hub();return;}
+    if(runPaused)return;
+    if(e.code==='KeyR'&&!e.repeat&&run){door(run.floor);return;}
     if(e.key==='ArrowLeft'||e.key==='a')runKeys.left=true;
     if(e.key==='ArrowRight'||e.key==='d')runKeys.right=true;
     if(e.key==='Shift')runKeys.shift=true;
     if(e.key==='Enter'||e.key==='e')runKeys.enter=true;
-    if(e.key==='h')runKeys.hide=true;
+    if(e.key==='h'||e.key==='ArrowDown'||e.key==='s')runKeys.hide=true;
     if(e.key==='c')runKeys.code=true;
     if(e.key==='f')runKeys.throw=true;
   });
