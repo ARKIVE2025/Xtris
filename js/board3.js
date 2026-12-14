@@ -732,8 +732,11 @@
     c.appendChild(el('p','b3-dim','Score '+state.score+'.'+
       (f.id===FLOORS.length?' ACT 3 COMPLETE — the hotel can hear itself again.':'')));
     var next=FLOORS[f.id];
-    var b=el('button','b3-primary',next?'NEXT FLOOR':'BACK TO FLOORS');
-    b.addEventListener('click',function(){if(next)door(next);else hub();});
+    var b=el('button','b3-primary',next?'NEXT FLOOR':'RETURN TO THE CHAIR');
+    b.addEventListener('click',function(){
+      if(next)door(next);
+      else{close();if(root.XtrixBoard2&&XtrixBoard2.returnToChair)XtrixBoard2.returnToChair(3);}
+    });
     c.appendChild(b);
     var back=el('button','b3-exit','BACK TO FLOORS');
     back.addEventListener('click',hub);c.appendChild(back);

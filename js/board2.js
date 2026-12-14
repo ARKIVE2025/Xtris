@@ -218,6 +218,12 @@
 
   /* ---------- DOM game ---------- */
   var doc=root.document,box=null,progress=load(),session=null,paused=false;
+  /* Chair hub rule (D.L. 2026-12-13): return here after every
+     playable board; ONE thing to learn per visit; once chosen,
+     no re-choosing until the next board brings you back. */
+  var VISIT_KEY='xtrix-chair-visit';
+  function visit(){try{return JSON.parse(localStorage.getItem(VISIT_KEY)||'{}');}catch(e){return {};}}
+  function setVisit(v){try{localStorage.setItem(VISIT_KEY,JSON.stringify(v));}catch(e){}}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function runnerId(){return root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';}
@@ -287,11 +293,14 @@
     mid.appendChild(op);box.appendChild(mid);
     var grid=el('div','b2-programs');
     var next=LEVELS.filter(function(L){return progress.done.indexOf(L.id)<0;})[0];
+    var v=visit();
     LEVELS.forEach(function(L){
       var done=progress.done.indexOf(L.id)>=0;
+      var locked=v.choice&&v.choice!==L.id;
       var b=el('button','b2-program'+(done?' done':'')+(next&&next.id===L.id?' next':''));
       b.style.setProperty('--a',L.accent);
-      b.innerHTML='<small>PROGRAM 0'+L.no+(done?' · DONE ✓':next&&next.id===L.id?' · NEXT':'')+'</small><b>'+esc(L.name)+'</b><span>'+esc(L.intro)+'</span>';
+      if(locked){b.disabled=true;b.style.opacity='.35';}
+      b.innerHTML='<small>PROGRAM 0'+L.no+(done?' · DONE ✓':locked?' · LOCKED THIS VISIT':v.choice===L.id?' · YOUR CHOICE':next&&next.id===L.id?' · NEXT':'')+'</small><b>'+esc(L.name)+'</b><span>'+esc(locked?'One lesson per return. Finish a board, come back, choose again.':L.intro)+'</span>';
       b.addEventListener('click',function(){start(L.id);});
       grid.appendChild(b);
     });
@@ -299,6 +308,9 @@
   }
   function start(id){
     var L=level(id);if(!L)return;
+    var v=visit();
+    if(v.choice&&v.choice!==id){hub('One lesson per return. You chose '+v.choice.toUpperCase()+'.');return;}
+    if(!v.choice){v.choice=id;setVisit(v);}
     capClearTimers();
     session={id:id,idx:0,log:[],choices:{},mistakes:0,seq:[],feedback:null,
       capIntro:id==='build'?0:null,capThrow:null,capTimers:[]};
@@ -621,6 +633,11 @@
     try{if(doc.fullscreenElement&&doc.exitFullscreen)doc.exitFullscreen();}catch(e){}
   }
   api.open=open;api.close=close;api.hub=hub;api.start=start;
+  api.returnToChair=function(fromBoard){
+    setVisit({choice:null,from:fromBoard||null});
+    open();
+    hub('Welcome back. One thing to learn this visit — choose carefully, there is no re-choosing.');
+  };
   api._state=function(){return {session:session,progress:progress,paused:paused};};
   function wire(){
     var b=doc.getElementById('board2Btn');

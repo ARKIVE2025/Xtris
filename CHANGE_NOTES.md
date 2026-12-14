@@ -375,3 +375,8 @@ Each note should include:
 
 - D.L. approved finishing the sprite standard: new shared `js/runner-anim.js` (XtrixRunnerAnim: Board 1 pose priority + crossfade/lean/squash/breathing/hack tap/caught struggle), Board 3 now draws through it; standard written into docs/XTRIX_RUNNER_ENGINE.md; tests/runner-anim.test.js 10/10. Board 1 keeps its in-engine animation (same poses/values); future boards must use the helper. Checked notes + main (v73) immediately before push.
 - SW `jack-in-v74`, version v74. Files: `js/runner-anim.js`, `js/board3.js`, `index.html`, `sw.js`, `docs/XTRIX_RUNNER_ENGINE.md`, `tests/runner-anim.test.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-13 21:20 CST - Bruno - XTRIX Chair hub return + one lesson per visit (ARKIVE2025/Xtris)
+
+- D.L.: Board 2 is where we return after each playable board (Board 1 -> Chair, Board 3 -> Chair); one thing to learn per visit, once chosen no re-choosing. Board 3 full clear now RETURN TO THE CHAIR (returnToChair resets the visit choice); Chair hub locks other programs once a choice is made (LOCKED THIS VISIT), choice persists in xtrix-chair-visit until the next board return. Checked notes + main (v74) immediately before push.
+- SW `jack-in-v75`, version v75. Files: `js/board2.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
