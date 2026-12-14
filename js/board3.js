@@ -283,14 +283,17 @@
     if(run.patched&&run.rings&&!run.hidden&&Math.abs(run.x-run.phoneX)<70){
       stopRun();finishRun(f);return false;
     }
-    if(inEnter()&&!term&&!run.hidden){
+    if(inEnter()&&!term){ /* ENTER works at door/phone, hidden or not */
       if(Math.abs(run.x-run.doorX)<70&&!run.patched){
         var snap={trace:run.trace,clock:run.clock,caught:run.caught,
           decoys:run.decoys,codeCharge:run.codeCharge,terms:run.terms};
         stopRun();start(f,snap);return false;
       }
-      if(run.patched&&Math.abs(run.x-run.phoneX)<70)
-        run.msg='The phone is silent — lines must match floor to floor, in order. Next: Floor '+nextFloorNeeded()+'.';
+      if(run.patched&&Math.abs(run.x-run.phoneX)<70){
+        if(run.rings){stopRun();finishRun(f);return false;}
+        run.msg='☎ SILENT — all 4 floors must match in order. Next: Floor '+nextFloorNeeded()+'. EXIT, then that floor.';
+        sfx('deny');
+      }
     }
     /* Trace (Board 1): no decay, no near-people bonus. 0.5/s base,
        +1.7 hacking, +0.9 sprinting; 100 = hunted. */
@@ -699,10 +702,10 @@
     var pTerm=run.hidden?null:nearTerm(run),promptTxt=null;
     if(run.hackP>0)promptTxt='…';
     else if(pTerm)promptTxt='HOLD HACK';
-    else if(!run.hidden&&!run.patched&&Math.abs(run.x-run.doorX)<70)promptTxt='ENTER';
+    else if(!run.patched&&Math.abs(run.x-run.doorX)<70)promptTxt='ENTER — PATCH LINES';
     else if(!run.hidden&&Math.abs(run.x-run.doorX)<80)promptTxt='↓ HIDE';
     else if(!run.hidden&&run.patched&&run.rings)promptTxt='☎ ▶▶';
-    else if(!run.hidden&&run.patched&&Math.abs(run.x-run.phoneX)<70)promptTxt='ENTER ☎';
+    else if(run.patched&&Math.abs(run.x-run.phoneX)<70)promptTxt=run.rings?'ENTER — JACK OUT':'☎ SILENT';
     if(promptTxt){
       g.font='12px monospace';g.textAlign='center';
       var pw=((g.measureText(promptTxt)||{}).width||80)+18;
