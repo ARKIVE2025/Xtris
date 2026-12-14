@@ -80,3 +80,9 @@ and is capped after an emergency jack-out. No abilities yet (Phase 2).
   before deploying anything — especially the rules and Operator warnings).
 
 Managed by Bruno.
+
+## License
+
+Copyright (c) 2026 Homey Stark. All rights reserved. See
+[LICENSE](LICENSE). Public to view and play — no permission to
+copy, modify, or redistribute.

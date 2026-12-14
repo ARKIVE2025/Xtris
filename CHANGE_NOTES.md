@@ -420,3 +420,8 @@ Each note should include:
 
 - D.L.: elevator CLI/feedback is only for those who want to give feedback or be Freed — red pill / blue pill. Terminal header now 🔴 RED PILL // DEVELOPER TERMINAL; CLI opens > RED PILL TAKEN. Regular players never see it. Checked notes + main (v82) before push.
 - SW `jack-in-v83`, version v83. Files: `js/freed.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review.
+
+## 2026-12-14 07:10 CST - Bruno - XTRIX proprietary license (ARKIVE2025/Xtris)
+
+- D.L. asked how to protect the setup with a license. Added LICENSE: copyright Homey Stark, all rights reserved, public viewing/playing only, no copy/modify/distribute without written permission; README license section. Checked notes + main (v83) before push. No game code change.
+- Files: `LICENSE`, `README.md`, `CHANGE_NOTES.md`. Cliff: review.
