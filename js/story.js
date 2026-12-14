@@ -39,9 +39,9 @@
       '<p class="xtrix-story-count">PEOPLE FREED: '+freedCount()+'</p>'+
       '<button type="button" class="xtrix-story-btn">CONTINUE ▸</button></div>';
     doc.body.appendChild(box);
-    box.querySelector('.xtrix-story-btn').addEventListener('click',function(){
-      box.remove();if(done)done();
-    });
+    var go=function(){box.remove();if(done)done();};
+    box.querySelector('.xtrix-story-btn').addEventListener('click',go);
+    box.addEventListener('click',go); /* tap anywhere continues */
   }
   root.XtrixStory={freedCount:freedCount,freePeople:freePeople,
     transition:transition};
