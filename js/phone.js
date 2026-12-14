@@ -28,7 +28,7 @@ window.JackPhone=(function(){
     escape:function(){return 'Got you. Back up a floor. Breathe, then go again.';},
     lobby:function(){return 'Phone is ringing. That is the only real door. RUN.';},
     codeLow:function(){return 'Code vision drained. It recharges — your eyes until then.';},
-    throwUpgrade:function(){return 'Level 1 clear. Throw upgraded — the puck traps him behind a door now. Three seconds.';},
+    throwUpgrade:function(){return 'Capability learned. Throw upgraded — the puck traps him behind a door now. Three seconds.';},
     caught:function(){return 'Signal lost —';}
   };
   function lineFor(event,ctx){

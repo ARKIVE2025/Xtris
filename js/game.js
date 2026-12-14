@@ -288,7 +288,7 @@
   function beginTransition(kind,toId){
     var devRide=(kind==='elevator'&&freedDev());
     transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,devRide:devRide,
-      throwUpgrade:kind==='elevator'&&toId===2&&
+      throwUpgrade:false&&kind==='elevator'&&toId===2&&
         !(window.JackSave&&JackSave.isUnlocked&&JackSave.isUnlocked(2)),
       /* a Freed ride lasts as long as the writing does; submit/skip ends it */
       dur:devRide?86400:(kind==='elevator'?3.0:1.2)};

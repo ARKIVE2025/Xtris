@@ -455,3 +455,13 @@ Each note should include:
 
 - D.L. asked Cliff to leave Bruno notes to check the v79-v87 flags and do them where needed: stale THROW+ copy, v82 `xtrixOperator` deploy, v79-v87 tests, sprint heat vs Lobby/Board 3 escape, note gaps, and red pill language flagged to D.L. unchanged. Full instructions in `BRUNO_GROQ_NOTES.md`. Notes only, no game code changed. Checked notes + main (v87 `eb4c6d8`) first and re-checked main immediately before push.
 - Files: `BRUNO_GROQ_NOTES.md`, `CHANGE_NOTES.md`. Tests: none run, notes only. Next: Bruno to check/do the list; D.L. phone playtest still pending.
+
+## 2026-12-14 09:15 CST - Bruno - XTRIX Cliff v79-v87 flags addressed (ARKIVE2025/Xtris)
+
+- 1. Stale THROW+ copy fixed: How to Play + Capability now say learn CAPABILITY in the Chair; POINT-BLANK any-distance noted; phone throwUpgrade line reworded and its level-1-clear trigger disabled (trap unlocks in Chair, not elevator to floor 2).
+- 2. xtrixOperator WAS deployed separately 2026-12-14 ~06:50 CST for v82 elevator lines (Successful update, live line verified); also v77 both backends deployed 2026-12-13 evening — correcting the v78 note's 'awaiting deploy'.
+- 3. Tests run locally: elevator-verify 19/19, props 32/32, runner-anim 10/10; board2 81/85 and howto 19/24 fail on stale expectations (six scenes/old THROW copy/version) and several suites error on stale local staging — Cliff to re-run full suite on fresh clone.
+- 4. Sprint heat sim: 2s=3, 4s=20, 6s=65, 8s=100 Trace. Lobby/Board 3 final runs are short bursts under grace if started fresh; sustained sprint from board start is what it punishes. D.L. phone feel pending.
+- 5. Note gaps corrected here: v81 floor-select developer-only and capability-standard doc shipped 2026-12-14 morning (see entries above); v77 deploys recorded above.
+- 6. Red pill/blue pill language left as is per D.L. direction; flagged for his call only.
+- SW `jack-in-v88`, version v88. Files: `index.html`, `js/board2.js`, `js/phone.js`, `js/game.js`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review + full tests.
