@@ -155,7 +155,9 @@
 
   /* Shared running-board engine (js/runner-engine.js): the hotel
      supplies config/hooks only — one hide door, trap in place, no
-     intercept/escape phone/Freed, terminal cut -22 every floor.
+     escape phone/Freed, terminal cut -22 every floor. Sprint
+     intercept on every floor like Board 1 (v93), with dash,
+     cooldown and sprintT persisted on the run.
      Player, Agent, Trace, CODE, THROW, HIDE, capture: the engine. */
   var E=root.XtrixRunner,B3_HACK_CUT=22;
   var runGen=0,kb={};
@@ -174,7 +176,7 @@
       working:run.hacking,freed:false,upgraded:(function(){try{
         var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
         return !!(cp.done&&cp.done.indexOf('build')>=0);}catch(e){return false;}})(),pointBlank:(function(){try{return localStorage.getItem('xtrix-cap-pointblank')==='1';}catch(e){return false;}})(),trap:'place',
-      margin:40,intercept:null,dash:0,cooldown:0,caught:false,
+      margin:40,intercept:{finalX:run.phoneX},dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0,caught:false,
       onEvent:function(name,S){syncEngine(S);
         if(name==='glitch'){run.msg='⚠ —';sfx('warn');}
         else if(name==='agent'){run.msg='⚠ AGENT';sfx('warn');}
@@ -183,6 +185,7 @@
         else if(name==='trapped'){run.msg='TRAPPED — 3s';sfx('success');}
         else if(name==='bait')run.msg='HE TOOK THE BAIT';
         else if(name==='lost')run.msg='HE LOST YOU';
+        else if(name==='intercept'){run.msg="⚠ HE'S AHEAD";sfx('warn');}
         else if(name==='found')run.msg='⚠ FOUND — RUN / HIDE';
         else if(name==='noise')run.msg='NOISE';
         else if(name==='pulled')run.msg='HE TURNS TO THE NOISE';
@@ -203,6 +206,7 @@
     run.agent=S.agent;run.trace=S.trace;run.hunted=S.hunted;
     run.decoy=S.noise;run.proj=S.proj;run.decoys=S.throws;
     run.codeOn=S.code.on;run.codeCharge=S.code.charge;
+    run.dash=S.dash;run.cooldown=S.cooldown;run.sprintT=S.sprintT||0;
   }
   function withEngine(fn){var S=engineState(),r=fn(S);syncEngine(S);return r;}
   function cutTrace(n){withEngine(function(S){E.cutTrace(S,n);});}
@@ -408,7 +412,7 @@
       caught:carry.caught||0,caughtT:-1,clock:carry.clock||0,t:0,
       moving:false,sprinting:false,hacking:false,msg:carry.msg||'',
       terms:carry.terms||b3Props().terms,cams:b3Props().cams,
-      hackP:0,hackTarget:null,camWarnT:-9,npcs:[],agent:null};
+      hackP:0,hackTarget:null,camWarnT:-9,dash:0,cooldown:0,sprintT:0,npcs:[],agent:null};
     spawnHotel(run.x);
     var gen=++runGen;
     drawRun(cv);

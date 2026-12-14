@@ -241,11 +241,19 @@
       A.target=Math.abs(cont-P.x)>=320?cont:farPatrolX(S);
     }
   }
-  /* Final-floor intercept (Board 1 Lobby; a board opts in with
-     S.intercept={finalX}). Distance the system tolerates shrinks
-     as Trace climbs, then he re-possesses someone ahead. Fair:
-     never closer than 420px, never in the earned last stretch,
-     never hidden / bypass / trapped / live decoy / Freed. */
+  /* Sprint intercept, EVERY running floor (D.L. phone report,
+     Dec 14 2026: "I was just able to sprint to the elevator
+     untouched once agent passed" - this was Lobby-only, and
+     neither adapter saved sprintT between frames, so sprint
+     heat never built in the live game). A board supplies
+     S.intercept={finalX} plus persisted dash/cooldown/sprintT.
+     Unopposed rightward distance the system tolerates shrinks
+     as Trace climbs (1400 at 0, 915 at 50, 430 at 100; sprint
+     heat lowers it as you run), then he re-possesses someone
+     ahead or glitches in ahead. Fair: never closer than 420px,
+     1.1s glitch tell, 2.5s cooldown, never in the earned last
+     stretch, never hidden / bypass / trapped / latched decoy /
+     Freed, and an Agent already ahead resets the count. */
   function dashLimit(S){return 1400-9.7*S.trace;}
   function updateIntercept(S,dt){
     var A=S.agent,P=S.player;

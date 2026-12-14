@@ -130,9 +130,10 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     fresh(90,900,300);P.sprinting=false;lobbyDash=0;
     for(var i=0;i<100;i++)updateLobbyIntercept(0.05);
     T('walk builds dash and intercepts',lobbyDash===0&&A.x>P.x);
-    // levels 1-3 unchanged
+    // v93: every floor now, not Lobby only (D.L. sprinted to the
+    // elevator untouched once the Agent had passed)
     [1,2,3].forEach(function(id){fresh(100,900,300,id);lobbyDash=2000;updateLobbyIntercept(0.05);
-      T('level '+id+' unchanged',A.x===300);});
+      T('level '+id+' intercepts too',A.x>P.x+420&&A.state==='glitch');});
     // Freed developer exempt
     var realDev=XtrixFreed.developerMode;XtrixFreed.developerMode=function(){return true;};
     fresh(100,900,300);lobbyDash=2000;updateLobbyIntercept(0.05);

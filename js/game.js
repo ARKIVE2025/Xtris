@@ -51,8 +51,8 @@
       hides:hides,trace:trace,hunted:hunted,noise:noise,proj:proj,
       throws:throwsLeft,code:codeVision,working:!!(P&&P.searching),
       freed:freedDev(),upgraded:throwUpgraded(),pointBlank:(function(){try{return localStorage.getItem('xtrix-cap-pointblank')==='1';}catch(e){return false;}})(),trap:'door',margin:28,
-      intercept:LV.id===4?{finalX:LV.finalPhoneX}:null,
-      dash:lobbyDash,cooldown:lobbyCooldown,caught:false,
+      intercept:{finalX:LV.elevatorX||LV.finalPhoneX},
+      dash:lobbyDash,cooldown:lobbyCooldown,sprintT:sprintT,caught:false,
       onEvent:function(name,S){syncEngine(S);
         if(name==='glitch'){flash('⚠ —','var(--red)');phone('glitch',true);}
         else if(name==='agent'){flash('⚠ AGENT','var(--red)');phone('agent');}
@@ -81,7 +81,7 @@
   }
   function syncEngine(S){
     A=S.agent;trace=S.trace;hunted=S.hunted;noise=S.noise;proj=S.proj;
-    throwsLeft=S.throws;lobbyDash=S.dash;lobbyCooldown=S.cooldown;
+    throwsLeft=S.throws;lobbyDash=S.dash;lobbyCooldown=S.cooldown;sprintT=S.sprintT||0;
   }
   function withEngine(fn){var S=engineState(),r=fn(S);syncEngine(S);return r;}
   function toggleCodeVision(){
@@ -180,7 +180,7 @@
     spots=LV.spots.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false,searchable:true};});
     hides=LV.hides.map(function(h){return {x:h.x};});
     terms=LV.terminals.map(function(t){return {x:t.x,hacked:false};});
-    hacks=0;lobbyDash=0;lobbyCooldown=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=carryThrows==null?E.RULES.decoysPerFloor:carryThrows;carryThrows=null;caughtT=-1;prevWantSearch=false;
+    hacks=0;lobbyDash=0;lobbyCooldown=0;sprintT=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=carryThrows==null?E.RULES.decoysPerFloor:carryThrows;carryThrows=null;caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
     P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
     spawnWorkers();possess(pickHost(null));resetPlayerAnim();
@@ -281,9 +281,12 @@
   function updateWorkers(dt){withEngine(function(S){E.updatePeople(S,dt);});}
   function syncHost(){withEngine(function(S){E.syncHost(S);});}
   function updateBypass(dt){withEngine(function(S){E.updateBypass(S,dt);});}
-  /* Lobby intercept lives in the shared engine; Board 1 opts in
-     on floor 4 via engineState().intercept. */
-  var lobbyDash=0,lobbyCooldown=0;
+  /* Sprint intercept lives in the shared engine; Board 1 opts in
+     on EVERY floor via engineState().intercept (v93 - Lobby-only
+     let D.L. sprint to the elevator untouched once he had
+     passed). sprintT must persist too, or sprint heat resets
+     every frame and never builds. */
+  var lobbyDash=0,lobbyCooldown=0,sprintT=0;
   function lobbyDashLimit(){return withEngine(function(S){return E.dashLimit(S);});}
   function updateLobbyIntercept(dt){withEngine(function(S){E.updateIntercept(S,dt);});}
   function updateAgent(dt){withEngine(function(S){E.updateAgent(S,dt);});}

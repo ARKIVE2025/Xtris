@@ -381,3 +381,16 @@ step is kept exactly - any distance only with it, otherwise the
 throw starts 150px out, and a close throw now says TOO CLOSE
 instead of failing silently. Chase stays 297. Full detail in
 `CHANGE_NOTES.md`; D.L.'s phone retest decides the feel.
+
+## 2026-12-14 13:07 CST - Cliff - v93 sprint intercept every floor
+
+Bruno: D.L. sprinted to the elevator untouched once the Agent had
+passed. Two causes: the intercept was Lobby-only (Board 3 had
+none), and neither adapter saved `sprintT` between frames, so
+your v79 sprint heat reset every frame and never built live -
+your simulation was right, the wiring was not. Both fixed: the
+shared intercept runs on every running floor with your tolerance
+unchanged (1400 - 9.7xTrace), dash/cooldown/sprintT persisted in
+both adapters, v92 decoy latch and all exemptions kept, chase
+stays 297. Full detail in `CHANGE_NOTES.md`; D.L.'s phone retest
+decides the feel.

@@ -21,7 +21,7 @@ immediately before pushing.
 - HIDE bypass, grace, check-back (Trace cut on a fresh bypass only)
 - Secret host pick, drift/stare/hearing, facing-only vision
 - Glitch/transform, chase to last-seen, seek/check/give-up,
-  far-only re-possession, final-floor intercept (opt-in)
+  far-only re-possession, sprint intercept on every running floor
 - Capture touch, caught constants, shared CAUGHT effect
 - The floor tuning table (sight / transform time / host speed)
 
@@ -38,7 +38,7 @@ A state object each call (see `engineState()` in `js/game.js` and
  agent, people, hides, trace, hunted, noise, proj, throws,
  code:{on,charge}, working, freed, upgraded,
  trap:'door'|'place', margin,
- intercept:{finalX}|null, dash, cooldown, onEvent}
+ intercept:{finalX}, dash, cooldown, sprintT, onEvent}
 ```
 
 Plus everything that makes the board itself: floors and world
@@ -49,7 +49,9 @@ lost, intercept, found, noise, noDecoys, codeOn, codeRecharging,
 codeLow, caught), and its save.
 
 Sync the state back after every engine call — possession replaces
-the agent object, and Trace/noise/throws are scalars.
+the agent object, and Trace/noise/throws are scalars. Persist
+`dash`, `cooldown` and `sprintT` too: a fresh state object each
+frame silently resets sprint heat (the v93 bug).
 
 ## Adding a running board
 
@@ -67,7 +69,7 @@ the agent object, and Trace/noise/throws are scalars.
 
 ## Deliberate board differences (config, not copies)
 
-- Board 1: trap behind nearest door, Lobby intercept, escape
+- Board 1: trap behind nearest door, escape
   phones, elevator, Freed, Groq phone events, per-floor terminal
   Trace cut in `levels/levelN.js`.
 - Board 3: one maintenance hide door, trap in place, silent
