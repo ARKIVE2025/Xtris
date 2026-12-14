@@ -26,7 +26,7 @@
     traceCamera:5.5,cameraRange:72,cameraSweep:150,cameraRate:0.7,
     hackTime:2.4,searchTime:2.1,workDecay:0.18,interactRange:72,
     codeMax:100,codeStart:25,codeDrain:25,codeRecharge:8,
-    throwDist:300,throwFlight:0.45,noiseLife:10,trapTime:3,
+    throwDist:300,throwFlight:0.45,noiseLife:10,trapTime:3,decoyGate:150,decoyLook:1.2,
     hideBypassDist:560,hideBypassMin:4.0,hideExitGrace:2.8,
     hideTraceCut:35,giveUpTraceCut:35,transformTrace:75,
     pointBlank:72,hostSpawnDist:520,touchDist:30,caughtFreeze:1.7,
@@ -151,17 +151,36 @@
       S.code.charge+RULES.codeRecharge*dt);
   }
   /* ---- THROW / decoy ---- */
+  /* POINT-BLANK gate, judged ONCE for a throw and then latched
+     (D.L. phone report, Dec 14 2026: in a 297 chase the Agent
+     bypassed 3 decoys). The old code re-checked 150px + sight
+     every frame, so the 0.45s flight could carry a good throw
+     inside the gate, and sight flipped him back to chase while he
+     was walking to a noise he had already taken. THROW+ with
+     POINT-BLANK works at any distance; otherwise the throw must
+     start 150px out (or unseen and not right on you). A throw
+     inside the gate says so instead of failing silently, and can
+     still latch later if the gap genuinely opens. */
+  function decoyPull(S){
+    if(!S.agent)return true;
+    if(S.upgraded&&S.pointBlank)return true;
+    var dist=Math.abs(S.agent.x-S.player.x);
+    var sees=S.agent.transformed&&canSee(S,tune(S).sight+40);
+    return !((sees||dist<100)&&dist<RULES.decoyGate);
+  }
   function throwDecoy(S){
     if(S.player.hidden||S.proj)return false;
     if(S.throws<=0){emit(S,'noDecoys');return false;}
     S.throws--;
-    S.proj={x0:S.player.x,t:0,
+    S.proj={x0:S.player.x,t:0,pull:decoyPull(S),
       x1:Math.max(40,Math.min(S.world-40,S.player.x+S.player.dir*RULES.throwDist))};
+    if(!S.proj.pull)emit(S,'tooClose');
     return true;
   }
   function updateDecoy(S,dt){
     if(S.proj){S.proj.t+=dt/RULES.throwFlight;
-      if(S.proj.t>=1){S.noise={x:S.proj.x1,age:0,wait:0};S.proj=null;emit(S,'noise');}}
+      if(S.proj.t>=1){S.noise={x:S.proj.x1,age:0,wait:0,pull:!!S.proj.pull};
+        S.proj=null;emit(S,'noise');}}
     if(S.noise){S.noise.age+=dt;if(S.noise.age>RULES.noiseLife)S.noise=null;}
   }
   /* ---- HIDE IS POWER (D.L., Dec 12) ----
@@ -237,7 +256,7 @@
     if(P.moving&&P.dir>0)S.dash+=(P.sprinting?RULES.sprint:RULES.walk)*dt;
     else S.dash=Math.max(0,S.dash-120*dt);
     if(S.cooldown>0||S.dash<dashLimit(S))return;
-    if(A.bypass||A.state==='trapped'||(S.noise&&A.state==='decoy'))return;
+    if(A.bypass||A.state==='trapped'||(S.noise&&(S.noise.pull||A.state==='decoy')))return;
     var finalX=S.intercept.finalX;
     var target=Math.min(P.x+560,finalX-170);
     if(target-P.x<420)return;
@@ -323,8 +342,12 @@
     /* transformed */
     var sees=canSee(S,tune(S).sight+40);
     var hears2=!P.hidden&&((S.working&&dist<520)||(P.sprinting&&dist<380));
-    if(S.noise&&((S.upgraded&&S.pointBlank)||!((sees||dist<100)&&dist<150))){ /* POINT-BLANK capability: THROW+ any distance; else 150px */
-      A.state='decoy'; /* a decoy really does break the chase — from 150px out */
+    if(S.noise&&!S.noise.pull&&decoyPull(S))S.noise.pull=true;
+    if(S.noise&&S.noise.pull){
+      /* Latched: he goes to the noise even if he has run past it,
+         and sight cannot cancel the pull on the way there. */
+      var was=A.state;A.state='decoy';
+      if(was==='chase'&&!S.noise.pulled){S.noise.pulled=true;emit(S,'pulled');}
     }else if(P.hidden){
       if(A.state==='chase'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;}
     }else if(sees||(dist<100&&(S.hunted||A.state==='seek'||A.state==='decoy'||A.state==='chase'))){
@@ -348,6 +371,8 @@
         }
         S.noise=null;A.state='trapped';A.trapT=RULES.trapTime;A.moving=false;
         emit(S,'trapped');
+      }else if((S.noise.wait=(S.noise.wait||0)+dt)<RULES.decoyLook){
+        A.moving=false; /* at the noise, checking it - the pull holds */
       }else{
         A.lastSeen=S.noise.x;S.noise=null;A.state='seek';
         A.seekPhase='look';A.seekT=0;A.seekDir=A.dir;A.checkX=null;
@@ -417,7 +442,7 @@
     canSee:canSee,syncHost:syncHost,pickHost:pickHost,possess:possess,
     updatePeople:updatePeople,movePlayer:movePlayer,cameraX:cameraX,
     onCamera:onCamera,updateTrace:updateTrace,toggleCode:toggleCode,
-    updateCode:updateCode,throwDecoy:throwDecoy,updateDecoy:updateDecoy,
+    updateCode:updateCode,decoyPull:decoyPull,throwDecoy:throwDecoy,updateDecoy:updateDecoy,
     startBypass:startBypass,unhide:unhide,hideAt:hideAt,
     updateBypass:updateBypass,dashLimit:dashLimit,
     updateIntercept:updateIntercept,updateAgent:updateAgent,

@@ -64,6 +64,8 @@
         else if(name==='intercept'){flash("⚠ HE'S AHEAD",'var(--red)');phone('glitch',true);}
         else if(name==='found')flash('⚠ FOUND — RUN / HIDE','var(--red)');
         else if(name==='noise')flash('NOISE','var(--amber)');
+        else if(name==='pulled')flash('HE TURNS TO THE NOISE','var(--amber)');
+        else if(name==='tooClose')flash('TOO CLOSE \u2014 DECOY NEEDS 150','var(--red)');
         else if(name==='noDecoys')flash('NO DECOYS','var(--amber)');
         else if(name==='codeOn')flash(freedDev()?'CODE — THE SUGGESTIONS ARE THE CODE':'CODE VISION','var(--green)');
         else if(name==='codeRecharging')flash('CODE VISION RECHARGING','var(--amber)');

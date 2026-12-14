@@ -185,6 +185,8 @@
         else if(name==='lost')run.msg='HE LOST YOU';
         else if(name==='found')run.msg='⚠ FOUND — RUN / HIDE';
         else if(name==='noise')run.msg='NOISE';
+        else if(name==='pulled')run.msg='HE TURNS TO THE NOISE';
+        else if(name==='tooClose')run.msg='TOO CLOSE — DECOY NEEDS 150';
         else if(name==='noDecoys')run.msg='NO DECOYS';
         else if(name==='codeOn')run.msg='CODE VISION';
         else if(name==='codeRecharging')run.msg='CODE VISION RECHARGING';

@@ -369,3 +369,15 @@ straight sprint no longer opens distance; that is D.L.'s chosen
 number, do not soften it. Host/NPC speeds, sprint heat, and locked
 FASTER RUN unchanged. Speed tests updated to the new rule.
 D.L.'s phone playtest still decides the feel.
+
+## 2026-12-14 12:58 CST - Cliff - v92 decoy pull
+
+Bruno: D.L. reported the Agent bypassing decoys in a chase, 3 tries.
+Reproduced: your 150px/sight gate was re-checked every frame, so
+flight time and sight cancelled good throws. The gate is now judged
+once at the throw and latched in the shared engine; an eligible
+decoy breaks the chase and sight cannot cancel it. Your POINT-BLANK
+step is kept exactly - any distance only with it, otherwise the
+throw starts 150px out, and a close throw now says TOO CLOSE
+instead of failing silently. Chase stays 297. Full detail in
+`CHANGE_NOTES.md`; D.L.'s phone retest decides the feel.

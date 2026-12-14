@@ -48,6 +48,8 @@ T('L1 puck becomes live noise',!proj&&!!noise&&noise.x===1300);
 /* Basic contact: investigates, no trap */
 resetGame(1);gameRunning=true;agentAt(1300,600);noise={x:1300,age:0,wait:0};
 updateAgent(0.05);
+T('basic pull holds at the noise (v92)',A.state==='decoy'&&!!noise);
+for(var bi=0;bi<30;bi++)updateAgent(0.05);
 T('basic bait is a search, not a trap',A.state==='seek'&&!noise&&A.lastSeen===1300);
 /* Passing level 1: elevator cue + save progression */
 resetGame(1);gameRunning=true;beginTransition('elevator',2);
