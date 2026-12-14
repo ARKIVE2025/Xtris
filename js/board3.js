@@ -90,6 +90,24 @@
     var im=imgCache[key];return im.complete&&im.naturalWidth?im:null;
   }
   function b3Img(key){var a=root.XTRIX_BOARD3_ART;return cachedImg('b3:'+key,a&&a[key]);}
+  /* Level 1 props, reused (D.L., Dec 13): the same embedded sprites
+     and numbers as Board 1 — no new art. Terminals are optional
+     Trace relief only, never a patch gate; cameras are what make
+     Trace real in the hotel. */
+  function propImg(key){var p=root.XtrixPropSprites&&root.XtrixPropSprites[key];
+    return cachedImg('prop:'+key,p&&p.src);}
+  function drawProp(g,key,cx,bottom,h,maxW){
+    var im=propImg(key);if(!im)return false;
+    var w=h*im.naturalWidth/im.naturalHeight;if(maxW&&w>maxW)w=maxW;
+    g.drawImage(im,cx-w/2,bottom-h,w,h);return true;
+  }
+  function b3Props(){return {
+    terms:[{x:560,hacked:false},{x:1450,hacked:false}],
+    cams:[{x:1000,ph:0},{x:2150,ph:2.2}]};}
+  function camCentre(c,t){return c.x+Math.sin(t*0.7+c.ph)*150;}
+  function nearTerm(r){var best=null,bd=70;
+    r.terms.forEach(function(tm){var d=Math.abs(r.x-tm.x);
+      if(!tm.hacked&&d<bd){bd=d;best=tm;}});return best;}
   /* Side-on floor art per exchange; y aligns each painting's floor
      lane with the Runner's feet (canvas H-90). Gameplay unchanged. */
   var RUN_ART={1:{key:'run1',y:-68},2:{key:'run2',y:-78},3:{key:'run3',y:-52},4:{key:'run4',y:-30}};
@@ -140,10 +158,11 @@
       ctl.appendChild(btn);
     });
     wrap.appendChild(ctl);
-    wrap.appendChild(el('p','b3-msg','Same controls as Board 1: MOVE, RUN, HIDE at doors, CODE vision, THROW decoy. ENTER the maintenance door to patch lines.'));
+    wrap.appendChild(el('p','b3-msg','Same controls as Board 1: MOVE, RUN, HIDE at doors, CODE vision, THROW decoy. Hold ENTER at a terminal to hack Trace down; watch the cameras. ENTER the maintenance door to patch lines.'));
     box.appendChild(wrap);
     run={floor:f,x:120,world:2600,doorX:1900,phoneX:2450,patched:false,face:1,step:0,
-      trace:0,hidden:false,code:0,decoys:2,decoy:null,caught:0,
+      trace:0,hidden:false,code:0,decoys:2,decoy:null,caught:0,t:0,
+      terms:b3Props().terms,cams:b3Props().cams,hackP:0,hackTarget:null,camWarnT:-9,
       npcs:[{x:700,dir:1,role:'CONCIERGE',host:false},{x:1250,dir:-1,role:'GUEST',host:false},
             {x:1650,dir:1,role:'HOUSEKEEPING',host:true},{x:2200,dir:-1,role:'BELLHOP',host:false}],
       agent:null};
@@ -151,10 +170,31 @@
     var last=performance.now();
     function loop(now){
       if(!run)return;
-      var dt=Math.min(0.05,(now-last)/1000);last=now;
+      var dt=Math.min(0.05,(now-last)/1000);last=now;run.t+=dt;
+      /* ENTER is contextual (no new button): near an unhacked
+         terminal it is hold-to-HACK, Level 1 numbers — 2.4s,
+         feet planted, Trace -22, once per terminal per floor run.
+         Optional relief only; patching never requires it. */
+      var term=run.hidden?null:nearTerm(run);
+      var hacking=!!(runKeys.enter&&term);
+      if(hacking){
+        if(run.hackTarget!==term){run.hackTarget=term;run.hackP=0;}
+        run.hackP+=dt/2.4;
+        if(run.hackP>=1){
+          term.hacked=true;run.hackP=0;run.hackTarget=null;
+          run.trace=Math.max(0,run.trace-22);
+          run.msg='HACKED \u2713 TRACE CUT \u2713';
+          if(root.XtrixSfx)XtrixSfx.play('success');
+        }
+      }else if(run.hackP>0){ /* released: progress decays, Board 1 style */
+        run.hackP=Math.max(0,run.hackP-dt*0.18);
+        if(!run.hackP||!term||term!==run.hackTarget){run.hackP=0;run.hackTarget=null;}
+      }
       var sp=runKeys.shift?330:215;
-      if(runKeys.left){run.x-=sp*dt;run.face=-1;run.step+=dt*9;}
-      if(runKeys.right){run.x+=sp*dt;run.face=1;run.step+=dt*9;}
+      if(!hacking){ /* feet planted while you work */
+        if(runKeys.left){run.x-=sp*dt;run.face=-1;run.step+=dt*9;}
+        if(runKeys.right){run.x+=sp*dt;run.face=1;run.step+=dt*9;}
+      }
       run.x=Math.max(40,Math.min(run.world-40,run.x));
       /* NPCs patrol the hotel floor; one is the secret host */
       run.npcs.forEach(function(n){
@@ -165,6 +205,15 @@
       /* Trace rises when running near people; host transforms */
       var nearNpc=run.npcs.some(function(n){return Math.abs(n.x-run.x)<260;});
       if(!run.hidden)run.trace=Math.min(100,run.trace+dt*(runKeys.shift&&nearNpc?7:nearNpc?2.5:0.6));
+      /* Level 1 cameras: sweeping cone, +5.5/s inside 72px of its
+         centre, hidden exempt, throttled warning. */
+      var onCam=!run.hidden&&run.cams.some(function(c){
+        return Math.abs(run.x-camCentre(c,run.t))<72;});
+      if(onCam){
+        run.trace=Math.min(100,run.trace+dt*5.5);
+        if(run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='\u26a0 CAM';
+          if(root.XtrixSfx)XtrixSfx.play('warn');}
+      }
       if(!run.agent&&run.trace>=55){
         var host=run.npcs.filter(function(n){return n.host;})[0];
         run.agent={x:host.x,state:'chase',timer:0};
@@ -207,7 +256,7 @@
           run.msg='Decoy thrown. '+run.decoys+' left.';}
         else run.msg='No decoys left this floor.';
       }
-      if(runKeys.enter){
+      if(runKeys.enter&&!term){
         runKeys.enter=false;
         if(Math.abs(run.x-run.doorX)<70&&!run.patched){stopRun();start(f);return;}
         if(run.patched&&Math.abs(run.x-run.phoneX)<70){
@@ -267,6 +316,43 @@
       g.fillStyle='rgba(255,210,130,.5)';
       for(var fx=-(cam%90);fx<W;fx+=90)g.fillRect(fx,H-46,44,3);
     }
+    /* Level 1 terminals + cameras, sprite with code fallback */
+    run.terms.forEach(function(tm){
+      var tx=tm.x-cam;if(tx<-90||tx>W+90)return;
+      g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(tx,H-86,30,6,0,0,7);g.fill();
+      if(!drawProp(g,tm.hacked?'terminalHacked':'terminalActive',tx,H-88,120,76)){
+        g.fillStyle='#2c352e';g.fillRect(tx-26,H-140,52,7);g.fillRect(tx-4,H-133,8,43);
+        g.fillStyle='#0d1710';g.fillRect(tx-22,H-192,44,48);
+        g.strokeStyle=tm.hacked?'#3a4a3e':'#46ff7a';g.lineWidth=2;g.strokeRect(tx-22,H-192,44,48);
+        g.fillStyle=tm.hacked?'#3f5a46':'#46ff7a';
+        if(tm.hacked){g.font='10px monospace';g.textAlign='center';g.fillText('HACKED',tx,H-164);}
+        else{g.fillRect(tx-15,H-184,30,4);g.fillRect(tx-15,H-174,20,4);g.fillRect(tx-15,H-164,25,4);}
+      }
+      if(!tm.hacked){g.fillStyle='rgba(157,184,163,.9)';g.font='12px monospace';
+        g.textAlign='center';g.fillText('\u26a1',tx,H-216);}
+      if(run.hackTarget===tm&&run.hackP>0){
+        g.fillStyle='rgba(0,5,3,.85)';g.fillRect(tx-46,H-244,92,12);
+        g.fillStyle='#37e0ff';g.fillRect(tx-44,H-242,88*Math.min(1,run.hackP),8);
+        g.fillStyle='#eafff1';g.font='700 13px monospace';g.textAlign='center';
+        g.fillText('HACKING\u2026',tx,H-252);
+      }else if(!tm.hacked&&!run.hidden&&Math.abs(run.x-tm.x)<70){
+        g.fillStyle='#eafff1';g.font='700 15px monospace';g.textAlign='center';
+        g.fillText('HOLD ENTER \u2014 HACK',tx,H-232);
+      }
+    });
+    run.cams.forEach(function(c){
+      var cx=c.x-cam;if(cx<-260||cx>W+260)return;
+      var ctr=camCentre(c,run.t)-cam;
+      g.fillStyle='rgba(255,80,50,.07)';
+      g.beginPath();g.moveTo(cx,84);g.lineTo(ctr-78,H-90);g.lineTo(ctr+78,H-90);
+      g.closePath();g.fill();
+      if(!drawProp(g,'cameraCeiling',cx,98,52,64)){
+        g.fillStyle='#22282a';g.fillRect(cx-14,62,28,16);}
+      g.fillStyle=(Math.floor(run.t*2)%2)?'#ff3b30':'#7a1d16';
+      g.beginPath();g.arc(cx,88,3.5,0,7);g.fill();
+      g.fillStyle='rgba(255,120,100,.8)';g.font='10px monospace';g.textAlign='center';
+      g.fillText('CAM',cx,58);
+    });
     /* maintenance door (the hide) */
     var dx=run.doorX-cam;
     var doorImg=b3Img('door');
@@ -365,15 +451,35 @@
       g.fillText(run.agent.state==='trapped'?'TRAPPED':'AGENT',ax,ry-152);
     }
     if(run.decoy){
-      g.fillStyle='#ffb340';g.beginPath();
-      g.arc(run.decoy.x-cam,ry-8,7+Math.sin(performance.now()/120)*2,0,7);g.fill();
+      var ddx=run.decoy.x-cam,pr=(run.t*40)%50;
+      g.strokeStyle='rgba(255,179,64,'+(1-pr/50)+')';g.lineWidth=2;
+      g.beginPath();g.arc(ddx,ry-4,8+pr,0,7);g.stroke();
+      if(!drawProp(g,'decoy',ddx,ry+2,18,30)){
+        g.fillStyle='#ffb340';g.beginPath();
+        g.arc(ddx,ry-8,7+Math.sin(performance.now()/120)*2,0,7);g.fill();}
     }
     if(run.hidden){
       g.fillStyle='rgba(1,10,6,.55)';g.fillRect(0,46,W,H-46);
       g.fillStyle='#46ff7a';g.font='700 20px monospace';g.textAlign='center';
       g.fillText('HIDDEN',W/2,90);
     }
-    if(run.code>0){g.fillStyle='rgba(55,224,255,.08)';g.fillRect(0,46,W,H-46);}
+    if(run.code>0){
+      g.fillStyle='rgba(55,224,255,.08)';g.fillRect(0,46,W,H-46);
+      /* code-drawn system nodes, Board 1 labels and colours */
+      var node=function(x,y,col,label,ring){
+        var sx=x-cam;if(sx<-70||sx>W+70)return;
+        g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1.5;
+        if(ring){g.beginPath();g.arc(sx,y,16+3*Math.sin(run.t*5),0,7);g.stroke();}
+        g.save();g.translate(sx,y);g.rotate(Math.PI/4);g.fillRect(-5,-5,10,10);g.restore();
+        g.beginPath();g.moveTo(sx,y+8);g.lineTo(sx,ry);g.stroke();
+        g.font='10px monospace';g.textAlign='center';g.fillText(label,sx,y-24);
+      };
+      run.terms.forEach(function(tm){node(tm.x,ry-80,
+        tm.hacked?'rgba(120,150,130,.6)':'#37e0ff',tm.hacked?'BURNED':'TERMINAL',!tm.hacked);});
+      run.cams.forEach(function(c){node(c.x,84,'#ff3b30','CAM');});
+      node(run.doorX,ry-110,'rgba(255,179,64,.85)','MAINTENANCE',!run.patched);
+      node(run.phoneX,ry-100,'#ffb340','ESCAPE',true);
+    }
     /* Trace bar */
     g.fillStyle='rgba(0,5,3,.8)';g.fillRect(W-270,54,250,18);
     g.fillStyle=run.trace>70?'#ff5c5c':run.trace>40?'#ffb340':'#46ff7a';
@@ -566,7 +672,9 @@
     if(e.key==='ArrowLeft'||e.key==='a')runKeys.left=false;
     if(e.key==='ArrowRight'||e.key==='d')runKeys.right=false;
     if(e.key==='Shift')runKeys.shift=false;
+    if(e.key==='Enter'||e.key==='e')runKeys.enter=false;
   });
   root.XtrixBoard3={open:open,close:close,unlocked:unlocked,
-    _state:function(){return state;},FLOORS:FLOORS};
+    _state:function(){return state;},_run:function(){return run;},
+    _props:{b3Props:b3Props,camCentre:camCentre,nearTerm:nearTerm},FLOORS:FLOORS};
 })(typeof window!=='undefined'?window:globalThis);
