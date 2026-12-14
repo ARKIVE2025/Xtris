@@ -430,3 +430,8 @@ Each note should include:
 
 - D.L.: copyright Donyell Ford. LICENSE + README updated. Checked notes + main before push.
 - Files: `LICENSE`, `README.md`, `CHANGE_NOTES.md`. Cliff: review.
+
+## 2026-12-14 07:18 CST - Bruno - XTRIX start page hides locked boards (ARKIVE2025/Xtris)
+
+- D.L. screenshot: guest start page still listed Board 2/3 locked; should be major-brand start design, everything else fine. Locked board buttons now hidden entirely — guest sees Runner select + PLAY only; Board 2 appears after Board 1 complete, Board 3 after first Chair lesson. Checked notes + main (v83) immediately before push.
+- SW `jack-in-v84`, version v84. Files: `js/main.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.

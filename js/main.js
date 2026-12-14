@@ -110,8 +110,8 @@
       (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
       (window.JackSave&&JackSave.best&&JackSave.best(4)));
     b.disabled=!done;b.classList.toggle('locked',!done);
-    b.innerHTML=done?'BOARD 2 — THE CHAIR<small>You made it out · learn real computer skills</small>'
-      :'🔒 BOARD 2 — THE CHAIR<small>Complete Board 1 to unlock Act 2</small>';
+    b.classList.toggle('hidden',!done); /* major-brand start: no locked levels listed */
+    b.innerHTML='BOARD 2 — THE CHAIR<small>You made it out · learn real computer skills</small>';
   }
   function refreshBoard3Gate(){
     var b=document.getElementById('board3Btn');if(!b)return;
@@ -121,8 +121,8 @@
     var done=chairDone||!!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
       (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed()));
     b.disabled=!done;b.classList.toggle('locked',!done);
-    b.innerHTML=done?'BOARD 3 — THE SWITCHBOARD<small>The hotel lines are down · patch them</small>'
-      :'🔒 BOARD 3 — THE SWITCHBOARD<small>Learn one thing in the Chair to unlock Act 3</small>';
+    b.classList.toggle('hidden',!done);
+    b.innerHTML='BOARD 3 — THE SWITCHBOARD<small>The hotel lines are down · patch them</small>';
   }
   window.refreshBoard2Gate=refreshBoard2Gate;refreshBoard2Gate();refreshBoard3Gate();
   /* Floor select is developer-only (D.L.): Freed players only */
