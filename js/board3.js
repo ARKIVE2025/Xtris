@@ -171,7 +171,9 @@
       agent:run.agent,people:run.npcs,hides:[{x:run.doorX}],
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
       throws:run.decoys,code:{on:run.codeOn,charge:run.codeCharge},
-      working:run.hacking,freed:false,upgraded:true,trap:'place',
+      working:run.hacking,freed:false,upgraded:(function(){try{
+        var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
+        return !!(cp.done&&cp.done.indexOf('build')>=0);}catch(e){return false;}})(),trap:'place',
       margin:40,intercept:null,dash:0,cooldown:0,caught:false,
       onEvent:function(name,S){syncEngine(S);
         if(name==='glitch'){run.msg='⚠ —';sfx('warn');}

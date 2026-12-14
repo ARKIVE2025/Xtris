@@ -252,9 +252,12 @@
      level 1 replay keeps the upgrade; Freed/developer have it too.
      Same 2 decoys a floor and facing throw at both tiers. */
   function throwUpgraded(){
-    return freedDev()||LV.id>=2||
-      !!(window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
-      !!(window.JackSave&&JackSave.isUnlocked&&JackSave.isUnlocked(2));
+    /* THROW+ trap locked until CAPABILITY learned in the Chair (D.L.) */
+    var cap=false;
+    try{var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
+      cap=!!(cp.done&&cp.done.indexOf('build')>=0);}catch(e){}
+    return cap||freedDev()||
+      !!(window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed());
   }
   function paintThrowBtn(){
     if(!tTBtn)return;
