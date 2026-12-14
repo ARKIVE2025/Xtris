@@ -112,7 +112,8 @@
      lane with the Runner's feet (canvas H-90). Gameplay unchanged. */
   var RUN_ART={1:{key:'run1',y:-68},2:{key:'run2',y:-78},3:{key:'run3',y:-52},4:{key:'run4',y:-30}};
   function hub(){
-    stopTimer();state=null;box.classList.remove('b3-running');box.innerHTML='';artBg('lobby');
+    stopTimer();stopRun(); /* EXIT really stops the run loop */
+    state=null;box.classList.remove('b3-running');box.innerHTML='';artBg('lobby');
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k','ACT 3 — THE SWITCHBOARD'));
     c.appendChild(el('h2','','The lines are damaged.'));
@@ -145,11 +146,386 @@
      classes (.game-hud/.hud-top/.trace-wrap/.game-wrap/.touch-controls/
      .tc-cluster/.pause-menu, plus shared CODE/phone/terminal/search
      rules) — not a lookalike row of b3 buttons. Only the wiring below
-     is Board 3's; its rules, numbers and save are unchanged. Board 3
-     CODE has no charge rule (4s, unlimited), so its CODE bar shows
-     time left while on and full while off — presentation only. */
-  function door(f){
-    stopRun();runKeys={};runPaused=false;box.innerHTML='';
+     is Board 3's. v67 (D.L.: "Ensure it operates like board 1"):
+     the running level's rules are Board 1's too — see the engine
+     below. Only the hotel objective is Board 3's. */
+
+  /* ===== Board 1 gameplay, ported (D.L., Dec 13: "check board 3
+     gameplay. Ensure it operates like board 1.") The hotel keeps
+     its objective — 4 floors, switchboard behind the maintenance
+     door, lines in order, silent-to-ringing phone — and everything
+     that hunts you is js/game.js: a secret host among ordinary
+     people, facing-only vision, drift/stare/hearing, glitch then
+     transform on sight or Trace 75, chase to last-seen, search and
+     give up, hide bypass with grace and check-back, CODE charge,
+     THROW+ noise trap, Trace with no decay, caught = back a floor.
+     Floor tuning is Board 1's levels/levelN.js table, floor for
+     floor; terminal cut stays the v59 -22 on every hotel floor.
+     Deliberate hotel differences: one hide door, the trap holds
+     him in place (no second door to trap him behind), no lobby
+     intercept / escape phone / Freed immunity / cloud save. */
+  var B3_TUNE={1:{sight:320,transformTime:1.0,hostSpeed:58},
+               2:{sight:340,transformTime:0.9,hostSpeed:64},
+               3:{sight:370,transformTime:0.65,hostSpeed:78},
+               4:{sight:350,transformTime:0.8,hostSpeed:72}};
+  var HIDE_BYPASS_DIST=560,HIDE_BYPASS_MIN=4.0,HIDE_EXIT_GRACE=2.8;
+  var runGen=0,kb={};
+  function tune(){return B3_TUNE[run.floor.id]||B3_TUNE[1];}
+  function inLeft(){return !!(runKeys.left||kb.ArrowLeft||kb.KeyA);}
+  function inRight(){return !!(runKeys.right||kb.ArrowRight||kb.KeyD);}
+  function inShift(){return !!(runKeys.shift||kb.ShiftLeft||kb.ShiftRight);}
+  function inEnter(){return !!(runKeys.enter||kb.Enter||kb.KeyE);}
+  function moveToward3(o,tx,sp,dt){
+    var d=tx-o.x;
+    /* clamp the step: overshoot oscillation reads as a stall (Board 1) */
+    if(Math.abs(d)>4){o.dir=d>0?1:-1;o.x+=o.dir*Math.min(sp*dt,Math.abs(d));
+      o.phase=(o.phase||0)+dt*11;o.moving=true;return true;}
+    o.moving=false;return false;
+  }
+  function randomPatrolX(){return 120+Math.random()*(run.world-240);}
+  function farPatrolX(){
+    for(var i=0;i<12;i++){var x=randomPatrolX();if(Math.abs(x-run.x)>=380)return x;}
+    return run.x<run.world/2?run.world-160:160;
+  }
+  /* Facing-only vision (plus point-blank sense). Hidden is hidden. */
+  function canSee3(range){
+    if(run.hidden)return false;
+    var d=run.x-run.agent.x;
+    return Math.abs(d)<72||(d*run.agent.dir>0&&Math.abs(d)<range);
+  }
+  function cutTrace(n){
+    run.trace=Math.max(0,run.trace-n);
+    if(run.hunted&&run.trace<100)run.hunted=false;
+  }
+  function syncHost3(){var a=run.agent;
+    a.host.x=a.x;a.host.dir=a.dir;a.host.phase=a.phase;a.host.moving=a.moving;}
+  function possess3(n){
+    run.npcs.forEach(function(m){m.host=m===n;});
+    run.agent={host:n,x:n.x,dir:n.dir,phase:n.phase||0,state:'host',
+      transformed:false,glitchT:0,lastSeen:run.x,lostT:0,cycle:0,
+      target:n.x,bypass:null,seekPhase:'go',seekT:0,seekDir:1,
+      checkX:null,checkbackT:0,trapT:0,moving:false};
+  }
+  /* Hotel people patrol like Board 1 workers; the host is random
+     (Bruno v64) but never spawned on top of you: >520px away when
+     anyone is, else the farthest person. */
+  function spawnHotel(startX){
+    var roles=['CONCIERGE','GUEST','HOUSEKEEPING','BELLHOP'];
+    run.npcs=roles.map(function(r,i){var x=700+i*500;
+      return {x:x,dir:i%2?-1:1,role:r,host:false,phase:Math.random()*6,
+        target:x,pauseT:Math.random()*2,speed:42+Math.random()*26,moving:false};});
+    var far=run.npcs.filter(function(n){return Math.abs(n.x-startX)>520;});
+    var pool=far.length?far:run.npcs.slice().sort(function(a,b){
+      return Math.abs(b.x-startX)-Math.abs(a.x-startX);}).slice(0,1);
+    possess3(pool[Math.floor(Math.random()*pool.length)]);
+  }
+  function updateNpcs(dt){
+    run.npcs.forEach(function(n){
+      if(n===run.agent.host)return; /* the host is driven by updateAgent3 */
+      if(n.pauseT>0){n.pauseT-=dt;n.moving=false;return;}
+      if(!moveToward3(n,n.target,n.speed,dt)){
+        n.pauseT=1+Math.random()*3;
+        n.target=180+Math.random()*(run.world-360);
+      }
+    });
+  }
+  /* HIDE IS POWER (Board 1, D.L. Dec 12): behind the maintenance
+     door he MUST bypass you — chasing, seeking, glitching, or
+     watching you enter makes no difference. 560px beyond the door
+     (clamped), no vision/hearing/touch for at least 4s, leaving
+     during it guarantees 2.8s more grace. Trace -35 when a fresh
+     bypass starts only, so re-hiding cannot farm it. */
+  function startBypass3(){
+    var a=run.agent,fresh=!a.bypass;
+    var hideX=run.x,d=hideX-a.x,dir;
+    if(Math.abs(d)>60)dir=d>0?1:-1; /* keep coming — and go past */
+    else{dir=a.dir||1;
+      if((dir>0?run.world-80-hideX:hideX-80)<380)dir=-dir;}
+    a.bypass={hideX:hideX,dir:dir,t:0,graceT:0,
+      targetX:Math.max(80,Math.min(run.world-80,hideX+dir*HIDE_BYPASS_DIST))};
+    if(a.state!=='glitch')a.state='bypass';
+    if(fresh)cutTrace(35);
+  }
+  function unhide3(){
+    if(!run.hidden)return;
+    run.hidden=false;
+    if(run.agent.bypass)
+      run.agent.bypass.graceT=Math.max(run.agent.bypass.graceT,HIDE_EXIT_GRACE);
+  }
+  function toggleHide3(){
+    if(run.hidden){unhide3();run.msg='';}
+    else if(Math.abs(run.x-run.doorX)<80){
+      run.x=run.doorX; /* behind the door, not beside it */
+      run.hidden=true;run.hacking=false;run.moving=false;
+      if(run.agent.bypass)startBypass3(); /* re-hiding restarts the bypass */
+      run.msg='HIDDEN';
+    }else run.msg='NO HIDING HERE';
+  }
+  function updateBypass3(dt){
+    var a=run.agent,b=a.bypass;b.t+=dt;
+    if(b.graceT>0)b.graceT-=dt;
+    if(a.state==='glitch'){
+      a.glitchT-=dt;
+      if(a.glitchT<=0){a.transformed=true;a.state='bypass';run.msg='⚠ AGENT';
+        if(root.XtrixSfx)XtrixSfx.play('warn');}
+      return;
+    }
+    a.state='bypass';
+    /* Exiting and following him is not a free tail (Board 1):
+       behind him within 170px, or moving his way within 320px
+       after 0.6s, and he checks back — 1.2s stand, then he seeks
+       where you are. Exiting away keeps full grace. */
+    if(!run.hidden&&b.t>=0.6&&(run.x-a.x)*b.dir<0&&
+        (Math.abs(a.x-run.x)<170||
+         (run.moving&&run.face===b.dir&&Math.abs(a.x-run.x)<320))){
+      a.bypass=null;a.lastSeen=run.x;a.lostT=0;
+      a.state=a.transformed?'seek':'host';a.checkbackT=1.2;
+      if(a.transformed){a.seekPhase='look';a.seekT=0;a.seekDir=-b.dir;a.checkX=null;}
+      run.msg='⚠ HE HEARD YOU';syncHost3();return;
+    }
+    var sp=a.transformed?172:Math.max(105,tune().hostSpeed+45);
+    var arrived=!moveToward3(a,b.targetX,sp,dt);
+    if(arrived)a.dir=b.dir; /* facing away from the door, never back at it */
+    if(arrived&&b.t>=HIDE_BYPASS_MIN&&b.graceT<=0){
+      var dir=b.dir;a.bypass=null;a.lostT=0;a.lastSeen=a.x;a.cycle=0;
+      a.state=a.transformed?'patrol':'host';
+      var cont=Math.max(80,Math.min(run.world-80,a.x+dir*420));
+      a.target=Math.abs(cont-run.x)>=320?cont:farPatrolX();
+    }
+  }
+  function updateAgent3(dt){
+    var a=run.agent;
+    /* Trapped is trapped: the full 3s in place. Sight, close
+       presence and hiding do not cancel it, and he cannot touch
+       you. Then he patrols far — fairness after, not during. */
+    if(a.state==='trapped'){
+      a.trapT-=dt;a.moving=false;
+      if(a.trapT<=0){a.state='patrol';a.lostT=0;a.target=farPatrolX();
+        run.msg="HE'S OUT";}
+      syncHost3();return;
+    }
+    var dist=Math.abs(a.x-run.x);
+    a.moving=false;
+    /* A hidden player is never a target. Anyone aware of you, and
+       anyone who comes near the door, is sent past it. A far-away
+       unaware patrol is NOT summoned — hiding must not call him. */
+    if(run.hidden&&!a.bypass&&(a.state==='glitch'||a.state==='chase'||
+        (a.state==='seek'&&dist<=900)||(a.transformed&&run.hunted&&dist<=760)||dist<=320))
+      startBypass3();
+    if(a.bypass){updateBypass3(dt);syncHost3();return;} /* no vision, no hearing, no touch */
+    if(a.state==='host'){
+      a.cycle+=dt;
+      var hears=!run.hidden&&((run.hacking&&dist<520)||(run.sprinting&&dist<380));
+      if(run.hidden){
+        /* no address for you: patrol like a worker, away from the door */
+        if(Math.abs(a.x-a.target)<10||Math.abs(a.target-run.x)<320)a.target=farPatrolX();
+        moveToward3(a,a.target,tune().hostSpeed,dt);
+      }else if(canSee3(tune().sight)||run.trace>=75){
+        a.state='glitch';a.glitchT=tune().transformTime;
+        a.dir=run.x>=a.x?1:-1;run.msg='⚠ —';
+        if(root.XtrixSfx)XtrixSfx.play('warn');
+      }else if(hears){
+        moveToward3(a,run.x,82,dt);
+      }else if(a.cycle%5<3.2){
+        moveToward3(a,run.x,tune().hostSpeed,dt); /* drifts your way, too steady */
+      }else{
+        a.dir=run.x>=a.x?1:-1; /* stands and stares, 1.8s */
+      }
+      syncHost3();return;
+    }
+    if(a.state==='glitch'){
+      a.glitchT-=dt;if(!run.hidden)a.dir=run.x>=a.x?1:-1;
+      if(a.glitchT<=0){a.transformed=true;a.state=run.hidden?'seek':'chase';
+        if(a.state==='seek'){a.seekPhase='go';a.seekT=0;a.checkX=null;}
+        else a.lastSeen=run.x;
+        run.msg='⚠ AGENT';if(root.XtrixSfx)XtrixSfx.play('warn');}
+      syncHost3();return;
+    }
+    /* transformed */
+    if(a.checkbackT>0){a.checkbackT-=dt;a.moving=false;
+      a.dir=run.x>=a.x?1:-1;syncHost3();return;}
+    var sees=canSee3(tune().sight+40);
+    var hears2=!run.hidden&&((run.hacking&&dist<520)||(run.sprinting&&dist<380));
+    if(run.decoy&&!((sees||dist<100)&&dist<150)){
+      a.state='decoy'; /* a decoy really does break the chase — from 150px out */
+    }else if(run.hidden){
+      if(a.state==='chase'){a.state='seek';a.seekPhase='go';a.seekT=0;a.checkX=null;}
+    }else if(sees||(dist<100&&(run.hunted||a.state==='seek'||a.state==='decoy'||a.state==='chase'))){
+      /* sight, or close presence while hunting; a patrol that lost
+         you can still be slipped past from behind */
+      a.state='chase';a.lastSeen=run.x;a.lostT=0;
+    }else if(a.state==='chase'){
+      a.state='seek';a.seekPhase='go';a.seekT=0;a.checkX=null;
+    }else if(hears2&&(a.state==='seek'||a.state==='patrol')){
+      a.lastSeen=run.x+(Math.random()*240-120); /* noise is a direction, not an address */
+      if(a.state==='patrol'){a.state='seek';a.seekPhase='go';a.seekT=0;a.checkX=null;}
+    }
+    if(a.state==='chase'){
+      moveToward3(a,run.hunted?run.x:a.lastSeen,run.hunted?188:196,dt);
+    }else if(a.state==='decoy'&&run.decoy){
+      if(Math.abs(run.decoy.x-a.x)>30)moveToward3(a,run.decoy.x,156,dt);
+      else{run.decoy=null;a.state='trapped';a.trapT=3;a.moving=false;
+        run.msg='TRAPPED — 3s';if(root.XtrixSfx)XtrixSfx.play('success');}
+    }else if(a.state==='seek'){
+      /* search, don't camp: last-seen, look, one more point, give up */
+      if(a.seekPhase==='go'){
+        if(!moveToward3(a,a.lastSeen,150,dt)){a.seekPhase='look';a.seekT=0;a.seekDir=a.dir;}
+      }else if(a.seekPhase==='look'){
+        a.moving=false;a.seekT+=dt;
+        a.dir=a.seekT<0.65?a.seekDir:-a.seekDir;
+        if(a.seekT>=1.3){
+          a.seekPhase='check';a.seekT=0;
+          a.checkX=Math.max(80,Math.min(run.world-80,a.lastSeen+(a.x<a.lastSeen?170:-170)));
+        }
+      }else if(a.seekPhase==='check'){
+        if(!moveToward3(a,a.checkX,132,dt)){a.seekPhase='look2';a.seekT=0;a.seekDir=a.dir;}
+      }else{
+        a.moving=false;a.seekT+=dt;
+        a.dir=a.seekT<0.5?a.seekDir:-a.seekDir;
+        if(a.seekT>=1.0){
+          a.state='patrol';a.lostT=0;
+          a.target=run.x<run.world/2?run.world-200:200; /* far zone: exit window */
+          var wasHunted=run.hunted;cutTrace(35);
+          if(wasHunted&&!run.hunted)run.msg='HE LOST YOU';
+        }
+      }
+    }else{ /* patrol: off your screen, he may be someone else — far only */
+      a.state='patrol';a.lostT+=dt;
+      if(a.lostT>2&&dist>650){
+        var far=run.npcs.filter(function(n){
+          return n!==a.host&&Math.abs(n.x-run.x)>520;});
+        if(far.length){
+          var old=a.host;
+          possess3(far[Math.floor(Math.random()*far.length)]);
+          old.pauseT=2;old.target=randomPatrolX();return;
+        }
+        a.lostT=0;
+      }
+      if(Math.abs(a.x-a.target)<10||(run.hidden&&Math.abs(a.target-run.x)<320))
+        a.target=run.hidden?farPatrolX():randomPatrolX();
+      moveToward3(a,a.target,100,dt);
+    }
+    syncHost3();
+    if(Math.abs(a.x-run.x)<30&&!run.hidden){
+      /* grab freeze first (Board 1: 1.7s), penalty after */
+      run.caughtT=0;run.hacking=false;run.moving=false;runKeys={};kb={};
+      a.dir=run.x>a.x?1:-1;run.msg='CAUGHT';
+      if(root.XtrixSfx)XtrixSfx.play('caught');
+      try{if(navigator.vibrate)navigator.vibrate([120,60,200]);}catch(e){}
+    }
+  }
+  /* CODE VISION (Board 1): 100 charge, drains 25/s, recharges 8/s
+     while off, needs 25 to start, +1.5 Trace/s while on. */
+  function toggleCode3(){
+    if(run.codeOn)run.codeOn=false;
+    else if(run.codeCharge>=25){run.codeOn=true;run.msg='CODE VISION';}
+    else run.msg='CODE VISION RECHARGING';
+  }
+  function updateCode3(dt){
+    if(run.codeOn){
+      run.codeCharge=Math.max(0,run.codeCharge-25*dt);
+      if(!run.hunted)run.trace=Math.min(100,run.trace+1.5*dt);
+      if(run.codeCharge<=0)run.codeOn=false;
+    }else run.codeCharge=Math.min(100,run.codeCharge+8*dt);
+  }
+  /* THROW+ (Board 1): 2 a floor, 300px facing, clamped, 0.45s
+     flight, then 10s of noise. Transformed Agent only — the host
+     never investigates, and point-blank sight beats the noise. */
+  function throwDecoy3(){
+    if(run.hidden||run.proj)return;
+    if(run.decoys<=0){run.msg='NO DECOYS';return;}
+    run.decoys--;
+    run.proj={x0:run.x,x1:Math.max(40,Math.min(run.world-40,run.x+run.face*300)),t:0};
+  }
+  /* One frame of the running level. Returns false when the run has
+     handed over (switchboard, finish, capture reload). */
+  function updateRun(dt){
+    var f=run.floor;
+    run.t+=dt;run.clock+=dt; /* the run clock is real: +30s hurts */
+    if(run.caughtT>=0){
+      run.caughtT+=dt;
+      if(run.caughtT>1.7){
+        /* Same effect as Level 1 (D.L.): back a floor (Floor 1 fully
+           reloads), Trace 85, +30s on the clock, one decoy lost.
+           No cooldown hack: the new host spawns >520px away and the
+           transform itself is the grace, as on Board 1. */
+        var prev=FLOORS[f.id-2];
+        door(prev||f,{trace:85,clock:run.clock+30,caught:run.caught+1,
+          decoys:Math.max(0,run.decoys-1),codeCharge:run.codeCharge,
+          msg:prev?'CAUGHT — back a floor. Trace 85, +30s, decoy lost.':
+                   'CAUGHT — floor reset. Trace 85, +30s, decoy lost.'});
+        return false;
+      }
+      return true; /* frozen in his hand */
+    }
+    updateCode3(dt);
+    var mv=(inRight()?1:0)-(inLeft()?1:0);
+    if(run.hidden&&mv!==0)unhide3(); /* movement comes out of the hide */
+    /* ENTER is contextual: hold-to-HACK near a terminal (2.4s, feet
+       planted, Trace -22, once per terminal), door/phone otherwise.
+       Optional relief only; patching never requires it. */
+    var term=run.hidden?null:nearTerm(run);
+    run.hacking=!!(inEnter()&&term);
+    if(run.hacking){
+      if(run.hackTarget!==term){run.hackTarget=term;run.hackP=0;}
+      run.hackP+=dt/2.4;
+      if(run.hackP>=1){
+        term.hacked=true;run.hackP=0;run.hackTarget=null;run.hacking=false;
+        cutTrace(22);
+        run.msg='HACKED ✓ TRACE CUT ✓';run.hackDoneT=run.t+1.6;
+        if(root.XtrixSfx)XtrixSfx.play('success');
+      }
+    }else if(run.hackP>0){ /* released: progress decays, Board 1 style */
+      run.hackP=Math.max(0,run.hackP-dt*0.18);
+      if(!run.hackP||!term||term!==run.hackTarget){run.hackP=0;run.hackTarget=null;}
+    }
+    run.moving=mv!==0&&!run.hidden&&!run.hacking;
+    run.sprinting=run.moving&&inShift();
+    if(run.moving){
+      run.face=mv;run.x+=mv*(run.sprinting?296:182)*dt;run.step+=dt*9;
+      run.x=Math.max(40,Math.min(run.world-40,run.x));
+    }
+    if(runKeys.hide){runKeys.hide=false;toggleHide3();}
+    if(runKeys.code){runKeys.code=false;toggleCode3();}
+    if(runKeys.throw){runKeys.throw=false;throwDecoy3();}
+    /* exits before the Agent moves: reaching the ringing phone
+       first is reaching it first (Board 1). It rings only when
+       every floor's lines match in order — D.L.'s design, kept. */
+    if(run.patched&&run.rings&&!run.hidden&&Math.abs(run.x-run.phoneX)<70){
+      stopRun();finishRun(f);return false;
+    }
+    if(inEnter()&&!term&&!run.hidden){
+      if(Math.abs(run.x-run.doorX)<70&&!run.patched){
+        var snap={trace:run.trace,clock:run.clock,caught:run.caught,
+          decoys:run.decoys,codeCharge:run.codeCharge,terms:run.terms};
+        stopRun();start(f,snap);return false;
+      }
+      if(run.patched&&Math.abs(run.x-run.phoneX)<70)
+        run.msg='The phone is silent — lines must match floor to floor, in order. Next: Floor '+nextFloorNeeded()+'.';
+    }
+    /* Trace (Board 1): no decay, no near-people bonus. 0.5/s base,
+       +1.7 hacking, +0.9 sprinting; 100 = hunted. */
+    if(!run.hunted){
+      run.trace=Math.min(100,run.trace+dt*0.5+(run.hacking?dt*1.7:0)+(run.sprinting?dt*0.9:0));
+      if(run.trace>=100){run.hunted=true;run.msg='⚠ FOUND — RUN / HIDE';}
+    }
+    var onCam=!run.hidden&&run.cams.some(function(c){
+      return Math.abs(run.x-camCentre(c,run.t))<72;});
+    run.onCam=onCam;
+    if(onCam){
+      run.trace=Math.min(100,run.trace+dt*5.5);
+      if(run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='⚠ CAM';
+        if(root.XtrixSfx)XtrixSfx.play('warn');}
+      if(run.trace>=100&&!run.hunted){run.hunted=true;run.msg='⚠ FOUND — RUN / HIDE';}
+    }
+    if(run.proj){run.proj.t+=dt/0.45;
+      if(run.proj.t>=1){run.decoy={x:run.proj.x1,age:0};run.proj=null;run.msg='NOISE';}}
+    if(run.decoy){run.decoy.age+=dt;if(run.decoy.age>10)run.decoy=null;}
+    updateNpcs(dt);updateAgent3(dt);
+    return true;
+  }
+  function door(f,carry){
+    stopRun();runKeys={};kb={};runPaused=false;box.innerHTML='';carry=carry||{};
     box.classList.add('b3-running');
     artBg((RUN_ART[f.id]||RUN_ART[1]).key);
     var wrap=el('div','b3-game');
@@ -236,142 +612,35 @@
     q('#b3PauseResume').addEventListener('click',function(){setRunPaused(false);});
     q('#b3PauseRestart').addEventListener('click',function(){door(f);});
     q('#b3PauseQuit').addEventListener('click',hub);
-    run={floor:f,x:120,world:2600,doorX:1900,phoneX:2450,patched:false,face:1,step:0,
-      trace:0,hidden:false,code:0,decoys:2,decoy:null,caught:0,t:0,
-      terms:b3Props().terms,cams:b3Props().cams,hackP:0,hackTarget:null,camWarnT:-9,
-      npcs:(function(){var roles=['CONCIERGE','GUEST','HOUSEKEEPING','BELLHOP'];
-        var hostIdx=Math.floor(Math.random()*roles.length);
-        return roles.map(function(r,i){return {x:700+i*500,dir:i%2?-1:1,role:r,host:i===hostIdx};});})(),
-      agent:null};
+    run={floor:f,x:carry.x!=null?carry.x:120,world:2600,doorX:1900,phoneX:2450,
+      patched:!!carry.patched,rings:!!carry.rings,face:1,step:0,
+      trace:carry.trace||0,hunted:(carry.trace||0)>=100,hidden:false,
+      codeOn:false,codeCharge:carry.codeCharge!=null?carry.codeCharge:100,
+      decoys:carry.decoys!=null?carry.decoys:2,decoy:null,proj:null,
+      caught:carry.caught||0,caughtT:-1,clock:carry.clock||0,t:0,
+      moving:false,sprinting:false,hacking:false,msg:carry.msg||'',
+      terms:carry.terms||b3Props().terms,cams:b3Props().cams,
+      hackP:0,hackTarget:null,camWarnT:-9,npcs:[],agent:null};
+    spawnHotel(run.x);
+    var gen=++runGen;
     drawRun(cv);
     var last=performance.now();
     function loop(now){
-      if(!run)return;
+      if(!run||gen!==runGen)return; /* a stopped/replaced run never revives */
       if(runPaused){last=now;runRAF=requestAnimationFrame(loop);return;}
-      var dt=Math.min(0.05,(now-last)/1000);last=now;run.t+=dt;
-      /* ENTER is contextual (no new button): near an unhacked
-         terminal it is hold-to-HACK, Level 1 numbers — 2.4s,
-         feet planted, Trace -22, once per terminal per floor run.
-         Optional relief only; patching never requires it. */
-      var term=run.hidden?null:nearTerm(run);
-      var hacking=!!(runKeys.enter&&term);
-      if(hacking){
-        if(run.hackTarget!==term){run.hackTarget=term;run.hackP=0;}
-        run.hackP+=dt/2.4;
-        if(run.hackP>=1){
-          term.hacked=true;run.hackP=0;run.hackTarget=null;
-          run.trace=Math.max(0,run.trace-22);
-          run.msg='HACKED \u2713 TRACE CUT \u2713';run.hackDoneT=run.t+1.6;
-          if(root.XtrixSfx)XtrixSfx.play('success');
-        }
-      }else if(run.hackP>0){ /* released: progress decays, Board 1 style */
-        run.hackP=Math.max(0,run.hackP-dt*0.18);
-        if(!run.hackP||!term||term!==run.hackTarget){run.hackP=0;run.hackTarget=null;}
-      }
-      var sp=runKeys.shift?296:182; /* Board 1 speeds: Agent 196 beats walk, not sprint */
-      if(!hacking){ /* feet planted while you work */
-        if(runKeys.left){run.x-=sp*dt;run.face=-1;run.step+=dt*9;}
-        if(runKeys.right){run.x+=sp*dt;run.face=1;run.step+=dt*9;}
-      }
-      run.x=Math.max(40,Math.min(run.world-40,run.x));
-      /* NPCs patrol the hotel floor; one is the secret host */
-      run.npcs.forEach(function(n){
-        if(run.agent&&n.host)return;
-        n.x+=n.dir*55*dt;n.phase=(n.phase||0)+dt*11;
-        if(n.x<200)n.dir=1;if(n.x>run.world-200)n.dir=-1;
-      });
-      /* Trace rises when running near people; host transforms */
-      var nearNpc=run.npcs.some(function(n){return Math.abs(n.x-run.x)<260;});
-      if(!run.hidden)run.trace=Math.min(100,run.trace+dt*(runKeys.shift&&nearNpc?10:nearNpc?4:1.2));
-      /* Level 1 cameras: sweeping cone, +5.5/s inside 72px of its
-         centre, hidden exempt, throttled warning. */
-      var onCam=!run.hidden&&run.cams.some(function(c){
-        return Math.abs(run.x-camCentre(c,run.t))<72;});
-      run.onCam=onCam;
-      if(onCam){
-        run.trace=Math.min(100,run.trace+dt*5.5);
-        if(run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='\u26a0 CAM';
-          if(root.XtrixSfx)XtrixSfx.play('warn');}
-      }
-      if(!run.agent&&run.trace>=55&&run.t>(run.agentCooldown||0)){
-        var host=run.npcs.filter(function(n){return n.host;})[0];
-        run.agent={x:host.x,state:'transform',timer:0.9};
-        run.msg='⚠ HE IS HERE — hide in the maintenance room!';
-        if(root.XtrixSfx)XtrixSfx.play('warn');
-      }
-      if(run.agent){
-        var a=run.agent;
-        if(run.decoy&&Math.abs(a.x-run.decoy.x)<60){
-          a.state='trapped';a.timer=3;run.decoy=null;run.msg='TRAPPED — 3s';
-        }
-        if(a.state==='transform'){a.timer-=dt;if(a.timer<=0)a.state='chase';}
-        else if(a.state==='trapped'){a.timer-=dt;if(a.timer<=0){a.state='chase';run.msg="HE'S OUT";}}
-        else if(run.hidden){
-          a.x+= (a.x<run.doorX?1:-1)*190*dt; /* bypass the hide */
-          if(Math.abs(a.x-run.doorX)>560){run.agent=null;run.trace=20;run.msg='He passed. You are clear — for now.';}
-        }else{
-          var target=run.decoy?run.decoy.x:run.x;
-          a.x+=Math.sign(target-a.x)*196*dt;
-          if(Math.abs(a.x-run.x)<42&&a.state!=='caught'){
-            /* Level 1 caught sequence: grab sprite held on the player
-               1.7s, CAUGHT flash, glitch/shake, then the penalty. */
-            a.state='caught';a.timer=1.7;a.x=run.x+(a.x<run.x?-46:46);
-            run.msg='CAUGHT';
-            if(root.XtrixSfx)XtrixSfx.play('caught');
-            if(navigator.vibrate)try{navigator.vibrate([120,60,200]);}catch(e){}
-          }
-        }
-        if(a.state==='caught'){
-          a.timer-=dt;
-          if(a.timer<=0){
-            run.caught++;run.agent=null;
-            run.decoys=Math.max(0,run.decoys-1);run.decoy=null;
-            var prev=FLOORS[f.id-2];
-            if(prev){
-              stopRun();door(prev);
-              run.trace=85;run.agentCooldown=6;run.t=0;
-              run.msg='CAUGHT — back a floor. Trace 85, +30s, decoy lost.';
-              return;
-            }
-            run.x=120;run.trace=85;run.agentCooldown=run.t+6;
-            run.msg='CAUGHT — floor reset. Trace 85, +30s, decoy lost.';
-          }
-        }
-      }
-      if(runKeys.hide){
-        runKeys.hide=false;
-        if(Math.abs(run.x-run.doorX)<80){
-          run.hidden=!run.hidden;
-          run.msg=run.hidden?'HIDDEN — he will bypass the door.':'Out of the hide.';
-          if(run.hidden)run.trace=Math.max(0,run.trace-35);
-        }else run.msg='HIDE works at the maintenance door.';
-      }
-      if(runKeys.code){runKeys.code=false;run.code=run.code>0?0:4;}
-      if(run.code>0)run.code-=dt;
-      if(runKeys.throw){
-        runKeys.throw=false;
-        if(run.decoys>0){run.decoys--;run.decoy={x:run.x+run.face*320};
-          run.msg='Decoy thrown. '+run.decoys+' left.';}
-        else run.msg='No decoys left this floor.';
-      }
-      if(runKeys.enter&&!term){
-        runKeys.enter=false;
-        if(Math.abs(run.x-run.doorX)<70&&!run.patched){stopRun();start(f);return;}
-        if(run.patched&&Math.abs(run.x-run.phoneX)<70){
-          if(run.rings){stopRun();finishRun(f);return;}
-          run.msg='The phone is silent — lines must match floor to floor, in order. Next: Floor '+nextFloorNeeded()+'.';
-        }
-      }
+      var dt=Math.min(0.05,(now-last)/1000);last=now;
+      if(!updateRun(dt))return; /* handed over: its own loop/screen owns the frame */
+      if(!run||gen!==runGen)return;
       drawRun(cv);
       runRAF=requestAnimationFrame(loop);
     }
     runRAF=requestAnimationFrame(loop);
   }
   function setRunPaused(v){
-    runPaused=!!v;runKeys={};
+    runPaused=!!v;runKeys={};kb={};
     if(runUi&&runUi.pause)runUi.pause.classList.toggle('hidden',!runPaused);
   }
-  function stopRun(){run=null;runPaused=false;if(runRAF)cancelAnimationFrame(runRAF);runRAF=null;}
+  function stopRun(){run=null;runGen++;runPaused=false;if(runRAF)cancelAnimationFrame(runRAF);runRAF=null;}
   /* Paint Level 1's HUD from Board 3 state. Words and bars only. */
   function paintRunUi(){
     if(!run||!runUi)return;
@@ -379,17 +648,18 @@
     u.obj.textContent=!run.patched?'◎ MAINTENANCE DOOR ▶':
       run.rings?'☎ PHONE ▶▶':'✓ LINES · FLOOR '+nextFloorNeeded()+' NEXT';
     u.list.textContent=(run.patched?'▣ ':'▢ ')+'⚡'+
-      run.terms.filter(function(t){return t.hacked;}).length+'/2 ◉'+run.decoys;
+      run.terms.filter(function(t){return t.hacked;}).length+'/2 ◉'+run.decoys+
+      ' ⏱'+Math.floor(run.clock/60)+':'+('0'+Math.floor(run.clock%60)).slice(-2);
     u.msg.textContent=run.msg||'';
     u.traceBar.style.width=run.trace+'%';
-    u.tracePct.textContent=Math.floor(run.trace)+'%'+(run.agent?' ⚠':(run.onCam?' CAM':''));
-    u.codeBar.style.width=(run.code>0?Math.max(0,run.code/4*100):100)+'%';
+    u.tracePct.textContent=Math.floor(run.trace)+'%'+(run.hunted?' ⚠':(run.onCam?' CAM':''));
+    u.codeBar.style.width=run.codeCharge+'%';
     u.enter.textContent=term?'HACK':'ENTER';
-    u.enter.classList.toggle('ready',!!(term||
+    u.enter.classList.toggle('ready',!!(!run.hidden&&(term||
       (!run.patched&&Math.abs(run.x-run.doorX)<70)||
-      (run.patched&&Math.abs(run.x-run.phoneX)<70)));
+      (run.patched&&Math.abs(run.x-run.phoneX)<70))));
     u.hide.classList.toggle('ready',Math.abs(run.x-run.doorX)<80&&!run.hidden);
-    u.code.classList.toggle('held',run.code>0);
+    u.code.classList.toggle('held',run.codeOn);
     var hacking=run.hackP>0,done=run.hackDoneT&&run.t<run.hackDoneT;
     u.search.classList.toggle('hidden',!hacking);
     if(hacking){u.searchLabel.textContent='HACKING…';
@@ -527,7 +797,7 @@
     g.fillStyle='rgba(0,0,0,.45)';
     g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
     var rid=root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';
-    var moving=runKeys.left||runKeys.right;
+    var moving=run.moving;
     var spr=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
       root.XtrixRunnerSprites[rid][moving?'run':'idle'];
     var sprImg=spr&&cachedImg('runner:'+rid+':'+(moving?'run':'idle'),spr.src);
@@ -554,7 +824,7 @@
     }
     /* NPCs + Agent */
     run.npcs.forEach(function(n){
-      if(run.agent&&n.host)return;
+      if(n.host&&(run.agent.transformed||run.agent.state==='glitch'))return;
       var nx=n.x-cam;if(nx<-80||nx>W+80)return;
       /* D.L.'s hotel people at honest scale (Concierge 184,
          Guest 180, Housekeeping 178, Bellhop 182px crown-to-sole),
@@ -566,7 +836,7 @@
         HOUSEKEEPING:['housekeeping',178],BELLHOP:['bellhop',182]}[n.role];
       var painted=hotelArt&&root.XtrixNpc&&
         XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry,n.dir,hotelArt[1],1,
-          run.code>0?(n.host?'host':'green'):null,
+          run.codeOn?(n.host?'host':'green'):null,
           -Math.abs(Math.sin(n.phase||0))*3);
       if(!painted){
         g.save();g.translate(nx,ry);g.scale(n.dir,1);
@@ -576,18 +846,18 @@
         g.fillStyle='#1a1a1a';g.fillRect(-11,-128,22,8);
         g.restore();
       }
-      g.fillStyle=run.code>0?(n.host?'#ff5c5c':'#37e0ff'):'rgba(214,255,224,.75)';
+      g.fillStyle=run.codeOn?(n.host?'#ff5c5c':'#37e0ff'):'rgba(214,255,224,.75)';
       g.font='11px monospace';g.textAlign='center';
-      g.fillText(run.code>0?(n.host?'HOST':'CODE') : n.role,nx,painted?ry-hotelArt[1]-10:ry-140);
+      g.fillText(run.codeOn?(n.host?'HOST':'CODE') : n.role,nx,painted?ry-hotelArt[1]-10:ry-140);
     });
-    if(run.agent){
+    if(run.agent.transformed||run.agent.state==='glitch'){
       var ax=run.agent.x-cam,aSt=run.agent.state;
-      var aKey=aSt==='transform'?'transform':
-        (aSt==='caught'||Math.abs(run.agent.x-run.x)<90?'grab':'chase');
+      var aKey=run.caughtT>=0?'grab':aSt==='glitch'?'transform':
+        !run.agent.moving?'idle':aSt==='chase'?'chase':'walk'; /* Board 1 poses */
       var aSpr=root.XtrixAgentSprites&&root.XtrixAgentSprites[aKey];
       var aImg=aSpr&&cachedImg('agent:'+aKey,aSpr.src);
       /* Level 1 glitch effect around the Agent */
-      if(aSt==='transform'||Math.random()<0.35){
+      if(aSt==='glitch'||Math.random()<0.35){
         for(var gi=0;gi<5;gi++){
           g.fillStyle='rgba('+(Math.random()<0.5?'70,255,122':'255,60,60')+','+(0.12+Math.random()*0.25)+')';
           g.fillRect(ax-46+Math.random()*30,ry-190+Math.random()*180,60+Math.random()*50,3);
@@ -595,13 +865,13 @@
       }
       if(aImg){
         var asc=0.78;
-        g.save();g.translate(ax,ry);g.scale(run.agent.x<run.x?1:-1,1);
+        g.save();g.translate(ax,ry);g.scale(run.agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.75)';g.shadowBlur=18;
         g.drawImage(aImg,-aSpr.ax*asc,-aSpr.ay*asc,
           aImg.naturalWidth*asc,aImg.naturalHeight*asc);
         g.restore();
       }else{
-        g.save();g.translate(ax,ry);g.scale(run.agent.x<run.x?1:-1,1);
+        g.save();g.translate(ax,ry);g.scale(run.agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.8)';g.shadowBlur=18;
         g.fillStyle='#050507';
         g.beginPath();g.moveTo(-14,-112);g.lineTo(14,-112);g.lineTo(20,-6);g.lineTo(-20,-6);g.closePath();g.fill();
@@ -612,9 +882,11 @@
         g.restore();
       }
       g.fillStyle='#ff5c5c';g.font='700 13px monospace';g.textAlign='center';
-      g.fillText(aSt==='trapped'?'TRAPPED':aSt==='transform'?'⚠':'AGENT',ax,ry-205);
-      if(aSt==='caught'){
-        /* Board 1 caught effects: red flash, glitch slices, shake */
+      g.fillText(aSt==='trapped'?'TRAPPED':aSt==='glitch'?'⚠':'AGENT',ax,ry-205);
+      if(run.caughtT>=0){
+        /* Bruno's Board 1 caught effects (373e1c9), ported onto this
+           1.7s grab freeze: red flash, glitch slices, shaking CAUGHT.
+           Sound + vibrate [120,60,200] fire when the grab lands. */
         g.fillStyle='rgba(255,30,30,'+(0.16+Math.random()*0.18)+')';
         g.fillRect(0,0,W,H);
         for(var ci=0;ci<14;ci++){
@@ -627,6 +899,9 @@
         g.shadowBlur=0;
       }
     }
+    if(run.proj){var ppx=run.proj.x0+(run.proj.x1-run.proj.x0)*run.proj.t-cam,
+        ppy=ry-70-Math.sin(Math.PI*run.proj.t)*90;
+      g.fillStyle='#ffb340';g.fillRect(ppx-3,ppy-3,6,6);}
     if(run.decoy){
       var ddx=run.decoy.x-cam,pr=(run.t*40)%50;
       g.strokeStyle='rgba(255,179,64,'+(1-pr/50)+')';g.lineWidth=2;
@@ -639,7 +914,7 @@
       g.fillStyle='#46ff7a';g.font='11px monospace';g.textAlign='center';
       g.fillText('HIDDEN',rx,ry-230);
     }
-    if(run.code>0){
+    if(run.codeOn){
       g.fillStyle='rgba(55,224,255,.08)';g.fillRect(0,0,W,H);
       /* code-drawn system nodes, Board 1 labels and colours */
       var node=function(x,y,col,label,ring){
@@ -662,7 +937,8 @@
     else if(pTerm)promptTxt='HOLD HACK';
     else if(!run.hidden&&!run.patched&&Math.abs(run.x-run.doorX)<70)promptTxt='ENTER';
     else if(!run.hidden&&Math.abs(run.x-run.doorX)<80)promptTxt='↓ HIDE';
-    else if(!run.hidden&&run.patched&&run.rings)promptTxt=Math.abs(run.x-run.phoneX)<70?'ENTER ☎':'☎ ▶';
+    else if(!run.hidden&&run.patched&&run.rings)promptTxt='☎ ▶▶';
+    else if(!run.hidden&&run.patched&&Math.abs(run.x-run.phoneX)<70)promptTxt='ENTER ☎';
     if(promptTxt){
       g.font='12px monospace';g.textAlign='center';
       var pw=((g.measureText(promptTxt)||{}).width||80)+18;
@@ -691,9 +967,10 @@
     if(root.XtrixSfx)XtrixSfx.play('success');
   }
 
-  function start(f){
+  var boardGen=0;
+  function start(f,snap){
     state={floor:f,calls:shuffle(f.calls),dests:shuffle(f.dests),idx:0,score:0,time:f.time,
-      selected:null,patched:{},done:false};
+      selected:null,patched:{},done:false,locked:false,gen:++boardGen,snap:snap||null};
     render();
     stopTimer();
     timer=setInterval(function(){
@@ -779,7 +1056,7 @@
   }
 
   function patch(dest,cell){
-    if(!state||state.done)return;
+    if(!state||state.done||state.locked)return; /* spark lock: no double-patch */
     var call=state.calls[state.idx];
     if(!call)return;
     if(dest===call[1]){
@@ -788,10 +1065,17 @@
       state.msg='✓ '+call[0]+' connected to '+dest+'.';
       if(root.XtrixSfx)XtrixSfx.play('success');
       if(state.idx>=state.floor.need){
-        var f2=state.floor,sc=state.score;state.done=true;stopTimer();
+        var f2=state.floor,sc=state.score,snap=state.snap||{};
+        state.done=true;stopTimer();
         markFloorLines(f2.id);
-        door(f2);run.patched=true;run.x=run.doorX;
-        run.rings=nextFloorNeeded()===0;
+        /* Trace persists through the switchboard, -15 like the
+           elevator breather — never a reset. Clock, decoys, CODE
+           charge and hacked terminals carry; people respawn with
+           the host far from the door. */
+        door(f2,{patched:true,x:1900,rings:nextFloorNeeded()===0,
+          trace:Math.max(0,(snap.trace||0)-15),clock:snap.clock||0,
+          caught:snap.caught||0,decoys:snap.decoys,codeCharge:snap.codeCharge,
+          terms:snap.terms});
         state={floor:f2,score:sc,done:false};
         return;}
       render();
@@ -801,7 +1085,13 @@
       if(root.XtrixSfx)XtrixSfx.play('deny');
       if(navigator.vibrate)try{navigator.vibrate(80);}catch(e){}
       cell.classList.add('spark');
-      setTimeout(render,450);
+      /* input locked through the spark, and the redraw only lands
+         if this exact board is still up — EXIT/timeout/retry during
+         the 450ms used to resurrect a dead board (softlock) */
+      state.locked=true;var gen=state.gen;
+      setTimeout(function(){
+        if(state&&state.gen===gen&&!state.done){state.locked=false;render();}
+      },450);
     }
   }
 
@@ -835,26 +1125,23 @@
     if(b&&!b.__b3){b.__b3=true;b.addEventListener('click',open);}
   }
   if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',wire);else wire();
+  /* Keyboard by e.code, as js/controls.js: Shift no longer turns
+     'e' into 'E' and drops the hold, taps ignore key repeat. */
   doc.addEventListener('keydown',function(e){
     if(!box||box.classList.contains('hidden'))return;
-    if((e.key==='Escape'||e.code==='KeyP')&&run){setRunPaused(!runPaused);return;}
-    if(e.key==='Escape'){stopRun();hub();return;}
-    if(runPaused)return;
-    if(e.code==='KeyR'&&!e.repeat&&run){door(run.floor);return;}
-    if(e.key==='ArrowLeft'||e.key==='a')runKeys.left=true;
-    if(e.key==='ArrowRight'||e.key==='d')runKeys.right=true;
-    if(e.key==='Shift')runKeys.shift=true;
-    if(e.key==='Enter'||e.key==='e')runKeys.enter=true;
-    if(e.key==='h'||e.key==='ArrowDown'||e.key==='s')runKeys.hide=true;
-    if(e.key==='c')runKeys.code=true;
-    if(e.key==='f')runKeys.throw=true;
+    if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
+    if((e.code==='Escape'||e.code==='KeyP')&&run&&!e.repeat){setRunPaused(!runPaused);return;}
+    if(e.code==='Escape'){hub();return;}
+    if(runPaused||!run)return;
+    kb[e.code]=true;
+    if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0&&e.preventDefault)e.preventDefault();
+    if(e.repeat)return;
+    if(e.code==='KeyR'){door(run.floor);return;}
+    if(e.code==='ArrowDown'||e.code==='KeyS'||e.code==='KeyH')runKeys.hide=true;
+    if(e.code==='KeyC'||e.code==='KeyV')runKeys.code=true;
+    if(e.code==='KeyF')runKeys.throw=true;
   });
-  doc.addEventListener('keyup',function(e){
-    if(e.key==='ArrowLeft'||e.key==='a')runKeys.left=false;
-    if(e.key==='ArrowRight'||e.key==='d')runKeys.right=false;
-    if(e.key==='Shift')runKeys.shift=false;
-    if(e.key==='Enter'||e.key==='e')runKeys.enter=false;
-  });
+  doc.addEventListener('keyup',function(e){kb[e.code]=false;});
   root.XtrixBoard3={open:open,close:close,unlocked:unlocked,
     _state:function(){return state;},_run:function(){return run;},
     _props:{b3Props:b3Props,camCentre:camCentre,nearTerm:nearTerm},FLOORS:FLOORS};
