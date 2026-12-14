@@ -295,7 +295,7 @@
       }
       if(!run.agent&&run.trace>=55&&run.t>(run.agentCooldown||0)){
         var host=run.npcs.filter(function(n){return n.host;})[0];
-        run.agent={x:host.x,state:'chase',timer:0};
+        run.agent={x:host.x,state:'transform',timer:0.9};
         run.msg='⚠ HE IS HERE — hide in the maintenance room!';
         if(root.XtrixSfx)XtrixSfx.play('warn');
       }
@@ -304,7 +304,8 @@
         if(run.decoy&&Math.abs(a.x-run.decoy.x)<60){
           a.state='trapped';a.timer=3;run.decoy=null;run.msg='TRAPPED — 3s';
         }
-        if(a.state==='trapped'){a.timer-=dt;if(a.timer<=0){a.state='chase';run.msg="HE'S OUT";}}
+        if(a.state==='transform'){a.timer-=dt;if(a.timer<=0)a.state='chase';}
+        else if(a.state==='trapped'){a.timer-=dt;if(a.timer<=0){a.state='chase';run.msg="HE'S OUT";}}
         else if(run.hidden){
           a.x+= (a.x<run.doorX?1:-1)*190*dt; /* bypass the hide */
           if(Math.abs(a.x-run.doorX)>560){run.agent=null;run.trace=20;run.msg='He passed. You are clear — for now.';}
@@ -326,9 +327,10 @@
               run.x=120;run.trace=85;run.agentCooldown=run.t+6;
               run.msg='CAUGHT — floor reset. Trace 85, +30s, decoy lost.';
             }
-            return;
             if(root.XtrixSfx)XtrixSfx.play('caught');
             if(navigator.vibrate)try{navigator.vibrate(160);}catch(e){}
+            if(prev)return; /* door(prev) started its own loop */
+            drawRun(cv);runRAF=requestAnimationFrame(loop);return;
           }
         }
       }
@@ -575,18 +577,38 @@
       g.fillText(run.code>0?(n.host?'HOST':'CODE') : n.role,nx,painted?ry-hotelArt[1]-10:ry-140);
     });
     if(run.agent){
-      var ax=run.agent.x-cam;
-      g.save();g.translate(ax,ry);g.scale(run.agent.x<run.x?1:-1,1);
-      g.shadowColor='rgba(255,60,60,.8)';g.shadowBlur=18;
-      g.fillStyle='#050507';
-      g.beginPath();g.moveTo(-14,-112);g.lineTo(14,-112);g.lineTo(20,-6);g.lineTo(-20,-6);g.closePath();g.fill();
-      g.fillStyle='#e8e0d0';g.beginPath();g.arc(0,-126,12,0,7);g.fill();
-      g.fillStyle='#000';g.fillRect(-12,-140,24,9);
-      g.fillStyle='#d4af37';g.fillRect(2,-122,10,5); /* gold shades */
-      g.fillStyle='#c1272d';g.fillRect(8,-100,5,10); /* pocket square */
-      g.restore();
+      var ax=run.agent.x-cam,aSt=run.agent.state;
+      var aKey=aSt==='transform'?'transform':
+        (Math.abs(run.agent.x-run.x)<90?'grab':'chase');
+      var aSpr=root.XtrixAgentSprites&&root.XtrixAgentSprites[aKey];
+      var aImg=aSpr&&cachedImg('agent:'+aKey,aSpr.src);
+      /* Level 1 glitch effect around the Agent */
+      if(aSt==='transform'||Math.random()<0.35){
+        for(var gi=0;gi<5;gi++){
+          g.fillStyle='rgba('+(Math.random()<0.5?'70,255,122':'255,60,60')+','+(0.12+Math.random()*0.25)+')';
+          g.fillRect(ax-46+Math.random()*30,ry-190+Math.random()*180,60+Math.random()*50,3);
+        }
+      }
+      if(aImg){
+        var asc=0.78;
+        g.save();g.translate(ax,ry);g.scale(run.agent.x<run.x?1:-1,1);
+        g.shadowColor='rgba(255,60,60,.75)';g.shadowBlur=18;
+        g.drawImage(aImg,-aSpr.ax*asc,-aSpr.ay*asc,
+          aImg.naturalWidth*asc,aImg.naturalHeight*asc);
+        g.restore();
+      }else{
+        g.save();g.translate(ax,ry);g.scale(run.agent.x<run.x?1:-1,1);
+        g.shadowColor='rgba(255,60,60,.8)';g.shadowBlur=18;
+        g.fillStyle='#050507';
+        g.beginPath();g.moveTo(-14,-112);g.lineTo(14,-112);g.lineTo(20,-6);g.lineTo(-20,-6);g.closePath();g.fill();
+        g.fillStyle='#e8e0d0';g.beginPath();g.arc(0,-126,12,0,7);g.fill();
+        g.fillStyle='#000';g.fillRect(-12,-140,24,9);
+        g.fillStyle='#d4af37';g.fillRect(2,-122,10,5);
+        g.fillStyle='#c1272d';g.fillRect(8,-100,5,10);
+        g.restore();
+      }
       g.fillStyle='#ff5c5c';g.font='700 13px monospace';g.textAlign='center';
-      g.fillText(run.agent.state==='trapped'?'TRAPPED':'AGENT',ax,ry-152);
+      g.fillText(aSt==='trapped'?'TRAPPED':aSt==='transform'?'⚠':'AGENT',ax,ry-205);
     }
     if(run.decoy){
       var ddx=run.decoy.x-cam,pr=(run.t*40)%50;

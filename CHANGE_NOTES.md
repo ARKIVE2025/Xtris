@@ -309,3 +309,9 @@ Each note should include:
 
 - D.L.: when the Agent catches you on Board 3, same effect as Level 1. Now: back a floor (Floor 1 resets), Trace 85, +30s clock, one decoy lost. Respawn cooldown kept so Trace 85 does not instantly re-trigger him on the new floor.
 - SW `jack-in-v65`, version v65. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-13 19:20 CST - Bruno - XTRIX Board 3 Agent sprite/effect/freeze fix (ARKIVE2025/Xtris)
+
+- D.L.: Agent sprite/effect not like Level 1 — flat graphic, reverts to NPC look up close, game freezes on touch. Causes: Board 3 drew a flat code Agent (never used XtrixAgentSprites), no transform state, and the catch handler returned without scheduling the next frame on Floor 1 (freeze) with sfx unreachable after return.
+- Fix: real Agent sprites (transform 0.9s on possession -> chase -> grab under 90px) with Level 1 glitch slices; catch plays sfx/vibration and always schedules the next frame. Host NPC stays hidden while Agent is out.
+- SW `jack-in-v66`, version v66. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
