@@ -51,7 +51,10 @@
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
     var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function unlocked(){
-    return !!((root.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
+    var chairDone=false;
+    try{var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
+      chairDone=!!(cp.done&&cp.done.length);}catch(e){}
+    return chairDone||!!((root.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
       (root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed()));
   }
   function ensure(){

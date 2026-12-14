@@ -45,7 +45,7 @@
   }
   function goAct2(){
     closeOverlay();
-    var open2=function(){if(window.XtrixBoard2&&XtrixBoard2.open)XtrixBoard2.open();};
+    var open2=function(){if(window.XtrixBoard2&&XtrixBoard2.returnToChair)XtrixBoard2.returnToChair(1);else if(window.XtrixBoard2&&XtrixBoard2.open)XtrixBoard2.open();};
     if(window.XtrixStory)XtrixStory.transition(1,2,open2);else open2();
   }
   function retryGame(){
@@ -115,11 +115,14 @@
   }
   function refreshBoard3Gate(){
     var b=document.getElementById('board3Btn');if(!b)return;
-    var done=!!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
+    var chairDone=false;
+    try{var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
+      chairDone=!!(cp.done&&cp.done.length);}catch(e){}
+    var done=chairDone||!!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
       (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed()));
     b.disabled=!done;b.classList.toggle('locked',!done);
     b.innerHTML=done?'BOARD 3 — THE SWITCHBOARD<small>The hotel lines are down · patch them</small>'
-      :'🔒 BOARD 3 — THE SWITCHBOARD<small>Complete Board 2 to unlock Act 3</small>';
+      :'🔒 BOARD 3 — THE SWITCHBOARD<small>Learn one thing in the Chair to unlock Act 3</small>';
   }
   window.refreshBoard2Gate=refreshBoard2Gate;refreshBoard2Gate();refreshBoard3Gate();
   setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();},3000);
