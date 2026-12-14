@@ -38,13 +38,15 @@
         [1,2,3,4].every(function(n){return run.visited.indexOf(n)>=0;}));
       act2.classList.toggle('hidden',!fullBoard);
       if(fullBoard&&window.JackSave&&JackSave.completeBoard)JackSave.completeBoard(1);
+      if(fullBoard&&window.XtrixStory&&!window.__xtrixFreed1){window.__xtrixFreed1=true;XtrixStory.freePeople(1,1);}
       if(fullBoard)document.getElementById('endText').textContent=
         (text?text+' · ':'')+'ACT 1 COMPLETE — the Chair is waiting.';
     }
   }
   function goAct2(){
     closeOverlay();
-    if(window.XtrixBoard2&&XtrixBoard2.open)XtrixBoard2.open();
+    var open2=function(){if(window.XtrixBoard2&&XtrixBoard2.open)XtrixBoard2.open();};
+    if(window.XtrixStory)XtrixStory.transition(1,2,open2);else open2();
   }
   function retryGame(){
     clearTimers();stopRain();stopGame();clearInput();

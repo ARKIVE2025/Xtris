@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=69" />
-<link rel="stylesheet" href="css/board2.css?v=69" />
-<link rel="stylesheet" href="css/board3.css?v=69" />
+<link rel="stylesheet" href="css/main.css?v=68" />
+<link rel="stylesheet" href="css/board2.css?v=68" />
+<link rel="stylesheet" href="css/board3.css?v=68" />
 <style id="xtrix-start-fit">
   /* Critical title + intro: game first at every width, even if CSS is cached */
   .topbar,.hud-frame{display:none!important}
@@ -78,7 +78,7 @@
 <script defer src="js/runner-sprites.js?v=15"></script>
 <script defer src="js/agent-sprites.js?v=16"></script>
 <script defer src="js/prop-sprites.js?v=34"></script>
-<script defer src="js/npc-sprites.js?v=69"></script>
+<script defer src="js/npc-sprites.js?v=68"></script>
 <script defer src="js/phone.js?v=52"></script>
 <script defer src="js/operator-live.js"></script>
 <script defer src="levels/level1.js"></script>
@@ -87,20 +87,28 @@
 <script defer src="levels/level4.js"></script>
 <script defer src="js/ship.js"></script>
 <script defer src="js/overlay.js"></script>
-<script defer src="js/runner-engine.js?v=69"></script>
-<script defer src="js/game.js?v=69"></script>
+<script defer src="js/game.js?v=68"></script>
 <script defer src="js/controls.js"></script>
 <script defer src="js/pause.js"></script>
 <script defer src="js/levelselect.js"></script>
 <script defer src="js/intro.js?v=12"></script>
 <script defer src="js/comic.js?v=26"></script>
 <script defer src="js/main.js?v=12"></script>
-<script defer src="js/board2.js?v=69"></script>
+<script defer src="js/board2.js?v=68"></script>
 <script defer src="js/board3-art.js?v=57"></script>
-<script defer src="js/board3.js?v=69"></script>
+<script defer src="js/board3.js?v=68"></script>
+<script defer src="js/story-art.js?v=69"></script>
+<script defer src="js/story.js?v=69"></script>
 <script defer src="js/music.js"></script>
 <script defer src="js/settings-sfx.js"></script>
-</head>
+<style>.xtrix-story{position:fixed;inset:0;z-index:600;background:#010604;color:#d6ffe0;
+font-family:"Share Tech Mono",monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+.xtrix-story-img{max-width:min(1100px,96vw);max-height:58vh;width:100%;object-fit:cover;border:1px solid rgba(70,255,122,.5);box-shadow:0 0 44px rgba(0,255,140,.18)}
+.xtrix-story-body{max-width:760px;text-align:center;margin-top:16px;line-height:1.55}
+.xtrix-story-k{letter-spacing:.28em;color:#46ff7a}
+.xtrix-story-count{color:#37e0ff;letter-spacing:.2em}
+.xtrix-story-btn{background:rgba(0,255,140,.16);color:#46ff7a;border:1px solid rgba(70,255,122,.6);
+font-family:inherit;padding:14px 34px;cursor:pointer;letter-spacing:.18em;margin-top:8px}</style></head>
 <body>
 <div id="bootLoader" role="status" aria-label="XTRIX intro. Tap to skip.">
   <canvas id="introRain" aria-hidden="true"></canvas>
