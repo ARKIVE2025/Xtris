@@ -425,3 +425,8 @@ Each note should include:
 
 - D.L. asked how to protect the setup with a license. Added LICENSE: copyright Homey Stark, all rights reserved, public viewing/playing only, no copy/modify/distribute without written permission; README license section. Checked notes + main (v83) before push. No game code change.
 - Files: `LICENSE`, `README.md`, `CHANGE_NOTES.md`. Cliff: review.
+
+## 2026-12-14 07:12 CST - Bruno - XTRIX license copyright name (ARKIVE2025/Xtris)
+
+- D.L.: copyright Donyell Ford. LICENSE + README updated. Checked notes + main before push.
+- Files: `LICENSE`, `README.md`, `CHANGE_NOTES.md`. Cliff: review.

@@ -83,6 +83,6 @@ Managed by Bruno.
 
 ## License
 
-Copyright (c) 2026 Homey Stark. All rights reserved. See
+Copyright (c) 2026 Donyell Ford. All rights reserved. See
 [LICENSE](LICENSE). Public to view and play — no permission to
 copy, modify, or redistribute.
