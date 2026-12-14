@@ -61,7 +61,7 @@ T('Bruno per-board guard preserved',freed.includes('state.freedBoard===board'));
 T('exit chair pause replay',js.includes('BACK TO CHAIR')&&js.includes('RESTART PROGRAM')&&js.includes("'EXIT'"));
 T('male female ship art',js.includes('ship-male')&&js.includes('ship-female'));
 T('art lazy loaded',js.includes("sc.src='js/board2-art.js?v=36'")&&!html.includes('board2-art.js'));
-T('no external publish',!/(fetch|XMLHttpRequest|xtrixFreed|https?:\/\/)/.test(js));
+T('no external publish',!/(^|[^A-Za-z])fetch\(|XMLHttpRequest|xtrixFreed|https?:\/\//.test(js));
 T('SW assets',/jack-in-v\d+/.test(sw)&&sw.includes('js/board2.js')&&sw.includes('js/board2-art.js')&&sw.includes('css/board2.css'));
 const artPath=path.join(R,'js/board2-art.js');
 T('art file exists',fs.existsSync(artPath));

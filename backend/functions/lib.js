@@ -95,5 +95,33 @@ function validateSuggestion(input){
     room:clampStr(c.room,40)||null,spot:clampStr(c.spot,60)||null,
     runner:(c.runner==="runnerM"||c.runner==="runnerF")?c.runner:null}}};
 }
+/* Admin is one verified Google account, configured at deploy time.
+   The address itself is never in the repo and is never stored. */
+function isAdminToken(token,adminEmail){
+  const want=String(adminEmail||"").trim().toLowerCase();
+  return !!want&&!!token&&token.email_verified===true&&
+    typeof token.email==="string"&&token.email.toLowerCase()===want;
+}
+/* Aggregate admin counts only: no ids, names, emails or user list
+   ever leave this helper. "Signed in" = an account document exists
+   (the player jacked in with Google at least once and synced).
+   Recent activity uses the server lastSeen touch, falling back to
+   the older updatedAt for accounts from before lastSeen existed. */
+function adminStats(users,now){
+  const list=Array.isArray(users)?users:[];
+  const at=Number(now)||Date.now(),day=86400000;
+  let freed=0,active24h=0,active7d=0;
+  for(const u of list){
+    if(!u||typeof u!=="object")continue;
+    if(u.freed)freed++;
+    const seen=Number(u.lastSeen||u.updatedAt||0);
+    if(seen&&seen<=at+300000){
+      if(at-seen<=day)active24h++;
+      if(at-seen<=7*day)active7d++;
+    }
+  }
+  return {signedIn:list.length,freed,active24h,active7d};
+}
 module.exports={CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
-  mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion};
+  mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,
+  isAdminToken,adminStats};

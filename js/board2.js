@@ -305,6 +305,9 @@
       grid.appendChild(b);
     });
     box.appendChild(grid);
+    /* Returning to a chosen lesson: ask for fresh mission wording
+       now, in the background. The Chair never waits on it. */
+    if(v.choice&&root.XtrixBoard2Live)XtrixBoard2Live.prefetch(v.choice);
   }
   function start(id){
     var L=level(id);if(!L)return;
@@ -315,7 +318,11 @@
     }
     capClearTimers();
     session={id:id,idx:0,log:[],choices:{},mistakes:0,seq:[],feedback:null,
-      capIntro:id==='build'?0:null,capThrow:null,capTimers:[]};
+      capIntro:id==='build'?0:null,capThrow:null,capTimers:[],
+      /* Groq wording only, Files/Terminal/Code; Capability scripted.
+         Started now, never waited on: steps shown before a reply
+         lands use scripted mission wording. */
+      live:root.XtrixBoard2Live?XtrixBoard2Live.begin(id):null};
     paused=false;render();
   }
   function stage(){
@@ -377,12 +384,14 @@
     }else{
       card.appendChild(el('span','b2-kicker','☎ OPERATOR'));
       card.appendChild(el('p','b2-teach',st.teach));
-      card.appendChild(el('h2','',st.q));
+      card.appendChild(el('h2','',root.XtrixBoard2Live&&session.live?
+        XtrixBoard2Live.question(session.live,session.idx,st.q):st.q));
       if(st.sequence){
         card.appendChild(el('div','b2-seq',session.seq.length?session.seq.join('  →  '):'Tap two commands in order'));
       }
       var opts=el('div','b2-options');
-      st.options.forEach(function(o){
+      (root.XtrixBoard2Live&&session.live?
+        XtrixBoard2Live.options(session.live,session.idx,st):st.options).forEach(function(o){
         var b=el('button','b2-option'+(session.seq.indexOf(o)>=0?' picked':''),o);
         if(/^#[0-9a-f]{6}$/i.test(o)){b.classList.add('b2-swatch');b.style.setProperty('--sw',o);}
         b.addEventListener('click',function(){

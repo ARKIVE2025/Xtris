@@ -125,7 +125,7 @@ T('older local data preserved',g.B._state().progress.signal.line==='old line'&&
 T('no signal page UI in the hub',!/SIGNAL PAGE|signal page is saved/.test(g.text()));
 /* The other three programs still render their own stages. */
 [['files','b2-stage-files'],['terminal','b2-stage-terminal'],['code','b2-stage-code']]
-.forEach(([id,cls])=>{g.B.start(id);T(id+' stage untouched',g.cls(cls).length===1&&
+.forEach(([id,cls])=>{delete g.store['xtrix-chair-visit'];g.B.start(id);T(id+' stage untouched',g.cls(cls).length===1&&
   !g.box()._cls.has('b2-capability'))});
 console.log('capability '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL: '+fail.join('; '):''));
 process.exit(fail.length?1:0);

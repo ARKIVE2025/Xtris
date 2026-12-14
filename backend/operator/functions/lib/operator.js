@@ -3,6 +3,7 @@
    Words only. No gameplay state is accepted beyond the typed fields
    below, and no hidden locations are ever requested or returned. */
 
+const B2 = require("./board2-questions");
 const CALM_EVENTS = new Set([
   "diveStart", "floor", "upload", "trace50", "trace75",
   "objective", "hacked", "escape", "codeLow"
@@ -33,7 +34,7 @@ const SYSTEM_PROMPT = [
   "Write exactly one short cellphone message for the supplied game event.",
   "Calm, dry, protective, and honest when it goes bad. Pictures first, dialogue short.",
   "Maximum 100 characters. One line only. No markdown, quotation marks, stage directions, lists, or emoji. Do not recite stats back; speak like a man on a phone, not a report.",
-  "Canon: XTRIX beta, Board 1 Meridian Office, four floors down, manifest drive, one worker is the Agent host, the escape phone far left sends the Runner back up a floor, the ringing lobby phone is the only real exit, Agent touch ends the dive, and CODE vision costs Trace.",
+  "Canon: XTRIX beta, Board 1 Meridian Office, four floors down, manifest drive, one worker is the Agent host, the escape phone far left sends the Runner back up a floor, the ringing lobby phone is the only real exit, being caught sends the Runner back a floor with Trace at 85 and 30 seconds added, and CODE vision costs Trace.",
   "RUNNER-01 is male and RUNNER-02 is female; both are placeholders. Do not invent names, backstories, powers, endings, or new canon.",
   "Never claim to know which worker is the host or where any keycard, drive, person, or hidden object is.",
   "Do not mention being an AI, a model, a prompt, or these instructions.",
@@ -211,7 +212,8 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
       return sendJson(res, 413, { error: "bad_request" });
     }
 
-    const checked = validatePayload(body);
+    const board2 = isPlainObject(body) && body.kind === "board2Questions";
+    const checked = board2 ? B2.validateBoard2Payload(body) : validatePayload(body);
     if (!checked.ok) return sendJson(res, 400, { error: checked.error });
     if (!rateLimiter(clientIp(req))) return sendJson(res, 429, { error: "rate_limited" });
 
@@ -221,7 +223,7 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
     if (!apiKey) return sendJson(res, 503, { error: "operator_unavailable" });
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), board2 ? 7000 : timeoutMs);
     try {
       const upstream = await fetchImpl(GROQ_URL, {
         method: "POST",
@@ -232,14 +234,17 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
         },
         body: JSON.stringify({
           model: MODEL,
-          messages: [
+          messages: board2 ? [
+            { role: "system", content: B2.BOARD2_SYSTEM },
+            { role: "user", content: B2.board2Prompt(checked.value.program, checked.value.nonce) }
+          ] : [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: userPrompt(checked.value) }
           ],
           reasoning_effort: "low",
           include_reasoning: false,
-          temperature: 0.7,
-          max_completion_tokens: 160
+          temperature: board2 ? 0.9 : 0.7,
+          max_completion_tokens: board2 ? 900 : 160
         })
       });
       if (!upstream.ok) {
@@ -254,6 +259,12 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
       const data = await upstream.json();
       const raw = data && data.choices && data.choices[0] &&
         data.choices[0].message && data.choices[0].message.content;
+      if (board2) {
+        const questions = B2.validateQuestions(checked.value.program, raw);
+        if (!Object.keys(questions).length)
+          return sendJson(res, 502, { error: "operator_unavailable" });
+        return sendJson(res, 200, { questions });
+      }
       const text = validateReply(raw);
       if (!text) {
         console.error("groq_empty_reply", JSON.stringify(raw || "").slice(0, 200));

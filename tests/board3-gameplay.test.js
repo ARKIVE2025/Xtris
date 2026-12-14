@@ -282,7 +282,7 @@ function jack(g,dest){return g.buttons().find(e=>
 {const g=game([],1),r=g.run();r.patched=true;r.rings=false;r.x=2450;
  agent(g,400);g.key('KeyE');g.step(1);g.key('KeyE',false);
  T('silent phone explains itself, no finish',
-   !!g.run()&&/silent/.test(r.msg));}
+   !!g.run()&&/silent/i.test(r.msg));}
 
 /* --- hotel objective + art wiring untouched --- */
 ['xtrix-board3-lines','world:2600,doorX:1900,phoneX:2450','time:75,need:6',

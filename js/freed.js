@@ -267,6 +267,23 @@ window.XtrixFreed=(function(){
   }
 
   /* ---------- UI ---------- */
+  /* Admin shows for the verified admin whether Freed or not
+     (D.L. 2026-12-13). The server decides isAdmin; until the
+     backend is deployed with the admin account configured, this
+     simply never renders. Counts are aggregate only. */
+  function adminHTML(){
+    return state.isAdmin?'<div class="freed-admin"><p><b>ADMIN</b></p>'+
+      '<div id="freedAdminStats"><p class="freed-dim">Counting signals…</p></div>'+
+      '<p><b>SUGGESTION REVIEW</b></p>'+
+      '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div></div>':'';
+  }
+  function adminStatsHTML(d){
+    function n(v){return Number.isFinite(Number(v))?Math.max(0,Math.round(Number(v))):0;}
+    return '<p><b>'+n(d&&d.signedIn)+'</b> SIGNED IN · <b>'+n(d&&d.freed)+
+      '</b> FREED · <b>'+n(d&&d.active24h)+'</b> ACTIVE 24H · <b>'+
+      n(d&&d.active7d)+'</b> ACTIVE 7D · <b>'+n(d&&d.pendingSuggestions)+
+      '</b> PENDING</p><p class="freed-dim">Signed in = jacked in with Google at least once. Counts only, no player list.</p>';
+  }
   function renderPanel(){
     var box=el('freedPanel');if(!box)return;
     var h='';
@@ -279,6 +296,7 @@ window.XtrixFreed=(function(){
         ' Cloud save is not reachable yet — playing on local save.':
         ' Progress saves to your account.')+'</p>'+
         '<p class="freed-dim">Clear the whole board — floor 1 to the ringing phone — to become Freed.</p>'+
+        adminHTML()+
         '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }else{
       h='<p><b>FREED'+(state.freedName?' — '+escapeHtml(state.freedName):'')+'</b> · developer of XTRIX</p>';
@@ -289,8 +307,7 @@ window.XtrixFreed=(function(){
       h+='<label class="freed-toggle"><input type="checkbox" id="freedModeBox"'+
          (state.mode?' checked':'')+' /> DEVELOPER MODE — Agents cannot touch you, unlimited CODE, freeze, any floor, elevator terminal. Developer dives are unscored.</label>'+
          '<p class="freed-dim">Terminal: in Board 1 developer mode, ride any elevator (far right, objective or not) or tap an L1-L4 floor button — the coding terminal opens in the car.</p>'+
-         (state.isAdmin?'<div class="freed-admin"><p><b>ADMIN — SUGGESTION REVIEW</b></p>'+
-           '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div></div>':'')+
+         adminHTML()+
          '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }
     if(state.message)h+='<p class="freed-msg">'+escapeHtml(state.message)+'</p>';
@@ -312,6 +329,11 @@ window.XtrixFreed=(function(){
   }
   function renderAdmin(){
     var box=el('freedAdminList');if(!box)return;
+    var stats=el('freedAdminStats');
+    if(stats)api('adminStats').then(function(d){
+      if(el('freedAdminStats')===stats)stats.innerHTML=adminStatsHTML(d);
+    }).catch(function(){ if(el('freedAdminStats')===stats)
+      stats.innerHTML='<p class="freed-dim">Counts arrive with the next backend deploy.</p>'; });
     api('listSuggestions').then(function(d){
       var items=(d.suggestions||[]).filter(function(x){return x.status==='pending';});
       if(!items.length){box.innerHTML='<p class="freed-dim">No pending suggestions.</p>';return;}
@@ -413,5 +435,6 @@ window.XtrixFreed=(function(){
     signOut:signOut,syncSave:syncSave,
     /* pure helpers, exported for the runtime tests */
     mergeSave:mergeSave,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
-    suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard};
+    suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
+    adminStatsHTML:adminStatsHTML};
 })();

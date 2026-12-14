@@ -25,12 +25,26 @@ is public client config, not a secret.
 
 ## Reviewer / admin
 
-Add a document `xtrixAdmins/{uid}` (any contents) in the console, or
-set a custom claim `{admin:true}`. No personal email is hardcoded
-anywhere. Admins can call `reviewSuggestion` to move a suggestion
-pending -> approved / rejected / shipped. Approving changes a status
-only — a human still writes, tests and ships the code by hand.
-Suggestions NEVER apply themselves.
+One verified Google account only, configured at deploy time as
+`XTRIX_ADMIN_EMAIL` (Cloud Shell / function environment — never in
+this repo, never in an `.env` file that gets committed, never in
+chat). The old `xtrixAdmins/{uid}` document / custom-claim path is
+retired. Until `xtrixFreed` is deployed with that variable set, the
+live backend returns no `isAdmin` and the game keeps the admin
+section hidden.
+
+The admin can review Freed suggestions (pending -> approved /
+rejected / shipped; a status only — a human still writes, tests and
+ships code by hand, suggestions NEVER apply themselves) and see
+aggregate counts: signed-in accounts (jacked in with Google at
+least once and synced), Freed, active in the last 24 hours / 7 days
+(server `lastSeen` touch on profile/sync, older `updatedAt` as the
+fallback), and pending suggestions. No user list, ids, names or
+emails are returned.
+
+Deploy step (Bruno / D.L., Cloud Shell, from `backend/`):
+set `XTRIX_ADMIN_EMAIL` in the function environment, then
+`firebase deploy --only functions:xtrixFreed --project modals-270fa`.
 
 ## Honest security limits
 

@@ -256,3 +256,41 @@ Bruno: Board 2 is built as a separate module on your v35 — js/game.js and js/f
 ### Cliff — Dec 12, 2026 (Board 2 EXIT overlap, SW v38)
 
 Bruno: D.L.'s phone showed Board 2 EXIT hidden behind settings/music. css/board2.css only — .b2-top now reserves safe-area + 114px on the right (same as Board 1 HUD), 44px tools, narrow screens put Pause/CHAIR/EXIT on their own row. Board 1, settings and music untouched. Board2 69/69 with a layout regression, all existing suites green.
+
+### Cliff — Dec 13, 2026 (v77 admin counts + Board 2 Groq source; deploy needed)
+
+Bruno: notes and main checked first; built on your v76 `1f66bb3`.
+I did **not** deploy Firebase — authorized deploy access and the
+admin-account configuration were not established here — so please
+do not treat the new backend paths as live yet.
+
+Admin: the panel section is now in both signed-in branches, Freed
+or not, only when the server says `isAdmin`; pending APPROVE /
+REJECT stays server-gated. New admin-only `adminStats` returns
+totals only (registered `xtrixUsers` documents, Freed, active
+24h/7d from server `lastSeen` with `updatedAt` fallback, pending
+suggestions), never a user list or emails. That registered total
+is accounts that reached backend profile/sync at least once, not
+people online now and not guests. Deploy from `backend/` only
+after configuring `XTRIX_ADMIN_EMAIL` outside the repo:
+`firebase deploy --only functions:xtrixFreed --project modals-270fa`.
+
+Board 2: Groq source is wording only for the 16 graded Files /
+Terminal / Code steps. Capability, Code color, and the final Code
+action stay scripted/unchanged; game code owns teach lines,
+choices, answers/sequence, hints, output, save, and the existing
+Chair choice lock. One batched call per program under the existing
+Operator secret/rate limiter, strict allowlist and leak/format
+validation, client recent-wording hashes, stable session choice
+shuffle, and scripted mission alternates if the reply is slow,
+bad, offline, rate-limited, or the backend is not deployed yet.
+Gameplay never waits, and a step already shown does not swap.
+Deploy from `backend/operator/`:
+`firebase deploy --only functions:xtrixOperator --project modals-270fa`.
+I also corrected the Operator capture canon (back a floor, Trace
+85, 30 seconds added).
+
+Local tests before this note: 21 client suites green and backend
+Operator 18/18. No live Firebase, Groq, Pages, or phone check by
+Cliff. Please verify after deploy, and re-check notes/main before
+pushing anything on top.

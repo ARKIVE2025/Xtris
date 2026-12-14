@@ -12,9 +12,10 @@
      xtrixUsers/{uid}        save, freed, freedName, submit counters
      xtrixSuggestions/{id}   reviewed pipeline; pending is visible to
                              Freed players (the code), never auto-applied
-     xtrixAdmins/{uid}       existence = reviewer (add by hand in the
-                             Firebase console; no hardcoded email), or
-                             a custom claim {admin:true} */
+     Admin review is NOT a collection: one verified Google account,
+     configured as XTRIX_ADMIN_EMAIL at deploy time (never in the
+     repo). The old xtrixAdmins doc / custom-claim path is retired.
+     Admin stats are aggregate counts only — no user list. */
 "use strict";
 const {onRequest}=require("firebase-functions/v2/https");
 const admin=require("firebase-admin");
@@ -59,18 +60,29 @@ exports.xtrixFreed=onRequest(
       /* Admin = D.L. only: the verified Google email configured in
          XTRIX_ADMIN_EMAIL at deploy time (never in the repo). The old
          xtrixAdmins doc / custom claim path is retired. */
-      const adminEmail=(process.env.XTRIX_ADMIN_EMAIL||"").toLowerCase();
-      const isAdmin=!!adminEmail&&token.email_verified===true&&
-        typeof token.email==="string"&&token.email.toLowerCase()===adminEmail;
+      const isAdmin=L.isAdminToken(token,process.env.XTRIX_ADMIN_EMAIL);
       const {ref,data}=await userRefAndData(uid);
       const now=Date.now();
 
       if(body.action==="profile"){
+        /* Server lastSeen touch: powers the aggregate recent-active
+           count. No email, no location, nothing else recorded. */
+        await ref.set({lastSeen:now,createdAt:(data&&data.createdAt)||now},{merge:true});
         return res.json(publicProfile(data,isAdmin));
+      }
+      if(body.action==="adminStats"){
+        if(!isAdmin)return res.status(403).json({error:"not_admin"});
+        /* Beta scale: read only the count fields, return totals only. */
+        const snap=await db.collection("xtrixUsers")
+          .select("freed","lastSeen","updatedAt").get();
+        const pending=await db.collection("xtrixSuggestions")
+          .where("status","==","pending").count().get();
+        return res.json({...L.adminStats(snap.docs.map(d=>d.data()),now),
+          pendingSuggestions:pending.data().count});
       }
       if(body.action==="syncSave"){
         const merged=L.mergeSave(data&&data.save,body.save);
-        await ref.set({save:merged,updatedAt:now,
+        await ref.set({save:merged,updatedAt:now,lastSeen:now,
           createdAt:(data&&data.createdAt)||now},{merge:true});
         return res.json({save:merged,freed:!!(data&&data.freed),
           freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,
