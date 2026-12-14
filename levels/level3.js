@@ -5,7 +5,7 @@ var LEVEL3={
   world:2900,startX:220,escapeX:64,elevatorX:2830,exit:'elevator',
   objective:'search',item:'DRIVE',findText:'◎ FIND DRIVE',
   doneText:'▣ DRIVE ✓ → ELEVATOR ▶',operator:'That is the manifest. Do not get touched.',
-  workers:7,transformTime:0.65,hostSpeed:78,sight:370,hackTraceCut:18,
+  workers:7,hackTraceCut:18,
   theme:{wall:'#050b0d',wall2:'#081417',floor:'#0c1618',accent:'#37e0ff',win:'racks',light:'rgba(140,230,255,.13)'},
   rooms:[[150,'COOLING'],[650,'RACKS A'],[1350,'RACKS B'],[2050,'VAULT'],[2550,'LIFT']],
   spots:[

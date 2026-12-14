@@ -99,9 +99,9 @@ T('real code numbers',B.CAP_SCENES[1].specs.join().includes('+1.5/s')&&
 T('real throw numbers',B.CAP_SCENES[2].specs.join().includes('2 DECOYS')&&
   B.CAP_SCENES[4].specs.join().includes('3 SECONDS'));
 const game=fs.readFileSync(path.join(R,'js/game.js'),'utf8');
-T('numbers match Board 1 code',game.includes('HIDE_BYPASS_MIN=4.0')&&
-  game.includes('HIDE_EXIT_GRACE=2.8')&&game.includes('trace+1.5*dt')&&
-  game.includes('throwsLeft=2')&&game.includes('A.trapT=3')&&game.includes('function throwUpgraded()')&&!game.includes('LV.id<2'));
+const eng=fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8');
+T('numbers match Board 1 code',eng.includes('hideBypassMin:4.0')&&eng.includes('hideExitGrace:2.8')&&
+  eng.includes('traceCode:1.5')&&eng.includes('decoysPerFloor:2')&&eng.includes('trapTime:3')&&game.includes('function throwUpgraded()')&&!game.includes('LV.id<2'));
 T('black, runner middle, rim and reflection',b2css.includes('.b2-capability{background:#000')&&
   /\.cap-runner\{position:absolute;left:50%/.test(b2css)&&b2css.includes('.cap-shadow')&&
   b2css.includes('.cap-reflection{')&&/\.cap-runner\{[\s\S]*?drop-shadow\(0 0 22px/.test(b2css));

@@ -6,7 +6,7 @@
 "use strict";
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const R=path.join(__dirname,'..')+'/';
-const code=fs.readFileSync(R+'js/board3.js','utf8');
+const code=fs.readFileSync(R+'js/runner-engine.js','utf8')+'\n;\n'+fs.readFileSync(R+'js/board3.js','utf8');
 let pass=0;const fail=[];
 const T=(n,c)=>{c?pass++:fail.push(n);};
 const near=(a,b,e)=>Math.abs(a-b)<=(e||0.6);

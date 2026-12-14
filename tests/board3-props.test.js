@@ -4,6 +4,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'..');
 let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
 const js=fs.readFileSync(path.join(R,'js/board3.js'),'utf8');
+const eng=fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8');
 const idx=fs.readFileSync(path.join(R,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(R,'sw.js'),'utf8');
 
@@ -13,7 +14,7 @@ const sandbox={console,localStorage:{getItem:()=>'[]',setItem(){}},
     createElement:()=>({style:{},classList:{add(){},remove(){}},appendChild(){},
       addEventListener(){},getContext:()=>({})}),body:{appendChild(){},style:{}}}};
 sandbox.window=sandbox;sandbox.globalThis=sandbox;
-vm.createContext(sandbox);vm.runInContext(js,sandbox);
+vm.createContext(sandbox);vm.runInContext(eng+'\n;\n'+js,sandbox);
 const P=sandbox.XtrixBoard3._props,props=P.b3Props();
 ok(props.terms.length===2&&props.terms[0].x===560&&props.terms[1].x===1450,'2 terminals x560/1450');
 ok(props.cams.length===2&&props.cams[0].x===1000&&props.cams[1].x===2150,'2 cameras x1000/2150');
@@ -34,7 +35,7 @@ ok(24+5.5*4-22<75,'careful run with one hack stays under');
 
 /* wiring */
 ["'terminalHacked':'terminalActive'","'cameraCeiling'","'decoy'",
- "run.hackP+=dt/2.4","cutTrace(22)","dt*5.5","<72","!run.hidden&&run.cams.some",
+ "run.hackP+=dt/E.RULES.hackTime","cutTrace(B3_HACK_CUT)","E.onCamera","E.updateTrace",
  "inEnter()&&!term","!run.hacking","HOLD HACK","HACKING",
  "'BURNED':'TERMINAL'","'MAINTENANCE'","'ESCAPE'","'CAM'",
  "inEnter()&&term"].forEach(t=>ok(js.includes(t),'wired: '+t));
@@ -45,8 +46,7 @@ ok(js.includes("if(!drawProp(g,tm.hacked")&&js.includes("if(!drawProp(g,'cameraC
   &&js.includes("if(!drawProp(g,'decoy'"),'code-drawn fallbacks');
 /* hotel kept; Agent/HIDE/THROW are Board 1 numbers (v67) */
 ["xtrix-board3-lines","world:2600,doorX:1900,phoneX:2450","time:75,need:6",
- "time:60,need:8","state.time-4","run.trace>=75","run.hunted?188:196","cutTrace(35)",
- "a.trapT=3","completeBoard(3)","dests:shuffle(f.dests)"].forEach(t=>
+ "time:60,need:8","state.time-4","E.updateAgent","XtrixRunner","completeBoard(3)","dests:shuffle(f.dests)"].forEach(t=>
   ok(js.includes(t),'unchanged: '+t));
 ok(!/terms.*patched|patched.*hacked/.test(js),'terminals never gate patching');
 const v=sw.match(/jack-in-(v\d+)/)[1];

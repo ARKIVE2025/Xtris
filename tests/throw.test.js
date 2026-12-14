@@ -32,7 +32,7 @@ sb.window=sb;sb.window.addEventListener=()=>{};sb.window.devicePixelRatio=1;
 sb.window.getComputedStyle=()=>({display:'none'});sb.__els=els;
 vm.createContext(sb);
 const files=['js/save.js','js/phone.js','levels/level1.js','levels/level2.js',
-  'levels/level3.js','levels/level4.js','js/overlay.js','js/game.js'];
+  'levels/level3.js','levels/level4.js','js/overlay.js','js/runner-engine.js','js/game.js'];
 vm.runInContext(files.map(f=>fs.readFileSync(R+f,'utf8')).join('\n;\n')+`
 let __p=0,__f=[];function T(n,c){c?__p++:__f.push(n)}
 function agentAt(x,px){A.x=x;A.dir=px>x?-1:1;A.state='patrol';A.transformed=true;

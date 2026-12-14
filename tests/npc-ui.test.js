@@ -5,7 +5,7 @@ const R=path.join(__dirname,'..');
 let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
 const read=p=>fs.readFileSync(path.join(R,p),'utf8');
 const npcJs=read('js/npc-sprites.js'),game=read('js/game.js'),b3=read('js/board3.js'),
-  main=read('css/main.css'),b3css=read('css/board3.css'),idx=read('index.html'),sw=read('sw.js');
+  eng=read('js/runner-engine.js'),main=read('css/main.css'),b3css=read('css/board3.css'),idx=read('index.html'),sw=read('sw.js');
 
 const tints=[];
 function ctx(calls){return {calls:calls||[],save(){},restore(){},beginPath(){},fill(){},
@@ -107,13 +107,13 @@ ok(main.includes('.touch-controls button{width:52px;height:52px')&&
   main.includes('button.pill{height:46px'),'targets >=44px in smallest layout');
 ok(b3css.includes('orientation:portrait')&&b3css.includes('flex-wrap:wrap')&&
   b3css.includes('object-fit:contain'),'portrait wraps, canvas undistorted');
-ok(b3.includes('run.hackP+=dt/2.4')&&b3.includes('inEnter()&&!term')&&
+ok(b3.includes('run.hackP+=dt/E.RULES.hackTime')&&b3.includes('inEnter()&&!term')&&
   b3.includes("artBg('board')")&&b3.includes('b3-grid'),'hold-HACK and switchboard preserved');
 ok(b3.includes('u.codeBar.style.width=run.codeCharge')&&
-  b3.includes('run.codeCharge>=25')&&b3.includes('codeCharge-25*dt'),
+  eng.includes('codeStart:25')&&eng.includes('codeDrain:25')&&b3.includes('E.updateCode'),
   'CODE bar is the Board 1 charge (v67)');
 ok(!b3.includes('/* Trace bar */')&&b3.includes('paintRunUi();'),'canvas HUD gone');
-['world:2600,doorX:1900,phoneX:2450','run.trace>=75','run.hunted?188:196','a.trapT=3','cutTrace(35)',
+['world:2600,doorX:1900,phoneX:2450','E.updateAgent','E.hideAt','XtrixRunner','E.updateTrace',
  'xtrix-board3-lines','time:75,need:6','completeBoard(3)','speed:42+Math.random()*26'].forEach(t=>
   ok(b3.includes(t),'Board3 hotel kept, rules Board 1: '+t));
 const _v=sw.match(/jack-in-(v\d+)/)[1];

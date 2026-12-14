@@ -104,7 +104,7 @@
   function b3Props(){return {
     terms:[{x:560,hacked:false},{x:1450,hacked:false}],
     cams:[{x:1000,ph:0},{x:2150,ph:2.2}]};}
-  function camCentre(c,t){return c.x+Math.sin(t*0.7+c.ph)*150;}
+  function camCentre(c,t){return root.XtrixRunner.cameraX(c,t);}
   function nearTerm(r){var best=null,bd=70;
     r.terms.forEach(function(tm){var d=Math.abs(r.x-tm.x);
       if(!tm.hacked&&d<bd){bd=d;best=tm;}});return best;}
@@ -147,296 +147,88 @@
      .tc-cluster/.pause-menu, plus shared CODE/phone/terminal/search
      rules) — not a lookalike row of b3 buttons. Only the wiring below
      is Board 3's. v67 (D.L.: "Ensure it operates like board 1"):
-     the running level's rules are Board 1's too — see the engine
-     below. Only the hotel objective is Board 3's. */
+     the running level's rules are the shared
+     js/runner-engine.js. Only the hotel objective is Board 3's. */
 
-  /* ===== Board 1 gameplay, ported (D.L., Dec 13: "check board 3
-     gameplay. Ensure it operates like board 1.") The hotel keeps
-     its objective — 4 floors, switchboard behind the maintenance
-     door, lines in order, silent-to-ringing phone — and everything
-     that hunts you is js/game.js: a secret host among ordinary
-     people, facing-only vision, drift/stare/hearing, glitch then
-     transform on sight or Trace 75, chase to last-seen, search and
-     give up, hide bypass with grace and check-back, CODE charge,
-     THROW+ noise trap, Trace with no decay, caught = back a floor.
-     Floor tuning is Board 1's levels/levelN.js table, floor for
-     floor; terminal cut stays the v59 -22 on every hotel floor.
-     Deliberate hotel differences: one hide door, the trap holds
-     him in place (no second door to trap him behind), no lobby
-     intercept / escape phone / Freed immunity / cloud save. */
-  var B3_TUNE={1:{sight:320,transformTime:1.0,hostSpeed:58},
-               2:{sight:340,transformTime:0.9,hostSpeed:64},
-               3:{sight:370,transformTime:0.65,hostSpeed:78},
-               4:{sight:350,transformTime:0.8,hostSpeed:72}};
-  var HIDE_BYPASS_DIST=560,HIDE_BYPASS_MIN=4.0,HIDE_EXIT_GRACE=2.8;
+  /* Shared running-board engine (js/runner-engine.js): the hotel
+     supplies config/hooks only — one hide door, trap in place, no
+     intercept/escape phone/Freed, terminal cut -22 every floor.
+     Player, Agent, Trace, CODE, THROW, HIDE, capture: the engine. */
+  var E=root.XtrixRunner,B3_HACK_CUT=22;
   var runGen=0,kb={};
-  function tune(){return B3_TUNE[run.floor.id]||B3_TUNE[1];}
   function inLeft(){return !!(runKeys.left||kb.ArrowLeft||kb.KeyA);}
   function inRight(){return !!(runKeys.right||kb.ArrowRight||kb.KeyD);}
   function inShift(){return !!(runKeys.shift||kb.ShiftLeft||kb.ShiftRight);}
   function inEnter(){return !!(runKeys.enter||kb.Enter||kb.KeyE);}
-  function moveToward3(o,tx,sp,dt){
-    var d=tx-o.x;
-    /* clamp the step: overshoot oscillation reads as a stall (Board 1) */
-    if(Math.abs(d)>4){o.dir=d>0?1:-1;o.x+=o.dir*Math.min(sp*dt,Math.abs(d));
-      o.phase=(o.phase||0)+dt*11;o.moving=true;return true;}
-    o.moving=false;return false;
+  function sfx(n){if(root.XtrixSfx)XtrixSfx.play(n);}
+  function engineState(){
+    return {world:run.world,floor:run.floor.id,
+      player:{x:run.x,dir:run.face,hidden:run.hidden,moving:run.moving,
+        sprinting:run.sprinting,phase:run.step},
+      agent:run.agent,people:run.npcs,hides:[{x:run.doorX}],
+      trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
+      throws:run.decoys,code:{on:run.codeOn,charge:run.codeCharge},
+      working:run.hacking,freed:false,upgraded:true,trap:'place',
+      margin:40,intercept:null,dash:0,cooldown:0,caught:false,
+      onEvent:function(name,S){syncEngine(S);
+        if(name==='glitch'){run.msg='⚠ —';sfx('warn');}
+        else if(name==='agent'){run.msg='⚠ AGENT';sfx('warn');}
+        else if(name==='heard')run.msg='⚠ HE HEARD YOU';
+        else if(name==='out')run.msg="HE'S OUT";
+        else if(name==='trapped'){run.msg='TRAPPED — 3s';sfx('success');}
+        else if(name==='bait')run.msg='HE TOOK THE BAIT';
+        else if(name==='lost')run.msg='HE LOST YOU';
+        else if(name==='found')run.msg='⚠ FOUND — RUN / HIDE';
+        else if(name==='noise')run.msg='NOISE';
+        else if(name==='noDecoys')run.msg='NO DECOYS';
+        else if(name==='codeOn')run.msg='CODE VISION';
+        else if(name==='codeRecharging')run.msg='CODE VISION RECHARGING';
+        else if(name==='caught'){
+          run.caughtT=0;run.hacking=false;run.moving=false;runKeys={};kb={};
+          run.msg='CAUGHT';sfx('caught');
+          try{if(navigator.vibrate)navigator.vibrate([120,60,200]);}catch(e){}
+        }
+      }};
   }
-  function randomPatrolX(){return 120+Math.random()*(run.world-240);}
-  function farPatrolX(){
-    for(var i=0;i<12;i++){var x=randomPatrolX();if(Math.abs(x-run.x)>=380)return x;}
-    return run.x<run.world/2?run.world-160:160;
+  function syncEngine(S){
+    run.x=S.player.x;run.face=S.player.dir;run.hidden=S.player.hidden;
+    run.moving=S.player.moving;run.sprinting=S.player.sprinting;
+    run.agent=S.agent;run.trace=S.trace;run.hunted=S.hunted;
+    run.decoy=S.noise;run.proj=S.proj;run.decoys=S.throws;
+    run.codeOn=S.code.on;run.codeCharge=S.code.charge;
   }
-  /* Facing-only vision (plus point-blank sense). Hidden is hidden. */
-  function canSee3(range){
-    if(run.hidden)return false;
-    var d=run.x-run.agent.x;
-    return Math.abs(d)<72||(d*run.agent.dir>0&&Math.abs(d)<range);
-  }
-  function cutTrace(n){
-    run.trace=Math.max(0,run.trace-n);
-    if(run.hunted&&run.trace<100)run.hunted=false;
-  }
-  function syncHost3(){var a=run.agent;
-    a.host.x=a.x;a.host.dir=a.dir;a.host.phase=a.phase;a.host.moving=a.moving;}
-  function possess3(n){
-    run.npcs.forEach(function(m){m.host=m===n;});
-    run.agent={host:n,x:n.x,dir:n.dir,phase:n.phase||0,state:'host',
-      transformed:false,glitchT:0,lastSeen:run.x,lostT:0,cycle:0,
-      target:n.x,bypass:null,seekPhase:'go',seekT:0,seekDir:1,
-      checkX:null,checkbackT:0,trapT:0,moving:false};
-  }
-  /* Hotel people patrol like Board 1 workers; the host is random
-     (Bruno v64) but never spawned on top of you: >520px away when
-     anyone is, else the farthest person. */
+  function withEngine(fn){var S=engineState(),r=fn(S);syncEngine(S);return r;}
+  function cutTrace(n){withEngine(function(S){E.cutTrace(S,n);});}
+  function possess3(n){withEngine(function(S){E.possess(S,n);});}
+  /* Hotel people patrol like Board 1 workers. Spawn spots are
+     shuffled with jitter (shared-engine fix: fixed spots made the
+     post-patch host always Concierge or Guest, a learnable tell);
+     the engine picks a random ordinary host >520px away. */
   function spawnHotel(startX){
     var roles=['CONCIERGE','GUEST','HOUSEKEEPING','BELLHOP'];
-    run.npcs=roles.map(function(r,i){var x=700+i*500;
-      return {x:x,dir:i%2?-1:1,role:r,host:false,phase:Math.random()*6,
-        target:x,pauseT:Math.random()*2,speed:42+Math.random()*26,moving:false};});
-    var far=run.npcs.filter(function(n){return Math.abs(n.x-startX)>520;});
-    var pool=far.length?far:run.npcs.slice().sort(function(a,b){
-      return Math.abs(b.x-startX)-Math.abs(a.x-startX);}).slice(0,1);
-    possess3(pool[Math.floor(Math.random()*pool.length)]);
+    var slots=shuffle([700,1200,1700,2200]);
+    run.npcs=roles.map(function(r,i){
+      var x=Math.max(360,Math.min(run.world-140,
+        slots[i]+(Math.random()*240-120)));
+      return {x:x,dir:Math.random()<0.5?-1:1,role:r,host:false,
+        phase:Math.random()*6,target:x,pauseT:Math.random()*2,
+        speed:42+Math.random()*26,moving:false};});
+    withEngine(function(S){E.possess(S,E.pickHost(S,null));});
   }
-  function updateNpcs(dt){
-    run.npcs.forEach(function(n){
-      if(n===run.agent.host)return; /* the host is driven by updateAgent3 */
-      if(n.pauseT>0){n.pauseT-=dt;n.moving=false;return;}
-      if(!moveToward3(n,n.target,n.speed,dt)){
-        n.pauseT=1+Math.random()*3;
-        n.target=180+Math.random()*(run.world-360);
-      }
-    });
-  }
-  /* HIDE IS POWER (Board 1, D.L. Dec 12): behind the maintenance
-     door he MUST bypass you — chasing, seeking, glitching, or
-     watching you enter makes no difference. 560px beyond the door
-     (clamped), no vision/hearing/touch for at least 4s, leaving
-     during it guarantees 2.8s more grace. Trace -35 when a fresh
-     bypass starts only, so re-hiding cannot farm it. */
-  function startBypass3(){
-    var a=run.agent,fresh=!a.bypass;
-    var hideX=run.x,d=hideX-a.x,dir;
-    if(Math.abs(d)>60)dir=d>0?1:-1; /* keep coming — and go past */
-    else{dir=a.dir||1;
-      if((dir>0?run.world-80-hideX:hideX-80)<380)dir=-dir;}
-    a.bypass={hideX:hideX,dir:dir,t:0,graceT:0,
-      targetX:Math.max(80,Math.min(run.world-80,hideX+dir*HIDE_BYPASS_DIST))};
-    if(a.state!=='glitch')a.state='bypass';
-    if(fresh)cutTrace(35);
-  }
-  function unhide3(){
-    if(!run.hidden)return;
-    run.hidden=false;
-    if(run.agent.bypass)
-      run.agent.bypass.graceT=Math.max(run.agent.bypass.graceT,HIDE_EXIT_GRACE);
-  }
+  function updateNpcs(dt){withEngine(function(S){E.updatePeople(S,dt);});}
+  function unhide3(){withEngine(function(S){E.unhide(S);});}
   function toggleHide3(){
     if(run.hidden){unhide3();run.msg='';}
     else if(Math.abs(run.x-run.doorX)<80){
-      run.x=run.doorX; /* behind the door, not beside it */
-      run.hidden=true;run.hacking=false;run.moving=false;
-      if(run.agent.bypass)startBypass3(); /* re-hiding restarts the bypass */
+      run.hacking=false;
+      withEngine(function(S){E.hideAt(S,run.doorX);});
       run.msg='HIDDEN';
     }else run.msg='NO HIDING HERE';
   }
-  function updateBypass3(dt){
-    var a=run.agent,b=a.bypass;b.t+=dt;
-    if(b.graceT>0)b.graceT-=dt;
-    if(a.state==='glitch'){
-      a.glitchT-=dt;
-      if(a.glitchT<=0){a.transformed=true;a.state='bypass';run.msg='⚠ AGENT';
-        if(root.XtrixSfx)XtrixSfx.play('warn');}
-      return;
-    }
-    a.state='bypass';
-    /* Exiting and following him is not a free tail (Board 1):
-       behind him within 170px, or moving his way within 320px
-       after 0.6s, and he checks back — 1.2s stand, then he seeks
-       where you are. Exiting away keeps full grace. */
-    if(!run.hidden&&b.t>=0.6&&(run.x-a.x)*b.dir<0&&
-        (Math.abs(a.x-run.x)<170||
-         (run.moving&&run.face===b.dir&&Math.abs(a.x-run.x)<320))){
-      a.bypass=null;a.lastSeen=run.x;a.lostT=0;
-      a.state=a.transformed?'seek':'host';a.checkbackT=1.2;
-      if(a.transformed){a.seekPhase='look';a.seekT=0;a.seekDir=-b.dir;a.checkX=null;}
-      run.msg='⚠ HE HEARD YOU';syncHost3();return;
-    }
-    var sp=a.transformed?172:Math.max(105,tune().hostSpeed+45);
-    var arrived=!moveToward3(a,b.targetX,sp,dt);
-    if(arrived)a.dir=b.dir; /* facing away from the door, never back at it */
-    if(arrived&&b.t>=HIDE_BYPASS_MIN&&b.graceT<=0){
-      var dir=b.dir;a.bypass=null;a.lostT=0;a.lastSeen=a.x;a.cycle=0;
-      a.state=a.transformed?'patrol':'host';
-      var cont=Math.max(80,Math.min(run.world-80,a.x+dir*420));
-      a.target=Math.abs(cont-run.x)>=320?cont:farPatrolX();
-    }
-  }
-  function updateAgent3(dt){
-    var a=run.agent;
-    /* Trapped is trapped: the full 3s in place. Sight, close
-       presence and hiding do not cancel it, and he cannot touch
-       you. Then he patrols far — fairness after, not during. */
-    if(a.state==='trapped'){
-      a.trapT-=dt;a.moving=false;
-      if(a.trapT<=0){a.state='patrol';a.lostT=0;a.target=farPatrolX();
-        run.msg="HE'S OUT";}
-      syncHost3();return;
-    }
-    var dist=Math.abs(a.x-run.x);
-    a.moving=false;
-    /* A hidden player is never a target. Anyone aware of you, and
-       anyone who comes near the door, is sent past it. A far-away
-       unaware patrol is NOT summoned — hiding must not call him. */
-    if(run.hidden&&!a.bypass&&(a.state==='glitch'||a.state==='chase'||
-        (a.state==='seek'&&dist<=900)||(a.transformed&&run.hunted&&dist<=760)||dist<=320))
-      startBypass3();
-    if(a.bypass){updateBypass3(dt);syncHost3();return;} /* no vision, no hearing, no touch */
-    if(a.state==='host'){
-      a.cycle+=dt;
-      var hears=!run.hidden&&((run.hacking&&dist<520)||(run.sprinting&&dist<380));
-      if(run.hidden){
-        /* no address for you: patrol like a worker, away from the door */
-        if(Math.abs(a.x-a.target)<10||Math.abs(a.target-run.x)<320)a.target=farPatrolX();
-        moveToward3(a,a.target,tune().hostSpeed,dt);
-      }else if(canSee3(tune().sight)||run.trace>=75){
-        a.state='glitch';a.glitchT=tune().transformTime;
-        a.dir=run.x>=a.x?1:-1;run.msg='⚠ —';
-        if(root.XtrixSfx)XtrixSfx.play('warn');
-      }else if(hears){
-        moveToward3(a,run.x,82,dt);
-      }else if(a.cycle%5<3.2){
-        moveToward3(a,run.x,tune().hostSpeed,dt); /* drifts your way, too steady */
-      }else{
-        a.dir=run.x>=a.x?1:-1; /* stands and stares, 1.8s */
-      }
-      syncHost3();return;
-    }
-    if(a.state==='glitch'){
-      a.glitchT-=dt;if(!run.hidden)a.dir=run.x>=a.x?1:-1;
-      if(a.glitchT<=0){a.transformed=true;a.state=run.hidden?'seek':'chase';
-        if(a.state==='seek'){a.seekPhase='go';a.seekT=0;a.checkX=null;}
-        else a.lastSeen=run.x;
-        run.msg='⚠ AGENT';if(root.XtrixSfx)XtrixSfx.play('warn');}
-      syncHost3();return;
-    }
-    /* transformed */
-    if(a.checkbackT>0){a.checkbackT-=dt;a.moving=false;
-      a.dir=run.x>=a.x?1:-1;syncHost3();return;}
-    var sees=canSee3(tune().sight+40);
-    var hears2=!run.hidden&&((run.hacking&&dist<520)||(run.sprinting&&dist<380));
-    if(run.decoy&&!((sees||dist<100)&&dist<150)){
-      a.state='decoy'; /* a decoy really does break the chase — from 150px out */
-    }else if(run.hidden){
-      if(a.state==='chase'){a.state='seek';a.seekPhase='go';a.seekT=0;a.checkX=null;}
-    }else if(sees||(dist<100&&(run.hunted||a.state==='seek'||a.state==='decoy'||a.state==='chase'))){
-      /* sight, or close presence while hunting; a patrol that lost
-         you can still be slipped past from behind */
-      a.state='chase';a.lastSeen=run.x;a.lostT=0;
-    }else if(a.state==='chase'){
-      a.state='seek';a.seekPhase='go';a.seekT=0;a.checkX=null;
-    }else if(hears2&&(a.state==='seek'||a.state==='patrol')){
-      a.lastSeen=run.x+(Math.random()*240-120); /* noise is a direction, not an address */
-      if(a.state==='patrol'){a.state='seek';a.seekPhase='go';a.seekT=0;a.checkX=null;}
-    }
-    if(a.state==='chase'){
-      moveToward3(a,run.hunted?run.x:a.lastSeen,run.hunted?188:196,dt);
-    }else if(a.state==='decoy'&&run.decoy){
-      if(Math.abs(run.decoy.x-a.x)>30)moveToward3(a,run.decoy.x,156,dt);
-      else{run.decoy=null;a.state='trapped';a.trapT=3;a.moving=false;
-        run.msg='TRAPPED — 3s';if(root.XtrixSfx)XtrixSfx.play('success');}
-    }else if(a.state==='seek'){
-      /* search, don't camp: last-seen, look, one more point, give up */
-      if(a.seekPhase==='go'){
-        if(!moveToward3(a,a.lastSeen,150,dt)){a.seekPhase='look';a.seekT=0;a.seekDir=a.dir;}
-      }else if(a.seekPhase==='look'){
-        a.moving=false;a.seekT+=dt;
-        a.dir=a.seekT<0.65?a.seekDir:-a.seekDir;
-        if(a.seekT>=1.3){
-          a.seekPhase='check';a.seekT=0;
-          a.checkX=Math.max(80,Math.min(run.world-80,a.lastSeen+(a.x<a.lastSeen?170:-170)));
-        }
-      }else if(a.seekPhase==='check'){
-        if(!moveToward3(a,a.checkX,132,dt)){a.seekPhase='look2';a.seekT=0;a.seekDir=a.dir;}
-      }else{
-        a.moving=false;a.seekT+=dt;
-        a.dir=a.seekT<0.5?a.seekDir:-a.seekDir;
-        if(a.seekT>=1.0){
-          a.state='patrol';a.lostT=0;
-          a.target=run.x<run.world/2?run.world-200:200; /* far zone: exit window */
-          var wasHunted=run.hunted;cutTrace(35);
-          if(wasHunted&&!run.hunted)run.msg='HE LOST YOU';
-        }
-      }
-    }else{ /* patrol: off your screen, he may be someone else — far only */
-      a.state='patrol';a.lostT+=dt;
-      if(a.lostT>2&&dist>650){
-        var far=run.npcs.filter(function(n){
-          return n!==a.host&&Math.abs(n.x-run.x)>520;});
-        if(far.length){
-          var old=a.host;
-          possess3(far[Math.floor(Math.random()*far.length)]);
-          old.pauseT=2;old.target=randomPatrolX();return;
-        }
-        a.lostT=0;
-      }
-      if(Math.abs(a.x-a.target)<10||(run.hidden&&Math.abs(a.target-run.x)<320))
-        a.target=run.hidden?farPatrolX():randomPatrolX();
-      moveToward3(a,a.target,100,dt);
-    }
-    syncHost3();
-    if(Math.abs(a.x-run.x)<30&&!run.hidden){
-      /* grab freeze first (Board 1: 1.7s), penalty after */
-      run.caughtT=0;run.hacking=false;run.moving=false;runKeys={};kb={};
-      a.dir=run.x>a.x?1:-1;run.msg='CAUGHT';
-      if(root.XtrixSfx)XtrixSfx.play('caught');
-      try{if(navigator.vibrate)navigator.vibrate([120,60,200]);}catch(e){}
-    }
-  }
-  /* CODE VISION (Board 1): 100 charge, drains 25/s, recharges 8/s
-     while off, needs 25 to start, +1.5 Trace/s while on. */
-  function toggleCode3(){
-    if(run.codeOn)run.codeOn=false;
-    else if(run.codeCharge>=25){run.codeOn=true;run.msg='CODE VISION';}
-    else run.msg='CODE VISION RECHARGING';
-  }
-  function updateCode3(dt){
-    if(run.codeOn){
-      run.codeCharge=Math.max(0,run.codeCharge-25*dt);
-      if(!run.hunted)run.trace=Math.min(100,run.trace+1.5*dt);
-      if(run.codeCharge<=0)run.codeOn=false;
-    }else run.codeCharge=Math.min(100,run.codeCharge+8*dt);
-  }
-  /* THROW+ (Board 1): 2 a floor, 300px facing, clamped, 0.45s
-     flight, then 10s of noise. Transformed Agent only — the host
-     never investigates, and point-blank sight beats the noise. */
-  function throwDecoy3(){
-    if(run.hidden||run.proj)return;
-    if(run.decoys<=0){run.msg='NO DECOYS';return;}
-    run.decoys--;
-    run.proj={x0:run.x,x1:Math.max(40,Math.min(run.world-40,run.x+run.face*300)),t:0};
-  }
+  function updateAgent3(dt){withEngine(function(S){E.updateAgent(S,dt);});}
+  function toggleCode3(){withEngine(function(S){E.toggleCode(S);});}
+  function updateCode3(dt){withEngine(function(S){E.updateCode(S,dt);});}
+  function throwDecoy3(){withEngine(function(S){E.throwDecoy(S);});}
   /* One frame of the running level. Returns false when the run has
      handed over (switchboard, finish, capture reload). */
   function updateRun(dt){
@@ -444,13 +236,13 @@
     run.t+=dt;run.clock+=dt; /* the run clock is real: +30s hurts */
     if(run.caughtT>=0){
       run.caughtT+=dt;
-      if(run.caughtT>1.7){
+      if(run.caughtT>E.RULES.caughtFreeze){
         /* Same effect as Level 1 (D.L.): back a floor (Floor 1 fully
            reloads), Trace 85, +30s on the clock, one decoy lost.
            No cooldown hack: the new host spawns >520px away and the
            transform itself is the grace, as on Board 1. */
         var prev=FLOORS[f.id-2];
-        door(prev||f,{trace:85,clock:run.clock+30,caught:run.caught+1,
+        door(prev||f,{trace:E.RULES.caughtTrace,clock:run.clock+E.RULES.caughtClock,caught:run.caught+1,
           decoys:Math.max(0,run.decoys-1),codeCharge:run.codeCharge,
           msg:prev?'CAUGHT — back a floor. Trace 85, +30s, decoy lost.':
                    'CAUGHT — floor reset. Trace 85, +30s, decoy lost.'});
@@ -468,23 +260,20 @@
     run.hacking=!!(inEnter()&&term);
     if(run.hacking){
       if(run.hackTarget!==term){run.hackTarget=term;run.hackP=0;}
-      run.hackP+=dt/2.4;
+      run.hackP+=dt/E.RULES.hackTime;
       if(run.hackP>=1){
         term.hacked=true;run.hackP=0;run.hackTarget=null;run.hacking=false;
-        cutTrace(22);
+        cutTrace(B3_HACK_CUT);
         run.msg='HACKED ✓ TRACE CUT ✓';run.hackDoneT=run.t+1.6;
         if(root.XtrixSfx)XtrixSfx.play('success');
       }
     }else if(run.hackP>0){ /* released: progress decays, Board 1 style */
-      run.hackP=Math.max(0,run.hackP-dt*0.18);
+      run.hackP=Math.max(0,run.hackP-dt*E.RULES.workDecay);
       if(!run.hackP||!term||term!==run.hackTarget){run.hackP=0;run.hackTarget=null;}
     }
     run.moving=mv!==0&&!run.hidden&&!run.hacking;
     run.sprinting=run.moving&&inShift();
-    if(run.moving){
-      run.face=mv;run.x+=mv*(run.sprinting?296:182)*dt;run.step+=dt*9;
-      run.x=Math.max(40,Math.min(run.world-40,run.x));
-    }
+    if(run.moving){withEngine(function(S){E.movePlayer(S,mv,run.sprinting,dt);});run.step+=dt*9;}
     if(runKeys.hide){runKeys.hide=false;toggleHide3();}
     if(runKeys.code){runKeys.code=false;toggleCode3();}
     if(runKeys.throw){runKeys.throw=false;throwDecoy3();}
@@ -505,22 +294,11 @@
     }
     /* Trace (Board 1): no decay, no near-people bonus. 0.5/s base,
        +1.7 hacking, +0.9 sprinting; 100 = hunted. */
-    if(!run.hunted){
-      run.trace=Math.min(100,run.trace+dt*0.5+(run.hacking?dt*1.7:0)+(run.sprinting?dt*0.9:0));
-      if(run.trace>=100){run.hunted=true;run.msg='⚠ FOUND — RUN / HIDE';}
-    }
-    var onCam=!run.hidden&&run.cams.some(function(c){
-      return Math.abs(run.x-camCentre(c,run.t))<72;});
+    var onCam=withEngine(function(S){return E.onCamera(S,run.cams,run.t);});
     run.onCam=onCam;
-    if(onCam){
-      run.trace=Math.min(100,run.trace+dt*5.5);
-      if(run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='⚠ CAM';
-        if(root.XtrixSfx)XtrixSfx.play('warn');}
-      if(run.trace>=100&&!run.hunted){run.hunted=true;run.msg='⚠ FOUND — RUN / HIDE';}
-    }
-    if(run.proj){run.proj.t+=dt/0.45;
-      if(run.proj.t>=1){run.decoy={x:run.proj.x1,age:0};run.proj=null;run.msg='NOISE';}}
-    if(run.decoy){run.decoy.age+=dt;if(run.decoy.age>10)run.decoy=null;}
+    withEngine(function(S){E.updateTrace(S,dt,{working:run.hacking,onCam:onCam});});
+    if(onCam&&run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='⚠ CAM';sfx('warn');}
+    withEngine(function(S){E.updateDecoy(S,dt);});
     updateNpcs(dt);updateAgent3(dt);
     return true;
   }
@@ -615,8 +393,8 @@
     run={floor:f,x:carry.x!=null?carry.x:120,world:2600,doorX:1900,phoneX:2450,
       patched:!!carry.patched,rings:!!carry.rings,face:1,step:0,
       trace:carry.trace||0,hunted:(carry.trace||0)>=100,hidden:false,
-      codeOn:false,codeCharge:carry.codeCharge!=null?carry.codeCharge:100,
-      decoys:carry.decoys!=null?carry.decoys:2,decoy:null,proj:null,
+      codeOn:false,codeCharge:carry.codeCharge!=null?carry.codeCharge:E.RULES.codeMax,
+      decoys:carry.decoys!=null?carry.decoys:E.RULES.decoysPerFloor,decoy:null,proj:null,
       caught:carry.caught||0,caughtT:-1,clock:carry.clock||0,t:0,
       moving:false,sprinting:false,hacking:false,msg:carry.msg||'',
       terms:carry.terms||b3Props().terms,cams:b3Props().cams,
@@ -883,21 +661,7 @@
       }
       g.fillStyle='#ff5c5c';g.font='700 13px monospace';g.textAlign='center';
       g.fillText(aSt==='trapped'?'TRAPPED':aSt==='glitch'?'⚠':'AGENT',ax,ry-205);
-      if(run.caughtT>=0){
-        /* Bruno's Board 1 caught effects (373e1c9), ported onto this
-           1.7s grab freeze: red flash, glitch slices, shaking CAUGHT.
-           Sound + vibrate [120,60,200] fire when the grab lands. */
-        g.fillStyle='rgba(255,30,30,'+(0.16+Math.random()*0.18)+')';
-        g.fillRect(0,0,W,H);
-        for(var ci=0;ci<14;ci++){
-          g.fillStyle='rgba('+(Math.random()<0.5?'255,60,60':'70,255,122')+','+(0.2+Math.random()*0.4)+')';
-          g.fillRect(Math.random()*W,Math.random()*H,80+Math.random()*220,3+Math.random()*5);
-        }
-        g.fillStyle='#ff5c5c';g.font='700 54px monospace';g.textAlign='center';
-        g.shadowColor='rgba(255,0,0,.9)';g.shadowBlur=26;
-        g.fillText('CAUGHT',W/2+(Math.random()-0.5)*10,H/2);
-        g.shadowBlur=0;
-      }
+      if(run.caughtT>=0)E.drawCaught(g,W,H);
     }
     if(run.proj){var ppx=run.proj.x0+(run.proj.x1-run.proj.x0)*run.proj.t-cam,
         ppy=ry-70-Math.sin(Math.PI*run.proj.t)*90;

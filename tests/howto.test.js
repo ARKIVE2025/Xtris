@@ -10,6 +10,7 @@ const html=fs.readFileSync(path.join(R,'index.html'),'utf8');
 const css=fs.readFileSync(path.join(R,'css/main.css'),'utf8');
 const phone=fs.readFileSync(path.join(R,'js/phone.js'),'utf8');
 const game=fs.readFileSync(path.join(R,'js/game.js'),'utf8');
+const eng=fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8');
 const main=fs.readFileSync(path.join(R,'js/main.js'),'utf8');
 const brief=(html.match(/<div id="howtoBrief"[\s\S]*?BACK TO THE FLOOR/)||[''])[0];
 class El{
@@ -81,13 +82,13 @@ T('THROW basic then trap, 2 a floor, facing',
   brief.includes('THROW → THROW+')&&brief.includes('Level 1: basic noise decoy')&&
   brief.includes('Pass level 1 and THROW+ traps him')&&brief.includes('2 a floor, thrown the way you face')&&
   game.includes('function throwUpgraded()')&&!game.includes('LV.id<2')&&
-  game.includes('throwsLeft=2')&&game.includes('P.x+P.dir*300'));
+  eng.includes('decoysPerFloor:2')&&eng.includes('throwDist:300')&&game.includes('E.throwDecoy'));
 T('trap is the full 3s, no touch in there',
-  brief.includes('full 3s')&&brief.includes('cannot touch you in there')&&game.includes('A.trapT=3'));
+  brief.includes('full 3s')&&brief.includes('cannot touch you in there')&&eng.includes('trapTime:3'));
 T('no locked THROW copy anywhere',!/THROW LOCKED|throwLocked|FLOOR 1 · LOCKED|unlocks at level 2/.test(game+phone+html));
 T('capture as coded, no dead decoy penalty claimed',
   brief.includes('Trace 85, +30s')&&brief.includes('Floor 14 resets')&&
-  !/decoy gone|dive is over/.test(brief)&&game.includes('elapsed+=30')&&game.includes('trace=85'));
+  !/decoy gone|dive is over/.test(brief)&&eng.includes('caughtClock:30')&&eng.includes('caughtTrace:85')&&game.includes('carryThrows'));
 T('escape vs ringing phone',brief.includes('Trace capped at 60')&&
   brief.includes('ringing lobby phone is the only real exit')&&
   brief.includes('glitching or transformed')&&game.includes('trace=Math.min(trace,60)'));
@@ -95,7 +96,7 @@ T('hide, code, trace, hold, objective numbers',
   brief.includes('4s+, Trace −35')&&brief.includes('Trace +1.5/s')&&
   brief.includes('never marked')&&brief.includes('hold SEARCH / HACK')&&
   brief.includes('hack 3 terminals')&&brief.includes('At 100% you are FOUND')&&
-  game.includes('HIDE_BYPASS_MIN=4.0')&&game.includes('trace+1.5*dt'));
+  eng.includes('hideBypassMin:4.0')&&eng.includes('traceCode:1.5'));
 T('no host or item locations leaked',!/objIdx|pickHost|roomName|spots\[/.test(phone+brief));
 T('title tutorial no longer contradicts it',
   !html.includes('the dive is over')&&html.includes('pass level 1 and it traps him'));

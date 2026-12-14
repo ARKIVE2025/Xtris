@@ -50,7 +50,7 @@ function makeSandbox(opts){
   vm.createContext(sandbox);
   const files=['js/save.js','js/freed.js','js/characters.js','js/phone.js',
     'levels/level1.js','levels/level2.js','levels/level3.js','levels/level4.js',
-    'js/overlay.js','js/game.js','js/controls.js','js/pause.js',
+    'js/overlay.js','js/runner-engine.js','js/game.js','js/controls.js','js/pause.js',
     'js/levelselect.js','js/comic-art.js','js/comic.js','js/main.js'];
   sandbox.__code=files.map(f=>fs.readFileSync(R+f,'utf8')).join('\n;\n');
   return sandbox;
