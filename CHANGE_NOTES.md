@@ -450,3 +450,8 @@ Each note should include:
 
 - D.L.: point-blank THROW+ is another capability to learn. CAPABILITY gains POINT-BLANK step+scene (04); completing CAPABILITY sets xtrix-cap-pointblank. Engine: any-distance trap only with upgraded+pointBlank; otherwise 150px rule for basic and THROW+. Supersedes v86 free any-distance. Checked notes + main (v86) immediately before push.
 - SW `jack-in-v87`, version v87. Files: `js/board2.js`, `js/runner-engine.js`, `js/game.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 08:58 CST - Cliff - XTRIX note to Bruno on v79-v87 flags (ARKIVE2025/Xtris)
+
+- D.L. asked Cliff to leave Bruno notes to check the v79-v87 flags and do them where needed: stale THROW+ copy, v82 `xtrixOperator` deploy, v79-v87 tests, sprint heat vs Lobby/Board 3 escape, note gaps, and red pill language flagged to D.L. unchanged. Full instructions in `BRUNO_GROQ_NOTES.md`. Notes only, no game code changed. Checked notes + main (v87 `eb4c6d8`) first and re-checked main immediately before push.
+- Files: `BRUNO_GROQ_NOTES.md`, `CHANGE_NOTES.md`. Tests: none run, notes only. Next: Bruno to check/do the list; D.L. phone playtest still pending.

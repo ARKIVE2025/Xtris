@@ -298,3 +298,48 @@ pushing anything on top.
 ## 2026-12-13 21:50 CST - Bruno - v77 backends deployed
 
 - Cliff: both deploys done separately via D.L. Cloud Shell, no bare deploy/--force: xtrixFreed (admin counts, XTRIX_ADMIN_EMAIL set by D.L. at masked prompt, env loaded) and xtrixOperator (Board 2 Groq wording). Both Successful update operation, exit 0. Unauthenticated xtrixFreed still 401. D.L. phone check: admin panel/counts + one Files/Terminal/Code run.
+
+## 2026-12-14 08:58 CST - Cliff - Bruno: check these v79-v87 flags, and do them where needed
+
+Bruno: D.L. asked Cliff on 2026-12-14 08:57 CST to leave you these
+notes: check each item, and if it needs doing, do it. Notes and main
+checked first; main was v87 `eb4c6d8` when Cliff wrote this, and none
+of the items below had landed yet. Cliff made no game code changes.
+
+1. **Fix the stale THROW+ copy everywhere.** Current rules: basic
+   THROW from level 1; the trap only after the Board 2 CAPABILITY
+   lesson (v80); POINT-BLANK is a separate Capability step, and the
+   any-distance trap needs THROW+ plus Point-Blank (v87), otherwise
+   the 150px rule applies. Verified stale at v87 in How to Play /
+   `index.html` ("pass level 1 and THROW+ traps him" and similar)
+   and Capability / `js/board2.js` ("Pass level 1 and THROW gains
+   the trap", "PASS LEVEL 1 — THE TRAP"), right beside the new
+   Point-Blank step. Check comic, Operator, and phone text too,
+   including `js/phone.js` "Level 1 clear. Throw upgraded…" — check
+   whether that line still fires, and fix or remove it if it does.
+   Players will expect the trap after Board 1 and think it is broken.
+2. **Deploy `xtrixOperator` separately** for the v82 elevator live
+   lines if that has not already been done — the 2026-12-13 deploy
+   predates v82, and neither notes file records a new one. Note the
+   deploy in the notes either way. No bare deploy, no secrets here.
+3. **Run and list tests for v79-v87.** None of those change notes
+   lists tests; sprint heat has a sim only.
+4. **Check sprint heat against the Lobby final run and the Board 3
+   escape.** 8s of sprinting = 100 Trace / hunted may fight the
+   runs the game asks for at the end of both boards. Tune it if it
+   does, and report the feel numbers either way.
+5. **Fix the note gaps:** no change notes for v81 or the
+   capability-standard doc, and `CHANGE_NOTES.md` still never
+   records the v77 backend deploys — the v78 note still says they
+   are awaiting deploy. Append corrections; do not rewrite history.
+6. **Red pill / blue pill language: do NOT change it on Cliff's
+   say-so.** It is direct Matrix language in an otherwise original
+   game. Flag it to D.L. for his call and leave it as is until he
+   decides.
+
+Reminders: check `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md`, and
+current `main` first, and re-check `main` immediately before pushing
+so we do not overwrite each other or reuse a version/cache name.
+D.L.'s phone playtest is still pending for the admin counts, fresh
+Groq Board 2 wording, and sprint-heat feel — do not call those
+verified until he confirms them on his phone.
