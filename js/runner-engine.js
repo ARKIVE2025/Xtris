@@ -317,7 +317,7 @@
     /* transformed */
     var sees=canSee(S,tune(S).sight+40);
     var hears2=!P.hidden&&((S.working&&dist<520)||(P.sprinting&&dist<380));
-    if(S.noise&&(S.upgraded||!((sees||dist<100)&&dist<150))){ /* THROW+ works any distance (D.L.); basic needs 150px */
+    if(S.noise&&((S.upgraded&&S.pointBlank)||!((sees||dist<100)&&dist<150))){ /* POINT-BLANK capability: THROW+ any distance; else 150px */
       A.state='decoy'; /* a decoy really does break the chase — from 150px out */
     }else if(P.hidden){
       if(A.state==='chase'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;}

@@ -127,6 +127,10 @@
         q:'Agent contacts the decoy. He is…',
         options:['Caught forever','Behind the nearest door, 3s','Faster','Invisible'],answer:'Behind the nearest door, 3s',
         hint:'Three seconds is a head start.',out:'TRAPPED — 3s. Run.'}),
+     S({teach:'POINT-BLANK. Close in, a basic decoy fools nobody — he is staring at you. Learned here, THROW+ traps at any distance.',
+        q:'He is on you, point-blank. With POINT-BLANK learned, THROW+…',
+        options:['Does nothing','Traps him anyway','Makes you faster','Hides you'],answer:'Traps him anyway',
+        hint:'That is the capability.',out:'POINT-BLANK learned. Any distance.'}),
      S({action:true,teach:'Capability learned. Use the 3 seconds well.',
         q:'Throw the puck.',options:['THROW'],answer:'THROW',
         hint:'Your capability now.',out:'Puck away. He is behind the door.'})
@@ -159,6 +163,8 @@
     specs:['BASIC: THE PUCK MAKES THE NOISE','HE GOES TO IT, NOT TO YOU']},
    {id:'trap',no:'CAPABILITY 03+',name:'THROW+',status:'PASS LEVEL 1 — THE TRAP',after:'TRAPPED — 3s',
     specs:['UPGRADED: CONTACT → NEAREST DOOR','FULL 3 SECONDS BEHIND IT','HE CANNOT TOUCH YOU IN THERE']},
+   {id:'pointblank',no:'CAPABILITY 04',name:'POINT-BLANK',status:'HE IS ON YOU',after:'TRAPPED ANYWAY',
+    specs:['BASIC DECOY NEEDS 150px','THROW+ + POINT-BLANK: ANY DISTANCE']},
    {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 3s. RUN.',
     specs:['TAP A SIDE OF THE DARK','THROWS THE WAY YOU FACE']}
   ];
@@ -370,6 +376,7 @@
     var L=level(session.id);session.feedback=null;session.seq=[];session.idx++;
     if(session.idx<L.steps.length){render();return;}
     progress=save(complete(progress,L.id,session.choices,runnerName()));
+    if(L.id==='build'){try{localStorage.setItem('xtrix-cap-pointblank','1');}catch(e){}}
     if(progress.cleared&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(2);
     var msg=L.done+(progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
     hub(msg);

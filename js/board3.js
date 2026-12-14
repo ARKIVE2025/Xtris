@@ -173,7 +173,7 @@
       throws:run.decoys,code:{on:run.codeOn,charge:run.codeCharge},
       working:run.hacking,freed:false,upgraded:(function(){try{
         var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
-        return !!(cp.done&&cp.done.indexOf('build')>=0);}catch(e){return false;}})(),trap:'place',
+        return !!(cp.done&&cp.done.indexOf('build')>=0);}catch(e){return false;}})(),pointBlank:(function(){try{return localStorage.getItem('xtrix-cap-pointblank')==='1';}catch(e){return false;}})(),trap:'place',
       margin:40,intercept:null,dash:0,cooldown:0,caught:false,
       onEvent:function(name,S){syncEngine(S);
         if(name==='glitch'){run.msg='⚠ —';sfx('warn');}

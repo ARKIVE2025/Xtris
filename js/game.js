@@ -50,7 +50,7 @@
     return {world:WORLD,floor:LV.id,player:P,agent:A,people:workers,
       hides:hides,trace:trace,hunted:hunted,noise:noise,proj:proj,
       throws:throwsLeft,code:codeVision,working:!!(P&&P.searching),
-      freed:freedDev(),upgraded:throwUpgraded(),trap:'door',margin:28,
+      freed:freedDev(),upgraded:throwUpgraded(),pointBlank:(function(){try{return localStorage.getItem('xtrix-cap-pointblank')==='1';}catch(e){return false;}})(),trap:'door',margin:28,
       intercept:LV.id===4?{finalX:LV.finalPhoneX}:null,
       dash:lobbyDash,cooldown:lobbyCooldown,caught:false,
       onEvent:function(name,S){syncEngine(S);

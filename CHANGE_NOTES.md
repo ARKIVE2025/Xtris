@@ -445,3 +445,8 @@ Each note should include:
 
 - D.L. approved: THROW+ trap breaks chase/traps at any distance, even point-blank; basic decoy still needs 150px. Shared engine, all boards. Checked notes + main (v85) immediately before push.
 - SW `jack-in-v86`, version v86. Files: `js/runner-engine.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 09:00 CST - Bruno - XTRIX POINT-BLANK capability (ARKIVE2025/Xtris)
+
+- D.L.: point-blank THROW+ is another capability to learn. CAPABILITY gains POINT-BLANK step+scene (04); completing CAPABILITY sets xtrix-cap-pointblank. Engine: any-distance trap only with upgraded+pointBlank; otherwise 150px rule for basic and THROW+. Supersedes v86 free any-distance. Checked notes + main (v86) immediately before push.
+- SW `jack-in-v87`, version v87. Files: `js/board2.js`, `js/runner-engine.js`, `js/game.js`, `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
