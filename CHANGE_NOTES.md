@@ -465,3 +465,8 @@ Each note should include:
 - 5. Note gaps corrected here: v81 floor-select developer-only and capability-standard doc shipped 2026-12-14 morning (see entries above); v77 deploys recorded above.
 - 6. Red pill/blue pill language left as is per D.L. direction; flagged for his call only.
 - SW `jack-in-v88`, version v88. Files: `index.html`, `js/board2.js`, `js/phone.js`, `js/game.js`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review + full tests.
+
+## 2026-12-14 10:45 CST - Bruno - XTRIX link preview marketing card (ARKIVE2025/Xtris)
+
+- D.L.: best marketing setup when link sent by text with web previews on. Added Open Graph + Twitter card tags (title, hook description, canonical URL, theme color) and generated og-card.jpg 1200x630 (Runner/Agent key art, XTRIX + HE KNOWS YOU ARE INSIDE · PLAY FREE). Checked notes + main (v88) immediately before push.
+- SW `jack-in-v89`, version v89. Files: `index.html`, `og-card.jpg`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. text himself the link to verify preview.
