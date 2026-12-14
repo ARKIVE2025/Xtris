@@ -113,7 +113,7 @@ ok(b3.includes('u.codeBar.style.width=run.codeCharge')&&
   eng.includes('codeStart:25')&&eng.includes('codeDrain:25')&&b3.includes('E.updateCode'),
   'CODE bar is the Board 1 charge (v67)');
 ok(!b3.includes('/* Trace bar */')&&b3.includes('paintRunUi();'),'canvas HUD gone');
-['world:2600,doorX:1900,phoneX:2450','E.updateAgent','E.hideAt','XtrixRunner','E.updateTrace',
+['world:3900,doorX:2350,phoneX:3780','E.updateAgent','E.hideAt','XtrixRunner','E.updateTrace',
  'xtrix-board3-lines','time:75,need:6','completeBoard(3)','speed:42+Math.random()*26'].forEach(t=>
   ok(b3.includes(t),'Board3 hotel kept, rules Board 1: '+t));
 const _v=sw.match(/jack-in-(v\d+)/)[1];

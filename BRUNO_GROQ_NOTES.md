@@ -435,3 +435,39 @@ a union, or two devices choosing differently would grant both.
 Files/Terminal/Code, Groq wording, Chair cycle and locked FASTER
 RUN untouched. Full detail in `CHANGE_NOTES.md`; D.L.'s phone
 retest decides the feel.
+
+## 2026-12-14 16:28 CST - Cliff - v96 1.5x boards, floor grates, full decoys
+
+Bruno: D.L. says Boards 1 and 3 are too short, Board 3 has no
+regular doors, and decoys need restoring with each board; then
+floor grates based on the design, grates are the hide spots, a bit
+of detection work with the Operator informing the player. He chose
+1.5x over 2x.
+
+Exact 1.5x, respaced not scaled: Office 4140, Security/Servers
+4350, Lobby 3900, hotel 3900 a floor. Your shared-engine numbers
+are all untouched - chase 297, sprint heat, v93 intercept, v94
+pass-by, v95 choice. Board 1 hides 5-6, cameras/terminals scaled
+so Trace does not get easier (Security still hack 3 of 4, wider).
+People counts kept: 7 with 5 painted and no duplicates, hotel 4
+painted roles, so everyone is more spread out - flagging that
+rather than silently changing host-narrowing.
+
+The hotel now has `B3_LAYOUTS`, its own layout per floor, and the
+door-to-phone legs are 1320-1650px instead of 550 inside the
+earned stretch. Regular doors stay dressing in the paintings;
+unmarked floor grates (`js/board3-grates.js`, three variants,
+closed/open) carry HIDE, maintenance door is objective only. No
+marker/glow/label, CODE does not node them, prompt only standing
+on one, Operator line on floor 1 plus How to Play. Protection on
+the press, 0.35s drop/climb clipped at the floor, exit hidden
+through the climb into the shared grace. THROW+ still traps in
+place.
+
+Decoys full at every floor load, capture included - the carry
+penalty was almost certainly what D.L. hit. Capture keeps
+back-a-floor, Trace 85, +30s; switchboard same-floor return keeps
+the spent count. Hardcoded width/layout tests updated, not
+deleted; new `tests/length-grates.test.js` 97/97, all 28 test
+files green. Painting repetition at 3900 and grate subtlety are
+D.L.'s phone verdict. Full detail in `CHANGE_NOTES.md`.

@@ -92,8 +92,8 @@ for(const [name,src] of [['Board1',g],['Board3',b]]){
   T(name+' no Agent FSM copy',!/seekPhase==='look2'|state==='trapped'\{\s*\n\s*[Aa]\.trapT-=/.test(src));
   T(name+' no speed/tuning copy',!src.includes('296:182')&&!src.includes('sight:370')&&!src.includes('HIDE_BYPASS_DIST=560'));
 }
-T('Board1 capture decoy carried',g.includes('carryThrows=Math.max(0,throwsLeft-1)')&&
-  g.includes('throwsLeft=carryThrows==null'));
-T('hotel spawn spots shuffled',b.includes("shuffle([700,1200,1700,2200])")&&b.includes('E.pickHost'));
+T('Board1 decoys full every floor, capture included',!g.includes('carryThrows')&&
+  g.includes('throwsLeft=E.RULES.decoysPerFloor'));
+T('hotel spawn spots shuffled',b.includes("shuffle(b3Layout(run.floor.id).slots.slice())")&&b.includes('E.pickHost'));
 T('Board 2 untouched style',!fs.readFileSync(path.join(R,'js/board2.js'),'utf8').includes('XtrixRunner.updateAgent'));
 console.log(`runner-engine ${n-f}/${n}`);process.exit(f?1:0);

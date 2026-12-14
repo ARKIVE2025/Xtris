@@ -88,49 +88,49 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     function prompt(){texts=[];renderScene(0);
       return texts.filter(function(t){return t==='HOLD SEARCH'||t==='HOLD HACK';})[0]||null;}
     function button(){updateGame(0.016);return tSBtn.textContent;}
-    // Security: terminal 1150, filing cabinet 1280
-    setup(2,1150);
-    T('security terminal center target',nearInteract().term&&nearInteract().term.x===1150&&!nearInteract().spot);
+    // Security: terminal 1680, filing cabinet 1810
+    setup(2,1680);
+    T('security terminal center target',nearInteract().term&&nearInteract().term.x===1680&&!nearInteract().spot);
     T('security terminal center prompt',prompt()==='HOLD HACK');
     T('security terminal center button',button()==='HACK');
-    setup(2,1280);
-    T('security spot center target',nearInteract().spot&&nearInteract().spot.x===1280&&!nearInteract().term);
+    setup(2,1810);
+    T('security spot center target',nearInteract().spot&&nearInteract().spot.x===1810&&!nearInteract().term);
     T('security spot center prompt',prompt()==='HOLD SEARCH');
     T('security spot center button',button()==='SEARCH');
-    setup(2,1215);
-    T('security midpoint deterministic terminal',nearInteract().term&&nearInteract().term.x===1150);
-    T('security just past midpoint spot',(P.x=1216,nearInteract().spot&&nearInteract().spot.x===1280));
-    // Lobby: reception desk 2000, terminal 1820
-    setup(4,1820);
-    T('lobby terminal center target',nearInteract().term&&nearInteract().term.x===1820&&!nearInteract().spot);
+    setup(2,1745);
+    T('security midpoint deterministic terminal',nearInteract().term&&nearInteract().term.x===1680);
+    T('security just past midpoint spot',(P.x=1746,nearInteract().spot&&nearInteract().spot.x===1810));
+    // Lobby: reception desk 2180, terminal 2000
+    setup(4,2000);
+    T('lobby terminal center target',nearInteract().term&&nearInteract().term.x===2000&&!nearInteract().spot);
     T('lobby terminal center prompt',prompt()==='HOLD HACK');
     T('lobby terminal center button',button()==='HACK');
-    setup(4,2000);
-    T('lobby spot center target',nearInteract().spot&&nearInteract().spot.x===2000&&!nearInteract().term);
+    setup(4,2180);
+    T('lobby spot center target',nearInteract().spot&&nearInteract().spot.x===2180&&!nearInteract().term);
     T('lobby spot center prompt',prompt()==='HOLD SEARCH');
     T('lobby spot center button',button()==='SEARCH');
-    setup(4,1910);
+    setup(4,2090);
     T('lobby gap between windows is empty',!nearInteract().term&&!nearInteract().spot);
-    T('lobby spot window edge',(P.x=1930,nearInteract().spot&&nearInteract().spot.x===2000));
+    T('lobby spot window edge',(P.x=2110,nearInteract().spot&&nearInteract().spot.x===2180));
     // Hold completes the selected action only, feet planted (no flicker)
-    setup(2,1150);keys={KeyE:true,ArrowRight:true};step(10);
-    T('hack hold label+target+planted',P.searching&&P.term&&P.term.x===1150&&!P.spot&&
-      searchLabel.textContent==='HACKING…'&&P.x===1150&&P.searchP>0);
+    setup(2,1680);keys={KeyE:true,ArrowRight:true};step(10);
+    T('hack hold label+target+planted',P.searching&&P.term&&P.term.x===1680&&!P.spot&&
+      searchLabel.textContent==='HACKING…'&&P.x===1680&&P.searchP>0);
     step(50);keys={};
     T('hack hold hacks terminal not spot',terms[1].hacked&&!spots[2].searched&&hacks===1);
-    T('spot reachable after hack',(P.x=1280,nearInteract().spot&&nearInteract().spot.x===1280));
-    setup(4,2000);keys={KeyE:true,ArrowRight:true};step(10);
-    T('search hold label+target+planted',P.searching&&P.spot&&P.spot.x===2000&&!P.term&&
-      searchLabel.textContent==='SEARCHING…'&&P.x===2000&&P.searchP>0);
+    T('spot reachable after hack',(P.x=1810,nearInteract().spot&&nearInteract().spot.x===1810));
+    setup(4,2180);keys={KeyE:true,ArrowRight:true};step(10);
+    T('search hold label+target+planted',P.searching&&P.spot&&P.spot.x===2180&&!P.term&&
+      searchLabel.textContent==='SEARCHING…'&&P.x===2180&&P.searchP>0);
     step(50);keys={};
-    T('search hold searches spot not terminal',spots[3].searched&&!terms[1].hacked);
-    T('terminal reachable after search',(P.x=1820,nearInteract().term&&nearInteract().term.x===1820));
+    T('search hold searches spot not terminal',spots[2].searched&&!terms[1].hacked);
+    T('terminal reachable after search',(P.x=2000,nearInteract().term&&nearInteract().term.x===2000));
     // Bruno search fixes preserved: 72px window, slow decay, searchable floors
-    setup(2,1079);T('72px window kept',nearInteract().term&&nearInteract().term.x===1150);
-    setup(2,1078);T('outside 72px nothing',!nearInteract().term&&!nearInteract().spot);
-    setup(2,1280);keys={KeyE:true};step(10);var p0=P.searchP;keys={};step(20);
+    setup(2,1609);T('72px window kept',nearInteract().term&&nearInteract().term.x===1680);
+    setup(2,1608);T('outside 72px nothing',!nearInteract().term&&!nearInteract().spot);
+    setup(2,1810);keys={KeyE:true};step(10);var p0=P.searchP;keys={};step(20);
     T('slow decay kept',P.searchP>0&&Math.abs((p0-P.searchP)-0.18)<0.02);
-    setup(1,300);P.hasObj=true; /* deterministic spot: objIdx/spots were previous floor's */
+    setup(1,600);P.hasObj=true; /* deterministic spot: objIdx/spots were previous floor's */
     T('spots searchable after item',!!nearInteract().spot);
   `));
   console.log(pass+' passed, '+fail.length+' failed');

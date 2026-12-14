@@ -16,17 +16,17 @@ const sandbox={console,localStorage:{getItem:()=>'[]',setItem(){}},
 sandbox.window=sandbox;sandbox.globalThis=sandbox;
 vm.createContext(sandbox);vm.runInContext(eng+'\n;\n'+js,sandbox);
 const P=sandbox.XtrixBoard3._props,props=P.b3Props();
-ok(props.terms.length===2&&props.terms[0].x===560&&props.terms[1].x===1450,'2 terminals x560/1450');
-ok(props.cams.length===2&&props.cams[0].x===1000&&props.cams[1].x===2150,'2 cameras x1000/2150');
+ok(props.terms.length===3&&props.terms.map(t=>t.x).join()=== '900,1700,3050','3 terminals, 1.5x floor 1');
+ok(props.cams.length===3&&props.cams.map(c=>c.x).join()=== '1050,1800,3100','3 cameras, 1.5x floor 1');
 ok(props.terms.every(t=>!t.hacked),'terminals start unhacked');
-ok(Math.abs(P.camCentre(props.cams[0],0)-1000)<1e-9,'cone centred at t0');
-ok(Math.abs(P.camCentre(props.cams[0],Math.PI/1.4)-1150)<1e-6,'cone sweeps +150');
-ok(Math.abs(P.camCentre(props.cams[0],-Math.PI/1.4)-850)<1e-6,'cone sweeps -150');
-ok(P.camCentre(props.cams[1],0)!==2150,'second camera phase-offset');
-const r={x:560,terms:P.b3Props().terms};
+ok(Math.abs(P.camCentre(props.cams[0],0)-1050)<1e-9,'cone centred at t0');
+ok(Math.abs(P.camCentre(props.cams[0],Math.PI/1.4)-1200)<1e-6,'cone sweeps +150');
+ok(Math.abs(P.camCentre(props.cams[0],-Math.PI/1.4)-900)<1e-6,'cone sweeps -150');
+ok(P.camCentre(props.cams[1],0)!==1800,'second camera phase-offset');
+const r={x:900,terms:P.b3Props().terms};
 ok(P.nearTerm(r)===r.terms[0],'terminal in reach');
-r.x=700;ok(!P.nearTerm(r),'out of reach');
-r.x=560;r.terms[0].hacked=true;ok(!P.nearTerm(r),'hacked terminal is one-time');
+r.x=1100;ok(!P.nearTerm(r),'out of reach');
+r.x=900;r.terms[0].hacked=true;ok(!P.nearTerm(r),'hacked terminal is one-time');
 /* Trace math at Level 1 numbers (v67: host transforms on sight or
    Trace 75): a careless camera stand reaches it, one hack (-22)
    keeps a careful run under */
@@ -45,7 +45,7 @@ ok(!js.includes('hideDoorOffice')&&js.includes("b3Img('door')"),'hotel maintenan
 ok(js.includes("if(!drawProp(g,tm.hacked")&&js.includes("if(!drawProp(g,'cameraCeiling'")
   &&js.includes("if(!drawProp(g,'decoy'"),'code-drawn fallbacks');
 /* hotel kept; Agent/HIDE/THROW are Board 1 numbers (v67) */
-["xtrix-board3-lines","world:2600,doorX:1900,phoneX:2450","time:75,need:6",
+["xtrix-board3-lines","world:3900,doorX:2350,phoneX:3780","time:75,need:6",
  "time:60,need:8","state.time-4","E.updateAgent","XtrixRunner","completeBoard(3)","dests:shuffle(f.dests)"].forEach(t=>
   ok(js.includes(t),'unchanged: '+t));
 ok(!/terms.*patched|patched.*hacked/.test(js),'terminals never gate patching');

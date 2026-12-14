@@ -45,7 +45,7 @@
   /* Shared running-board engine (js/runner-engine.js): Board 1
      supplies Meridian config/hooks only. Player, Agent, Trace,
      CODE, THROW, HIDE and capture numbers all live in the engine. */
-  var E=window.XtrixRunner,carryThrows=null;
+  var E=window.XtrixRunner;
   function engineState(){
     return {world:WORLD,floor:LV.id,player:P,agent:A,people:workers,
       hides:hides,trace:trace,hunted:hunted,noise:noise,proj:proj,
@@ -180,7 +180,7 @@
     spots=LV.spots.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false,searchable:true};});
     hides=LV.hides.map(function(h){return {x:h.x};});
     terms=LV.terminals.map(function(t){return {x:t.x,hacked:false};});
-    hacks=0;lobbyDash=0;lobbyCooldown=0;sprintT=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=carryThrows==null?E.RULES.decoysPerFloor:carryThrows;carryThrows=null;caughtT=-1;prevWantSearch=false;
+    hacks=0;lobbyDash=0;lobbyCooldown=0;sprintT=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=E.RULES.decoysPerFloor; /* full decoys every floor load, capture included (D.L., Dec 14) */caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
     P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
     spawnWorkers();possess(pickHost(null));resetPlayerAnim();
@@ -209,8 +209,8 @@
     return best;
   }
   /* One interaction target, used by prompt, button and hold alike.
-     Bruno's wider 72px windows can overlap (Security spot 1180 /
-     terminal 1150, Lobby 2000 / 2050), so the NEAREST eligible
+     Bruno's wider 72px windows can overlap (Security spot 1810 /
+     terminal 1680, Lobby 2180 / 2000), so the NEAREST eligible
      target wins; an exact midpoint goes to the terminal. Standing
      closer to the other one always reaches it, and feet are planted
      during a hold, so the choice cannot flicker mid-action. */
@@ -351,9 +351,9 @@
       if(caughtT>E.RULES.caughtFreeze){
         /* Capture costs MORE than reaching the escape phone (D.L.):
            phone = back one floor, Trace capped 60. Caught = back one
-           floor (floor 1 resets), Trace 85, +30s on the clock, a decoy
-           gone. Letting him take you is never the cheap exit. */
-        caughtT=-1;dead=false;elapsed+=E.RULES.caughtClock;carryThrows=Math.max(0,throwsLeft-1);throwsLeft=carryThrows;
+           floor (floor 1 resets), Trace 85, +30s on the clock.
+           Decoys restore full with the floor (D.L., Dec 14). Letting him take you is never the cheap exit. */
+        caughtT=-1;dead=false;elapsed+=E.RULES.caughtClock;
         beginTransition('caught',Math.max(1,LV.id-1));
       }return;}
     updateCodeVision(dt);checkTraceMsgs();

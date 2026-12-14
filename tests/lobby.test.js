@@ -87,7 +87,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       A.x=ax==null?220:ax;A.dir=1;A.transformed=true;A.state='chase';A.lastSeen=P.x;A.bypass=null;syncHost();}
     function sprint(sec){var hit=null;
       for(var i=0;i<sec*20&&!dead;i++){var before=A.x<=P.x+60;
-        P.x=Math.min(2476,P.x+278*0.05);updateAgent(0.05);
+        P.x=Math.min(3776,P.x+278*0.05);updateAgent(0.05);
         if(before&&A.x>P.x+60&&A.state==='glitch'&&!hit)hit={px:P.x,ax:A.x,gap:A.x-P.x,t:(i+1)*0.05,glitchT:A.glitchT};
         if(hit)break;}
       return hit;}
@@ -110,7 +110,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     fresh(90,500,1200);lobbyDash=900;updateAgent(0.05);
     T('agent ahead exempt + reset',A.x>900&&lobbyDash===0);
     // too close to phone
-    fresh(100,2150,1800);lobbyDash=900;updateAgent(0.05);
+    fresh(100,3400,3000);lobbyDash=900;updateAgent(0.05);
     T('last stretch earned',A.x<P.x);
     // hidden / bypass grace honoured, then system answers
     fresh(90,700,300);P.hidden=true;lobbyDash=900;updateAgent(0.05);

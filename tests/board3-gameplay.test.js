@@ -105,7 +105,7 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
  T('point-blank <72 any direction',a.state==='glitch');}
 {const g=game([],1),r=g.run();r.trace=75;const a=agent(g,2400);g.step(1);
  T('Trace >=75 transforms the host',a.state==='glitch');}
-{const g=game([],1),r=g.run();r.x=1900;r.hidden=true;r.trace=90;
+{const g=game([],1),r=g.run();r.x=2000;r.hidden=true;r.trace=90;
  const a=agent(g,400);g.step(10);
  T('hidden: high Trace waits, no summon, no bypass',
    a.state==='host'&&!a.bypass&&r.caughtT<0);}
@@ -126,39 +126,39 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
 {const g=game([],1),r=g.run();r.x=1200;r.trace=100;r.hunted=true;
  const a=agent(g,1000,{dir:1,state:'chase',transformed:true,lastSeen:1200});
  g.step(1);T('hunted chase 216 live (v90)',near(a.x,1010.8,0.1));}
-{const g=game([],1),r=g.run();r.x=1600;r.trace=50;
+{const g=game([],1),r=g.run();r.x=2600;r.trace=50;
  const a=agent(g,1000,{dir:-1,state:'chase',transformed:true,lastSeen:1000});
  let n=0;while(a.state!=='patrol'&&n++<200)g.step(1);
  T('search: go/look/check/look, then give up far, Trace -35',
    a.state==='patrol'&&a.target===200&&r.trace<25&&n>40&&r.caughtT<0);}
 
 /* --- hide: bypass, grace, check-back, no camp, no farm --- */
-{const g=game([],1),r=g.run();r.x=1900;r.hidden=true;r.trace=60;
- const a=agent(g,1600,{dir:1,state:'chase',transformed:true,lastSeen:1900});
+{const g=game([],1),r=g.run();r.x=2000;r.hidden=true;r.trace=60;
+ const a=agent(g,1700,{dir:1,state:'chase',transformed:true,lastSeen:2000});
  g.step(1);
- T('bypass 560 beyond the door, fresh Trace -35',
-   !!a.bypass&&a.bypass.targetX===2460&&near(r.trace,25,0.2));
+ T('bypass 560 beyond the grate, fresh Trace -35',
+   !!a.bypass&&a.bypass.targetX===2560&&near(r.trace,25,0.2));
  let n=0;while(a.bypass&&n++<300)g.step(1);
- T('he walks past the door and leaves: no camp, no touch',
-   !a.bypass&&a.x>2400&&a.state==='patrol'&&r.caughtT<0&&r.hidden);}
-{const g=game([],1),r=g.run();r.x=1900;r.hidden=true;
- const a=agent(g,1600,{dir:1,state:'chase',transformed:true,lastSeen:1900});
- g.step(4);g.tap('ArrowDown');g.step(1);
+ T('he walks past the grate and leaves: no camp, no touch',
+   !a.bypass&&a.x>2500&&a.state==='patrol'&&r.caughtT<0&&r.hidden);}
+{const g=game([],1),r=g.run();r.x=2000;r.hidden=true;
+ const a=agent(g,1700,{dir:1,state:'chase',transformed:true,lastSeen:2000});
+ g.step(4);g.tap('ArrowDown');g.step(9);
  T('leaving during bypass guarantees 2.8s grace',
    !r.hidden&&!!a.bypass&&a.bypass.graceT>2.5);
  r.trace=50;g.tap('ArrowDown');g.step(1);
  T('re-hiding restarts the bypass but cannot farm -35',
    r.hidden&&!!a.bypass&&r.trace>49);}
-{const g=game([],1),r=g.run();r.x=1950;
- const a=agent(g,2100,{dir:1,state:'bypass',transformed:true});
- a.bypass={hideX:1900,dir:1,t:1,graceT:2,targetX:2460};g.step(1);
+{const g=game([],1),r=g.run();r.x=2050;
+ const a=agent(g,2200,{dir:1,state:'bypass',transformed:true});
+ a.bypass={hideX:2000,dir:1,t:1,graceT:2,targetX:2560};g.step(1);
  T('following him out: check-back, 1.2s stand, then seek',
    !a.bypass&&a.state==='seek'&&near(a.checkbackT,1.2,0.01));
  const x0=a.x;g.step(10);
  T('check-back stand cannot touch or move',a.x===x0&&r.caughtT<0);}
-{const g=game([],1),r=g.run();r.x=1900;r.hidden=true;agent(g,400);
- g.key('ArrowRight');g.step(1);g.key('ArrowRight',false);
- T('movement unhides (no running while hidden)',!r.hidden&&r.x>1900);}
+{const g=game([],1),r=g.run();r.x=2000;r.hidden=true;agent(g,400);
+ g.key('ArrowRight');g.step(12);g.key('ArrowRight',false);
+ T('movement unhides (no running while hidden)',!r.hidden&&r.x>2000);}
 
 /* --- CODE charge --- */
 {const g=game([],1),r=g.run();agent(g,2400);
@@ -181,8 +181,8 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
  T('0.45s flight becomes noise',!r.proj&&!!r.decoy&&r.decoy.x===1300);
  r.decoy.age=10;g.step(1);
  T('noise expires at 10s',!r.decoy);
- r.x=2500;g.tap('KeyF');g.step(1);
- T('throw clamped to the floor',r.proj.x1===2560);}
+ r.x=3800;g.tap('KeyF');g.step(1);
+ T('throw clamped to the floor',r.proj.x1===3860);}
 {const g=game([],1),r=g.run();r.x=1080;r.decoy={x:700,age:0};
  const a=agent(g,1000,{dir:1,state:'patrol',transformed:true});g.step(1);
  T('point-blank sight (<150) beats the decoy',a.state==='chase');}
@@ -212,9 +212,9 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
  T('grab freeze holds ~1.7s',g.run().floor.id===2);
  let n=0;while(g.run().floor.id===2&&n++<60)g.step(1);
  const r2=g.run();
- T('caught: back a floor, Trace 85, +30s real, decoy lost, host far',
+ T('caught: back a floor, Trace 85, +30s real, decoys full, host far',
    r2.floor.id===1&&r2.trace===85&&r2.clock>=41.5&&r2.clock<43&&
-   r2.decoys===1&&Math.abs(r2.agent.x-r2.x)>520&&r2.caught===1);}
+   r2.decoys===2&&Math.abs(r2.agent.x-r2.x)>520&&r2.caught===1);}
 {const g=game([],1),r=g.run();r.x=1000;r.terms[0].hacked=true;r.decoy={x:500,age:0};
  agent(g,1020,{dir:-1,state:'chase',transformed:true,lastSeen:1000});
  g.step(1);let n=0;while(g.run()===r&&n++<80)g.step(1);
@@ -225,7 +225,7 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
 
 /* --- switchboard: wrong-jack lock/generation, Trace persists --- */
 function board(g){
-  const r=g.run();r.x=1900;r.trace=60;r.clock=5;r.decoys=1;
+  const r=g.run();r.x=2350;r.trace=60;r.clock=5;r.decoys=1;
   r.terms[0].hacked=true;agent(g,400);
   g.key('KeyE');g.step(1);g.key('KeyE',false);
   return g.state();
@@ -250,7 +250,7 @@ function jack(g,dest){return g.buttons().find(e=>
    st=g.state();click(jack(g,st.calls[st.idx][1]));}
  const r=g.run();
  T('Trace persists through patching (-15), clock/decoys/terminals carry',
-   !!r&&r.patched&&r.x===1900&&near(r.trace,45,0.2)&&r.clock>=5&&
+   !!r&&r.patched&&r.x===2350&&near(r.trace,45,0.2)&&r.clock>=5&&
    r.decoys===1&&r.terms[0].hacked&&Math.abs(r.agent.x-r.x)>520);
  T('phone silent until every line matches',!r.rings);}
 {const g=game([],1);const st=board(g);
@@ -266,7 +266,7 @@ function jack(g,dest){return g.buttons().find(e=>
  click(wrap.querySelector('#b3ExitBtn'));
  g.step(20);
  T('EXIT stops the run loop for good',!g.run());}
-{const g=game([],1),r=g.run();r.x=560;agent(g,2400);
+{const g=game([],1),r=g.run();r.x=900;agent(g,2400);
  g.key('ShiftLeft');g.key('KeyE');g.step(5);
  T('Shift+E still hacks (e.code, not e.key)',r.hackP>0);
  g.key('KeyE',false);g.key('ShiftLeft',false);
@@ -276,18 +276,18 @@ function jack(g,dest){return g.buttons().find(e=>
  T('sprint 296',near(r.x,400+296,1));
  g.key('ArrowRight',false);g.key('ShiftLeft',false);}
 {const g=game([1,2,3],4),r=g.run();
- r.patched=true;r.rings=true;r.x=2440;
- agent(g,2455,{dir:-1,state:'chase',transformed:true,lastSeen:2440});
+ r.patched=true;r.rings=true;r.x=3780;
+ agent(g,3795,{dir:-1,state:'chase',transformed:true,lastSeen:3780});
  g.step(1);
  T('ringing Floor 4 phone beats the grab, Act 3 complete',
    !g.run()&&g.completed.includes(3));}
-{const g=game([],1),r=g.run();r.patched=true;r.rings=false;r.x=2450;
+{const g=game([],1),r=g.run();r.patched=true;r.rings=false;r.x=3780;
  agent(g,400);g.key('KeyE');g.step(1);g.key('KeyE',false);
  T('silent phone explains itself, no finish',
    !!g.run()&&/silent/i.test(r.msg));}
 
 /* --- hotel objective + art wiring untouched --- */
-['xtrix-board3-lines','world:2600,doorX:1900,phoneX:2450','time:75,need:6',
+['xtrix-board3-lines','world:3900,doorX:2350,phoneX:3780','time:75,need:6',
  'time:65,need:10','time:60,need:8','dests:shuffle(f.dests)','completeBoard(3)',
  'XtrixAgentSprites','b3Img(\'door\')','terminalHacked','cameraCeiling',
  '>THROW+</button>'].forEach(t=>T('kept: '+t,code.includes(t)));

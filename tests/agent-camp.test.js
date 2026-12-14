@@ -107,9 +107,9 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     fresh(900);A.transformed=true;A.state='chase';A.lastSeen=1490;r=sim(40);
     T('transformed seek exits',r.max>320&&!dead);
     // saw you enter: NO capture any more — he must bypass the door
-    fresh(1000);P.hidden=false;P.x=1470;A.x=1300;A.dir=1;A.transformed=true;A.state='chase';A.lastSeen=1470;
-    toggleHide();T('hide snaps behind door',P.hidden&&P.x===1490);
-    var crossed=false;for(var i=0;i<400;i++){updateAgent(0.05);if(A.x>1490)crossed=true;}
+    fresh(1000);P.hidden=false;P.x=1180;A.x=1000;A.dir=1;A.transformed=true;A.state='chase';A.lastSeen=1180;
+    toggleHide();T('hide snaps behind door',P.hidden&&P.x===1200);
+    var crossed=false;for(var i=0;i<400;i++){updateAgent(0.05);if(A.x>1200)crossed=true;}
     T('saw-enter bypasses, never found',crossed&&!dead);
     // decoy breaks off and does not camp the closet
     fresh(900);P.hidden=false;A.transformed=true;A.state='chase';A.lastSeen=1490;
@@ -167,8 +167,8 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     T('far patrol not summoned',!A.bypass&&!dead);
     // floor edges: right-edge and left-edge doors, no wall stall, no capture
     resetGame(3);__parked=false;trace=10;hunted=false;noise=null;
-    P.x=2620;P.hidden=true;A.x=2300;A.transformed=true;A.state='chase';A.bypass=null;syncHost();
-    updateAgent(0.05);T('right edge clamped target',A.bypass&&A.bypass.targetX===2820);
+    P.x=4100;P.hidden=true;A.x=3800;A.transformed=true;A.state='chase';A.bypass=null;syncHost();
+    updateAgent(0.05);T('right edge clamped target',A.bypass&&A.bypass.targetX===4270);
     r=track(30);T('right edge safe long hidden',!dead&&r.crossedR);
     resetGame(3);trace=10;hunted=false;noise=null;
     P.x=540;P.hidden=true;A.x=820;A.transformed=true;A.state='chase';A.bypass=null;syncHost();

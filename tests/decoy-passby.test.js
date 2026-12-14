@@ -62,7 +62,7 @@ T('grace 90px / 1.0s',E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0)
  T('walk by during flight, no catch',c&&!S.caught);}
 
 /* every phase, both board configs (Board 1 door / Board 3 place) */
-[{name:'Board 1',trap:'door',world:2760},{name:'Board 3',trap:'place',world:2600}]
+[{name:'Board 1',trap:'door',world:4140},{name:'Board 3',trap:'place',world:3900}]
 .forEach(b=>{
   {const S=state({trap:b.trap,world:b.world});S.player.x=1100;agent(S,1300);
    S.noise={x:1700,age:0,wait:0,pull:true};
@@ -139,12 +139,12 @@ T('grace 90px / 1.0s',E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0)
  S.noise={x:1800,age:0,wait:0,pull:true};
  const c=run(S,2,sprint);
  T('check-back cleared by the decoy',c&&!S.caught&&S.agent.x>1500);}
-{const S=state({intercept:{finalX:2600},trace:85});S.player.x=1300;
+{const S=state({intercept:{finalX:3900},trace:85});S.player.x=1300;
  agent(S,600);S.dash=2000;S.noise={x:700,age:0,wait:0,pull:true};
  E.updateAgent(S,DT);
  T('intercept cannot take him off the noise, dash reset',
    S.agent.x<800&&S.dash===0&&!S.events.includes('intercept'));}
-{const S=state({intercept:{finalX:2600},trace:85});S.player.x=1300;
+{const S=state({intercept:{finalX:3900},trace:85});S.player.x=1300;
  agent(S,600);S.dash=2000;S.proj={x0:1300,x1:1600,t:0,pull:true};
  E.updateAgent(S,DT);
  T('intercept cannot cut in during flight either',
@@ -155,7 +155,7 @@ T('grace 90px / 1.0s',E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0)
  run(S,2,walk);T('Freed still untouchable',!S.caught);}
 
 const idx=read('index.html'),sw=read('sw.js');
-T('v95 version/cache',idx.includes('VERSION v95')&&sw.includes('jack-in-v95'));
+T('v96 version/cache',idx.includes('VERSION v96')&&sw.includes('jack-in-v96'));
 T('shared engine owns it',read('js/runner-engine.js').includes('decoyDistracted')&&
   !read('js/game.js').includes('decoyPassClear')&&
   !read('js/board3.js').includes('decoyPassClear'));

@@ -88,7 +88,7 @@ T('trap is the full 3s, no touch in there',
 T('no locked THROW copy anywhere',!/THROW LOCKED|throwLocked|FLOOR 1 · LOCKED|unlocks at level 2/.test(game+phone+html));
 T('capture as coded, no dead decoy penalty claimed',
   brief.includes('Trace 85, +30s')&&brief.includes('Floor 14 resets')&&
-  !/decoy gone|dive is over/.test(brief)&&eng.includes('caughtClock:30')&&eng.includes('caughtTrace:85')&&game.includes('carryThrows'));
+  !/decoy gone|dive is over/.test(brief)&&eng.includes('caughtClock:30')&&eng.includes('caughtTrace:85')&&!game.includes('carryThrows')&&brief.includes('floor grates can hide you'));
 T('escape vs ringing phone',brief.includes('Trace capped at 60')&&
   brief.includes('ringing lobby phone is the only real exit')&&
   brief.includes('glitching or transformed')&&game.includes('trace=Math.min(trace,60)'));

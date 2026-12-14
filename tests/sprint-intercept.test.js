@@ -62,26 +62,26 @@ T('speeds D.L. set stay',E.RULES.agentChase===297&&E.RULES.agentHunted===216&&
     r.hit.state==='glitch'&&r.hit.glitchT>0.95&&r.hit.glitchT<=1.1);
 }));
 /* higher Trace cuts in sooner (floor 1) */
-{const d=[0,50,85].map(tr=>sprint({floor:1,world:2760,start:220,agentX:100,
-    finalX:2690,exitX:2642,hides:sb.LEVEL1.hides,trace:tr}).hit.px-220);
+{const d=[0,50,85].map(tr=>sprint({floor:1,world:4140,start:220,agentX:100,
+    finalX:4070,exitX:4022,hides:sb.LEVEL1.hides,trace:tr}).hit.px-220);
  T('trace scaling '+d.map(Math.round).join('/'),d[2]<d[1]&&d[1]<d[0]&&d[0]<1300);}
 
-/* Board 3, every floor shape (same world): door run and phone run */
+/* Board 3, every floor, 1.5x hotel: door run and phone run */
 [1,2,3,4].forEach(fl=>[0,85].forEach(tr=>{
-  const r=sprint({floor:fl,world:2600,start:120,agentX:60,finalX:2450,
-    exitX:1830,hides:[{x:1900}],trace:tr,trap:'place'});
+  const r=sprint({floor:fl,world:3900,start:120,agentX:60,finalX:3780,
+    exitX:2280,hides:[650,1350,2000,2750,3400].map(x=>({x})),trace:tr,trap:'place'});
   T('B3 F'+fl+' trace '+tr+' door run intercepted',
     !!r.hit&&!r.reached&&r.hit.gap>=420);
 }));
 /* re-possesses a real person ahead when one is in the fair band */
-{const r=sprint({floor:1,world:2760,start:220,agentX:100,finalX:2690,
-    exitX:2642,hides:sb.LEVEL1.hides,trace:85});
+{const r=sprint({floor:1,world:4140,start:220,agentX:100,finalX:4070,
+    exitX:4022,hides:sb.LEVEL1.hides,trace:85});
  T('real person ahead re-possessed',r.S.people.includes(r.S.agent.host)&&
    r.S.agent.host.x===r.S.agent.x);}
 
 /* short sprints and normal stealth still work: sprint a spot-to-spot
    leg, search (dash decays while you work), repeat - no intercept */
-{const S=make({floor:1,world:2760,start:220,agentX:100,finalX:2690,
+{const S=make({floor:1,world:4140,start:220,agentX:100,finalX:4070,
     hides:sb.LEVEL1.hides,trace:10});
  for(let leg=0;leg<5;leg++){
    for(let i=0;i<65;i++){E.movePlayer(S,1,true,DT);E.updateTrace(S,DT,{});E.updateAgent(S,DT);}
@@ -90,13 +90,13 @@ T('speeds D.L. set stay',E.RULES.agentChase===297&&E.RULES.agentHunted===216&&
    S.working=false;S.agent.x=100;S.agent.state='seek';S.agent.dir=-1;}
  T('spot-to-spot stealth never intercepted',!S.events.includes('intercept')&&S.player.x>1700);}
 /* a 2s burst alone is free */
-{const r=sprint({floor:1,world:2760,start:220,agentX:100,finalX:2690,
-    exitX:2642,hides:sb.LEVEL1.hides,trace:0},2);
+{const r=sprint({floor:1,world:4140,start:220,agentX:100,finalX:4070,
+    exitX:4022,hides:sb.LEVEL1.hides,trace:0},2);
  T('2s burst free',!r.hit&&!r.S.caught);}
 
 /* exemptions, dash already over the limit */
 function loaded(mut){
-  const S=make({floor:1,world:2760,start:900,agentX:300,finalX:2690,
+  const S=make({floor:1,world:4140,start:900,agentX:300,finalX:4070,
     hides:sb.LEVEL1.hides,trace:90});
   S.dash=2000;if(mut)mut(S);E.updateIntercept(S,DT);return S;
 }
@@ -109,11 +109,11 @@ T('freed exempt',loaded(S=>S.freed=true).agent.x===300);
 T('cooldown stops chains',loaded(S=>S.cooldown=2.5).agent.x===300);
 {const S=loaded(S=>S.agent.x=1400);
  T('already ahead exempt + dash resets',S.agent.x===1400&&S.dash===0);}
-T('earned last stretch',loaded(S=>{S.player.x=2300;}).agent.x===300);
+T('earned last stretch',loaded(S=>{S.player.x=3680;}).agent.x===300);
 T('answers once exemption ends',loaded().agent.x>1320);
 
 /* sprint heat actually builds when sprintT persists (the live bug) */
-{const S=make({floor:1,world:2760,start:220,agentX:100,finalX:2690,trace:0});
+{const S=make({floor:1,world:4140,start:220,agentX:100,finalX:4070,trace:0});
  for(let i=0;i<360;i++){S.player.sprinting=true;E.updateTrace(S,DT,{});}
  T('6s sprint heat ~65 trace',S.trace>55&&S.trace<75);}
 
@@ -129,7 +129,7 @@ T('Board 3 dash/cooldown/sprintT persisted',
   b3.includes('dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0')&&
   b3.includes('run.dash=S.dash;run.cooldown=S.cooldown;run.sprintT=S.sprintT||0'));
 T("Board 3 tell",b3.includes("HE'S AHEAD"));
-T('v95 version/cache',idx.includes('VERSION v95')&&sw.includes('jack-in-v95'));
+T('v96 version/cache',idx.includes('VERSION v96')&&sw.includes('jack-in-v96'));
 
 console.log('sprint-intercept '+(n-f)+'/'+n);
 process.exit(f?1:0);

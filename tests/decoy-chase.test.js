@@ -101,7 +101,7 @@ T('gate is 150',E.RULES.decoyGate===150);
 const game=read('js/game.js'),b3=read('js/board3.js'),idx=read('index.html'),sw=read('sw.js');
 T('Board 1 feedback',game.includes('HE TURNS TO THE NOISE')&&game.includes('TOO CLOSE'));
 T('Board 3 feedback',b3.includes('HE TURNS TO THE NOISE')&&b3.includes('TOO CLOSE — DECOY NEEDS 150'));
-T('v95 version/cache',idx.includes('VERSION v95')&&sw.includes('jack-in-v95'));
+T('v96 version/cache',idx.includes('VERSION v96')&&sw.includes('jack-in-v96'));
 
 console.log('decoy-chase '+(n-f)+'/'+n);
 process.exit(f?1:0);

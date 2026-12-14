@@ -104,9 +104,25 @@
     var w=h*im.naturalWidth/im.naturalHeight;if(maxW&&w>maxW)w=maxW;
     g.drawImage(im,cx-w/2,bottom-h,w,h);return true;
   }
-  function b3Props(){return {
-    terms:[{x:560,hacked:false},{x:1450,hacked:false}],
-    cams:[{x:1000,ph:0},{x:2150,ph:2.2}]};}
+  /* 1.5x hotel (D.L., Dec 14 2026): every floor 3900, with its
+     OWN layout - the same 2600 floor four times was the issue.
+     Regular doors stay dressing in the paintings; unmarked floor
+     grates carry HIDE. The maintenance door is only the switchboard
+     objective, and its phone leg is long enough to be opposed. */
+  var B3_LAYOUTS={
+    1:{world:3900,doorX:2350,phoneX:3780,grate:'stone',grates:[650,1350,2000,2750,3400],
+       terms:[900,1700,3050],cams:[{x:1050,ph:0},{x:1800,ph:2.2},{x:3100,ph:4.1}],slots:[750,1500,2600,3400]},
+    2:{world:3900,doorX:2150,phoneX:3800,grate:'guest',grates:[600,1250,1850,2550,3250],
+       terms:[900,1600,2900],cams:[{x:1050,ph:1.1},{x:2350,ph:3.2},{x:3450,ph:5.0}],slots:[800,1500,2700,3500]},
+    3:{world:3900,doorX:2500,phoneX:3820,grate:'stone',grates:[700,1400,2050,2900,3500],
+       terms:[1000,1750,3200],cams:[{x:1200,ph:.6},{x:2250,ph:2.8},{x:3300,ph:4.7}],slots:[850,1650,3000,3600]},
+    4:{world:3900,doorX:2250,phoneX:3790,grate:'roof',grates:[600,1300,1950,2700,3400],
+       terms:[950,1650,3050],cams:[{x:1100,ph:0},{x:2150,ph:2.4},{x:3200,ph:4.4}],slots:[750,1550,2850,3550]}};
+  function b3Layout(id){return B3_LAYOUTS[id]||B3_LAYOUTS[1];}
+  function b3Props(id){var L=b3Layout(id);return {
+    terms:L.terms.map(function(x){return {x:x,hacked:false};}),
+    cams:L.cams.map(function(c){return {x:c.x,ph:c.ph};}),
+    grates:L.grates.map(function(x){return {x:x};})};}
   function camCentre(c,t){return root.XtrixRunner.cameraX(c,t);}
   function nearTerm(r){var best=null,bd=70;
     r.terms.forEach(function(tm){var d=Math.abs(r.x-tm.x);
@@ -140,7 +156,7 @@
   }
 
   /* Running level: side-scroll hotel floor. Run to the maintenance
-     door (the hide) — only inside do you see the switchboard.
+     door — only inside do you see the switchboard.
      After patching, run to the ringing escape phone. */
   var run=null,runKeys={},runRAF=null,runUi=null,runPaused=false;
   var RUN_SHORT={1:'LOBBY',2:'GUEST FLOORS',3:'PENTHOUSE',4:'ROOF'};
@@ -154,7 +170,7 @@
      js/runner-engine.js. Only the hotel objective is Board 3's. */
 
   /* Shared running-board engine (js/runner-engine.js): the hotel
-     supplies config/hooks only — one hide door, trap in place, no
+     supplies config/hooks only — floor-grate hides, trap in place, no
      escape phone/Freed, terminal cut -22 every floor. Sprint
      intercept on every floor like Board 1 (v93), with dash,
      cooldown and sprintT persisted on the run.
@@ -170,7 +186,7 @@
     return {world:run.world,floor:run.floor.id,
       player:{x:run.x,dir:run.face,hidden:run.hidden,moving:run.moving,
         sprinting:run.sprinting,phase:run.step},
-      agent:run.agent,people:run.npcs,hides:[{x:run.doorX}],
+      agent:run.agent,people:run.npcs,hides:run.grates,
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
       throws:run.decoys,code:{on:run.codeOn,charge:run.codeCharge},
       working:run.hacking,freed:false,
@@ -219,7 +235,7 @@
      the engine picks a random ordinary host >520px away. */
   function spawnHotel(startX){
     var roles=['CONCIERGE','GUEST','HOUSEKEEPING','BELLHOP'];
-    var slots=shuffle([700,1200,1700,2200]);
+    var slots=shuffle(b3Layout(run.floor.id).slots.slice());
     run.npcs=roles.map(function(r,i){
       var x=Math.max(360,Math.min(run.world-140,
         slots[i]+(Math.random()*240-120)));
@@ -230,13 +246,34 @@
   }
   function updateNpcs(dt){withEngine(function(S){E.updatePeople(S,dt);});}
   function unhide3(){withEngine(function(S){E.unhide(S);});}
+  function nearestGrate(){var best=null,bd=55;
+    (run.grates||[]).forEach(function(h){var d=Math.abs(run.x-h.x);
+      if(d<bd){bd=d;best=h;}});return best;}
+  /* Grate enter/exit: protection starts on the press (hidden in the
+     shared engine at once); the 0.35s drop is only the read. Exit
+     stays hidden through the climb, then unhides into the shared
+     exit grace - never a pop-out, never capture mid-exit. */
+  function startGrateExit(){
+    if(run.hidden&&!run.grateAnim)run.grateAnim={kind:'exit',t:0,x:run.x};}
+  function updateGrateAnim(dt){
+    if(!run.grateAnim)return;
+    run.grateAnim.t+=dt;
+    if(run.grateAnim.t>=0.35){
+      var kind=run.grateAnim.kind;run.grateAnim=null;
+      if(kind==='exit')unhide3();
+    }
+  }
   function toggleHide3(){
-    if(run.hidden){unhide3();run.msg='';}
-    else if(Math.abs(run.x-run.doorX)<80){
+    if(run.grateAnim)return;
+    if(run.hidden){startGrateExit();run.msg='';}
+    else{
+      var h=nearestGrate();
+      if(!h){run.msg='NO HIDING HERE';return;}
       run.hacking=false;
-      withEngine(function(S){E.hideAt(S,run.doorX);});
+      withEngine(function(S){E.hideAt(S,h.x);});
+      run.grateAnim={kind:'enter',t:0,x:h.x};
       run.msg='HIDDEN';
-    }else run.msg='NO HIDING HERE';
+    }
   }
   function updateAgent3(dt){withEngine(function(S){E.updateAgent(S,dt);});}
   function toggleCode3(){withEngine(function(S){E.toggleCode(S);});}
@@ -251,21 +288,22 @@
       run.caughtT+=dt;
       if(run.caughtT>E.RULES.caughtFreeze){
         /* Same effect as Level 1 (D.L.): back a floor (Floor 1 fully
-           reloads), Trace 85, +30s on the clock, one decoy lost.
+           reloads), Trace 85, +30s on the clock, decoys full with the floor.
            No cooldown hack: the new host spawns >520px away and the
            transform itself is the grace, as on Board 1. */
         var prev=FLOORS[f.id-2];
         door(prev||f,{trace:E.RULES.caughtTrace,clock:run.clock+E.RULES.caughtClock,caught:run.caught+1,
-          decoys:Math.max(0,run.decoys-1),codeCharge:run.codeCharge,
-          msg:prev?'CAUGHT — back a floor. Trace 85, +30s, decoy lost.':
-                   'CAUGHT — floor reset. Trace 85, +30s, decoy lost.'});
+          codeCharge:run.codeCharge,
+          msg:prev?'CAUGHT — back a floor. Trace 85, +30s.':
+                   'CAUGHT — floor reset. Trace 85, +30s.'});
         return false;
       }
       return true; /* frozen in his hand */
     }
-    updateCode3(dt);
+    updateCode3(dt);updateGrateAnim(dt);
     var mv=(inRight()?1:0)-(inLeft()?1:0);
-    if(run.hidden&&mv!==0)unhide3(); /* movement comes out of the hide */
+    if(run.hidden&&mv!==0)startGrateExit(); /* movement climbs out, protected */
+    if(run.grateAnim){mv=0;runKeys.hide=false;runKeys.throw=false;}
     /* ENTER is contextual: hold-to-HACK near a terminal (2.4s, feet
        planted, Trace -22, once per terminal), door/phone otherwise.
        Optional relief only; patching never requires it. */
@@ -412,14 +450,15 @@
     q('#b3PauseResume').addEventListener('click',function(){setRunPaused(false);});
     q('#b3PauseRestart').addEventListener('click',function(){door(f);});
     q('#b3PauseQuit').addEventListener('click',hub);
-    run={floor:f,x:carry.x!=null?carry.x:120,world:2600,doorX:1900,phoneX:2450,
+    var lay=b3Layout(f.id),props=b3Props(f.id);
+    run={floor:f,x:carry.x!=null?carry.x:120,world:lay.world,doorX:lay.doorX,phoneX:lay.phoneX,grateKind:lay.grate,grates:props.grates,grateAnim:null,
       patched:!!carry.patched,rings:!!carry.rings,face:1,step:0,
       trace:carry.trace||0,hunted:(carry.trace||0)>=100,hidden:false,
       codeOn:false,codeCharge:carry.codeCharge!=null?carry.codeCharge:E.RULES.codeMax,
       decoys:carry.decoys!=null?carry.decoys:E.RULES.decoysPerFloor,decoy:null,proj:null,
       caught:carry.caught||0,caughtT:-1,clock:carry.clock||0,t:0,
       moving:false,sprinting:false,hacking:false,msg:carry.msg||'',
-      terms:carry.terms||b3Props().terms,cams:b3Props().cams,
+      terms:carry.terms||props.terms,cams:props.cams,
       hackP:0,hackTarget:null,camWarnT:-9,dash:0,cooldown:0,sprintT:0,npcs:[],agent:null};
     spawnHotel(run.x);
     var gen=++runGen;
@@ -448,7 +487,7 @@
     u.obj.textContent=!run.patched?'◎ MAINTENANCE DOOR ▶':
       run.rings?'☎ PHONE ▶▶':'✓ LINES · FLOOR '+nextFloorNeeded()+' NEXT';
     u.list.textContent=(run.patched?'▣ ':'▢ ')+'⚡'+
-      run.terms.filter(function(t){return t.hacked;}).length+'/2 ◉'+run.decoys+
+      run.terms.filter(function(t){return t.hacked;}).length+'/'+run.terms.length+' ◉'+run.decoys+
       ' ⏱'+Math.floor(run.clock/60)+':'+('0'+Math.floor(run.clock%60)).slice(-2);
     u.msg.textContent=run.msg||'';
     u.traceBar.style.width=run.trace+'%';
@@ -458,7 +497,7 @@
     u.enter.classList.toggle('ready',!!(!run.hidden&&(term||
       (!run.patched&&Math.abs(run.x-run.doorX)<70)||
       (run.patched&&Math.abs(run.x-run.phoneX)<70))));
-    u.hide.classList.toggle('ready',Math.abs(run.x-run.doorX)<80&&!run.hidden);
+    u.hide.classList.toggle('ready',!!nearestGrate()&&!run.hidden);
     u.code.classList.toggle('held',run.codeOn);
     var hacking=run.hackP>0,done=run.hackDoneT&&run.t<run.hackDoneT;
     u.search.classList.toggle('hidden',!hacking);
@@ -479,7 +518,7 @@
     else{
       u.phoneFrom.textContent='☎ OPERATOR · TRACE '+Math.floor(run.trace)+'%';
       u.phoneBody.textContent=key==='start'?
-        'The lines are damaged. Maintenance door, then patch them in order. Watch the people.':
+        (run.floor.id===1?'The lines are damaged. Maintenance door, then patch them in order. The floor grates can hide you — look for them yourself.':'The lines are damaged. Maintenance door, then patch them in order. Watch the people.'): 
         key==='ring'?'All lines match. That phone is ringing — RUN.':
         'Floor lines connected. Floor '+nextFloorNeeded()+' next, in order.';
       u.phone.classList.remove('hidden');
@@ -531,6 +570,20 @@
       g.fillStyle='rgba(255,210,130,.5)';
       for(var fx=-(cam%90);fx<W;fx+=90)g.fillRect(fx,H-46,44,3);
     }
+    /* Unmarked floor grates: no marker, glow or label, and CODE
+       VISION below deliberately does not node them. Detection work. */
+    run.grates.forEach(function(h){
+      var hx=h.x-cam;if(hx<-90||hx>W+90)return;
+      var open=!!(run.grateAnim&&run.grateAnim.x===h.x);
+      var art=root.XTRIX_BOARD3_GRATES,key=run.grateKind+(open?'-open':'');
+      var im=cachedImg('grate:'+key,art&&art[key]);
+      if(im){g.save();g.globalAlpha=.9;g.drawImage(im,hx-60,H-104,120,30);g.restore();}
+      else{g.fillStyle='rgba(8,12,10,.95)';g.beginPath();
+        g.moveTo(hx-46,H-100);g.lineTo(hx+46,H-100);g.lineTo(hx+58,H-76);g.lineTo(hx-58,H-76);g.closePath();g.fill();
+        g.strokeStyle='rgba(170,140,90,.65)';g.stroke();
+        if(!open){g.strokeStyle='rgba(90,105,95,.8)';
+          for(var bi=-4;bi<=4;bi++){g.beginPath();g.moveTo(hx+bi*10,H-100);g.lineTo(hx+bi*13,H-76);g.stroke();}}}
+    });
     /* Level 1 terminals + cameras, sprite with code fallback */
     run.terms.forEach(function(tm){
       var tx=tm.x-cam;if(tx<-90||tx>W+90)return;
@@ -559,7 +612,7 @@
       g.fillStyle='rgba(255,120,100,.8)';g.font='10px monospace';g.textAlign='center';
       g.fillText('CAM',cx,58);
     });
-    /* maintenance door (the hide) */
+    /* maintenance door (the switchboard objective, not a hide) */
     var dx=run.doorX-cam;
     var doorImg=b3Img('door');
     g.save();g.shadowColor=run.patched?'rgba(70,255,122,.85)':'rgba(255,179,64,.7)';g.shadowBlur=26;
@@ -591,9 +644,14 @@
       g.strokeStyle='rgba(70,255,122,.8)';g.lineWidth=2;
       g.beginPath();g.arc(px,190,pulse+14,0,7);g.stroke();
     }
-    /* runner — hidden means behind the door: no body, as Level 1 */
+    /* runner — hidden in a grate: no body once it closes; the
+       0.35s enter/exit sinks or raises the body clipped at the floor */
     var rx=run.x-cam,ry=H-90,bob=Math.abs(Math.sin(run.step))*5;
-    if(!run.hidden){
+    var grateSink=0;
+    if(run.grateAnim){var gp=Math.min(1,run.grateAnim.t/0.35);
+      grateSink=(run.grateAnim.kind==='enter'?gp:1-gp)*195;}
+    if(!run.hidden||run.grateAnim){
+    g.save();g.beginPath();g.rect(0,0,W,ry+8);g.clip();g.translate(0,grateSink);
     g.fillStyle='rgba(0,0,0,.45)';
     g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
     var rid=root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';
@@ -628,6 +686,7 @@
       g.beginPath();g.moveTo(6,-10);g.lineTo(-sw*.8,0);g.stroke();
       g.restore();
     }
+    g.restore();
     }
     /* NPCs + Agent */
     run.npcs.forEach(function(n){
@@ -729,7 +788,7 @@
     if(run.hackP>0)promptTxt='…';
     else if(pTerm)promptTxt='HOLD HACK';
     else if(!run.patched&&Math.abs(run.x-run.doorX)<70)promptTxt='ENTER — PATCH LINES';
-    else if(!run.hidden&&Math.abs(run.x-run.doorX)<80)promptTxt='↓ HIDE';
+    else if(!run.hidden&&nearestGrate())promptTxt='↓ HIDE';
     else if(!run.hidden&&run.patched&&run.rings)promptTxt='☎ ▶▶';
     else if(run.patched&&Math.abs(run.x-run.phoneX)<70)promptTxt=run.rings?'ENTER — JACK OUT':'☎ SILENT';
     if(promptTxt){
@@ -868,7 +927,7 @@
            elevator breather — never a reset. Clock, decoys, CODE
            charge and hacked terminals carry; people respawn with
            the host far from the door. */
-        door(f2,{patched:true,x:1900,rings:nextFloorNeeded()===0,
+        door(f2,{patched:true,x:b3Layout(f2.id).doorX,rings:nextFloorNeeded()===0,
           trace:Math.max(0,(snap.trace||0)-15),clock:snap.clock||0,
           caught:snap.caught||0,decoys:snap.decoys,codeCharge:snap.codeCharge,
           terms:snap.terms});
@@ -940,5 +999,5 @@
   doc.addEventListener('keyup',function(e){kb[e.code]=false;});
   root.XtrixBoard3={open:open,close:close,unlocked:unlocked,
     _state:function(){return state;},_run:function(){return run;},
-    _props:{b3Props:b3Props,camCentre:camCentre,nearTerm:nearTerm},FLOORS:FLOORS};
+    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm},FLOORS:FLOORS};
 })(typeof window!=='undefined'?window:globalThis);
