@@ -312,9 +312,21 @@
           var target=run.decoy?run.decoy.x:run.x;
           a.x+=Math.sign(target-a.x)*196*dt;
           if(Math.abs(a.x-run.x)<42){
-            run.caught++;run.trace=40;run.agent=null;run.x=120;
-            run.agentCooldown=run.t+6; /* no instant respawn loop */
-            run.msg='CAUGHT — back to the start of the floor. Trace 40, he is searching.';
+            /* Same effect as Level 1 (D.L.): back a floor, Trace 85,
+               +30s on the clock, one decoy lost. Floor 1 resets.
+               Cooldown stops the Trace-85 instant-respawn loop. */
+            run.caught++;run.agent=null;
+            run.decoys=Math.max(0,run.decoys-1);run.decoy=null;
+            var prev=FLOORS[f.id-2];
+            if(prev){
+              stopRun();door(prev);
+              run.trace=85;run.agentCooldown=6;run.t=0;
+              run.msg='CAUGHT — back a floor. Trace 85, +30s, decoy lost.';
+            }else{
+              run.x=120;run.trace=85;run.agentCooldown=run.t+6;
+              run.msg='CAUGHT — floor reset. Trace 85, +30s, decoy lost.';
+            }
+            return;
             if(root.XtrixSfx)XtrixSfx.play('caught');
             if(navigator.vibrate)try{navigator.vibrate(160);}catch(e){}
           }

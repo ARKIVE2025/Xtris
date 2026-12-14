@@ -305,7 +305,7 @@ Each note should include:
 - Embedded dimmed true-alpha WebP in `js/npc-sprites.js` (329,296 total NPC art bytes). Board 3 Guest 180px, soles y330, label/flip/bob/CODE silhouette and flat fallback as Concierge/Housekeeping/Bellhop — all four hotel roles painted now. Transformed Agent still flat (flag only, no new Agent design). No gameplay/rules changed; fixed HOUSEKEEPING host remains a separate code issue.
 - SW `jack-in-v63`, version v63. Files: `js/npc-sprites.js`, `js/board3.js`, `index.html`, `sw.js`, `tests/npc-ui.test.js`, `tests/board3-props.test.js`, `CHANGE_NOTES.md`. Tests: npc-ui 121/121, board3-graphics 36/36, board3-props 45/45, board2 84/84, agent-camp 34, overlap 26, throw 15/15, howto 24/24, props 32, syntax clean. Remaining NPC art: 28 required + 1 optional.
 
-## 2026-12-13 19:10 CST - Bruno - XTRIX Board 3 Agent system fix (ARKIVE2025/Xtris)
+## 2026-12-13 19:15 CST - Bruno - XTRIX Board 3 caught = Level 1 effect (ARKIVE2025/Xtris)
 
-- D.L.: Agent system not working correctly on Board 3. Verified headlessly, four faults: (1) Agent speed 196 was SLOWER than player walk 215 — could never catch; speeds now Board 1 (walk 182 / sprint 296 / Agent 196). (2) Caught set Trace 85 with agent=null, so next frame Trace>=55 respawned him instantly — catch loop; now Trace 40 + 6s respawn cooldown. (3) Host was always HOUSEKEEPING (Cliff flagged) — now random role each run. (4) Trace pace too slow to ever reach 55 in a normal run (~24) — near-NPC 4/s, running near NPCs 10/s, base 1.2/s, cameras unchanged 5.5/s.
-- SW `jack-in-v64`, version v64. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest chase feel.
+- D.L.: when the Agent catches you on Board 3, same effect as Level 1. Now: back a floor (Floor 1 resets), Trace 85, +30s clock, one decoy lost. Respawn cooldown kept so Trace 85 does not instantly re-trigger him on the new floor.
+- SW `jack-in-v65`, version v65. Files: `js/board3.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
