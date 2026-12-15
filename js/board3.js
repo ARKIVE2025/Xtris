@@ -328,7 +328,7 @@
     /* ENTER is contextual: hold-to-HACK near a terminal (2.4s, feet
        planted, Trace -22, once per terminal), door/phone otherwise.
        Optional relief only; patching never requires it. */
-    var term=run.hidden?null:nearTerm(run);
+    var term=(run.hidden||(run.patched&&Math.abs(run.x-run.phoneX)<130))?null:nearTerm(run); /* phone beats terminal */
     run.hacking=!!(inEnter()&&term);
     if(run.hacking){
       if(run.hackTarget!==term){run.hackTarget=term;run.hackP=0;}
@@ -352,7 +352,7 @@
     /* exits before the Agent moves: reaching the ringing phone
        first is reaching it first (Board 1). It rings only when
        every floor's lines match in order — D.L.'s design, kept. */
-    if(run.patched&&run.rings&&!run.hidden&&Math.abs(run.x-run.phoneX)<70){
+    if(run.patched&&run.rings&&!run.hidden&&Math.abs(run.x-run.phoneX)<130){
       stopRun();finishRun(f);return false;
     }
     if(inEnter()&&!term){ /* ENTER works at door/phone, hidden or not */
@@ -361,7 +361,7 @@
           decoys:run.decoys,codeCharge:run.codeCharge,terms:run.terms};
         stopRun();start(f,snap);return false;
       }
-      if(run.patched&&Math.abs(run.x-run.phoneX)<70){
+      if(run.patched&&Math.abs(run.x-run.phoneX)<130){
         if(run.rings){stopRun();finishRun(f);return false;}
         run.msg='☎ SILENT — all 4 floors must match in order. Next: Floor '+nextFloorNeeded()+'. EXIT, then that floor.';
         sfx('deny');
@@ -517,7 +517,7 @@
     u.enter.textContent=term?'HACK':'ENTER';
     u.enter.classList.toggle('ready',!!(!run.hidden&&(term||
       (!run.patched&&Math.abs(run.x-run.doorX)<70)||
-      (run.patched&&Math.abs(run.x-run.phoneX)<70))));
+      (run.patched&&Math.abs(run.x-run.phoneX)<130))));
     u.hide.classList.toggle('ready',!!nearestGrate()&&!run.hidden);
     u.code.classList.toggle('held',run.codeOn);
     var hacking=run.hackP>0,done=run.hackDoneT&&run.t<run.hackDoneT;
@@ -812,7 +812,7 @@
     else if(!run.patched&&Math.abs(run.x-run.doorX)<70)promptTxt='ENTER — PATCH LINES';
     else if(!run.hidden&&nearestGrate())promptTxt='↓ HIDE';
     else if(!run.hidden&&run.patched&&run.rings)promptTxt='☎ ▶▶';
-    else if(run.patched&&Math.abs(run.x-run.phoneX)<70)promptTxt=run.rings?'ENTER — JACK OUT':'☎ SILENT';
+    else if(run.patched&&Math.abs(run.x-run.phoneX)<130)promptTxt=run.rings?'ENTER — JACK OUT':'☎ SILENT';
     if(promptTxt){
       g.font='12px monospace';g.textAlign='center';
       var pw=((g.measureText(promptTxt)||{}).width||80)+18;

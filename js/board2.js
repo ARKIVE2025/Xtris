@@ -372,7 +372,7 @@
     if(!r.ok){
       session.mistakes++;session.seq=[];
       box.classList.remove('b2-glitch');void box.offsetWidth;box.classList.add('b2-glitch');
-      session.hint='OPERATOR: '+r.hint+' No game over. Try again.';
+      session.hint='☎ OPERATOR: '+r.hint+' Shield held — no penalty. You got this.';
       render();return;
     }
     session.hint=null;
@@ -391,12 +391,12 @@
   function lessonCard(L,st,onOption,extraCls){
     var card=el('div','b2-card'+(extraCls?' '+extraCls:''));card.style.setProperty('--a',L.accent);
     if(session.feedback){card.classList.add('b2-feedback');
-      card.appendChild(el('span','b2-kicker','✓ IT WORKED'));
+      card.appendChild(el('span','b2-kicker','★ +100 XP · LEVEL '+(session.idx+1)+' CLEAR'));
       card.appendChild(el('pre','b2-out',session.feedback));
       var cont=el('button','b2-primary',session.idx+1>=L.steps.length?'BACK TO THE CHAIR':'CONTINUE ▶');
       cont.addEventListener('click',nextStep);card.appendChild(cont);
     }else{
-      card.appendChild(el('span','b2-kicker','☎ OPERATOR'));
+      card.appendChild(el('span','b2-kicker','🎮 MISSION '+(session.idx+1)+' / '+L.steps.length+' · ★ '+(session.idx*100)+' XP'));
       card.appendChild(el('p','b2-teach',st.teach));
       card.appendChild(el('h2','',root.XtrixBoard2Live&&session.live?
         XtrixBoard2Live.question(session.live,session.idx,st.q):st.q));
@@ -420,7 +420,7 @@
       });
       card.appendChild(opts);
       var row=el('div','b2-row');
-      var hint=el('button','b2-hintbtn','? HINT');
+      var hint=el('button','b2-hintbtn','💡 FREE HINT');
       hint.addEventListener('click',function(){session.hint='OPERATOR: '+st.hint;render();});
       row.appendChild(hint);
       if(st.sequence&&session.seq.length){
@@ -691,7 +691,7 @@
       scene.addEventListener('click',advance);
       main.appendChild(scene);
       var card=capCard('cap-teach-card');
-      card.appendChild(el('span','b2-kicker','☎ OPERATOR'));
+      card.appendChild(el('span','b2-kicker','🎮 MISSION '+(session.idx+1)+' / '+L.steps.length+' · ★ '+(session.idx*100)+' XP'));
       card.appendChild(el('p','b2-teach',sc.line));
       var row=el('div','cap-actions');
       row.appendChild(capBtn(session.capIdx+1<teach.length?'NEXT ▶':

@@ -26,7 +26,7 @@
     traceCamera:5.5,cameraRange:72,cameraSweep:150,cameraRate:0.7,
     hackTime:2.4,searchTime:2.1,workDecay:0.18,interactRange:72,
     codeMax:100,codeStart:25,codeDrain:25,codeRecharge:8,
-    throwDist:300,throwFlight:0.45,noiseLife:10,trapTime:3,decoyGate:150,decoyLook:1.2,
+    throwDist:300,throwFlight:0.45,noiseLife:10,trapTime:4.5,decoyGate:150,decoyLook:1.2,
     decoyPassClear:90,decoyPassGrace:1.0,
     hideBypassDist:560,hideBypassMin:4.0,hideExitGrace:2.8,
     hideTraceCut:35,giveUpTraceCut:35,transformTrace:75,
