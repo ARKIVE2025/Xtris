@@ -87,9 +87,14 @@
     S.people.forEach(function(w){
       if(S.agent&&w===S.agent.host)return; /* host is driven by updateAgent */
       if(w.pauseT>0){w.pauseT-=dt;w.moving=false;return;}
+      if(w.x<-60||w.x>S.world+60){ /* walked off: re-enter far from player */
+        w.x=S.player.x<S.world/2?S.world+40:-40;
+        w.target=180+Math.random()*(S.world-360);return;
+      }
       if(!moveToward(w,w.target,w.speed,dt)){
         w.pauseT=1+Math.random()*3;
-        w.target=180+Math.random()*(S.world-360);
+        w.target=Math.random()<0.45?(Math.random()<0.5?-120:S.world+120)
+          :180+Math.random()*(S.world-360); /* often walk off-screen */
       }
     });
   }
@@ -460,8 +465,17 @@
         }
         A.lostT=0; /* nobody far: he stays himself (shared fix) */
       }
+      if(A.x<-80||A.x>S.world+80){ /* walked off: regenerate in someone far */
+        var far2=S.people.filter(function(n){
+          return n!==A.host&&Math.abs(n.x-P.x)>RULES.hostSpawnDist;});
+        if(far2.length){var old2=A.host;
+          possess(S,far2[Math.floor(Math.random()*far2.length)]);
+          old2.x=P.x<S.world/2?S.world+40:-40;old2.target=randomPatrolX(S);return;}
+        A.target=P.x<S.world/2?S.world+120:-120;
+      }
       if(Math.abs(A.x-A.target)<10||(P.hidden&&Math.abs(A.target-P.x)<320))
-        A.target=P.hidden?farPatrolX(S):randomPatrolX(S);
+        A.target=Math.random()<0.5?(A.x<S.world/2?-120:S.world+120)
+          :(P.hidden?farPatrolX(S):randomPatrolX(S));
       moveToward(A,A.target,100,dt);
     }
     syncHost(S);

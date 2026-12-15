@@ -566,3 +566,8 @@ Each note should include:
 ## 2026-12-14 18:50 CST - Bruno - XTRIX teach quotes fixed, verified (ARKIVE2025/Xtris)
 
 - Inner quotes/apostrophes in teach lines broke syntax v99-v100. All removed, node --check passes before push. SW `jack-in-v101`, version v101.
+
+## 2026-12-14 19:00 CST - Bruno - XTRIX people walk off-screen, Agent regenerates (ARKIVE2025/Xtris)
+
+- D.L.: agents turn around at screen end; they should walk off, helping regeneration. Workers often target beyond the edge, walk off, re-enter far from player. Agent patrol likewise walks off; once off-screen he repossesses someone far (>520px), old host re-enters opposite side. Chase/seek/decoy unchanged.
+- SW `jack-in-v102`, version v102. Files: `js/runner-engine.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
