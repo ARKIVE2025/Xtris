@@ -553,3 +553,8 @@ Each note should include:
 - Board 3 ENTER at escape phone: phone zone widened 70→130px and phone beats a nearby terminal hack, so ENTER always jacks out after switchboard complete.
 - Decoy trap hold 3s→4.5s (+1.5, D.L.) since Agent speed rose; tune higher if playtest says so.
 - SW `jack-in-v98`, version v98. Files: `js/board2.js`, `js/board3.js`, `js/runner-engine.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 18:40 CST - Bruno - XTRIX Chair lessons teach the why (ARKIVE2025/Xtris)
+
+- D.L.: a 10- or 30-year-old who doesn't know these terms should be taught, including why. All Files/Terminal/Code teach lines rewritten plain-language with real-world analogies (house/rooms, address, drawer, combo) and the reason each skill matters. Questions/answers unchanged.
+- SW `jack-in-v99`, version v99. Files: `js/board2.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
