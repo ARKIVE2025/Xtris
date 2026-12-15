@@ -562,3 +562,7 @@ Each note should include:
 ## 2026-12-14 18:45 CST - Bruno - XTRIX v99 syntax fix (ARKIVE2025/Xtris)
 
 - Apostrophes in two new teach lines broke board2.js syntax in v99. Fixed, verified node --check. SW `jack-in-v100`, version v100.
+
+## 2026-12-14 18:50 CST - Bruno - XTRIX teach quotes fixed, verified (ARKIVE2025/Xtris)
+
+- Inner quotes/apostrophes in teach lines broke syntax v99-v100. All removed, node --check passes before push. SW `jack-in-v101`, version v101.
