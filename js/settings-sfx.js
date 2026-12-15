@@ -210,11 +210,22 @@
   fsBtn.setAttribute('aria-label','Toggle fullscreen');
   fsBtn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 110px);z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:19px;line-height:1;cursor:pointer';
   fsBtn.addEventListener('click',function(){
-    if(document.fullscreenElement){document.exitFullscreen();}
-    else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen();}
+    var el=document.documentElement;
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    }else if(el.requestFullscreen||el.webkitRequestFullscreen){
+      var r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);
+      if(r&&r.catch)r.catch(function(){fsNote();});
+    }else{fsNote();}
   });
+  function fsNote(){
+    var n=document.createElement('div');
+    n.textContent='⛶ For true fullscreen on iPhone: Share → Add to Home Screen, then open XTRIX from there.';
+    n.style.cssText='position:fixed;top:64px;right:10px;z-index:9999;max-width:260px;background:rgba(2,14,7,.96);border:1px solid rgba(70,255,122,.5);color:#d6ffe0;padding:10px 12px;font-family:monospace;font-size:.8rem';
+    document.body.appendChild(n);setTimeout(function(){n.remove();},4200);
+  }
   document.addEventListener('fullscreenchange',function(){
-    fsBtn.textContent=document.fullscreenElement?'⛶':'⛶';
+    fsBtn.textContent=document.fullscreenElement?'✕':'⛶';
     fsBtn.setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen');
   });
 

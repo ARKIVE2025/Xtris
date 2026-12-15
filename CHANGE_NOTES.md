@@ -586,3 +586,8 @@ Each note should include:
 
 - D.L.: clarify storyline/mission; player should feel gameplay improves the XTRIX (our Matrix). Files=Archive restored, Terminal=voice of XTRIX online, Code=build a sector with words. Mission header shows WORLD % RESTORED; completion confirms world changed because of player. Capability unchanged.
 - SW `jack-in-v105`, version v105. Files: `js/board2.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 20:10 CST - Bruno - XTRIX fullscreen iPhone fallback (ARKIVE2025/Xtris)
+
+- iPhone Safari has no page fullscreen API; button failed silently. Webkit fallback, caught rejection, icon flips to ✕ in fullscreen, iPhone tap shows Share → Add to Home Screen note.
+- SW `jack-in-v106`, version v106. Files: `js/settings-sfx.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
