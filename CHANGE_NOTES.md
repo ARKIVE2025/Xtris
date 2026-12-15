@@ -596,3 +596,8 @@ Each note should include:
 
 - D.L. approved suggestion: graphical CAPABILITY LADDER LVL1 THROW, LVL2 THROW+ trap 4.5s, LVL3 POINT-BLANK, LVL4 FASTER RUN coming, LVL5 ??? coming. Cards light up ✓ YOURS when owned.
 - SW `jack-in-v107`, version v107. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 20:20 CST - Bruno - XTRIX capabilities section commercial design (ARKIVE2025/Xtris)
+
+- D.L. approved mockup: removed WHAT YOU CAN BECOME, PROGRESSION/CAPABILITIES header, level badges, state pills, stat lines.
+- SW `jack-in-v108`, version v108. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
