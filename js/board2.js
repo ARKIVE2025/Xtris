@@ -36,7 +36,7 @@
         answer:'home/documents/manifest-copy.txt',
         hint:'Start at home, then documents, then the file.',
         out:'Path locked: home/documents/manifest-copy.txt'}),
-     S({teach:'One copy can be lost. Two copies in two places means one bad day can't erase your work.',
+     S({teach:'One copy can be lost. Two copies in two places means one bad day cannot erase your work.',
         q:'How do you protect the manifest?',
         options:['Delete the original','Move it and keep one copy','Rename it again','Copy it to ship/backups'],
         answer:'Copy it to ship/backups',
@@ -47,7 +47,7 @@
     intro:'No doors to tap in here. The computer does what you say.',
     done:'You spoke to the machine directly, and it listened.',
     steps:[
-     S({teach:'The terminal is how you talk to the computer by typing. pwd means 'where am I?' — always ask that first so you don't get lost.',
+     S({teach:'The terminal is how you talk to the computer by typing. pwd means 'where am I?' — always ask that first so you do not get lost.',
         q:'First gate: where are you?',options:['ls','pwd','cat log.txt','mkdir ship'],answer:'pwd',
         hint:'Print Working Directory.',out:'$ pwd\n/home/runner'}),
      S({teach:'ls means 'show me what's here.' Like opening a drawer and looking inside before you reach in.',

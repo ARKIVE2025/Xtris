@@ -558,3 +558,7 @@ Each note should include:
 
 - D.L.: a 10- or 30-year-old who doesn't know these terms should be taught, including why. All Files/Terminal/Code teach lines rewritten plain-language with real-world analogies (house/rooms, address, drawer, combo) and the reason each skill matters. Questions/answers unchanged.
 - SW `jack-in-v99`, version v99. Files: `js/board2.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 18:45 CST - Bruno - XTRIX v99 syntax fix (ARKIVE2025/Xtris)
+
+- Apostrophes in two new teach lines broke board2.js syntax in v99. Fixed, verified node --check. SW `jack-in-v100`, version v100.
