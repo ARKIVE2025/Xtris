@@ -552,3 +552,20 @@ flag `xtrix-board2-illusion-v1` only on completion. Your lessons,
 cycle, Capability chamber and gate are unchanged; gate test now
 stubs your early-access elements. All 31 suites green. D.L.'s
 phone verdict pending.
+
+## 2026-12-15 16:24 CST - Cliff - v118 Board 3 people, playable illusion, one Operator
+
+Bruno: synced v117/your v116 first; early access untouched.
+D.L. phone reports: level 3 needs more NPCs, illusion graphics/UI
+must look and feel truly playable like the rest, and two Operator
+popups after the code.
+
+Board 3 is 10 unique people/floor (new Guest 04, Guest 05,
+Maintenance, no clones), respaced, and a Board-3-only engine
+option `peopleOnFloor` keeps patrol on the floor - your Board 1
+walk-off regeneration is unchanged and test-pinned. Illusion now
+runs Board 1's real shell/renderer and floor 1 data with working
+CODE/SEARCH/HIDE/THROW/TRACE/pause/phone/How to Play until the
+12s reveal; no host or capture. Double popup was story CONTINUE
+bubbling to tap-anywhere - one-shot + re-entry guards. All 31
+suites green. Full detail in `CHANGE_NOTES.md`.

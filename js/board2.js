@@ -852,6 +852,11 @@
       (root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
       (root.JackSave&&JackSave.best&&JackSave.best(4)));
     if(!done)return;
+    /* Re-entry guard (the double Operator popup, Dec 15 2026): an
+       illusion already running, or its Operator card already up,
+       is the only one - a second open must not start another loop
+       over it. js/board2-illusion.js refuses a second play() too. */
+    if(illusion)return;
     progress=load();ensure();
     root.XTRIX_BOARD=2; /* Bruno v35 per-board Freed guard reads this */
     box.classList.remove('hidden');doc.body.style.overflow='hidden';
@@ -895,6 +900,7 @@
   if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',wire);else wire();
   doc.addEventListener('keydown',function(e){
     if(!box||box.classList.contains('hidden'))return;
+    if(illusion)return; /* the illusion owns its keys: Esc is Board 1 pause there */
     if(e.key==='Escape'){if(session)hub();else close();}
   });
 })(typeof window!=='undefined'?window:globalThis);

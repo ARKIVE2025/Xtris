@@ -62,7 +62,18 @@
     var d=S.player.x-S.agent.x;
     return Math.abs(d)<RULES.pointBlank||(d*S.agent.dir>0&&Math.abs(d)<range);
   }
+  /* peopleOnFloor (Board 3 only, D.L. Dec 15 2026: more NPCs,
+     and they stay): ordinary patrol, the host and the transformed
+     patrol never leave the floor, so a populated board cannot
+     thin itself out. 40..world-40 matches Board 3's player
+     margin, so the Agent can still reach and touch the player at
+     either edge; patrol targets stay in the usual 120/180 bands.
+     A board that does not set it (Board 1) keeps the walk-off /
+     re-enter patrol exactly as before. No speed, sight, Trace,
+     capture or other fairness number changes either way. */
+  function onFloorX(S,x){return Math.max(40,Math.min(S.world-40,x));}
   function syncHost(S){var a=S.agent;if(!a||!a.host)return;
+    if(S.peopleOnFloor)a.x=onFloorX(S,a.x);
     a.host.x=a.x;a.host.dir=a.dir;a.host.phase=a.phase;a.host.moving=a.moving;}
   /* Host is random and ordinary, never spawned on top of you:
      >520px away when anyone is, else the farthest person. */
@@ -86,6 +97,8 @@
   function updatePeople(S,dt){
     S.people.forEach(function(w){
       if(S.agent&&w===S.agent.host)return; /* host is driven by updateAgent */
+      if(S.peopleOnFloor){w.x=onFloorX(S,w.x);
+        w.target=Math.max(180,Math.min(S.world-180,w.target));}
       if(w.pauseT>0){w.pauseT-=dt;w.moving=false;return;}
       if(w.x<-60||w.x>S.world+60){ /* walked off: re-enter far from player */
         w.x=S.player.x<S.world/2?S.world+40:-40;
@@ -93,8 +106,8 @@
       }
       if(!moveToward(w,w.target,w.speed,dt)){
         w.pauseT=1+Math.random()*3;
-        w.target=Math.random()<0.45?(Math.random()<0.5?-120:S.world+120)
-          :180+Math.random()*(S.world-360); /* often walk off-screen */
+        w.target=!S.peopleOnFloor&&Math.random()<0.45?(Math.random()<0.5?-120:S.world+120)
+          :180+Math.random()*(S.world-360); /* often walk off-screen, unless on-floor */
       }
     });
   }
@@ -408,6 +421,7 @@
       A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;
     }else if(hears2&&(A.state==='seek'||A.state==='patrol')){
       A.lastSeen=P.x+(Math.random()*240-120); /* noise is a direction, not an address */
+      if(S.peopleOnFloor)A.lastSeen=onFloorX(S,A.lastSeen);
       if(A.state==='patrol'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;}
     }
     if(A.state==='chase'){
@@ -465,7 +479,9 @@
         }
         A.lostT=0; /* nobody far: he stays himself (shared fix) */
       }
-      if(A.x<-80||A.x>S.world+80){ /* walked off: regenerate in someone far */
+      if(S.peopleOnFloor){A.x=onFloorX(S,A.x);
+        if(A.target<-40||A.target>S.world+40)A.target=randomPatrolX(S);}
+      else if(A.x<-80||A.x>S.world+80){ /* walked off: regenerate in someone far */
         var far2=S.people.filter(function(n){
           return n!==A.host&&Math.abs(n.x-P.x)>RULES.hostSpawnDist;});
         if(far2.length){var old2=A.host;
@@ -474,7 +490,7 @@
         A.target=P.x<S.world/2?S.world+120:-120;
       }
       if(Math.abs(A.x-A.target)<10||(P.hidden&&Math.abs(A.target-P.x)<320))
-        A.target=Math.random()<0.5?(A.x<S.world/2?-120:S.world+120)
+        A.target=!S.peopleOnFloor&&Math.random()<0.5?(A.x<S.world/2?-120:S.world+120)
           :(P.hidden?farPatrolX(S):randomPatrolX(S));
       moveToward(A,A.target,100,dt);
     }

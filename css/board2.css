@@ -517,32 +517,40 @@
 .cap-hide.is-after .cap-runner{height:88%}
 .cap-hide.is-after .cap-reflection{height:88%}
 
-/* Board 2 illusion: a normal running board, until it is not. */
-.b2-illusion{background:#0a0f0b}
-.b2-ill-hud{position:relative;z-index:3;display:flex;align-items:center;gap:14px;
-  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 114px) 6px max(14px,env(safe-area-inset-left));
-  font-family:"Share Tech Mono",monospace;color:#d6ffe0}
-.b2-ill-hud.hidden,.b2-ill-controls.hidden{display:none}
-.b2-ill-lvl{color:#ffb340;letter-spacing:.14em}
-.b2-ill-obj{letter-spacing:.12em;font-size:.85rem;white-space:nowrap;overflow:hidden}
-.b2-ill-trace{display:flex;align-items:center;gap:7px;margin-left:auto;font-size:.68rem;letter-spacing:.14em}
-.b2-ill-bar{display:block;width:min(180px,24vw);height:8px;border:1px solid rgba(70,255,122,.55);background:rgba(0,0,0,.7)}
-.b2-ill-bar i{display:block;height:100%;width:0;background:#46ff7a}
-.b2-ill-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
-.b2-ill-stage canvas{width:100%;height:100%;object-fit:contain;touch-action:none}
-.b2-ill-msg{position:absolute;top:8px;left:0;right:0;text-align:center;pointer-events:none;
-  font-family:"Share Tech Mono",monospace;letter-spacing:.2em;color:#ff5c5c;font-size:1.1rem;text-shadow:0 2px 12px #000}
-.b2-ill-controls{position:relative;z-index:3;display:flex;justify-content:space-between;gap:10px;
-  padding:6px max(10px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom,0px))}
-.b2-ill-cluster{display:flex;gap:8px;align-items:flex-end}
-.b2-ill-controls button{width:60px;height:60px;border-radius:50%;font-family:"Share Tech Mono",monospace;
-  font-size:1.2rem;background:rgba(7,16,9,.82);border:1px solid rgba(70,255,122,.7);color:#d6ffe0;
-  cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
-.b2-ill-controls button.pill{width:auto;border-radius:999px;padding:0 14px;height:52px;font-size:.72rem;letter-spacing:.06em}
-.b2-ill-controls button.held{background:#46ff7a;color:#021206}
-.b2-ill-operator{position:relative;z-index:4;align-self:center;width:min(680px,92vw);margin:0 14px calc(16px + env(safe-area-inset-bottom,0px));
+/* Board 2 illusion (v118): Board 1's shell, not a lookalike. The
+   HUD, stage, touch controls over the canvas, CODE bar, Operator
+   phone, terminal, search bar, rotate hint and pause menu are the
+   shared css/main.css rules (.game-hud/.game-wrap/.touch-controls/
+   .pause-menu plus the .b2i-* aliases beside Board 3's). Only what
+   main.css keys to Board 1 ids alone lives here: the full-height
+   column #phaseIn gives Board 1, the #game canvas rule, and the
+   How to Play button/briefing (same numbers as #howtoBtn/#howtoBrief;
+   the briefing itself is a clone of the real one). */
+.b2-illusion{background:#000}
+.b2i-game{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.b2i-game .game-wrap{touch-action:none}
+.b2i-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0a120c}
+.b2i-game .pause-menu{z-index:9}
+.b2i-howtoBtn{position:absolute;top:54px;left:max(10px,env(safe-area-inset-left,0px));z-index:7;
+  min-height:44px;padding:8px 12px;font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
+  color:#d6ffe0;background:rgba(3,10,7,.92);border:1px solid var(--green);border-radius:999px;
+  cursor:pointer;box-shadow:0 0 16px rgba(70,255,122,.28)}
+.b2i-howtoBtn.howto-cue{animation:howtocue 1.8s ease-in-out infinite}
+.b2i-howtoBrief{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;
+  background:rgba(1,4,3,.86);backdrop-filter:blur(3px);padding:10px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 10px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+.b2i-howtoBrief,.b2i-howtoBrief *{touch-action:auto;-webkit-user-select:text;user-select:text}
+.b2i-howtoClose{width:100%;min-height:50px;margin-top:11px;font-size:.95rem}
+@media (orientation:landscape) and (max-height:520px){
+  .b2i-howtoBtn{top:50px;font-size:.62rem;padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){.b2i-howtoBtn.howto-cue{animation:none}}
+/* The reveal's one Operator card, over the code rain. */
+.b2-ill-operator{position:absolute;z-index:20;left:50%;transform:translateX(-50%);
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(680px,92vw);
   background:rgba(0,0,0,.88);border-left:3px solid #ffb340;padding:14px 18px;cursor:pointer}
 .b2-ill-operator span{font-family:"Share Tech Mono",monospace;color:#ffb340;font-size:.7rem;letter-spacing:.18em}
 .b2-ill-operator p{margin:6px 0 12px;font-size:1.25rem;font-weight:600;line-height:1.3}
-@media (max-width:700px){.b2-ill-obj{font-size:.68rem}.b2-ill-controls button{width:52px;height:52px}
-  .b2-ill-controls button.pill{height:46px;padding:0 9px;font-size:.62rem}.b2-ill-operator p{font-size:1.1rem}}
+@media (max-width:700px){.b2-ill-operator p{font-size:1.1rem}}

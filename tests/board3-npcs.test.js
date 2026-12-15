@@ -1,7 +1,8 @@
-/* XTRIX v97 (D.L., Dec 14 2026): Board 3 gets seven unique people
-   a floor like Board 1 - Concierge, Bellhop, Guest 01/02/03,
-   Housekeeping 01/02, no clones, role-only labels. Board 1 slot
-   spread on 3900 with small per-floor offsets and +-60 jitter, one
+/* XTRIX (D.L., Dec 15 2026: more NPCs on lvl 3): Board 3 gets TEN
+   unique people a floor - Concierge, Bellhop, Guest 01-05,
+   Housekeeping 01/02, Maintenance, no clones, role-only labels,
+   and peopleOnFloor so patrol cannot thin the hotel out. Respaced
+   slots on 3900 with small per-floor offsets and +-60 jitter, one
    lane, host >520, real intercept/re-possession candidates. Chase
    297, Trace, sprint heat/intercept, grates, decoys, switchboard
    and Capability unchanged. Real js/board3.js in a fake DOM plus
@@ -96,24 +97,24 @@ const E=data.XtrixRunner,SPR=data.XtrixNpcSprites||{};
 const PROPS=game([],1).sb.XtrixBoard3._props;
 const LAY=PROPS.layouts,CAST=PROPS.cast;
 const gaps=a=>a.slice(1).map((x,i)=>x-a[i]);
-const SLOTS={1:[420,940,1510,2000,2570,3060,3620],
-             2:[450,980,1460,2050,2520,3120,3650],
-             3:[430,930,1520,1990,2590,3060,3600],
-             4:[460,990,1490,2060,2530,3100,3630]};
+const SLOTS={1:[420,780,1130,1490,1840,2200,2550,2910,3260,3620],
+             2:[450,800,1170,1510,1880,2220,2590,2930,3300,3650],
+             3:[440,780,1150,1490,1860,2200,2570,2910,3280,3620],
+             4:[460,810,1160,1520,1870,2230,2580,2940,3290,3630]};
 
-/* --- the cast: seven unique people, role-only labels --- */
-T('seven people in the cast',CAST.length===7);
+/* --- the cast: ten unique people, role-only labels --- */
+T('ten people in the cast',CAST.length===10);
 T('unique internal ids',
   CAST.map(c=>c.id).join()===
-  'concierge,bellhop,guest01,guest02,guest03,housekeeping01,housekeeping02'&&
-  new Set(CAST.map(c=>c.id)).size===7);
+  'concierge,bellhop,guest01,guest02,guest03,guest04,guest05,housekeeping01,housekeeping02,maintenance01'&&
+  new Set(CAST.map(c=>c.id)).size===10);
 T('unique art keys, no clones',
   CAST.map(c=>c.art).join()===
-  'concierge,bellhop,guest,guest02,guest03,housekeeping,housekeeping02'&&
-  new Set(CAST.map(c=>c.art)).size===7);
-T('roles: concierge, bellhop, 3 guests, 2 housekeeping',
+  'concierge,bellhop,guest,guest02,guest03,guest04,guest05,housekeeping,housekeeping02,maintenance'&&
+  new Set(CAST.map(c=>c.art)).size===10);
+T('roles: concierge, bellhop, 5 guests, 2 housekeeping, maintenance',
   CAST.map(c=>c.role).join()===
-  'CONCIERGE,BELLHOP,GUEST,GUEST,GUEST,HOUSEKEEPING,HOUSEKEEPING');
+  'CONCIERGE,BELLHOP,GUEST,GUEST,GUEST,GUEST,GUEST,HOUSEKEEPING,HOUSEKEEPING,MAINTENANCE');
 T('visible label is the role only, never the id',
   b3src.includes("run.codeOn?(n.host?'HOST':'CODE') : n.role")&&
   !/fillText\([^)]*n\.id/.test(b3src)&&!/fillText\([^)]*n\.art/.test(b3src));
@@ -139,23 +140,28 @@ T('draw uses each person own sprite and height, flat fallback kept',
   b3src.includes('XtrixNpc.draw(g,hotelArt[0]')&&
   b3src.includes("n.role==='HOUSEKEEPING'?'#274b63'"));
 
-/* --- slots: Board 1 spread on 3900, clamp can never bite --- */
-const BASE=[0,1,2,3,4,5,6].map(i=>420+(3900-700)*i/6); /* Board 1 formula */
+/* --- slots: ten respaced on 3900, clamp can never bite --- */
 [1,2,3,4].forEach(i=>{const L=LAY[i];
-  T('B3 F'+i+' exact 7 slots',L.slots.join()===SLOTS[i].join());
-  T('B3 F'+i+' Board 1 spread, small per-floor offsets',
-    L.slots.every((x,j)=>Math.abs(x-BASE[j])<=40)&&
-    gaps(L.slots).every(g=>g>=470&&g<=600));
+  T('B3 F'+i+' exact 10 slots',L.slots.join()===SLOTS[i].join());
+  T('B3 F'+i+' 340-370 apart, small per-floor offsets',
+    gaps(L.slots).every(g=>g>=340&&g<=370)&&
+    L.slots[0]>=420&&L.slots[0]<=460&&L.slots[9]>=3620&&L.slots[9]<=3650);
+  T('B3 F'+i+' no sparse screen: every 1100px window holds 2+, most 3+',
+    (()=>{let three=0,all=0;
+      for(let cam=0;cam<=L.world-1100;cam+=50){all++;
+        const k=L.slots.filter(x=>x>=cam&&x<cam+1100).length;
+        if(k<2)return false;if(k>=3)three++;}
+      return three/all>=0.8;})());
   T('B3 F'+i+' slot +-60 inside the 360..world-140 clamp',
     L.slots.every(x=>x-60>=360&&x+60<=L.world-140));
   T('B3 F'+i+' worst jitter still keeps neighbours apart',
-    Math.min(...gaps(L.slots))-120>=350);
+    Math.min(...gaps(L.slots))-120>=220);
   T('B3 F'+i+' host candidates >520 at start and at the door',
     [120,L.doorX].every(px=>
       L.slots.filter(x=>Math.abs(x-px)>520+60).length>=3));
   T('B3 F'+i+' far people exist wherever you stand',
     (()=>{for(let px=40;px<=3860;px+=40)
-      if(L.slots.filter(x=>Math.abs(x-px)>520).length<3)return false;
+      if(L.slots.filter(x=>Math.abs(x-px)>520).length<5)return false;
       return true;})());
 });
 T('four floors, four slot sets',
@@ -170,9 +176,9 @@ T('jitter is Board 1 +-60, spots shuffled',
   const conciergeSlots=new Set(),hosts=new Set();
   for(let k=0;k<16;k++){
     const r=game([1,2,3].slice(0,i-1),i).run();
-    okAll=okAll&&r.npcs.length===7&&
-      new Set(r.npcs.map(n=>n.id)).size===7&&
-      new Set(r.npcs.map(n=>n.art)).size===7&&
+    okAll=okAll&&r.npcs.length===10&&
+      new Set(r.npcs.map(n=>n.id)).size===10&&
+      new Set(r.npcs.map(n=>n.art)).size===10&&
       r.npcs.filter(n=>n.host).length===1&&r.agent.state==='host'&&
       !r.agent.transformed;
     hostFar=hostFar&&Math.abs(r.agent.x-r.x)>520;
@@ -180,13 +186,13 @@ T('jitter is Board 1 +-60, spots shuffled',
     const xs=r.npcs.map(n=>n.x).sort((a,b)=>a-b);
     /* one person per slot, each within the +-60 jitter of it */
     spaced=spaced&&xs.every((x,j)=>Math.abs(x-SLOTS[i][j])<=60)&&
-      gaps(xs).every(g=>g>=349.5)&&xs[0]>=360&&xs[6]<=3900-140;
+      gaps(xs).every(g=>g>=219.5)&&xs[0]>=360&&xs[9]<=3900-140;
     ordinary=ordinary&&r.npcs.every(n=>n.speed>=42&&n.speed<=68&&
       n.target===n.x&&n.pauseT>=0&&n.pauseT<=2);
     const c=r.npcs.find(n=>n.id==='concierge');
     conciergeSlots.add(SLOTS[i].findIndex(s=>Math.abs(c.x-s)<=60));
   }
-  T('B3 F'+i+' 16 spawns: 7 unique, one ordinary host',okAll);
+  T('B3 F'+i+' 16 spawns: 10 unique, one ordinary host',okAll);
   T('B3 F'+i+' host >520 from the start every spawn',hostFar);
   T('B3 F'+i+' one per slot, spacing never collapses',spaced);
   T('B3 F'+i+' ordinary patrol speeds, no tell',ordinary);
@@ -194,7 +200,7 @@ T('jitter is Board 1 +-60, spots shuffled',
     conciergeSlots.size>=3&&hosts.size>=3);
 });
 
-/* --- switchboard return: seven again, host far from the door --- */
+/* --- switchboard return: ten again, host far from the door --- */
 {let okAll=true,hostFar=true;
  for(let k=0;k<6;k++){
   const g=game([],1),r=g.run();r.x=r.doorX;agent(g,400);
@@ -205,23 +211,24 @@ T('jitter is Board 1 +-60, spots shuffled',
     click(g.buttons().find(e=>e.className.includes('b3-jack')&&
       e.innerHTML.includes('>'+want+'<')));}
   const r2=g.run();
-  okAll=okAll&&!!r2&&r2.patched&&r2.npcs.length===7&&
-    new Set(r2.npcs.map(n=>n.art)).size===7;
+  okAll=okAll&&!!r2&&r2.patched&&r2.npcs.length===10&&
+    new Set(r2.npcs.map(n=>n.art)).size===10;
   hostFar=hostFar&&Math.abs(r2.agent.x-r2.doorX)>520;
  }
- T('post-patch respawn: seven unique people',okAll);
+ T('post-patch respawn: ten unique people',okAll);
  T('post-patch host >520 from the maintenance door',hostFar);}
 
-/* --- labels drawn: GUEST three times, no numbers --- */
-{const g=game([],1),r=g.run();r.x=1000;
- r.npcs.forEach((n,i)=>{n.x=620+i*120;n.target=n.x;n.pauseT=9;n.moving=false;});
+/* --- labels drawn: GUEST five times, no numbers --- */
+{const g=game([],1),r=g.run();r.x=1000;r.patched=true; /* door label out of the way */
+ r.npcs.forEach((n,i)=>{n.x=600+i*90;n.target=n.x;n.pauseT=9;n.moving=false;});
  Object.assign(r.agent,{x:r.agent.host.x,state:'trapped',trapT:3,transformed:false});
  TEXTS=[];g.step(1);
  T('role labels only on screen',
-   TEXTS.filter(t=>t==='GUEST').length===3&&
+   TEXTS.filter(t=>t==='GUEST').length===5&&
    TEXTS.filter(t=>t==='HOUSEKEEPING').length===2&&
+   TEXTS.filter(t=>t==='MAINTENANCE').length===1&&
    TEXTS.includes('CONCIERGE')&&TEXTS.includes('BELLHOP')&&
-   !TEXTS.some(t=>/guest0|housekeeping0|GUEST 0|GUEST0/i.test(t)));}
+   !TEXTS.some(t=>/guest0|housekeeping0|maintenance0|GUEST 0|GUEST0/i.test(t)));}
 
 /* --- intercept and re-possession have real people to take --- */
 function makeState(i,px,agentX,opts){
@@ -232,7 +239,7 @@ function makeState(i,px,agentX,opts){
       role:CAST[j].role,phase:0,target:x,pauseT:99,speed:50,moving:false,host:false})),
     hides:L.grates.map(x=>({x})),trace:0,hunted:false,noise:null,proj:null,
     throws:2,code:{on:false,charge:100},working:false,freed:false,
-    upgraded:false,pointBlank:false,trap:'place',margin:40,
+    upgraded:false,pointBlank:false,trap:'place',margin:40,peopleOnFloor:true,
     intercept:{finalX:L.phoneX},dash:0,cooldown:0,sprintT:0,caught:false,
     events:[],onEvent:n=>S.events.push(n)};
   E.possess(S,S.people[0]);
@@ -255,7 +262,7 @@ function makeState(i,px,agentX,opts){
     S.agent.state==='glitch'&&Math.abs(S.agent.glitchT-1.1)<1e-9&&
     S.cooldown===2.5&&S.people.filter(n=>n.host).length===1);
   /* nobody in the band: he glitches in ahead, still never closer
-     than 420 - seven people make this the rare case, not the rule */
+     than 420 - ten people make this the rare case, not the rule */
   const S2=makeState(i,L.slots[2]+80,L.slots[2]-220);
   S2.people.forEach((n,j)=>{if(j>0)n.x=3600;});S2.dash=2000;
   E.updateIntercept(S2,1/60);
@@ -267,7 +274,7 @@ function makeState(i,px,agentX,opts){
   for(let x=120;x<L.phoneX-590;x+=20){all++;
     if(L.slots.some(s=>s>=x+420&&s<=x+760&&s<=L.phoneX-140))hit++;}
   T('B3 F'+i+' intercept band usually holds a real person ('+
-    Math.round(100*hit/all)+'%)',hit/all>=0.55);
+    Math.round(100*hit/all)+'%)',hit/all>=0.9);
   /* patrol re-possession: lost and far, he becomes someone far */
   const S3=makeState(i,1200,300,{state:'patrol',dir:-1,lostT:3,target:300});
   S3.player.moving=false;S3.player.sprinting=false;
@@ -277,6 +284,37 @@ function makeState(i,px,agentX,opts){
     S3.agent.host!==was&&Math.abs(S3.agent.x-1200)>520&&
     S3.agent.state==='host'&&S3.people.filter(n=>n.host).length===1);
 });
+
+/* --- peopleOnFloor: long patrol never thins the hotel --- */
+[1,2,3,4].forEach(i=>{
+  [['host',false],['patrol',true]].forEach(([st,tr])=>{
+    const S=makeState(i,1950,LAY[i].slots[0],
+      {state:st,transformed:tr,target:LAY[i].slots[0],lostT:0});
+    S.player.hidden=true;S.player.moving=false;S.player.sprinting=false;
+    S.people.forEach(n=>{n.pauseT=0;n.target=n.x;});
+    let lo=1e9,hi=-1e9,travel=0,prev=S.people.map(n=>n.x);
+    for(let k=0;k<12000;k++){ /* 10 minutes at dt .05 */
+      E.updatePeople(S,.05);E.updateAgent(S,.05);
+      S.people.forEach((n,j)=>{lo=Math.min(lo,n.x);hi=Math.max(hi,n.x);
+        travel+=Math.abs(n.x-prev[j]);prev[j]=n.x;});
+      lo=Math.min(lo,S.agent.x);hi=Math.max(hi,S.agent.x);
+    }
+    T('B3 F'+i+' 10min '+st+' patrol: all ten + Agent stay 40..3860 ('+
+      Math.round(lo)+'..'+Math.round(hi)+'), still moving',
+      lo>=40&&hi<=3860&&S.people.length===10&&travel>20000&&
+      S.people.every(n=>n.target>=40&&n.target<=3860));
+  });
+});
+T('Board 3 sets peopleOnFloor, Board 1 does not',
+  b3src.includes('peopleOnFloor:true')&&
+  !read('js/game.js').includes('peopleOnFloor'));
+{const S=makeState(1,40,65,{state:'chase',transformed:true,lastSeen:40,dir:-1});
+ S.player.moving=false;S.player.sprinting=false;E.updateAgent(S,.05);
+ T('on-floor bound still lets him touch-catch at the edge',
+   S.caught&&S.events.includes('caught'));}
+T('grates exact and unchanged',
+  [1,2,3,4].map(i=>LAY[i].grates.join()).join('|')===
+  '650,1350,2000,2750,3400|600,1250,1850,2550,3250|700,1400,2050,2900,3500|600,1300,1950,2700,3400');
 
 /* --- full sprint still opposed, rules untouched --- */
 [1,2,3,4].forEach(i=>{const L=LAY[i];
@@ -289,20 +327,22 @@ function makeState(i,px,agentX,opts){
     if(S.events.slice(b).includes('intercept')){
       hit={gap:S.agent.x-S.player.x,state:S.agent.state};break;}
   }
-  T('B3 F'+i+' door sprint intercepted fair with seven people',
+  T('B3 F'+i+' door sprint intercepted fair with ten people',
     !!hit&&hit.gap>=420&&hit.state==='glitch');});
 T('chase/Trace/heat/intercept/decoy numbers unchanged',
   E.RULES.agentChase===297&&E.RULES.agentHunted===216&&E.RULES.sprint===296&&
   E.RULES.walk===182&&E.RULES.hostSpawnDist===520&&E.RULES.decoyGate===150&&
   E.RULES.trapTime===4.5&&E.RULES.decoysPerFloor===2&&
   E.RULES.hideBypassDist===560&&E.dashLimit({trace:0})===1400&&
-  Math.abs(E.dashLimit({trace:100})-430)<0.01);
+  Math.abs(E.dashLimit({trace:100})-430)<0.01&&E.RULES.touchDist===30&&
+  [1,2,3,4].map(i=>E.tune({floor:i}).sight).join()=== '320,340,370,350'&&
+  E.RULES.traceBase===0.5&&E.RULES.traceSprint===0.9);
 T('grates/switchboard/Capability wiring kept',
   b3src.includes("trap:'place'")&&b3src.includes('nearestGrate')&&
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes('completeBoard(3)'));
-T('v117 version/cache',idx.includes('VERSION v117')&&sw.includes('jack-in-v117')&&
-  idx.includes('js/board3.js?v=117')&&idx.includes('js/npc-sprites.js?v=117'));
+T('v118 version/cache',idx.includes('VERSION v118')&&sw.includes('jack-in-v118')&&
+  idx.includes('js/board3.js?v=118')&&idx.includes('js/npc-sprites.js?v=118'));
 
 console.log('board3-npcs '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));

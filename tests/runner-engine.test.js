@@ -79,6 +79,25 @@ for(const mode of ['door','place']){
 {const S=state({freed:true});S.agent.x=1005;E.updateAgent(S,.05);
  T('Freed cannot be touched',Math.abs(S.agent.x-S.player.x)>=46&&!S.caught);}
 
+/* peopleOnFloor is opt-in: Board 1 walk-off patrol unchanged */
+{const real=Math.random;let seq=[];
+ Math.random=()=>seq.length?seq.shift():0.5;
+ try{
+  const S=state();S.people[0].pauseT=0;seq=[0,0.1,0.1];
+  E.updatePeople(S,.05);
+  T('no flag (Board 1): ordinary patrol still walks off (-120)',
+    S.people[0].target===-120);
+  const S2=state({peopleOnFloor:true});S2.people[0].pauseT=0;seq=[0,0.5];
+  E.updatePeople(S2,.05);
+  T('peopleOnFloor: same moment picks an on-floor target',
+    S2.people[0].target>=180&&S2.people[0].target<=S2.world-180);
+  const S3=state({peopleOnFloor:true});
+  S3.people[0].x=-90;S3.people[0].target=-120;S3.people[0].pauseT=0;
+  E.updatePeople(S3,.05);
+  T('peopleOnFloor: stray person bounded back, no teleport re-enter',
+    S3.people[0].x>=40&&S3.people[0].target>=180);
+ }finally{Math.random=real;}}
+
 /* both boards use it; rules are not duplicated in board files */
 const g=fs.readFileSync(path.join(R,'js/game.js'),'utf8');
 const b=fs.readFileSync(path.join(R,'js/board3.js'),'utf8');
@@ -95,5 +114,6 @@ for(const [name,src] of [['Board1',g],['Board3',b]]){
 T('Board1 decoys full every floor, capture included',!g.includes('carryThrows')&&
   g.includes('throwsLeft=E.RULES.decoysPerFloor'));
 T('hotel spawn spots shuffled',b.includes("shuffle(b3Layout(run.floor.id).slots.slice())")&&b.includes('E.pickHost'));
+T('peopleOnFloor Board 3 only',b.includes('peopleOnFloor:true')&&!g.includes('peopleOnFloor'));
 T('Board 2 untouched style',!fs.readFileSync(path.join(R,'js/board2.js'),'utf8').includes('XtrixRunner.updateAgent'));
 console.log(`runner-engine ${n-f}/${n}`);process.exit(f?1:0);

@@ -111,13 +111,13 @@
      objective, and its phone leg is long enough to be opposed. */
   var B3_LAYOUTS={
     1:{world:3900,doorX:2350,phoneX:3780,grate:'stone',grates:[650,1350,2000,2750,3400],
-       terms:[900,1700,3050],cams:[{x:1050,ph:0},{x:1800,ph:2.2},{x:3100,ph:4.1}],slots:[420,940,1510,2000,2570,3060,3620]},
+       terms:[900,1700,3050],cams:[{x:1050,ph:0},{x:1800,ph:2.2},{x:3100,ph:4.1}],slots:[420,780,1130,1490,1840,2200,2550,2910,3260,3620]},
     2:{world:3900,doorX:2150,phoneX:3800,grate:'guest',grates:[600,1250,1850,2550,3250],
-       terms:[900,1600,2900],cams:[{x:1050,ph:1.1},{x:2350,ph:3.2},{x:3450,ph:5.0}],slots:[450,980,1460,2050,2520,3120,3650]},
+       terms:[900,1600,2900],cams:[{x:1050,ph:1.1},{x:2350,ph:3.2},{x:3450,ph:5.0}],slots:[450,800,1170,1510,1880,2220,2590,2930,3300,3650]},
     3:{world:3900,doorX:2500,phoneX:3820,grate:'stone',grates:[700,1400,2050,2900,3500],
-       terms:[1000,1750,3200],cams:[{x:1200,ph:.6},{x:2250,ph:2.8},{x:3300,ph:4.7}],slots:[430,930,1520,1990,2590,3060,3600]},
+       terms:[1000,1750,3200],cams:[{x:1200,ph:.6},{x:2250,ph:2.8},{x:3300,ph:4.7}],slots:[440,780,1150,1490,1860,2200,2570,2910,3280,3620]},
     4:{world:3900,doorX:2250,phoneX:3790,grate:'roof',grates:[600,1300,1950,2700,3400],
-       terms:[950,1650,3050],cams:[{x:1100,ph:0},{x:2150,ph:2.4},{x:3200,ph:4.4}],slots:[460,990,1490,2060,2530,3100,3630]}};
+       terms:[950,1650,3050],cams:[{x:1100,ph:0},{x:2150,ph:2.4},{x:3200,ph:4.4}],slots:[460,810,1160,1520,1870,2230,2580,2940,3290,3630]}};
   function b3Layout(id){return B3_LAYOUTS[id]||B3_LAYOUTS[1];}
   function b3Props(id){var L=b3Layout(id);return {
     terms:L.terms.map(function(x){return {x:x,hacked:false};}),
@@ -194,7 +194,7 @@
          the Capability program being done is not THROW+ ownership. */
       upgraded:!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus')),
       pointBlank:!!(root.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),trap:'place',
-      margin:40,intercept:{finalX:run.phoneX},dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0,caught:false,
+      margin:40,peopleOnFloor:true,intercept:{finalX:run.phoneX},dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0,caught:false,
       onEvent:function(name,S){syncEngine(S);
         if(name==='glitch'){run.msg='⚠ —';sfx('warn');}
         else if(name==='agent'){run.msg='⚠ AGENT';sfx('warn');}
@@ -229,31 +229,41 @@
   function withEngine(fn){var S=engineState(),r=fn(S);syncEngine(S);return r;}
   function cutTrace(n){withEngine(function(S){E.cutTrace(S,n);});}
   function possess3(n){withEngine(function(S){E.possess(S,n);});}
-  /* Hotel people patrol like Board 1 workers (D.L., Dec 14 2026:
-     seven unique people a floor, no clones). id/art are internal
-     only - the label over a person stays the role (GUEST,
-     HOUSEKEEPING), never which guest. One lane, as before: lanes
-     would change who reads as reachable, and nothing here needs
-     that fairness change. h is only the fallback if a sprite entry
-     carries no height; the draw prefers the sprite's own h.
-     Slots are Board 1's spread on 3900 (420 to 3620, about 533
-     apart) with small per-floor offsets, shuffled so no role owns
-     a spot (fixed spots made the post-patch host a learnable tell),
-     jittered +-60 like Board 1. Every slot +-60 stays inside the
-     360..world-140 clamp, so the clamp never collapses spacing;
-     the tightest slot gap is 470, so even worst-case jitter keeps
-     neighbours 350 apart. The engine picks a random ordinary host
-     >520px away, and seven people leave it real candidates at the
-     start, at the maintenance door, and for re-possession and the
-     sprint intercept. */
+  /* Hotel people (D.L., Dec 15 2026: "On lvl 3, I believe we
+     need more NPCs"): TEN unique people a floor, no clones -
+     Guest 04, Guest 05 and Maintenance join the seven. Seven on
+     3900 was about two people per 1100px screen, and ordinary
+     patrol could walk people off the floor, leaving sparse
+     stretches; peopleOnFloor above keeps the hotel populated
+     (Board 1 does not set it, so its walk-off patrol is exactly
+     as before). id/art are internal only - the label over a
+     person stays the role (GUEST, HOUSEKEEPING, MAINTENANCE),
+     never which guest. One lane, as before: lanes would change
+     who reads as reachable, and nothing here needs that fairness
+     change. h is only the fallback if a sprite entry carries no
+     height; the draw prefers the sprite's own h.
+     Slots run about 420 to 3650, 340-370 apart (about three
+     people per screen) with small per-floor offsets, shuffled so
+     no role owns a spot (fixed spots made the post-patch host a
+     learnable tell), jittered +-60 like Board 1. Every slot +-60
+     stays inside the 360..world-140 clamp, so the clamp never
+     collapses spacing; even worst-case jitter keeps neighbours
+     220 apart. The engine picks a random ordinary host >520px
+     away, and ten people leave it real candidates at the start,
+     at the maintenance door, and for re-possession and the
+     sprint intercept. Sight, speeds, Trace, capture, grates,
+     decoys and the switchboard are untouched. */
   var B3_CAST=[
     {id:'concierge',role:'CONCIERGE',art:'concierge',h:184},
     {id:'bellhop',role:'BELLHOP',art:'bellhop',h:182},
     {id:'guest01',role:'GUEST',art:'guest',h:180},
     {id:'guest02',role:'GUEST',art:'guest02',h:180},
     {id:'guest03',role:'GUEST',art:'guest03',h:180},
+    {id:'guest04',role:'GUEST',art:'guest04',h:179},
+    {id:'guest05',role:'GUEST',art:'guest05',h:181},
     {id:'housekeeping01',role:'HOUSEKEEPING',art:'housekeeping',h:178},
-    {id:'housekeeping02',role:'HOUSEKEEPING',art:'housekeeping02',h:178}];
+    {id:'housekeeping02',role:'HOUSEKEEPING',art:'housekeeping02',h:178},
+    {id:'maintenance01',role:'MAINTENANCE',art:'maintenance',h:180}];
   function spawnHotel(startX){
     var slots=shuffle(b3Layout(run.floor.id).slots.slice());
     run.npcs=B3_CAST.map(function(c,i){
@@ -718,7 +728,7 @@
          soles on y330 beside the ~187px Runner, walk bob and mirror
          as Board 1. CODE: green ordinary / red-white host silhouette,
          labels and reveal unchanged - the label is the role only, so
-         three guests never read as numbered suspects. Missing or
+         five guests never read as numbered suspects. Missing or
          loading art still falls back flat. */
       var spr=root.XtrixNpcSprites&&root.XtrixNpcSprites[n.art];
       var hotelArt=[n.art,(spr&&spr.h)||n.h||180];
@@ -728,7 +738,7 @@
           -Math.abs(Math.sin(n.phase||0))*3);
       if(!painted){
         g.save();g.translate(nx,ry);g.scale(n.dir,1);
-        g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='CONCIERGE'?'#5b2333':'#333a45';
+        g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':'#333a45';
         g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
         g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();
         g.fillStyle='#1a1a1a';g.fillRect(-11,-128,22,8);

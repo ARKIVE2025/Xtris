@@ -18,16 +18,16 @@ const sandbox={console,document:{createElement:()=>({getContext:()=>ctx([])})},
 sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(npcJs,sandbox);
 const S=sandbox.XtrixNpcSprites,N=sandbox.XtrixNpc;
 
-/* art: twelve people (v97 adds guest02, guest03, housekeeping02 so
-   Board 3 has seven unique people, no clones), idle+walk, real WebP,
+/* art: fifteen people (Dec 15 adds guest04, guest05, maintenance so
+   Board 3 has ten unique people, no clones), idle+walk, real WebP,
    spec heights, sane size. Missing new keys fail by name, nothing
    else in this suite depends on them. */
-ok(Object.keys(S).sort().join()=== 'bellhop,concierge,guest,guest02,guest03,housekeeping,housekeeping02,office01,office02,office03,office05,security01','twelve people');
-['guest02','guest03','housekeeping02'].forEach(k=>
+ok(Object.keys(S).sort().join()=== 'bellhop,concierge,guest,guest02,guest03,guest04,guest05,housekeeping,housekeeping02,maintenance,office01,office02,office03,office05,security01','fifteen people');
+['guest02','guest03','housekeeping02','guest04','guest05','maintenance'].forEach(k=>
   ok(!!S[k],'ART MISSING: js/npc-sprites.js key '+k));
 ok([S.office01.h,S.office02.h,S.office03.h,S.office05.h,S.security01.h,S.bellhop.h,S.concierge.h,S.housekeeping.h,S.guest.h].join()===
   '111,110,109,108,113,182,184,178,180','per-person heights');
-ok(['guest02','guest03','housekeeping02'].every(k=>S[k]&&S[k].h>=168&&S[k].h<=192),
+ok(['guest02','guest03','housekeeping02','guest04','guest05','maintenance'].every(k=>S[k]&&S[k].h>=168&&S[k].h<=192),
   'ART MISSING/height: new hotel people at honest scale');
 ok(new Set(Object.values(S).map(p=>p.idle.src)).size===Object.keys(S).length&&
    new Set(Object.values(S).map(p=>p.walk.src)).size===Object.keys(S).length,
@@ -91,7 +91,9 @@ ok(b3.includes("{id:'concierge',role:'CONCIERGE',art:'concierge',h:184}")&&
   b3.includes("{id:'guest01',role:'GUEST',art:'guest',h:180}")&&
   b3.includes("art:'guest02'")&&b3.includes("art:'guest03'")&&
   b3.includes("{id:'housekeeping01',role:'HOUSEKEEPING',art:'housekeeping',h:178}")&&
-  b3.includes("art:'housekeeping02'"),'seven unique hotel people, role-only labels');
+  b3.includes("art:'housekeeping02'")&&b3.includes("art:'guest04'")&&
+  b3.includes("art:'guest05'")&&b3.includes("role:'MAINTENANCE',art:'maintenance'")&&
+  b3.includes('peopleOnFloor:true'),'ten unique hotel people, role-only labels, on-floor');
 ok(b3.includes("(spr&&spr.h)||n.h||180"),'draw prefers the sprite own height');
 ok(b3.includes('XtrixNpc.draw(g,hotelArt[0]')&&b3.includes('hotelArt[1],1,'),'hotel painted draw');
 ok(b3.includes('ry=H-90')&&420-90===330,'soles y330');

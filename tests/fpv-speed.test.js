@@ -72,7 +72,7 @@ T('capability cinematic, no steps',B.level('build').steps.length===0&&B.CAP_SCEN
 const b2=read('js/board2.js'),eng=read('js/runner-engine.js');
 T('locked chip rendered, not a button',b2.includes("el('div','cap-locked')"));
 T('engine never reads faster run',!/faster-run|FASTER RUN/.test(eng));
-T('v117 version/cache',idx.includes('VERSION v117')&&sw.includes("jack-in-v117"));
+T('v118 version/cache',idx.includes('VERSION v118')&&sw.includes("jack-in-v118"));
 
 console.log('fpv-speed '+(n-f)+'/'+n);
 process.exit(f?1:0);
