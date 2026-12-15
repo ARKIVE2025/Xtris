@@ -606,3 +606,8 @@ Each note should include:
 
 - D.L.: simple passcode splash until official launch TBA; code given to chosen players. Poster art, XTRIX, HE KNOWS YOU ARE INSIDE · LAUNCH TBA, access code entry (session remembered). Determined bypass acknowledged by D.L.
 - SW `jack-in-v109`, version v109. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 20:30 CST - Bruno - XTRIX splash Matrix code rain (ARKIVE2025/Xtris)
+
+- D.L.: add Matrix code background animation to splash gate. Canvas code rain behind poster, stops/removes on unlock.
+- SW `jack-in-v110`, version v110. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
