@@ -601,3 +601,8 @@ Each note should include:
 
 - D.L. approved mockup: removed WHAT YOU CAN BECOME, PROGRESSION/CAPABILITIES header, level badges, state pills, stat lines.
 - SW `jack-in-v108`, version v108. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 20:25 CST - Bruno - XTRIX splash gate + poster (ARKIVE2025/Xtris)
+
+- D.L.: simple passcode splash until official launch TBA; code given to chosen players. Poster art, XTRIX, HE KNOWS YOU ARE INSIDE · LAUNCH TBA, access code entry (session remembered). Determined bypass acknowledged by D.L.
+- SW `jack-in-v109`, version v109. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
