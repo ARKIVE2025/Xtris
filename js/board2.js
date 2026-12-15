@@ -12,8 +12,8 @@
   function S(o){return o;}
   var LEVELS=[
    {id:'files',no:1,name:'FILES',art:'files',accent:'#59b7ff',
-    intro:'You made it out. Now learn where everything lives.',
-    done:'Archive clean. You can find your way around a computer.',
+    intro:'OPERATOR: The XTRIX is broken in places. You are going to help rebuild it. First mission: the Archive — where every file in the world lives. Fix it, and the world gets stronger.',
+    done:'ARCHIVE RESTORED ✓ The XTRIX remembers where everything lives because of you.',
     steps:[
      S({teach:'Think of a computer like a house. Folders are rooms. Writing lives in the documents room — so you always know where to look.',
         q:'The manifest is a text file. Which folder door do you open?',
@@ -44,8 +44,8 @@
         out:'Backup saved: ship/backups/manifest-copy.txt'})
     ]},
    {id:'terminal',no:2,name:'TERMINAL',art:'terminal',accent:'#46ff7a',
-    intro:'No doors to tap in here. The computer does what you say.',
-    done:'You spoke to the machine directly, and it listened.',
+    intro:'OPERATOR: Next sector — the Terminal, the voice of the XTRIX itself. Learn to speak to it and you can open gates no key can.',
+    done:'TERMINAL ONLINE ✓ The XTRIX listens to you now.',
     steps:[
      S({teach:'The terminal is how you talk to the computer by typing. pwd means where am I? — always ask that first so you do not get lost.',
         q:'First gate: where are you?',options:['ls','pwd','cat log.txt','mkdir ship'],answer:'pwd',
@@ -70,8 +70,8 @@
         out:'$ cd ..\n$ cat documents/manifest-copy.txt\nMANIFEST FOUND. GATE OPEN.'})
     ]},
    {id:'code',no:3,name:'CODE',art:'code',accent:'#37e0ff',
-    intro:'Empty room. No exit — until you write one.',
-    done:'You changed the world with words.',
+    intro:'OPERATOR: Last sector — a blank room inside the XTRIX. Nothing here yet. You will build the door yourself, with words. This is how the world gets made.',
+    done:'SECTOR BUILT ✓ You did not just play in the XTRIX — you changed it.',
     steps:[
      S({teach:'Websites are built with labels called tags. <h1> means big title starts here and </h1> means title ends.',
         q:'Put a sign on the wall.',
@@ -391,12 +391,12 @@
   function lessonCard(L,st,onOption,extraCls){
     var card=el('div','b2-card'+(extraCls?' '+extraCls:''));card.style.setProperty('--a',L.accent);
     if(session.feedback){card.classList.add('b2-feedback');
-      card.appendChild(el('span','b2-kicker','★ +100 XP · LEVEL '+(session.idx+1)+' CLEAR'));
+      card.appendChild(el('span','b2-kicker','★ SECTOR REPAIRED · WORLD '+Math.round((session.idx+1)/L.steps.length*100)+'% RESTORED'));
       card.appendChild(el('pre','b2-out',session.feedback));
       var cont=el('button','b2-primary',session.idx+1>=L.steps.length?'BACK TO THE CHAIR':'CONTINUE ▶');
       cont.addEventListener('click',nextStep);card.appendChild(cont);
     }else{
-      card.appendChild(el('span','b2-kicker','🎮 MISSION '+(session.idx+1)+' / '+L.steps.length+' · ★ '+(session.idx*100)+' XP'));
+      card.appendChild(el('span','b2-kicker','🎮 REBUILD THE XTRIX · MISSION '+(session.idx+1)+' / '+L.steps.length+' · WORLD '+Math.round(session.idx/L.steps.length*100)+'% RESTORED'));
       card.appendChild(el('p','b2-teach',st.teach));
       card.appendChild(el('h2','',root.XtrixBoard2Live&&session.live?
         XtrixBoard2Live.question(session.live,session.idx,st.q):st.q));
@@ -691,7 +691,7 @@
       scene.addEventListener('click',advance);
       main.appendChild(scene);
       var card=capCard('cap-teach-card');
-      card.appendChild(el('span','b2-kicker','🎮 MISSION '+(session.idx+1)+' / '+L.steps.length+' · ★ '+(session.idx*100)+' XP'));
+      card.appendChild(el('span','b2-kicker','🎮 REBUILD THE XTRIX · MISSION '+(session.idx+1)+' / '+L.steps.length+' · WORLD '+Math.round(session.idx/L.steps.length*100)+'% RESTORED'));
       card.appendChild(el('p','b2-teach',sc.line));
       var row=el('div','cap-actions');
       row.appendChild(capBtn(session.capIdx+1<teach.length?'NEXT ▶':

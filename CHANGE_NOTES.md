@@ -581,3 +581,8 @@ Each note should include:
 
 - D.L.: button next to settings returns screen to fullscreen or normal. ⛶ toggle left of ⚙, requestFullscreen/exitFullscreen.
 - SW `jack-in-v104`, version v104. Files: `js/settings-sfx.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 20:10 CST - Bruno - XTRIX Board 2 storyline: rebuild the XTRIX (ARKIVE2025/Xtris)
+
+- D.L.: clarify storyline/mission; player should feel gameplay improves the XTRIX (our Matrix). Files=Archive restored, Terminal=voice of XTRIX online, Code=build a sector with words. Mission header shows WORLD % RESTORED; completion confirms world changed because of player. Capability unchanged.
+- SW `jack-in-v105`, version v105. Files: `js/board2.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
