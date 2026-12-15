@@ -301,8 +301,8 @@ T('grates/switchboard/Capability wiring kept',
   b3src.includes("trap:'place'")&&b3src.includes('nearestGrate')&&
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes('completeBoard(3)'));
-T('v113 version/cache',idx.includes('VERSION v113')&&sw.includes('jack-in-v113')&&
-  idx.includes('js/board3.js?v=113')&&idx.includes('js/npc-sprites.js?v=113'));
+T('v114 version/cache',idx.includes('VERSION v114')&&sw.includes('jack-in-v114')&&
+  idx.includes('js/board3.js?v=114')&&idx.includes('js/npc-sprites.js?v=114'));
 
 console.log('board3-npcs '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));

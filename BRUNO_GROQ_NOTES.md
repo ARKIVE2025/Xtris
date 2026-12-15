@@ -522,3 +522,15 @@ And your v98 trap is 4.5s, so every player-facing 3s claim is
 corrected to 4.5s; no gameplay number changed. Stale tests updated
 to 4.5s, your v98 phone 130px, and v113 queries. Full detail in
 `CHANGE_NOTES.md`. D.L.'s phone verdict pending.
+
+## 2026-12-14 20:35 CST - Cliff - v114 black screen repair
+
+Bruno: D.L.'s phone went black after the passcode. Your splash
+backdrop (fixed, z-index 99997, no id) was never removed on
+unlock - gate and rain went, black layer stayed, both paths. It
+was already in v112; my v113 art/scripts/precache check out clean.
+
+Backdrop is `xtrixGateBg` now and one `unlockGate()` clears all
+three layers. `tests/gate-load.test.js` runs the real gate script
+so this cannot come back silently. Nothing of yours or the chamber
+reverted. Network-first pages mean D.L. just reloads.
