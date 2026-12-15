@@ -571,3 +571,8 @@ Each note should include:
 
 - D.L.: agents turn around at screen end; they should walk off, helping regeneration. Workers often target beyond the edge, walk off, re-enter far from player. Agent patrol likewise walks off; once off-screen he repossesses someone far (>520px), old host re-enters opposite side. Chase/seek/decoy unchanged.
 - SW `jack-in-v102`, version v102. Files: `js/runner-engine.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 19:55 CST - Bruno - XTRIX Act 2 story panel: Runner in Chair, Operator loading (ARKIVE2025/Xtris)
+
+- D.L.: 1→2 graphic did not represent storyline. New cinematic panel: Runner reclined in the Chair, cables connected, Operator at monitors loading next level/skill. Replaced t12 in js/story-art.js.
+- SW `jack-in-v103`, version v103. Files: `js/story-art.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
