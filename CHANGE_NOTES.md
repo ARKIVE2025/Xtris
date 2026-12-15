@@ -591,3 +591,8 @@ Each note should include:
 
 - iPhone Safari has no page fullscreen API; button failed silently. Webkit fallback, caught rejection, icon flips to ✕ in fullscreen, iPhone tap shows Share → Add to Home Screen note.
 - SW `jack-in-v106`, version v106. Files: `js/settings-sfx.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 20:15 CST - Bruno - XTRIX capability ladder on start page (ARKIVE2025/Xtris)
+
+- D.L. approved suggestion: graphical CAPABILITY LADDER LVL1 THROW, LVL2 THROW+ trap 4.5s, LVL3 POINT-BLANK, LVL4 FASTER RUN coming, LVL5 ??? coming. Cards light up ✓ YOURS when owned.
+- SW `jack-in-v107`, version v107. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
