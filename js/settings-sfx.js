@@ -205,6 +205,18 @@
   var btn=document.createElement('button');
   btn.id='xtrixSettingsBtn';btn.type='button';btn.textContent='⚙';
   btn.setAttribute('aria-label','Settings');btn.setAttribute('aria-expanded','false');
+  var fsBtn=document.createElement('button');
+  fsBtn.id='xtrixFsBtn';fsBtn.type='button';fsBtn.textContent='⛶';
+  fsBtn.setAttribute('aria-label','Toggle fullscreen');
+  fsBtn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 110px);z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:19px;line-height:1;cursor:pointer';
+  fsBtn.addEventListener('click',function(){
+    if(document.fullscreenElement){document.exitFullscreen();}
+    else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen();}
+  });
+  document.addEventListener('fullscreenchange',function(){
+    fsBtn.textContent=document.fullscreenElement?'⛶':'⛶';
+    fsBtn.setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen');
+  });
 
   var panel=document.createElement('div');
   panel.id='xtrixSettings';panel.className='hidden';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Settings');
@@ -216,7 +228,7 @@
 
   function mount(){
     if(!document.body)return;
-    document.body.appendChild(btn);document.body.appendChild(panel);
+    document.body.appendChild(fsBtn);document.body.appendChild(btn);document.body.appendChild(panel);
     var musicBox=panel.querySelector('#xsMusic'),sfxBox=panel.querySelector('#xsSfx'),vibBox=panel.querySelector('#xsVib'),liveBox=panel.querySelector('#xsLiveOperator');
     sfxBox.checked=sfxOn;vibBox.checked=vibOn;liveBox.checked=liveOperatorOn;
     function syncMusic(){

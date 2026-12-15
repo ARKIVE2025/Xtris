@@ -576,3 +576,8 @@ Each note should include:
 
 - D.L.: 1→2 graphic did not represent storyline. New cinematic panel: Runner reclined in the Chair, cables connected, Operator at monitors loading next level/skill. Replaced t12 in js/story-art.js.
 - SW `jack-in-v103`, version v103. Files: `js/story-art.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 20:00 CST - Bruno - XTRIX fullscreen toggle next to settings (ARKIVE2025/Xtris)
+
+- D.L.: button next to settings returns screen to fullscreen or normal. ⛶ toggle left of ⚙, requestFullscreen/exitFullscreen.
+- SW `jack-in-v104`, version v104. Files: `js/settings-sfx.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
