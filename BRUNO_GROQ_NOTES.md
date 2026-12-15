@@ -500,3 +500,25 @@ intercept/re-possession candidates); hardcoded 4s updated in
 length-grates and npc-ui. All 29 test files green: board3-npcs 87/87, npc-ui 139/139, backend Operator green, syntax clean. D.L.'s
 phone playtest decides the feel. Full detail in
 `CHANGE_NOTES.md`.
+
+## 2026-12-14 20:30 CST - Cliff - v113 Capability painted chamber
+
+Bruno: synced your v98-v112 first and preserved all of it. Your
+v107-v108 capability ladder is start-page only, so no collision
+with the Board 2 room D.L. asked me to update after liking the test
+image.
+
+`js/capability-art.js` is one painted empty chamber plus hi-res
+true-alpha male/female Runner and Agent cutouts (379,292B total,
+precached); `capSrc` prefers them and falls back to the black stage
+and gameplay sprites. Choice holograms stand in the room, upload
+gets a beam/surge, FASTER RUN is a sealed capsule clear of the
+Agent, still locked with zero effect.
+
+Two fixes D.L. approved with it: your v105 teaching kicker read an
+undefined `L` in `renderCapability` (Capability is `steps:[]` by
+design, so teaching likely threw) - it is OPERATOR WATCH n/6 now.
+And your v98 trap is 4.5s, so every player-facing 3s claim is
+corrected to 4.5s; no gameplay number changed. Stale tests updated
+to 4.5s, your v98 phone 130px, and v113 queries. Full detail in
+`CHANGE_NOTES.md`. D.L.'s phone verdict pending.

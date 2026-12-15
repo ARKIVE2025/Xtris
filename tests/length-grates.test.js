@@ -317,7 +317,7 @@ T('capture price kept',E.RULES.caughtTrace===85&&E.RULES.caughtClock===30);
 /* --- v92-v95 rules untouched --- */
 T('speeds/gates/timings unchanged',
   E.RULES.agentChase===297&&E.RULES.agentHunted===216&&E.RULES.sprint===296&&
-  E.RULES.walk===182&&E.RULES.decoyGate===150&&E.RULES.trapTime===3&&
+  E.RULES.walk===182&&E.RULES.decoyGate===150&&E.RULES.trapTime===4.5&&
   E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0&&
   E.RULES.hideBypassDist===560&&E.RULES.hideBypassMin===4.0&&
   E.RULES.hideExitGrace===2.8&&E.RULES.decoysPerFloor===2&&
@@ -325,7 +325,7 @@ T('speeds/gates/timings unchanged',
 T('v95 capability choice source kept',
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes("XtrixCapabilities.has('pointBlank')")&&
-  idx.includes('VERSION v97')&&sw.includes('jack-in-v97'));
+  idx.includes('VERSION v113')&&sw.includes('jack-in-v113'));
 
 console.log('length-grates '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));

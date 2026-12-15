@@ -16,6 +16,6 @@ ok(css.includes('pointer-events:none'),'vignette never blocks controls');
 /* hotel objective / save / controls kept; running rules are Board 1 (v67) */
 ["xtrix-board3-lines","world:3900,doorX:2350,phoneX:3780","time:75,need:6","time:70,need:8",
  "time:65,need:10","time:60,need:8","state.time-4","E.movePlayer",
- "Math.abs(run.x-run.doorX)<70","Math.abs(run.x-run.phoneX)<70","completeBoard(3)",
+ "Math.abs(run.x-run.doorX)<70","Math.abs(run.x-run.phoneX)<130","completeBoard(3)",
  'id="b3L"','id="b3R"','>ENTER</button>'].forEach(t=>ok(js.includes(t),'unchanged: '+t));
 console.log(`board3-graphics ${n-f}/${n}`);process.exit(f?1:0);

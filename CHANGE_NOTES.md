@@ -616,3 +616,11 @@ Each note should include:
 
 - D.L.: image bigger. Poster 62vh→82vh, 98vw.
 - SW `jack-in-v112`, version v112. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`.
+
+## 2026-12-14 20:30 CST - Cliff - XTRIX Capability painted chamber (ARKIVE2025/Xtris)
+
+- D.L. reviewed the Capability graphics, liked the POINT-BLANK test image, said "Sync. Then update" and approved run/test/build/push. Synced first: Bruno v98-v112 preserved (gamified Chair + trap 4.5s, teach-why, walk-off regeneration, Act 2 panel, fullscreen, rebuild storyline, start-page capability ladder/commercial design, splash gate/poster/code rain). v107-v108 were start-page only, no Capability collision.
+- One painted empty chamber in layers (`js/capability-art.js`): dark broadcast deck, Chair cables far behind, central green light pool, glossy reflective floor, no baked text/people/UI. Hi-res true-alpha cutouts of the existing male/female Runner idle+crouch and Agent idle+walk, shared 960px canvas, so scenes move and both Runners work. Room+cutouts 379,292B, precached. Black stage + gameplay sprites remain the fallback.
+- Every state in the room: intro, HIDE, CODE VISION, THROW, NOISE, THROW+, POINT-BLANK, choice, confirm/claim, try, upload. Light colour per ability, cone, code dust, hologram wipe/flicker, slow camera push, puck trail, trap flash, choice holograms standing in the room, upload beam + floor ring surge. FASTER RUN is a dim sealed capsule at far right, Agent stops clear of it, locked, zero effect. Room tag dropped, panel readable, portrait/short screens and reduced motion kept.
+- Two approved fixes only: v105 teaching kicker referenced an undefined L (Capability steps:[] by design) - now OPERATOR WATCH n/6, no NaN; player-facing trap display corrected 3s to Bruno's current 4.5s everywhere (Chair, flashes, aria, How to Play). Gameplay numbers, choice/save/Chair cycle/Groq/Code white room unchanged. Stale test assertions updated to 4.5s, v98 phone 130px and current version queries, not deleted.
+- SW `jack-in-v113`, version v113. Files: `js/capability-art.js`, `js/board2.js`, `css/board2.css`, `js/game.js`, `js/board3.js`, `js/capabilities.js`, `js/runner-engine.js` (comments), `index.html`, `sw.js`, tests, notes. All suites green; D.L. phone playtest decides likeness, crop, crowding and feel.

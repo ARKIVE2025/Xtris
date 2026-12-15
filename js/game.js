@@ -58,7 +58,7 @@
         else if(name==='agent'){flash('⚠ AGENT','var(--red)');phone('agent');}
         else if(name==='heard')flash('⚠ HE HEARD YOU','var(--amber)');
         else if(name==='out')flash('HE\u2019S OUT','var(--amber)');
-        else if(name==='trapped'){flash('TRAPPED — 3s','var(--green)');phone('hacked');}
+        else if(name==='trapped'){flash('TRAPPED — 4.5s','var(--green)');phone('hacked');}
         else if(name==='bait')flash('HE TOOK THE BAIT','var(--amber)');
         else if(name==='lost')flash('HE LOST YOU','var(--green)');
         else if(name==='intercept'){flash("⚠ HE'S AHEAD",'var(--red)');phone('glitch',true);}
@@ -249,7 +249,7 @@
   }
   /* THROW skill: level 1 from the start it is a basic noise
      decoy. Completing Board 1 earns ONE capability, chosen in the
-     Chair (D.L., Dec 14 2026): THROW+ (the full 3s trap, still
+     Chair (D.L., Dec 14 2026): THROW+ (the full 4.5s trap, still
      needs 150px) or POINT-BLANK (any distance, no trap); Board 3
      earns the other. js/capabilities.js owns ownership - the
      Capability program being done no longer means THROW+.
@@ -266,7 +266,7 @@
     tTBtn.textContent=up?'THROW+':'THROW';
     tTBtn.classList.toggle('upgraded',up);
     tTBtn.setAttribute('aria-label',up?
-      'Throw upgraded decoy — traps him for 3 seconds':
+      'Throw upgraded decoy — traps him for 4.5 seconds':
       'Throw basic decoy — noise only');
   }
   function throwDecoy(){

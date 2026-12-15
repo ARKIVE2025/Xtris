@@ -398,3 +398,121 @@
   .cap-actions{margin-top:6px}
   .cap-actions .b2-primary{min-height:46px}
 }
+
+/* Painted Capability chamber (D.L., Dec 14 2026: liked the test
+   image - "Sync. Then update"). One empty broadcast deck in layers:
+   painting, light cone, code dust, holograms, hi-res cutouts. The
+   black stage above stays as the fallback if the art fails.
+   Light colour follows the ability; FASTER RUN is a dim sealed
+   capsule in the room, clear of the Agent. */
+.cap-scene{--capc:#46ff9a;--caprgb:70,255,154;background:#000}
+.cap-code{--capc:#46ff7a;--caprgb:70,255,122}
+.cap-throw,.cap-noise{--capc:#ffb340;--caprgb:255,179,64}
+.cap-trap{--capc:#5ceeff;--caprgb:92,238,255}
+.cap-pointblank{--capc:#5ceeff;--caprgb:92,238,255}
+.cap-live{--capc:#46ff9a;--caprgb:70,255,154}
+.cap-try-pointBlank{--capc:#5ceeff;--caprgb:92,238,255}
+.cap-room{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:50% 72%;z-index:0;pointer-events:none;animation:capPush 7s ease both}
+@keyframes capPush{from{transform:scale(1.055)}to{transform:scale(1.005)}}
+.cap-cone{position:absolute;z-index:1;left:50%;top:0;bottom:6%;width:min(430px,62vw);
+  transform:translateX(-50%);pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(180deg,rgba(var(--caprgb),.20),rgba(var(--caprgb),.05) 58%,transparent);
+  clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.cap-dust{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.75;
+  background-image:radial-gradient(circle,rgba(var(--caprgb),.85) 1px,transparent 1.6px),
+    radial-gradient(circle,rgba(200,255,225,.6) 1px,transparent 1.5px);
+  background-size:137px 91px,89px 127px;background-position:12px 20px,44px 8px;
+  animation:capDust 9s linear infinite alternate}
+@keyframes capDust{from{background-position:12px 20px,44px 8px}to{background-position:12px -28px,44px 52px}}
+.cap-scene .cap-horizon{display:none}
+.cap-ring{border-color:rgba(var(--caprgb),.8);z-index:1;
+  box-shadow:0 0 18px rgba(var(--caprgb),.4),inset 0 0 28px rgba(var(--caprgb),.18)}
+.cap-scan{background:linear-gradient(180deg,transparent,rgba(var(--caprgb),.85),transparent);z-index:2}
+.cap-panel{border-color:rgba(var(--caprgb),.6);border-left-color:var(--capc);
+  border-radius:8px;background:rgba(0,10,12,.78);max-width:250px;
+  animation:capWipe .65s .15s ease both}
+.cap-panel small{color:var(--capc)}
+.cap-panel b{font-size:1.42rem}
+.cap-panel span{font-size:.7rem}
+@keyframes capWipe{0%{opacity:0;clip-path:inset(0 100% 0 0)}55%{opacity:.65}
+  70%{opacity:.3}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cap-runner{filter:brightness(1.06) contrast(1.03)
+  drop-shadow(0 0 6px rgba(var(--caprgb),.35)) drop-shadow(0 10px 18px rgba(0,0,0,.7))}
+.cap-agent{filter:brightness(1.08) saturate(.85)
+  drop-shadow(0 0 6px rgba(160,240,255,.75)) drop-shadow(0 0 20px rgba(0,200,255,.55))}
+.cap-count{font-size:.92rem;animation:capCountIn .5s ease both}
+@keyframes capCountIn{0%{opacity:0;transform:translateX(-50%) scale(1.7)}
+  100%{opacity:1;transform:translateX(-50%) scale(1)}}
+.cap-trap .cap-door,.cap-throw-trapped .cap-door{animation:capTrapFlash .8s ease both}
+@keyframes capTrapFlash{0%{opacity:0;filter:brightness(2.4) drop-shadow(0 0 34px rgba(92,238,255,.95))}
+  100%{opacity:.88}}
+.cap-throw-flight .cap-puck{filter:brightness(1.3) drop-shadow(0 0 10px rgba(255,200,90,1))
+  drop-shadow(-16px 4px 12px rgba(255,160,20,.75))}
+/* Agent stops clear of the sealed capsule at the far right. */
+.cap-code .cap-agent{left:78%}
+.cap-noise .cap-agent{left:78%}
+@keyframes capToNoise{from{left:78%}to{left:34%}}
+.cap-hide.is-after .cap-agent{animation:capPast 1.5s ease-in-out both}
+@keyframes capPast{from{left:19%}to{left:78%}}
+.cap-live .cap-agent{left:79%}
+@keyframes capChaseNoise{from{left:79%}to{left:var(--land)}}
+.cap-throw .cap-gate-2{left:78%}
+/* Sealed FASTER RUN capsule, in the room like the test image. */
+.cap-locked{top:auto;bottom:9%;right:max(6px,env(safe-area-inset-right));width:66px;
+  min-height:46%;padding:12px 4px 8px;text-align:center;border-radius:36px;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:2px;
+  border:1px solid rgba(120,220,200,.4);background:linear-gradient(180deg,rgba(4,20,20,.55),rgba(2,8,10,.82));
+  box-shadow:inset 0 0 22px rgba(0,0,0,.85),0 0 14px rgba(70,200,190,.12);opacity:.88}
+.cap-locked:before{content:">>>";position:absolute;left:0;right:0;top:16%;
+  font-family:"Share Tech Mono",monospace;font-size:.95rem;letter-spacing:.05em;
+  color:rgba(120,220,200,.42);text-shadow:0 0 10px rgba(70,200,190,.4)}
+.cap-locked small{display:none}
+.cap-locked b{font-size:.72rem;letter-spacing:.08em;line-height:1.15;color:rgba(220,240,230,.85)}
+.cap-locked i{font-size:.5rem;letter-spacing:.06em;color:rgba(255,179,64,.85)}
+/* Choice holograms standing in the room, cards below do the words. */
+.cap-choice-holo{position:absolute;z-index:3;bottom:8%;width:min(190px,30vw);height:72%;
+  transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;padding-top:12px;pointer-events:none;text-align:center;
+  border:1px solid rgba(var(--hc),.65);border-radius:10px;
+  background:linear-gradient(180deg,rgba(var(--hc),.14),rgba(var(--hc),.03) 62%,transparent);
+  box-shadow:0 0 30px rgba(var(--hc),.22),inset 0 0 26px rgba(var(--hc),.10);
+  animation:capWipe .7s ease both}
+.cap-choice-holo-throwPlus{--hc:70,255,154;left:20%}
+.cap-choice-holo-pointBlank{--hc:92,238,255;left:76%;animation-delay:.15s}
+.cap-choice-holo b{font-family:Rajdhani,system-ui,sans-serif;font-size:1.25rem;
+  letter-spacing:.14em;color:#f4fff7;text-shadow:0 0 16px rgba(var(--hc),.8)}
+.cap-choice-holo i{font-style:normal;font-family:"Share Tech Mono",monospace;
+  font-size:.64rem;letter-spacing:.16em;color:rgb(var(--hc))}
+.cap-holo-ring{position:absolute;left:50%;bottom:-4%;width:88%;height:30px;
+  transform:translateX(-50%);border:2px solid rgba(var(--hc),.8);border-radius:50%;
+  box-shadow:0 0 20px rgba(var(--hc),.5),inset 0 0 16px rgba(var(--hc),.25);
+  animation:capPulse 1.6s ease-out infinite}
+/* Upload: beam down onto the Runner, ring surge across the floor. */
+.cap-beam{position:absolute;z-index:5;left:50%;top:0;bottom:7%;width:min(190px,34vw);
+  transform:translateX(-50%);pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(180deg,rgba(var(--caprgb),.5),rgba(var(--caprgb),.14) 70%,transparent);
+  clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);animation:capBeam 1.4s ease both}
+@keyframes capBeam{0%{opacity:0}25%{opacity:1}100%{opacity:.55}}
+.cap-surge{position:absolute;z-index:2;left:50%;bottom:3.2%;width:min(360px,56vw);height:54px;
+  transform:translateX(-50%);border:2px solid rgba(var(--caprgb),.95);border-radius:50%;
+  pointer-events:none;animation:capSurge 1.4s ease-out both}
+@keyframes capSurge{0%{opacity:1;transform:translateX(-50%) scale(.4)}
+  100%{opacity:0;transform:translateX(-50%) scale(2.4)}}
+.cap-mode-unlock .cap-runner{filter:brightness(1.18) contrast(1.03)
+  drop-shadow(0 0 10px rgba(var(--caprgb),.8)) drop-shadow(0 0 34px rgba(var(--caprgb),.5))}
+@media (orientation:portrait){
+  .cap-room{object-position:50% 68%}
+  .cap-locked{width:54px;min-height:38%}
+  .cap-choice-holo{width:34vw}.cap-choice-holo-throwPlus{left:19%}
+  .cap-choice-holo-pointBlank{left:74%}
+  .cap-choice-holo b{font-size:1rem}
+}
+@media (max-height:480px){
+  .cap-locked{bottom:8%;width:58px}
+  .cap-choice-holo b{font-size:1.02rem}
+  .cap-panel b{font-size:1.12rem}
+}
+/* Crouch cutouts carry natural scale on the shared 960px canvas. */
+.cap-hide.is-after .cap-runner{height:88%}
+.cap-hide.is-after .cap-reflection{height:88%}

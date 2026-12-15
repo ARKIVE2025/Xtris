@@ -119,7 +119,7 @@
      a full charge, Trace +1.5/s, the item is never marked; THROW
      THROW is basic noise from level 1, 2 decoys a floor, thrown the
      way you face. Completing Board 1 earns ONE new capability,
-     chosen here: THROW+ (contact traps him for the full 3s, still
+     chosen here: THROW+ (contact traps him for the full 4.5s, still
      needs 150px) or POINT-BLANK (any distance, basic decoy too,
      pass-by, no trap). Board 3 earns the other. The holograms
      demonstrate those rules; gameplay itself is the same code the
@@ -142,23 +142,23 @@
    {id:'noise',no:'CAPABILITY 03',name:'THROW',status:'NOISE IS A DIRECTION',after:'HE TURNS TO THE SOUND',
     specs:['BASIC: THE PUCK MAKES THE NOISE','HE GOES TO IT, NOT TO YOU','WHILE HE IS ON IT, WALK BY'],
     line:'Noise is a direction. He goes to the sound, and while he is on it you can walk straight by him.'},
-   {id:'trap',no:'CAPABILITY 03+',name:'THROW+',status:'NEW — THE TRAP',after:'TRAPPED — 3s',
-    specs:['CONTACT → TRAPPED','FULL 3 SECONDS','STILL NEEDS 150px TO THROW'],
-    line:'Throw plus. Contact traps him for three full seconds. Close in, he still sees it coming.'},
+   {id:'trap',no:'CAPABILITY 03+',name:'THROW+',status:'NEW — THE TRAP',after:'TRAPPED — 4.5s',
+    specs:['CONTACT → TRAPPED','FULL 4.5 SECONDS','STILL NEEDS 150px TO THROW'],
+    line:'Throw plus. Contact traps him for four and a half seconds. Close in, he still sees it coming.'},
    {id:'pointblank',no:'CAPABILITY 04',name:'POINT-BLANK',status:'NEW — HE IS ON YOU',after:'HE TURNS ANYWAY',
     specs:['ANY DISTANCE, BASIC DECOY TOO','HE CHECKS IT · YOU WALK BY','NO TRAP'],
     line:'Point-blank. He is staring at you and the decoy still takes him. No trap — he checks the noise while you walk by.'},
-   {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 3s. RUN.',
+   {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 4.5s. RUN.',
     specs:['TAP A SIDE OF THE DARK','THROWS THE WAY YOU FACE']}
   ];
   /* The two earned capabilities, exactly as the shared engine
      plays them. Each card says what it does AND what it does not. */
   var CAP_CHOICE={
     throwPlus:{id:'throwPlus',scene:'trap',no:'CAPABILITY 03+',name:'THROW+',
-      does:'Contact traps him for the full 3 seconds. He cannot touch you in there.',
+      does:'Contact traps him for the full 4.5 seconds. He cannot touch you in there.',
       not:'Does not work close in — the throw still needs 150px.',
       tryLine:'Your turn. Tap a side of the dark and watch the door take him.',
-      yours:'Three seconds is a head start. Use them.'},
+      yours:'Four and a half seconds is a head start. Use them.'},
     pointBlank:{id:'pointBlank',scene:'pointblank',no:'CAPABILITY 04',name:'POINT-BLANK',
       does:'The decoy works at any distance, even with him on you. He checks the noise and you walk or run straight by.',
       not:'No trap. He checks it, then he is hunting again.',
@@ -466,14 +466,18 @@
     session.capTimers.push(t);
   }
   function capSrc(kind,pose){
-    var d=null;
+    var d=null,art=root.XtrixCapabilityArt;
     if(kind==='runner'){
       var id=runnerId();
+      if(art&&art[id]&&art[id][pose||'idle'])return art[id][pose||'idle'];
       d=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[id]&&root.XtrixRunnerSprites[id][pose||'idle'];
       if(d&&d.src)return d.src;
       return (root.XtrixRunnerArt&&root.XtrixRunnerArt[id])||null; /* portrait fallback */
     }
-    if(kind==='agent')d=root.XtrixAgentSprites&&root.XtrixAgentSprites[pose||'idle'];
+    if(kind==='agent'){
+      if(art&&art.agent&&(art.agent[pose]||art.agent.idle))return art.agent[pose]||art.agent.idle;
+      d=root.XtrixAgentSprites&&root.XtrixAgentSprites[pose||'idle'];
+    }
     else d=root.XtrixPropSprites&&root.XtrixPropSprites[kind];
     return d&&d.src?d.src:null;
   }
@@ -509,12 +513,19 @@
     });
     return wrap;
   }
-  function capScene(sc,after){
+  function capScene(sc,after,mode){
     var th=session.capThrow;
     var d=el('div','cap-scene cap-'+(sc?sc.id:'intro')+(after?' is-after':'')+
       (sc&&sc.id==='live'&&session.capPick?' cap-try-'+session.capPick:'')+
-      (th?' cap-throw-'+th.phase+(th.dir<0?' cap-left':' cap-right'):''));
+      (th?' cap-throw-'+th.phase+(th.dir<0?' cap-left':' cap-right'):'')+(mode?' cap-mode-'+mode:''));
     if(th)d.style.setProperty('--land',th.dir<0?'21%':'79%');
+    /* Painted chamber (D.L. liked the test, Dec 14 2026): empty
+       broadcast deck, Chair cables far behind, glossy floor. The
+       black stage underneath is the fallback if art ever fails. */
+    var roomArt=root.XtrixCapabilityArt&&root.XtrixCapabilityArt.room;
+    if(roomArt){var rm=capImg('cap-room',roomArt);rm.setAttribute('aria-hidden','true');d.appendChild(rm);}
+    d.appendChild(el('div','cap-cone'));
+    d.appendChild(el('div','cap-dust'));
     d.appendChild(el('div','cap-horizon'));
     d.appendChild(el('div','cap-ring'));
     d.appendChild(el('div','cap-scan'));
@@ -528,7 +539,6 @@
     });
     if(sc){
       d.appendChild(capPanel(sc,after));
-      var tag=el('div','cap-tag',runnerName()+' · BLACK ROOM');d.appendChild(tag);
       if(sc.id==='code')d.appendChild(capNodes());
       if(sc.id==='noise'||sc.id==='trap'||sc.id==='pointblank')d.appendChild(capArc());
       if(sc.id==='live'&&th)d.appendChild(capArc(th.dir<0?'':'cap-arc-flip'));
@@ -546,10 +556,19 @@
         d.appendChild(capImg('cap-puck',capSrc('decoy')));
       }
       if(sc.id==='trap'||(sc.id==='live'&&th&&th.phase==='trapped'))
-        d.appendChild(el('div','cap-count','3s'));
+        d.appendChild(el('div','cap-count','4.5s'));
       if(sc.id==='live'&&!th&&!after)
         d.appendChild(el('div','cap-tap','TAP THE DARK TO THROW'));
     }
+    if(mode==='choice'){
+      [['throwPlus','THROW+','4.5s TRAP'],['pointBlank','POINT-BLANK','ANY DISTANCE']]
+      .forEach(function(h){
+        var w=el('div','cap-choice-holo cap-choice-holo-'+h[0]);
+        w.appendChild(el('b','',h[1]));w.appendChild(el('i','',h[2]));
+        w.appendChild(el('span','cap-holo-ring'));d.appendChild(w);
+      });
+    }
+    if(mode==='unlock'){d.appendChild(el('div','cap-beam'));d.appendChild(el('div','cap-surge'));}
     /* The player stays in the middle of the dark in every scene. */
     d.appendChild(el('div','cap-shadow'));
     var pose=sc&&sc.id==='hide'&&after?'crouch':'idle';
@@ -691,7 +710,10 @@
       scene.addEventListener('click',advance);
       main.appendChild(scene);
       var card=capCard('cap-teach-card');
-      card.appendChild(el('span','b2-kicker','🎮 REBUILD THE XTRIX · MISSION '+(session.idx+1)+' / '+L.steps.length+' · WORLD '+Math.round(session.idx/L.steps.length*100)+'% RESTORED'));
+      /* Capability has steps:[] by design (not a questionnaire), so
+         the mission/world-restored kicker from the lesson programs
+         cannot be reused here - it read an undefined L (v105). */
+      card.appendChild(el('span','b2-kicker','☎ OPERATOR · WATCH '+(session.capIdx+1)+' / '+teach.length));
       card.appendChild(el('p','b2-teach',sc.line));
       var row=el('div','cap-actions');
       row.appendChild(capBtn(session.capIdx+1<teach.length?'NEXT ▶':
@@ -704,7 +726,7 @@
       return;
     }
     if(phase==='choice'){
-      main.appendChild(capScene(null,false));
+      main.appendChild(capScene(null,false,'choice'));
       var cc=capCard('cap-choice-card');
       cc.appendChild(el('span','b2-kicker','☎ OPERATOR · BOARD 1 COMPLETE'));
       cc.appendChild(el('h2','','One capability. You choose.'));
@@ -748,7 +770,7 @@
           {no:'CAPABILITY 04',name:'POINT-BLANK',after:'HE CHECKS IT · WALK BY',
            specs:['ANY DISTANCE','NO TRAP · PASS-BY']}:
           {no:'CAPABILITY 03+',name:'THROW+'});
-      var ls=capScene(live,phase==='unlock');
+      var ls=capScene(live,phase==='unlock',phase==='unlock'?'unlock':null);
       if(phase==='try'&&!session.capThrow){
         ls.classList.add('cap-tappable');
         ls.setAttribute('role','button');
@@ -768,7 +790,7 @@
           session.capThrow.phase==='flight'?'Puck away.':
           session.capThrow.phase==='noise'?'He goes to the sound, not to you.':
           session.capThrow.phase==='passby'?'He is on the noise. Walk straight by him.':
-          'Trapped. Three seconds.'));
+          'Trapped. Four and a half seconds.'));
         var ta=el('div','cap-actions');
         if(!session.capThrow)ta.appendChild(capBtn('THROW','b2-primary',function(){capThrow(1);}));
         else ta.appendChild(capBtn('SKIP DEMO','b2-hintbtn cap-skipdemo',capFinishThrow));

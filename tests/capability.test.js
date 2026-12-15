@@ -46,7 +46,11 @@ function make(runner,reduced,stored,boards,opts){
     XtrixRunnerSprites:{runnerM:{idle:sprite('M-IDLE'),crouch:sprite('M-CROUCH')},
       runnerF:{idle:sprite('F-IDLE'),crouch:sprite('F-CROUCH')}},
     XtrixAgentSprites:{idle:sprite('A-IDLE'),walk:sprite('A-WALK'),chase:sprite('A-CHASE')},
-    XtrixPropSprites:{hideDoorOffice:sprite('DOOR'),decoy:sprite('PUCK')}};
+    XtrixPropSprites:{hideDoorOffice:sprite('DOOR'),decoy:sprite('PUCK')},
+    XtrixCapabilityArt:opts.noArt?undefined:{room:'data:image/webp;base64,ROOM',
+      runnerM:{idle:'data:image/webp;base64,ART-M-IDLE',crouch:'data:image/webp;base64,ART-M-CROUCH'},
+      runnerF:{idle:'data:image/webp;base64,ART-F-IDLE',crouch:'data:image/webp;base64,ART-F-CROUCH'},
+      agent:{idle:'data:image/webp;base64,ART-A-IDLE',walk:'data:image/webp;base64,ART-A-WALK'}}};
   const sb={window:root,document,localStorage:root.localStorage,console,
     setTimeout,clearTimeout,Promise,XtrixCharacters:characters,JackSave:root.JackSave};
   root.window=root;vm.createContext(sb);
@@ -85,6 +89,11 @@ g.cls('cap-intro-scene')[0].click();
 T('HIDE shown working, real rules',g.cls('cap-hide').length===1&&g.cls('is-after').length===1&&
   g.cls('cap-door')[0].src.endsWith('DOOR')&&g.text().includes('HE WALKED PAST')&&
   g.text().includes('BYPASS 4s+ · TRACE −35')&&g.text().includes('EXIT GRACE 2.8s'));
+T('painted chamber + hi-res cutouts in the room',g.cls('cap-room').length===1&&
+  g.cls('cap-room')[0].src.endsWith('ROOM')&&g.cls('cap-cone').length===1&&
+  g.cls('cap-dust').length===1&&g.cls('cap-agent')[0].src.includes('ART-A-'));
+T('teaching kicker renders, no v105 break',g.text().includes('WATCH 1 / 6')&&
+  !/NaN|MISSION 1 \/ 0|undefined/.test(g.text()));
 T('no questionnaire in the room',g.cls('b2-option').length===0&&
   !g.btn('Hide behind the door')&&!!g.btn('NEXT ▶')&&!!g.btn('SKIP TO CHOICE'));
 g.btn('NEXT ▶').click();
@@ -100,8 +109,8 @@ T('NOISE shown: he turns, walk by',g.cls('cap-noise').length===1&&
   g.text().includes('HE TURNS TO THE SOUND')&&g.text().includes('walk straight by him'));
 g.btn('NEXT ▶').click();
 T('THROW+ shown: trap, 150px kept',g.cls('cap-trap').length===1&&
-  g.text().includes('FULL 3 SECONDS')&&g.text().includes('STILL NEEDS 150px')&&
-  g.cls('cap-count')[0]._text==='3s');
+  g.text().includes('FULL 4.5 SECONDS')&&g.text().includes('STILL NEEDS 150px')&&
+  g.cls('cap-count')[0]._text==='4.5s');
 g.btn('NEXT ▶').click();
 T('POINT-BLANK shown: any distance, no trap',g.cls('cap-pointblank').length===1&&
   g.text().includes('ANY DISTANCE, BASIC DECOY TOO')&&g.text().includes('NO TRAP')&&
@@ -110,6 +119,8 @@ g.btn('THE CHOICE ▶').click();
 T('two ability cards, faster run not a button',g.cls('cap-ability').length===2&&
   g.cls('cap-locked')[0].tagName==='DIV'&&g.text().includes('One capability. You choose.')&&
   g.text().includes('The other waits after Board 3'));
+T('choice holograms stand in the room',g.cls('cap-choice-holo').length===2&&
+  g.text().includes('4.5s TRAP')&&g.text().includes('ANY DISTANCE'));
 T('each card says what it does not do',g.text().includes('Does not work close in')&&
   g.text().includes('No trap. He checks it'));
 g.cls('cap-ability-pointBlank')[0].click();
@@ -129,7 +140,7 @@ T('tap throws the way the Runner faces',g.B._state().session.capThrow.dir===-1&&
 g.btn('SKIP DEMO').click();
 T('unlock: pass-by, no trap door',g.cls('cap-throw-passby').length===1&&
   g.cls('cap-door').length===0&&g.text().includes('POINT-BLANK — YOURS')&&
-  g.text().includes('UPLOAD COMPLETE'));
+  g.text().includes('UPLOAD COMPLETE')&&g.cls('cap-beam').length===1&&g.cls('cap-surge').length===1);
 g.btn('BACK TO THE CHAIR').click();
 T('back at the Chair hub',g.box()._cls.has('b2-ship'));
 /* Repeat visit: teaching always open, no re-choosing, no farm. */
@@ -258,7 +269,7 @@ function run(S,sec,move){
  T('neither: too close, no pass-by',S.proj.pull===false&&!E.decoyDistracted(S));}
 {const S=state({upgraded:true});S.agent.x=1800;E.throwDecoy(S);
  const r=run(S,3,x=>E.movePlayer(x,1,true,DT));
- T('throw+ at range still traps 3s',r.trapped&&E.RULES.trapTime===3);}
+ T('throw+ at range still traps 4.5s',r.trapped&&E.RULES.trapTime===4.5);}
 T('numbers D.L. set stay put',E.RULES.agentChase===297&&E.RULES.agentHunted===216&&
   E.RULES.walk===182&&E.RULES.sprint===296&&E.RULES.decoyGate===150&&
   E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0);
@@ -275,5 +286,23 @@ T('older local data preserved',g.B._state().progress.signal.line==='old line'&&
 [['files','b2-stage-files'],['terminal','b2-stage-terminal'],['code','b2-stage-code']]
 .forEach(([id,cls])=>{delete g.store['xtrix-chair-visit'];g.B.start(id);T(id+' stage untouched',g.cls(cls).length===1&&
   !g.box()._cls.has('b2-capability'))});
+/* Art missing: black stage + gameplay sprites still teach. */
+g=make('runnerF',true,{},{1:true},{noArt:true});
+g.B.open();g.B.start('build');g.btn('SKIP').click();
+T('fallback: no painting, choice still works',g.cls('cap-room').length===0&&
+  g.cls('cap-runner')[0].src.endsWith('F-IDLE')&&g.cls('cap-ability').length===2);
+{const idx=fs.readFileSync(path.join(R,'index.html'),'utf8'),
+  sw=fs.readFileSync(path.join(R,'sw.js'),'utf8'),
+  css=fs.readFileSync(path.join(R,'css/board2.css'),'utf8'),
+  art=fs.readFileSync(path.join(R,'js/capability-art.js'),'utf8');
+ T('capability art loaded + precached',idx.includes('js/capability-art.js')&&
+   sw.includes('js/capability-art.js')&&art.includes('XtrixCapabilityArt')&&
+   (art.match(/data:image\/webp;base64,/g)||[]).length>=7);
+ T('reduced motion still kills chamber animation',
+   css.includes('prefers-reduced-motion:reduce')&&css.includes('.cap-room'));
+ T('no stale 3s trap claim player-facing',
+   !/TRAPPED — 3s|FULL 3 SECONDS|full 3 seconds|traps him for 3 seconds|full 3s/.test(
+     idx+b2+fs.readFileSync(path.join(R,'js/game.js'),'utf8')+
+     fs.readFileSync(path.join(R,'js/board3.js'),'utf8')));}
 console.log('capability '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL: '+fail.join('; '):''));
 process.exit(fail.length?1:0);

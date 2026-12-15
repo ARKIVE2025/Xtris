@@ -83,8 +83,8 @@ T('THROW basic then trap, 2 a floor, facing',
   brief.includes('Complete Board 1 and choose one capability in the Chair')&&brief.includes('POINT-BLANK')&&brief.includes('The other waits after Board 3')&&brief.includes('2 a floor, thrown the way you face')&&
   game.includes('function throwUpgraded()')&&!game.includes('LV.id<2')&&
   eng.includes('decoysPerFloor:2')&&eng.includes('throwDist:300')&&game.includes('E.throwDecoy'));
-T('trap is the full 3s, no touch in there',
-  brief.includes('full 3s')&&brief.includes('cannot touch you in there')&&eng.includes('trapTime:3'));
+T('trap is the full 4.5s, no touch in there',
+  brief.includes('full 4.5s')&&brief.includes('cannot touch you in there')&&eng.includes('trapTime:4.5'));
 T('no locked THROW copy anywhere',!/THROW LOCKED|throwLocked|FLOOR 1 · LOCKED|unlocks at level 2/.test(game+phone+html));
 T('capture as coded, no dead decoy penalty claimed',
   brief.includes('Trace 85, +30s')&&brief.includes('Floor 14 resets')&&

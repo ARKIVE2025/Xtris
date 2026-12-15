@@ -4,7 +4,7 @@
    able to choose").
 
    HIDE, CODE VISION and basic THROW are starting tools. The two
-   new capabilities are THROW+ (the full 3s trap, still needs
+   new capabilities are THROW+ (the full 4.5s trap, still needs
    150px) and POINT-BLANK (the basic decoy works at any distance,
    pass-by included, but no trap). Completing Board 1 earns ONE,
    chosen in the Chair; completing Board 3 earns the other. Both

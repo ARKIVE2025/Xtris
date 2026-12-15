@@ -294,15 +294,15 @@ function makeState(i,px,agentX,opts){
 T('chase/Trace/heat/intercept/decoy numbers unchanged',
   E.RULES.agentChase===297&&E.RULES.agentHunted===216&&E.RULES.sprint===296&&
   E.RULES.walk===182&&E.RULES.hostSpawnDist===520&&E.RULES.decoyGate===150&&
-  E.RULES.trapTime===3&&E.RULES.decoysPerFloor===2&&
+  E.RULES.trapTime===4.5&&E.RULES.decoysPerFloor===2&&
   E.RULES.hideBypassDist===560&&E.dashLimit({trace:0})===1400&&
   Math.abs(E.dashLimit({trace:100})-430)<0.01);
 T('grates/switchboard/Capability wiring kept',
   b3src.includes("trap:'place'")&&b3src.includes('nearestGrate')&&
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes('completeBoard(3)'));
-T('v97 version/cache',idx.includes('VERSION v97')&&sw.includes('jack-in-v97')&&
-  idx.includes('js/board3.js?v=97')&&idx.includes('js/npc-sprites.js?v=97'));
+T('v113 version/cache',idx.includes('VERSION v113')&&sw.includes('jack-in-v113')&&
+  idx.includes('js/board3.js?v=113')&&idx.includes('js/npc-sprites.js?v=113'));
 
 console.log('board3-npcs '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));

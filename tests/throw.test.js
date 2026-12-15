@@ -63,17 +63,17 @@ localStorage.setItem('xtrix-capabilities-v1',JSON.stringify({v:1,throwPlus:true,
 resetGame(2);gameRunning=true;
 T('chosen THROW+ earns the trap',throwUpgraded()&&
   document.getElementById('tT').textContent==='THROW+');
-/* Level 2 trap: full 3s despite sight and close presence */
+/* Level 2 trap: full 4.5s despite sight and close presence */
 resetGame(2);gameRunning=true;agentAt(1300,500);noise={x:1300,age:0,wait:0};
 updateAgent(0.05);
-T('L2 contact traps behind a door',A.state==='trapped'&&A.trapT===3&&
+T('L2 contact traps behind a door',A.state==='trapped'&&A.trapT===4.5&&
   hides.some(h=>h.x===A.x));
 var doorX=A.x;P.x=A.x+20;P.hidden=false;A.dir=1;hunted=true;trace=100;
-for(let i=0;i<58;i++)updateAgent(0.05); /* 2.9s in his face */
+for(let i=0;i<88;i++)updateAgent(0.05); /* 4.4s in his face */
 T('sight/close cannot cancel or capture',A.state==='trapped'&&A.x===doorX&&!dead&&caughtT<0);
 P.x=200;hunted=false;trace=10; /* step away: after the trap he is dangerous again */
 for(let i=0;i<4;i++)updateAgent(0.05);
-T('he forces out after 3s',A.state==='patrol');
+T('he forces out after 4.5s',A.state==='patrol');
 /* Lobby intercept cannot teleport him out of the trap */
 resetGame(4);gameRunning=true;agentAt(900,1200);A.state='trapped';A.trapT=3;
 P.moving=true;P.dir=1;lobbyDash=99999;lobbyCooldown=0;
@@ -83,7 +83,7 @@ T('Lobby trap holds, no re-possess',A.state==='trapped'&&A.x===900&&!dead);
 resetGame(1);gameRunning=true;
 T('L1 replay is THROW+',throwUpgraded()&&document.getElementById('tT').textContent==='THROW+');
 agentAt(1300,600);noise={x:1300,age:0,wait:0};updateAgent(0.05);
-T('L1 replay traps',A.state==='trapped'&&A.trapT===3);
+T('L1 replay traps',A.state==='trapped'&&A.trapT===4.5);
 /* Freed (normal play) has it even on a fresh save */
 JackSave.reset();
 window.XtrixFreed={developerMode:()=>false,isFreed:()=>true,frozen:()=>false,closeElevator:()=>{},refreshHud:()=>{}};

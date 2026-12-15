@@ -46,7 +46,7 @@ function agent(S,x,extra){Object.assign(S.agent,
 /* numbers D.L. set stay put */
 T('chase 297 hunted 216 walk 182 sprint 296 gate 150',
   E.RULES.agentChase===297&&E.RULES.agentHunted===216&&E.RULES.walk===182&&
-  E.RULES.sprint===296&&E.RULES.decoyGate===150&&E.RULES.trapTime===3);
+  E.RULES.sprint===296&&E.RULES.decoyGate===150&&E.RULES.trapTime===4.5);
 T('grace 90px / 1.0s',E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0);
 
 /* flight window: eligible throw, immediately by him - protection
@@ -155,7 +155,7 @@ T('grace 90px / 1.0s',E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0)
  run(S,2,walk);T('Freed still untouchable',!S.caught);}
 
 const idx=read('index.html'),sw=read('sw.js');
-T('v97 version/cache',idx.includes('VERSION v97')&&sw.includes('jack-in-v97'));
+T('v113 version/cache',idx.includes('VERSION v113')&&sw.includes('jack-in-v113'));
 T('shared engine owns it',read('js/runner-engine.js').includes('decoyDistracted')&&
   !read('js/game.js').includes('decoyPassClear')&&
   !read('js/board3.js').includes('decoyPassClear'));

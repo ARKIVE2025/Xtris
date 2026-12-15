@@ -17,7 +17,7 @@
        1 faster than the player's 296 sprint - a straight sprint no
        longer opens distance. Hunted stays 216. Host and NPC speeds
        untouched - no tell. Decoy, seek, bypass and patrol paces
-       stay, so hide grace and the full 3s trap keep their windows. */
+       stay, so hide grace and the full 4.5s trap keep their windows. */
     agentChase:297,agentHunted:216,
     traceBase:0.5,traceWorking:1.7,traceSprint:0.9,traceCode:1.5,
     /* Sprint heat (D.L.): short bursts fine; sustained sprinting
@@ -166,7 +166,7 @@
      works at any distance, with the basic decoy too (D.L., Dec 14
      2026: Board 1 earns ONE capability and the user chooses, so
      POINT-BLANK alone must be real - noise, check, pass-by, no
-     trap; THROW+ alone keeps this gate and the 3s trap; both
+     trap; THROW+ alone keeps this gate and the 4.5s trap; both
      together trap at any distance). Otherwise the throw must
      start 150px out (or unseen and not right on you). A throw
      inside the gate says so instead of failing silently, and can
@@ -334,7 +334,7 @@
       if(Math.abs(A.x-P.x)>=RULES.decoyPassClear)A.passGraceT=0;
       else if(A.passGraceT>0){A.moving=false;syncHost(S);return;}
     }
-    /* Trapped is trapped: the full 3s. Nothing cancels it. */
+    /* Trapped is trapped: the full 4.5s. Nothing cancels it. */
     if(A.state==='trapped'){
       A.trapT-=dt;A.moving=false;
       if(A.trapT<=0){A.state='patrol';A.lostT=0;A.target=farPatrolX(S);emit(S,'out');}

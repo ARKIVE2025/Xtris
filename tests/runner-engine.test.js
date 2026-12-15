@@ -65,9 +65,9 @@ for(const mode of ['door','place']){
  const S=state({trap:mode});S.player.x=400;
  Object.assign(S.agent,{x:1400,state:'chase',transformed:true,lastSeen:400});
  S.noise={x:1400,age:0};E.updateAgent(S,.05);
- T(mode+' trap full 3s',S.agent.state==='trapped'&&S.agent.trapT===3&&
+ T(mode+' trap full 4.5s',S.agent.state==='trapped'&&S.agent.trapT===4.5&&
    (mode==='place'?S.agent.x===1400:S.agent.x===1490));
- step(S,2.9);T(mode+' trap holds',S.agent.state==='trapped');
+ step(S,4.4);T(mode+' trap holds',S.agent.state==='trapped');
  step(S,.2);T(mode+' trap expires',S.agent.state==='patrol');}
 
 /* capture + intercept + Freed */

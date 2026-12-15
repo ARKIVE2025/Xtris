@@ -29,7 +29,7 @@ T('valid CSS width',B.level('code').steps[5].answer==='width: 160px;');
 T('capability is not a questionnaire',B.level('build').name==='CAPABILITY'&&B.level('build').steps.length===0&&B.CAP_SCENES[2].specs.join().includes('LEVEL 1'));
 let wrong=B.validate('files',0,'pictures');
 T('wrong answer teaches, no game over',!wrong.ok&&/manifest/.test(wrong.hint));
-T('capability choice rules',B.CAP_CHOICE.throwPlus.does.includes('full 3 seconds')&&B.CAP_CHOICE.throwPlus.not.includes('150px')&&B.CAP_CHOICE.pointBlank.does.includes('any distance')&&B.CAP_CHOICE.pointBlank.not.includes('No trap'));
+T('capability choice rules',B.CAP_CHOICE.throwPlus.does.includes('full 4.5 seconds')&&B.CAP_CHOICE.throwPlus.not.includes('150px')&&B.CAP_CHOICE.pointBlank.does.includes('any distance')&&B.CAP_CHOICE.pointBlank.not.includes('No trap'));
 T('no capability answers to validate',!B.validate('build',0,'red;evil').ok);
 let store={};const storage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=String(v)};
 let p=B.fresh();
@@ -97,11 +97,11 @@ T('real hide numbers',B.CAP_SCENES[0].specs.join().includes('4s+')&&
 T('real code numbers',B.CAP_SCENES[1].specs.join().includes('+1.5/s')&&
   B.CAP_SCENES[1].specs.join().includes('NEVER MARKED'));
 T('real throw numbers',B.CAP_SCENES[2].specs.join().includes('2 DECOYS')&&
-  B.CAP_SCENES[4].specs.join().includes('3 SECONDS'));
+  B.CAP_SCENES[4].specs.join().includes('4.5 SECONDS'));
 const game=fs.readFileSync(path.join(R,'js/game.js'),'utf8');
 const eng=fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8');
 T('numbers match Board 1 code',eng.includes('hideBypassMin:4.0')&&eng.includes('hideExitGrace:2.8')&&
-  eng.includes('traceCode:1.5')&&eng.includes('decoysPerFloor:2')&&eng.includes('trapTime:3')&&game.includes('function throwUpgraded()')&&!game.includes('LV.id<2'));
+  eng.includes('traceCode:1.5')&&eng.includes('decoysPerFloor:2')&&eng.includes('trapTime:4.5')&&game.includes('function throwUpgraded()')&&!game.includes('LV.id<2'));
 T('black, runner middle, rim and reflection',b2css.includes('.b2-capability{background:#000')&&
   /\.cap-runner\{position:absolute;left:50%/.test(b2css)&&b2css.includes('.cap-shadow')&&
   b2css.includes('.cap-reflection{')&&/\.cap-runner\{[\s\S]*?drop-shadow\(0 0 22px/.test(b2css));

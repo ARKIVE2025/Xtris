@@ -172,7 +172,7 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
  r.codeCharge=25;g.tap('KeyC');g.step(1);
  T('CODE starts at 25',r.codeOn);}
 
-/* --- THROW+: flight, clamp, sight beats noise, full 3s trap --- */
+/* --- THROW+: flight, clamp, sight beats noise, full 4.5s trap --- */
 {const g=game([],1),r=g.run();r.x=1000;r.face=1;agent(g,2400);
  g.tap('KeyF');g.step(1);
  T('throw 300px facing, 2 a floor, in flight',
@@ -192,9 +192,9 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
  T('decoy from 150+ breaks the chase, investigate 156',
    a.state==='decoy'&&near(a.x,1700-7.8,0.1));
  let n=0;while(a.state!=='trapped'&&n++<200)g.step(1);
- T('contact traps him',a.state==='trapped'&&near(a.trapT,3,0.01));
- r.x=a.x+10;r.trace=100;r.hunted=true;g.step(58); /* 2.9s in his face */
- T('full 3s: sight/close/hunted cannot cancel or capture',
+ T('contact traps him',a.state==='trapped'&&near(a.trapT,4.5,0.01));
+ r.x=a.x+10;r.trace=100;r.hunted=true;g.step(88); /* 4.4s in his face */
+ T('full 4.5s: sight/close/hunted cannot cancel or capture',
    a.state==='trapped'&&r.caughtT<0);
  r.x=300;r.hunted=false;r.trace=10;g.step(4);
  T('expiry patrols far, not instant chase',a.state==='patrol');}

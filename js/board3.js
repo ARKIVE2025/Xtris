@@ -200,7 +200,7 @@
         else if(name==='agent'){run.msg='⚠ AGENT';sfx('warn');}
         else if(name==='heard')run.msg='⚠ HE HEARD YOU';
         else if(name==='out')run.msg="HE'S OUT";
-        else if(name==='trapped'){run.msg='TRAPPED — 3s';sfx('success');}
+        else if(name==='trapped'){run.msg='TRAPPED — 4.5s';sfx('success');}
         else if(name==='bait')run.msg='HE TOOK THE BAIT';
         else if(name==='lost')run.msg='HE LOST YOU';
         else if(name==='intercept'){run.msg="⚠ HE'S AHEAD";sfx('warn');}
@@ -413,7 +413,7 @@
             '<button id="b3Spr" class="pill" aria-label="Run — hold">RUN</button>'+
             '<button id="b3S" class="pill" aria-label="Enter or hack — hold at a terminal">ENTER</button>'+
             '<button id="b3H" class="pill" aria-label="Hide or come out">HIDE</button>'+
-            '<button id="b3T" class="pill upgraded" aria-label="Throw upgraded decoy — traps him for 3 seconds">THROW+</button>'+
+            '<button id="b3T" class="pill upgraded" aria-label="Throw upgraded decoy — traps him for 4.5 seconds">THROW+</button>'+
           '</div>'+
         '</div>'+
         '<div class="pause-menu b3-pauseMenu hidden" role="dialog" aria-label="Paused"><div class="pause-box">'+
@@ -461,7 +461,7 @@
     var tb=q('#b3T');
     if(tb){var up=!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));
       tb.textContent=up?'THROW+':'THROW';tb.classList.toggle('upgraded',up);
-      tb.setAttribute('aria-label',up?'Throw upgraded decoy — traps him for 3 seconds':
+      tb.setAttribute('aria-label',up?'Throw upgraded decoy — traps him for 4.5 seconds':
         'Throw basic decoy — noise only');}
     runUi.phone.addEventListener('pointerdown',function(e){
       e.preventDefault();if(run)run.phoneOff=run.phoneKey;runUi.phone.classList.add('hidden');});
