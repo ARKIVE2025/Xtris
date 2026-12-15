@@ -311,7 +311,7 @@ window.XtrixFreed=(function(){
     return state.isAdmin?'<div class="freed-admin"><p><b>ADMIN</b></p>'+
       '<div id="freedAdminStats"><p class="freed-dim">Counting signals…</p></div>'+
       '<p><b>SUGGESTION REVIEW</b></p>'+
-      '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div></div>':'';
+       '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div>'+'<p><b>EARLY ACCESS REQUESTS</b></p><div id="freedEarlyList"><p class="freed-dim">Loading…</p></div></div>':'';
   }
   function adminStatsHTML(d){
     function n(v){return Number.isFinite(Number(v))?Math.max(0,Math.round(Number(v))):0;}
@@ -370,6 +370,19 @@ window.XtrixFreed=(function(){
       if(el('freedAdminStats')===stats)stats.innerHTML=adminStatsHTML(d);
     }).catch(function(){ if(el('freedAdminStats')===stats)
       stats.innerHTML='<p class="freed-dim">Counts arrive with the next backend deploy.</p>'; });
+    api('listEarlyAccess').then(function(d){
+      var eb=el('freedEarlyList');if(!eb)return;
+      var reqs=d.requests||[];
+      eb.innerHTML=reqs.length?reqs.map(function(x){
+        return '<div class="freed-admin-item">'+escapeHtml(x.email)+' · '+escapeHtml(x.status)+
+        ' <button type="button" class="btn" data-early-approve="'+escapeHtml(x.id)+'">APPROVE</button>'+
+        ' <button type="button" class="btn" data-early-reject="'+escapeHtml(x.id)+'">REJECT</button></div>';
+      }).join(''):'<p class="freed-dim">No early access requests yet.</p>';
+      eb.querySelectorAll('[data-early-approve]').forEach(function(b){
+        b.addEventListener('click',function(){api('reviewEarlyAccess',{id:b.getAttribute('data-early-approve'),status:'approved'}).then(renderAdmin);});});
+      eb.querySelectorAll('[data-early-reject]').forEach(function(b){
+        b.addEventListener('click',function(){api('reviewEarlyAccess',{id:b.getAttribute('data-early-reject'),status:'rejected'}).then(renderAdmin);});});
+    }).catch(function(){var eb=el('freedEarlyList');if(eb)eb.innerHTML='<p class="freed-dim">Arrives with the next backend deploy.</p>';});
     api('listSuggestions').then(function(d){
       var items=(d.suggestions||[]).filter(function(x){return x.status==='pending';});
       if(!items.length){box.innerHTML='<p class="freed-dim">No pending suggestions.</p>';return;}

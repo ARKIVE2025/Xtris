@@ -50,6 +50,16 @@ exports.xtrixFreed=onRequest(
     }
     if(req.method==="OPTIONS")return res.status(204).send("");
     if(req.method!=="POST")return res.status(405).json({error:"post_only"});
+    const earlyBody=(req.body&&typeof req.body==="object")?req.body:{};
+    if(earlyBody.action==="requestEarlyAccess"){
+      const email=String(earlyBody.email||"").trim().toLowerCase().slice(0,120);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+        return res.status(400).json({error:"bad_email"});
+      const id=email.replace(/[^a-z0-9]/g,"_");
+      await db.collection("xtrixEarlyAccess").doc(id)
+        .set({email,status:"pending",createdAt:Date.now()},{merge:true});
+      return res.json({ok:true});
+    }
     const m=/^Bearer (.+)$/.exec(req.get("authorization")||"");
     if(!m)return res.status(401).json({error:"sign_in_required"});
     let token;
@@ -152,6 +162,20 @@ exports.xtrixFreed=onRequest(
         if(!(await sRef.get()).exists)return res.status(404).json({error:"not_found"});
         await sRef.set({status:body.status,updatedAt:now,reviewedAt:now},{merge:true});
         return res.json({id:sRef.id,status:body.status});
+      }
+      if(body.action==="listEarlyAccess"){
+        if(!isAdmin)return res.status(403).json({error:"not_admin"});
+        const snap=await db.collection("xtrixEarlyAccess")
+          .orderBy("createdAt","desc").limit(200).get();
+        return res.json({requests:snap.docs.map(d=>({id:d.id,...d.data()}))});
+      }
+      if(body.action==="reviewEarlyAccess"){
+        if(!isAdmin)return res.status(403).json({error:"not_admin"});
+        if(!["pending","approved","rejected"].includes(body.status))
+          return res.status(400).json({error:"bad_review"});
+        await db.collection("xtrixEarlyAccess").doc(String(body.id).slice(0,140))
+          .set({status:body.status,updatedAt:now},{merge:true});
+        return res.json({ok:true});
       }
       return res.status(400).json({error:"unknown_action"});
     }catch(e){
