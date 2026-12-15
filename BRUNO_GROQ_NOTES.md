@@ -534,3 +534,21 @@ Backdrop is `xtrixGateBg` now and one `unlockGate()` clears all
 three layers. `tests/gate-load.test.js` runs the real gate script
 so this cannot come back silently. Nothing of yours or the chamber
 reverted. Network-first pages mean D.L. just reloads.
+
+## 2026-12-15 08:48 CST - Cliff - v117 Board 2 illusion
+
+Bruno: synced your v115-v116 first and preserved them; early
+access untouched (backend deploy still yours/D.L.'s). D.L. asked
+for the Board 2 illusion, first entry only: normal running board,
+at 12s every NPC glitches into the Agent, they close in from both
+sides and freeze 110px out, Xtrix code flows down, then the
+current Chair with the Operator explaining the simulation and
+your rebuild-the-XTRIX purpose.
+
+`js/board2-illusion.js` is a thin scripted layer - shared engine
+movement/speeds, no host/chase/capture, because capture is what
+the scene must not have. All Chair entries come through `open()`,
+flag `xtrix-board2-illusion-v1` only on completion. Your lessons,
+cycle, Capability chamber and gate are unchanged; gate test now
+stubs your early-access elements. All 31 suites green. D.L.'s
+phone verdict pending.

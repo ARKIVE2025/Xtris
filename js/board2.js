@@ -228,7 +228,7 @@
   if(!root.document)return;
 
   /* ---------- DOM game ---------- */
-  var doc=root.document,box=null,progress=load(),session=null,paused=false;
+  var doc=root.document,box=null,progress=load(),session=null,paused=false,illusion=null;
   /* Chair hub rule (D.L. 2026-12-13): return here after every
      playable board; ONE thing to learn per visit; once chosen,
      no re-choosing until the next board brings you back. */
@@ -846,7 +846,7 @@
      });
     m.appendChild(c);box.appendChild(m);
   }
-  function open(){
+  function open(message){
     /* Act gate: Board 2 only after Board 1 is complete (or Freed). */
     var done=!!((root.JackSave&&JackSave.boardDone&&JackSave.boardDone(1))||
       (root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
@@ -859,9 +859,24 @@
       if(rf&&!doc.fullscreenElement){var p=rf.call(de);if(p&&p.catch)p.catch(function(){});}}catch(e){}
     try{if(root.screen&&screen.orientation&&screen.orientation.lock){
       var q=screen.orientation.lock('landscape');if(q&&q.catch)q.catch(function(){});}}catch(e){}
-    hub();loadArt().then(function(){if(box&&!box.classList.contains('hidden')){session?render():hub();}});
+    /* The illusion (D.L., Dec 15 2026): first entry only, whichever
+       path gets here - direct, Board 1 clear, or Board 3 return all
+       come through open(). Once per save; the flag is set only when
+       the Operator finishes, so quitting mid-scene keeps it. */
+    var ill=root.XtrixBoard2Illusion;
+    if(ill&&ill.play&&!ill.seen()){
+      session=null;paused=false;
+      illusion=ill.play(box,{runner:runnerId(),
+        onDone:function(){illusion=null;hub(message);},
+        onExit:function(){illusion=null;close();}});
+      loadArt();
+      return;
+    }
+    hub(message);loadArt().then(function(){
+      if(box&&!box.classList.contains('hidden')&&!illusion){session?render():hub(message);}});
   }
   function close(){
+    if(illusion&&illusion.stop)illusion.stop();illusion=null;
     capClearTimers();session=null;paused=false;root.XTRIX_BOARD=1;
     if(box){box.classList.add('hidden');box.innerHTML='';}
     doc.body.style.overflow='';
@@ -870,8 +885,7 @@
   api.open=open;api.close=close;api.hub=hub;api.start=start;
   api.returnToChair=function(fromBoard){
     setVisit({choice:null,from:fromBoard||null});
-    open();
-    hub('Welcome back. One thing to learn this visit — choose carefully, there is no re-choosing.');
+    open('Welcome back. One thing to learn this visit — choose carefully, there is no re-choosing.');
   };
   api._state=function(){return {session:session,progress:progress,paused:paused};};
   function wire(){

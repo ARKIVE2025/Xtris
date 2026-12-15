@@ -34,7 +34,8 @@ T('access check present',!!access);
 
 function run(session,input){
   const els={};
-  layers.concat([{id:'xtrixGateCode'},{id:'xtrixGateBtn'},{id:'xtrixGateMsg'}])
+  layers.concat([{id:'xtrixGateCode'},{id:'xtrixGateBtn'},{id:'xtrixGateMsg'},
+    {id:'xtrixEarlyBtn'},{id:'xtrixEarlyEmail'},{id:'xtrixEarlyMsg'}] /* v115 early access, stubbed only */)
     .forEach(l=>{els[l.id]={id:l.id,value:input||'',textContent:'',listeners:{},
       remove(){delete els[l.id]},
       addEventListener(n,f){this.listeners[n]=f}}});
@@ -80,7 +81,7 @@ T('7 capability images',uris.length===7);
 T('capability images are WebP',uris.every(u=>
   Buffer.from(u,'base64').slice(0,4).toString()==='RIFF'));
 T('network-first code/pages',/fetch\(e\.request\)\.catch/.test(sw));
-T('v114 version/cache',idx.includes('VERSION v114')&&sw.includes('jack-in-v114'));
+T('v117 version/cache',idx.includes('VERSION v117')&&sw.includes('jack-in-v117'));
 
 console.log('gate-load '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

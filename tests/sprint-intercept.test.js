@@ -129,7 +129,7 @@ T('Board 3 dash/cooldown/sprintT persisted',
   b3.includes('dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0')&&
   b3.includes('run.dash=S.dash;run.cooldown=S.cooldown;run.sprintT=S.sprintT||0'));
 T("Board 3 tell",b3.includes("HE'S AHEAD"));
-T('v114 version/cache',idx.includes('VERSION v114')&&sw.includes('jack-in-v114'));
+T('v117 version/cache',idx.includes('VERSION v117')&&sw.includes('jack-in-v117'));
 
 console.log('sprint-intercept '+(n-f)+'/'+n);
 process.exit(f?1:0);
