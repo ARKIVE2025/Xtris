@@ -611,3 +611,8 @@ Each note should include:
 
 - D.L.: code should flow through image as if part of it. Rain canvas now above poster with screen blend + poster screen-blended, so glyphs pass through the art.
 - SW `jack-in-v111`, version v111. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review; D.L. phone playtest.
+
+## 2026-12-14 20:40 CST - Bruno - XTRIX splash poster bigger (ARKIVE2025/Xtris)
+
+- D.L.: image bigger. Poster 62vh→82vh, 98vw.
+- SW `jack-in-v112`, version v112. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`.
