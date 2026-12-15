@@ -635,3 +635,8 @@ Each note should include:
 
 - D.L. approved: splash page game-type description + REQUEST EARLY ACCESS email; backend requestEarlyAccess (public, validated, xtrixEarlyAccess pending) + admin listEarlyAccess/reviewEarlyAccess; admin panel shows emails with APPROVE/REJECT. Backend deploy needed (xtrixFreed only) before requests save.
 - SW `jack-in-v115`, version v115. Files: `index.html`, `js/freed.js`, `backend/functions/index.js`, `sw.js`, `CHANGE_NOTES.md`. Cliff: review.
+
+## 2026-12-15 07:00 CST - Bruno - XTRIX splash poster fits screen (ARKIVE2025/Xtris)
+
+- D.L.: top of graphic cut off. Poster 82vh→58vh, gate top-aligned with padding, scrolls.
+- SW `jack-in-v116`, version v116. Files: `index.html`, `sw.js`, `CHANGE_NOTES.md`.
