@@ -89,8 +89,11 @@
      opens the Chair door but mints nothing, replays write the same
      boolean, and developer dives no longer write boards[1] at all
      (js/main.js). */
+  function devTest(storage){
+    return !storage&&root.XtrixDevTest&&root.XtrixDevTest.active()?root.XtrixDevTest:null;}
   function status(boards,storage){
-    var p=load(storage),b=boardsOf(boards);
+    var d=devTest(storage),ov=d?d.capability():null;
+    var p=ov?clean(Object.assign({v:1},ov)):load(storage),b=boardsOf(boards);
     var missing=POOL.filter(function(id){return !p[id];});
     return {throwPlus:p.throwPlus,pointBlank:p.pointBlank,
       claimed:{1:p.claimed[1]||null,3:p.claimed[3]||null},
@@ -102,18 +105,23 @@
   function choose(id,boards,storage){
     var st=status(boards,storage);
     if(!st.canChoose||POOL.indexOf(id)<0)return null;
-    var p=load(storage);p[id]=true;p.claimed[1]=id;
-    persist(p,storage);
+    var d=devTest(storage),ov=d?d.capability():null;
+    var p=ov?clean(Object.assign({v:1},ov)):load(storage);p[id]=true;p.claimed[1]=id;
+    if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
   function claimBoard3(boards,storage){
     var st=status(boards,storage);
     if(!st.canClaimBoard3)return null;
-    var p=load(storage);p[st.board3Ability]=true;p.claimed[3]=st.board3Ability;
-    persist(p,storage);
+    var d=devTest(storage),ov=d?d.capability():null;
+    var p=ov?clean(Object.assign({v:1},ov)):load(storage);
+    p[st.board3Ability]=true;p.claimed[3]=st.board3Ability;
+    if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
-  function has(id,storage){return load(storage)[id]===true;}
+  function has(id,storage){
+    var d=devTest(storage),ov=d?d.capability():null;
+    return (ov?ov[id]:load(storage)[id])===true;}
   var api={KEY:KEY,POOL:POOL,NAMES:NAMES,fresh:fresh,clean:clean,load:load,
     status:status,choose:choose,claimBoard3:claimBoard3,has:has};
   root.XtrixCapabilities=api;

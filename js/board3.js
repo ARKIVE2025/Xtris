@@ -31,14 +31,34 @@
   /* Lines must match floor to floor, in order, for the phone to ring.
      Each floor's patched lines are kept; the escape phone only rings
      once every floor's lines are connected in sequence. */
+  /* Admin developer test mode (js/devtools.js, D.L. Dec 15 2026):
+     active() is already server-verified-admin only, and its state
+     is session memory. While it is on, the line chain reads and
+     writes that memory, never localStorage - a test jump cannot
+     connect real lines, complete the real board or cloud-sync. */
+  function devTest(){
+    return (root.XtrixDevTest&&root.XtrixDevTest.active())?root.XtrixDevTest:null;}
   function linesDone(){
+    var d=devTest(),lines=d&&d.lines();
+    if(lines)return lines;
     try{return JSON.parse(localStorage.getItem('xtrix-board3-lines')||'[]');}
     catch(e){return [];}
   }
   function markFloorLines(id){
     var d=linesDone();if(d.indexOf(id)<0)d.push(id);
-    d.sort();try{localStorage.setItem('xtrix-board3-lines',JSON.stringify(d));}catch(e){}
+    d.sort();
+    var dev=devTest();
+    if(dev){dev.setLines(d);return d;} /* test memory only */
+    try{localStorage.setItem('xtrix-board3-lines',JSON.stringify(d));}catch(e){}
     return d;
+  }
+  /* Board 3 complete: test memory while test mode is on (js/save.js
+     guards its own writes too), the real save otherwise. */
+  function completeBoard3(){
+    var d=devTest();
+    if(d){d.noteBoardDone(3,
+      (root.JackSave&&JackSave.data&&JackSave.data().boards)||{});return;}
+    if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(3);
   }
   function nextFloorNeeded(){
     var d=linesDone();
@@ -51,9 +71,11 @@
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
     var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function unlocked(){
-    var chairDone=false;
-    try{var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
+    var chairDone=false,dev=devTest(),chair=dev&&dev.chairDone();
+    if(chair)chairDone=!!chair.length;
+    else try{var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
       chairDone=!!(cp.done&&cp.done.length);}catch(e){}
+    if(dev&&(chair||dev.boardDone(2)!=null))return !!(chairDone||dev.boardDone(2));
     return chairDone||!!((root.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
       (root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed()));
   }
@@ -61,13 +83,15 @@
     if(box)return;
     box=el('div','b3 hidden');box.id='board3';doc.body.appendChild(box);
   }
-  function open(){
-    if(!unlocked())return;
+  function showBox(){
     ensure();root.XTRIX_BOARD=3;
     box.classList.remove('hidden');doc.body.style.overflow='hidden';
     try{var de=doc.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
       if(rf&&!doc.fullscreenElement){var p=rf.call(de);if(p&&p.catch)p.catch(function(){});}}catch(e){}
-    hub();
+  }
+  function open(){
+    if(!unlocked())return;
+    showBox();hub();
   }
   function close(){
     stopTimer();if(typeof stopRun==='function')stopRun();state=null;root.XTRIX_BOARD=1;
@@ -189,7 +213,11 @@
       agent:run.agent,people:run.npcs,hides:run.grates,
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
       throws:run.decoys,code:{on:run.codeOn,charge:run.codeCharge},
-      working:run.hacking,freed:false,
+      working:run.hacking,
+      /* Test protection only, never Freed standing: the engine's
+         freed flag is what makes him unable to touch you (it also
+         holds CODE open and skips the intercept, as for Freed). */
+      freed:!!(devTest()&&devTest().invulnerable()),
       /* Earned choice, same source as Board 1 (js/capabilities.js):
          the Capability program being done is not THROW+ ownership. */
       upgraded:!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus')),
@@ -381,10 +409,15 @@
        +1.7 hacking, +0.9 sprinting; 100 = hunted. */
     var onCam=withEngine(function(S){return E.onCamera(S,run.cams,run.t);});
     run.onCam=onCam;
-    withEngine(function(S){E.updateTrace(S,dt,{working:run.hacking,onCam:onCam});});
-    if(onCam&&run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='⚠ CAM';sfx('warn');}
+    var frozen=!!(devTest()&&devTest().frozen());
+    withEngine(function(S){E.updateTrace(S,dt,
+      {working:run.hacking,onCam:onCam,frozen:frozen});});
+    if(onCam&&!frozen&&run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='⚠ CAM';sfx('warn');}
     withEngine(function(S){E.updateDecoy(S,dt);});
-    updateNpcs(dt);updateAgent3(dt);
+    if(frozen){ /* the floor holds still; the developer walks it */
+      run.npcs.forEach(function(n){n.moving=false;});
+      if(run.agent)run.agent.moving=false;
+    }else{updateNpcs(dt);updateAgent3(dt);}
     return true;
   }
   function door(f,carry){
@@ -834,7 +867,7 @@
   }
   function finishRun(f){
     state={floor:f,score:state?state.score:0,done:true};
-    if(f.id===FLOORS.length&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(3);
+    if(f.id===FLOORS.length)completeBoard3();
     box.classList.remove('b3-running');box.innerHTML='';artBg('lobby');
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k',f.name));
@@ -985,8 +1018,7 @@
   function finish(won){
     if(!state||state.done)return;
     state.done=true;stopTimer();
-    if(won&&state.floor.id===3&&root.JackSave&&JackSave.completeBoard)
-      JackSave.completeBoard(3);
+    if(won&&state.floor.id===3)completeBoard3();
     box.innerHTML='';
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k',state.floor.name));
@@ -1007,6 +1039,66 @@
     if(root.XtrixSfx)XtrixSfx.play(won?'success':'caught');
   }
 
+  /* ---------- admin developer jumps (js/devtools.js) ----------
+     Server-verified admin only: canUse() decides, activate() turns
+     session test mode on, so lines and completion reached from
+     here write test memory, never the real save, cloud or Freed.
+     The Chair gate and the line order are bypassed for the jump
+     only; speeds, sight, Trace numbers and normal play are
+     untouched, and a floor still starts through door() itself. */
+  function devOn(){
+    var d=root.XtrixDevTest;
+    return (d&&d.canUse()&&d.activate())?d:null;
+  }
+  function devFloor(n){
+    return FLOORS.filter(function(f){return f.id===Number(n);})[0]||null;}
+  function devTrace(d){
+    var t=d.traceValue();
+    return t==null?0:Math.max(0,Math.min(100,Number(t)||0));
+  }
+  function devFullDecoys(){
+    var r=(E&&E.RULES)||{};return r.decoysPerFloor!=null?r.decoysPerFloor:2;}
+  function devOpenFloor(n){
+    var f=devFloor(n);if(!f)return false;
+    var d=devOn();if(!d)return false;
+    stopTimer();state=null;showBox();
+    door(f,{trace:devTrace(d),decoys:devFullDecoys()});
+    return !!run;
+  }
+  function devSwitchboard(n){
+    var f=devFloor(n);if(!f)return false;
+    var d=devOn();if(!d)return false;
+    stopTimer();stopRun();showBox();
+    var r=(E&&E.RULES)||{};
+    /* The snapshot entering the maintenance door would carry, so
+       patching it hands back a sane run: test Trace or 0 (the
+       usual -15 breather still applies), full decoys and CODE,
+       fresh terminals. Lines land in test memory only. */
+    start(f,{trace:devTrace(d),clock:0,caught:0,decoys:devFullDecoys(),
+      codeCharge:r.codeMax!=null?r.codeMax:100,terms:b3Props(f.id).terms});
+    return !!state;
+  }
+  function devSetTrace(n){
+    if(!devTest()||!run||n==null||!isFinite(Number(n)))return false;
+    run.trace=Math.max(0,Math.min(100,Number(n)));
+    run.hunted=run.trace>=100;
+    return true;
+  }
+  function devRefill(){
+    if(!devTest()||!run)return false;
+    run.decoys=devFullDecoys();
+    return true;
+  }
+  function devCurrent(){
+    if(!(root.XtrixDevTest&&root.XtrixDevTest.canUse()))return null;
+    if(run)return {mode:'run',floor:run.floor.id,x:run.x,trace:run.trace,
+      hunted:run.hunted,decoys:run.decoys,patched:run.patched,rings:run.rings,
+      lines:linesDone()};
+    if(state&&state.floor)return {mode:state.done?'done':'switchboard',
+      floor:state.floor.id,idx:state.idx||0,score:state.score||0,
+      trace:state.snap?state.snap.trace:null,lines:linesDone()};
+    return null;
+  }
   function wire(){
     var b=doc.getElementById('board3Btn');
     if(b&&!b.__b3){b.__b3=true;b.addEventListener('click',open);}
@@ -1030,6 +1122,8 @@
   });
   doc.addEventListener('keyup',function(e){kb[e.code]=false;});
   root.XtrixBoard3={open:open,close:close,unlocked:unlocked,
+    devOpenFloor:devOpenFloor,devSwitchboard:devSwitchboard,
+    devSetTrace:devSetTrace,devRefill:devRefill,devCurrent:devCurrent,
     _state:function(){return state;},_run:function(){return run;},
     _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm},FLOORS:FLOORS};
 })(typeof window!=='undefined'?window:globalThis);

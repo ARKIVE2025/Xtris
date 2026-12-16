@@ -35,6 +35,15 @@
   var runInfo={startId:1,visited:[1]};
   function freedDev(){return !!(window.XtrixFreed&&XtrixFreed.developerMode());}
   function freedFrozen(){return !!(window.XtrixFreed&&XtrixFreed.frozen());}
+  /* Admin developer test mode (js/devtools.js): session-only, and
+     active() is already server-verified-admin only. These helpers
+     are deliberately NOT freedDev(): test protection must never
+     open the Freed terminal, bypass THROW+, or paint Freed. */
+  function devTest(){
+    return (window.XtrixDevTest&&XtrixDevTest.active())?window.XtrixDevTest:null;}
+  function devInvulnerable(){var d=devTest();return !!(d&&d.invulnerable());}
+  function floorFrozen(){var d=devTest();
+    return freedFrozen()||!!(d&&d.frozen());}
   function runnerLook(){
     return (window.XtrixCharacters&&XtrixCharacters.runner().look)||
       {coat:'#181d1a',pants:'#10130f',skin:'#e0ac82',hair:'#0d0d0d',accent:'#46ff7a',longHair:false};
@@ -256,6 +265,11 @@
      Freed/developer keep their Board 1 trap bypass. Same 2 decoys
      a floor and facing throw at every tier. */
   function throwUpgraded(){
+    /* A developer capability preset is the whole truth for the
+       test: NONE means basic THROW even for a Freed admin, so the
+       Freed/isFreed bypass below must not leak into it. */
+    var d=devTest(),preset=d?d.capability():null;
+    if(preset)return !!preset.throwPlus;
     var cap=!!(window.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));
     return cap||freedDev()||
       !!(window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed());
@@ -288,9 +302,19 @@
   var lobbyDash=0,lobbyCooldown=0,sprintT=0;
   function lobbyDashLimit(){return withEngine(function(S){return E.dashLimit(S);});}
   function updateLobbyIntercept(dt){withEngine(function(S){E.updateIntercept(S,dt);});}
-  function updateAgent(dt){withEngine(function(S){E.updateAgent(S,dt);});}
-  function beginTransition(kind,toId){
-    var devRide=(kind==='elevator'&&freedDev());
+  function updateAgent(dt){withEngine(function(S){
+    /* Test protection reuses the engine's cannot-touch-you path,
+       scoped to this one call: CODE VISION, THROW, the elevator
+       and every Freed visual still read the real account. */
+    if(devInvulnerable())S.freed=true;
+    E.updateAgent(S,dt);});}
+  function beginTransition(kind,toId,rideOpts){
+    /* rideOpts.devRide lets developer options ask for the NORMAL
+       car (false) even on a Freed account, or the terminal car
+       (true) - but true still needs real Freed developer mode,
+       so the terminal can never be faked from here. */
+    var devRide=kind==='elevator'&&
+      ((rideOpts&&rideOpts.devRide!=null)?!!rideOpts.devRide&&freedDev():freedDev());
     transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,devRide:devRide,
       throwUpgrade:false&&kind==='elevator'&&toId===2&&
         !(window.JackSave&&JackSave.isUnlocked&&JackSave.isUnlocked(2)),
@@ -326,7 +350,8 @@
       transition.swapped=true;
       if(transition.kind==='elevator'){
         trace=Math.max(0,trace-15);hunted=false; /* the car is a breather, not a reset */
-        if(window.JackSave&&JackSave.unlock)JackSave.unlock(transition.toId);
+        /* test rides persist no progression (save.js guards too) */
+        if(!devTest()&&window.JackSave&&JackSave.unlock)JackSave.unlock(transition.toId);
       }else if(transition.kind==='caught'){
         trace=E.RULES.caughtTrace;hunted=false; /* they have your signal now */
       }else{
@@ -430,15 +455,16 @@
     }
     var onCam=withEngine(function(S){return E.onCamera(S,LV.cameras,elapsed);});
     withEngine(function(S){E.updateTrace(S,dt,
-      {working:P.searching,onCam:onCam,frozen:freedFrozen()});});
-    if(onCam&&!freedFrozen()&&elapsed-camWarnT>2.6){
+      {working:P.searching,onCam:onCam,frozen:floorFrozen()});});
+    if(onCam&&!floorFrozen()&&elapsed-camWarnT>2.6){
       camWarnT=elapsed;flash('⚠ CAM','var(--amber)');
       if(!traceMsg.cam){traceMsg.cam=true;phone('camera');}}
     traceBar.style.width=trace+'%';
     tracePct.textContent=Math.floor(trace)+'%'+(hunted?' ⚠':(onCam?' CAM':''));
     withEngine(function(S){E.updateDecoy(S,dt);});
-    if(!freedFrozen()){updateWorkers(dt);updateAgent(dt);}
-    /* frozen: the floor holds still, the Freed player walks it */
+    if(!floorFrozen()){updateWorkers(dt);updateAgent(dt);}
+    /* frozen (Freed or developer test): the floor holds still,
+       the player walks it; Trace holds too, as it always has */
   }
   /* ---------- sprite + scenery drawing ---------- */
   function drawFigure(x,feet,dir,ph,o){
@@ -1362,8 +1388,11 @@
     if(gameRunning)renderGame(elapsed);
     if(gameRunning)gameRaf=requestAnimationFrame(gameLoop);
   }
-  function startGame(){
-    var startId=(window.JackLevels&&JackLevels.current())||1;
+  function startGame(forceId){
+    /* forceId is developer options only; players start where the
+       level select (and its real gates) put them. */
+    var startId=LEVELS_ALL[forceId]?forceId:
+      ((window.JackLevels&&JackLevels.current())||1);
     resizeGame();
     resetGame(startId);gameRunning=true;lastT=performance.now();
     cancelAnimationFrame(gameRaf);gameRaf=requestAnimationFrame(gameLoop);
@@ -1390,4 +1419,95 @@
       beginTransition('elevator',id);return true;},
     context:function(){return {floorId:LV.id,floorName:LV.short,
       room:P?roomName(P.x):null};}
+  };
+
+  /* Admin developer options, Board 1 (js/devtools.js owns the UI).
+     Every method refuses anyone the server did not call admin, and
+     turns session-only test mode on first, so a jump can never
+     write real progression, mint a reward or claim Freed
+     (js/main.js endDive, js/save.js). Gameplay itself is the real
+     floor, real numbers - only the doors in are different. */
+  function devGate(){
+    return !!(window.XtrixDevTest&&XtrixDevTest.canUse()&&XtrixDevTest.activate());}
+  function paintTraceHud(){
+    traceBar.style.width=trace+'%';
+    tracePct.textContent=Math.floor(trace)+'%'+(hunted?' ⚠':'');}
+  function devApplyTrace(n){
+    if(typeof n!=='number'||!isFinite(n))return false;
+    trace=Math.max(0,Math.min(100,n));hunted=trace>=100;paintTraceHud();
+    return true;}
+  function devOpenFloor(id){
+    if(typeof id!=='number'||!Number.isInteger(id)||!LEVELS_ALL[id])return false;
+    if(window.JackPause)JackPause.resume();
+    if(typeof clearTimers==='function')clearTimers();
+    if(typeof stopRain==='function')stopRain();
+    if(typeof clearInput==='function')clearInput();
+    /* Straight into gameplay: no comic, no seat, no level gate,
+       and no fullscreen/orientation lock - portrait is one of the
+       things being checked. resetGame also closes any elevator
+       terminal a ride left open. */
+    overlay.classList.add('open');document.body.style.overflow='hidden';
+    var inner=document.querySelector('.overlay .inner');
+    if(inner)inner.classList.add('game-mode');
+    phaseSeat.classList.add('hidden');phaseEnd.classList.add('hidden');
+    phaseIn.classList.remove('hidden');
+    canvas.style.display='none';
+    startGame(id); /* full decoys, like every floor load */
+    var d=devTest(),wanted=d?d.traceValue():null;
+    if(wanted!=null)devApplyTrace(wanted);
+    throwsLeft=E.RULES.decoysPerFloor;updateObjList();paintThrowBtn();
+    return true;
+  }
+  window.XtrixDevBoard1={
+    openFloor:function(id){return devGate()&&devOpenFloor(id);},
+    close:function(){
+      if(!devGate())return false;
+      if(!overlay.classList.contains('open')&&!gameRunning)return false;
+      if(typeof closeOverlay==='function')closeOverlay();
+      else{ /* main.js normally owns this; never leave a live floor */
+        if(window.JackPause)JackPause.resume();
+        if(typeof clearTimers==='function')clearTimers();
+        if(typeof stopRain==='function')stopRain();
+        stopGame();if(typeof clearInput==='function')clearInput();
+        var inner=document.querySelector('.overlay .inner');
+        if(inner)inner.classList.remove('game-mode');
+        overlay.classList.remove('open');document.body.style.overflow='';}
+      return true;},
+    ride:function(kind){
+      if(!devGate())return false;
+      if(['elevator','caught','escape','freed'].indexOf(kind)<0)return false;
+      /* The terminal is never faked: no real Freed developer mode
+         on this account, no ride, and no floor opened either. */
+      if(kind==='freed'&&!freedDev())return false;
+      var car=(kind==='elevator'||kind==='freed');
+      /* A suitable floor first if needed: nothing running, a ride
+         or capture already in flight, or (for the car) the lobby,
+         which has no elevator down. Fresh cars run Office ->
+         Security; fresh caught/escape run Security -> Office, the
+         real back-one-floor price. A floor already up rides from
+         where it is. */
+      if(!gameRunning||!overlay.classList.contains('open')||transition||
+          caughtT>=0||dead||(car&&(LV.exit!=='elevator'||!LEVELS_ALL[LV.id+1]))){
+        if(!devOpenFloor(car?1:(LEVELS_ALL[2]?2:1)))return false;}
+      if(car){
+        if(!LEVELS_ALL[LV.id+1])return false;
+        /* 'elevator' is the normal FPV car even for a Freed
+           developer; 'freed' is the terminal car (rechecked
+           against the real account inside beginTransition). */
+        beginTransition('elevator',LV.id+1,{devRide:kind==='freed'});
+      }else beginTransition(kind,Math.max(1,LV.id-1));
+      return true;},
+    setTrace:function(n){
+      if(!devGate()||!gameRunning)return false;
+      return devApplyTrace(n);},
+    refillDecoys:function(){
+      if(!devGate()||!gameRunning)return false;
+      throwsLeft=E.RULES.decoysPerFloor;updateObjList();return true;},
+    repaint:function(){
+      if(!devGate())return false;
+      paintThrowBtn();if(P)updateObjList();return true;},
+    current:function(){
+      if(!devGate())return null;
+      return {running:gameRunning,floor:LV?LV.id:null,
+        trace:trace,decoys:throwsLeft};}
   };

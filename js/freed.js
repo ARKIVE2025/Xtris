@@ -131,6 +131,9 @@ window.XtrixFreed=(function(){
         state.freedName=d.freedName||null;}
     }catch(e){}}
   function syncSave(){
+    /* Admin test mode is session-only: fake progression never
+       reaches cloud save (js/devtools.js). */
+    if(window.XtrixDevTest&&XtrixDevTest.active())return Promise.resolve(null);
     if(!state.user||!window.JackSave)return Promise.resolve(null);
     return api('syncSave',{save:JackSave.data()}).then(function(d){
       state.cloudOk=true;applyProfile(d);return d;
@@ -197,6 +200,8 @@ window.XtrixFreed=(function(){
 
   /* ---------- win / freed ---------- */
   function onWin(run){
+    if(window.XtrixDevTest&&XtrixDevTest.active())
+      return Promise.resolve('Developer test dive — unscored. Nothing claimed, nothing synced.');
     if(developerMode())
       return Promise.resolve('Developer dive — unscored. The Agents could not touch you.');
     if(!state.user)
@@ -309,6 +314,7 @@ window.XtrixFreed=(function(){
      simply never renders. Counts are aggregate only. */
   function adminHTML(){
     return state.isAdmin?'<div class="freed-admin"><p><b>ADMIN</b></p>'+
+      '<div id="freedDevTools"></div>'+
       '<div id="freedAdminStats"><p class="freed-dim">Counting signals…</p></div>'+
       '<p><b>SUGGESTION REVIEW</b></p>'+
        '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div>'+'<p><b>EARLY ACCESS REQUESTS</b></p><div id="freedEarlyList"><p class="freed-dim">Loading…</p></div></div>':'';
@@ -356,6 +362,7 @@ window.XtrixFreed=(function(){
       try{localStorage.setItem('xtrix-freed-mode',state.mode?'on':'off');}catch(e){}
       refreshHud();});
     if(state.isAdmin)renderAdmin();
+    if(window.XtrixDevTools)XtrixDevTools.mount(); /* admin only; hides itself otherwise */
     var ns=el('freedNameSave');
     if(ns)ns.addEventListener('click',function(){
       api('setFreedName',{freedName:el('freedNameInput').value})
@@ -480,6 +487,12 @@ window.XtrixFreed=(function(){
     else init();
   }
   return {isFreed:isFreed,developerMode:developerMode,frozen:frozen,
+    /* server-decided only: set in applyProfile, never by the client */
+    isAdmin:function(){return !!state.isAdmin;},
+    /* Really eligible for the Board 1 terminal, whichever board is
+       up right now (developerMode() is per-board). */
+    terminalEligible:function(){
+      return !!(state.freed&&state.mode&&state.freedBoard===1);},
     codeLines:codeLines,onWin:onWin,openElevator:openElevator,
     closeElevator:closeElevator,refreshHud:refreshHud,signIn:signIn,terminalLockReason:terminalLockReason,
     signOut:signOut,syncSave:syncSave,

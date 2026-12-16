@@ -3,7 +3,13 @@
 
   function endDive(ok,title,text){
     if(window.JackPause)JackPause.resume();
-    var devDive=!!(window.XtrixFreed&&XtrixFreed.developerMode());
+    /* Admin developer test mode (js/devtools.js) is an unscored
+       developer dive too: no best time, no boards[1], no story
+       count and no Freed claim below, however the dive was set up.
+       active() is server-verified-admin only, so players never
+       see this branch. */
+    var testDive=!!(window.XtrixDevTest&&XtrixDevTest.active());
+    var devDive=testDive||!!(window.XtrixFreed&&XtrixFreed.developerMode());
     if(ok&&window.JackSave&&window.JackLevels&&!devDive){
       var lvl=JackLevels.current();
       var score=Math.max(0,Math.round(1600-elapsed*2+totalHacks*60+throwsLeft*40-Math.floor(trace)));
@@ -15,8 +21,9 @@
       text='Developer dive · unscored — best times stay honest.';
       if(window.JackLevels&&JackLevels.setCurrent)JackLevels.setCurrent(1);
     }
-    if(ok&&window.XtrixFreed&&window.XtrixFreedGame){
-      /* guest note / Freed claim; never blocks the result screen */
+    if(ok&&!testDive&&window.XtrixFreed&&window.XtrixFreedGame){
+      /* guest note / Freed claim; never blocks the result screen.
+         Test dives skip it entirely - a set-up run claims nothing. */
       XtrixFreed.onWin(XtrixFreedGame.run()).then(function(note){
         var t=document.getElementById('endText');
         if(t&&note&&t.textContent.indexOf(note)<0)t.textContent=(t.textContent?t.textContent+' ':'')+note;
@@ -40,7 +47,7 @@
       /* Developer dives are unscored and mint nothing: no boards[1],
          so no capability choice can be farmed in developer mode. */
       if(fullBoard&&!devDive&&window.JackSave&&JackSave.completeBoard)JackSave.completeBoard(1);
-      if(fullBoard&&window.XtrixStory&&!window.__xtrixFreed1){window.__xtrixFreed1=true;XtrixStory.freePeople(1,1);}
+      if(fullBoard&&!testDive&&window.XtrixStory&&!window.__xtrixFreed1){window.__xtrixFreed1=true;XtrixStory.freePeople(1,1);}
       if(fullBoard)document.getElementById('endText').textContent=
         (text?text+' · ':'')+'ACT 1 COMPLETE — the Chair is waiting.';
     }
@@ -108,7 +115,9 @@
      Freed players have by definition. Locked button says so. */
   function refreshBoard2Gate(){
     var b=document.getElementById('board2Btn');if(!b)return;
-    var done=!!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(1))||
+    var dev=window.XtrixDevTest&&XtrixDevTest.active()?window.XtrixDevTest:null;
+    var done=dev&&dev.boardDone(1)!=null?dev.boardDone(1):
+      !!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(1))||
       (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
       (window.JackSave&&JackSave.best&&JackSave.best(4)));
     b.disabled=!done;b.classList.toggle('locked',!done);
@@ -117,10 +126,16 @@
   }
   function refreshBoard3Gate(){
     var b=document.getElementById('board3Btn');if(!b)return;
-    var chairDone=false;
-    try{var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
+    var dev=window.XtrixDevTest&&XtrixDevTest.active()?window.XtrixDevTest:null;
+    var chair=dev?dev.chairDone():null,chairDone=false;
+    if(chair)chairDone=!!chair.length;
+    else try{var cp=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
       chairDone=!!(cp.done&&cp.done.length);}catch(e){}
-    var done=chairDone||!!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
+    /* A test preset tells the whole story: real best/Freed must
+       not leak into a fresh player being checked. */
+    var done=dev&&(chair||dev.boardDone(2)!=null)?
+      !!(chairDone||dev.boardDone(2)):
+      chairDone||!!((window.JackSave&&JackSave.boardDone&&JackSave.boardDone(2))||
       (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed()));
     b.disabled=!done;b.classList.toggle('locked',!done);
     b.classList.toggle('hidden',!done);

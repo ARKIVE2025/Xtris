@@ -27,7 +27,11 @@ T('cached server profile restores Freed offline (same uid only)',
 
 console.log('Reaching the elevator (js/game.js):');
 T('devRide only for elevator + developerMode',
-  game.includes("var devRide=(kind==='elevator'&&freedDev())"));
+  /* v119: developer options may force the NORMAL car, but the
+     terminal car still needs real Freed developer mode inside
+     beginTransition, so it can never be faked. */
+  game.includes("var devRide=kind==='elevator'&&")&&
+  game.includes("!!rideOpts.devRide&&freedDev()"));
 T('dev ride duration held open while writing (86400, ends on submit/skip)',
   game.includes('dur:devRide?86400'));
 T('normal elevator ride is 3.0s',game.includes("kind==='elevator'?3.0:1.2"));

@@ -11,6 +11,7 @@
   function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
   function freedCount(){return load().freed||0;}
   function freePeople(n,board){
+    if(root.XtrixDevTest&&root.XtrixDevTest.active())return freedCount();
     var s=load();s.freed=(s.freed||0)+n;
     s.boards=s.boards||{};s.boards[board]=(s.boards[board]||0)+n;
     save(s);return s.freed;

@@ -189,14 +189,34 @@
     p.cleared=LEVELS.every(function(L){return p.done.indexOf(L.id)>=0;});
     return p;
   }
+  /* Admin developer test mode (js/devtools.js, D.L. Dec 15 2026):
+     active() is already server-verified-admin only, and its state
+     is session memory. While it is on, Chair progress reads and
+     writes that memory, never localStorage - a test jump or preset
+     cannot mint a reward or touch the real save. An explicit
+     storage argument (the unit tests) always works normally. */
+  function devTest(){
+    return (root.XtrixDevTest&&root.XtrixDevTest.active())?root.XtrixDevTest:null;}
   function load(storage){
+    var d=!storage&&devTest(),done=d&&d.chairDone();
+    if(done)return clean({v:1,done:done}); /* test override, no real signal */
     try{var s=storage||root.localStorage;return clean(JSON.parse(s.getItem(KEY)||'null'));}
     catch(e){return fresh();}
   }
   function save(p,storage){
     p=clean(p);
+    var d=!storage&&devTest();
+    if(d){d.setChairDone(p.done);return p;} /* test memory only */
     try{(storage||root.localStorage).setItem(KEY,JSON.stringify(p));}catch(e){}
     return p;
+  }
+  /* Board 2 complete: test memory while test mode is on (js/save.js
+     guards its own writes too), the real save otherwise. */
+  function completeBoard2(){
+    var d=devTest();
+    if(d){d.noteBoardDone(2,
+      (root.JackSave&&JackSave.data&&JackSave.data().boards)||{});return;}
+    if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(2);
   }
   function validate(id,idx,value){
     var L=level(id),st=L&&L.steps[idx];if(!st)return {ok:false,hint:'Program not found.'};
@@ -233,8 +253,12 @@
      playable board; ONE thing to learn per visit; once chosen,
      no re-choosing until the next board brings you back. */
   var VISIT_KEY='xtrix-chair-visit';
-  function visit(){try{return JSON.parse(localStorage.getItem(VISIT_KEY)||'{}');}catch(e){return {};}}
-  function setVisit(v){try{localStorage.setItem(VISIT_KEY,JSON.stringify(v));}catch(e){}}
+  function visit(){
+    var d=devTest();if(d)return d.visit()||{};
+    try{return JSON.parse(localStorage.getItem(VISIT_KEY)||'{}');}catch(e){return {};}}
+  function setVisit(v){
+    var d=devTest();if(d){d.setVisit(v);return;}
+    try{localStorage.setItem(VISIT_KEY,JSON.stringify(v));}catch(e){}}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function runnerId(){return root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';}
@@ -307,7 +331,7 @@
     var v=visit();
     LEVELS.forEach(function(L){
       var done=progress.done.indexOf(L.id)>=0;
-      var locked=L.id!=='build'&&v.choice&&v.choice!==L.id;
+      var locked=!devTest()&&L.id!=='build'&&v.choice&&v.choice!==L.id;
       var b=el('button','b2-program'+(done?' done':'')+(next&&next.id===L.id?' next':''));
       b.style.setProperty('--a',L.accent);
       if(locked){b.disabled=true;b.style.opacity='.35';}
@@ -324,8 +348,11 @@
     var L=level(id);if(!L)return;
     var v=visit();
     if(id!=='build'){
-      if(v.choice&&v.choice!==id){hub('One lesson per return. You chose '+v.choice.toUpperCase()+'.');return;}
-      if(!v.choice){v.choice=id;setVisit(v);}
+      if(devTest()){v.choice=id;setVisit(v);} /* a developer is never locked out */
+      else{
+        if(v.choice&&v.choice!==id){hub('One lesson per return. You chose '+v.choice.toUpperCase()+'.');return;}
+        if(!v.choice){v.choice=id;setVisit(v);}
+      }
     }
     capClearTimers();
     session={id:id,idx:0,log:[],choices:{},mistakes:0,seq:[],feedback:null,
@@ -384,7 +411,7 @@
     var L=level(session.id);session.feedback=null;session.seq=[];session.idx++;
     if(session.idx<L.steps.length){render();return;}
     progress=save(complete(progress,L.id,session.choices,runnerName()));
-    if(progress.cleared&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(2);
+    if(progress.cleared)completeBoard2();
     var msg=L.done+(progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
     hub(msg);
   }
@@ -601,7 +628,7 @@
        exactly like THROW+ did, without granting THROW+. */
     if(progress.done.indexOf('build')<0){
       progress=save(complete(progress,'build',{},runnerName()));
-      if(progress.cleared&&root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(2);
+      if(progress.cleared)completeBoard2();
     }
   }
   function capBegin(){
@@ -633,6 +660,19 @@
     if(root.XtrixCapabilities)
       ok=session.capReward==='board1'?root.XtrixCapabilities.choose(session.capPick):
         session.capReward==='board3'?root.XtrixCapabilities.claimBoard3():null;
+    if(!ok&&session.capDev&&devTest()&&session.capPick){
+      /* A developer state (below), in test memory, but the
+         capability check still said no: the confirm lands in that
+         same test memory, never the real capability save. Normal
+         play, test presets included, never takes this path. */
+      var pick=session.capPick,other=pick==='throwPlus'?'pointBlank':'throwPlus';
+      if(session.capReward==='board3')
+        devTest().noteCapability({throwPlus:true,pointBlank:true,
+          claimed:{1:other,3:pick}});
+      else{var caps={throwPlus:false,pointBlank:false,claimed:{1:pick}};
+        caps[pick]=true;devTest().noteCapability(caps);}
+      ok=true;
+    }
     if(!ok){capBegin();session.capPhase='summary';render();return;}
     capMarkDone();capSfx('hack');
     session.capThrow=null;session.capPhase='try';render();
@@ -846,9 +886,20 @@
      });
     m.appendChild(c);box.appendChild(m);
   }
+  function showBox(){
+    progress=load();ensure();
+    root.XTRIX_BOARD=2; /* Bruno v35 per-board Freed guard reads this */
+    box.classList.remove('hidden');doc.body.style.overflow='hidden';
+    try{var de=doc.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
+      if(rf&&!doc.fullscreenElement){var p=rf.call(de);if(p&&p.catch)p.catch(function(){});}}catch(e){}
+    try{if(root.screen&&screen.orientation&&screen.orientation.lock){
+      var q=screen.orientation.lock('landscape');if(q&&q.catch)q.catch(function(){});}}catch(e){}
+  }
   function open(message){
     /* Act gate: Board 2 only after Board 1 is complete (or Freed). */
-    var done=!!((root.JackSave&&JackSave.boardDone&&JackSave.boardDone(1))||
+    var dev=devTest();
+    var done=dev&&dev.boardDone(1)!=null?dev.boardDone(1):
+      !!((root.JackSave&&JackSave.boardDone&&JackSave.boardDone(1))||
       (root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
       (root.JackSave&&JackSave.best&&JackSave.best(4)));
     if(!done)return;
@@ -857,13 +908,7 @@
        is the only one - a second open must not start another loop
        over it. js/board2-illusion.js refuses a second play() too. */
     if(illusion)return;
-    progress=load();ensure();
-    root.XTRIX_BOARD=2; /* Bruno v35 per-board Freed guard reads this */
-    box.classList.remove('hidden');doc.body.style.overflow='hidden';
-    try{var de=doc.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
-      if(rf&&!doc.fullscreenElement){var p=rf.call(de);if(p&&p.catch)p.catch(function(){});}}catch(e){}
-    try{if(root.screen&&screen.orientation&&screen.orientation.lock){
-      var q=screen.orientation.lock('landscape');if(q&&q.catch)q.catch(function(){});}}catch(e){}
+    showBox();
     /* The illusion (D.L., Dec 15 2026): first entry only, whichever
        path gets here - direct, Board 1 clear, or Board 3 return all
        come through open(). Once per save; the flag is set only when
@@ -871,7 +916,8 @@
     var ill=root.XtrixBoard2Illusion;
     if(ill&&ill.play&&!ill.seen()){
       session=null;paused=false;
-      illusion=ill.play(box,{runner:runnerId(),
+      /* Test mode never writes the real seen flag, even here. */
+      illusion=ill.play(box,{runner:runnerId(),preserveFlag:!!devTest(),
         onDone:function(){illusion=null;hub(message);},
         onExit:function(){illusion=null;close();}});
       loadArt();
@@ -879,6 +925,73 @@
     }
     hub(message);loadArt().then(function(){
       if(box&&!box.classList.contains('hidden')&&!illusion){session?render():hub(message);}});
+  }
+  /* ---------- admin developer jumps (js/devtools.js) ----------
+     Server-verified admin only: canUse() decides, activate() turns
+     session test mode on, so everything reached from here writes
+     test memory, never the real save, cloud or Freed. Gates are
+     bypassed for the jump only; normal play is untouched. */
+  function devOn(){
+    var d=root.XtrixDevTest;
+    return (d&&d.canUse()&&d.activate())?d:null;
+  }
+  function devStopIllusion(){
+    if(illusion&&illusion.stop)illusion.stop();illusion=null;
+  }
+  function devOpen(target,message){
+    if(target!=='hub'&&!level(target))return false;
+    if(!devOn())return false;
+    devStopIllusion(); /* no Act gate, no illusion on a jump */
+    showBox();
+    if(target==='hub')hub(message);else start(target);
+    loadArt().then(function(){
+      if(box&&!box.classList.contains('hidden')&&!illusion){session?render():hub(message);}});
+    return true;
+  }
+  function devIllusion(){
+    if(!devOn())return false;
+    var ill=root.XtrixBoard2Illusion;
+    if(!ill||!ill.play)return false;
+    devStopIllusion();showBox();
+    session=null;paused=false;
+    /* On demand, seen or not. preserveFlag: a replay leaves the
+       real seen flag exactly as it was (js/board2-illusion.js). */
+    illusion=ill.play(box,{runner:runnerId(),preserveFlag:true,
+      onDone:function(){illusion=null;hub();},
+      onExit:function(){illusion=null;close();}});
+    loadArt();
+    return !!illusion;
+  }
+  function devCapability(phase,pick){
+    if(['teach','choice','claim','try','unlock'].indexOf(phase)<0)return false;
+    if(pick!=null&&!CAP_CHOICE[pick])return false;
+    var d=devOn();if(!d)return false;
+    if(phase!=='teach'&&phase!=='choice'&&!pick)pick='throwPlus';
+    var other=pick==='throwPlus'?'pointBlank':'throwPlus';
+    var note=function(n){d.noteBoardDone(n,
+      (root.JackSave&&JackSave.data&&JackSave.data().boards)||{});};
+    /* Seed the SESSION state the state being checked needs, so the
+       room, its confirm and the capability check all agree. Real
+       capabilities, boards and Chair progress are never written;
+       FASTER RUN stays locked display only in every state. */
+    if(phase==='choice'){d.setCaps('none');note(1);}
+    else if(phase==='claim'){d.setCaps(other);note(1);note(3);}
+    else if(phase==='try'||phase==='unlock'){d.setCaps(pick);note(1);}
+    if(!devOpen('build')||!session)return false;
+    capClearTimers();
+    session.capDev=true;session.capIntro=null;session.capThrow=null;
+    if(phase==='teach'){session.capPhase='teach';session.capIdx=0;}
+    else if(phase==='choice'){
+      session.capReward='board1';session.capPick=null;session.capPhase='choice';}
+    else if(phase==='claim'){
+      session.capReward='board3';session.capPick=pick;session.capPhase='claim';}
+    else{
+      session.capReward='board1';session.capPick=pick;session.capPhase=phase;
+      if(phase==='unlock')
+        session.capThrow={dir:1,phase:capFinalPhase()}; /* the finished throw */
+    }
+    render();
+    return true;
   }
   function close(){
     if(illusion&&illusion.stop)illusion.stop();illusion=null;
@@ -888,9 +1001,12 @@
     try{if(doc.fullscreenElement&&doc.exitFullscreen)doc.exitFullscreen();}catch(e){}
   }
   api.open=open;api.close=close;api.hub=hub;api.start=start;
+  api.devOpen=devOpen;api.devIllusion=devIllusion;api.devCapability=devCapability;
   api.returnToChair=function(fromBoard){
     setVisit({choice:null,from:fromBoard||null});
-    open('Welcome back. One thing to learn this visit — choose carefully, there is no re-choosing.');
+    var msg='Welcome back. One thing to learn this visit — choose carefully, there is no re-choosing.';
+    if(devTest())devOpen('hub',msg); /* test return: no gate, no illusion */
+    else open(msg);
   };
   api._state=function(){return {session:session,progress:progress,paused:paused};};
   function wire(){

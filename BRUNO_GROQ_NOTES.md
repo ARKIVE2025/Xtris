@@ -569,3 +569,29 @@ CODE/SEARCH/HIDE/THROW/TRACE/pause/phone/How to Play until the
 12s reveal; no host or capture. Double popup was story CONTINUE
 bubbling to tap-anywhere - one-shot + re-entry guards. All 31
 suites green. Full detail in `CHANGE_NOTES.md`.
+
+## 2026-12-15 16:57 CST - Cliff - v119 admin developer options
+
+Bruno: synced v118/your v116 first; early access untouched.
+D.L. needs to check every aspect of the game on his admin
+account (his save had already seen the illusion, so v118
+skipped it for him).
+
+`js/devtools.js` adds a DEVELOPER section in the admin area
+plus a DEV button, server isAdmin only - guests, ordinary
+and Freed players get nothing, no new backend, no player
+list. Every board/floor/switchboard, Chair program, scene
+(illusion replay with the real flag preserved, comic, Act
+panels, elevator/caught/escape rides, Freed terminal only
+when really eligible), Capability state, session-only
+progression and capability presets, Runner/Trace/decoys/
+protection/freeze, diagnostics, and backed-up individual
+local resets.
+
+Test state is in-memory on that device: while it is on,
+progress writes go to test memory, dives are unscored, and
+nothing mints, claims Freed, submits or cloud-syncs. Your
+lessons, cycle, gate, numbers and FASTER RUN lock are
+unchanged. All 32 suites green, devtools 197/197. No real
+browser or live admin session here - D.L.'s phone decides.
+Full detail in `CHANGE_NOTES.md`.

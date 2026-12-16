@@ -28,6 +28,7 @@ window.JackSave=(function(){
     }catch(e){return defaults();}
   }
   var data=load();
+  function dev(){return window.XtrixDevTest&&XtrixDevTest.active()?window.XtrixDevTest:null;}
   function persist(){
     try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
     /* Freed/cloud sync listens; guests have no listener cost beyond this. */
@@ -45,10 +46,11 @@ window.JackSave=(function(){
     if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
     data=out;persist();return data;
   }
-  function isUnlocked(id){return data.unlocked.indexOf(id)>=0;}
+  function isUnlocked(id){return !!dev()||data.unlocked.indexOf(id)>=0;}
   function best(id){return data.best[id]||null;}
   /* Record a win. Returns {newBest, unlockedNext} for the result screen. */
   function recordWin(id,seconds,score){
+    if(dev())return {newBest:false,unlockedNext:false,best:{time:seconds,score:score}};
     var prev=data.best[id],newBest=false;
     if(!prev||seconds<prev.time||score>prev.score){
       data.best[id]={
@@ -62,9 +64,14 @@ window.JackSave=(function(){
     persist();
     return {newBest:newBest,unlockedNext:unlockedNext,best:data.best[id]};
   }
-  function completeBoard(id){if(!data.boards)data.boards={};data.boards[id]=true;persist();}
-  function boardDone(id){return !!(data.boards&&data.boards[id]);}
-  function unlock(id){if(id<=4&&!isUnlocked(id)){data.unlocked.push(id);persist();}}
+  function completeBoard(id){
+    var d=dev();if(d){d.noteBoardDone(id,data.boards);return;}
+    if(!data.boards)data.boards={};data.boards[id]=true;persist();}
+  function boardDone(id){
+    var d=dev(),o=d?d.boardDone(id):null;
+    return o==null?!!(data.boards&&data.boards[id]):o;}
+  function unlock(id){if(dev())return;
+    if(id<=4&&data.unlocked.indexOf(id)<0){data.unlocked.push(id);persist();}}
   function getSetting(k){return data.settings[k];}
   function setSetting(k,v){data.settings[k]=v;persist();}
   function reset(){data=defaults();persist();}

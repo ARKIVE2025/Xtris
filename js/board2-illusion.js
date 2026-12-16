@@ -740,7 +740,10 @@
         if(finished)return;
         i++;sfx('click');
         if(i>=LINES.length){
-          finished=true;markSeen();dispose();
+          /* preserveFlag (admin developer replay): the real seen
+             flag stays exactly as it was, seen or not. Normal
+             first entry marks it here, when the Operator finishes. */
+          finished=true;if(!opts.preserveFlag)markSeen();dispose();
           if(opts.onDone)opts.onDone();return;
         }
         p.textContent=LINES[i];

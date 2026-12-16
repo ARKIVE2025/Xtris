@@ -24,6 +24,8 @@ window.XtrixCharacters=(function(){
       name:null,history:null,meaning:null,arc:null}
   };
   function runnerId(){
+    var t=window.XtrixDevTest&&XtrixDevTest.runnerId&&XtrixDevTest.runnerId();
+    if(t==='runnerF'||t==='runnerM')return t; /* admin test session only */
     var v=window.JackSave&&JackSave.getSetting('runner');
     return (v==='runnerF'||v==='runnerM')?v:'runnerM';
   }
