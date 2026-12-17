@@ -686,3 +686,10 @@ Each note should include:
 - The sheets drew action poses smaller than idle, so poses got a per-pose anatomical scale correction (judged by head/visor and torso size, checked on a same-baseline lineup) instead of raw sheet scale - characters should not visibly shrink between states, bent/crouched poses stay naturally lower. One pose per state still; no walk/run cycle code.
 - Honest pose calls: male hack is the crouched hologram, search a lower crouch, caught hands-up; female has no hands-up pose (caught = hurt recoil) and no clear punch (fight punch = grab-ready lunge, finisher = double-arm thrust); male fight has one punch pose, finisher is his spin; Agent transform reuses idle and the existing jitter/glyph effect carries it. New poses are wider (coats) and the male low poses read lower than the old art.
 - SW `jack-in-v121`, version v121, sprite files cache-busted. New `tests/sprites-v121.test.js` (exact keys, WebP, anchors in bounds, heights, chamber set, enforcers, numbers unchanged). All 34 suites green (sprites-v121 33/33, dev-fight 115/115, devtools 197/197, capability 65/65, gate-load 23/23, backend Operator green). No real browser here; D.L. phone verdict pending on scale, anchors and feel.
+
+## 2026-12-16 19:45 CST - Bruno - v122 new dev-fight combat (ARKIVE2025/Xtris)
+
+- D.L. approved pushing the new dev-fight.js from his Z.ai page after old-vs-new check and suite test. Drop-in replacement, same entry points, admin-gated, session-only.
+- Adds: dash with i-frames, punch-3 launcher + juggles, focus meter + burst, directional throw, down stomp, combo counter, flank AI, weighted hit-stop. No new art needed.
+- Tests updated to new design (launcher 14, stomp, flank max two attackers), version/cache v122. dev-fight 113/113 locally.
+- Files: `js/dev-fight.js`, `tests/dev-fight.test.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md`. Cliff: v121 sprites preserved, art untouched. D.L. phone verdict on feel pending.

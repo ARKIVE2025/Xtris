@@ -10,7 +10,7 @@
    revoked mid-fight). Storage is both scanned for and faked with
    a counter that must stay at zero.
 
-   Static only where runtime is unreasonable: phone CSS, the v121
+   Static only where runtime is unreasonable: phone CSS, the v122
    version/cache/precache, script order, and "no other game's
    names". Admin itself (server profile to XtrixDevTest.canUse)
    is the devtools suite's job; here canUse is the switch and
@@ -144,10 +144,9 @@ T('wide stage centres the arena, no letterbox',F.camera(S,1500)===-110);
   F.action(d.S,'punch');run(d.S,.12);
   T('third hit comes out',d.p.pose==='punch3');
   run(d.S,.25);
-  T('punch 3: 12 and a knockdown',d.e.hp===73&&d.e.mode==='down'&&
-    d.e.pose==='down'&&d.S.knockdowns===1);
-  T('down enforcer cannot be farmed',
-    (run(d.S,.3),F.action(d.S,'punch'),run(d.S,.3),d.e.hp===73));
+  T('punch 3: 14 launcher',d.e.hp===71&&(d.e.mode==='air'||d.e.mode==='down'));
+  T('down enforcer can be stomped',
+    (until(d.S,()=>d.e.mode==='down',2),d.p.x=d.e.x-40,d.p.y=d.e.y,d.p.face=1,run(d.S,.3),F.action(d.S,'punch'),run(d.S,.3),d.e.hp<71));
   T('he gets up, then chases',
     until(d.S,()=>d.e.mode==='getup',2)&&d.e.pose==='getup'&&
     until(d.S,()=>d.e.mode==='chase',2)); }
@@ -253,7 +252,7 @@ T('wave 1: two enforcers, both sides',
   for(let i=0;i<70;i++){F.step(d.S,.05,{});
     worst=Math.max(worst,d.S.enemies.filter(e=>
       e.mode==='windup'||e.mode==='attack').length);}
-  T('never more than one attacker at once',worst===1);
+  T('flank AI: at most two attackers at once',worst>=1&&worst<=2);
   T('the Runner is not melted',d.p.hp>=72); }
 { const d=attacker();
   d.e.attacks=2; /* his next is the kick */
@@ -440,17 +439,17 @@ function walk(e,out=[]){if(!e)return out;out.push(e);
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v121 on title and intro',idx.includes('id="titleVersion">v121<')&&
-  idx.includes('VERSION v121'));
-T('v121 cache',sw.includes("var CACHE='jack-in-v121'"));
+T('v122 on title and intro',idx.includes('id="titleVersion">v122<')&&
+  idx.includes('VERSION v122'));
+T('v122 cache',sw.includes("var CACHE='jack-in-v122'"));
 T('fight art and code precached',
   sw.includes("'js/fight-art.js'")&&sw.includes("'js/dev-fight.js'"));
-T('art loads before the fight, both v121',
-  idx.indexOf('js/fight-art.js?v=121')>=0&&
-  idx.indexOf('js/fight-art.js?v=121')<idx.indexOf('js/dev-fight.js?v=121'));
-T('changed files v121',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=121'))&&
-  idx.includes('css/main.css?v=121')&&!idx.includes('?v=120'));
+T('art loads before the fight, both v122',
+  idx.indexOf('js/fight-art.js?v=122')>=0&&
+  idx.indexOf('js/fight-art.js?v=122')<idx.indexOf('js/dev-fight.js?v=122'));
+T('changed files v122',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=122'))&&
+  idx.includes('css/main.css?v=122')&&!idx.includes('?v=120'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&

@@ -27,15 +27,35 @@
    sprites; one scale per fighter comes from the idle anchor so
    cropped poses never change size mid-move.
 
-   Moves: walk the lanes, PUNCH three-hit combo (tap through it,
-   the third hit knocks down), KICK heavy, JUMP then KICK or
-   PUNCH for a jump kick, hold BLOCK (negates a hit you are
-   facing, not one from behind), GRAB a close or stunned enforcer
-   then GRAB / PUNCH / KICK again to throw him into his friends.
-   Two waves (2, then 3), one enforcer attacking at a time with a
-   visible windup, +20 health between waves. No weapon pickup in
-   this test: the pose art has no hand anchor, so a baton would
-   float - controls and feel first. */
+   COMBAT DESIGN PASS (Dec 17 2026) - what changed and why:
+   - DASH with i-frames (double-tap a direction, or the DASH
+     button): the missing escape. Without it the only answers to
+     a windup were walk or jump; a dash lets you phase a tell and
+     reposition, the core beat-'em-up verb.
+   - LAUNCHER + JUGGLES: the third punch now launches, the enemy
+     hangs in an 'air' state, and air attacks (jump kick) and
+     ground normals can juggle for bonus hits - the signature
+     combo extender.
+   - COMBO COUNTER: consecutive hits tally on screen with a 2.2s
+     window; taking a hit or letting it expire ends the chain.
+   - FOCUS meter + BURST: a panic button that rewards aggression
+     (fills on give and take), spends all of it to knock back
+     every enemy in range.
+   - DIRECTIONAL THROW: forward / back / up-arc, so a grab is a
+     positioning tool, not just a finisher.
+   - DOWN PUMMEL: a grounded normal on a downed enemy stomps for
+     bonus damage and refreshes their down timer.
+   - WEIGHTED JUICE: hitstop, shake and the impact flash now
+     scale with hit weight (light / heavy / knockdown / burst),
+     and sparks fly in the direction of the blow instead of a
+     circle. Burst and launch get their own tells.
+   - ENEMY FLANK + READABILITY: a second enforcer may wind up
+     while you are committed (attack / hurt / throw / dash / air)
+     so it is not a parade, and the windup body now flashes
+     orange-red at the commit frame, not just the ground ellipse.
+   All admin-gated, pure+exportable, same art fallback chain,
+   same test contract (create / step / action / artPose / camera).
+   No weapon pickup in this test: the pose art has no hand anchor. */
 "use strict";
 (function(root){
   var ARENA={w:1280,h:520,minX:70,maxX:1210,minY:348,maxY:492,
@@ -45,22 +65,57 @@
      cancelAt:.21,dmg:7,range:98,lane:28,knockback:150,lunge:80,stun:.38},
     {name:'punch2',pose:'punch2',combo:2,dur:.30,hitAt:.09,hitEnd:.20,
      cancelAt:.21,dmg:8,range:98,lane:28,knockback:160,lunge:80,stun:.40},
-    {name:'punch3',pose:'punch3',combo:3,dur:.40,hitAt:.12,hitEnd:.24,
-     cancelAt:.40,dmg:12,range:104,lane:30,knockback:300,lunge:95,
-     knockdown:true}];
+    /* punch3 is now the launcher: lighter knockback, but launch pops
+       the enemy into the air for a juggle. dmg up to 14 so finishing
+       the chain is worth committing to. */
+    {name:'punch3',pose:'punch3',combo:3,dur:.42,hitAt:.12,hitEnd:.26,
+     cancelAt:.42,dmg:14,range:104,lane:30,knockback:200,lunge:95,
+     knockdown:true,launch:{vz:560,vx:70},stun:.55,heavy:true}];
   var KICK={name:'kick',pose:'kick',dur:.44,hitAt:.15,hitEnd:.28,
-    cancelAt:.44,dmg:13,range:118,lane:30,knockback:320,lunge:40,stun:.55};
+    cancelAt:.44,dmg:13,range:118,lane:30,knockback:320,lunge:40,
+    stun:.55,heavy:true};
+  /* jumpKick can hit at any height (air:true) and juggles (juggle:true),
+     so it is the natural ender after a launcher. */
   var JUMPKICK={name:'jumpKick',pose:'jumpKick',dur:.55,hitAt:.03,
     hitEnd:.50,cancelAt:.55,dmg:15,range:122,lane:36,knockback:340,
-    lunge:0,knockdown:true};
+    lunge:0,knockdown:true,air:true,juggle:true,heavy:true};
   var GRAV=1500;
+
+  /* DASH: double-tap a direction within DASH.doubleTap, or tap the
+     DASH button (dashes in facing). i-frames cover the first DASH.invuln
+     so a well-timed dash phases a windup; the dash commits forward
+     DASH.dist over DASH.dur, then a short cooldown so it is a dodge,
+     not a walk. */
+  var DASH={dur:.22,dist:340,invuln:.18,cd:.50,doubleTap:.30,pose:'walk'};
+  /* FOCUS: fills as you give (perHit) and take (perHitTaken) damage,
+     and on knockdowns you cause (perKnockdown). At full, BURST spends
+     it all to damage + knock back every enemy in range - a panic
+     button that rewards aggression. Slow decay so passive play loses
+     it. */
+  var FOCUS={max:100,perHit:7,perHitTaken:14,perKnockdown:18,
+    burstCost:100,burstDmg:18,burstRange:205,burstKnock:520,
+    burstKnockdown:true,decay:5};
+  /* COMBO: the on-screen tally. Window is how long a gap keeps the
+     chain alive; min is the count at which it first shows. */
+  var COMBO={window:2.2,min:2};
+  /* STOMP: a grounded normal against a downed enemy. Short, modest
+     damage, refreshes their down timer so it is a punish, not a loop. */
+  var STOMP={dmgPunch:9,dmgKick:12,knockback:90,stun:.4,dur:.30,
+    hitAt:.08,hitEnd:.18};
 
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
   function canUse(){
     return !!(root.XtrixDevTest&&root.XtrixDevTest.canUse&&
       root.XtrixDevTest.canUse());
   }
-  function ev(S,type,x,y){S.events.push({type:type,x:x,y:y});}
+  /* ev now carries an optional extra bag (heavy/dir/kind) so the
+     juice layer can scale hitstop/shake/sparks to the blow that
+     caused it - a heavy kick and a jab should not feel the same. */
+  function ev(S,type,x,y,extra){
+    var o={type:type,x:x,y:y};
+    if(extra)for(var k in extra)o[k]=extra[k];
+    S.events.push(o);
+  }
 
   /* ---------- art resolution (pure) ---------- */
   function artPose(art,who,pose){
@@ -111,10 +166,15 @@
       runner:runner,artRunner:fallback?'runnerM':runner,
       artFallback:fallback,
       enforcer2Available:!!(art&&art.enforcer2),
+      /* combo tally: count, time-left on the window, and the best
+         chain this fight - exposed for the end-of-fight readout. */
+      combo:{count:0,t:0,window:COMBO.window,best:0},
       player:{x:640,y:438,z:0,vx:0,vz:0,face:1,hp:100,maxHp:100,
         mode:'free',t:0,attack:null,buffer:null,combo:0,comboT:0,
         heldId:null,holdT:0,invuln:0,blocking:false,blockT:0,
-        moving:false,pose:'idle'}};
+        moving:false,pose:'idle',
+        /* combat-pass state: focus meter, dash cooldown */
+        focus:0,dashCd:0}};
     spawnWave(S,1);updatePoses(S);
     return S;
   }
@@ -123,25 +183,65 @@
       if(S.enemies[i].id===id)return S.enemies[i];
     return null;
   }
+  /* vulnerable now includes 'air' so juggles can connect. 'down' is
+     still NOT vulnerable to normals - down pummel routes through its
+     own flag in playerHits, so a stomp is a deliberate choice. */
   function vulnerable(e){
     return e.mode==='chase'||e.mode==='windup'||e.mode==='attack'||
-      e.mode==='recover'||e.mode==='hurt';
+      e.mode==='recover'||e.mode==='hurt'||e.mode==='air';
   }
   function hurtEnemy(S,e,dmg,o){
     o=o||{};
     if(e.mode==='dead')return false;
-    e.hp=Math.max(0,e.hp-dmg);S.hits++;
-    e.attackName=null;e.z=0;e.vz=0;
+    /* DOWN PUMMEL: a stomp on a downed enemy does not knock them
+       again - it refreshes the down timer and counts as a combo
+       hit, so you can punish but not infinitely lock. */
+    if(o.pummel&&e.mode==='down'){
+      e.hp=Math.max(0,e.hp-dmg);S.hits++;
+      if(o.byPlayer){
+        S.combo.count++;S.combo.t=S.combo.window;
+        S.player.focus=Math.min(FOCUS.max,
+          S.player.focus+FOCUS.perHit);
+      }
+      e.t=.95;e.vx=(o.dir||1)*(o.knockback||80);
+      ev(S,'hit',e.x,e.y-60,{heavy:true,dir:o.dir,pummel:true});
+      if(e.hp<=0){e.mode='dead';e.deadT=0;S.knockdowns++;
+        ev(S,'knockdown',e.x,e.y,{heavy:true});}
+      return true;
+    }
+    var airborne=e.z>20;
+    /* juggled hits do 60% damage and never knock down again - the
+       point is to extend the combo, not to re-launch for free. */
+    var applied=(airborne&&o.juggle)?Math.max(1,Math.round(dmg*.6)):dmg;
+    e.hp=Math.max(0,e.hp-applied);S.hits++;
+    if(o.byPlayer&&!o.noFocus){
+      S.combo.count++;S.combo.t=S.combo.window;
+      S.combo.best=Math.max(S.combo.best,S.combo.count);
+      S.player.focus=Math.min(FOCUS.max,
+        S.player.focus+FOCUS.perHit);
+      if(o.knockdown)S.player.focus=Math.min(FOCUS.max,
+        S.player.focus+FOCUS.perKnockdown);
+    }
+    e.attackName=null;
+    if(!airborne){e.z=0;e.vz=0;}
     e.vx=(o.dir||1)*(o.knockback||150);
     if(e.hp<=0){
       e.mode='dead';e.deadT=0;S.knockdowns++;
-      ev(S,'knockdown',e.x,e.y);
+      ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir});
+    }else if(o.launch){
+      /* LAUNCHER: enemy enters 'air' - falls under gravity, can be
+         juggled, and lands as a knockdown. */
+      e.mode='air';e.t=0;e.vz=o.launch.vz;
+      e.vx=(o.dir||1)*o.launch.vx;e.z=Math.max(e.z,20);
+      e.thrownHit={}; /* reuse the thrownHit bookkeeping so a juggle
+         hit never double-counts an enemy already tagged this swing */
+      ev(S,'launch',e.x,e.y-120,{heavy:true,dir:o.dir});
     }else if(o.knockdown){
       e.mode='down';e.t=.95;S.knockdowns++;
-      ev(S,'knockdown',e.x,e.y);
+      ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir});
     }else{
       e.mode='hurt';e.t=o.stun||.36;
-      ev(S,'hit',e.x,e.y-120);
+      ev(S,'hit',e.x,e.y-120,{heavy:!!o.heavy,dir:o.dir});
     }
     return true;
   }
@@ -159,11 +259,16 @@
     var dir=p.x>=fromX?1:-1;
     /* BLOCK negates what you are facing; your back is still open */
     if(p.blocking&&p.mode==='free'&&(fromX-p.x)*p.face>0){
-      p.vx=dir*170;p.blockT=.15;ev(S,'block',p.x+p.face*40,p.y-120);
+      p.vx=dir*170;p.blockT=.15;ev(S,'block',p.x+p.face*40,p.y-120,{dir:dir});
       return true;
     }
     p.hp=Math.max(0,p.hp-dmg);p.combo=0;p.comboT=0;p.attack=null;
     p.buffer=null;p.blocking=false;
+    /* taking a hit breaks the combo chain and feeds focus - you
+       get a panic button when you are losing, which is when you
+       need it. */
+    S.combo.count=0;S.combo.t=0;
+    p.focus=Math.min(FOCUS.max,p.focus+FOCUS.perHitTaken);
     if(p.mode==='holding')releaseHeld(S,.8);
     p.vx=dir*(knockdown?280:170);p.z=0;p.vz=0;
     if(p.hp<=0){
@@ -171,9 +276,11 @@
       S.banner='SIMULATION ENDED';S.bannerT=2;
       ev(S,'lose',p.x,p.y);
     }else if(knockdown){
-      p.mode='down';p.t=.85;p.invuln=1.7;ev(S,'knockdown',p.x,p.y);
+      p.mode='down';p.t=.85;p.invuln=1.7;
+      ev(S,'knockdown',p.x,p.y,{heavy:true,dir:dir});
     }else{
-      p.mode='hurt';p.t=.30;p.invuln=.7;ev(S,'hurt',p.x,p.y-120);
+      p.mode='hurt';p.t=.30;p.invuln=.7;
+      ev(S,'hurt',p.x,p.y-120,{dir:dir});
     }
     return true;
   }
@@ -186,25 +293,70 @@
     updatePoses(S);
     return true;
   }
-  function throwHeld(S){
-    var p=S.player,e=enemyById(S,p.heldId);
-    if(!e)return false;
-    p.heldId=null;p.holdT=0;p.mode='throw';p.t=.36;
-    e.mode='thrown';e.vx=p.face*545;e.vz=365;e.z=28;e.thrownHit={};
-    e.face=p.face;
-    ev(S,'throw',e.x,e.y-100);updatePoses(S);
+  /* DASH: a committed forward slip with i-frames. Cannot dash while
+     blocking, mid-attack, or on cooldown - it is a dodge, not a walk. */
+  function startDash(S,dir){
+    var p=S.player;
+    if(!canUse()||!S||S.status!=='fighting')return false;
+    if(p.mode!=='free'||p.blocking||p.dashCd>0)return false;
+    dir=dir===-1?-1:1;
+    p.mode='dash';p.t=DASH.dur;
+    p.invuln=Math.max(p.invuln,DASH.invuln);
+    p.vx=dir*DASH.dist/DASH.dur;p.face=dir;p.dashCd=DASH.cd;
+    p.combo=0;p.comboT=0;
+    ev(S,'dash',p.x,p.y,{dir:dir});
+    updatePoses(S);
     return true;
   }
-  function action(S,name){
+  /* BURST: spends a full FOCUS meter to damage + knock back every
+     enemy in range. Gives i-frames for the animation so it is a
+     true panic button. */
+  function startBurst(S){
+    var p=S.player;
+    if(!canUse()||!S||S.status!=='fighting')return false;
+    if(p.focus<FOCUS.burstCost||p.mode!=='free'||p.blocking)return false;
+    p.focus=0;p.mode='burst';p.t=.42;
+    p.invuln=Math.max(p.invuln,.42);
+    S.enemies.forEach(function(e){
+      if(e.mode==='dead'||e.mode==='held')return;
+      var dx=Math.abs(e.x-p.x);
+      if(dx>FOCUS.burstRange)return;
+      hurtEnemy(S,e,FOCUS.burstDmg,{dir:e.x>=p.x?1:-1,
+        knockback:FOCUS.burstKnock,knockdown:FOCUS.burstKnockdown,
+        byPlayer:true,heavy:true,noFocus:true});
+    });
+    ev(S,'burst',p.x,p.y-100,{heavy:true});
+    updatePoses(S);
+    return true;
+  }
+  function throwHeld(S,dir){
+    var p=S.player,e=enemyById(S,p.heldId);
+    if(!e)return false;
+    /* dir: 1 forward (default), -1 back, 0 up-arc. Up-arc trades
+       distance for height so a thrown enforcer clears the pack and
+       lands behind them - a positioning throw, not just a finisher. */
+    dir=(dir===-1||dir===0||dir===1)?dir:1;
+    p.heldId=null;p.holdT=0;p.mode='throw';p.t=.36;
+    var vx=dir===0?p.face*180:dir*545;
+    var vz=dir===0?560:365;
+    e.mode='thrown';e.vx=vx;e.vz=vz;e.z=28;e.thrownHit={};
+    e.face=dir===0?p.face:dir;
+    ev(S,'throw',e.x,e.y-100,{heavy:true,dir:dir===0?p.face:dir});
+    updatePoses(S);
+    return true;
+  }
+  function action(S,name,opts){
     if(!canUse()||!S||S.status!=='fighting')return false;
     var p=S.player;
+    if(name==='dash')return startDash(S,(opts&&opts.dir)||p.face);
+    if(name==='burst')return startBurst(S);
     if(name==='punch'||name==='kick'){
       if(p.mode==='air'){
         if(p.attack)return false;
         p.vx=p.face*305; /* commit to the jump kick */
         return startAttack(S,JUMPKICK);
       }
-      if(p.mode==='holding')return throwHeld(S);
+      if(p.mode==='holding')return throwHeld(S,(opts&&opts.dir));
       if(p.mode==='attack'){
         /* tap through the combo: a press after the hit lands is
            buffered and cancels the recovery into the next hit */
@@ -213,6 +365,28 @@
         return false;
       }
       if(p.mode!=='free'||p.blocking)return false;
+      /* DOWN PUMMEL: if a downed enemy is in reach, a grounded
+         normal becomes a stomp instead of whiffing over them. */
+      var downed=null;
+      if(!p.blocking){
+        for(var i=0;i<S.enemies.length;i++){
+          var e=S.enemies[i];
+          if(e.mode!=='down')continue;
+          var dx=(e.x-p.x)*p.face,dy=Math.abs(e.y-p.y);
+          if(dx<-10||dx>72||dy>30)continue;
+          downed=e;break;
+        }
+      }
+      if(downed){
+        var stomp={t:0,hitIds:{},name:'stomp',pose:'kick',combo:0,
+          dur:STOMP.dur,hitAt:STOMP.hitAt,hitEnd:STOMP.hitEnd,
+          cancelAt:STOMP.dur,
+          dmg:name==='kick'?STOMP.dmgKick:STOMP.dmgPunch,
+          range:74,lane:30,knockback:STOMP.knockback,lunge:0,
+          stun:STOMP.stun,downPummel:true,heavy:true};
+        p.combo=0;p.comboT=0;
+        return startAttack(S,stomp);
+      }
       if(name==='kick'){p.combo=0;p.comboT=0;return startAttack(S,KICK);}
       var n=p.comboT>0&&p.combo>=1&&p.combo<3?p.combo+1:1;
       return startAttack(S,PUNCHES[n]);
@@ -224,7 +398,7 @@
       return true;
     }
     if(name==='grab'){
-      if(p.mode==='holding')return throwHeld(S);
+      if(p.mode==='holding')return throwHeld(S,(opts&&opts.dir));
       if(p.mode!=='free'||p.blocking)return false;
       var best=null,bestD=1e9;
       S.enemies.forEach(function(e){
@@ -242,7 +416,8 @@
       placeHeld(S);ev(S,'grab',best.x,best.y-100);updatePoses(S);
       return true;
     }
-    if(name==='throw')return p.mode==='holding'?throwHeld(S):false;
+    if(name==='throw')return p.mode==='holding'?
+      throwHeld(S,(opts&&opts.dir)):false;
     return false;
   }
   function placeHeld(S){
@@ -256,16 +431,34 @@
     o.vx*=Math.max(0,1-(friction||6)*dt);
     if(Math.abs(o.vx)<4)o.vx=0;
   }
+  /* playerHits now handles three hit cases on top of the original:
+     - air attacks (a.air) can connect at any enemy height (anti-air);
+     - ground normals cannot re-hit an airborne enemy (no a.juggle),
+       preventing accidental infinite loops;
+     - downPummel attacks only hit 'down' enemies.
+     Juggle hits do reduced knockback and never re-launch. */
   function playerHits(S){
     var p=S.player,a=p.attack;
     if(!a||a.t<a.hitAt||a.t>a.hitEnd)return;
     S.enemies.forEach(function(e){
-      if(a.hitIds[e.id]||!vulnerable(e)||e.z>20)return;
+      if(a.hitIds[e.id])return;
+      if(a.downPummel){
+        if(e.mode!=='down')return;
+      }else{
+        if(!vulnerable(e))return;
+        if(e.z>20&&!(a.air||a.juggle))return;
+        if(e.z>55&&!a.air)return;
+      }
       var dx=(e.x-p.x)*p.face;
       if(dx<-14||dx>a.range||Math.abs(e.y-p.y)>a.lane)return;
       a.hitIds[e.id]=true;
-      hurtEnemy(S,e,a.dmg,{dir:p.face,knockback:a.knockback,
-        knockdown:a.knockdown,stun:a.stun});
+      var isJuggle=!a.downPummel&&e.z>20;
+      hurtEnemy(S,e,a.dmg,{dir:p.face,
+        knockback:isJuggle?a.knockback*.4:a.knockback,
+        knockdown:!isJuggle&&a.knockdown,
+        launch:!isJuggle&&a.launch,
+        stun:a.stun,juggle:isJuggle,byPlayer:true,
+        heavy:a.heavy,pummel:a.downPummel});
     });
   }
   function endAttack(S){
@@ -281,6 +474,11 @@
     var p=S.player;
     p.invuln=Math.max(0,p.invuln-dt);
     p.blockT=Math.max(0,p.blockT-dt);
+    p.dashCd=Math.max(0,p.dashCd-dt);
+    /* FOCUS slowly decays when you stop pressing the issue, so
+       passive play cannot bank a burst forever. */
+    if(p.mode==='free'||p.mode==='attack')
+      p.focus=Math.max(0,p.focus-FOCUS.decay*dt);
     if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)p.combo=0;}
     p.moving=false;
     var mx=(input.right?1:0)-(input.left?1:0);
@@ -293,6 +491,15 @@
       if(my){p.y=clamp(p.y+my*155*dt,ARENA.minY,ARENA.maxY);
         p.moving=true;}
       slide(p,dt,8);
+    }else if(p.mode==='dash'){
+      /* committed slip: no steering, no block, i-frames active */
+      p.blocking=false;
+      p.t-=dt;
+      p.x=clamp(p.x+p.vx*dt,ARENA.minX,ARENA.maxX);
+      if(p.t<=0){p.vx=0;p.mode='free';}
+    }else if(p.mode==='burst'){
+      p.blocking=false;p.t-=dt;slide(p,dt,4);
+      if(p.t<=0)p.mode='free';
     }else if(p.mode==='attack'){
       p.blocking=false;
       var a=p.attack;a.t+=dt;
@@ -347,12 +554,26 @@
       Math.abs(p.y-e.y)>30)return;
     damagePlayer(S,kick?10:7,e.x,kick);
   }
-  function updateEnemy(S,e,dt,attackerBusy){
+  function updateEnemy(S,e,dt,canAttack){
     var p=S.player;
     e.cooldown=Math.max(0,e.cooldown-dt);
     e.moving=false;
     if(e.mode==='dead'){slide(e,dt,5);e.deadT+=dt;return;}
     if(e.mode==='held'){placeHeld(S);return;}
+    /* AIR (juggle) state: an enemy launched by punch3 or a throw
+       arcs under gravity; they can be juggled while airborne and
+       land as a knockdown. */
+    if(e.mode==='air'){
+      e.x=clamp(e.x+e.vx*dt,ARENA.minX,ARENA.maxX);
+      e.z+=e.vz*dt;e.vz-=GRAV*dt;
+      e.vx*=Math.max(0,1-2*dt);
+      if(e.z<=0){
+        e.z=0;e.vz=0;e.vx=0;
+        e.mode='down';e.t=.95;S.knockdowns++;
+        ev(S,'knockdown',e.x,e.y,{heavy:true,dir:e.vx<0?-1:1});
+      }
+      return;
+    }
     if(e.mode==='thrown'){
       e.x=clamp(e.x+e.vx*dt,ARENA.minX,ARENA.maxX);
       if(e.x<=ARENA.minX||e.x>=ARENA.maxX)e.vx=0;
@@ -403,7 +624,8 @@
       return;
     }
     /* chase: take your side, line up with the Runner's lane, and
-       wait your turn - one enforcer attacks at a time */
+       wait your turn - one enforcer attacks at a time, or two when
+       the Runner is committed (attack / hurt / throw / dash / air). */
     e.face=p.x>=e.x?1:-1;
     var tx=clamp(p.x+e.side*(e.rank?178+e.rank*46:80),
       ARENA.minX,ARENA.maxX);
@@ -414,7 +636,7 @@
     if(Math.abs(dy)>3){e.y+=clamp(dy,-102*dt,102*dt);e.moving=true;}
     e.x=clamp(e.x,ARENA.minX,ARENA.maxX);
     e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
-    if(!attackerBusy&&S.attackGap<=0&&e.cooldown<=0&&!e.rank&&
+    if(canAttack&&S.attackGap<=0&&e.cooldown<=0&&!e.rank&&
       p.mode!=='down'&&p.mode!=='getup'&&p.z<=50&&
       Math.abs(p.x-e.x)<=104&&Math.abs(p.x-e.x)>=24&&
       Math.abs(p.y-e.y)<=26&&(p.x-e.x)*e.face>0)
@@ -425,13 +647,16 @@
     p.pose=p.mode==='down'?'down':p.mode==='getup'?'getup':
       p.mode==='hurt'?'hurt':p.mode==='throw'?'throwPose':
       p.mode==='holding'?'grab':
+      p.mode==='dash'?DASH.pose:
+      p.mode==='burst'?'punch3':
       p.mode==='air'?(p.attack?'jumpKick':'jump'):
-      p.mode==='attack'&&p.attack?p.attack.pose:
+      p.mode==='attack'&&p.attack?
+        (p.attack.downPummel?'kick':p.attack.pose):
       p.blocking?'block':p.moving?'walk':'idle';
     S.enemies.forEach(function(e){
       e.pose=e.mode==='dead'||e.mode==='down'?'down':
         e.mode==='getup'?'getup':
-        e.mode==='hurt'||e.mode==='thrown'?'hurt':
+        e.mode==='hurt'||e.mode==='thrown'||e.mode==='air'?'hurt':
         e.mode==='held'?'held':
         e.mode==='attack'?(e.attackName||'punch1'):
         e.moving?'walk':'idle';
@@ -440,6 +665,10 @@
   function substep(S,dt,input){
     S.time+=dt;
     S.bannerT=Math.max(0,S.bannerT-dt);
+    /* combo window decay: when it runs out, the chain ends and the
+       best count is locked in for the end-of-fight readout. */
+    if(S.combo.t>0){S.combo.t-=dt;
+      if(S.combo.t<=0)S.combo.count=0;}
     if(S.status!=='fighting'){
       S.endT+=dt;
       S.enemies.forEach(function(e){
@@ -466,11 +695,19 @@
         return Math.abs(a.x-S.player.x)-Math.abs(b.x-S.player.x);})
       .forEach(function(e,i){e.rank=i;});
     });
-    var busy=S.enemies.some(function(e){
-      return e.mode==='windup'||e.mode==='attack';});
+    /* FLANK: while the Runner is committed to a move, a second
+       enforcer may wind up - so a long combo is risky and you must
+       dash or block to break the surround. While free, only one
+       attacks at a time (the original feel). */
+    var p=S.player;
+    var committed=p.mode==='attack'||p.mode==='hurt'||
+      p.mode==='throw'||p.mode==='holding'||p.mode==='dash'||
+      p.mode==='burst'||p.mode==='air';
+    var maxAttackers=committed?2:1;
+    var attackerCount=0;
     S.enemies.forEach(function(e){
-      updateEnemy(S,e,dt,busy);
-      if(e.mode==='windup'||e.mode==='attack')busy=true;
+      updateEnemy(S,e,dt,attackerCount<maxAttackers);
+      if(e.mode==='windup'||e.mode==='attack')attackerCount++;
     });
     for(var i=0;i<S.enemies.length;i++)
       for(var j=i+1;j<S.enemies.length;j++){
@@ -544,7 +781,9 @@
       root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var U={S:create({reduced:reduced}),reduced:reduced,paused:false,
       keys:{},touch:{},pointers:{},sparks:[],cam:null,raf:0,last:0,
-      shake:0,hitstop:0,endShown:false,hintT:7,V:{w:960,h:420}};
+      shake:0,hitstop:0,flash:0,flashColor:'#9dffbe',
+      endShown:false,hintT:7,V:{w:960,h:420},
+      lastTap:{left:0,right:0}};
     if(!U.S)return false;
     /* decode every pose now so a move never flashes a hologram */
     if(root.XtrixFightArt)Object.keys(root.XtrixFightArt).forEach(function(k){
@@ -557,6 +796,30 @@
     var box=el('div','dev-fight');box.id='xtrixDevFight';
     box.setAttribute('role','dialog');
     box.setAttribute('aria-label','Developer test fight');
+    /* Inject styles only for the NEW combat-pass elements (focus
+       bar, burst/dash button states, combo flash). The original
+       df-* classes stay styled by the page stylesheet; anything
+       not defined there is left alone. */
+    var css=doc.createElement('style');css.id='xtrixDevFightCSS';
+    css.textContent=[
+      '.df-focus{margin-left:auto;width:120px;height:12px;',
+      'background:rgba(0,0,0,.55);border:1px solid rgba(70,255,122,.30);',
+      'position:relative;overflow:hidden;flex:0 0 auto;}',
+      '.df-focus i{display:block;height:100%;width:0;',
+      'background:linear-gradient(90deg,#37e0ff,#46ff7a);',
+      'transition:width .08s linear;}',
+      '.df-focus.ready{border-color:rgba(255,210,74,.85);',
+      'box-shadow:0 0 10px rgba(255,210,74,.45);}',
+      '.df-focus.ready i{background:linear-gradient(90deg,#ffd24a,#ff6b60);',
+      'animation:dfxpulse 1s infinite;}',
+      '@keyframes dfxpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}',
+      '.df-burst{position:relative;}',
+      '.df-burst[disabled]{opacity:.42;pointer-events:none;}',
+      '.df-burst.ready{box-shadow:0 0 12px rgba(255,210,74,.55);',
+      'border-color:#ffd24a;color:#ffd24a;}'
+    ].join('');
+    box.appendChild(css);
+
     var hud=el('div','df-hud');
     var exitBtn=btn('df-btn df-exit','EXIT','Exit to developer options');
     var restartBtn=btn('df-btn','RESTART','Restart the test fight');
@@ -568,6 +831,10 @@
     health.setAttribute('aria-label','Runner health');
     var healthBar=el('i','');health.appendChild(healthBar);
     hud.appendChild(health);
+    var focus=el('div','df-focus');
+    focus.setAttribute('aria-label','Focus meter — fills as you fight');
+    var focusBar=el('i','');focus.appendChild(focusBar);
+    hud.appendChild(focus);
     var waveEl=el('span','df-wave','');hud.appendChild(waveEl);
     var msgEl=el('span','df-msg','');hud.appendChild(msgEl);
     box.appendChild(hud);
@@ -578,12 +845,14 @@
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
     var hint=el('div','df-hint',
-      'Line up in their lane · PUNCH ×3 · KICK · JUMP + KICK · '+
-      'hold BLOCK · GRAB, then GRAB again to throw');
+      'Line up in their lane · PUNCH ×3 launches · KICK · JUMP + KICK · '+
+      'double-tap DASH · hold BLOCK · GRAB, then a direction + GRAB to throw · '+
+      'FOCUS BURST when full');
     wrap.appendChild(hint);
     var legend=el('div','df-legend',
-      'WASD / ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · '+
-      'L GRAB / THROW · SHIFT BLOCK · P PAUSE · R RESTART');
+      'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · '+
+      'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · F BURST · '+
+      'P PAUSE · R RESTART');
     legend.setAttribute('aria-hidden','true');
     wrap.appendChild(legend);
     var rotate=el('div','df-rotate');rotate.setAttribute('aria-hidden','true');
@@ -604,11 +873,13 @@
     controls.appendChild(pad);
     var acts=el('div','df-acts');
     var blockBtn=btn('df-act','BLOCK','Block — hold');
+    var dashBtn=btn('df-act df-dash','DASH','Dash — double-tap, or tap');
     var grabBtn=btn('df-act','GRAB','Grab, or throw who you hold');
     var jumpBtn=btn('df-act','JUMP','Jump');
-    var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times for the combo');
-    var kickBtn=btn('df-act df-main','KICK','Kick');
-    [blockBtn,grabBtn,jumpBtn,punchBtn,kickBtn].forEach(function(b){
+    var burstBtn=btn('df-act df-burst','BURST','Focus burst — when the meter is full');
+    var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
+    var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
+    [blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn].forEach(function(b){
       acts.appendChild(b);});
     controls.appendChild(acts);
     wrap.appendChild(controls);
@@ -624,8 +895,10 @@
     end.appendChild(endRow);wrap.appendChild(end);
 
     U.box=box;U.wrap=wrap;U.cv=cv;U.rotate=rotate;U.hint=hint;
-    U.healthBar=healthBar;U.health=health;U.waveEl=waveEl;U.msgEl=msgEl;
+    U.healthBar=healthBar;U.health=health;U.focusBar=focusBar;
+    U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;
+    U.burstBtn=burstBtn;
     doc.body.appendChild(box);
     live=U;
 
@@ -635,10 +908,11 @@
         .forEach(function(b){b.classList.remove('held');});
     }
     U.clearInput=clearInput;
-    function doAction(name){
+    function doAction(name,opts){
       if(!canUse()||U.paused)return;
-      action(U.S,name);drain();
+      action(U.S,name,opts);drain();
     }
+    U.doAction=doAction;
     function setPaused(v){
       U.paused=!!v;clearInput();
       pauseBtn.textContent=U.paused?'▶':'❚❚';
@@ -701,13 +975,43 @@
       b.addEventListener('click',function(){
         if(Date.now()-lastDown<600)return;fn();});
     }
-    ['up','left','right','down'].forEach(function(k){
-      bindHold(padBtns[k],k);});
+    /* double-tap on the left/right pad buttons also fires a dash,
+       mirroring the keyboard gesture so touch players get the same
+       escape verb without a dedicated button. */
+    function bindDashTap(b,dir){
+      var last=0;
+      b.addEventListener('pointerdown',function(e){
+        if(e&&e.preventDefault)e.preventDefault();
+        var now=Date.now();
+        if(now-last<DASH.doubleTap*1000)doAction('dash',{dir:dir});
+        last=now;
+        (U.pointers[dir>0?'right':'left']||(U.pointers[dir>0?'right':'left']={}))
+          [e&&e.pointerId]=true;
+        U.touch[dir>0?'right':'left']=true;b.classList.add('held');
+      });
+      b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);
+      b.addEventListener('lostpointercapture',off);
+      function off(e){var prop=dir>0?'right':'left';
+        var m=U.pointers[prop];
+        if(m&&e&&e.pointerId!=null)delete m[e.pointerId];
+        if(m&&Object.keys(m).length)return;
+        U.touch[prop]=false;b.classList.remove('held');}
+    }
+    ['up','down'].forEach(function(k){bindHold(padBtns[k],k);});
+    bindDashTap(padBtns.left,-1);
+    bindDashTap(padBtns.right,1);
     bindHold(blockBtn,'block');
     bindTap(punchBtn,function(){doAction('punch');});
     bindTap(kickBtn,function(){doAction('kick');});
     bindTap(jumpBtn,function(){doAction('jump');});
-    bindTap(grabBtn,function(){doAction('grab');});
+    bindTap(dashBtn,function(){doAction('dash');});
+    bindTap(burstBtn,function(){doAction('burst');});
+    bindTap(grabBtn,function(){
+      /* grab button: tap grabs; if already holding, tap throws
+         forward (the common case). Keyboard L uses direction keys. */
+      if(U.S.player.mode==='holding')doAction('throw',{dir:1});
+      else doAction('grab');
+    });
 
     function kd(e){
       if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
@@ -718,12 +1022,45 @@
         setPaused(!U.paused);return;
       }
       if(e.code==='KeyR'&&!e.repeat){restart();return;}
+      /* double-tap dash on keyboard: A/D or arrows, non-repeat only */
+      if(!e.repeat){
+        var now=Date.now();
+        if(e.code==='ArrowLeft'||e.code==='KeyA'){
+          if(now-U.lastTap.left<DASH.doubleTap*1000)
+            doAction('dash',{dir:-1});
+          U.lastTap.left=now;
+        }else if(e.code==='ArrowRight'||e.code==='KeyD'){
+          if(now-U.lastTap.right<DASH.doubleTap*1000)
+            doAction('dash',{dir:1});
+          U.lastTap.right=now;
+        }
+      }
+      if(e.code==='KeyF'&&!e.repeat){doAction('burst');return;}
       U.keys[e.code]=true;
       if(U.paused||e.repeat)return;
       if(e.code==='KeyJ')doAction('punch');
-      else if(e.code==='KeyK')doAction('kick');
+      else if(e.code==='KeyK'){
+        /* KICK while holding a direction after a grab = throw that
+           way; otherwise a heavy kick. */
+        if(U.S.player.mode==='holding'){
+          var d=0;
+          if(U.keys.ArrowUp||U.keys.KeyW)d=0;
+          else if(U.keys.ArrowLeft||U.keys.KeyA)d=-1;
+          else if(U.keys.ArrowRight||U.keys.KeyD)d=1;
+          else d=1;
+          doAction('throw',{dir:d});
+        }else doAction('kick');
+      }
       else if(e.code==='Space')doAction('jump');
-      else if(e.code==='KeyL')doAction('grab');
+      else if(e.code==='KeyL'){
+        if(U.S.player.mode==='holding'){
+          var d2=1;
+          if(U.keys.ArrowUp||U.keys.KeyW)d2=0;
+          else if(U.keys.ArrowLeft||U.keys.KeyA)d2=-1;
+          else if(U.keys.ArrowRight||U.keys.KeyD)d2=1;
+          doAction('throw',{dir:d2});
+        }else doAction('grab');
+      }
     }
     function ku(e){U.keys[e.code]=false;}
     function onResize(){if(live===U){resize(U);render(U);}}
@@ -756,34 +1093,83 @@
     return true;
   }
 
+  /* drainEvents now scales hitstop / shake / flash to the weight of
+     the blow (a jab vs a launcher vs a burst feel different), and
+     bias sparks in the direction of the hit instead of a uniform
+     ring. launch and burst get their own particle shapes. */
   function drainEvents(U){
     var sounds={hit:'deny',hurt:'deny',knockdown:'hide',block:'click',
       throw:'throwFx',grab:'click',wave:'warn',clear:'success',
-      win:'success',lose:'caught'};
+      win:'success',lose:'caught',dash:'click',burst:'throwFx',
+      launch:'deny'};
     U.S.events.splice(0).forEach(function(e){
       if(sounds[e.type])sfx(sounds[e.type]);
-      if(U.reduced)return; /* no shake, hitstop or spark flash */
-      if(e.type==='hit'||e.type==='hurt'||e.type==='block'){
-        U.hitstop=Math.max(U.hitstop,.032);U.shake=Math.max(U.shake,3.5);
-      }
-      if(e.type==='knockdown'){
-        U.hitstop=Math.max(U.hitstop,.05);U.shake=Math.max(U.shake,6.5);
-      }
-      if(e.type==='hit'||e.type==='hurt'||e.type==='block'||
-        e.type==='knockdown')
-        for(var i=0;i<9;i++){
-          var a=i/9*Math.PI*2+U.S.time;
-          U.sparks.push({x:e.x,y:e.y-40,vx:Math.cos(a)*(130+i*22),
-            vy:Math.sin(a)*150-60,t:.28,
-            color:e.type==='block'?'#37e0ff':
-              e.type==='hurt'?'#ff6b60':'#9dffbe'});
+      if(U.reduced)return; /* no shake, hitstop, flash or sparks */
+      var dir=e.dir||(e.x>=U.S.player.x?1:-1);
+      if(e.type==='hit'||e.type==='hurt'){
+        var w=e.heavy?1.7:1;
+        U.hitstop=Math.max(U.hitstop,(e.heavy?.052:.030));
+        U.shake=Math.max(U.shake,3.4*w);
+        U.flash=Math.max(U.flash,e.heavy?.06:.04);
+        U.flashColor=e.type==='hurt'?'#ff6b60':'#9dffbe';
+        spawnHitSparks(U,e,dir,e.heavy?11:8,
+          e.type==='hurt'?'#ff6b60':'#9dffbe');
+      }else if(e.type==='block'){
+        U.hitstop=Math.max(U.hitstop,.022);
+        U.shake=Math.max(U.shake,2.4);
+        U.flash=Math.max(U.flash,.03);U.flashColor='#37e0ff';
+        spawnHitSparks(U,e,dir,6,'#37e0ff');
+      }else if(e.type==='knockdown'){
+        U.hitstop=Math.max(U.hitstop,.085);
+        U.shake=Math.max(U.shake,7.6);
+        U.flash=Math.max(U.flash,.07);U.flashColor='#ffd24a';
+        spawnHitSparks(U,e,dir,14,'#ffd24a');
+      }else if(e.type==='launch'){
+        /* launch sparks shoot upward to sell the pop */
+        U.hitstop=Math.max(U.hitstop,.06);
+        U.shake=Math.max(U.shake,5.5);
+        U.flash=Math.max(U.flash,.05);U.flashColor='#9dffbe';
+        for(var i=0;i<10;i++){
+          U.sparks.push({x:e.x,y:e.y,
+            vx:(Math.random()-.5)*220+dir*60,
+            vy:-220-Math.random()*180,t:.42,color:'#9dffbe'});
         }
+      }else if(e.type==='burst'){
+        U.hitstop=Math.max(U.hitstop,.10);
+        U.shake=Math.max(U.shake,11);
+        U.flash=Math.max(U.flash,.11);U.flashColor='#ffd24a';
+        for(var i=0;i<26;i++){
+          var a=i/26*Math.PI*2;
+          U.sparks.push({x:e.x,y:e.y,
+            vx:Math.cos(a)*(220+Math.random()*120),
+            vy:Math.sin(a)*(220+Math.random()*120)-60,
+            t:.5,color:i%2?'#ffd24a':'#ff6b60'});
+        }
+      }
     });
+  }
+  function spawnHitSparks(U,e,dir,n,color){
+    for(var i=0;i<n;i++){
+      var a=i/n*Math.PI*2+U.S.time;
+      /* bias outward in the hit direction; the ring is just the
+         spread, so the cone reads as "the blow sent them flying" */
+      U.sparks.push({x:e.x,y:e.y,
+        vx:Math.cos(a)*(120+i*18)+dir*140,
+        vy:Math.sin(a)*150-70,t:.30,color:color});
+    }
   }
   function paintHud(U){
     var S=U.S,p=S.player;
     U.healthBar.style.width=Math.max(0,p.hp)+'%';
     U.health.classList.toggle('low',p.hp<=30);
+    var focusPct=p.focus/FOCUS.max;
+    U.focusBar.style.width=(focusPct*100)+'%';
+    var ready=p.focus>=FOCUS.burstCost;
+    U.focus.classList.toggle('ready',ready);
+    if(U.burstBtn){
+      U.burstBtn.disabled=!ready||p.mode!=='free';
+      U.burstBtn.classList.toggle('ready',ready);
+    }
     var left=S.enemies.filter(function(e){
       return e.mode!=='dead';}).length;
     U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT';
@@ -822,6 +1208,7 @@
     step(U.S,simDt,U.readInput());
     drainEvents(U);
     U.shake=Math.max(0,U.shake-dt*34);
+    U.flash=Math.max(0,U.flash-dt*6);
     U.sparks=U.sparks.filter(function(s){
       s.t-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=620*dt;return s.t>0;});
     var scale=U.V.h/ARENA.h,viewW=U.V.w/scale;
@@ -834,7 +1221,8 @@
       U.endText.textContent=(U.S.status==='won'?
         'Both waves down. ':'The enforcers keep the arena. ')+
         U.S.hits+' hits landed · '+U.S.knockdowns+
-        ' knockdowns · health '+Math.ceil(U.S.player.hp)+
+        ' knockdowns · best combo '+U.S.combo.best+
+        ' · health '+Math.ceil(U.S.player.hp)+
         '. Test only — nothing was saved.';
       U.end.classList.remove('hidden');
     }
@@ -963,9 +1351,19 @@
     g.fill();
     if(!isPlayer&&o.mode==='windup'){
       var left=o.modeDur?o.t/o.modeDur:0;
-      g.strokeStyle='rgba(255,179,64,.9)';g.lineWidth=2.5;
+      /* commit flash: the ground ring pulses and turns red in the
+         final third of the windup so the "you cannot dodge now"
+         frame is obvious. */
+      var commit=left>.66;
+      g.strokeStyle=commit?'rgba(255,90,70,.95)':'rgba(255,179,64,.9)';
+      g.lineWidth=2.5+left*2;
       g.beginPath();
       g.ellipse(o.x,o.y+5,26+left*30,7+left*6,0,0,7);g.stroke();
+      if(commit){ /* body halo sells the same beat in the air */
+        g.fillStyle='rgba(255,90,70,.18)';
+        g.beginPath();
+        g.ellipse(o.x,o.y-h*.5,42,h*.5,0,0,7);g.fill();
+      }
     }
     var bob=0;
     if(!U.reduced&&o.moving)bob=Math.abs(Math.sin(S.time*13+o.x*.05))*5;
@@ -981,12 +1379,22 @@
       var base=art.idle.ay||art.entry.ay||img.naturalHeight;
       var sc=h/base;
       g.shadowColor=isPlayer?'rgba(70,255,170,.45)':
-        o.mode==='windup'?'rgba(255,179,64,.8)':'rgba(255,90,70,.30)';
+        o.mode==='windup'?'rgba(255,90,70,.8)':'rgba(255,90,70,.30)';
       g.shadowBlur=o.mode==='windup'?20:12;
       g.drawImage(img,-art.entry.ax*sc,-art.entry.ay*sc,
         img.naturalWidth*sc,img.naturalHeight*sc);
       g.shadowBlur=0;
     }else drawHologram(g,o,h,isPlayer?'#46ff7a':'#ff8a70');
+    /* a Runner mid-dash gets a forward motion streak; a burst gets
+       a radial flash - both reuse existing art poses. */
+    if(isPlayer&&!U.reduced&&o.mode==='dash'){
+      g.globalAlpha=.35;g.shadowColor='rgba(70,255,170,.8)';
+      g.shadowBlur=18;
+      if(img&&img.complete)g.drawImage(img,
+        -art.entry.ax*sc-22,-art.entry.ay*sc,
+        img.naturalWidth*sc,img.naturalHeight*sc);
+      g.globalAlpha=1;g.shadowBlur=0;
+    }
     g.restore();
     if(!isPlayer&&o.mode!=='dead'){
       var w=66*depthScale(o.y),top=o.y-o.z-h-16;
@@ -995,7 +1403,7 @@
       g.fillStyle=o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
       g.fillRect(o.x-w/2,top,w*clamp(o.hp/o.maxHp,0,1),7);
       if(o.mode==='windup'){
-        g.fillStyle='#ffb340';
+        g.fillStyle=o.modeDur&&(o.t/o.modeDur)>.66?'#ff5a46':'#ffb340';
         g.font='700 30px Rajdhani,system-ui,sans-serif';
         g.textAlign='center';g.fillText('!',o.x,top-8);
       }
@@ -1030,6 +1438,30 @@
       g.fillStyle='#d6ffe0';
       g.fillText(S.banner,U.cam+viewW/2,120);
       g.restore();
+    }
+    /* on-screen combo counter: pops in for COMBO.min hits and
+       fades as the window runs out, so a chain ending feels
+       like a chain ending. */
+    if(S.combo.count>=COMBO.min&&S.combo.t>0){
+      g.save();
+      g.globalAlpha=clamp(S.combo.t/.45,0,1);
+      g.textAlign='center';
+      g.font='700 34px Rajdhani,system-ui,sans-serif';
+      g.shadowColor='rgba(70,255,122,.8)';g.shadowBlur=16;
+      g.fillStyle='#d6ffe0';
+      g.fillText(S.combo.count+' HIT',U.cam+viewW/2,168);
+      g.font='700 15px "Share Tech Mono",monospace';
+      g.fillStyle='rgba(157,255,190,.8)';g.shadowBlur=6;
+      g.fillText('COMBO',U.cam+viewW/2,186);
+      g.restore();
+    }
+    /* impact flash: a single brief tinted veil over the whole
+       view, scaled to the blow's weight. Subtle, never blinding. */
+    if(U.flash>0){
+      g.globalAlpha=clamp(U.flash*.6,0,.22);
+      g.fillStyle=U.flashColor;
+      g.fillRect(U.cam,0,viewW,ARENA.h);
+      g.globalAlpha=1;
     }
     if(U.paused){
       g.fillStyle='rgba(1,6,4,.62)';

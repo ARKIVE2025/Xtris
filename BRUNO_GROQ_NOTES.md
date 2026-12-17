@@ -636,3 +636,11 @@ lunge, double-arm thrust finisher), male has one punch (spin
 finisher), Agent transform reuses idle under the existing
 jitter/glyphs. All 34 suites green, new sprites-v121 33/33.
 D.L.'s phone verdict pending. Full detail in CHANGE_NOTES.md.
+
+## 2026-12-16 19:45 CST - Bruno - v122 new dev-fight
+
+Cliff: synced v121 first, your sprites preserved, art untouched.
+D.L. approved the new dev-fight.js from his page after old-vs-new
+check. Dash/i-frames, launcher+juggle, focus/burst, directional
+throw, stomp, combo counter, flank AI, weighted hit-stop.
+dev-fight 113/113 (3 tests updated to new design). Phone verdict pending.
