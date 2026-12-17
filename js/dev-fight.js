@@ -755,7 +755,7 @@
       p.mode==='air'?(p.attack?'jumpKick':'jump'):
       p.mode==='attack'&&p.attack?
         (p.attack.downPummel?'kick':p.attack.pose):
-      (S.board4&&S.board4.hacking)?'grab':
+      (S.board4&&S.board4.hacking)?'hack':
       p.blocking?'block':p.moving?'walk':'idle';
     S.enemies.forEach(function(e){
       e.pose=e.mode==='dead'||e.mode==='down'?'down':
@@ -1478,8 +1478,28 @@
       });
     });
   }
+  /* Board 4 sprites (D.L. via Cliff): bottom-center anchor,
+     anatomical scale to target height h (sheet-2/green-rack
+     smaller sources scale up). Returns true if drawn. */
+  function drawB4(g,key,x,y,h,flip){
+    var set=root.XTRIX_BOARD4_SPRITES,src=set&&set[key];
+    if(!src)return false;
+    var img=cachedImg('board4',key,src);
+    if(!img||!img.complete||!img.naturalWidth)return false;
+    var w=img.naturalWidth*h/img.naturalHeight;
+    g.save();g.translate(x,y);if(flip)g.scale(-1,1);
+    g.drawImage(img,-w/2,-h,w,h);g.restore();return true;
+  }
+  function b4RunnerKey(S,pose){
+    var pre=S.artRunner==='runnerF'?'runner-f-':'runner-m-';
+    var map={kick:'high-kick',jumpKick:'jump-kick',hack:'hologram',
+      idle:'idle'};
+    return map[pose]?pre+map[pose]:null;
+  }
   function drawVault(g,U){
     var S=U.S,b=S.board4,H=ARENA.horizon;
+    drawB4(g,'prop-server-door',110,492,300,false);
+    drawB4(g,'prop-server-door',1170,492,300,true);
     /* server racks along the back wall, black-cyan, lit rows */
     for(var x=30;x<ARENA.w-60;x+=118){
       g.fillStyle='#04121a';g.fillRect(x,58,104,H-58);
@@ -1501,8 +1521,13 @@
     b.lines.forEach(function(l,i){
       var col=l.done?'#46ff7a':(b.hacking&&b.hackId===i?
         '#ffd24a':'#37e0ff');
+      var rackKey=l.done?'prop-server-rack-green':
+        (b.hacking&&b.hackId===i)?'prop-server-rack-core':
+        b.phase==='agent'?'prop-server-rack-damaged':
+        'prop-server-rack-normal';
+      drawB4(g,rackKey,l.x,l.y+6,190,false);
       g.save();g.translate(l.x,l.y);
-      g.fillStyle='rgba(2,16,22,.92)';
+      g.fillStyle='rgba(2,16,22,.55)';
       g.fillRect(-30,-86,60,86);
       g.strokeStyle=col;g.lineWidth=2;g.strokeRect(-30,-86,60,86);
       g.fillStyle=col;g.globalAlpha=.25+ .55*l.progress;
@@ -1529,7 +1554,8 @@
       g.lineWidth=3;g.beginPath();
       g.arc(0,-70,44+pulse*14,0,7);g.stroke();
     }
-    g.fillStyle='#0a1410';g.fillRect(-26,-128,52,128);
+    if(!drawB4(g,'prop-phone-booth',0,6,210,false)){
+      g.fillStyle='#0a1410';g.fillRect(-26,-128,52,128);}
     g.strokeStyle=ring?'#ffd24a':'rgba(70,255,122,.45)';
     g.lineWidth=2.5;g.strokeRect(-26,-128,52,128);
     g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.75)';
@@ -1612,6 +1638,27 @@
     else if(!U.reduced&&o.pose==='idle')bob=Math.sin(S.time*2.4+o.x)*1.6;
     if(isPlayer&&o.invuln>0&&o.mode!=='down'&&!U.reduced&&
       Math.floor(S.time*13)%2)g.globalAlpha*=.55;
+    /* Board 4: D.L. kick/hack/idle sprites; variants in code -
+       down-pummel=sweep, kick with enemy behind=back-kick,
+       close kick=knee. Female crouch-rack missing -> hologram. */
+    if(isPlayer&&S.board4){
+      var bk=null,pre=S.artRunner==='runnerF'?'runner-f-':'runner-m-';
+      if(o.pose==='hack')bk=pre+'hologram';
+      else if(o.pose==='idle')bk=pre+'idle';
+      else if(o.pose==='jumpKick')bk=pre+'jump-kick';
+      else if(o.pose==='kick'){
+        var behind=S.enemies.some(function(e){return e.mode!=='dead'&&
+          (e.x-o.x)*o.face<-20&&Math.abs(e.x-o.x)<150;});
+        var close=S.enemies.some(function(e){return e.mode!=='dead'&&
+          (e.x-o.x)*o.face>0&&Math.abs(e.x-o.x)<70;});
+        bk=pre+((o.attack&&o.attack.downPummel)?'sweep':
+          behind?'back-kick':close?'knee':'high-kick');
+      }
+      if(bk&&drawB4(g,bk,o.x,o.y-o.z-bob,
+          o.pose==='kick'&&bk.indexOf('sweep')>=0?h*.55:h,o.face<0)){
+        g.restore();return;
+      }
+    }
     var art=o.kind==='agent'&&root.XtrixAgentSprites?
       artPose({agent:root.XtrixAgentSprites},'agent',
         o.mode==='attack'?'grab':o.moving?'chase':'idle'):

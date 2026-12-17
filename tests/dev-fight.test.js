@@ -10,7 +10,7 @@
    revoked mid-fight). Storage is both scanned for and faked with
    a counter that must stay at zero.
 
-   Static only where runtime is unreasonable: phone CSS, the v123
+   Static only where runtime is unreasonable: phone CSS, the v124
    version/cache/precache, script order, and "no other game's
    names". Admin itself (server profile to XtrixDevTest.canUse)
    is the devtools suite's job; here canUse is the switch and
@@ -523,17 +523,17 @@ function board4(){
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v123 on title and intro',idx.includes('id="titleVersion">v123<')&&
-  idx.includes('VERSION v123'));
-T('v123 cache',sw.includes("var CACHE='jack-in-v123'"));
+T('v124 on title and intro',idx.includes('id="titleVersion">v124<')&&
+  idx.includes('VERSION v124'));
+T('v124 cache',sw.includes("var CACHE='jack-in-v124'"));
 T('fight art and code precached',
   sw.includes("'js/fight-art.js'")&&sw.includes("'js/dev-fight.js'"));
-T('art loads before the fight, both v123',
-  idx.indexOf('js/fight-art.js?v=123')>=0&&
-  idx.indexOf('js/fight-art.js?v=123')<idx.indexOf('js/dev-fight.js?v=123'));
-T('changed files v123',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=123'))&&
-  idx.includes('css/main.css?v=123')&&!idx.includes('?v=122'));
+T('art loads before the fight, both v124',
+  idx.indexOf('js/fight-art.js?v=124')>=0&&
+  idx.indexOf('js/fight-art.js?v=124')<idx.indexOf('js/dev-fight.js?v=124'));
+T('changed files v124',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=124'))&&
+  idx.includes('css/main.css?v=124')&&!idx.includes('?v=122'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -568,6 +568,18 @@ T('depth sorting and shadows',
   src.includes('shadow stays on the floor'));
 T('sound through the existing settings hooks',
   src.includes('root.XtrixSfx.play(name)'));
+
+T('board4 sprites load before fight + precached',
+  idx.indexOf('assets/board4-sprites/sprites-data.js?v=124')>=0&&
+  idx.indexOf('assets/board4-sprites/sprites-data.js?v=124')<
+    idx.indexOf('js/dev-fight.js?v=124')&&
+  sw.includes("'assets/board4-sprites/sprites-data.js'"));
+T('board4 sprite wiring: kicks hack racks door booth',
+  ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
+   'prop-server-rack-normal','prop-server-rack-core',
+   'prop-server-rack-green','prop-server-rack-damaged',
+   'prop-server-door','prop-phone-booth']
+   .every(k=>src.includes(k)));
 
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));

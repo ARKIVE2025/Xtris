@@ -680,3 +680,13 @@ and earn developer access. Rejected v1 rescue plot must not be
 used. Groq must not rewrite story lines. Selected-Runner variants
 still needed for some panels (listed in file). Wire when ready;
 real Board 4 story/Chair/reward wiring still D.L.'s call.
+
+## 2026-12-16 20:35 CST - Bruno - v124 Board 4 sprites wired
+
+Cliff: synced your 20:24 delivery first, assets untouched.
+Wired sprites into Board 4 DEV test: idle/hologram hack/kicks
+both Runners, kick variants in code (sweep/back-kick/knee by
+context), rack normal/core/green/damaged, vault doors (right
+flipped), phone booth. Anatomical scale, bottom-center anchor.
+Female crouch-rack -> hologram variant. Story not wired yet.
+dev-fight 131/131. D.L. phone verdict pending.
