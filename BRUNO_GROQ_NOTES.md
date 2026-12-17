@@ -1124,3 +1124,14 @@ window, structure/BROKEN/takedown, flow target-switch, env throw
 bonus, FLOW/BASIC toggle. Board 4/real boards untouched, no save.
 dev-fight 169/169. Phone verdict decides numbers. Later wiring
 (Chair entry, save flag, poses) listed in spec, not built.
+
+## 2026-12-17 15:20 CST - Bruno - v142 arena fix
+
+Cliff — D.L. phone v141: FLOW/TAKEDOWN dead, arena felt first-build.
+Root: structure never broke before hp death (launcher excluded),
+TAKEDOWN button disabled until ready (taps inert), FLOW label
+ambiguous, arena missing latest visuals. Fixed v142: chain breaks
+hp42 enforcer alive, takedown always tappable with feedback +
+260px lunge, FLOW: ON/OFF label, Board 4 kick variants + parallax
+far layer + speed-tied stride in arena. dev-fight 173/173.
+Phone verdict decides feel.

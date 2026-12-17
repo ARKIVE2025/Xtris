@@ -926,3 +926,12 @@ Each note should include:
 - Files: docs/XTRIX_FLOW_CAPABILITY.md, js/dev-fight.js, tests/dev-fight.test.js, index.html, sw.js, js/devtools.js, js/board3.js, js/runner-engine.js (version strings), notes. Version/cache v141.
 - Tests: dev-fight 169/169 (12 new FLOW checks), capability 65/65, board-visibility 29/29, npc-ui 154/154, v140 9/9; full suite remaining fails pre-existing stale (same list as v139/v140). Cliff: synced v140 first, entries preserved.
 - D.L. phone verdict required: parry timing feel, structure pace, takedown, switch step, FLOW vs BASIC.
+
+## 2026-12-17 15:20 CST - Bruno - v142 arena FLOW/TAKEDOWN fix + latest build in arena (ARKIVE2025/Xtris)
+
+- D.L. phone v141: arena fighting felt like first build, FLOW button and TAKEDOWN did not work.
+- Root causes: (1) structure could never break before death - hp42 enforcer died in ~4 hits at ~60/100 structure, punch-3 launcher excluded from structure, so TAKEDOWN never became ready; (2) TAKEDOWN button was disabled until ready, so taps did nothing at all; (3) FLOW button label showed current mode only (FLOW/BASIC), ambiguous, and arena lacked latest visual updates (Board 4 kick variants, parallax, speed-tied stride).
+- Fix: structure 90/120, hit structure punch 26/30/44 kick 40, launcher counts and BROKEN wins over launch - full punch chain breaks a real hp42 enforcer with hp left. Parry window .22s/+42. TAKEDOWN never disabled: tap with nothing broken banners BREAK STRUCTURE FIRST, broken target lunges from 260px/lane 90. FLOW button reads FLOW: ON / FLOW: OFF. Arena now uses Board 4 kick-variant sprites, far parallax layer 0.32, stride phase tied to ground distance (v140 lesson). Dash/juggle/burst/grab-throw (v122) verified present in both modes.
+- Files: js/dev-fight.js, tests/dev-fight.test.js, index.html, sw.js, js/devtools.js, notes. Version/cache v142.
+- Tests: dev-fight 173/173 (new break-before-death, takedown feedback/lunge, button-state checks), board-visibility 29/29, npc-ui 154/154; sprint-intercept 47/48 pre-existing stale v139 version string. Cliff: main checked v141 before push, entries preserved.
+- D.L. phone verdict required: FLOW toggle, takedown, arena look/feel.

@@ -132,7 +132,7 @@ T('wide stage centres the arena, no letterbox',F.camera(S,1500)===-110);
   T('punch lands in lane for 7',d.e.hp===93&&d.S.hits===1); }
 
 /* ================= combo, kick, jump kick ================= */
-{ const d=duel();
+{ const d=duel({create:{flow:false}}); /* basic launcher; FLOW chain breaks instead (v142) */
   T('punch 1 starts',F.action(d.S,'punch')&&d.p.pose==='punch1');
   run(d.S,.16);
   T('punch 1 landed',d.e.hp===93);
@@ -374,7 +374,7 @@ function walk(e,out=[]){if(!e)return out;out.push(e);
     U.state().runner==='runnerF'&&U.state().artFallback===true&&
     walk(box()).some(e=>e._cls.has('df-msg')&&/PENDING/.test(e._text)));
   T('UI: EXIT, RESTART, pause and every fight button',
-    ['EXIT','RESTART','❚❚','BLOCK','GRAB','JUMP','PUNCH','KICK','FLOW','TAKEDOWN']
+    ['EXIT','RESTART','❚❚','BLOCK','GRAB','JUMP','PUNCH','KICK','FLOW: ON','TAKEDOWN']
       .every(t=>!!btn(t))&&
     ['▲','◀','▶','▼'].every(t=>!!btn(t)));
   T('UI: controls documented on screen',
@@ -544,7 +544,7 @@ T('flow: arena defaults FLOW, Board 4 stays basic',
   run(d.S,.25,{block:true}); /* BLOCK tap = parry window */
   T('flow parry: no damage, attacker staggered, structure jumps',
     d.p.hp===100&&d.S.flowStats.parries===1&&
-    d.e.structure>=34&&(d.e.mode==='recover'||d.e.mode==='broken')); }
+    d.e.structure>=42&&(d.e.mode==='recover'||d.e.mode==='broken')); }
 { const d=attacker();
   d.p.structure=90;
   run(d.S,1,{block:true}); /* held block: window expires, meter fills */
@@ -587,21 +587,39 @@ T('flow spec doc landed',
   read('docs/XTRIX_FLOW_CAPABILITY.md').includes('unlocked after Board 4')&&
   read('docs/XTRIX_FLOW_CAPABILITY.md').includes('learned in the Chair'));
 
+{ const d=duel({enemy:{hp:42,maxHp:42}});
+  F.action(d.S,'punch');run(d.S,.35);
+  d.e.x=d.p.x+76;d.e.y=d.p.y;d.e.mode='chase';
+  F.action(d.S,'punch');run(d.S,.35);
+  d.e.x=d.p.x+76;d.e.y=d.p.y;if(d.e.mode!=='broken')d.e.mode='chase';
+  F.action(d.S,'punch');run(d.S,.5);
+  T('v142 structure breaks before hp death (real hp42)',
+    d.e.mode==='broken'&&d.e.hp>0); }
+{ const d=duel();
+  T('v142 takedown tap with nothing broken gives feedback',
+    F.action(d.S,'takedown')===false&&/BREAK STRUCTURE/.test(d.S.banner));
+  Object.assign(d.e,{mode:'broken',t:2,x:d.p.x+220,y:d.p.y+60});
+  T('v142 takedown lunges from 220px / lane offset',
+    F.action(d.S,'takedown')&&d.e.mode==='dead'); }
+T('v142 buttons never disabled + FLOW state label',
+  src0().includes("U.takedownBtn.disabled=false")&&
+  src0().includes("'FLOW: ON'")&&src0().includes("'FLOW: OFF'"));
+function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v141 on title and intro',idx.includes('id="titleVersion">v141<')&&
-  idx.includes('VERSION v141'));
-T('v141 cache',sw.includes("var CACHE='jack-in-v141'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v142<')&&
+  idx.includes('VERSION v142'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v142'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=141')&&
-  dev.indexOf('js/fight-art.js?v=141')<dev.indexOf('js/dev-fight.js?v=141')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=142')&&
+  dev.indexOf('js/fight-art.js?v=142')<dev.indexOf('js/dev-fight.js?v=142')&&
   sw.includes('isDev'));
 T('changed files v141',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=141'))&&
-  idx.includes('css/main.css?v=141')&&!idx.includes('?v=140'));
+  .every(f=>idx.includes('js/'+f+'.js?v=142'))&&
+  idx.includes('css/main.css?v=142')&&!idx.includes('?v=140'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -639,9 +657,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=141')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=141')<
-    dev.indexOf('js/dev-fight.js?v=141'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=142')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=142')<
+    dev.indexOf('js/dev-fight.js?v=142'));
 T('board4 sprite wiring: kicks hack racks door, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -670,8 +688,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=141')&&
-  dev.includes('story-images-data.js?v=141')&&
+  dev.includes('board4-server-floor-bg-data.js?v=142')&&
+  dev.includes('story-images-data.js?v=142')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));

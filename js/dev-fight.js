@@ -117,14 +117,14 @@
   /* FLOW (see docs/XTRIX_FLOW_CAPABILITY.md): parry window on a
      BLOCK tap, structure meters both ways, broken -> takedown,
      target-switch steps, environmental throw fixtures. */
-  var FLOW={parryWindow:.18,parryStructure:34,parryFocus:12,
-    structureMax:100,heavyStructureMax:130,decay:7,decayDelay:2.5,
-    brokenDur:2.2,takedownDur:.45,takedownRange:150,
+  var FLOW={parryWindow:.22,parryStructure:42,parryFocus:12,
+    structureMax:90,heavyStructureMax:120,decay:7,decayDelay:2.5,
+    brokenDur:2.2,takedownDur:.45,takedownRange:260,
     switchRange:300,switchStep:170,envBonus:14,
     envX:[70,1210],playerStructureMax:100,blockStructure:20,
     playerDecay:10,playerDecayDelay:1.5,guardBreakStun:.8,
-    hitStructure:{punch1:12,punch2:14,punch3:22,kick:20,
-      jumpKick:22,stomp:16}};
+    hitStructure:{punch1:26,punch2:30,punch3:44,kick:40,
+      jumpKick:42,stomp:30}};
   /* STOMP: a grounded normal against a downed enemy. Short, modest
      damage, refreshes their down timer so it is a punish, not a loop. */
   var STOMP={dmgPunch:9,dmgKick:12,knockback:90,stun:.4,dur:.30,
@@ -351,12 +351,15 @@
     }
     e.attackName=null;
     if(!airborne){e.z=0;e.vz=0;}
-    var broke=S.flow&&o.byPlayer&&e.hp>0&&!o.launch&&
+    var broke=S.flow&&o.byPlayer&&e.hp>0&&
       addStructure(S,e,o.structure||10);
     e.vx=(o.dir||1)*(o.knockback||150);
     if(e.hp<=0){
       e.mode='dead';e.deadT=0;S.knockdowns++;
       ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir});
+    }else if(broke){
+      /* BROKEN stands open; addStructure set mode/t already */
+      e.z=0;e.vz=0;e.vx=(o.dir||1)*60;
     }else if(o.launch){
       /* LAUNCHER: enemy enters 'air' - falls under gravity, can be
          juggled, and lands as a knockdown. */
@@ -365,9 +368,6 @@
       e.thrownHit={}; /* reuse the thrownHit bookkeeping so a juggle
          hit never double-counts an enemy already tagged this swing */
       ev(S,'launch',e.x,e.y-120,{heavy:true,dir:o.dir});
-    }else if(broke){
-      /* BROKEN stands open; addStructure set mode/t already */
-      e.vx=(o.dir||1)*60;
     }else if(o.knockdown){
       e.mode='down';e.t=.95;S.knockdowns++;
       ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir});
@@ -555,13 +555,16 @@
       if(e.mode!=='broken')return;
       var d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)*2;
       if(Math.abs(e.x-p.x)<=FLOW.takedownRange&&
-        Math.abs(e.y-p.y)<=52&&d<bestD){bestD=d;best=e;}
+        Math.abs(e.y-p.y)<=90&&d<bestD){bestD=d;best=e;}
     });
     return best;
   }
   function doTakedown(S){
     var p=S.player,e=brokenInReach(S);
-    if(!S.flow||!e||p.mode!=='free'||p.blocking)return false;
+    if(!S.flow){S.banner='FLOW OFF — TAP FLOW: OFF TO ENABLE';S.bannerT=1.1;return false;}
+    if(!e){S.banner='BREAK STRUCTURE FIRST';S.bannerT=.9;
+      ev(S,'takedownMiss',p.x,p.y-140);return false;}
+    if(p.mode!=='free'||p.blocking)return false;
     p.face=e.x>=p.x?1:-1;
     p.x=clamp(e.x-p.face*46,bMin(S),bMax(S));p.y=e.y;
     p.mode='takedown';p.t=FLOW.takedownDur;
@@ -1667,13 +1670,14 @@
       U.waveEl.style.color=b.phase==='hack'&&b.timer<=15?
         '#ff6b60':'';
     }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT · '+(S.flow?'FLOW':'BASIC');
-    if(U.flowBtn)U.flowBtn.textContent=S.flow?'FLOW':'BASIC';
+    if(U.flowBtn){U.flowBtn.textContent=S.flow?'FLOW: ON':'FLOW: OFF';
+      U.flowBtn.classList.toggle('ready',!!S.flow);}
     if(U.takedownBtn){
       var ready=S.flow&&S.enemies.some(function(e){
         return e.mode==='broken'&&
           Math.abs(e.x-p.x)<=FLOW.takedownRange&&
-          Math.abs(e.y-p.y)<=52;});
-      U.takedownBtn.disabled=!ready;
+          Math.abs(e.y-p.y)<=90;});
+      U.takedownBtn.disabled=false;
       U.takedownBtn.classList.toggle('ready',!!ready);
     }
     U.msgEl.textContent=S.artFallback?
@@ -2022,7 +2026,7 @@
     if(o.mode==='recover'){a.x=6;a.rot=0.04;a.scaleY=0.98;return a;}
     if(o.mode==='hurt'){a.x=-10;a.rot=-0.08;a.scaleY=0.96;return a;}
     if(o.mode==='getup'){a.scaleY=0.94;a.rot=0.03;return a;}
-    if(o.moving){var ph=S.time*13+o.x*.05;
+    if(o.moving){var ph=o.x*.055+o.y*.01;
       a.rot=Math.sin(ph)*0.03;a.scaleY=1-Math.pow(Math.abs(Math.cos(ph)),3)*0.04;
       a.x=Math.sin(ph)*2;return a;}
     if(o.pose==='idle'){a.scaleY=1+Math.sin(S.time*2.4+o.x)*0.01;
@@ -2056,14 +2060,14 @@
       }
     }
     var bob=0;
-    if(!U.reduced&&o.moving)bob=Math.abs(Math.sin(S.time*13+o.x*.05))*5;
+    if(!U.reduced&&o.moving)bob=Math.abs(Math.sin(o.x*.055+o.y*.01))*5;
     else if(!U.reduced&&o.pose==='idle')bob=Math.sin(S.time*2.4+o.x)*1.6;
     if(isPlayer&&o.invuln>0&&o.mode!=='down'&&!U.reduced&&
       Math.floor(S.time*13)%2)g.globalAlpha*=.55;
     /* Board 4: D.L. kick/hack/idle sprites; variants in code -
        down-pummel=sweep, kick with enemy behind=back-kick,
        close kick=knee. Female crouch-rack missing -> hologram. */
-    if(isPlayer&&S.board4){
+    if(isPlayer){
       var bk=null,pre=S.artRunner==='runnerF'?'runner-f-':'runner-m-';
       if(o.pose==='hack')bk=pre+'hologram';
       else if(o.pose==='idle')bk=pre+'idle';
@@ -2154,7 +2158,17 @@
     var sy=U.shake?Math.cos(S.time*83)*U.shake*.55:0;
     g.translate(-U.cam+sx,sy);
     U.viewW=viewW;
-    if(S.board4){drawVault(g,U);}else drawArena(g,U,U.cam-70,U.cam+viewW+70);
+    if(S.board4){drawVault(g,U);}else{drawArena(g,U,U.cam-70,U.cam+viewW+70);
+      /* v142: arena parallax far layer (0.32) + grade, matching
+         Boards 1/3/4 latest look; gameplay stays exact 1.0 */
+      if(!U.reduced){g.save();g.globalAlpha=.5;
+        var fx=U.cam*.68;
+        for(var px=Math.floor((U.cam-fx)/260)*260;px<U.cam+viewW+260;px+=260){
+          g.fillStyle='rgba(55,224,255,.10)';
+          g.fillRect(px+fx,26,10,ARENA.horizon-26);
+          g.fillStyle='rgba(70,255,122,.06)';
+          g.fillRect(px+fx+40,60,150,ARENA.horizon-60);}
+        g.restore();}}
     S.enemies.map(function(e){return {o:e,p:false};})
       .concat([{o:S.player,p:true}])
       .sort(function(a,b){return a.o.y-b.o.y;})
