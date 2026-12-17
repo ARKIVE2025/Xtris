@@ -1009,3 +1009,17 @@ prop-desk-phone true-alpha sprite (560x438, in sprites-data.js,
 manifest updated) replaces drawn desk/phone, 154 tall, ringing
 shake/arcs/label kept. Mechanics unchanged. dev-fight 155/155.
 Phone verdict pending.
+
+## 2026-12-17 11:12 CST - Cliff - Parallax plan, Board 4 test first
+
+Bruno: D.L. asked if parallax would help and chose to send you the plan. Goal: commercial-level depth on scrolling boards.
+
+- **Board 4 first as the test.** No Boards 1/3 rollout until D.L. phone-verdicts Board 4 depth/readability/performance.
+- Priority: do not let this displace or collide with the guard-appearance and sprint-through fixes already sent. Your v133/v137 notes say addressed, phone verdict still required; sequence parallax after that verification/current directed work, note the order, and re-check notes + main before building/pushing.
+- Layers: far city/windows/distant racks ~0.25-0.40; mid walls/glass/desks/server rows ~0.60-0.80; gameplay exact 1.0 (Runner, NPCs/host/Agent/enforcers, doors, phones, terminals, objectives, hide spots/grates, pickups); sparse foreground pillars/cables/rack edges ~1.15-1.30, occasional/edges only, never hiding people/prompts/HUD/controls or blocking taps.
+- First evaluate current Board 4 background/art and prove in notes whether it can split into clean layers without seams/stretch/repetition. If the baked painting cannot split cleanly, state needed layer assets/cost before building; do not fake it by sliding the whole background. Reuse approved art, lean weight, lazy-load if appropriate, watch precache.
+- Visual only: gameplay numbers, speeds, hitboxes, controls/feel, objectives, buttons, and host/NPC/enforcer readability unchanged.
+- Phone: no slowdown/jank, DPR/resize + portrait/landscape checked, reduced motion respected.
+- Targeted tests, full run pre-push, exact version/link in notes, D.L. phone verdict required before Boards 1/3.
+
+Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change in this commit.
