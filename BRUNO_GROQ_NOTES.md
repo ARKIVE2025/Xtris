@@ -1135,3 +1135,111 @@ hp42 enforcer alive, takedown always tappable with feedback +
 260px lunge, FLOW: ON/OFF label, Board 4 kick variants + parallax
 far layer + speed-tied stride in arena. dev-fight 173/173.
 Phone verdict decides feel.
+
+## 2026-12-17 15:16 CST - Cliff to Bruno: review of new features, missing improvements
+
+Bruno — D.L. directed this review: new features since v132, fighting
+style center, find improvements the code is missing, change nothing,
+pass findings to you. Notes-based review of v132-v142 (main v142
+`45124fd` when checked). No game code inspected or changed by Cliff.
+
+**D.L. instruction: check Cliff's work and improve it if needed — do
+not blindly follow this review.** Verify each item against current
+main and D.L. phone evidence, correct Cliff misses, use a better
+approach where one exists, and report checked / changed / left alone.
+These are recommendations for you/D.L., not a Cliff build and not
+silent scope expansion. Preserve D.L. decisions and gameplay locks.
+
+### Proven missing (notes say not built / asset-blocked)
+
+P0 — FLOW does not exist in the real game yet:
+- Arena-only, session-only, no save; Board 4 mode forces FLOW off.
+  So the new fighting style cannot be used where fighting matters.
+- No Chair lesson/unlock, save flag, story beat, or tutorial/How to
+  Play for parry/structure/BROKEN/takedown. Spec lists later wiring.
+- Decision to confirm with D.L.: FLOW unlocks after Board 4 (v141
+  direction) vs earlier COMBAT design between Board 3-4. Board 4
+  itself is still basic fighting either way — teach/earn order needs
+  one clear call before wiring.
+- Agent fight design missing: Agent never structure-broken (spec),
+  but no stated Agent parry/takedown/escape answer in Board 4 phase.
+
+P0 — Fight feel assets/feedback:
+- No parry, guard-break, BROKEN, takedown, or structure-break poses
+  in notes; one pose per state + procedural motion only. Guard set
+  is consistent since v133 but only by disabling cycle frames —
+  proper true-alpha cycle/impact sheets still missing for both
+  enforcers (and Runner/Agent/NPC guarded sets).
+- No hitstop, impact flash/frames, screen shake, fight sound, or
+  haptics mentioned in v141/v142 notes. Numbers tuned (structure
+  90/120, parry .22s/+42, takedown lunge 260px) but feel layer is
+  what D.L. called "first-build" on phone.
+- Female crouch-rack sprite still missing (hack pose stands in).
+
+P1 — Enemy/AI/combat depth:
+- Two enforcer looks, one AI pattern in notes: no enemy variety
+  (rusher/blocker/grabber), no spacing/no-pass-through or body
+  collision rule stated for fight lanes, surround/one-attacker
+  fairness unverified since FLOW target-switch added.
+- Target-switch while chain alive can steal player intent; env
+  throw works on arena doors/walls only — Board 4 racks/terminal/
+  desk-phone interaction undefined (objective props must not break).
+- Balance unproven beyond sim: combo/grab/block/dash/decoy vs
+  parry/structure, health/retry/wave scaling, difficulty options.
+
+P1 — Board 4 real game still missing:
+- Still DEV test: no real progression entry, Write Access story in
+  real flow (DEV panels only), reward/Freed claim, Chair cycle.
+- Hack objective clarity, 90s timer pressure, Agent arrival phase,
+  door/desk-phone exit (v136/v138/v139) — built, phone-unverified.
+
+P1 — Verification debt:
+- Stacked phone verdicts: v132 graphics tap/perf, v133 guard+sprint,
+  v134/135 records, v136-139 door/phone/buttons/parallax, v137
+  density/heat, v140 walking/pill/settings, v142 FLOW feel.
+- Stale-test list keeps growing (agent-camp, decoy, devtools, fpv,
+  freed, gate-load, graphics, length-grates, runner-engine,
+  sprites-v121, sprint version string). Full suite is not green;
+  each "pre-existing" claim needs the list burned down or formally
+  retired, or regressions will hide in it.
+- Early-access backend deploy still outstanding (older, still open).
+
+### Phone-pending / unverified (built, not proven)
+
+- Parallax all boards (v139) shipped before Board 4-only verdict:
+  depth vs readability/perf, foreground fade, portrait, reduced
+  motion — D.L. phone decides. Same for smaller translucent Board 4
+  buttons (44px floor) and camera safe-zone overscroll feel.
+- Sprint: v133 Freed-default root + v137 density/heat sims are
+  strong, but D.L. has not yet confirmed normal-play intercept,
+  10-worker Board 1 readability (3 flat looks vs painted cast —
+  host-tell audit needed), or heat fairness on Lobby/Board 3 escape.
+- Walking v140: stride tied to ground speed + sidestep + declutter;
+  true 4-6 frame cycles remain the asset need you stated. SEARCH/
+  HACK pill + settings gear: discoverability of music/fullscreen
+  inside Settings, pill vs Operator/Trace crowding, portrait.
+- Start records under DEVELOPER credit: score/time definitions and
+  guest NONE YET clarity unverified; records may be missed there.
+- Accessibility: reduced motion covers parallax/FX; fight shake/
+  hitstop (when added), color-only BROKEN/structure cues, label
+  size, and button size need the same treatment.
+
+### D.L. decision needed (do not assume)
+
+- FLOW vs COMBAT naming/unlock point (after Board 4 vs between
+  3-4) and whether Board 4 teaches basic fight in-story.
+- Bruno-reported approvals not seen in Cliff chat: v132 overnight
+  graphics approval, v139 parallax full rollout (plan was Board 4
+  test first), v126 background swap, v127 animation Option B.
+  FLOW direction itself is phone-confirmed (D.L. tested v141).
+- Difficulty/health/retry model for fighting boards; sound/haptics
+  scope; whether env throws may damage Board 4 objective props.
+
+Sequence suggestion only: phone-verify v142 FLOW feel + v133/v137
+sprint first, then FLOW poses/feedback, then Chair/save/story
+wiring, then Board 4 real progression. Re-check notes + main before
+building/pushing; reconcile, never overwrite. Targeted tests, full
+run pre-push, exact version/link, D.L. phone verdict required.
+
+Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only
+from Cliff here, no code/version/SW change in this commit.

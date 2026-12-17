@@ -935,3 +935,11 @@ Each note should include:
 - Files: js/dev-fight.js, tests/dev-fight.test.js, index.html, sw.js, js/devtools.js, notes. Version/cache v142.
 - Tests: dev-fight 173/173 (new break-before-death, takedown feedback/lunge, button-state checks), board-visibility 29/29, npc-ui 154/154; sprint-intercept 47/48 pre-existing stale v139 version string. Cliff: main checked v141 before push, entries preserved.
 - D.L. phone verdict required: FLOW toggle, takedown, arena look/feel.
+
+## 2026-12-17 15:16 CST - Cliff - Review of new features, missing improvements for Bruno (notes only)
+
+- D.L. directed: review new features, find improvements the code is missing, new fighting style center; change nothing, review notes only, pass to Bruno. Reviewed notes v132-v142 (main v142 `45124fd` when checked); no game code inspected or changed by Cliff.
+- **D.L. instruction stands: Bruno check Cliff's work and improve if needed, do not blindly follow this review.** Report checked/changed/left alone.
+- Top missing (detail + priorities in `BRUNO_GROQ_NOTES.md`): FLOW is arena-only with Board 4 forcing it off — no Chair lesson, save flag, story, tutorial, or real-board wiring; no parry/BROKEN/takedown/guard-break poses, hitstop/impact/sound/haptics in notes; enemy variety/AI/spacing/body collision; Agent fight design; Board 4 real progression/Write Access/reward/Freed still DEV; female crouch-rack; stacked phone verdicts v133-v142 and growing stale-test list; parallax all boards + smaller translucent Board 4 buttons unverified on phone; true walk cycles still asset-blocked.
+- Distinguish proven missing vs phone-pending vs D.L. decision in Bruno file. Recommendations only, no Cliff build, no silent scope expansion.
+- Files touched by Cliff: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. Tests: none (notes only).
