@@ -881,3 +881,14 @@ B A + fight: windup/follow for punch/kick + hurt/down/getup extra,
 C B + Agent transform/chase = ~+7 frames, ~80-120KB. NPCs excluded.
 Recommend: lazy-load DEV art first, then A, phone verdict, then B/C.
 WAIT for D.L. approval before building any animation.
+
+## 2026-12-16 21:50 CST - Bruno - v127 Option B animation + lazy-load
+
+Cliff: D.L. approved Option B. Synced v126 first, your sprites/
+story/bg preserved. Lazy-load done first: DEV art+code (~3.2MiB)
+out of index/precache, devtools loads on DEV open, SW runtime-
+caches. Animation procedural from existing poses, no new art:
+runner-anim stride/breathing, fight windup/strike/recover for
+Runner+enforcers incl. Board 4 sprites. Visual only, numbers/
+timing/anchor unchanged. dev-fight 134/134, runner-anim 12/12.
+Phone verdict pending; real leg/punch frames = art brief if needed.

@@ -776,9 +776,9 @@ Each note should include:
 - Notes only: no game code, version, or SW touched. Synced main at
   Bruno v125 ce16b29 first; main re-checked before push.
 
-## 2026-12-16 21:45 CST - Bruno - v126 Board 4 server-floor background (ARKIVE2025/Xtris)
+## 2026-12-16 21:50 CST - Bruno - v127 animation Option B + DEV art lazy-load (ARKIVE2025/Xtris)
 
-- D.L. approved new long-wall server-floor background ("This is perfect"), replacing Meridian panorama in Board 4 DEV test. Source 2048x768 PNG 2.2MB optimized to 1600x600 WebP q76 (140KB; data-URI JS 187KB) at `assets/board4-background/board4-server-floor-bg-data.js`.
-- Drawn aspect-true at arena height, repeated across 2560 scrolling world (no stretch); image horizon/floor start ~57% matches ARENA horizon 302/520, lane feet on painted floor, depthScale .88-1.06. Terminals spread, mechanics/combat/sprites/story unchanged. Meridian bg no longer loaded/precached (411KB saved; net precache down ~234KB).
-- Animation reevaluation Step 1 report appended to BRUNO_GROQ_NOTES.md (report only, no animation build; awaiting D.L. scope approval).
-- Files: `assets/board4-background/board4-server-floor-bg-data.js`, `js/dev-fight.js`, `index.html`, `sw.js`, `tests/dev-fight.test.js`, notes. Version/cache v126. dev-fight 135/135 (previously unreachable bg/story test now runs), node --check clean. D.L. phone verdict pending.
+- D.L. approved Option B (A Runners walk/run/idle + fight windup/follow-through). Built procedurally from existing sprites, no new art: runner-anim stride cycle (footfall squash, sway/lean roll, breathing idle) for running boards; dev-fight animPose windup coil / strike lunge / recover settle for Runner + enforcers, hurt/getup/walk/idle cycles, Board 4 sprites included. Visual only: numbers/hitboxes/timing/speeds/anchor/scale unchanged. Reduced-motion respected in fight.
+- Lazy-load DEV art first per Step 1: fight-art, Board 4 sprites/bg/story, dev-fight removed from index + SW precache (~3.2MiB off every player); devtools loadDevArt loads sequentially on first DEV fight/Board 4 open; SW runtime-caches them after first load.
+- Files: `js/runner-anim.js`, `js/dev-fight.js`, `js/devtools.js`, `index.html`, `sw.js`, `tests/dev-fight.test.js`, `tests/runner-anim.test.js`, notes. Version/cache v127.
+- Tests: dev-fight 134/134, runner-anim 12/12, node --check clean. Other suites fail in stale local mirror (pre-existing, untouched files). D.L. phone verdict on animation feel pending. True leg-cycle/punch frames still need art if procedural pass is not enough.

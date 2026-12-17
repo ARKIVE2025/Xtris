@@ -39,10 +39,20 @@
       offsets:function(step){
         var p=this.pose,t=this.poseT,o={bob:0,sway:0,rot:this.lean,scaleY:1+this.squash};
         if(p==='walk'||p==='run'){
-          o.bob=Math.abs(Math.sin(step))*(p==='run'?5:3);
-          o.sway=Math.sin(step)*1.5;
+          /* Option B stride cycle (visual only): two footfalls per
+             cycle - bob peaks mid-stride, squash pulses on each
+             footfall, sway/lean roll side to side so the single
+             pose reads as steps instead of sliding. */
+          var run=p==='run',ph=step;
+          o.bob=Math.abs(Math.sin(ph))*(run?6:3.5);
+          o.sway=Math.sin(ph)*(run?2.6:1.8);
+          o.rot+=Math.sin(ph)*(run?0.028:0.018);
+          o.scaleY*=1-Math.pow(Math.abs(Math.cos(ph)),3)*(run?0.045:0.03);
+          o.stride=Math.sin(ph);
         }else if(p==='idle'){
           o.bob=Math.sin(t*1.8)*1.2; /* breathing */
+          o.scaleY*=1+Math.sin(t*1.8)*0.008;
+          o.sway=Math.sin(t*0.9)*0.6;
         }else if(p==='hack'){
           o.bob=-Math.abs(Math.sin(t*9))*0.7;o.sway=Math.sin(t*18)*0.35;
         }else if(p==='search'){

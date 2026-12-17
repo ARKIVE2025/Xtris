@@ -163,6 +163,40 @@
     try{ok=fn()!==false;}catch(e){ok=false;}
     if(!ok){openOverlay();say(label+' could not open.');}
   }
+
+  /* Lazy-load DEV-only fight/Board4 art+code (~3.2MiB) on first
+     DEV fight open instead of every player downloading it.
+     Sequential so art globals exist before dev-fight reads them. */
+  var DEV_ART=['js/fight-art.js?v=127',
+    'assets/board4-sprites/sprites-data.js?v=127',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=127',
+    'assets/board4-story/story-images-data.js?v=127',
+    'js/dev-fight.js?v=127'];
+  var devArtLoading=null;
+  function loadDevArt(){
+    if(root.XtrixDevFight&&root.XtrixFightArt)return Promise.resolve(true);
+    if(devArtLoading)return devArtLoading;
+    devArtLoading=DEV_ART.reduce(function(p,src){
+      return p.then(function(){return new Promise(function(res,rej){
+        var sc=root.document.createElement('script');
+        sc.src=src;sc.onload=function(){res(true);};
+        sc.onerror=function(){rej(new Error(src));};
+        root.document.head.appendChild(sc);});});
+    },Promise.resolve(true)).then(function(){return true;})
+      .catch(function(){devArtLoading=null;return false;});
+    return devArtLoading;
+  }
+  function goFight(board4,label){
+    if(!activate())return;
+    closeOverlay();closeAll();
+    loadDevArt().then(function(ok){
+      var opened=false;
+      try{opened=ok&&!!(root.XtrixDevFight&&
+        (board4?XtrixDevFight.openBoard4():XtrixDevFight.open()));}
+      catch(e){opened=false;}
+      if(!opened){openOverlay();say(label+' could not open.');}
+    });
+  }
   function group(title){
     var g=el('div','dev-group');g.appendChild(el('h3','',title));
     var row=el('div','dev-row');g.appendChild(row);g._row=row;return g;
@@ -261,12 +295,10 @@
     });
 
     g=group('FIGHTING TEST');body.appendChild(g);
-    btn(g._row,'TEST FIGHT — TRAINING SIM',function(){go(function(){
-      return !!(root.XtrixDevFight&&XtrixDevFight.open());},'Test fight');});
+    btn(g._row,'TEST FIGHT — TRAINING SIM',function(){goFight(false,'Test fight');});
     g.appendChild(el('p','dev-note','Small admin-only test: your selected Runner, lanes, punch combo, kick, jump kick, block, grab and throw against two waves of training enforcers. Session only — nothing is saved, rewarded or synced. EXIT comes back here.'));
     g=group('BOARD 4 — WRITE ACCESS');body.appendChild(g);
-    btn(g._row,'BOARD 4 — WRITE ACCESS TEST',function(){go(function(){
-      return !!(root.XtrixDevFight&&XtrixDevFight.openBoard4());},'Board 4 test');});
+    btn(g._row,'BOARD 4 — WRITE ACCESS TEST',function(){goFight(true,'Board 4 test');});
     g.appendChild(el('p','dev-note','Admin-only Board 4 test: hold HACK at four terminals against the clock, knockdowns add +3s, timer out brings the Agent — get to the ringing phone. Session only — nothing is saved, rewarded or synced. EXIT comes back here.'));
 
     g=group('SCENES');body.appendChild(g);

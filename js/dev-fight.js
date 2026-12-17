@@ -1634,6 +1634,45 @@
     g.stroke();
     g.beginPath();g.arc(lean+4,-h*.90,h*.075,0,7);g.fill();g.stroke();
   }
+
+  /* Option B animation (visual only, D.L. approved): windup /
+     strike / follow-through + walk/idle cycles built from the
+     existing single poses via offset/lean/squash. Numbers,
+     hitboxes, timing, speeds, feet anchor and scale unchanged.
+     Returns {x: forward offset px, rot, scaleY} in facing space. */
+  function animPose(S,o,isPlayer){
+    var a={x:0,rot:0,scaleY:1};
+    if(isPlayer&&o.attack&&(o.mode==='attack'||o.mode==='air')){
+      var at=o.attack,t=at.t||0;
+      if(t<at.hitAt){var w=at.hitAt?t/at.hitAt:1; /* windup: coil back */
+        a.x=-14*w;a.rot=-0.09*w;a.scaleY=1-0.05*w;}
+      else if(t<=at.hitEnd){var k=(t-at.hitAt)/Math.max(.01,at.hitEnd-at.hitAt);
+        a.x=16*Math.sin(k*Math.PI);a.rot=0.10*Math.sin(k*Math.PI);
+        a.scaleY=1+0.03*Math.sin(k*Math.PI);} /* strike lunge */
+      else{var r=(t-at.hitEnd)/Math.max(.01,at.dur-at.hitEnd);
+        a.x=8*(1-r);a.rot=0.05*(1-r);a.scaleY=1-0.02*Math.sin(r*Math.PI);}
+      return a;
+    }
+    if(!isPlayer&&o.mode==='windup'&&o.modeDur){
+      var wp=1-clamp(o.t/o.modeDur,0,1); /* coil deeper as tell ends */
+      a.x=-16*wp;a.rot=-0.11*wp;a.scaleY=1-0.07*wp;return a;
+    }
+    if(!isPlayer&&o.mode==='attack'&&o.modeDur){
+      var ap=1-clamp(o.t/o.modeDur,0,1);
+      a.x=18*Math.sin(Math.min(1,ap*1.6)*Math.PI*.5)*(1-ap*.4);
+      a.rot=0.11*Math.sin(ap*Math.PI);a.scaleY=1+0.03*Math.sin(ap*Math.PI);
+      return a;
+    }
+    if(o.mode==='recover'){a.x=6;a.rot=0.04;a.scaleY=0.98;return a;}
+    if(o.mode==='hurt'){a.x=-10;a.rot=-0.08;a.scaleY=0.96;return a;}
+    if(o.mode==='getup'){a.scaleY=0.94;a.rot=0.03;return a;}
+    if(o.moving){var ph=S.time*13+o.x*.05;
+      a.rot=Math.sin(ph)*0.03;a.scaleY=1-Math.pow(Math.abs(Math.cos(ph)),3)*0.04;
+      a.x=Math.sin(ph)*2;return a;}
+    if(o.pose==='idle'){a.scaleY=1+Math.sin(S.time*2.4+o.x)*0.01;
+      a.rot=Math.sin(S.time*1.2+o.x)*0.008;}
+    return a;
+  }
   function drawFighter(g,U,o,isPlayer){
     var S=U.S,h=(isPlayer?234:228)*depthScale(o.y);
     g.save();
@@ -1681,9 +1720,13 @@
         bk=pre+((o.attack&&o.attack.downPummel)?'sweep':
           behind?'back-kick':close?'knee':'high-kick');
       }
-      if(bk&&drawB4(g,bk,o.x,o.y-o.z-bob,
-          o.pose==='kick'&&bk.indexOf('sweep')>=0?h*.55:h,o.face<0)){
-        g.restore();return;
+      if(bk){var ba=U.reduced?{x:0,rot:0,scaleY:1}:animPose(S,o,true);
+        g.save();g.translate(o.x+ba.x*o.face,o.y-o.z-bob);
+        g.rotate(ba.rot*o.face);g.scale(1,ba.scaleY);
+        var drew=drawB4(g,bk,0,0,
+          o.pose==='kick'&&bk.indexOf('sweep')>=0?h*.55:h,o.face<0);
+        g.restore();
+        if(drew){g.restore();return;}
       }
     }
     var art=o.kind==='agent'&&root.XtrixAgentSprites?
@@ -1693,7 +1736,9 @@
         isPlayer?S.artRunner:o.kind,o.pose);
     var img=art&&art.entry.src?
       cachedImg(art.who,art.pose,art.entry.src):null;
-    g.translate(o.x,o.y-o.z-bob);g.scale(o.face,1);
+    var ap2=U.reduced?{x:0,rot:0,scaleY:1}:animPose(S,o,isPlayer);
+    g.translate(o.x+ap2.x*o.face,o.y-o.z-bob);
+    g.rotate(ap2.rot*o.face);g.scale(o.face,ap2.scaleY);
     if(img&&img.complete&&img.naturalWidth){
       var base=art.idle.ay||art.entry.ay||img.naturalHeight;
       var sc=h/base;
