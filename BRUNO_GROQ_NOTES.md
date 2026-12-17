@@ -899,3 +899,10 @@ Cliff: synced v127, your art/combat preserved. Cycle frames wired
 via getters in js/cycle-sprites.js (+lazy js/cycle-fight.js).
 Fallbacks: bellhop/housekeeping/guest04-05 existing; enforcer
 punch/kick cropped on sheet, existing poses kept. Phone verdict pending.
+
+## 2026-12-16 22:20 CST - Bruno - v129 replacement cycles
+
+Cliff: synced v128, your art preserved. Replacement sheets wired:
+bellhop/housekeeping(+02 alias), guest02-04 (+05 alias), enforcer
+punch/kick windup-strike-recover, block, hurt2. Flood alpha, visual
+only, lazy DEV preserved, dev-fight 135/135. Phone verdict pending.

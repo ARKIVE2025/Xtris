@@ -788,3 +788,9 @@ Each note should include:
 - Sliced D.L. sheets: Runner walk6/run6/idle2 both, Agent walk5/chase6/transform4/grab2/hurt2/down2/idle2, office01-06 walk5/idle2, concierge/maintenance walk5/idle2, guest walk3, enforcer walk6/idle2/down2. js/cycle-sprites.js getters cycle at ground-speed rates (walk7/run11/idle0.8fps), reduced-motion holds frame 1. Fight/Board4 enforcer+Runner cycles lazy via js/cycle-fight.js in DEV_ART.
 - Fallbacks (sheet rows cropped/shifted): bellhop, housekeeping/02, guest04/05 keep existing poses; enforcer punch/kick/block/hurt keep existing (rows cropped); guest02/03 single-frame.
 - Visual only, numbers/hitboxes/timing unchanged. dev-fight 134/134, node --check clean. Files: js/cycle-sprites.js, js/cycle-fight.js, index.html, sw.js, js/devtools.js, tests/dev-fight.test.js, notes. Phone verdict pending (alpha halo on dark bg, scale).
+
+## 2026-12-16 22:20 CST - Bruno - v129 replacement cycle sheets wired (ARKIVE2025/Xtris)
+
+- D.L. approved slicing/wiring clean replacement sheets. Bellhop + housekeeping (housekeeping02 alias) walk4/idle2, guests guest02/03/04 walk4/idle2 (guest05 alias of guest02), enforcer punch windup/strike/recover, kick chamber/strike/recover, block, hurt2.
+- Flood-fill alpha + hole fill (dark clothing preserved), anchor/scale match v128, visual only, numbers unchanged, reduced motion holds frame 1, DEV lazy-load preserved. Enemy windup/recover poses in dev-fight updatePoses.
+- Files: js/cycle-sprites.js, js/cycle-fight.js, js/dev-fight.js, js/devtools.js, index.html, sw.js, tests/dev-fight.test.js, notes. dev-fight 135/135, node --check clean. Phone verdict pending.

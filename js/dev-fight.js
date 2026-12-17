@@ -765,7 +765,9 @@
         e.mode==='getup'?'getup':
         e.mode==='hurt'||e.mode==='thrown'||e.mode==='air'?'hurt':
         e.mode==='held'?'held':
+        e.mode==='windup'?(e.attackName==='kick'?'kickWind':'punchWind'):
         e.mode==='attack'?(e.attackName||'punch1'):
+        e.mode==='recover'?(e.attackName==='kick'?'kickRecover':'punchRecover'):
         e.moving?'walk':'idle';
     });
   }
