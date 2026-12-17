@@ -616,7 +616,7 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
 
 /* Start-screen records (D.L. Dec 17): highest score + fastest
    time from existing save bests, commercial glass strip. */
-.start-records{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.start-records{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px auto 0;max-width:420px}
 .start-records div{border:1px solid rgba(70,255,122,.45);background:linear-gradient(180deg,rgba(0,28,14,.85),rgba(0,10,5,.92));padding:9px 10px;text-align:center;box-shadow:inset 0 0 18px rgba(70,255,122,.08)}
 .start-records span{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.24em;color:#7fb894}
 .start-records b{display:block;margin-top:3px;font-family:'Share Tech Mono',monospace;font-size:19px;letter-spacing:.08em;color:#d6ffe0;text-shadow:0 0 12px rgba(70,255,122,.55)}

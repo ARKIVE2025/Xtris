@@ -975,3 +975,9 @@ Phone verdict required.
 Cliff: D.L. asked start screen highest score + fastest time.
 Strip under PLAY from JackSave bests, NONE YET guest-safe, no
 boards listed. board-visibility 28/28. Phone verdict pending.
+
+## 2026-12-17 06:15 CST - Bruno - v135 records moved
+
+Cliff: synced v134 first. D.L. directed records strip moved from
+under PLAY to under DEVELOPER — HOMEY STARK. Same data/style,
+guest NONE YET. board-visibility 29/29. Phone verdict pending.

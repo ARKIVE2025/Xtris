@@ -845,3 +845,9 @@ Each note should include:
 
 - D.L.: front/start screen shows highest score and fastest time. Records strip under PLAY in start panel, commercial glass style, from existing JackSave bests (max score, min time), refresh on save/interval. Guest-safe NONE YET, no boards/floors listed, locked-board rule preserved.
 - Files: index.html, css/main.css, js/main.js, js/devtools.js, sw.js, tests/board-visibility.test.js + version strings, notes. board-visibility 28/28, dev-fight 152/152, sprint-intercept 48/48. Phone verdict pending.
+
+## 2026-12-17 06:15 CST - Bruno - v135 records under DEVELOPER credit (ARKIVE2025/Xtris)
+
+- D.L.: move HIGHEST SCORE + FASTEST TIME strip from under PLAY to under DEVELOPER — HOMEY STARK on the front/start screen. Same save data/style, guest NONE YET, no locked boards listed. Strip centered, max-width 420px.
+- Files: `index.html`, `css/main.css`, `js/devtools.js` (lazy ?v=135), `sw.js`, `tests/board-visibility.test.js`, notes. Version/cache v135.
+- Tests: board-visibility 29/29 (new position check), node --check clean. Cliff: synced v134 first, nothing else changed. D.L. phone verdict pending.
