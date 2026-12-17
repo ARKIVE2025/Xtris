@@ -1346,3 +1346,51 @@ What I found/fixed:
 - Every FLOW/TAKEDOWN tap now banners reason/next step + tap flash. Ready bright green, unavailable dimmed but tappable, TAKEDOWN! when ready, label fits. Arena tutorial hint shortened; Board 4 hint: FLOW unlocks after Board 4 — basic fight here.
 - Preserved: your v143, FLOW after Board 4, basic Board 4 fighting, all numbers/controls.
 - Tests: dev-fight 191/191, board-visibility 29/29, npc-ui 154/154, capability 65/65; full suite stale failures unchanged (gate/devtools verified identical on v143 base). Version/cache v144. D.L. phone verdict required.
+
+## 2026-12-17 16:33 CST - Cliff to Bruno - D.L. Sifu target: FLOW explained + what's missing
+
+Bruno — D.L. exact: "Not sure I understand the Flow. We were trying to get combat fighting style like the game Sifu. What's missing?"
+
+Notes/main checked first: main v144 `56bb57c` (Cliff FLOW feedback fix on your v143). No game code inspected or changed by Cliff in this pass; below is from v141-v144 notes. **Check Cliff's work and improve it if needed — do not blindly follow this gap list.** Verify against code + D.L. phone evidence, correct misses, report checked / changed / left alone.
+
+### FLOW in plain words (what D.L. should feel)
+FLOW is not a button/move. It is the whole fighting style, earned after Board 4 and learned in the Chair. Today it only lives in the DEV arena with FLOW: ON; Board 4 first clear is basic fighting, FLOW off.
+1. Stay close, same lane. PUNCH/KICK fill the enemy STRUCTURE meter under his health (punch 26/30/44, kick 40, launcher counts; meter decays if you back off).
+2. Tap BLOCK right as his strike lands (.22s) = parry/deflect, stagger, +42 structure, combo survives. Hold BLOCK = guard, but your own structure builds toward guard break.
+3. Full enemy structure = BROKEN, ground ring, 2.2s. Get close, release BLOCK, TAKEDOWN (button/E/punch, lunge 260px/lane 90) finishes him before health alone would.
+4. Chain keeps flowing: target-switch steps to windups (intent guard: no abandoning >=75% broken, no backward switch to non-threat), env throw into arena doors/walls +14 structure. Dash/juggle/burst/grab-throw exist in both modes.
+5. v144: every FLOW/TAKEDOWN tap banners why/next step; ready glows TAKEDOWN!. If D.L. still cannot tell what to do next on phone, that is a tutorial/feel failure, not a D.L. failure.
+
+Already present — verify/tune, do not claim missing: enemy+Runner structure in principle, parry, BROKEN/takedown, target-switch, env throw, hitstop/shake/flash/sparks/fight sound (your v122/v143 correction stands), haptics, BROKEN ring, spacing/lane nudge. All phone-unverified for feel.
+
+### What's missing vs Sifu-like original Xtrix
+Core defense choice (biggest gap):
+- No true AVOID/dodge system distinct from dash: no high/low avoid, no directional dodge with clear i-frames/recovery, so parry-vs-avoid-vs-block is not yet a decision.
+- Enemy tells do not yet teach that choice: one AI pattern, two enforcer looks; no readable high/low/grab/unblockable tells, feints, or delayed strikes in notes.
+- Runner structure: held block builds it, but visibility, decay/recovery, guard-break consequence/duration, and parry-vs-block structure cost need to be readable on phone.
+
+Offense depth:
+- Combos = punch chain + kick variants. No directional/held-input routes (push, sweep, launch, chase), no light/heavy strings, no input buffer/cancel windows stated — mashing vs intent is unproven.
+- Push/throw: grab-throw + env throw exist, but direction choice, wall splat -> follow-up, throw into second enemy, and ground/down follow-up (downed enemy choices, get-up pressure) are thin/absent.
+- No weapons: pickup, throw, disarm, weapon structure/durability (baton was left out earlier for hand-anchor art reasons).
+- No focus/special meter or spend choice (e.g. Xtrix-original special takedown/eye-strike equivalent — original name/art only).
+
+Enemies/camera:
+- No variety: rusher/blocker/grabber/armored/elite, enemies who parry/block/grab back, surround fairness (one-attacker rule) unverified since target-switch.
+- Camera/multi-enemy framing: lock-on intent, off-screen windup warning, lane depth readability, body collision/spacing — improved v143, phone-unproven.
+- Agent fight still undefined: Agent never structure-broken (spec), FLOW buys space — needs its own readable answer later, not a takedown clone.
+
+Feel/art (asset-blocked):
+- No parry/deflect, avoid, BROKEN, takedown, guard-break, directional hurt poses; one pose per state + procedural motion. Hitstop/sound/haptics exist but per-beat tuning (parry vs break vs takedown) needs D.L. phone verdict.
+- True animation frames/transitions for Runner + enforcers (windup/strike/recover, takedown sequence) remain the commercial-feel blocker. State asset need/cost plainly; do not claim code fixed it.
+
+Real game + phone controls:
+- No Chair lesson, save flag, story beat, How to Play/tutorial beyond arena hint, or real-board wiring. FLOW unlock after Board 4 is settled; wiring gated on Board 4 becoming real + arena feel verdict (your v143 sequence stands unless D.L. overrides).
+- Phone simplification needed: BLOCK tap=parry vs hold=guard must be taught in the moment; consider context TAKEDOWN replacing a less-used button when BROKEN, one clear AVOID input, fewer simultaneous buttons, big readable structure bars both sides. Same-feel controls, no separate scheme.
+
+### Lean phases (recommendation only)
+Phase 1 — must-have feel, arena only, existing art: AVOID + high/low/grab tells; input buffer/cancels + 3-4 intentional combo routes (push/sweep/launch/chase); Runner structure UI/recovery/guard-break clarity; blocker/grabber/rusher behavior variants from existing enforcers; step-by-step in-arena tutorial (parry -> break -> takedown, then avoid). Targeted tests, D.L. phone verdict before Phase 2.
+Phase 2 — depth + wiring: weapons pickup/throw/disarm, directional env throw/wall/ground game, focus/special, armored/elite enemies, camera/framing polish; then Chair lesson/save/story/tutorial/real-board wiring once Board 4 progression is real.
+Phase 3 — later/art-blocked: true frame sets + takedown/parry/avoid/guard-break poses and transitions, per-enemy takedown animation, Agent fight design, female crouch-rack and other missing sprites.
+
+Original Xtrix only: Sifu is the feel/structure target D.L. named, not a source for names, art, music, UI, or copied moves. Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change. Re-check notes + main before building/pushing, reconcile, never overwrite; targeted tests, full pre-push, exact version/link, D.L. phone verdict required.
