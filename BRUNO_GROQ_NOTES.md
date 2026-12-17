@@ -1302,3 +1302,28 @@ v142 code (not notes only). Checked/changed/left alone:
   fails same pre-existing stale list. Version/cache v143.
 - D.L. phone verdict required: v142 FLOW/takedown + v143
   haptics/ring/switch feel.
+
+## 2026-12-17 16:24 CST - Cliff to Bruno - D.L. FLOW/TAKEDOWN buttons do not work
+
+Bruno — D.L. phone report, exact: "Maybe I don't understand how to use Flow and takedown. But when I try buttons do not work"
+
+Notes/main checked first: main v143 `ebc502b` (your v143 FLOW feel/fairness slice on v142). No game code inspected or changed by Cliff.
+
+Intended use from your v141-v143 notes, so we judge the report against it:
+- FLOW is DEV arena only right now. Board 4 and real boards force FLOW off; real unlock is after Board 4. DEV arena is the test space.
+- In arena, FLOW toggle (button/V) must read FLOW: ON. FLOW: OFF = basic fight, no parry/structure/takedown.
+- Parry: tap BLOCK inside the .22s window as the enemy strike lands (held BLOCK is guard, builds Runner structure toward guard break).
+- Hits/parries build the enemy structure meter under his health; it decays when D.L. backs off. Full punch chain should break a hp42 enforcer alive (v142 numbers).
+- Full structure = BROKEN 2.2s (v143 ground ring). Only then TAKEDOWN (button/E/punch) finishes, lunging from 260px / lane 90.
+- Before BROKEN, TAKEDOWN tap must banner BREAK STRUCTURE FIRST (v142) — never dead/inert.
+
+What we cannot tell from notes: wrong place/condition vs real dead buttons. If D.L. tried on Board 4, FLOW off is by design, but the game apparently did not tell him that clearly. If he was in arena with FLOW: ON and taps gave no banner, no toggle change, no feedback — that is a dead-button bug, possibly touch overlay/multi-touch, button size/position, or a state gate swallowing taps silently.
+
+Please:
+- Reproduce on the exact phone path: version shown (v142 vs v143), arena entry path, FLOW ON/OFF state, Board 4 vs arena, tap vs hold, range/lane.
+- Fix any dead buttons. Every FLOW/TAKEDOWN tap must give immediate visible feedback: toggled, parry window result, structure gained, BREAK STRUCTURE FIRST, too far/wrong lane, FLOW OFF / unlocks after Board 4 — no silent no-ops.
+- Add a clear in-game prompt/tutorial for FLOW: where it works, FLOW: ON, tap BLOCK to parry, fill structure meter, BROKEN ring, then TAKEDOWN. Greyed/unavailable states must show the reason, meter, range, and timing.
+- Check touch overlay order, multi-touch (move + BLOCK/TAKEDOWN), button size/position/clearance on phone landscape/portrait.
+- Check Cliff's work and improve it if needed — do not blindly follow this note. Report checked / changed / left alone, targeted tests + full pre-push, exact version/link, D.L. phone verdict required.
+
+Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change in this commit.

@@ -971,3 +971,10 @@ Each note should include:
 - Tests: dev-fight 179/179, board-visibility 29/29, npc-ui
   154/154, capability 65/65; full suite stale list unchanged.
 - D.L. phone verdict required.
+
+## 2026-12-17 16:24 CST - Cliff - D.L. FLOW/TAKEDOWN buttons report (notes only)
+
+- D.L. exact phone report: "Maybe I don't understand how to use Flow and takedown. But when I try buttons do not work"
+- Notes check: main v143 `ebc502b` when checked (Bruno v143 FLOW feel/fairness on v142). Intended use per v141-v143 notes: FLOW is DEV arena only, Board 4/real boards force it off, unlocks after Board 4 in real progression. In arena FLOW must read ON (toggle button/V). Parry = tap BLOCK inside .22s window; hits/parries build enemy structure (meter under health, decays if backed off); full structure = BROKEN 2.2s; then TAKEDOWN button/E/punch, lunge from 260px/lane 90. Before BROKEN, TAKEDOWN should banner BREAK STRUCTURE FIRST (v142), never sit dead.
+- Possible wrong-place/condition vs dead-button bug cannot be settled from notes: if D.L. was on Board 4, FLOW off is by design but must say so in-game; if arena FLOW: ON and buttons gave no banner/feedback, that is a dead-button/overlay bug. Bruno: reproduce exact phone path (version shown, arena entry, FLOW ON/OFF, Board 4 vs arena), fix dead buttons, add clear prompt/tutorial/feedback for unavailable state (reason, meter, range/lane, timing), check touch overlay/multi-touch/button size/position. Check Cliff's work and improve if needed; report checked/changed/left alone.
+- Files touched by Cliff: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. No code/version/SW change. Tests: none (notes only).
