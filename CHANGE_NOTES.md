@@ -673,3 +673,8 @@ Each note should include:
 - Belt-scrolling lanes: left/right plus up/down depth, facing, shadows, depth sorting, lane-aligned hits, full-stage resize/DPR, camera follow, portrait rotate hint. Selected male/female Runner with new painted poses (idle/walk, punch combo, kick, jump/jump kick, block, grab/throw, hurt/down/get up). Original security enforcers first, not an Agent: wave of 2 then 3, surround both sides, one attacker at a time with a visible tell, health bars, knockdowns, win/lose. Touch D-pad + PUNCH/KICK/JUMP/BLOCK/GRAB, keyboard too, reduced motion respected.
 - Weapon pickup left out of the small test: pose art has no hand anchor, so a baton would float. No full board, story, canon or reward. Normal boards, runner numbers, Chair, Capability, save/cloud, Groq, splash/early access and locked FASTER RUN unchanged.
 - SW `jack-in-v120`, version v120. All 33 suites green (dev-fight 115/115, devtools 197/197, gate-load 23/23, backend Operator green); no real browser here, D.L. phone is final verdict on control feel.
+
+## 2026-12-16 19:15 CST - Bruno - XTRIX sprite brief doc (ARKIVE2025/Xtris)
+
+- D.L.: amazing sprites, token-light MD, players first then NPCs. docs/XTRIX_SPRITES.md: locked style, characters, pose sets, technical, original-only rule.
+- Files: `docs/XTRIX_SPRITES.md`, `CHANGE_NOTES.md`. No game code change. Cliff: build from this brief.
