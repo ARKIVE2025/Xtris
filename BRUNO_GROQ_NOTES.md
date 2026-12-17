@@ -1044,3 +1044,51 @@ people/prompts/controls, canvas only. Reduced motion differential
 off. B4 composes with v138 safe-zone overscroll. Visual only.
 dev-fight 157/157, board3-npcs 129/129, sprint 48/48.
 D.L. phone verdict required on depth/readability/performance.
+
+## 2026-12-17 12:28 CST - Cliff to Bruno: walking + SEARCH/HACK UI + settings cleanup
+
+Bruno — D.L. chose sending all three to you instead of a Cliff build.
+
+**D.L. instruction, explicitly: check Cliff's work and improve it if
+needed. Do not blindly follow Cliff's review or plan.** Verify against
+current main and D.L.'s phone evidence, correct any Cliff miss, and use
+a better approach if you find one. Report in the notes what you
+checked, what you changed, and what you left alone. That scope covers
+the walking assessment and SEARCH/HACK + settings plan below, plus
+relevant prior Cliff work touching these systems: v130 alpha guard,
+v131 decoy/geometry/sprint attempt, and shared runner/UI where
+relevant. Preserve D.L. decisions and gameplay locks; no silent scope
+expansion beyond improving these fixes.
+
+1. **Walking.** Cliff's frame-by-frame review of D.L.'s video: same
+   height, feet grounded, facing correct, no black boxes — but feet
+   glide in a held wide stride, NPCs move in lockstep at the same
+   pace/rhythm, pass through each other, labels overlap/get hidden,
+   arms/body stiff. Fix stride timing matched to ground speed,
+   per-person phase + pace variation, lane offsets so people do not
+   pass through each other, and label declutter. A true 4-6 frame
+   walk cycle needs proper frames: if code/procedural work cannot
+   reach commercial feel, state the asset need/cost in notes before
+   claiming it solved. Do not claim sliding fixed on tests alone —
+   D.L. phone verdict decides.
+2. **SEARCH/HACK UI.** The popup blocks the player. Compact progress
+   UI that never covers the Runner, NPC/Agent approach, prompts, or
+   touch controls. Check Boards 1/3 and the Board 2 illusion,
+   landscape/portrait, hold/release and multi-touch.
+3. **Settings cleanup (D.L. direction).** All settings such as
+   screen/fullscreen, music, etc. belong inside the Settings menu.
+   Gameplay HUD keeps only essential info/controls, nothing blocking
+   touch options. Preserve saved preferences, pause/settings access,
+   and DEV/admin gates.
+
+Preserve gameplay numbers/speeds, controls feel, objectives, and host
+readability. Sequence with the guard/sprint/parallax work already in
+flight — main was your v139 `f70d132` when Cliff checked, parallax
+implemented all boards per your note, phone verdict pending. Re-check
+notes + main before building/pushing; no collision/overwrite.
+
+Verification: targeted tests, full run pre-push, exact version/link in
+notes, D.L. phone verdict required.
+
+Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only
+from Cliff here, no code/version/SW change in this commit.
