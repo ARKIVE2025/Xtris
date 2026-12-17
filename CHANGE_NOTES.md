@@ -739,3 +739,16 @@ Each note should include:
 - Vault-cathedral background test stays rejected — do not wire it.
 - Direction stands: board scrolls as he walks (camera-follow, world wider than screen), servers/racks spread along the board not clustered, big vault door shrink into background or remove (never block controls/play area), controls same feel/layout/HUD as Boards 1/3 plus fight buttons in same style, no separate scheme. Commercial-level look AND feel is the bar.
 - Notes only: no game code, version, or SW touched. Synced main at Cliff 3c47977 (on Bruno v124) first; main re-checked before push.
+
+## 2026-12-16 21:25 CST - Cliff - Board 4 Write Access panels complete (assets/notes only)
+
+- D.L. chose: remove her sunglasses first, then send both extra panels.
+  Female fight-upload panel edited (sunglasses + dangling earring removed,
+  natural eyes matching her writing-code panel, composition unchanged) and
+  male developer-access panel added.
+- Selected-Runner set is now complete in
+  `assets/board4-story/story-images-data.js`: writing-code male/female,
+  fight-upload male/female, developer-access female/male (1280w data URIs).
+- Write Access story is D.L.-approved. Groq must not rewrite story lines.
+- Assets/notes only: no game code, version, or SW touched. Synced main at
+  Cliff 1dfc209 (on Bruno v124) first; main re-checked before push.

@@ -760,3 +760,20 @@ controls same feel/layout/HUD as Boards 1/3 plus fight buttons in
 same style. Commercial-level look AND feel is the bar.
 
 Notes only from Cliff, your v124 code untouched.
+
+## 2026-12-16 21:25 CST - Cliff - Write Access panels complete, sunglasses removed
+
+Bruno: both extra selected-Runner panels are in
+assets/board4-story/story-images-data.js.
+
+- board4-v2-03-fight-upload-female: sunglasses and dangling earring
+  removed per D.L., natural eyes matching her writing-code panel,
+  same composition. Use this version, not the sunglasses one.
+- board4-v2-04-developer-access-male: added.
+
+Selected-Runner set is now complete: writing-code male/female,
+fight-upload male/female, developer-access female/male.
+Write Access story is D.L.-approved ("I am becoming a developer").
+Groq must not rewrite story lines. Rejected v1 rescue plot stays out.
+
+Assets/notes only, your v124 code untouched.
