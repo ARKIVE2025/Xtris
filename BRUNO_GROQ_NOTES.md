@@ -927,3 +927,19 @@ light sweep, 30fps, hidden-tab pause, reduced-motion off,
 pointer-events none, no game state touched. No numbers/timing/
 layout changed, no web assets. graphics 14/14, node --check clean.
 Phone verdict pending.
+## 2026-12-17 05:49 CST - Cliff - Board 4 guard appearance fix for Bruno
+
+D.L. found: Board 4 guards change appearance when hit. Please fix.
+
+Cause: mixed art sets. Idle/walk/down cycle frames are near-opaque, so the v130 alpha guard blocks them and the original clean poses draw. Hurt/block/punch/kick cycle frames are clean true-alpha, so they install and show a different-looking guard. Down swaps back to the original.
+
+Fix required:
+- One consistent enforcer appearance across idle/walk/punch/kick/block/hurt/down/getup/held, for both enforcers. No state may swap to a different-looking version of the same guard.
+- Preferred: proper true-alpha sheets/frames for the guarded sets, same character design, scale, feet anchor, and facing across every state.
+- Interim if proper sheets are not ready: hold the whole enforcer set to one consistent set rather than mixing original poses with cycle frames.
+- Same audit for Runner, Agent, and NPC guarded sets: check every state transition for appearance swaps, and apply the same one-consistent-set rule.
+- No gameplay numbers, timing, hitboxes, speeds, or controls change. Visual consistency only.
+- Contact sheet at phone scale for both enforcers, all states side by side, before wiring.
+- Targeted tests while building, full suite run pre-push, append dated notes with files/tests, and D.L. phone verdict required before calling it fixed.
+
+Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change in this commit.

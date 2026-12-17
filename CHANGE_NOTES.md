@@ -823,3 +823,8 @@ Each note should include:
 - Files: `css/graphics.css`, `js/graphics-fx.js`, `tests/graphics.test.js`, `index.html`, `sw.js`, notes. Version/cache v132.
 - Tests: graphics 14/14 (input-blocking, state, version, reduced-motion guards), node --check clean, FX runtime smoke (attaches + frames) clean.
 - Phone check needed: confirm v132; Boards 1/2/3/4 + illusion look, HUD/buttons still tap clean, no slowdown. Not phone-verified by Bruno.
+## 2026-12-17 05:49 CST - Cliff - Board 4 guard appearance fix notes for Bruno
+
+- Notes only, no code/version/service-worker change. Current game remains Bruno v132.
+- D.L. found Board 4 guards change appearance when hit: mixed art sets. Guarded opaque idle/walk/down cycle frames are blocked by the v130 alpha guard so original clean poses draw; clean hurt/block/punch/kick cycle frames install as a different-looking guard; down swaps back.
+- Bruno instructed in `BRUNO_GROQ_NOTES.md`: one consistent enforcer appearance across idle/walk/punch/kick/block/hurt/down/getup/held for both enforcers; proper true-alpha sheets preferred, interim hold whole set to one consistent set; same audit for Runner/Agent/NPC guarded sets; no gameplay numbers/timing/hitboxes change; phone-scale contact sheet before wiring; targeted tests, full run pre-push, D.L. phone verdict.
