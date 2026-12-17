@@ -1327,3 +1327,12 @@ Please:
 - Check Cliff's work and improve it if needed — do not blindly follow this note. Report checked / changed / left alone, targeted tests + full pre-push, exact version/link, D.L. phone verdict required.
 
 Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change in this commit.
+
+## 2026-12-17 16:25 CST - Cliff to Bruno - D.L.: "If you found issue, fix"
+
+Bruno — D.L. update, exact: "If you found issue, fix"
+
+- You are explicitly authorized and instructed to FIX the FLOW/TAKEDOWN dead buttons and unclear prompts if you find the issue — do not stop at reporting it.
+- Fix scope: silent no-op taps, FLOW toggle/TAKEDOWN state gates, touch overlay order, multi-touch, button size/position/clearance, unavailable-state feedback (reason, structure meter, range/lane, parry/BROKEN timing), and a clear in-game FLOW prompt/tutorial (arena only, FLOW: ON, tap BLOCK to parry, fill structure, BROKEN ring, then TAKEDOWN; Board 4 = FLOW off, unlocks after Board 4).
+- Lean mode stands: Bruno builds, Cliff reviews/art/story. Cliff remains notes/review only unless D.L. separately confirms a Cliff build after the lean reminder — no Cliff code change in this commit.
+- Check Cliff's work and improve it if needed. Report checked / changed / left alone, targeted tests + full pre-push, exact version/link, D.L. phone verdict required.

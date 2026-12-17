@@ -978,3 +978,11 @@ Each note should include:
 - Notes check: main v143 `ebc502b` when checked (Bruno v143 FLOW feel/fairness on v142). Intended use per v141-v143 notes: FLOW is DEV arena only, Board 4/real boards force it off, unlocks after Board 4 in real progression. In arena FLOW must read ON (toggle button/V). Parry = tap BLOCK inside .22s window; hits/parries build enemy structure (meter under health, decays if backed off); full structure = BROKEN 2.2s; then TAKEDOWN button/E/punch, lunge from 260px/lane 90. Before BROKEN, TAKEDOWN should banner BREAK STRUCTURE FIRST (v142), never sit dead.
 - Possible wrong-place/condition vs dead-button bug cannot be settled from notes: if D.L. was on Board 4, FLOW off is by design but must say so in-game; if arena FLOW: ON and buttons gave no banner/feedback, that is a dead-button/overlay bug. Bruno: reproduce exact phone path (version shown, arena entry, FLOW ON/OFF, Board 4 vs arena), fix dead buttons, add clear prompt/tutorial/feedback for unavailable state (reason, meter, range/lane, timing), check touch overlay/multi-touch/button size/position. Check Cliff's work and improve if needed; report checked/changed/left alone.
 - Files touched by Cliff: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. No code/version/SW change. Tests: none (notes only).
+
+## 2026-12-17 16:25 CST - Cliff - D.L. authorizes Bruno FLOW fix (notes only)
+
+- D.L. update, exact: "If you found issue, fix"
+- Per lean mode, Bruno builds: Bruno is explicitly authorized/instructed to FIX the FLOW/TAKEDOWN dead buttons and unclear prompts if he finds the issue — not just report it. That includes silent no-op taps, touch overlay/multi-touch, button size/position, unavailable-state feedback (reason/meter/range/timing), and the in-game FLOW prompt/tutorial.
+- Cliff remains notes/review only unless D.L. separately confirms a Cliff build after the lean reminder. No Cliff code change here.
+- Bruno: check Cliff's work and improve if needed; report checked/changed/left alone, targeted tests + full pre-push, exact version/link, D.L. phone verdict required.
+- Files touched by Cliff: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. No code/version/SW change. Tests: none (notes only).
