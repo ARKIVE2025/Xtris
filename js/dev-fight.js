@@ -1593,7 +1593,7 @@
     g.font='700 12px "Share Tech Mono",monospace';
     g.fillText(ring?'JACK OUT':'PHONE',0,-140);
     g.restore();
-    if(b.phase==='hack'){
+    if(b.phase==='hack'&&!(U.hintT>0)){
       var t=Math.max(0,b.timer),mm=Math.floor(t/60),
         ss=('0'+Math.floor(t%60)).slice(-2);
       g.save();g.textAlign='center';

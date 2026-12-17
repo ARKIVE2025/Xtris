@@ -6,10 +6,15 @@ var ENF={"walk": [{"ax": 109.0, "ay": 260, "src": "data:image/webp;base64,UklGRl
 function go(){
   if(!root.XtrixFightArt||!root.XtrixCycles)return;
   var C=root.XtrixCycles;
-  C.install(root.XtrixFightArt.enforcer,ENF);
-  C.install(root.XtrixFightArt.enforcer2,ENF);
-  ['runnerM','runnerF'].forEach(function(k){
-    var m=C.data[k];C.install(root.XtrixFightArt[k],{walk:m.walk,idle:m.idle});});
+  /* v130 alpha guard: enforcer walk/idle/down + Runner walk/idle cycle
+     frames carry opaque sheet background (black box, D.L. screenshot);
+     keep the clean fight-art poses for those. Only the v129 enforcer
+     punch/kick/block/hurt frames measured clean alpha and install. */
+  var SAFE={punchWind:ENF.punchWind,punch1:ENF.punch1,
+    punchRecover:ENF.punchRecover,kickWind:ENF.kickWind,kick:ENF.kick,
+    kickRecover:ENF.kickRecover,block:ENF.block,hurt:ENF.hurt};
+  C.install(root.XtrixFightArt.enforcer,SAFE);
+  C.install(root.XtrixFightArt.enforcer2,SAFE);
 }
 go();
 })(typeof window!=="undefined"?window:globalThis);

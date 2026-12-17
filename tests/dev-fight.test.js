@@ -10,7 +10,7 @@
    revoked mid-fight). Storage is both scanned for and faked with
    a counter that must stay at zero.
 
-   Static only where runtime is unreasonable: phone CSS, the v129
+   Static only where runtime is unreasonable: phone CSS, the v130
    version/cache/precache, script order, and "no other game's
    names". Admin itself (server profile to XtrixDevTest.canUse)
    is the devtools suite's job; here canUse is the switch and
@@ -531,18 +531,18 @@ function board4(){
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v129 on title and intro',idx.includes('id="titleVersion">v129<')&&
-  idx.includes('VERSION v129'));
-T('v129 cache',sw.includes("var CACHE='jack-in-v129'"));
+T('v130 on title and intro',idx.includes('id="titleVersion">v130<')&&
+  idx.includes('VERSION v130'));
+T('v130 cache',sw.includes("var CACHE='jack-in-v130'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=129')&&
-  dev.indexOf('js/fight-art.js?v=129')<dev.indexOf('js/dev-fight.js?v=129')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=130')&&
+  dev.indexOf('js/fight-art.js?v=130')<dev.indexOf('js/dev-fight.js?v=130')&&
   sw.includes('isDev'));
-T('changed files v129',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=129'))&&
-  idx.includes('css/main.css?v=129')&&!idx.includes('?v=126'));
+T('changed files v130',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=130'))&&
+  idx.includes('css/main.css?v=130')&&!idx.includes('?v=129'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -580,9 +580,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=129')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=129')<
-    dev.indexOf('js/dev-fight.js?v=129'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=130')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=130')<
+    dev.indexOf('js/dev-fight.js?v=130'));
 T('board4 sprite wiring: kicks hack racks door booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -592,19 +592,24 @@ T('board4 sprite wiring: kicks hack racks door booth',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=129')&&
-  dev.includes('story-images-data.js?v=129')&&
+  dev.includes('board4-server-floor-bg-data.js?v=130')&&
+  dev.includes('story-images-data.js?v=130')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
 
-T('v129 replacement cycles wired',
+T('replacement cycles wired',
   src.includes('kickWind')&&src.includes('punchRecover')&&
   read('js/cycle-sprites.js').includes('"bellhop"')&&
   read('js/cycle-sprites.js').includes('"housekeeping"')&&
   read('js/cycle-sprites.js').includes('"guest04"')&&
   read('js/cycle-fight.js').includes('"punchWind"')&&
   read('js/cycle-fight.js').includes('"block"'));
+T('v130 alpha guard: opaque cycle sets do not install',
+  read('js/cycle-sprites.js').includes('SAFE_NPC')&&
+  !read('js/cycle-sprites.js').includes('install(root.XtrixAgentSprites')&&
+  read('js/cycle-fight.js').includes('punchWind:ENF.punchWind')&&
+  !read('js/cycle-fight.js').includes('C.install(root.XtrixFightArt.enforcer,ENF)'));
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

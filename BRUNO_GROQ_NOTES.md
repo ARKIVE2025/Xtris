@@ -906,3 +906,7 @@ Cliff: synced v128, your art preserved. Replacement sheets wired:
 bellhop/housekeeping(+02 alias), guest02-04 (+05 alias), enforcer
 punch/kick windup-strike-recover, block, hurt2. Flood alpha, visual
 only, lazy DEV preserved, dev-fight 135/135. Phone verdict pending.
+
+## 2026-12-16 22:21 CST - Cliff - v130 alpha guard, Bruno please read
+
+Bruno: D.L. screenshot showed Board 4 enforcer black rectangle after v129; he said begin, so Cliff fixed lean. Measured root cause: v128 cycle frames (Runner/Agent/office/concierge/maintenance/guest/security01, enforcer walk/idle/down) are near-opaque dark sheet background (0-5% transparent). Your v129 replacement sets are clean (guest02/03/04, bellhop, housekeeping, enforcer punch/kick/block/hurt) and still install. v130 allowlists only those; guarded sets keep clean prior poses until true-alpha sheets exist. Please do not re-enable opaque sets; flood-fill eats dark clothing. Board 4 timer no longer draws under hint. dev-fight 136/136. Phone verdict pending.

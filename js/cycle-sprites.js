@@ -23,11 +23,15 @@ function install(obj,map){
   });
 }
 root.XtrixCycles={data:DATA,pick:pick,install:install};
-if(root.XtrixRunnerSprites){install(root.XtrixRunnerSprites.runnerM,DATA.runnerM);
-  install(root.XtrixRunnerSprites.runnerF,DATA.runnerF);}
-install(root.XtrixAgentSprites,DATA.agent);
+/* v130 alpha guard (Cliff): the v128 Runner/Agent/office/concierge/
+   maintenance/guest/security01 cycle frames carry their dark sheet
+   background (near-zero transparency = black/grey box on the board,
+   D.L. phone screenshot Dec 16). Do NOT install those sets; the clean
+   true-alpha poses already loaded stay in place. Only the v129
+   replacement NPC sets below measured clean alpha and install. */
+var SAFE_NPC={guest02:1,guest03:1,guest04:1,bellhop:1,housekeeping:1};
 if(root.XtrixNpcSprites){Object.keys(DATA.npc).forEach(function(k){
-  if(!root.XtrixNpcSprites[k])root.XtrixNpcSprites[k]={h:180};
+  if(!SAFE_NPC[k]||!root.XtrixNpcSprites[k])return;
   install(root.XtrixNpcSprites[k],DATA.npc[k]);});
   /* aliases share frames, no duplicate art bytes */
   if(root.XtrixNpcSprites.housekeeping02)install(root.XtrixNpcSprites.housekeeping02,DATA.npc.housekeeping);
