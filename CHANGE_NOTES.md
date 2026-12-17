@@ -943,3 +943,12 @@ Each note should include:
 - Top missing (detail + priorities in `BRUNO_GROQ_NOTES.md`): FLOW is arena-only with Board 4 forcing it off — no Chair lesson, save flag, story, tutorial, or real-board wiring; no parry/BROKEN/takedown/guard-break poses, hitstop/impact/sound/haptics in notes; enemy variety/AI/spacing/body collision; Agent fight design; Board 4 real progression/Write Access/reward/Freed still DEV; female crouch-rack; stacked phone verdicts v133-v142 and growing stale-test list; parallax all boards + smaller translucent Board 4 buttons unverified on phone; true walk cycles still asset-blocked.
 - Distinguish proven missing vs phone-pending vs D.L. decision in Bruno file. Recommendations only, no Cliff build, no silent scope expansion.
 - Files touched by Cliff: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. Tests: none (notes only).
+
+## 2026-12-17 15:32 CST - Cliff - D.L. decision: FLOW unlocks after Board 4 (notes only)
+
+- D.L. decision: **FLOW unlocks AFTER Board 4.**
+- This supersedes the earlier FLOW/COMBAT-between-Board-3-and-4 timing for FLOW. Basic Board 4 fighting comes first; FLOW is the later capability earned after Board 4 clear.
+- Board 4 forcing FLOW off is correct for the first clear. DEV arena remains the FLOW test space until real unlock wiring exists.
+- Bruno to design/build the post-Board-4 path: Chair lesson, save flag, story, tutorial, and real-board wiring. After unlock, FLOW is usable where D.L./design allows.
+- D.L. instruction stands: Bruno check Cliff's work and improve if needed; report checked/changed/left alone.
+- Files touched by Cliff: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. No code/version/SW change, no Cliff build. Tests: none (notes only).

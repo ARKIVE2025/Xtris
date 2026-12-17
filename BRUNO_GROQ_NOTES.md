@@ -1243,3 +1243,24 @@ run pre-push, exact version/link, D.L. phone verdict required.
 
 Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only
 from Cliff here, no code/version/SW change in this commit.
+
+## 2026-12-17 15:32 CST - Cliff to Bruno - D.L. decision: FLOW after Board 4
+
+Bruno — D.L. made the call from the review:
+
+- **FLOW unlocks AFTER Board 4.** Record this as settled.
+- This supersedes the earlier FLOW/COMBAT-between-Board-3-and-4 timing
+  for FLOW. Do not wire FLOW as a pre-Board-4 unlock.
+- Basic Board 4 fighting first. FLOW is a later capability earned
+  after Board 4 clear.
+- Board 4 forcing FLOW off is correct for the first clear. The DEV
+  arena remains the FLOW test space until the real unlock exists.
+- Your design/build path after Board 4: Chair lesson, save flag,
+  story, tutorial, and real-board wiring. After unlock, FLOW is
+  usable where D.L./design allows; do not assume every board.
+- Check Cliff's work and improve if needed — do not blindly follow
+  Cliff's review/plan. Verify against current main and D.L. phone
+  evidence, correct any Cliff miss, and report checked/changed/
+  left alone in the notes.
+- Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes
+  only from Cliff here, no code/version/SW change in this commit.
