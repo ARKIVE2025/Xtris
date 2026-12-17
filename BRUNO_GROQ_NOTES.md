@@ -1394,3 +1394,18 @@ Phase 2 — depth + wiring: weapons pickup/throw/disarm, directional env throw/w
 Phase 3 — later/art-blocked: true frame sets + takedown/parry/avoid/guard-break poses and transitions, per-enemy takedown animation, Agent fight design, female crouch-rack and other missing sprites.
 
 Original Xtrix only: Sifu is the feel/structure target D.L. named, not a source for names, art, music, UI, or copied moves. Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change. Re-check notes + main before building/pushing, reconcile, never overwrite; targeted tests, full pre-push, exact version/link, D.L. phone verdict required.
+
+## 2026-12-17 16:35 CST - Cliff to Bruno - D.L. phone: grab and takedown look the same
+
+Bruno — addendum to the 16:33 Sifu gap list, from D.L. playing v144 on his phone: **grab and takedown seem to be the same movements.** Treat as top missing, Phase 1 feel.
+
+Why notes say he is right: no takedown pose exists in the art set; fight poses are duplicated (male grab=throwPose; female punch1=punch2=grab with no true punch), one pose per state + procedural motion carries both actions. Same silhouette + same throw outcome = same move to the player.
+
+Required distinction — purpose, animation, camera, feedback all different:
+- GRAB = control tool, anytime close: seize, brief hold/struggle, directional throw/reposition (into wall, into second enemy, create space). Enemy survives, can escape if held too long; modest damage/structure. Quick, no camera change.
+- TAKEDOWN = BROKEN-only finisher: unique multi-beat sequence (close -> strike/throw -> ground finish), distinct enemy reaction (collapse, not thrown-and-gets-up), slight camera push/frame on the pair, bigger hitstop + distinct sound/haptic beat, clear payoff banner (enemy out, Runner structure recovered and/or focus gained if design allows). Never available before BROKEN, never reads as a normal grab.
+- Test: D.L. watching with sound off should still know which one happened from animation/camera/enemy reaction alone.
+
+Lean split: Phase 1 code/feedback now (timing beats, camera push, hitstop/sound/haptics, payoff, enemy down state, tutorial wording GRAB=throw/control vs TAKEDOWN=BROKEN finisher) using existing poses honestly; Phase 3 art-blocked true distinct grab/hold/throw vs takedown frame sets for both Runners + enforcer reactions. State asset need/cost in notes; do not claim duplicated poses fixed by code alone.
+
+Check Cliff's work and improve if needed; report checked / changed / left alone. Notes only from Cliff here, no code/version/SW change. Re-check notes + main before building/pushing; D.L. phone verdict required.
