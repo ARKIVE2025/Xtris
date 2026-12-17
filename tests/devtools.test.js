@@ -15,7 +15,7 @@
    Operator card (its clock nudged to the trigger), and the real
    localStorage is compared byte for byte after test actions.
 
-   Static only where runtime is unreasonable: phone CSS, the v121
+   Static only where runtime is unreasonable: phone CSS, the v133
    version/cache/precache, script order, and "no new backend
    action or player list". The splash gate is the gate-load
    suite's job and is not touched here. No real browser, phone,
@@ -115,7 +115,7 @@ function make(opts={}){
   const body=new El('body'),head=new El('head');
   const mk=(tag,id,cls,parent,text)=>{const e=new El(tag);if(id)e.id=id;
     if(cls)e.className=cls;if(text!=null)e._text=text;(parent||body).appendChild(e);return e};
-  mk('span','titleVersion',null,body,'v121');
+  mk('span','titleVersion',null,body,'v133');
   ['runnerSelect','levelSelect'].forEach(id=>mk('div',id));
   ['board2Btn','board3Btn'].forEach(id=>mk('button',id));
   mk('div','devFloorSelect','hidden');
@@ -160,7 +160,7 @@ function make(opts={}){
     dispatchEvent:e=>{if(e.type==='xtrix-save')flags.saveEvents++;
       (winL[e.type]||[]).slice().forEach(f=>f(e));return true},
     confirm:()=>flags.confirm,location:{reload:()=>flags.reloads++},
-    caches:{keys:async()=>['jack-in-v121']},
+    caches:{keys:async()=>['jack-in-v133']},
     localStorage:{getItem:k=>k in store?store[k]:null,
       setItem:(k,v)=>store[k]=String(v),removeItem:k=>delete store[k]},
     XtrixIntro:{},XtrixBoard2Art:{},
@@ -205,16 +205,16 @@ function make(opts={}){
 /* ================= static: version, cache, CSS, backend ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   devSrc=read('js/devtools.js'),freedSrc=read('js/freed.js');
-T('v121 on title and intro',idx.includes('id="titleVersion">v121<')&&
-  idx.includes('VERSION v121'));
-T('v121 cache',sw.includes("var CACHE='jack-in-v121'"));
+T('v133 on title and intro',idx.includes('id="titleVersion">v133<')&&
+  idx.includes('VERSION v133'));
+T('v133 cache',sw.includes("var CACHE='jack-in-v133'"));
 T('devtools precached',sw.includes("'js/devtools.js'"));
-T('devtools v121 and loads after freed',
-  idx.indexOf('js/freed.js?v=121')>=0&&
-  idx.indexOf('js/freed.js?v=121')<idx.indexOf('js/devtools.js?v=121'));
-T('changed boards v121',['game','main','board2','board2-illusion','board3',
+T('devtools v133 and loads after freed',
+  idx.indexOf('js/freed.js?v=133')>=0&&
+  idx.indexOf('js/freed.js?v=133')<idx.indexOf('js/devtools.js?v=133'));
+T('changed boards v133',['game','main','board2','board2-illusion','board3',
   'save','capabilities','characters','story']
-  .every(f=>idx.includes('js/'+f+'.js?v=121')));
+  .every(f=>idx.includes('js/'+f+'.js?v=133')));
 T('phone buttons 46px, never under 44',/\.dev-btn\{min-height:46px/.test(css)&&
   /max-height:480px\)\{\.dev-btn\{min-height:44px/.test(css)&&
   /\.dev-fab\{[^}]*min-height:44px/.test(css));
@@ -325,7 +325,7 @@ for(const admin of [false,true]){
   T('real freed.js run left the local save byte-identical',f.unchanged());
 }
 { /* real per-board Freed: eligible on Board 1, asked from Board 3 */
-  const f=make({realFreed:true,admin:true,profileFreed:true});
+  const f=make({realFreed:true,admin:true,profileFreed:true,store:{'xtrix-freed-mode-v2':'on'}});
   await flush();
   f.flags.authCb({uid:'test-uid',getIdToken:async()=>'test-token'});
   await flush();
@@ -348,7 +348,7 @@ T('overlay opens, test mode still off until a jump',
   !!g.dev()&&!g.dev()._cls.has('hidden')&&!D.active()&&
   deep(g.dev()).includes('TEST MODE OFF'));
 T('overlay groups',eq(all(g.dev()).filter(e=>e.tagName==='H3').map(e=>e._text),
-  ['BOARD 1 — MERIDIAN','BOARD 2 — THE CHAIR','BOARD 3 — THE SWITCHBOARD','FIGHTING TEST','SCENES',
+  ['BOARD 1 — MERIDIAN','BOARD 2 — THE CHAIR','BOARD 3 — THE SWITCHBOARD','FIGHTING TEST','BOARD 4 — WRITE ACCESS','SCENES',
    'CAPABILITY STATES','TEST PROGRESSION (SESSION ONLY)','TEST CAPABILITIES',
    'RUNNER · TRACE · PROTECTION','DIAGNOSTICS','REAL LOCAL SAVE — BACKUP / RESET']));
 { const labels=all(g.dev()).filter(e=>e.tagName==='BUTTON').map(e=>e._text);
@@ -376,10 +376,10 @@ T('overlay groups',eq(all(g.dev()).filter(e=>e.tagName==='H3').map(e=>e._text),
 }
 { const diag=all(g.dev()).find(e=>e._cls.has('dev-diag'))._text;
   T('diagnostics: version, board, screen, DPR, orientation, SW, cache',
-    diag.includes('Version v121')&&diag.includes('Board 1')&&
+    diag.includes('Version v133')&&diag.includes('Board 1')&&
     diag.includes('Screen 900×400')&&diag.includes('DPR 2')&&
     diag.includes('landscape')&&diag.includes('controlling this page')&&
-    diag.includes('Cache: jack-in-v121'));
+    diag.includes('Cache: jack-in-v133'));
   T('diagnostics: real flags, FASTER RUN locked',
     diag.includes('Board 1 not complete')&&diag.includes('Chair done: files')&&
     diag.includes('THROW+')&&diag.includes('FASTER RUN locked')&&

@@ -129,7 +129,17 @@ T('Board 3 dash/cooldown/sprintT persisted',
   b3.includes('dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0')&&
   b3.includes('run.dash=S.dash;run.cooldown=S.cooldown;run.sprintT=S.sprintT||0'));
 T("Board 3 tell",b3.includes("HE'S AHEAD"));
-T('v121 version/cache',idx.includes('VERSION v121')&&sw.includes('jack-in-v121'));
+T('v133 version/cache',idx.includes('VERSION v133')&&sw.includes('jack-in-v133'));
+/* v133 root cause: Freed developer mode defaulted ON, so D.L.'s
+   normal Board 1 dive ran immune. Opt-in only now, and normal
+   PLAY entry clears DEV protection on Boards 1 and 3. */
+T('v133 Freed developer mode is opt-in, old key ignored',
+  read('js/freed.js').includes("getItem('xtrix-freed-mode-v2')==='on'")&&
+  !read('js/freed.js').includes("getItem('xtrix-freed-mode')!=='off'"));
+T('v133 normal entry clears DEV protection',
+  read('js/devtools.js').includes('clearProtection')&&
+  read('js/main.js').includes('XtrixDevTest.clearProtection()')&&
+  b3.includes('XtrixDevTest.clearProtection()'));
 
 console.log('sprint-intercept '+(n-f)+'/'+n);
 process.exit(f?1:0);

@@ -98,7 +98,7 @@ const WAIT=`await new Promise(r=>{let n=0;const i=()=>{n++>60?r():Promise.resolv
 const OPEN=`!document.getElementById('freedTerminal').classList.contains('hidden')`;
 (async()=>{
   // 1 pre-v35: freed:true, freedBoard missing; objective NOT done
-  {const s=makeSandbox({firebase:authMock(),fetch:backend({freed:true,freedName:'DL'})});
+  {const s=makeSandbox({firebase:authMock(),fetch:backend({freed:true,freedName:'DL'}),store:{'xtrix-freed-mode-v2':'on'}});
    collect('pre-v35',await run(s,`
      await XtrixFreed.signIn();${WAIT}
      T('dev mode',XtrixFreed.developerMode());
@@ -120,12 +120,12 @@ const OPEN=`!document.getElementById('freedTerminal').classList.contains('hidden
      window.XTRIX_BOARD=1;T('Board1 back',XtrixFreed.developerMode()&&XtrixFreed.terminalLockReason()===null);
    `));}
   // 2 freedBoard:0 stray
-  {const s=makeSandbox({firebase:authMock(),fetch:backend({freed:true,freedBoard:0})});
+  {const s=makeSandbox({firebase:authMock(),fetch:backend({freed:true,freedBoard:0}),store:{'xtrix-freed-mode-v2':'on'}});
    collect('board0',await run(s,`await XtrixFreed.signIn();${WAIT}
      T('0 does not lock Board1',XtrixFreed.developerMode());`));}
   // 3 offline/backend down, server-confirmed cache for same uid
   {const s=makeSandbox({firebase:authMock('u9'),
-     store:{'xtrix-freed-profile':JSON.stringify({uid:'u9',freed:true,freedBoard:1,freedName:'DL'})}});
+     store:{'xtrix-freed-mode-v2':'on','xtrix-freed-profile':JSON.stringify({uid:'u9',freed:true,freedBoard:1,freedName:'DL'})}});
    collect('offline',await run(s,`
      await XtrixFreed.signIn();${WAIT}
      T('cached Freed survives backend down',XtrixFreed.developerMode());
@@ -151,9 +151,9 @@ const OPEN=`!document.getElementById('freedTerminal').classList.contains('hidden
    collect('nonfreed',await run(s,`await XtrixFreed.signIn();${WAIT}
      T('not freed',!XtrixFreed.developerMode()&&/CLEAR BOARD 1/.test(XtrixFreed.terminalLockReason()));`));}
   {const s=makeSandbox({firebase:authMock(),fetch:backend({freed:true,freedBoard:1}),
-     store:{'xtrix-freed-mode':'off'}});
+     store:{'xtrix-freed-mode':'on'}});
    collect('modeoff',await run(s,`await XtrixFreed.signIn();${WAIT}
-     T('mode off said',!XtrixFreed.developerMode()&&/DEVELOPER MODE IS OFF/.test(XtrixFreed.terminalLockReason()));`));}
+     T('v133 default off, old key ignored',!XtrixFreed.developerMode()&&/DEVELOPER MODE IS OFF/.test(XtrixFreed.terminalLockReason()));`));}
   // 6 wrong-uid cache grants nothing
   {const s=makeSandbox({firebase:authMock('other'),
      store:{'xtrix-freed-profile':JSON.stringify({uid:'u9',freed:true,freedBoard:1})}});

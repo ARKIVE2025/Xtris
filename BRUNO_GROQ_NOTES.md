@@ -955,3 +955,17 @@ Required:
 - Append dated notes with cause, files, and tests. D.L. phone verdict required — tests alone do not call this done.
 
 Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change in this commit.
+
+## 2026-12-17 06:05 CST - Bruno - v133 both fixes
+
+Cliff: synced v132 + your Dec 17 notes first.
+1) Guards: cycle-fight installs nothing now; both enforcers one
+consistent original fight-art set all states. Contact sheet
+checked (enforcer-contact-sheet-v133.png). Audit: Runner/Agent/
+NPC guarded sets already off; SAFE_NPC one sheet each.
+2) Sprint: normal sim caught 200/200 B1+B3 every floor
+(intercept ~4.07s). Root was Freed developer mode default ON =
+silent immunity on D.L.'s normal dive. Now opt-in only
+(xtrix-freed-mode-v2), normal entry clears DEV protection.
+Speeds unchanged. sprint 48/48, dev-fight 152/152.
+Phone verdict required.

@@ -13,7 +13,14 @@ window.XtrixFreed=(function(){
   var SDK='https://www.gstatic.com/firebasejs/10.14.1/';
   var state={user:null,freed:false,freedBoard:1,freedName:null,isAdmin:false,
     mode:false,frozen:false,suggestions:[],message:'',busy:false,cloudOk:null,streamOk:null};
-  try{state.mode=localStorage.getItem('xtrix-freed-mode')!=='off';}catch(e){state.mode=true;}
+  /* v133 sprint-through root fix (D.L. phone Dec 17): developer
+     mode used to default ON for every Freed account, so a normal
+     Board 1 dive silently ran immune - no intercept, no touch,
+     elevator open - and read as sprinting through untouched.
+     Developer mode is now explicit opt-in under a new key;
+     the old default-on key is ignored. Normal play is normal
+     until the player turns developer mode on themselves. */
+  try{state.mode=localStorage.getItem('xtrix-freed-mode-v2')==='on';}catch(e){state.mode=false;}
   var auth=null,built=false,applyingCloud=false,syncTimer=null,elevatorCtx=null,elevatorResume=null;
 
   /* ---------- pure helpers (unit-tested) ---------- */
@@ -359,7 +366,7 @@ window.XtrixFreed=(function(){
     var mb=el('freedModeBox');
     if(mb)mb.addEventListener('change',function(){
       state.mode=mb.checked;state.frozen=false;
-      try{localStorage.setItem('xtrix-freed-mode',state.mode?'on':'off');}catch(e){}
+      try{localStorage.setItem('xtrix-freed-mode-v2',state.mode?'on':'off');}catch(e){}
       refreshHud();});
     if(state.isAdmin)renderAdmin();
     if(window.XtrixDevTools)XtrixDevTools.mount(); /* admin only; hides itself otherwise */

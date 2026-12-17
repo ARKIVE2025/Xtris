@@ -90,6 +90,8 @@
       if(rf&&!doc.fullscreenElement){var p=rf.call(de);if(p&&p.catch)p.catch(function(){});}}catch(e){}
   }
   function open(){
+    /* v133: normal entry clears DEV protection */
+    if(root.XtrixDevTest&&XtrixDevTest.clearProtection)XtrixDevTest.clearProtection();
     if(!unlocked())return;
     showBox();hub();
   }

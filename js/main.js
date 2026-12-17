@@ -65,6 +65,8 @@
     startGame();
   }
   function openJackIn(){
+    /* v133: normal PLAY clears DEV protection (see devtools) */
+    if(window.XtrixDevTest&&XtrixDevTest.clearProtection)XtrixDevTest.clearProtection();
     try{var de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf&&!document.fullscreenElement){var fp=rf.call(de);if(fp&&fp.catch)fp.catch(function(){});}}catch(e){}
     try{if(screen.orientation&&screen.orientation.lock){var pr=screen.orientation.lock('landscape');if(pr&&pr.catch)pr.catch(function(){});}}catch(e){}
     overlay.classList.add('open');document.body.style.overflow='hidden';

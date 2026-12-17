@@ -833,3 +833,10 @@ Each note should include:
 - Notes only, no code/version/service-worker change. Current game remains Bruno v132.
 - D.L. phone report Dec 17: sprinted through Board 1 untouched; v131 sprint fix did not hold on phone.
 - Bruno instructed in `BRUNO_GROQ_NOTES.md`: reproduce continuous start-to-finish sprint on every Board 1 floor + Board 3, find why intercept/contact/heat fails live (Freed/dev state, sprintT persistence, exemptions, host position, Pages/cache version), fix root, prove with simulation numbers + targeted tests, full run pre-push, speeds 182/296/297/216 and decoy/hide exemptions + earned last stretch kept, D.L. phone verdict required.
+
+## 2026-12-17 06:05 CST - Bruno - v133 guard consistency + sprint-through root fix (ARKIVE2025/Xtris)
+
+- Guard appearance (Cliff notes Dec 17): mixed art sets swapped a Board 4 guard's look when hit. Interim consistent set: cycle-fight installs nothing; both enforcers use original clean fight-art for every state. Contact sheet enforcer-contact-sheet-v133.png checked. Runner/Agent/NPC audit: guarded sets already do not install; SAFE_NPC one sheet per NPC.
+- Sprint-through root: normal-state sim caught 200/200 every Board 1 floor (intercept ~4.07s, caught ~4.4-4.7s avg) and Board 3 (caught ~4.3-4.5s avg). Phone run was protection leak: Freed developer mode defaulted ON, so D.L.'s normal Board 1 dive ran immune (no intercept/touch, elevator open). Developer mode now explicit opt-in (xtrix-freed-mode-v2, old key ignored); normal PLAY/Board 3 entry clears DEV invulnerable/frozen. Speeds 182/296/297/216 unchanged.
+- Files: js/cycle-fight.js, js/freed.js, js/devtools.js, js/main.js, js/board3.js, index.html, sw.js, tests (dev-fight, sprint-intercept, freed, freed-terminal, devtools, version strings), notes. Tests: sprint-intercept 48/48, dev-fight 152/152, freed-terminal 24/24, devtools 197/197, freed 62/62. Full suite run; remaining fails pre-existing stale (agent-camp 2, decoy 1+1, fpv 1, gate-load 2, length-grates 1, runner-engine 1, sprites-v121 3).
+- D.L. phone verdict required: normal dive should intercept/catch; developer mode only after turning it on at title.

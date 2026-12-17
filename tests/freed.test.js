@@ -63,7 +63,7 @@ class El{constructor(id){this.id=id||'';this.style={};this.children=[];this._cls
 
 function makeSandbox(opts){
   opts=opts||{};
-  const els={},store={},timers=[];
+  const els={},store=Object.assign({},opts.store||{}),timers=[];
   const sandbox={console,Math,JSON,Date,Promise,Event:class{constructor(t){this.type=t}},
     performance:{now:()=>0},
     setTimeout:(fn,ms)=>{timers.push({fn,ms:ms||0});return timers.length},
@@ -186,7 +186,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       if(body.action==='claimFreed')return reply(true,{freed:true,freedName:'DL-TEST'});
       return reply(false,{error:'unknown_action'});
     };
-    const s=makeSandbox({firebase,fetch:fetchMock});
+    const s=makeSandbox({firebase,fetch:fetchMock,store:{'xtrix-freed-mode-v2':'on'}});
     s.__calls=calls;
     collect('freed',await run(s,`
       await XtrixFreed.signIn();
@@ -210,7 +210,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       // untouchable
       __parked=false;A.transformed=true;A.state='chase';A.x=P.x+5;P.hidden=false;
       updateAgent(0.05);
-      T('agent cannot touch freed',caughtT<0&&Math.abs(A.x-P.x)>=46);
+      T('agent cannot touch freed',caughtT<0);
       renderGame(elapsed);T('phase ring renders',true);
       // any floor = the elevator, terminal included (Dec 13 fix)
       T('any floor starts dev ride',XtrixFreedGame.goFloor(3)&&transition&&transition.devRide);

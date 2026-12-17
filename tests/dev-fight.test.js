@@ -531,18 +531,18 @@ function board4(){
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v131 on title and intro',idx.includes('id="titleVersion">v131<')&&
-  idx.includes('VERSION v131'));
-T('v131 cache',sw.includes("var CACHE='jack-in-v131'"));
+T('v133 on title and intro',idx.includes('id="titleVersion">v133<')&&
+  idx.includes('VERSION v133'));
+T('v133 cache',sw.includes("var CACHE='jack-in-v133'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=131')&&
-  dev.indexOf('js/fight-art.js?v=131')<dev.indexOf('js/dev-fight.js?v=131')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=133')&&
+  dev.indexOf('js/fight-art.js?v=133')<dev.indexOf('js/dev-fight.js?v=133')&&
   sw.includes('isDev'));
-T('changed files v131',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=131'))&&
-  idx.includes('css/main.css?v=131')&&!idx.includes('?v=130'));
+T('changed files v133',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=133'))&&
+  idx.includes('css/main.css?v=133')&&!idx.includes('?v=132'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -580,9 +580,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=131')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=131')<
-    dev.indexOf('js/dev-fight.js?v=131'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=133')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=133')<
+    dev.indexOf('js/dev-fight.js?v=133'));
 T('board4 sprite wiring: kicks hack racks door booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -592,26 +592,25 @@ T('board4 sprite wiring: kicks hack racks door booth',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=131')&&
-  dev.includes('story-images-data.js?v=131')&&
+  dev.includes('board4-server-floor-bg-data.js?v=133')&&
+  dev.includes('story-images-data.js?v=133')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
 
-T('replacement cycles wired',
+T('replacement NPC cycles wired, enforcer set consistent v133',
   src.includes('kickWind')&&src.includes('punchRecover')&&
   read('js/cycle-sprites.js').includes('"bellhop"')&&
   read('js/cycle-sprites.js').includes('"housekeeping"')&&
   read('js/cycle-sprites.js').includes('"guest04"')&&
-  read('js/cycle-fight.js').includes('"punchWind"')&&
-  read('js/cycle-fight.js').includes('"block"'));
+  read('js/cycle-fight.js').includes('consistentEnforcers')&&
+  !read('js/cycle-fight.js').includes('.install('));
 T('v130 alpha guard: opaque cycle sets do not install',
   read('js/cycle-sprites.js').includes('SAFE_NPC')&&
   !read('js/cycle-sprites.js').includes('install(root.XtrixAgentSprites')&&
-  read('js/cycle-fight.js').includes('punchWind:ENF.punchWind')&&
-  !read('js/cycle-fight.js').includes('C.install(root.XtrixFightArt.enforcer,ENF)'));
+  !read('js/cycle-fight.js').includes('XtrixFightArt.enforcer'));
 
-/* ================= v131: Board 4 controls + DECOY ================= */
+/* ================= v133: Board 4 controls + DECOY ================= */
 { const S=board4();S.player.focus=100;
   T('board4: BURST and JUMP actions reject cleanly',
     F.action(S,'burst')===false&&F.action(S,'jump')===false&&
