@@ -58,22 +58,22 @@ function draw(...a){const c=ctx([]);const r=N.draw(c,...a);return {r,calls:c.cal
 let d=draw('office01','idle',100,370,1,111,.92,null,0);
 ok(d.r===true&&d.calls[0][1]===100&&d.calls[0][2]===370,'feet on ground line');
 let img=d.calls.find(c=>c[0]==='draw');
-ok(Math.abs(img[3]+S.office01.idle.ay*111/440)<1e-9,'soles exactly on anchor');
-ok(Math.abs(img[5]-444*111/440)<1e-9,'idle crown-to-sole scale 111/440');
+ok(Math.abs(img[3]+S.office01.idle.ay*111/S.office01.idle.ay)<1e-9,'soles exactly on anchor');
+ok(Math.abs(img[5]-444*111/S.office01.idle.ay)<1e-9,'idle crown-to-sole scale 111/idle-ay');
 let w=draw('office01','walk',100,370,-1,111,.92,null,-2);
 ok(w.calls.some(c=>c[0]==='scale'&&c[1]===-1),'left is mirror flip');
 let wimg=w.calls.find(c=>c[0]==='draw');
 ok(Math.abs(wimg[5]-img[5])<1e-9,'walk shares idle pair scale');
-ok(Math.abs(wimg[3]-(-S.office01.walk.ay*111/440-2))<1e-9,'walk bob applied');
+ok(Math.abs(wimg[3]-(-S.office01.walk.ay*111/S.office01.idle.ay-2))<1e-9,'walk bob applied');
 let back=draw('office01','idle',0,360,1,111*.95,.78,null,0);
-ok(Math.abs(back.calls.find(c=>c[0]==='draw')[5]-444*111*.95/440)<1e-9,'back lane 95%');
+ok(Math.abs(back.calls.find(c=>c[0]==='draw')[5]-444*111*.95/S.office01.idle.ay)<1e-9,'back lane 95%');
 tints.length=0;draw('office02','idle',0,0,1,110,1,'green',0);
 ok(tints.includes('rgba(70,255,122,.82)'),'CODE ordinary green silhouette');
 tints.length=0;let host=draw('office03','idle',0,0,1,109,1,'host',0);
 ok(tints.includes('rgba(255,255,255,.95)')&&tints.includes('rgba(255,70,50,.92)')&&
   host.calls.filter(c=>c[0]==='draw').length===2,'CODE host red on white');
 ok(N.draw(ctx([]),'office04','idle',0,0,1,112,1,null,0)===false,'missing person -> fallback');
-sandbox.XtrixNpc._imgs['office05:idle']={_failed:true,complete:true,naturalWidth:200};
+sandbox.XtrixNpc._imgs[S.office05.idle.src]={_failed:true,complete:true,naturalWidth:200};
 ok(N.draw(ctx([]),'office05','idle',0,0,1,108,1,null,0)===false,'failed art -> fallback');
 
 /* Board 1: one draw path, host tell only in CODE, flat fallback kept */

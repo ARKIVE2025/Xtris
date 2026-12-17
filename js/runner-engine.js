@@ -296,7 +296,18 @@
     if(!S.intercept||S.freed||!A||!P)return;
     if(S.cooldown>0)S.cooldown-=dt;
     if(decoyDistracted(S)||A.passGraceT>0){S.dash=0;return;}
-    if(A.x>P.x+60){S.dash=0;return;}
+    /* v131 (D.L. phone, Dec 16): he sprinted 6s (~1776px) on
+       Board 3 before meeting the Agent. The old reset - Agent
+       anywhere ahead zeroes the dash count - meant a host
+       spawned far ahead gave a whole unopposed sprint, heat
+       alone reaching transform Trace only at ~6.5s. Now the
+       reset only applies when he is ahead INSIDE the intercept
+       band (encounter imminent, or walking normally); a
+       sustained rightward sprint with him >760 ahead still
+       counts, so the intercept cuts in at the designed
+       tolerance (~1200px / ~4s of sprint) on Boards 1 and 3. */
+    if(A.x>P.x+60&&!(P.sprinting&&P.moving&&P.dir>0&&A.x>P.x+760)){
+      S.dash=0;return;}
     if(P.hidden)return;
     if(P.moving&&P.dir>0)S.dash+=(P.sprinting?RULES.sprint:RULES.walk)*dt;
     else S.dash=Math.max(0,S.dash-120*dt);
@@ -325,9 +336,14 @@
       /* Freed: he cannot touch you AND does not stick to you —
          the host just patrols like a worker, unaware. */
       A.moving=false;
-      if(Math.abs(A.x-A.target)<10||Math.abs(A.target-P.x)<320)A.target=farPatrolX(S);
+      if(Math.abs(A.x-A.target)<10||Math.abs(A.target-P.x)<320||
+          Math.abs(A.x-P.x)<140)A.target=farPatrolX(S);
       moveToward(A,A.target,tune(S).hostSpeed,dt);
-      if(Math.abs(A.x-P.x)<46)A.x=P.x+(A.x<P.x?-46:46);
+      /* v131 (D.L. phone, Dec 16): no 46px separation shove - it
+         let a sprinting Freed/dev player surf the host NPC all
+         the way to the exit ("simply pushed to the end"). He
+         steps off to a far patrol instead; immunity is kept,
+         the player passes, nobody gets pushed. */
       syncHost(S);return;
     }
     /* Distracted = pass-by: no touch, and sight, hearing,
@@ -352,6 +368,21 @@
       A.trapT-=dt;A.moving=false;
       if(A.trapT<=0){A.state='patrol';A.lostT=0;A.target=farPatrolX(S);emit(S,'out');}
       syncHost(S);return;
+    }
+    /* v131 contact rule (D.L. phone, Dec 16): sprinting INTO the
+       host/Agent is a grab, in every state. Host, glitch,
+       check-back and bypass used to return before the touch
+       check at the bottom, so a sprint passed straight through
+       him during the transform/scan and the 297 chase could
+       never close the lead. Exemptions stay exactly as designed:
+       hidden, latched eligible decoy (distracted) + clear-out
+       grace, trapped (above), Freed (above), and hide-exit
+       bypass grace. */
+    if(!distracted&&!(A.passGraceT>0)&&!P.hidden&&
+        !(A.bypass&&A.bypass.graceT>0)&&
+        Math.abs(A.x-P.x)<RULES.touchDist){
+      S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
+      emit(S,'caught');syncHost(S);return;
     }
     updateIntercept(S,dt);A=S.agent;
     var dist=Math.abs(A.x-P.x);

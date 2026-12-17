@@ -30,6 +30,18 @@ root.XtrixCycles={data:DATA,pick:pick,install:install};
    true-alpha poses already loaded stay in place. Only the v129
    replacement NPC sets below measured clean alpha and install. */
 var SAFE_NPC={guest02:1,guest03:1,guest04:1,bellhop:1,housekeeping:1};
+/* v131 geometry fix (D.L. phone, Dec 16: Board 3 NPCs "not
+   properly set in the game board"): these replacement frames are
+   300px tall, crown at y=0, soles at y=300, but shipped with
+   ay=440 copied from the base sprites. XtrixNpc.draw scales by
+   crown-to-sole anchor, so ay must tell the truth or seven of
+   the ten Switchboard people draw ~122px tall floating ~57px
+   above the floor. Normalize before install (aliases share the
+   same frame objects, so they inherit it). */
+Object.keys(SAFE_NPC).forEach(function(k){
+  var set=DATA.npc[k];if(!set)return;
+  Object.keys(set).forEach(function(pose){
+    set[pose].forEach(function(f){f.ay=300;});});});
 if(root.XtrixNpcSprites){Object.keys(DATA.npc).forEach(function(k){
   if(!SAFE_NPC[k]||!root.XtrixNpcSprites[k])return;
   install(root.XtrixNpcSprites[k],DATA.npc[k]);});

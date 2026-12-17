@@ -21,9 +21,13 @@ window.XtrixNpc=(function(){
   var imgs={},tints={};
   function castFor(floorId,slot){var c=CAST[floorId]||CAST[1];return c[slot%c.length]||null;}
   function image(key,pose){
-    var k=key+':'+pose;if(imgs[k])return imgs[k];
     var d=window.XtrixNpcSprites[key]&&window.XtrixNpcSprites[key][pose];
     if(!d||typeof Image==='undefined')return null;
+    /* v131: cache per FRAME (by src), not per pose - cycle getters
+       hand back a different frame each pick, and the old pose-only
+       cache froze the first frame's image while ax/ay kept
+       cycling, so people shifted/jittered out of place. */
+    var k=d.src;if(imgs[k])return imgs[k];
     var img=new Image();img._failed=false;
     img.onerror=function(){img._failed=true;};img.src=d.src;
     imgs[k]=img;return img;
@@ -41,7 +45,11 @@ window.XtrixNpc=(function(){
   function draw(g,key,pose,x,feet,dir,targetH,alpha,code,bob){
     var p=window.XtrixNpcSprites[key],d=p&&p[pose],img=d&&image(key,pose);
     if(!d||!img||img._failed||!img.complete||!img.naturalWidth)return false;
-    var s=targetH/440;
+    /* scale by the person's idle crown-to-sole anchor: base
+       sprites ay~440, v129 cycle frames ay=300 (v131). A fixed
+       /440 shrank cycle people and floated their soles; idle
+       anchor keeps idle/walk on one pair scale. */
+    var s=targetH/((p.idle&&p.idle.ay)||440);
     g.save();g.globalAlpha=alpha==null?1:alpha;g.translate(x,feet);
     g.fillStyle='rgba(0,0,0,.42)';g.beginPath();
     g.ellipse(0,5,targetH*.19,Math.max(4,targetH*.045),0,0,7);g.fill();
@@ -49,9 +57,9 @@ window.XtrixNpc=(function(){
     function put(src,k){g.drawImage(src,-d.ax*s*k,(-d.ay*s*k)+(bob||0),
       img.naturalWidth*s*k,img.naturalHeight*s*k);}
     if(code==='host'){
-      put(tint(key+':'+pose+':white',img,'rgba(255,255,255,.95)'),1.035);
-      put(tint(key+':'+pose+':red',img,'rgba(255,70,50,.92)'),1);
-    }else if(code==='green')put(tint(key+':'+pose+':green',img,'rgba(70,255,122,.82)'),1);
+      put(tint(d.src+':white',img,'rgba(255,255,255,.95)'),1.035);
+      put(tint(d.src+':red',img,'rgba(255,70,50,.92)'),1);
+    }else if(code==='green')put(tint(d.src+':green',img,'rgba(70,255,122,.82)'),1);
     else put(img,1);
     g.restore();return true;
   }

@@ -341,8 +341,112 @@ T('grates/switchboard/Capability wiring kept',
   b3src.includes("trap:'place'")&&b3src.includes('nearestGrate')&&
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes('completeBoard(3)'));
-T('v121 version/cache',idx.includes('VERSION v121')&&sw.includes('jack-in-v121')&&
-  idx.includes('js/board3.js?v=121')&&idx.includes('js/npc-sprites.js?v=121'));
+T('v131 version/cache',idx.includes('VERSION v131')&&sw.includes('jack-in-v131')&&
+  idx.includes('js/board3.js?v=131')&&idx.includes('js/npc-sprites.js?v=131'));
+
+
+/* --- v131: NPC geometry after cycle install (D.L. Dec 16) --- */
+{ const gdata={console,Math};gdata.window=gdata;gdata.globalThis=gdata;
+  vm.createContext(gdata);
+  vm.runInContext(read('js/npc-sprites.js'),gdata);
+  vm.runInContext(read('js/cycle-sprites.js'),gdata);
+  const SPR2=gdata.XtrixNpcSprites;
+  const cycleKeys=['bellhop','guest02','guest03','guest04','guest05',
+    'housekeeping','housekeeping02'];
+  const baseKeys=['concierge','guest','maintenance'];
+  T('v131 cycle NPC frames carry truthful ay=300 (300px frames)',
+    cycleKeys.every(k=>['idle','walk'].every(pose=>
+      SPR2[k][pose].ay===300&&!!SPR2[k][pose].src)));
+  T('v131 base NPC frames keep ay~440',
+    baseKeys.every(k=>['idle','walk'].every(pose=>
+      SPR2[k][pose].ay>=437&&SPR2[k][pose].ay<=447)));
+  /* drawn height = ay * (h/ay) = h, sole offset 0, for all ten */
+  T('v131 all ten Board 3 people draw at cast height, soles on floor',
+    CAST.every(c=>['idle','walk'].every(pose=>{
+      const d=SPR2[c.art][pose],h=SPR2[c.art].h;
+      const scale=h/(SPR2[c.art].idle.ay||440);
+      return Math.abs(d.ay*scale-h)<2;})));
+  const npcSrc=read('js/npc-sprites.js');
+  T('v131 draw scales by frame anchor, image cache per frame',
+    npcSrc.includes('var s=targetH/((p.idle&&p.idle.ay)||440);')&&
+    npcSrc.includes('var k=d.src;')); }
+
+/* --- v131: sprint exploit regressions, Boards 1 and 3 --- */
+function sprintState(b3,agentX,opts){
+  const n=b3?10:7,world=b3?3900:4140;
+  const people=Array.from({length:n},(_,i)=>({x:500+i*400,dir:1,
+    phase:0,target:500+i*400,pauseT:99,speed:50,moving:false,host:false}));
+  const S={world,floor:1,
+    player:{x:120,dir:1,hidden:false,moving:true,sprinting:true,phase:0},
+    people,hides:[],trace:0,hunted:false,noise:null,proj:null,throws:2,
+    code:{on:false,charge:100},working:false,freed:false,
+    upgraded:false,pointBlank:false,trap:b3?'place':'door',
+    margin:b3?40:28,peopleOnFloor:b3,
+    intercept:{finalX:world-120},dash:0,cooldown:0,sprintT:0,
+    caught:false,events:[],onEvent:nm=>S.events.push(nm)};
+  E.possess(S,people[0]);
+  Object.assign(S.agent,{x:agentX,dir:1,state:'host',
+    transformed:false,bypass:null,checkbackT:0,target:agentX},opts||{});
+  S.agent.host.x=agentX;
+  return S;
+}
+[true,false].forEach(b3=>{
+  const tag=b3?'B3':'B1';
+  /* host far ahead: continuous sprint must be cut in by the
+     intercept at designed tolerance, not 6s/~1776px unopposed */
+  { const S=sprintState(b3,2400);let t=0,hit=null;
+    for(;t<8&&!S.caught;t+=1/60){
+      E.movePlayer(S,1,true,1/60);E.updateTrace(S,1/60,{});
+      E.updatePeople(S,1/60);
+      const b=S.events.length;E.updateAgent(S,1/60);
+      if(S.events.slice(b).includes('intercept')){hit=t;break;}
+    }
+    T(tag+' far-ahead host: sprint intercepted before 6s (t='+
+      (hit==null?'never':hit.toFixed(2))+'s, travelled '+
+      Math.round(S.player.x-120)+'px)',
+      hit!=null&&hit<6&&S.player.x-120<1776&&
+      S.agent.x-S.player.x>=420); }
+  /* sprint straight into the host: grab, never pass through */
+  { const S=sprintState(b3,900);let t=0;
+    for(;t<8&&!S.caught&&S.player.x<2000;t+=1/60){
+      E.movePlayer(S,1,true,1/60);E.updateTrace(S,1/60,{});
+      E.updatePeople(S,1/60);E.updateAgent(S,1/60);}
+    T(tag+' sprint into host: caught, not through him',
+      S.caught&&S.player.x<1100); }
+  /* contact during glitch / check-back is a grab too */
+  [['glitch',{state:'glitch',glitchT:1,transformed:false}],
+   ['checkback',{state:'seek',transformed:true,checkbackT:1.2}],
+   ['host',{state:'host',transformed:false}]].forEach(([nm,opts])=>{
+    const S=sprintState(b3,600,opts);
+    S.player.x=585;E.updateAgent(S,1/60);
+    T(tag+' contact in '+nm+' state: caught',S.caught); });
+  /* exemptions: hidden, eligible decoy, trapped, bypass grace */
+  { const S=sprintState(b3,600,{state:'chase',transformed:true});
+    S.player.x=585;S.player.hidden=true;E.updateAgent(S,1/60);
+    T(tag+' hidden contact: no capture',!S.caught); }
+  { const S=sprintState(b3,600,{state:'chase',transformed:true});
+    S.player.x=585;S.noise={x:900,pull:true,age:0,wait:0};
+    E.updateAgent(S,1/60);
+    T(tag+' eligible decoy pass-by contact: no capture',!S.caught); }
+  { const S=sprintState(b3,600,{state:'trapped',transformed:true,
+      trapT:4.5});
+    S.player.x=585;E.updateAgent(S,1/60);
+    T(tag+' trapped contact: no capture',!S.caught); }
+  { const S=sprintState(b3,600,{state:'bypass',transformed:true});
+    S.agent.bypass={hideX:585,dir:1,t:1,graceT:2,targetX:1145};
+    S.player.x=585;E.updateAgent(S,1/60);
+    T(tag+' bypass-grace contact: no capture',!S.caught); }
+  /* Freed/dev: sprint must not surf the host to the finish */
+  { const S=sprintState(b3,900,{state:'host'});S.freed=true;
+    let maxGap=-1e9;
+    for(let t=0;t<20&&S.player.x<S.world-200;t+=1/60){
+      E.movePlayer(S,1,true,1/60);E.updateTrace(S,1/60,{});
+      E.updatePeople(S,1/60);E.updateAgent(S,1/60);
+      maxGap=Math.max(maxGap,S.agent.x-S.player.x);}
+    T(tag+' Freed sprint: host not pushed to finish (agent x='+
+      Math.round(S.agent.x)+', player x='+Math.round(S.player.x)+')',
+      !S.caught&&S.agent.x<S.world-400); }
+});
 
 console.log('board3-npcs '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));

@@ -531,18 +531,18 @@ function board4(){
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v130 on title and intro',idx.includes('id="titleVersion">v130<')&&
-  idx.includes('VERSION v130'));
-T('v130 cache',sw.includes("var CACHE='jack-in-v130'"));
+T('v131 on title and intro',idx.includes('id="titleVersion">v131<')&&
+  idx.includes('VERSION v131'));
+T('v131 cache',sw.includes("var CACHE='jack-in-v131'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=130')&&
-  dev.indexOf('js/fight-art.js?v=130')<dev.indexOf('js/dev-fight.js?v=130')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=131')&&
+  dev.indexOf('js/fight-art.js?v=131')<dev.indexOf('js/dev-fight.js?v=131')&&
   sw.includes('isDev'));
-T('changed files v130',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=130'))&&
-  idx.includes('css/main.css?v=130')&&!idx.includes('?v=129'));
+T('changed files v131',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=131'))&&
+  idx.includes('css/main.css?v=131')&&!idx.includes('?v=130'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -580,9 +580,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=130')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=130')<
-    dev.indexOf('js/dev-fight.js?v=130'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=131')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=131')<
+    dev.indexOf('js/dev-fight.js?v=131'));
 T('board4 sprite wiring: kicks hack racks door booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -592,8 +592,8 @@ T('board4 sprite wiring: kicks hack racks door booth',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=130')&&
-  dev.includes('story-images-data.js?v=130')&&
+  dev.includes('board4-server-floor-bg-data.js?v=131')&&
+  dev.includes('story-images-data.js?v=131')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -610,6 +610,76 @@ T('v130 alpha guard: opaque cycle sets do not install',
   !read('js/cycle-sprites.js').includes('install(root.XtrixAgentSprites')&&
   read('js/cycle-fight.js').includes('punchWind:ENF.punchWind')&&
   !read('js/cycle-fight.js').includes('C.install(root.XtrixFightArt.enforcer,ENF)'));
+
+/* ================= v131: Board 4 controls + DECOY ================= */
+{ const S=board4();S.player.focus=100;
+  T('board4: BURST and JUMP actions reject cleanly',
+    F.action(S,'burst')===false&&F.action(S,'jump')===false&&
+    S.player.mode==='free'&&S.player.focus===100&&S.player.z===0);
+  T('board4: decoy count starts at 2',S.board4.decoys===2);
+  S.player.x=240;S.player.face=1;
+  S.enemies.forEach(e=>{e.x=900;e.y=438;e.mode='chase';e.cooldown=99;});
+  T('board4: eligible decoy throws 300 facing, spends one',
+    F.action(S,'decoy')===true&&S.board4.decoys===1&&
+    S.board4.decoyProj.x1===540&&S.board4.decoyProj.pull===true);
+  run(S,.5,{});
+  T('board4: landed decoy pulls active enforcers to noise',
+    S.enemies.every(e=>e.mode==='decoy'));
+  const e0=S.enemies[0];
+  T('board4: enforcer travels to and checks the noise',
+    until(S,()=>e0.decoyT!=null,4)&&Math.abs(e0.x-540)<=30);
+  run(S,1.4,{});
+  T('board4: basic check ends ~1.2s, back to chase',
+    e0.mode==='chase'); }
+{ const S=board4();S.player.x=240;S.player.face=1;
+  S.enemies.forEach(e=>{e.x=340;e.y=438;e.mode='chase';});
+  F.action(S,'decoy');run(S,.5,{});
+  T('board4: too-close decoy spent, no pull, banner says why',
+    S.board4.decoys===1&&S.enemies.every(e=>e.mode!=='decoy')&&
+    S.events.some(e=>e.type==='tooClose')); }
+{ const S=F.create({board4:true,pointBlank:true});
+  S.player.x=240;S.player.face=1;S.attackGap=99;
+  S.enemies.forEach(e=>{e.x=340;e.y=438;e.mode='chase';e.cooldown=99;});
+  F.action(S,'decoy');run(S,.5,{});
+  T('board4: POINT-BLANK decoy pulls at any distance',
+    S.enemies.every(e=>e.mode==='decoy')); }
+{ const S=F.create({board4:true,throwPlus:true});
+  S.player.x=240;S.player.face=1;S.attackGap=99;
+  S.enemies.forEach(e=>{e.x=900;e.y=438;e.mode='chase';e.cooldown=99;});
+  F.action(S,'decoy');
+  const e0=S.enemies[0];
+  until(S,()=>e0.decoyT!=null,5);
+  run(S,2,{});
+  T('board4: THROW+ check still holding at 2s (4.5s trap)',
+    e0.mode==='decoy');
+  run(S,3,{});
+  T('board4: THROW+ check releases after 4.5s',e0.mode==='chase'); }
+{ const S=board4();S.player.x=240;S.player.face=1;
+  S.enemies[0].x=900;S.enemies[0].mode='down';S.enemies[0].t=99;
+  S.enemies[1].x=950;S.enemies[1].mode='chase';S.enemies[1].cooldown=99;
+  F.action(S,'decoy');run(S,.5,{});
+  T('board4: downed enforcer does not react, active one does',
+    S.enemies[0].mode==='down'&&S.enemies[1].mode==='decoy');
+  S.board4.decoys=0;S.board4.decoyProj=null;
+  T('board4: empty decoys refuse with NO DECOYS',
+    F.action(S,'decoy')===false&&S.banner==='NO DECOYS');
+  const S2=F.create({board4:true});
+  T('board4: restart/load resets decoys to 2',S2.board4.decoys===2); }
+{ const S=board4();
+  S.board4.timer=.01;run(S,.1,{});
+  const ag=S.enemies.find(e=>e.kind==='agent');
+  S.player.x=240;S.player.face=1;S.attackGap=99;
+  S.enemies.forEach(e=>{if(e!==ag){e.mode='dead';}});
+  ag.x=900;ag.y=438;ag.mode='chase';ag.cooldown=99;
+  F.action(S,'decoy');run(S,.5,{});
+  T('board4: Agent turns to the decoy too',ag.mode==='decoy'); }
+T('board4: button layout HACK BLOCK DASH GRAB DECOY PUNCH KICK',
+  src.includes('[hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn]')&&
+  src.includes("'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '")&&
+  !/board4\?[^:]*SPACE JUMP/.test(src));
+T('test fight keeps JUMP and BURST',
+  src.includes('[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn]'));
+
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

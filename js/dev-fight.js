@@ -115,6 +115,14 @@
      90s clock, four lines at 6s held hack each, knockdown +3s,
      two enforcers kept on you (three once two lines are hacked),
      Agent regen 30hp/s and roughly double attack speed. */
+  /* DECOY (v131, D.L. Dec 16: BURST/JUMP out of Board 4 for now,
+     DECOY back): same rules as Boards 1/3 - 2 per board load,
+     300px facing throw, 0.45s flight, 150px gate judged once at
+     the throw (too close still spends it), basic check 1.2s,
+     THROW+ check 4.5s, POINT-BLANK eligible at any distance.
+     Active enforcers AND the Agent turn to the noise; down /
+     held / thrown / airborne / hurt enemies do not react. */
+  var DECOY={count:2,dist:300,flight:.45,gate:150,look:1.2,trap:4.5};
   var BOARD4={time:90,hackDur:6,knockdownBonus:3,worldW:2560,
     phoneX:2440,phoneY:438,agentHp:300,agentRegen:30,
     lines:[{x:430,y:400},{x:1060,y:462},{x:1690,y:400},{x:2260,y:462}]};
@@ -185,12 +193,17 @@
       'enforcer',x,y,46);
     ev(S,'wave',x,y);
   }
-  function setupBoard4(S){
+  function setupBoard4(S,opts){
     S.mode='board4';S.wave=0;
     S.player.x=240;S.player.y=438;
     S.board4={timer:BOARD4.time,phase:'hack',hacked:0,hacking:false,
       hackId:-1,spawnT:0,agentIn:false,
       phone:{x:BOARD4.phoneX,y:BOARD4.phoneY,ringing:false},
+      decoys:DECOY.count,decoyProj:null,decoyNoise:null,
+      throwPlus:opts&&opts.throwPlus!==undefined?!!opts.throwPlus:
+        !!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus')),
+      pointBlank:opts&&opts.pointBlank!==undefined?!!opts.pointBlank:
+        !!(root.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),
       lines:BOARD4.lines.map(function(l,i){
         return {id:i,x:l.x,y:l.y,progress:0,done:false};})};
     S.banner='HACK THE LINES';S.bannerT=1.6;
@@ -231,7 +244,7 @@
         /* combat-pass state: focus meter, dash cooldown */
         focus:0,dashCd:0}};
     S.mode='fight';S.board4=null;
-    if(opts.board4)setupBoard4(S);else spawnWave(S,1);
+    if(opts.board4)setupBoard4(S,opts);else spawnWave(S,1);
     updatePoses(S);
     return S;
   }
@@ -245,7 +258,8 @@
      own flag in playerHits, so a stomp is a deliberate choice. */
   function vulnerable(e){
     return e.mode==='chase'||e.mode==='windup'||e.mode==='attack'||
-      e.mode==='recover'||e.mode==='hurt'||e.mode==='air';
+      e.mode==='recover'||e.mode==='hurt'||e.mode==='air'||
+      e.mode==='decoy';
   }
   function hurtEnemy(S,e,dmg,o){
     o=o||{};
@@ -414,11 +428,54 @@
     updatePoses(S);
     return true;
   }
+  function throwDecoy(S){
+    var p=S.player,b=S.board4;
+    if(!b||p.mode!=='free'||p.blocking||b.decoyProj)return false;
+    if(b.decoys<=0){S.banner='NO DECOYS';S.bannerT=1.0;
+      ev(S,'noDecoys',p.x,p.y-120);return false;}
+    b.decoys--;
+    var nearest=1e9;
+    S.enemies.forEach(function(e){
+      if(e.mode==='chase'||e.mode==='windup'||e.mode==='attack'||
+          e.mode==='recover')
+        nearest=Math.min(nearest,Math.abs(e.x-p.x));});
+    var pull=b.pointBlank||nearest>=DECOY.gate;
+    b.decoyProj={x0:p.x,y:p.y,
+      x1:clamp(p.x+p.face*DECOY.dist,bMin(S),bMax(S)),t:0,pull:pull};
+    if(!pull){S.banner='TOO CLOSE — DECOY NEEDS 150';S.bannerT=1.2;
+      ev(S,'tooClose',p.x,p.y-120);}
+    ev(S,'decoy',p.x,p.y-80,{dir:p.face});
+    updatePoses(S);
+    return true;
+  }
+  function updateDecoy(S,dt){
+    var b=S.board4;if(!b)return;
+    if(b.decoyProj){
+      var pr=b.decoyProj;pr.t+=dt/DECOY.flight;
+      if(pr.t>=1){
+        b.decoyNoise={x:pr.x1,y:pr.y,pull:pr.pull};
+        b.decoyProj=null;
+        ev(S,'noise',b.decoyNoise.x,b.decoyNoise.y-40);
+        if(b.decoyNoise.pull)S.enemies.forEach(function(e){
+          if(e.mode==='chase'||e.mode==='windup'||
+              e.mode==='attack'||e.mode==='recover'){
+            e.mode='decoy';e.attackName=null;e.decoyT=null;}});
+      }
+    }
+    if(b.decoyNoise&&!S.enemies.some(function(e){
+        return e.mode==='decoy';})&&!b.decoyProj)
+      b.decoyNoise=null;
+  }
   function action(S,name,opts){
     if(!canUse()||!S||S.status!=='fighting')return false;
     var p=S.player;
     if(S.board4)S.board4.hacking=false;
     if(name==='dash')return startDash(S,(opts&&opts.dir)||p.face);
+    /* Board 4 (D.L. Dec 16): no BURST, no JUMP for now - the
+       actions reject cleanly, not just the buttons. The DEV
+       test fight keeps both. */
+    if(S.board4&&(name==='burst'||name==='jump'))return false;
+    if(name==='decoy')return throwDecoy(S);
     if(name==='burst')return startBurst(S);
     if(name==='punch'||name==='kick'){
       if(p.mode==='air'){
@@ -727,6 +784,31 @@
       }
       return;
     }
+    if(e.mode==='decoy'){
+      var nz=S.board4&&S.board4.decoyNoise;
+      if(!nz){e.mode='chase';}
+      else{
+        e.face=nz.x>=e.x?1:-1;
+        var dsp=e.kind==='agent'?305:152,dspY=e.kind==='agent'?195:102;
+        var ddx=nz.x-e.x,ddy=nz.y-e.y;
+        if(Math.abs(ddx)>26||Math.abs(ddy)>18){
+          if(Math.abs(ddx)>4){e.x+=clamp(ddx,-dsp*dt,dsp*dt);
+            e.moving=true;}
+          if(Math.abs(ddy)>3){e.y+=clamp(ddy,-dspY*dt,dspY*dt);
+            e.moving=true;}
+          e.x=clamp(e.x,bMin(S),bMax(S));
+          e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
+        }else{
+          /* at the noise: basic check 1.2s, THROW+ holds 4.5s */
+          if(e.decoyT==null)e.decoyT=S.board4.throwPlus?
+            DECOY.trap:DECOY.look;
+          e.decoyT-=dt;
+          if(e.decoyT<=0){e.mode='chase';e.decoyT=null;
+            e.cooldown=Math.max(e.cooldown,.6);}
+        }
+      }
+      return;
+    }
     /* chase: take your side, line up with the Runner's lane, and
        wait your turn - one enforcer attacks at a time, or two when
        the Runner is committed (attack / hurt / throw / dash / air). */
@@ -787,6 +869,7 @@
     S.attackGap=Math.max(0,S.attackGap-dt);
     var kdBefore=S.knockdowns;
     updatePlayer(S,dt,input);
+    if(S.board4)updateDecoy(S,dt);
     if(S.board4){
       var b=S.board4;
       if(b.phase==='hack'){
@@ -994,15 +1077,19 @@
     wrap.appendChild(cv);
     var hint=el('div','df-hint',board4?
       'Hold HACK at a glowing terminal to hack the line · knockdowns add +3s · '+
+      'DECOY (×2) pulls them off you — throw it from 150+ away · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone':
       'Line up in their lane · PUNCH ×3 launches · KICK · JUMP + KICK · '+
       'double-tap DASH · hold BLOCK · GRAB, then a direction + GRAB to throw · '+
       'FOCUS BURST when full');
     wrap.appendChild(hint);
-    var legend=el('div','df-legend',
+    var legend=el('div','df-legend',board4?
+      'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '+
+      'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · '+
+      'HOLD E HACK · P PAUSE · R RESTART':
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · '+
       'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · F BURST · '+
-      (board4?'HOLD E HACK · ':'')+'P PAUSE · R RESTART');
+      'P PAUSE · R RESTART');
     legend.setAttribute('aria-hidden','true');
     wrap.appendChild(legend);
     var rotate=el('div','df-rotate');rotate.setAttribute('aria-hidden','true');
@@ -1027,10 +1114,14 @@
     var grabBtn=btn('df-act','GRAB','Grab, or throw who you hold');
     var jumpBtn=btn('df-act','JUMP','Jump');
     var burstBtn=btn('df-act df-burst','BURST','Focus burst — when the meter is full');
+    var decoyBtn=btn('df-act','DECOY ×2',
+      'Throw decoy — pulls enforcers and the Agent to the noise');
     var hackBtn=btn('df-act df-main','HACK','Hack — hold at a terminal');
     var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
-    (board4?[hackBtn,blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn]
+    /* Board 4 layout (D.L. Dec 16): HACK BLOCK DASH GRAB DECOY
+       PUNCH KICK - no JUMP, no BURST. Test fight unchanged. */
+    (board4?[hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn]
       :[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn])
       .forEach(function(b){acts.appendChild(b);});
     controls.appendChild(acts);
@@ -1050,7 +1141,9 @@
     U.healthBar=healthBar;U.health=health;U.focusBar=focusBar;
     U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;
-    U.burstBtn=burstBtn;
+    U.burstBtn=board4?null:burstBtn;
+    U.decoyBtn=board4?decoyBtn:null;
+    if(board4)focus.style.display='none'; /* no BURST, no dead meter */
     doc.body.appendChild(box);
     live=U;
 
@@ -1156,9 +1249,10 @@
     bindHold(hackBtn,'hack');
     bindTap(punchBtn,function(){doAction('punch');});
     bindTap(kickBtn,function(){doAction('kick');});
-    bindTap(jumpBtn,function(){doAction('jump');});
+    if(!board4)bindTap(jumpBtn,function(){doAction('jump');});
     bindTap(dashBtn,function(){doAction('dash');});
-    bindTap(burstBtn,function(){doAction('burst');});
+    if(board4)bindTap(decoyBtn,function(){doAction('decoy');});
+    else bindTap(burstBtn,function(){doAction('burst');});
     bindTap(grabBtn,function(){
       /* grab button: tap grabs; if already holding, tap throws
          forward (the common case). Keyboard L uses direction keys. */
@@ -1188,7 +1282,8 @@
           U.lastTap.right=now;
         }
       }
-      if(e.code==='KeyF'&&!e.repeat){doAction('burst');return;}
+      if(e.code==='KeyF'&&!e.repeat&&!board4){doAction('burst');return;}
+      if(e.code==='KeyT'&&!e.repeat&&board4){doAction('decoy');return;}
       U.keys[e.code]=true;
       if(U.paused||e.repeat)return;
       if(e.code==='KeyJ')doAction('punch');
@@ -1204,7 +1299,7 @@
           doAction('throw',{dir:d});
         }else doAction('kick');
       }
-      else if(e.code==='Space')doAction('jump');
+      else if(e.code==='Space'&&!board4)doAction('jump');
       else if(e.code==='KeyL'){
         if(U.S.player.mode==='holding'){
           var d2=1;
@@ -1281,6 +1376,7 @@
     var sounds={hit:'deny',hurt:'deny',knockdown:'hide',block:'click',
       throw:'throwFx',grab:'click',wave:'warn',clear:'success',
       win:'success',lose:'caught',dash:'click',burst:'throwFx',
+      decoy:'throwFx',noise:'warn',tooClose:'deny',noDecoys:'deny',
       launch:'deny',hack:'success',agent:'caught',phone:'warn',
       timebonus:'click'};
     U.S.events.splice(0).forEach(function(e){
@@ -1358,7 +1454,10 @@
       U.waveEl.textContent=(b.phase==='agent'?'AGENT INBOUND':
         b.phase==='escape'?'JACK OUT':
         '⏱ '+Math.floor(t/60)+':'+('0'+(t%60)).slice(-2))+
-        ' · LINES '+b.hacked+'/'+b.lines.length;
+        ' · LINES '+b.hacked+'/'+b.lines.length+
+        ' · DECOY ×'+b.decoys;
+      if(U.decoyBtn){U.decoyBtn.textContent='DECOY ×'+b.decoys;
+        U.decoyBtn.disabled=b.decoys<=0;}
       U.waveEl.style.color=b.phase==='hack'&&b.timer<=15?
         '#ff6b60':'';
     }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT';
@@ -1793,6 +1892,30 @@
       .concat([{o:S.player,p:true}])
       .sort(function(a,b){return a.o.y-b.o.y;})
       .forEach(function(f){drawFighter(g,U,f.o,f.p);});
+    if(S.board4&&(S.board4.decoyProj||S.board4.decoyNoise)){
+      var pr=S.board4.decoyProj,nz=S.board4.decoyNoise;
+      g.save();
+      if(pr){
+        var dx=pr.x0+(pr.x1-pr.x0)*pr.t;
+        var dy=pr.y-70-Math.sin(pr.t*Math.PI)*90;
+        g.fillStyle='#ffd24a';g.beginPath();
+        g.arc(dx,dy,7,0,7);g.fill();
+        g.strokeStyle='rgba(255,210,74,.5)';g.lineWidth=2;
+        g.beginPath();g.arc(pr.x1,pr.y-6,16,0,7);g.stroke();
+      }
+      if(nz){
+        var pulse=.5+.5*Math.sin(S.time*9);
+        g.strokeStyle=nz.pull?'rgba(255,210,74,'+(.45+.45*pulse)+')':
+          'rgba(255,107,96,.55)';
+        g.lineWidth=3;
+        [18,34,50].forEach(function(r){
+          g.beginPath();g.ellipse(nz.x,nz.y-4,r+pulse*8,
+            (r+pulse*8)*.32,0,0,7);g.stroke();});
+        g.fillStyle='#ffd24a';g.beginPath();
+        g.arc(nz.x,nz.y-10,6,0,7);g.fill();
+      }
+      g.restore();
+    }
     U.sparks.forEach(function(s){
       g.globalAlpha=clamp(s.t/.28,0,1);g.fillStyle=s.color;
       g.fillRect(s.x-2,s.y-2,5,5);g.globalAlpha=1;
