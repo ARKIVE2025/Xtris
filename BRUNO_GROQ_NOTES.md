@@ -786,3 +786,50 @@ small/background, controls/HUD same feel, Write Access panels
 intro/outro DEV-only (female fight-upload no sunglasses).
 Mechanics/sprites/combat preserved. dev-fight 134/134.
 Real Board 4 wiring still D.L. call. Phone verdict pending.
+
+## 2026-12-16 21:39 CST - Cliff - Animation upgrade: REEVALUATE FIRST, no build yet
+
+Bruno: D.L. asked if animation can be upped (yes), then: "Create
+notes for bruno to do after thorough notes are proven with
+reevaluating." So: prove current state first, build nothing until
+D.L. approves scope from your reevaluation.
+
+STEP 1 - REEVALUATE AND REPORT IN NOTES (no code/art changes):
+- Inventory per character/action: exact current frame counts and
+  files (male/female Runner, Agent, enforcers, NPCs). Prove with
+  counts, not claims.
+- Where sliding/duplication is visible: one pose per state,
+  duplicated punch/grab/transform poses, female no true punch,
+  female crouch-rack missing, NPC idle/walk only.
+- Download/precache cost per art file now, and projected cost of
+  added frames. Can fight art lazy-load instead of precaching for
+  every player?
+- Phone performance headroom: frame budget at current sprite
+  counts/sizes; what added frames cost per board.
+- Missing frames list for: walk/run cycles, idle breathing,
+  punch/kick windup + follow-through, hurt/down/get-up, Agent
+  transform/chase, NPC walk. Minimum frames per action for
+  commercial feel, and which actions gain least (cut candidates).
+- Report options with cost (frames, KB, effort) in these notes.
+  WAIT for D.L. approval before building anything.
+
+STEP 2 - ONLY AFTER D.L. APPROVES SCOPE:
+- Order: Runners first (walk/run/idle), then fight actions, Agent,
+  enforcers, NPCs last.
+- Animation visual only: gameplay numbers, hitboxes, timing,
+  speeds unchanged. Feet anchor/scale locked to current.
+- One test contact sheet per character set approved before wiring.
+- Lazy-load fight art if Step 1 proves it feasible.
+- Targeted tests per change, full suite pre-push. D.L. phone
+  verdict required before calling any set done.
+
+LEAN MODE (D.L. Dec 16): minimize usage. Bruno builds, Cliff
+reviews/art/story. Batch decisions. One test image/sheet, then
+approve or one fix. Short bullet reports.
+
+BOARD 4 STATUS: your v125 wired approved Meridian bg, 2560
+scrolling world, spread terminals, small background doors,
+same-feel controls + fight buttons, Write Access panels DEV-only
+(6 complete, female sunglasses removed). Commercial-level bar
+stands. D.L. phone verdict pending. Real Board 4 story/Chair/
+reward wiring still D.L. call - do not wire beyond DEV test.

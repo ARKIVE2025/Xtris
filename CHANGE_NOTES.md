@@ -759,3 +759,19 @@ Each note should include:
 - Controls/HUD unchanged feel: same pad/buttons/multi-touch, fight buttons same style; movement speeds preserved. Mechanics preserved: 90s, 4x6s hack, knockdown +3s, Agent endgame, Cliff sprites/combat.
 - Write Access story panels wired DEV-test only: intro writing-code + fight-upload (selected Runner, female no-sunglasses version), outro developer-access on win. Approved lines only, Groq does not rewrite, v1 rescue out. Real Board 4 story/Chair/reward wiring still D.L. call.
 - Files: js/dev-fight.js, js/devtools.js, tests/dev-fight.test.js, index.html, sw.js, notes. dev-fight 134/134.
+
+## 2026-12-16 21:39 CST - Cliff - Animation upgrade reevaluation notes for Bruno (notes only)
+
+- D.L.: animation can be upped, but Bruno reevaluates/proves current
+  state first; no build until D.L. approves scope. Full instructions
+  in BRUNO_GROQ_NOTES.md (21:39 entry): frame inventory with counts,
+  sliding/duplication, precache cost + lazy-load check, phone
+  headroom, missing-frames list, costed options, wait for approval.
+- Proposed order after approval: Runners, fight actions, Agent,
+  enforcers, NPCs last. Visual only, numbers/hitboxes/timing locked.
+- Lean mode: Bruno builds, Cliff reviews/art/story, batch decisions,
+  one test sheet per set, targeted tests, short reports.
+- Board 4: Bruno v125 done in DEV test; D.L. phone verdict pending;
+  real wiring still D.L. call.
+- Notes only: no game code, version, or SW touched. Synced main at
+  Bruno v125 ce16b29 first; main re-checked before push.
