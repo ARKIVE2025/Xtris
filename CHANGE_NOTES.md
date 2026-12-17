@@ -775,3 +775,10 @@ Each note should include:
   real wiring still D.L. call.
 - Notes only: no game code, version, or SW touched. Synced main at
   Bruno v125 ce16b29 first; main re-checked before push.
+
+## 2026-12-16 21:45 CST - Bruno - v126 Board 4 server-floor background (ARKIVE2025/Xtris)
+
+- D.L. approved new long-wall server-floor background ("This is perfect"), replacing Meridian panorama in Board 4 DEV test. Source 2048x768 PNG 2.2MB optimized to 1600x600 WebP q76 (140KB; data-URI JS 187KB) at `assets/board4-background/board4-server-floor-bg-data.js`.
+- Drawn aspect-true at arena height, repeated across 2560 scrolling world (no stretch); image horizon/floor start ~57% matches ARENA horizon 302/520, lane feet on painted floor, depthScale .88-1.06. Terminals spread, mechanics/combat/sprites/story unchanged. Meridian bg no longer loaded/precached (411KB saved; net precache down ~234KB).
+- Animation reevaluation Step 1 report appended to BRUNO_GROQ_NOTES.md (report only, no animation build; awaiting D.L. scope approval).
+- Files: `assets/board4-background/board4-server-floor-bg-data.js`, `js/dev-fight.js`, `index.html`, `sw.js`, `tests/dev-fight.test.js`, notes. Version/cache v126. dev-fight 135/135 (previously unreachable bg/story test now runs), node --check clean. D.L. phone verdict pending.

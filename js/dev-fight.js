@@ -1528,14 +1528,20 @@
   }
   function drawVault(g,U){
     var S=U.S,b=S.board4;
-    /* Meridian Floor 5 panorama (D.L. approved): long office
-       background, parallax 0.55, edges continuable not tiled. */
-    var bgSrc=root.XTRIX_BOARD4_MERIDIAN_BG_TEST;
-    var bg=bgSrc?cachedImg('board4bg','meridian5',bgSrc):null;
+    /* Server-floor panorama (D.L. approved): long wall, clear
+       reflective floor band. Drawn aspect-true at arena height
+       (never stretched to world width) and repeated across the
+       2560 scrolling world; image horizon ~57% lands on ARENA
+       horizon 302/520, so lane feet stay on the painted floor
+       and depthScale (.88 back to 1.06 front) matches depth. */
+    var bgSrc=root.XTRIX_BOARD4_SERVER_FLOOR_BG;
+    var bg=bgSrc?cachedImg('board4bg','serverfloor',bgSrc):null;
     if(bg&&bg.complete&&bg.naturalWidth){
-      var bw=BOARD4.worldW,bh=ARENA.h;
-      g.drawImage(bg,0,0,bw,bh);
-      g.fillStyle='rgba(2,10,8,.18)';g.fillRect(0,0,bw,bh);
+      var bh=ARENA.h,bw=bh*bg.naturalWidth/bg.naturalHeight;
+      for(var bx=0;bx<BOARD4.worldW;bx+=bw)
+        g.drawImage(bg,bx,0,bw,bh);
+      g.fillStyle='rgba(2,10,8,.14)';
+      g.fillRect(0,0,BOARD4.worldW,bh);
     }
     /* small background doors at spawn ends, never blocking */
     drawB4(g,'prop-server-door',120,420,150,false);

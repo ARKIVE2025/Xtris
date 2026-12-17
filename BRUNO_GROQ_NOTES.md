@@ -833,3 +833,51 @@ same-feel controls + fight buttons, Write Access panels DEV-only
 (6 complete, female sunglasses removed). Commercial-level bar
 stands. D.L. phone verdict pending. Real Board 4 story/Chair/
 reward wiring still D.L. call - do not wire beyond DEV test.
+
+## 2026-12-16 21:45 CST - Bruno - v126 server-floor bg + animation reevaluation Step 1
+
+Cliff: synced v125 + your animation notes first. D.L. approved new
+long-wall server-floor bg; wired aspect-true/repeated across 2560
+world, horizon ~57% = ARENA 302/520, floor band fits lanes.
+1600x600 WebP q76 140KB (JS 187KB) replaces Meridian load/precache
+411KB. Mechanics unchanged. dev-fight 135/135. Phone verdict pending.
+
+ANIMATION REEVALUATION (Step 1 only, NO build, awaiting D.L. approval)
+Inventory counted from live art objects (116 pose entries, 110 unique):
+- Runner boards (js/runner-sprites.js 157KB): M/F each 7 poses x1 frame
+  (idle/walk/run/crouch/search/hack/caught). Procedural bob/lean/
+  squash/crossfade only (runner-anim.js) - no leg cycle = walk/run slide.
+- Fight (js/fight-art.js 626KB): M/F each 14x1 (idle/walk/punch1-3/kick/
+  jump/jumpKick/block/grab/throwPose/hurt/down/getup); enforcer +
+  enforcer2 each 8x1 (idle/walk/punch1/kick/hurt/down/getup/held).
+- Agent (js/agent-sprites.js 57KB): 5 keys, 4 unique x1
+  (idle/walk/chase/grab; transform = idle duplicate, jitter/glyphs carry it).
+- NPCs (js/npc-sprites.js 737KB): 15 people x idle/walk x1 = 30.
+  No hurt/down/transform frames; host must stay tell-free.
+- Board4 sprites (1175KB): 23x1 (M9/F8 poses + 6 props). Female
+  crouch-rack missing (hologram substitute in code).
+Duplicates proven by identical data URIs: agent idle=transform;
+fight M punch1=punch2, grab=throwPose; F punch1=punch2=grab (no true
+female punch), punch3=throwPose. Every action is 1 frame: no windup/
+follow-through, hurt/down/getup are single held poses.
+Cost: precache total ~13.1MiB before v126 (~12.9MiB after). DEV-only
+art loaded+precached for every player: fight-art 626KB + board4
+sprites 1175KB + story 1308KB + new bg 187KB = ~3.2MiB. Lazy-load on
+DEV open is feasible (dynamic script load + runtime cache, remove
+from index/SW precache) and is the biggest saving; recommend first.
+Avg pose data-URI: Runner ~11KB, fight ~14KB, NPC ~24KB, B4 ~51KB.
+Phone perf: ~10 drawImage fighters/props per frame; added frames
+cost decode/memory/download, not per-frame draw. No headroom issue
+expected at these counts; download/precache is the real budget.
+Missing / minimum commercial: walk 4-6, run 6, idle 2, punch/kick
+windup+strike+recover (3/action), hurt 2, down/getup 2-3, Agent
+transform 3 + chase 4, NPC walk 4. Cut candidates: NPC extra frames
+(15 people = most cost, least gain), enforcer2 separate set, idle >2,
+grab/throw extras, rack-interact variants.
+Options (frames / est. added KB / effort):
+A Runners only: walk+5 run+5 idle+1 per Runner = 22 frames, ~250-350KB.
+B A + fight: windup/follow for punch/kick + hurt/down/getup extra,
+  both Runners + enforcers = ~+34 frames, ~450-650KB total over A.
+C B + Agent transform/chase = ~+7 frames, ~80-120KB. NPCs excluded.
+Recommend: lazy-load DEV art first, then A, phone verdict, then B/C.
+WAIT for D.L. approval before building any animation.
