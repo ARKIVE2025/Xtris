@@ -986,3 +986,11 @@ Each note should include:
 - Cliff remains notes/review only unless D.L. separately confirms a Cliff build after the lean reminder. No Cliff code change here.
 - Bruno: check Cliff's work and improve if needed; report checked/changed/left alone, targeted tests + full pre-push, exact version/link, D.L. phone verdict required.
 - Files touched by Cliff: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. No code/version/SW change. Tests: none (notes only).
+
+## 2026-12-17 16:27 CST - Cliff - v144 FLOW/TAKEDOWN feedback fix (ARKIVE2025/Xtris)
+
+- Routing correction: D.L. chose Cliff after the lean reminder and explicitly approved edit/test/push after the execution-risk warning. The 16:24/16:25 notes telling Bruno to fix are superseded for this fix; Bruno: check Cliff's v144 work, improve if needed, report checked/changed/left alone.
+- Root causes: TAKEDOWN silently returned while blocking/mid-move; BROKEN too far/wrong lane wrongly said BREAK STRUCTURE FIRST; FLOW/TAKEDOWN taps silent during wave-clear/won/lost/paused; ready class had no CSS; Board 4 never explained FLOW unlock; TAKEDOWN label cramped.
+- Fix: every FLOW/TAKEDOWN tap banners the reason/next step (FLOW ON/OFF, structure %, BROKEN get closer/same lane, release BLOCK, finish move, wave/state/paused, Board 4 unlocks after Board 4/basic fight here) plus tap flash. Ready = bright green glow, unavailable dimmed but never disabled, TAKEDOWN! when ready, smaller nowrap label. Short arena tutorial hint; Board 4 hint explains unlock. Numbers, FLOW-after-Board-4, basic Board 4 fighting, controls/feel unchanged.
+- Files: js/dev-fight.js, css/main.css, index.html, sw.js, js/devtools.js, tests/dev-fight.test.js, notes. Version/cache v144.
+- Tests: dev-fight 191/191 (12 new silent-path/feedback checks), board-visibility 29/29, npc-ui 154/154, capability 65/65. Full suite run; remaining failures are the pre-existing stale list (verified gate-load/devtools identical on clean v143 base). Entry gate checked: fresh + remembered unlock both remove gate/rain/backdrop. D.L. phone verdict required.

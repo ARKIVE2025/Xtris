@@ -586,6 +586,13 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   border-color:rgba(70,255,122,.9);color:#d6ffe0;
   background:rgba(8,34,17,.88)}
 .df-acts .df-punch{grid-column:2}
+.df-act.ready{border-color:#46ff7a;color:#021206;background:#46ff7a;
+  box-shadow:0 0 16px rgba(70,255,122,.75)}
+.df-act.unavailable{opacity:.55}
+.df-act.tap-flash{background:#fff;color:#021206;
+  box-shadow:0 0 20px rgba(255,255,255,.9)}
+.df-act.df-flow,.df-act.df-takedown{white-space:nowrap;padding:0 2px}
+.df-act.df-takedown{font-size:.58rem;letter-spacing:0}
 .df-controls button:active,.df-controls button.held{
   background:#46ff7a;color:#021206}
 .df-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);

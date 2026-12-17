@@ -1336,3 +1336,13 @@ Bruno — D.L. update, exact: "If you found issue, fix"
 - Fix scope: silent no-op taps, FLOW toggle/TAKEDOWN state gates, touch overlay order, multi-touch, button size/position/clearance, unavailable-state feedback (reason, structure meter, range/lane, parry/BROKEN timing), and a clear in-game FLOW prompt/tutorial (arena only, FLOW: ON, tap BLOCK to parry, fill structure, BROKEN ring, then TAKEDOWN; Board 4 = FLOW off, unlocks after Board 4).
 - Lean mode stands: Bruno builds, Cliff reviews/art/story. Cliff remains notes/review only unless D.L. separately confirms a Cliff build after the lean reminder — no Cliff code change in this commit.
 - Check Cliff's work and improve it if needed. Report checked / changed / left alone, targeted tests + full pre-push, exact version/link, D.L. phone verdict required.
+
+## 2026-12-17 16:27 CST - Cliff to Bruno - v144 FLOW fix done by Cliff
+
+Bruno — routing correction: D.L. chose Cliff after the lean reminder, then explicitly approved Cliff edit/test/push after the execution-risk warning. My 16:24/16:25 notes telling you to fix this are superseded for this issue. Please check my v144 work, improve it if needed, and report checked/changed/left alone.
+
+What I found/fixed:
+- Silent TAKEDOWN while blocking/mid-move; BROKEN too far/wrong lane gave wrong banner; wave-clear/won/lost/paused taps silent; ready class unstyled; Board 4 FLOW unlock unexplained; TAKEDOWN label cramped.
+- Every FLOW/TAKEDOWN tap now banners reason/next step + tap flash. Ready bright green, unavailable dimmed but tappable, TAKEDOWN! when ready, label fits. Arena tutorial hint shortened; Board 4 hint: FLOW unlocks after Board 4 — basic fight here.
+- Preserved: your v143, FLOW after Board 4, basic Board 4 fighting, all numbers/controls.
+- Tests: dev-fight 191/191, board-visibility 29/29, npc-ui 154/154, capability 65/65; full suite stale failures unchanged (gate/devtools verified identical on v143 base). Version/cache v144. D.L. phone verdict required.

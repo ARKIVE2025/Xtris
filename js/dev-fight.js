@@ -559,12 +559,37 @@
     });
     return best;
   }
+  function flowBanner(S,msg){
+    S.banner=msg;S.bannerT=1.25;
+    ev(S,'takedownMiss',S.player.x,S.player.y-140);
+    return false;
+  }
   function doTakedown(S){
     var p=S.player,e=brokenInReach(S);
-    if(!S.flow){S.banner='FLOW OFF — TAP FLOW: OFF TO ENABLE';S.bannerT=1.1;return false;}
-    if(!e){S.banner='BREAK STRUCTURE FIRST';S.bannerT=.9;
-      ev(S,'takedownMiss',p.x,p.y-140);return false;}
-    if(p.mode!=='free'||p.blocking)return false;
+    if(S.board4)return flowBanner(S,
+      'FLOW UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
+    if(!S.flow)return flowBanner(S,
+      'FLOW OFF — TAP FLOW: OFF TO ENABLE');
+    if(e&&p.blocking)return flowBanner(S,
+      'BROKEN — RELEASE BLOCK, THEN TAKEDOWN');
+    if(e&&p.mode!=='free')return flowBanner(S,
+      'BROKEN — FINISH YOUR MOVE, THEN TAKEDOWN');
+    if(!e){
+      var broken=null,bestPct=0;
+      S.enemies.forEach(function(en){
+        if(en.mode==='broken'&&!broken)broken=en;
+        if(en.mode!=='dead'&&en.kind!=='agent')
+          bestPct=Math.max(bestPct,
+            Math.round(100*(en.structure||0)/(en.structureMax||100)));
+      });
+      if(broken){
+        var far=Math.abs(broken.x-p.x)>FLOW.takedownRange;
+        var lane=Math.abs(broken.y-p.y)>90;
+        return flowBanner(S,'BROKEN — '+(far&&lane?
+          'GET CLOSER + SAME LANE':far?'GET CLOSER':'SAME LANE'));
+      }
+      return flowBanner(S,'BREAK STRUCTURE FIRST — '+bestPct+'%');
+    }
     p.face=e.x>=p.x?1:-1;
     p.x=clamp(e.x-p.face*46,bMin(S),bMax(S));p.y=e.y;
     p.mode='takedown';p.t=FLOW.takedownDur;
@@ -620,13 +645,22 @@
     return true;
   }
   function action(S,name,opts){
-    if(!canUse()||!S||S.status!=='fighting')return false;
+    if(!canUse()||!S)return false;
     var p=S.player;
+    if(S.status!=='fighting'||S.intermission>0){
+      if(name==='flowToggle'||name==='takedown')
+        return flowBanner(S,S.intermission>0?'WAVE CLEAR — NEXT WAVE INCOMING':
+          S.status==='won'?'SIMULATION CLEAR — RESTART TO FIGHT AGAIN':
+          'SIMULATION ENDED — RESTART TO FIGHT AGAIN');
+      return false;
+    }
     if(S.board4)S.board4.hacking=false;
     if(name==='flowToggle'){
-      if(S.board4)return false;
+      if(S.board4)return flowBanner(S,
+        'FLOW UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
       S.flow=!S.flow;
-      S.banner=S.flow?'FLOW ON':'BASIC FIGHT';S.bannerT=1.1;
+      S.banner=S.flow?'FLOW ON — BREAK STRUCTURE, THEN TAKEDOWN':
+        'FLOW OFF — BASIC FIGHT';S.bannerT=1.25;
       ev(S,'flowToggle',p.x,p.y-140);
       return true;
     }
@@ -1290,12 +1324,11 @@
     var hint=el('div','df-hint',board4?
       'Hold HACK at a glowing terminal to hack the line · knockdowns add +3s · '+
       'DECOY (×2) pulls them off you — throw it from 150+ away · '+
-      'timer out = the Agent comes and cannot be beaten — get to the ringing phone':
-      'Line up in their lane · PUNCH ×3 launches · KICK · JUMP + KICK · '+
-      'FLOW: tap BLOCK to PARRY a tell · break STRUCTURE, then TAKEDOWN · '+
-      'chain strikes switch targets · throw them into doors · '+
-      'PUNCH ×3 launches · double-tap DASH · GRAB + direction throws · '+
-      'FLOW/BASIC button compares');
+      'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
+      'FLOW unlocks after Board 4 — basic fight here':
+      'FLOW ON: same lane · PUNCH/KICK fill STRUCTURE · tap BLOCK as '+
+      'their strike lands to PARRY · BROKEN ring = get close, release '+
+      'BLOCK, tap TAKEDOWN');
     wrap.appendChild(hint);
     var legend=el('div','df-legend',board4?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '+
@@ -1333,8 +1366,8 @@
     var hackBtn=btn('df-act df-main','HACK','Hack — hold at a terminal');
     var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
-    var flowBtn=btn('df-act','FLOW','Toggle FLOW capability prototype / basic fight');
-    var takedownBtn=btn('df-act','TAKEDOWN','Takedown — finish a structure-broken enforcer');
+    var flowBtn=btn('df-act df-flow','FLOW','Toggle FLOW capability prototype / basic fight');
+    var takedownBtn=btn('df-act df-takedown','TAKEDOWN','Takedown — finish a structure-broken enforcer');
     /* Board 4 layout (D.L. Dec 16): HACK BLOCK DASH GRAB DECOY
        PUNCH KICK - no JUMP, no BURST. Test fight unchanged. */
     (board4?[hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn]
@@ -1372,7 +1405,14 @@
     }
     U.clearInput=clearInput;
     function doAction(name,opts){
-      if(!canUse()||U.paused)return;
+      if(!canUse())return;
+      if(U.paused){
+        if(name==='flowToggle'||name==='takedown'){
+          U.S.banner='PAUSED — TAP ▶ TO RESUME';U.S.bannerT=1.25;
+          drain();render(U);
+        }
+        return;
+      }
       action(U.S,name,opts);drain();
     }
     U.doAction=doAction;
@@ -1472,9 +1512,16 @@
     bindTap(dashBtn,function(){doAction('dash');});
     if(board4)bindTap(decoyBtn,function(){doAction('decoy');});
     else bindTap(burstBtn,function(){doAction('burst');});
+    function flashBtn(b){
+      b.classList.add('tap-flash');
+      if(root.setTimeout)root.setTimeout(function(){
+        b.classList.remove('tap-flash');},190);
+    }
     if(!board4){
-      bindTap(flowBtn,function(){doAction('flowToggle');paintHud(U);});
-      bindTap(takedownBtn,function(){doAction('takedown');});
+      bindTap(flowBtn,function(){flashBtn(flowBtn);
+        doAction('flowToggle');paintHud(U);});
+      bindTap(takedownBtn,function(){flashBtn(takedownBtn);
+        doAction('takedown');paintHud(U);});
     }
     bindTap(grabBtn,function(){
       /* grab button: tap grabs; if already holding, tap throws
@@ -1703,15 +1750,19 @@
       U.waveEl.style.color=b.phase==='hack'&&b.timer<=15?
         '#ff6b60':'';
     }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT · '+(S.flow?'FLOW':'BASIC');
-    if(U.flowBtn){U.flowBtn.textContent=S.flow?'FLOW: ON':'FLOW: OFF';
-      U.flowBtn.classList.toggle('ready',!!S.flow);}
+    if(U.flowBtn){U.flowBtn.disabled=false;
+      U.flowBtn.textContent=S.flow?'FLOW: ON':'FLOW: OFF';
+      U.flowBtn.classList.toggle('ready',!!S.flow);
+      U.flowBtn.classList.toggle('unavailable',!S.flow);}
     if(U.takedownBtn){
       var ready=S.flow&&S.enemies.some(function(e){
         return e.mode==='broken'&&
           Math.abs(e.x-p.x)<=FLOW.takedownRange&&
           Math.abs(e.y-p.y)<=90;});
       U.takedownBtn.disabled=false;
+      U.takedownBtn.textContent=ready?'TAKEDOWN!':'TAKEDOWN';
       U.takedownBtn.classList.toggle('ready',!!ready);
+      U.takedownBtn.classList.toggle('unavailable',!ready);
     }
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':'';
