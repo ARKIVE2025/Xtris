@@ -45,10 +45,10 @@ ok(S.office01.idle.src!==S.office01.walk.src,'idle and walk differ');
    flat slots only in back lane, Security 01 front on Floor 9 (id 2) */
 [1,2,3,4].forEach(id=>{
   const c=N.CAST[id],painted=c.filter(Boolean);
-  ok(c.length===7&&painted.length===5,'floor '+id+' 5 of 7 painted');
+  ok(c.length===10&&painted.length===5,'floor '+id+' 5 of 10 painted (v137 denser, no clones)');
   ok(new Set(painted).size===5,'floor '+id+' no duplicate person');
   ok([1,3,5].every(i=>c[i]),'floor '+id+' front lane painted');
-  ok(c.every((k,i)=>k||i%2===0),'floor '+id+' flat only back lane');
+  ok(c.every((k,i)=>k||i%2===0||i>=7),'floor '+id+' flat only back lane + new slots');
   ok(painted.includes('security01'),'floor '+id+' guard patrols');});
 ok(N.CAST[2][1]==='security01','Security 01 front lane on Floor 9');
 ok(N.castFor(1,1)==='office01'&&N.castFor(99,1)==='office01','stable cast + fallback floor');
@@ -81,7 +81,7 @@ ok((game.match(/XtrixNpc\.draw/g)||[]).length===1,'host and worker share one dra
 ok(game.includes("codeVision.on?((A&&w===A.host)?'host':'green'):null"),'no tell before CODE');
 ok(game.includes("w.moving?'walk':'idle'")&&game.includes('0.95:1')&&
   game.includes('BACK_GROUND:GROUND')&&game.includes('if(!painted)drawFigure'),'lanes/poses/fallback');
-ok(game.includes('workers:7')===false&&game.includes('var n=LV.workers||7'),'spawn count untouched');
+ok(game.includes('var n=LV.workers||10'),'v137 Board1 denser: 10 workers/floor');
 ['speed:42+Math.random()*26','function pickHost','A.state===\'glitch\''].forEach(t=>
   ok(game.includes(t),'Board1 unchanged: '+t));
 

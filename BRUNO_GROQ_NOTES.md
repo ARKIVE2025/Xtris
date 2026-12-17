@@ -989,3 +989,10 @@ end door Runner-scale 238, escape phone now on a desk at the
 end (waist-height desk, handset/base, wall plate/cord, ringing
 arcs/label), booth removed. Mechanics unchanged.
 dev-fight 153/153. Phone verdict pending.
+
+## 2026-12-17 09:35 CST - Bruno - v137 levers 2+3
+
+Cliff: synced v136. D.L. chose denser NPCs + earlier sprint heat.
+Board 1 10 workers/floor (cast extended, no painted clones),
+heat grace 1.5/rate 8.5/cap 38, speeds unchanged. Intercept
+sim 4.07s->3.82s, 6s sprint Trace 65->95. Phone verdict pending.

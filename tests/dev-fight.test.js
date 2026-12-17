@@ -531,18 +531,18 @@ function board4(){
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v136 on title and intro',idx.includes('id="titleVersion">v136<')&&
-  idx.includes('VERSION v136'));
-T('v136 cache',sw.includes("var CACHE='jack-in-v136'"));
+T('v137 on title and intro',idx.includes('id="titleVersion">v137<')&&
+  idx.includes('VERSION v137'));
+T('v137 cache',sw.includes("var CACHE='jack-in-v137'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=136')&&
-  dev.indexOf('js/fight-art.js?v=136')<dev.indexOf('js/dev-fight.js?v=136')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=137')&&
+  dev.indexOf('js/fight-art.js?v=137')<dev.indexOf('js/dev-fight.js?v=137')&&
   sw.includes('isDev'));
-T('changed files v136',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=136'))&&
-  idx.includes('css/main.css?v=136')&&!idx.includes('?v=135'));
+T('changed files v137',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=137'))&&
+  idx.includes('css/main.css?v=137')&&!idx.includes('?v=136'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -580,9 +580,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=136')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=136')<
-    dev.indexOf('js/dev-fight.js?v=136'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=137')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=137')<
+    dev.indexOf('js/dev-fight.js?v=137'));
 T('board4 sprite wiring: kicks hack racks door, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -598,8 +598,8 @@ T('board4: no start door, end door Runner-scale, desk phone',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=136')&&
-  dev.includes('story-images-data.js?v=136')&&
+  dev.includes('board4-server-floor-bg-data.js?v=137')&&
+  dev.includes('story-images-data.js?v=137')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));

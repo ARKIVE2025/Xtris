@@ -14,10 +14,10 @@ window.XtrixNpc=(function(){
      Office 04/06/07 exist; every front-lane person is painted.
      Security 01 patrols every floor and is front-lane on Floor 9. */
   var CAST={
-    1:[null,'office01','office03','office02',null,'office05','security01'],
-    2:[null,'security01','office02','office01',null,'office03','office05'],
-    3:['office02','office03',null,'security01','office05','office01',null],
-    4:['security01','office05',null,'office01','office03','office02',null]};
+    1:[null,'office01','office03','office02',null,'office05','security01',null,null,null],
+    2:[null,'security01','office02','office01',null,'office03','office05',null,null,null],
+    3:['office02','office03',null,'security01','office05','office01',null,null,null,null],
+    4:['security01','office05',null,'office01','office03','office02',null,null,null,null]};
   var imgs={},tints={};
   function castFor(floorId,slot){var c=CAST[floorId]||CAST[1];return c[slot%c.length]||null;}
   function image(key,pose){

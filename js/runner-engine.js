@@ -20,9 +20,11 @@
        stay, so hide grace and the full 4.5s trap keep their windows. */
     agentChase:297,agentHunted:216,
     traceBase:0.5,traceWorking:1.7,traceSprint:0.9,traceCode:1.5,
-    /* Sprint heat (D.L.): short bursts fine; sustained sprinting
-       spikes Trace hard so nobody sprints a whole board past him. */
-    sprintGrace:2.0,sprintHeatRate:7,sprintHeatMax:34,sprintCoolRate:2.5,
+    /* Sprint heat (D.L. Dec 17: bites earlier, levers 2+3): 1.5s
+       grace so short bursts stay cheap (~4 Trace at 2s), then heat
+       ramps 8.5/s to 38 cap - sustained sprint ~95 Trace by 6s,
+       hunted ~6.2s (was ~7.1s). Speeds unchanged. */
+    sprintGrace:1.5,sprintHeatRate:8.5,sprintHeatMax:38,sprintCoolRate:2.5,
     traceCamera:5.5,cameraRange:72,cameraSweep:150,cameraRate:0.7,
     hackTime:2.4,searchTime:2.1,workDecay:0.18,interactRange:72,
     codeMax:100,codeStart:25,codeDrain:25,codeRecharge:8,

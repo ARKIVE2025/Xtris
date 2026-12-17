@@ -336,13 +336,14 @@ T('chase/Trace/heat/intercept/decoy numbers unchanged',
   E.RULES.hideBypassDist===560&&E.dashLimit({trace:0})===1400&&
   Math.abs(E.dashLimit({trace:100})-430)<0.01&&E.RULES.touchDist===30&&
   [1,2,3,4].map(i=>E.tune({floor:i}).sight).join()=== '320,340,370,350'&&
-  E.RULES.traceBase===0.5&&E.RULES.traceSprint===0.9);
+  E.RULES.traceBase===0.5&&E.RULES.traceSprint===0.9&&
+  E.RULES.sprintGrace===1.5&&E.RULES.sprintHeatRate===8.5&&E.RULES.sprintHeatMax===38);
 T('grates/switchboard/Capability wiring kept',
   b3src.includes("trap:'place'")&&b3src.includes('nearestGrate')&&
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes('completeBoard(3)'));
-T('v131 version/cache',idx.includes('VERSION v134')&&sw.includes('jack-in-v134')&&
-  idx.includes('js/board3.js?v=134')&&idx.includes('js/npc-sprites.js?v=134'));
+T('v131 version/cache',idx.includes('VERSION v137')&&sw.includes('jack-in-v137')&&
+  idx.includes('js/board3.js?v=137')&&idx.includes('js/npc-sprites.js?v=137'));
 
 
 /* --- v131: NPC geometry after cycle install (D.L. Dec 16) --- */

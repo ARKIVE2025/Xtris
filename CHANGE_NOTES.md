@@ -858,3 +858,12 @@ Each note should include:
 - Removed start (left) server door. End door only, Runner-scale 238 tall at back wall (was 150 both ends). Escape phone: booth sprite + mismatched outline removed; drawn desk at end (top at Runner waist ~104 of ~232), phone base/handset on desk, wall plate + coiled cord, ringing shake/arcs + JACK OUT/PHONE label readable. Mechanics/timer/Agent/terminals/phone trigger unchanged.
 - Files: `js/dev-fight.js`, `index.html`, `sw.js`, `js/devtools.js`, `tests/dev-fight.test.js`, notes. Version/cache v136.
 - Tests: dev-fight 153/153 (new no-start-door/desk-phone check, version strings updated), node --check clean. Cliff: synced v135 first, nothing else changed. D.L. phone verdict pending.
+
+## 2026-12-17 09:35 CST - Bruno - v137 denser Board 1 + earlier sprint heat (ARKIVE2025/Xtris)
+
+- D.L. chose levers 2+3 (not host placement): he can still speed through boards before an Agent appears.
+- Lever 2: Board 1 workers 7 -> 10/floor all floors (matches Board 3), 3 new distinct flat looks, NPC cast arrays extended to 10 slots with flat new slots so no painted clones. Board 3 stays 10 unique/floor.
+- Lever 3: sprint heat grace 2.0 -> 1.5s, rate 7 -> 8.5, cap 34 -> 38. Trace curve sprint-only: 2s ~4 (burst cheap), 4s 32, 6s 95, hunted ~6.2s (was 2s 3 / 4s 20 / 6s 65 / hunted ~7.1s). Speeds 182/296/297/216 unchanged, decoy/hide exemptions + earned last stretch kept.
+- Sim continuous sprint: intercept 4.07s/1204px/trace21 -> 3.82s/1130px/trace28 every Board 1 floor + Board 3; caught ~5.2-5.6s.
+- Tests: sprint-intercept 48/48, board3-npcs 129/129, npc-ui 154/154, dev-fight 153/153. runner-engine 36/37 pre-existing stale Freed-shove expectation (v131 removed shove). D.L. phone verdict required.
+- Files: js/runner-engine.js, js/game.js, js/npc-sprites.js, levels/level1-4.js, index.html, sw.js, js/devtools.js, tests, notes. Cliff: synced v136 first.

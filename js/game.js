@@ -166,10 +166,13 @@
     {coat:'#5a4632',pants:'#262019',skin:'#6e452a',hair:'#0d0d0d'},
     {coat:'#39413a',pants:'#1a1e1a',skin:'#e8c39a',hair:'#6b6b6b'},
     {coat:'#2c3e50',pants:'#181d24',skin:'#c98e64',hair:'#1a120b'},
-    {coat:'#4a3a5a',pants:'#201a26',skin:'#e0ac82',hair:'#0d0d0d'}];
+    {coat:'#4a3a5a',pants:'#201a26',skin:'#e0ac82',hair:'#0d0d0d'},
+    {coat:'#274b63',pants:'#18222a',skin:'#c98e64',hair:'#2a1c10'},
+    {coat:'#5a3a2c',pants:'#26201c',skin:'#8a5a3b',hair:'#101010'},
+    {coat:'#3a4a5a',pants:'#1c2226',skin:'#e8c39a',hair:'#3a2a1a'}];
   function spawnWorkers(){
     workers=[];
-    var n=LV.workers||7;
+    var n=LV.workers||10; /* D.L. Dec 17 lever 2: denser floors, 10 like Board 3 */
     for(var i=0;i<n;i++){
       var x=420+(WORLD-700)*(n===1?0.5:i/(n-1))+(Math.random()*120-60);
       workers.push({x:Math.max(360,Math.min(WORLD-140,x)),dir:Math.random()<0.5?-1:1,

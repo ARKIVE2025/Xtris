@@ -6,7 +6,7 @@ var LEVEL1={
   world:4140,startX:220,escapeX:64,elevatorX:4070,exit:'elevator',
   objective:'search',item:'KEYCARD',findText:'◎ FIND KEYCARD',
   doneText:'▣ KEYCARD ✓ → ELEVATOR ▶',operator:'Keycard in hand. Elevator is yours.',
-  workers:7,hackTraceCut:22,
+  workers:10,hackTraceCut:22,
   theme:{wall:'#0c1610',wall2:'#16281a',floor:'#1c261d',accent:'#46ff7a',win:'city',light:'rgba(210,255,220,.16)'},
   rooms:[[150,'RECEPTION'],[800,'CUBICLES'],[1650,'GLASS OFFICE'],[2450,'SERVER'],[3150,'BREAK'],[3800,'LIFT']],
   spots:[
