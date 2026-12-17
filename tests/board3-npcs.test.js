@@ -342,8 +342,8 @@ T('grates/switchboard/Capability wiring kept',
   b3src.includes("trap:'place'")&&b3src.includes('nearestGrate')&&
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes('completeBoard(3)'));
-T('v131 version/cache',idx.includes('VERSION v138')&&sw.includes('jack-in-v138')&&
-  idx.includes('js/board3.js?v=138')&&idx.includes('js/npc-sprites.js?v=138'));
+T('v131 version/cache',idx.includes('VERSION v139')&&sw.includes('jack-in-v139')&&
+  idx.includes('js/board3.js?v=139')&&idx.includes('js/npc-sprites.js?v=139'));
 
 
 /* --- v131: NPC geometry after cycle install (D.L. Dec 16) --- */

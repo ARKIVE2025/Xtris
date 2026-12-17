@@ -601,15 +601,37 @@
        scrolling 1:1 with the camera. Flat corridor stays as the
        fallback until the embedded WebP decodes. */
     var ra=RUN_ART[run.floor.id]||RUN_ART[1],bg=b3Img(ra.key);
+    var reduced=!!(root.matchMedia&&
+      root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(bg){
+      /* Parallax (D.L. approved, Cliff plan): each floor painting
+         splits at its natural breaks — ceiling/chandeliers far
+         0.32, window wall/wainscot mid 0.70, floor exact 1.0 with
+         the Runner's feet — mirrored tiles, feathered seams, no
+         fake whole-background slide. Reduced motion: all 1.0. */
       var bh=470,bw=bh*bg.naturalWidth/bg.naturalHeight;
-      var first=Math.floor(cam/bw);
-      for(var ti=first;ti*bw<cam+W;ti++){
-        var tx=ti*bw-cam;
-        if(Math.abs(ti%2)===1){g.save();g.translate(tx+bw,0);g.scale(-1,1);
-          g.drawImage(bg,0,ra.y,bw,bh);g.restore();}
-        else g.drawImage(bg,tx,ra.y,bw,bh);
-      }
+      [[0,.15,.32],[.15,.80,.70],[.80,1,1]].forEach(function(band){
+        var f=reduced?1:band[2],off=cam*f;
+        var sy=band[0]*bg.naturalHeight,
+            sh=(band[1]-band[0])*bg.naturalHeight;
+        var dy=ra.y+band[0]*bh,dh=(band[1]-band[0])*bh;
+        var first=Math.floor(off/bw)-1;
+        for(var ti=first;ti*bw-off<W+bw;ti++){
+          var tx=ti*bw-off;
+          if(Math.abs(ti%2)===1){g.save();g.translate(tx+bw,0);
+            g.scale(-1,1);
+            g.drawImage(bg,0,sy,bg.naturalWidth,sh,0,dy,bw,dh);
+            g.restore();}
+          else g.drawImage(bg,0,sy,bg.naturalWidth,sh,tx,dy,bw,dh);
+        }
+      });
+      [.15,.80].forEach(function(seam){
+        var sy2=ra.y+seam*bh,gr=g.createLinearGradient(0,sy2-6,0,sy2+6);
+        gr.addColorStop(0,'rgba(1,8,5,0)');
+        gr.addColorStop(.5,'rgba(1,8,5,.34)');
+        gr.addColorStop(1,'rgba(1,8,5,0)');
+        g.fillStyle=gr;g.fillRect(0,sy2-6,W,12);
+      });
       /* ground contact shadow + top/bottom cinematic falloff */
       var fg=g.createLinearGradient(0,0,0,H);
       fg.addColorStop(0,'rgba(0,3,2,.55)');fg.addColorStop(.22,'rgba(0,3,2,0)');
@@ -617,9 +639,11 @@
       g.fillStyle=fg;g.fillRect(0,0,W,H);
       g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,H-90,W,3);
     }else{
-      /* hotel corridor: columns, doors, sconces */
+      /* hotel corridor fallback: columns/doors/sconces are the
+         mid layer (0.70); carpet below stays exact 1.0 */
       for(var wx=80;wx<run.world;wx+=260){
-        var sx=wx-cam;if(sx<-160||sx>W+160)continue;
+        var sx=wx-(reduced?cam:cam*.70);
+        if(sx<-160||sx>W+160)continue;
         g.fillStyle='rgba(20,70,45,.85)';g.fillRect(sx,60,26,H-150);
         g.fillStyle='rgba(255,200,110,.9)';
         g.beginPath();g.arc(sx+13,110,7,0,7);g.fill();
@@ -849,6 +873,22 @@
       run.cams.forEach(function(c){node(c.x,84,'#ff3b30','CAM');});
       node(run.doorX,ry-110,'rgba(255,179,64,.85)','MAINTENANCE',!run.patched);
       node(run.phoneX,ry-100,'#ffb340','ESCAPE',true);
+    }
+    if(!reduced){
+      /* Foreground parallax 1.22: sparse pillar edges at the
+         screen edges only, fading before they can cover people,
+         prompts or controls. Canvas only — never blocks taps. */
+      for(var fi=0;fi<4;fi++){
+        var span=W+480;
+        var fx=((fi*980-cam*1.22)%span+span)%span-240;
+        var edge=Math.min(fx,W-fx);
+        if(edge>80)continue;
+        var fa=.32*Math.max(0,1-edge/80);
+        g.fillStyle='rgba(2,8,6,'+fa+')';
+        g.fillRect(fx-16,0,32,H);
+        g.fillStyle='rgba(255,200,110,'+(fa*.45)+')';
+        g.fillRect(fx+(fx<W/2?14:-16),0,2,H);
+      }
     }
     /* prompts — Level 1's single boxed prompt over the Runner */
     var pTerm=run.hidden?null:nearTerm(run),promptTxt=null;

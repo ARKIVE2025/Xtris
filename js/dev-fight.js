@@ -1649,16 +1649,42 @@
     var bgSrc=root.XTRIX_BOARD4_SERVER_FLOOR_BG;
     var bg=bgSrc?cachedImg('board4bg','serverfloor',bgSrc):null;
     if(bg&&bg.complete&&bg.naturalWidth){
+      /* Parallax (D.L. approved, Cliff plan): the baked painting
+         splits at its natural horizontal breaks — ceiling/far
+         racks 0.32, glass wall/rack row 0.70, reflective floor
+         exact 1.0 with the lanes — feathered seams, no fake
+         whole-background slide. Reduced motion: all layers 1.0.
+         Composes with the v138 camera safe zone/overscroll:
+         tiles are placed in screen space from U.cam/U.viewW. */
       var bh=ARENA.h,bw=bh*bg.naturalWidth/bg.naturalHeight;
-      for(var bx=-bw;bx<BOARD4.worldW+480;bx+=bw)
-        g.drawImage(bg,bx,0,bw,bh);
+      var cam=U.cam||0,viewW=U.viewW||1280;
+      var bands=[[0,.13,.32],[.13,.57,.70],[.57,1,1]];
+      bands.forEach(function(band){
+        var f=U.reduced?1:band[2],off=cam*f;
+        var sy=band[0]*bg.naturalHeight,
+            sh=(band[1]-band[0])*bg.naturalHeight;
+        var dy=band[0]*bh,dh=(band[1]-band[0])*bh;
+        var first=Math.floor(off/bw)-1;
+        for(var ti=first;ti*bw-off<viewW+bw;ti++)
+          g.drawImage(bg,0,sy,bg.naturalWidth,sh,
+            cam+ti*bw-off,dy,bw,dh);
+      });
+      [.13,.57].forEach(function(seam){
+        var sy2=seam*bh,gr=g.createLinearGradient(0,sy2-7,0,sy2+7);
+        gr.addColorStop(0,'rgba(2,10,8,0)');
+        gr.addColorStop(.5,'rgba(2,10,8,.38)');
+        gr.addColorStop(1,'rgba(2,10,8,0)');
+        g.fillStyle=gr;g.fillRect(cam-80,sy2-7,viewW+160,14);
+      });
       g.fillStyle='rgba(2,10,8,.14)';
-      g.fillRect(-480,0,BOARD4.worldW+960,bh);
+      g.fillRect(cam-80,0,viewW+160,bh);
     }
-    /* D.L. Dec 17: no door at the true start. End door only,
-       Runner-scale (Runner draws ~232 tall at phone lane) as
-       back-wall set dressing behind the escape-phone desk. */
-    drawB4(g,'prop-server-door',BOARD4.worldW-64,452,238,true);
+    /* D.L. Dec 17: no door at the true start, and the remaining
+       door graphic moved off the escape-phone desk (it sat right
+       behind it). It now stands in the clear wall gap between
+       terminals 3 (1690) and 4 (2260), Runner-scale 238, clear of
+       the desk phone (2440), terminals and the button cluster. */
+    drawB4(g,'prop-server-door',1975,452,238,true);
     b.lines.forEach(function(l,i){
       var col=l.done?'#46ff7a':(b.hacking&&b.hackId===i?
         '#ffd24a':'#37e0ff');
@@ -1943,6 +1969,23 @@
       g.globalAlpha=clamp(s.t/.28,0,1);g.fillStyle=s.color;
       g.fillRect(s.x-2,s.y-2,5,5);g.globalAlpha=1;
     });
+    if(S.board4&&!U.reduced){
+      /* Foreground parallax 1.22: sparse rack-edge pillars at the
+         screen edges only, fading out before they can cover the
+         Runner, enforcers, prompts or controls. Canvas only —
+         never blocks taps. */
+      for(var fi=0;fi<4;fi++){
+        var span=viewW+480;
+        var fx=((fi*980-U.cam*1.22)%span+span)%span-240;
+        var edge=Math.min(fx,viewW-fx);
+        if(edge>86)continue;
+        var fa=.34*Math.max(0,1-edge/86);
+        g.fillStyle='rgba(2,8,10,'+fa+')';
+        g.fillRect(U.cam+fx-17,0,34,ARENA.h);
+        g.fillStyle='rgba(55,224,255,'+(fa*.5)+')';
+        g.fillRect(U.cam+fx+(fx<viewW/2?15:-17),0,2,ARENA.h);
+      }
+    }
     if(S.bannerT>0&&S.banner){
       g.save();
       g.globalAlpha=clamp(S.bannerT/.35,0,1);

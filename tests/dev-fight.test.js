@@ -531,18 +531,18 @@ function board4(){
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v138 on title and intro',idx.includes('id="titleVersion">v138<')&&
-  idx.includes('VERSION v138'));
-T('v138 cache',sw.includes("var CACHE='jack-in-v138'"));
+T('v139 on title and intro',idx.includes('id="titleVersion">v139<')&&
+  idx.includes('VERSION v139'));
+T('v139 cache',sw.includes("var CACHE='jack-in-v139'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=138')&&
-  dev.indexOf('js/fight-art.js?v=138')<dev.indexOf('js/dev-fight.js?v=138')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=139')&&
+  dev.indexOf('js/fight-art.js?v=139')<dev.indexOf('js/dev-fight.js?v=139')&&
   sw.includes('isDev'));
-T('changed files v138',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=138'))&&
-  idx.includes('css/main.css?v=138')&&!idx.includes('?v=137'));
+T('changed files v139',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=139'))&&
+  idx.includes('css/main.css?v=139')&&!idx.includes('?v=138'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -580,18 +580,18 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=138')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=138')<
-    dev.indexOf('js/dev-fight.js?v=138'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=139')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=139')<
+    dev.indexOf('js/dev-fight.js?v=139'));
 T('board4 sprite wiring: kicks hack racks door, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
    'prop-server-rack-green','prop-server-rack-damaged',
    'prop-server-door']
    .every(k=>src.includes(k)));
-T('board4: no start door, end door Runner-scale, desk phone',
+T('board4: no start door, door moved clear of desk phone, desk phone',
   (src.match(/prop-server-door/g)||[]).length===1&&
-  src.includes("BOARD4.worldW-64,452,238")&&
+  src.includes("prop-server-door',1975,452,238")&&
   !src.includes('prop-phone-booth')&&
   src.includes('Escape phone + desk sprite')&&
   src.includes("ring?'JACK OUT':'PHONE'"));
@@ -611,8 +611,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=138')&&
-  dev.includes('story-images-data.js?v=138')&&
+  dev.includes('board4-server-floor-bg-data.js?v=139')&&
+  dev.includes('story-images-data.js?v=139')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -698,6 +698,19 @@ T('board4: button layout HACK BLOCK DASH GRAB DECOY PUNCH KICK',
 T('test fight keeps JUMP and BURST',
   src.includes('[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn]'));
 
+
+T('parallax factors far/mid/foreground all boards (v139)',
+  src.includes('[0,.13,.32],[.13,.57,.70],[.57,1,1]')&&
+  read('js/board3.js').includes('[0,.15,.32],[.15,.80,.70],[.80,1,1]')&&
+  read('js/game.js').includes('{f:.25')&&
+  read('js/game.js').includes('{f:.38')&&
+  (src.includes('cam*1.22')||src.includes('U.cam*1.22')));
+T('parallax foreground edges only + reduced motion (v139)',
+  src.includes('edge>86')&&read('js/board3.js').includes('edge>80')&&
+  read('js/game.js').includes('edge>80')&&
+  src.includes('U.reduced?1:band[2]')&&
+  read('js/board3.js').includes('reduced?1:band[2]')&&
+  read('js/game.js').includes('REDUCED_MOTION'));
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

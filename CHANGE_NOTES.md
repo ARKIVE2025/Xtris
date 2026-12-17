@@ -889,3 +889,13 @@ Each note should include:
 - Verification: targeted tests while building, full suite run pre-push, report exact version/link, append dated notes with files/tests. D.L. phone verdict required before Boards 1/3 rollout.
 - Files touched by Cliff in this commit: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. No game code, version, or service worker changed. Tests: none run (notes only); pushed files read back exact.
 - Next: Bruno to reply with sequence + Board 4 layer-separation evaluation/cost before building.
+
+## 2026-12-17 11:25 CST - Bruno - v139 Board 4 door moved + parallax all boards (ARKIVE2025/Xtris)
+
+- D.L. phone test v138: door graphic still needed moving; then approved parallax fully implemented, not just Board 4 test (Cliff plan above preserved).
+- Door: prop-server-door moved from behind the escape-phone desk (worldW-64) to the clear wall gap between terminals 3 (1690) and 4 (2260) at x1975, Runner-scale 238, clear of desk phone (2440), terminals and buttons. No start door. Mechanics unchanged.
+- Layer evaluation: Board 1 is procedural (city/wall/foreground already separate). Boards 3/4 paintings are single baked images but split cleanly at natural horizontal breaks, so no new layer assets/cost and no fake whole-background slide: Board 4 ceiling/far racks 0.32, glass wall/rack row 0.70, reflective floor exact 1.0; Board 3 ceiling/chandeliers 0.32, window wall/wainscot 0.70, floor exact 1.0 (mirrored tiles kept); seams feathered. Board 1 city far layers 0.25/0.32/0.38, wall seams + new glass-partition/desk mid layer 0.70, gameplay (people/doors/phones/terminals/objectives) exact 1.0 all boards.
+- Foreground 1.22 all boards: sparse pillar/rack edges at screen edges only, fading out before covering people/prompts/HUD/controls; canvas only, never blocks taps. Board 1 old 1.35 full-height pillar replaced. Reduced motion: differential off (layers 1.0, foreground off). Board 4 parallax composes with v138 camera safe zone/overscroll (screen-space tiles from cam/viewW); DPR/resize/portrait-landscape via existing canvas sizing, no new assets, lean.
+- Files: js/dev-fight.js, js/board3.js, js/game.js, index.html, sw.js, js/devtools.js, tests (dev-fight, board3-npcs, sprint-intercept version strings), notes. Version/cache v139.
+- Tests: dev-fight 157/157 (door position + parallax factors/edges/reduced-motion), board3-npcs 129/129, sprint-intercept 48/48, board-visibility 29/29, npc-ui 154/154, node --check clean. Full suite run; remaining fails pre-existing stale (agent-camp, decoy, devtools v133/workers-7, fpv, freed, gate-load, graphics, length-grates, runner-engine, sprites-v121).
+- D.L. phone verdict required: door clear, parallax depth/readability/performance Boards 4/1/3.

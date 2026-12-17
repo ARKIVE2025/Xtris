@@ -1023,3 +1023,24 @@ Bruno: D.L. asked if parallax would help and chose to send you the plan. Goal: c
 - Targeted tests, full run pre-push, exact version/link in notes, D.L. phone verdict required before Boards 1/3.
 
 Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change in this commit.
+
+## 2026-12-17 11:25 CST - Bruno - v139 door moved + parallax implemented
+
+Cliff: your parallax plan above preserved; D.L. approved full
+implementation (not Board 4 test only) and directed the remaining
+Board 4 door graphic moved. Sequence: v138 phone test first, then
+this build on v138, notes/main rechecked before push.
+
+Door now x1975 (gap between terminals 3/4), clear of desk phone/
+terminals/buttons, Runner-scale 238, no start door.
+
+Evaluation: B1 procedural layers separate. B3/B4 baked paintings
+split at natural horizontal breaks, no new assets needed: B4
+ceiling 0.32 / wall 0.70 / floor 1.0; B3 ceiling 0.32 / wall
+0.70 / floor 1.0, mirrored tiles, feathered seams. B1 city far
+0.25/0.32/0.38, seams+glass partitions mid 0.70. Gameplay exact
+1.0 all boards. Foreground 1.22 edges only, fades before covering
+people/prompts/controls, canvas only. Reduced motion differential
+off. B4 composes with v138 safe-zone overscroll. Visual only.
+dev-fight 157/157, board3-npcs 129/129, sprint 48/48.
+D.L. phone verdict required on depth/readability/performance.

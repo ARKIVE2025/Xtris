@@ -796,9 +796,9 @@
   }
   function ph(a,b){var x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x);}
   var CITY_LAYERS=[
-    {f:.06,bw:54,min:.34,rng:.30,s:1,col:'#0a2214',win:0},
-    {f:.14,bw:44,min:.26,rng:.34,s:2,col:'#0d2e1c',win:1},
-    {f:.28,bw:38,min:.18,rng:.40,s:3,col:'#103a24',win:2}
+    {f:.25,bw:54,min:.34,rng:.30,s:1,col:'#0a2214',win:0},
+    {f:.32,bw:44,min:.26,rng:.34,s:2,col:'#0d2e1c',win:1},
+    {f:.38,bw:38,min:.18,rng:.40,s:3,col:'#103a24',win:2}
   ];
   function drawCity(cam,t,x0,y0,w,h,idx){
     gx.save();gx.beginPath();gx.rect(x0,y0,w,h);gx.clip();
@@ -853,11 +853,11 @@
     var grd=gx.createLinearGradient(0,0,0,GH);
     grd.addColorStop(0,TH.wall);grd.addColorStop(.72,TH.wall2);grd.addColorStop(1,'#0a0f0b');
     gx.fillStyle=grd;gx.fillRect(0,0,GW,GH);
-    /* wall panel seams (slight parallax) + baseboard + ceiling shadow: depth */
+    /* wall panel seams = mid parallax layer 0.70 (Cliff plan) + baseboard + ceiling shadow */
     gx.strokeStyle='rgba(0,0,0,.28)';gx.lineWidth=1;
-    for(var wp=-((cam*.92)%190);wp<GW;wp+=190){gx.beginPath();gx.moveTo(wp,0);gx.lineTo(wp,FLOOR);gx.stroke();}
+    for(var wp=-((cam*(REDUCED_MOTION?1:.70))%190);wp<GW;wp+=190){gx.beginPath();gx.moveTo(wp,0);gx.lineTo(wp,FLOOR);gx.stroke();}
     gx.strokeStyle='rgba(255,255,255,.045)';
-    for(var wp2=-((cam*.92)%190)+2;wp2<GW;wp2+=190){gx.beginPath();gx.moveTo(wp2,0);gx.lineTo(wp2,FLOOR);gx.stroke();}
+    for(var wp2=-((cam*(REDUCED_MOTION?1:.70))%190)+2;wp2<GW;wp2+=190){gx.beginPath();gx.moveTo(wp2,0);gx.lineTo(wp2,FLOOR);gx.stroke();}
     gx.fillStyle='rgba(0,0,0,.5)';gx.fillRect(0,FLOOR-10,GW,10);
     gx.globalAlpha=.35;gx.fillStyle=TH.accent;gx.fillRect(0,FLOOR-11,GW,1);gx.globalAlpha=1;
     var csh=gx.createLinearGradient(0,0,0,54);
@@ -914,6 +914,22 @@
       gx.lineWidth=1;gx.beginPath();gx.moveTo(0,42);gx.lineTo(GW,42);gx.stroke();
       for(var mist=0;mist<7;mist++){var mxx=((mist*211-cam*.4)%(GW+240)+(GW+240))%(GW+240)-120;
         gx.fillStyle='rgba(160,230,255,.05)';gx.beginPath();gx.ellipse(mxx,FLOOR-26-(mist%3)*16,110,20,0,0,7);gx.fill();}
+    }
+    /* mid parallax 0.70: glass partitions + desk silhouettes drift
+       slower than the gameplay layer (doors/phones/terminals/people
+       exact 1.0, drawn later and never covered by this layer) */
+    if(!REDUCED_MOTION){
+      for(var mp=-((cam*.70)%520);mp<GW+120;mp+=520){
+        gx.fillStyle='rgba(120,220,190,.07)';
+        gx.fillRect(mp,54,96,FLOOR-54);
+        gx.strokeStyle='rgba(160,255,210,.14)';gx.lineWidth=1;
+        gx.strokeRect(mp,54,96,FLOOR-54);
+        gx.beginPath();gx.moveTo(mp+48,54);gx.lineTo(mp+48,FLOOR);
+        gx.stroke();
+        gx.fillStyle='rgba(4,12,8,.30)';
+        gx.fillRect(mp+118,FLOOR-34,120,34);
+        gx.fillRect(mp+132,FLOOR-52,34,18);
+      }
     }
     /* ceiling light strips + cones + floor pools */
     for(var lx=40;lx<WORLD;lx+=300){var lsx=lx-cam;if(lsx<-220||lsx>GW+220)continue;
@@ -1352,14 +1368,22 @@
       gx.fillStyle='#46ff7a';gx.font='11px monospace';gx.textAlign='center';
       gx.fillText('HIDDEN',P.x-cam,GROUND-168);
     }else if(!drawRunnerSprite(P.x-cam,GROUND))drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
-    /* foreground parallax: near silhouettes slide past faster, low alpha */
-    if(!codeVision.on){
-      gx.fillStyle='rgba(2,6,4,.34)';
-      for(var fg=-((cam*1.35)%620);fg<GW+160;fg+=620){
-        gx.fillRect(fg,GH-46,150,46);gx.fillRect(fg+18,GH-62,54,18);
-        gx.fillRect(fg+330,0,26,GH);gx.fillRect(fg+322,0,42,20);
+    /* foreground parallax 1.22: sparse pillar/desk edges at the
+       screen edges only, fading out before they can cover people
+       or prompts (prompt is drawn after this, on top) */
+    if(!codeVision.on&&!REDUCED_MOTION){
+      for(var fi=0;fi<4;fi++){
+        var span=GW+480;
+        var fg=((fi*980-cam*1.22)%span+span)%span-240;
+        var edge=Math.min(fg,GW-fg);
+        if(edge>80)continue;
+        var fa=.34*Math.max(0,1-edge/80);
+        gx.fillStyle='rgba(2,6,4,'+fa+')';
+        gx.fillRect(fg-15,0,30,GH);
+        gx.fillRect(fg-15,GH-46,110,46);
+        gx.fillStyle='rgba(70,255,122,'+(fa*.4)+')';
+        gx.fillRect(fg+(fg<GW/2?13:-15),0,2,GH);
       }
-      gx.fillStyle='rgba(70,255,122,.05)';gx.fillRect(0,GH-46,GW,1);
     }
     /* prompts — single words only */
     gx.font='12px monospace';gx.textAlign='center';
