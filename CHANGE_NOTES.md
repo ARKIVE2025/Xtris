@@ -917,3 +917,12 @@ Each note should include:
 - SEARCH/HACK compact top pill, pointer-events none.
 - Music/fullscreen inside Settings; one fixed gear only.
 - Visual/UX only, mechanics unchanged. Phone verdict required.
+
+## 2026-12-17 15:10 CST - Bruno - v141 FLOW capability spec + DEV arena prototype (ARKIVE2025/Xtris)
+
+- D.L. direction: Sifu-style fighting as a capability, unlocked after Board 4, learned in the Chair; test fight arena first, specs then build.
+- Spec: docs/XTRIX_FLOW_CAPABILITY.md (FLOW identity, Chair unlock after Board 4, basic fight before, Agent never structure-broken, controls, prototype numbers, later wiring + sprite needs).
+- Arena only (session, no save, real boards untouched; Board 4 mode forces FLOW off): BLOCK tap 0.18s parry window (deflect, stagger, +34 structure, combo survives), held block builds Runner structure -> guard break; enemy structure meter under health, decay when backed off, full = BROKEN 2.2s -> TAKEDOWN button/E/punch finish; flow target-switch while chain alive (windups preferred, lane-aware step); environmental throw into arena doors/walls +14 and structure break. FLOW/BASIC toggle (button/V) keeps exact pre-FLOW fight for comparison. Both Runners, touch+keyboard.
+- Files: docs/XTRIX_FLOW_CAPABILITY.md, js/dev-fight.js, tests/dev-fight.test.js, index.html, sw.js, js/devtools.js, js/board3.js, js/runner-engine.js (version strings), notes. Version/cache v141.
+- Tests: dev-fight 169/169 (12 new FLOW checks), capability 65/65, board-visibility 29/29, npc-ui 154/154, v140 9/9; full suite remaining fails pre-existing stale (same list as v139/v140). Cliff: synced v140 first, entries preserved.
+- D.L. phone verdict required: parry timing feel, structure pace, takedown, switch step, FLOW vs BASIC.

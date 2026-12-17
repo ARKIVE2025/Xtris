@@ -62,6 +62,13 @@
    four line terminals against a 90s countdown, enforcers pressure
    you, each knockdown adds +3s. Timer out = the Agent arrives
    (regenerates, attacks far faster, cannot be beaten) and the
+   FLOW CAPABILITY PROTOTYPE (Dec 17 2026, D.L.): Sifu-style
+   fighting as a capability unlocked after Board 4, learned in the
+   Chair. Spec: docs/XTRIX_FLOW_CAPABILITY.md. Arena only here:
+   parry window on BLOCK tap, enemy structure meter -> BROKEN ->
+   takedown, flow target-switch while a chain is alive, and
+   environmental throw bonus. FLOW/BASIC toggle compares against
+   the exact pre-FLOW fight. Board 4 mode never enables FLOW yet.
    escape phone rings far right - reach it to jack out. Hack all
    four lines first and the phone rings with no Agent. Still
    admin-only, session-only, no save/reward. */
@@ -107,6 +114,17 @@
   /* COMBO: the on-screen tally. Window is how long a gap keeps the
      chain alive; min is the count at which it first shows. */
   var COMBO={window:2.2,min:2};
+  /* FLOW (see docs/XTRIX_FLOW_CAPABILITY.md): parry window on a
+     BLOCK tap, structure meters both ways, broken -> takedown,
+     target-switch steps, environmental throw fixtures. */
+  var FLOW={parryWindow:.18,parryStructure:34,parryFocus:12,
+    structureMax:100,heavyStructureMax:130,decay:7,decayDelay:2.5,
+    brokenDur:2.2,takedownDur:.45,takedownRange:150,
+    switchRange:300,switchStep:170,envBonus:14,
+    envX:[70,1210],playerStructureMax:100,blockStructure:20,
+    playerDecay:10,playerDecayDelay:1.5,guardBreakStun:.8,
+    hitStructure:{punch1:12,punch2:14,punch3:22,kick:20,
+      jumpKick:22,stomp:16}};
   /* STOMP: a grounded normal against a downed enemy. Short, modest
      damage, refreshes their down timer so it is a punish, not a loop. */
   var STOMP={dmgPunch:9,dmgKick:12,knockback:90,stun:.4,dur:.30,
@@ -173,7 +191,9 @@
       return {id:S.nextId++,kind:s.kind,side:s.side,x:x,y:s.y,z:0,vx:0,vz:0,
         face:x<S.player.x?1:-1,hp:s.hp,maxHp:s.hp,mode:'chase',t:0,modeDur:0,
         cooldown:.7+i*.35,attacks:0,attackName:null,didHit:false,
-        moving:false,deadT:0,pose:'idle',rank:0,thrownHit:null};
+        moving:false,deadT:0,pose:'idle',rank:0,thrownHit:null,
+        structure:0,structureMax:s.kind==='enforcer2'?
+          FLOW.heavyStructureMax:FLOW.structureMax,structureT:0};
     });
     S.wave=n;S.banner='WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
     ev(S,'wave',S.player.x,S.player.y);
@@ -182,7 +202,9 @@
     var e={id:S.nextId++,kind:kind,side:x<S.player.x?-1:1,x:x,y:y,z:0,
       vx:0,vz:0,face:x<S.player.x?1:-1,hp:hp,maxHp:hp,mode:'chase',t:0,
       modeDur:0,cooldown:.8,attacks:0,attackName:null,didHit:false,
-      moving:false,deadT:0,pose:'idle',rank:0,thrownHit:null};
+      moving:false,deadT:0,pose:'idle',rank:0,thrownHit:null,
+      structure:0,structureMax:kind==='enforcer2'?
+        FLOW.heavyStructureMax:FLOW.structureMax,structureT:0};
     S.enemies.push(e);return e;
   }
   function spawnPressure(S){
@@ -237,13 +259,20 @@
       /* combo tally: count, time-left on the window, and the best
          chain this fight - exposed for the end-of-fight readout. */
       combo:{count:0,t:0,window:COMBO.window,best:0},
+      /* FLOW arena prototype: on unless opts.flow===false;
+         Board 4 forces it off below (real boards not wired). */
+      flow:opts.flow!==false,
+      flowStats:{parries:0,breaks:0,takedowns:0,switches:0,
+        envThrows:0,guardBreaks:0},
       player:{x:640,y:438,z:0,vx:0,vz:0,face:1,hp:100,maxHp:100,
         mode:'free',t:0,attack:null,buffer:null,combo:0,comboT:0,
         heldId:null,holdT:0,invuln:0,blocking:false,blockT:0,
         moving:false,pose:'idle',
         /* combat-pass state: focus meter, dash cooldown */
-        focus:0,dashCd:0}};
+        focus:0,dashCd:0,parryT:0,structure:0,structureT:0,
+        lastHitId:null}};
     S.mode='fight';S.board4=null;
+    if(opts.board4)S.flow=false;
     if(opts.board4)setupBoard4(S,opts);else spawnWave(S,1);
     updatePoses(S);
     return S;
@@ -260,6 +289,22 @@
     return e.mode==='chase'||e.mode==='windup'||e.mode==='attack'||
       e.mode==='recover'||e.mode==='hurt'||e.mode==='air'||
       e.mode==='decoy';
+  }
+  /* FLOW structure: fill an enforcer's meter; full = BROKEN, open
+     for a takedown. Agent is immune - FLOW never beats the Agent. */
+  function addStructure(S,e,amt){
+    if(!S.flow||!e||e.kind==='agent'||e.mode==='dead'||
+      e.mode==='broken')return false;
+    e.structure=Math.min(e.structureMax,(e.structure||0)+amt);
+    e.structureT=0;
+    if(e.structure>=e.structureMax){
+      e.mode='broken';e.t=FLOW.brokenDur;e.attackName=null;
+      e.vx=0;e.z=0;e.vz=0;S.flowStats.breaks++;
+      S.banner='STRUCTURE BROKEN';S.bannerT=1.1;
+      ev(S,'structureBreak',e.x,e.y-150,{heavy:true});
+      return true;
+    }
+    return false;
   }
   function hurtEnemy(S,e,dmg,o){
     o=o||{};
@@ -306,6 +351,8 @@
     }
     e.attackName=null;
     if(!airborne){e.z=0;e.vz=0;}
+    var broke=S.flow&&o.byPlayer&&e.hp>0&&!o.launch&&
+      addStructure(S,e,o.structure||10);
     e.vx=(o.dir||1)*(o.knockback||150);
     if(e.hp<=0){
       e.mode='dead';e.deadT=0;S.knockdowns++;
@@ -318,6 +365,9 @@
       e.thrownHit={}; /* reuse the thrownHit bookkeeping so a juggle
          hit never double-counts an enemy already tagged this swing */
       ev(S,'launch',e.x,e.y-120,{heavy:true,dir:o.dir});
+    }else if(broke){
+      /* BROKEN stands open; addStructure set mode/t already */
+      e.vx=(o.dir||1)*60;
     }else if(o.knockdown){
       e.mode='down';e.t=.95;S.knockdowns++;
       ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir});
@@ -334,14 +384,45 @@
     }
     S.player.heldId=null;S.player.holdT=0;
   }
-  function damagePlayer(S,dmg,fromX,knockdown){
+  function damagePlayer(S,dmg,fromX,knockdown,attacker){
     var p=S.player;
     if(S.status!=='fighting'||p.invuln>0||p.mode==='down'||
       p.mode==='getup')return false;
     var dir=p.x>=fromX?1:-1;
     /* BLOCK negates what you are facing; your back is still open */
     if(p.blocking&&p.mode==='free'&&(fromX-p.x)*p.face>0){
+      /* FLOW parry: a faced hit inside the tap window deflects -
+         no damage, attacker staggers and their structure jumps,
+         combo survives. Late/held block is a normal block, but
+         blocked hits build the Runner's structure. */
+      if(S.flow&&p.parryT>0&&attacker&&attacker.kind!=='agent'){
+        p.parryT=0;p.blockT=.18;p.vx=dir*90;
+        p.invuln=Math.max(p.invuln,.25);
+        p.focus=Math.min(FOCUS.max,p.focus+FLOW.parryFocus);
+        S.combo.count++;S.combo.t=S.combo.window;
+        S.combo.best=Math.max(S.combo.best,S.combo.count);
+        S.flowStats.parries++;
+        attacker.attackName=null;attacker.didHit=true;
+        if(!addStructure(S,attacker,FLOW.parryStructure)){
+          attacker.mode='recover';attacker.t=.65;
+          attacker.cooldown=Math.max(attacker.cooldown,.9);
+          attacker.vx=-dir*190;
+        }
+        ev(S,'parry',p.x+p.face*46,p.y-130,{heavy:true,dir:dir});
+        return true;
+      }
       p.vx=dir*170;p.blockT=.15;ev(S,'block',p.x+p.face*40,p.y-120,{dir:dir});
+      if(S.flow){
+        p.structure=Math.min(FLOW.playerStructureMax,
+          p.structure+FLOW.blockStructure);p.structureT=0;
+        if(p.structure>=FLOW.playerStructureMax){
+          p.structure=0;p.blocking=false;p.mode='hurt';
+          p.t=FLOW.guardBreakStun;p.invuln=Math.max(p.invuln,.9);
+          S.flowStats.guardBreaks++;
+          S.banner='GUARD BROKEN';S.bannerT=1.1;
+          ev(S,'guardBreak',p.x,p.y-150,{heavy:true,dir:dir});
+        }
+      }
       return true;
     }
     if(S.board4)S.board4.hacking=false; /* hit interrupts the hack */
@@ -466,10 +547,69 @@
         return e.mode==='decoy';})&&!b.decoyProj)
       b.decoyNoise=null;
   }
+  /* FLOW takedown: finish a BROKEN enforcer in reach. Committed,
+     brief i-frames, counts on the chain. */
+  function brokenInReach(S){
+    var p=S.player,best=null,bestD=1e9;
+    S.enemies.forEach(function(e){
+      if(e.mode!=='broken')return;
+      var d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)*2;
+      if(Math.abs(e.x-p.x)<=FLOW.takedownRange&&
+        Math.abs(e.y-p.y)<=52&&d<bestD){bestD=d;best=e;}
+    });
+    return best;
+  }
+  function doTakedown(S){
+    var p=S.player,e=brokenInReach(S);
+    if(!S.flow||!e||p.mode!=='free'||p.blocking)return false;
+    p.face=e.x>=p.x?1:-1;
+    p.x=clamp(e.x-p.face*46,bMin(S),bMax(S));p.y=e.y;
+    p.mode='takedown';p.t=FLOW.takedownDur;
+    p.invuln=Math.max(p.invuln,FLOW.takedownDur+.15);
+    p.combo=0;p.comboT=0;
+    S.flowStats.takedowns++;
+    hurtEnemy(S,e,999,{dir:p.face,knockback:260,knockdown:true,
+      byPlayer:true,heavy:true,structure:0});
+    ev(S,'takedown',e.x,e.y-120,{heavy:true,dir:p.face});
+    updatePoses(S);
+    return true;
+  }
+  /* FLOW target-switch: chain alive, next strike steps to the
+     nearest other enforcer (windups first) instead of whiffing. */
+  function flowSwitch(S){
+    var p=S.player;
+    if(!S.flow||S.combo.count<1)return false;
+    var best=null,bestScore=1e9;
+    S.enemies.forEach(function(e){
+      if(e.id===p.lastHitId||!vulnerable(e)||e.z>20)return;
+      var dx=Math.abs(e.x-p.x),dy=Math.abs(e.y-p.y);
+      if(dx>FLOW.switchRange||dy>90)return;
+      var score=dx+dy*2-((e.mode==='windup'||e.mode==='attack')?160:0);
+      if(score<bestScore){bestScore=score;best=e;}
+    });
+    if(!best)return false;
+    var dir=best.x>=p.x?1:-1;
+    var want=clamp(best.x-dir*72,bMin(S),bMax(S));
+    var step=clamp(want-p.x,-FLOW.switchStep,FLOW.switchStep);
+    if(Math.abs(step)<24&&Math.abs(best.y-p.y)<20)return false;
+    p.x=clamp(p.x+step,bMin(S),bMax(S));
+    p.y=clamp(p.y+clamp(best.y-p.y,-40,40),ARENA.minY,ARENA.maxY);
+    p.face=dir;S.flowStats.switches++;
+    ev(S,'flowSwitch',p.x,p.y-120,{dir:dir});
+    return true;
+  }
   function action(S,name,opts){
     if(!canUse()||!S||S.status!=='fighting')return false;
     var p=S.player;
     if(S.board4)S.board4.hacking=false;
+    if(name==='flowToggle'){
+      if(S.board4)return false;
+      S.flow=!S.flow;
+      S.banner=S.flow?'FLOW ON':'BASIC FIGHT';S.bannerT=1.1;
+      ev(S,'flowToggle',p.x,p.y-140);
+      return true;
+    }
+    if(name==='takedown')return doTakedown(S);
     if(name==='dash')return startDash(S,(opts&&opts.dir)||p.face);
     /* Board 4 (D.L. Dec 16): no BURST, no JUMP for now - the
        actions reject cleanly, not just the buttons. The DEV
@@ -492,6 +632,9 @@
         return false;
       }
       if(p.mode!=='free'||p.blocking)return false;
+      /* FLOW: a strike near a BROKEN enforcer is the takedown */
+      if(S.flow&&brokenInReach(S))return doTakedown(S);
+      flowSwitch(S);
       /* DOWN PUMMEL: if a downed enemy is in reach, a grounded
          normal becomes a stomp instead of whiffing over them. */
       var downed=null;
@@ -581,7 +724,9 @@
       if(dx<-14||dx>a.range||Math.abs(e.y-p.y)>a.lane)return;
       a.hitIds[e.id]=true;
       var isJuggle=!a.downPummel&&e.z>20;
+      p.lastHitId=e.id;
       hurtEnemy(S,e,a.dmg,{dir:p.face,
+        structure:FLOW.hitStructure[a.name]||10,
         knockback:isJuggle?a.knockback*.4:a.knockback,
         knockdown:!isJuggle&&a.knockdown,
         launch:!isJuggle&&a.launch,
@@ -603,6 +748,12 @@
     p.invuln=Math.max(0,p.invuln-dt);
     p.blockT=Math.max(0,p.blockT-dt);
     p.dashCd=Math.max(0,p.dashCd-dt);
+    p.parryT=Math.max(0,(p.parryT||0)-dt);
+    if(S.flow&&p.structure>0){
+      p.structureT+=dt;
+      if(p.structureT>FLOW.playerDecayDelay)
+        p.structure=Math.max(0,p.structure-FLOW.playerDecay*dt);
+    }
     /* FOCUS slowly decays when you stop pressing the issue, so
        passive play cannot bank a burst forever. */
     if(p.mode==='free'||p.mode==='attack')
@@ -638,6 +789,8 @@
         }
       }
       if(S.board4)S.board4.hacking=false;
+      /* FLOW: BLOCK press (not hold) opens the parry window */
+      if(S.flow&&input.block&&!p.blocking)p.parryT=FLOW.parryWindow;
       p.blocking=!!input.block;
       if(p.blocking||p.blockT>0){slide(S,p,dt,8);return;}
       if(mx){p.face=mx;p.x=clamp(p.x+mx*245*dt,bMin(S),bMax(S));
@@ -709,8 +862,8 @@
     var dx=(p.x-e.x)*e.face;
     if(p.z>55||dx<-16||dx>(kick?118:104)||
       Math.abs(p.y-e.y)>30)return;
-    if(e.kind==='agent')damagePlayer(S,kick?18:14,e.x,kick);
-    else damagePlayer(S,kick?10:7,e.x,kick);
+    if(e.kind==='agent')damagePlayer(S,kick?18:14,e.x,kick,e);
+    else damagePlayer(S,kick?10:7,e.x,kick,e);
   }
   function updateEnemy(S,e,dt,canAttack){
     var p=S.player;
@@ -719,6 +872,17 @@
     e.cooldown=Math.max(0,e.cooldown-dt);
     e.moving=false;
     if(e.mode==='dead'){slide(S,e,dt,5);e.deadT+=dt;return;}
+    if(S.flow&&e.structure>0&&e.mode!=='broken'){
+      e.structureT=(e.structureT||0)+dt;
+      if(e.structureT>FLOW.decayDelay)
+        e.structure=Math.max(0,e.structure-FLOW.decay*dt);
+    }
+    if(e.mode==='broken'){
+      slide(S,e,dt,6);e.t-=dt;
+      if(e.t<=0){e.mode='chase';e.structure=0;
+        e.cooldown=Math.max(e.cooldown,.7);}
+      return;
+    }
     if(e.mode==='held'){placeHeld(S);return;}
     /* AIR (juggle) state: an enemy launched by punch3 or a throw
        arcs under gravity; they can be juggled while airborne and
@@ -748,8 +912,16 @@
       });
       if(e.z<=0){
         e.z=0;
-        hurtEnemy(S,e,18,{dir:e.vx<0?-1:1,knockback:120,
-          knockdown:true});
+        /* FLOW environmental throw: landing into a fixture
+           (arena doors/walls) hits harder and breaks structure */
+        var env=S.flow&&FLOW.envX.some(function(x){
+          return Math.abs(e.x-x)<=70;});
+        if(env){S.flowStats.envThrows++;
+          ev(S,'envThrow',e.x,e.y-120,{heavy:true,
+            dir:e.vx<0?-1:1});}
+        hurtEnemy(S,e,18+(env?FLOW.envBonus:0),
+          {dir:e.vx<0?-1:1,knockback:120,knockdown:true,
+           byPlayer:true,structure:env?100:14});
       }
       return;
     }
@@ -837,6 +1009,7 @@
       p.mode==='holding'?'grab':
       p.mode==='dash'?DASH.pose:
       p.mode==='burst'?'punch3':
+      p.mode==='takedown'?'grab':
       p.mode==='air'?(p.attack?'jumpKick':'jump'):
       p.mode==='attack'&&p.attack?
         (p.attack.downPummel?'kick':p.attack.pose):
@@ -847,6 +1020,7 @@
         e.mode==='getup'?'getup':
         e.mode==='hurt'||e.mode==='thrown'||e.mode==='air'?'hurt':
         e.mode==='held'?'held':
+        e.mode==='broken'?'hurt':
         e.mode==='windup'?(e.attackName==='kick'?'kickWind':'punchWind'):
         e.mode==='attack'?(e.attackName||'punch1'):
         e.mode==='recover'?(e.attackName==='kick'?'kickRecover':'punchRecover'):
@@ -988,7 +1162,7 @@
   }
 
   var api={canUse:canUse,create:create,step:step,action:action,
-    artPose:artPose,camera:cameraFor,ARENA:ARENA,BOARD4:BOARD4,
+    artPose:artPose,camera:cameraFor,ARENA:ARENA,BOARD4:BOARD4,FLOW:FLOW,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
   root.XtrixDevFight=api;
@@ -1020,7 +1194,8 @@
     if(live)return true;
     var reduced=!!(root.matchMedia&&
       root.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var U={S:create({reduced:reduced,board4:board4}),board4:board4,
+    var U={S:create({reduced:reduced,board4:board4,
+      flow:opts.flow}),board4:board4,
       reduced:reduced,paused:false,
       keys:{},touch:{},pointers:{},sparks:[],cam:null,raf:0,last:0,
       shake:0,hitstop:0,flash:0,flashColor:'#9dffbe',
@@ -1091,16 +1266,18 @@
       'DECOY (×2) pulls them off you — throw it from 150+ away · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone':
       'Line up in their lane · PUNCH ×3 launches · KICK · JUMP + KICK · '+
-      'double-tap DASH · hold BLOCK · GRAB, then a direction + GRAB to throw · '+
-      'FOCUS BURST when full');
+      'FLOW: tap BLOCK to PARRY a tell · break STRUCTURE, then TAKEDOWN · '+
+      'chain strikes switch targets · throw them into doors · '+
+      'PUNCH ×3 launches · double-tap DASH · GRAB + direction throws · '+
+      'FLOW/BASIC button compares');
     wrap.appendChild(hint);
     var legend=el('div','df-legend',board4?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '+
       'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · '+
       'HOLD E HACK · P PAUSE · R RESTART':
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · '+
-      'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · F BURST · '+
-      'P PAUSE · R RESTART');
+      'L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · '+
+      'DOUBLE-TAP DASH · F BURST · V FLOW/BASIC · P PAUSE · R RESTART');
     legend.setAttribute('aria-hidden','true');
     wrap.appendChild(legend);
     var rotate=el('div','df-rotate');rotate.setAttribute('aria-hidden','true');
@@ -1130,10 +1307,12 @@
     var hackBtn=btn('df-act df-main','HACK','Hack — hold at a terminal');
     var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
+    var flowBtn=btn('df-act','FLOW','Toggle FLOW capability prototype / basic fight');
+    var takedownBtn=btn('df-act','TAKEDOWN','Takedown — finish a structure-broken enforcer');
     /* Board 4 layout (D.L. Dec 16): HACK BLOCK DASH GRAB DECOY
        PUNCH KICK - no JUMP, no BURST. Test fight unchanged. */
     (board4?[hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn]
-      :[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn])
+      :[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,flowBtn,takedownBtn,punchBtn,kickBtn])
       .forEach(function(b){acts.appendChild(b);});
     controls.appendChild(acts);
     wrap.appendChild(controls);
@@ -1153,6 +1332,8 @@
     U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;
     U.burstBtn=board4?null:burstBtn;
+    U.flowBtn=board4?null:flowBtn;
+    U.takedownBtn=board4?null:takedownBtn;
     U.decoyBtn=board4?decoyBtn:null;
     if(board4)focus.style.display='none'; /* no BURST, no dead meter */
     doc.body.appendChild(box);
@@ -1177,7 +1358,8 @@
     U.setPaused=setPaused;
     function restart(){
       if(!canUse())return false;
-      U.S=create({reduced:U.reduced,board4:U.board4});U.sparks=[];U.cam=null;
+      U.S=create({reduced:U.reduced,board4:U.board4,
+        flow:U.S?U.S.flow:undefined});U.sparks=[];U.cam=null;
       U.endShown=false;U.hintT=7;hint.classList.remove('hidden');
       end.classList.add('hidden');U.paused=false;
       pauseBtn.textContent='❚❚';clearInput();drain();paintHud(U);
@@ -1264,6 +1446,10 @@
     bindTap(dashBtn,function(){doAction('dash');});
     if(board4)bindTap(decoyBtn,function(){doAction('decoy');});
     else bindTap(burstBtn,function(){doAction('burst');});
+    if(!board4){
+      bindTap(flowBtn,function(){doAction('flowToggle');paintHud(U);});
+      bindTap(takedownBtn,function(){doAction('takedown');});
+    }
     bindTap(grabBtn,function(){
       /* grab button: tap grabs; if already holding, tap throws
          forward (the common case). Keyboard L uses direction keys. */
@@ -1294,6 +1480,8 @@
         }
       }
       if(e.code==='KeyF'&&!e.repeat&&!board4){doAction('burst');return;}
+      if(e.code==='KeyV'&&!e.repeat&&!board4){doAction('flowToggle');paintHud(U);return;}
+      if(e.code==='KeyE'&&!e.repeat&&!board4){doAction('takedown');return;}
       if(e.code==='KeyT'&&!e.repeat&&board4){doAction('decoy');return;}
       U.keys[e.code]=true;
       if(U.paused||e.repeat)return;
@@ -1389,6 +1577,8 @@
       win:'success',lose:'caught',dash:'click',burst:'throwFx',
       decoy:'throwFx',noise:'warn',tooClose:'deny',noDecoys:'deny',
       launch:'deny',hack:'success',agent:'caught',phone:'warn',
+      parry:'click',structureBreak:'warn',takedown:'hide',
+      envThrow:'throwFx',guardBreak:'caught',flowSwitch:'click',
       timebonus:'click'};
     U.S.events.splice(0).forEach(function(e){
       if(sounds[e.type])sfx(sounds[e.type]);
@@ -1402,6 +1592,11 @@
         U.flashColor=e.type==='hurt'?'#ff6b60':'#9dffbe';
         spawnHitSparks(U,e,dir,e.heavy?11:8,
           e.type==='hurt'?'#ff6b60':'#9dffbe');
+      }else if(e.type==='parry'||e.type==='structureBreak'||
+          e.type==='takedown'||e.type==='envThrow'){
+        U.hitstop=Math.max(U.hitstop,.07);U.shake=Math.max(U.shake,6);
+        U.flash=Math.max(U.flash,.06);U.flashColor='#ffd24a';
+        spawnHitSparks(U,e,dir,14,'#ffd24a');
       }else if(e.type==='block'){
         U.hitstop=Math.max(U.hitstop,.022);
         U.shake=Math.max(U.shake,2.4);
@@ -1471,7 +1666,16 @@
         U.decoyBtn.disabled=b.decoys<=0;}
       U.waveEl.style.color=b.phase==='hack'&&b.timer<=15?
         '#ff6b60':'';
-    }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT';
+    }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT · '+(S.flow?'FLOW':'BASIC');
+    if(U.flowBtn)U.flowBtn.textContent=S.flow?'FLOW':'BASIC';
+    if(U.takedownBtn){
+      var ready=S.flow&&S.enemies.some(function(e){
+        return e.mode==='broken'&&
+          Math.abs(e.x-p.x)<=FLOW.takedownRange&&
+          Math.abs(e.y-p.y)<=52;});
+      U.takedownBtn.disabled=!ready;
+      U.takedownBtn.classList.toggle('ready',!!ready);
+    }
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':'';
   }
@@ -1528,6 +1732,8 @@
         'Both waves down. ':'The enforcers keep the arena. '))+
         U.S.hits+' hits landed · '+U.S.knockdowns+
         ' knockdowns · best combo '+U.S.combo.best+
+        (U.S.flow?(' · parries '+U.S.flowStats.parries+
+          ' · takedowns '+U.S.flowStats.takedowns):'')+
         ' · health '+Math.ceil(U.S.player.hp)+
         '. Test only — nothing was saved.';
       if(U.S.board4&&U.S.status==='won')U.showStory(U,'outro');
@@ -1917,6 +2123,18 @@
       g.fillStyle=o.kind==='agent'?'#ff3b30':
         o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
       g.fillRect(o.x-w/2,top,w*clamp(o.hp/o.maxHp,0,1),7);
+      if(S.flow&&o.kind!=='agent'){
+        g.fillStyle='rgba(0,0,0,.72)';
+        g.fillRect(o.x-w/2-1,top+8,w+2,7);
+        g.fillStyle=o.mode==='broken'?'#ffd24a':'#37e0ff';
+        g.fillRect(o.x-w/2,top+9,
+          w*clamp((o.structure||0)/(o.structureMax||100),0,1),5);
+        if(o.mode==='broken'){
+          g.font='700 17px Rajdhani,system-ui,sans-serif';
+          g.textAlign='center';g.fillStyle='#ffd24a';
+          g.fillText('BROKEN — TAKEDOWN',o.x,top-10);
+        }
+      }
       if(o.mode==='windup'){
         g.fillStyle=o.modeDur&&(o.t/o.modeDur)>.66?'#ff5a46':'#ffb340';
         g.font='700 30px Rajdhani,system-ui,sans-serif';

@@ -374,12 +374,12 @@ function walk(e,out=[]){if(!e)return out;out.push(e);
     U.state().runner==='runnerF'&&U.state().artFallback===true&&
     walk(box()).some(e=>e._cls.has('df-msg')&&/PENDING/.test(e._text)));
   T('UI: EXIT, RESTART, pause and every fight button',
-    ['EXIT','RESTART','❚❚','BLOCK','GRAB','JUMP','PUNCH','KICK']
+    ['EXIT','RESTART','❚❚','BLOCK','GRAB','JUMP','PUNCH','KICK','FLOW','TAKEDOWN']
       .every(t=>!!btn(t))&&
     ['▲','◀','▶','▼'].every(t=>!!btn(t)));
   T('UI: controls documented on screen',
-    walk(box()).some(e=>/J PUNCH/.test(e._text)&&/SHIFT BLOCK/.test(e._text))&&
-    walk(box()).some(e=>/PUNCH ×3/.test(e._text)));
+    walk(box()).some(e=>/J PUNCH/.test(e._text)&&/SHIFT TAP PARRY/.test(e._text))&&
+    walk(box()).some(e=>/tap BLOCK to PARRY/.test(e._text)));
   { const cv=walk(box()).find(e=>e.tagName==='CANVAS');
     T('UI: full stage at DPR 2, like the boards',
       cv.width===1800&&cv.height===760); }
@@ -528,21 +528,80 @@ function board4(){
   T('board4: camera follows to far end + button safe overscroll',cam>1500&&cam<=2560-900+270);
   S.player.x=2500;run(S,.1,{right:true});
   T('board4: player can walk the long board',S.player.x>2480); }
+
+/* ================= FLOW capability prototype (v141) ================= */
+T('flow: arena defaults FLOW, Board 4 stays basic',
+  F.create().flow===true&&F.create({board4:true}).flow===false);
+{ const d=duel();
+  T('flow: toggle to BASIC and back',
+    F.action(d.S,'flowToggle')&&d.S.flow===false&&
+    F.action(d.S,'flowToggle')&&d.S.flow===true); }
+{ const d=duel({create:{flow:false}});
+  F.action(d.S,'punch');run(d.S,.4);
+  T('basic mode: no structure builds',d.e.hp===93&&!d.e.structure); }
+{ const d=attacker();
+  run(d.S,.40); /* windup nearly done, strike about to land */
+  run(d.S,.25,{block:true}); /* BLOCK tap = parry window */
+  T('flow parry: no damage, attacker staggered, structure jumps',
+    d.p.hp===100&&d.S.flowStats.parries===1&&
+    d.e.structure>=34&&(d.e.mode==='recover'||d.e.mode==='broken')); }
+{ const d=attacker();
+  d.p.structure=90;
+  run(d.S,1,{block:true}); /* held block: window expires, meter fills */
+  T('flow guard break: held block is not forever safe',
+    d.S.flowStats.guardBreaks===1&&d.p.hp===100); }
+{ const d=duel();
+  d.e.structure=95;
+  F.action(d.S,'punch');run(d.S,.35);
+  T('flow structure break: enforcer stands BROKEN',
+    d.e.mode==='broken'&&d.S.flowStats.breaks===1);
+  T('flow takedown finishes a broken enforcer',
+    F.action(d.S,'takedown')&&d.e.mode==='dead'&&
+    d.S.flowStats.takedowns===1&&d.p.mode==='takedown'); }
+{ const d=duel();
+  Object.assign(d.e,{mode:'broken',t:.1,structure:100});
+  run(d.S,.25);
+  T('flow broken window expires: recovers, structure reset',
+    d.e.mode==='chase'&&d.e.structure===0); }
+{ const d=duel({keepBoth:true});
+  const other=d.S.enemies[1];
+  Object.assign(other,{x:900,y:470,side:1,mode:'chase',cooldown:99,
+    hp:100,maxHp:100});
+  F.action(d.S,'punch');run(d.S,.38); /* hit e, chain alive */
+  const x0=d.p.x;
+  F.action(d.S,'punch'); /* next strike switches target */
+  T('flow target-switch: steps to the next enforcer',
+    d.S.flowStats.switches===1&&d.p.x>x0+40&&d.p.face===1); }
+{ const d=duel({enemy:{x:1110}});
+  d.p.x=1050;d.p.face=1;
+  F.action(d.S,'grab');
+  F.action(d.S,'throw',{dir:1});
+  run(d.S,1);
+  T('flow environmental throw: door bonus + structure break',
+    d.S.flowStats.envThrows===1&&d.e.hp===68&&
+    (d.e.mode==='broken'||d.e.mode==='down'||d.e.mode==='getup')); }
+selected='runnerF';
+T('flow: both Runners get it',F.create({art:fakeArt}).flow===true);
+selected='runnerM';
+T('flow spec doc landed',
+  read('docs/XTRIX_FLOW_CAPABILITY.md').includes('unlocked after Board 4')&&
+  read('docs/XTRIX_FLOW_CAPABILITY.md').includes('learned in the Chair'));
+
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v139 on title and intro',idx.includes('id="titleVersion">v139<')&&
-  idx.includes('VERSION v139'));
-T('v139 cache',sw.includes("var CACHE='jack-in-v139'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v141<')&&
+  idx.includes('VERSION v141'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v141'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=139')&&
-  dev.indexOf('js/fight-art.js?v=139')<dev.indexOf('js/dev-fight.js?v=139')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=141')&&
+  dev.indexOf('js/fight-art.js?v=141')<dev.indexOf('js/dev-fight.js?v=141')&&
   sw.includes('isDev'));
-T('changed files v139',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=139'))&&
-  idx.includes('css/main.css?v=139')&&!idx.includes('?v=138'));
+T('changed files v141',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=141'))&&
+  idx.includes('css/main.css?v=141')&&!idx.includes('?v=140'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -580,9 +639,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=139')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=139')<
-    dev.indexOf('js/dev-fight.js?v=139'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=141')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=141')<
+    dev.indexOf('js/dev-fight.js?v=141'));
 T('board4 sprite wiring: kicks hack racks door, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -611,8 +670,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=139')&&
-  dev.includes('story-images-data.js?v=139')&&
+  dev.includes('board4-server-floor-bg-data.js?v=141')&&
+  dev.includes('story-images-data.js?v=141')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -696,16 +755,16 @@ T('board4: button layout HACK BLOCK DASH GRAB DECOY PUNCH KICK',
   src.includes("'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '")&&
   !/board4\?[^:]*SPACE JUMP/.test(src));
 T('test fight keeps JUMP and BURST',
-  src.includes('[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn]'));
+  src.includes('[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,flowBtn,takedownBtn,punchBtn,kickBtn]'));
 
 
-T('parallax factors far/mid/foreground all boards (v139)',
+T('parallax factors far/mid/foreground all boards (v141)',
   src.includes('[0,.13,.32],[.13,.57,.70],[.57,1,1]')&&
   read('js/board3.js').includes('[0,.15,.32],[.15,.80,.70],[.80,1,1]')&&
   read('js/game.js').includes('{f:.25')&&
   read('js/game.js').includes('{f:.38')&&
   (src.includes('cam*1.22')||src.includes('U.cam*1.22')));
-T('parallax foreground edges only + reduced motion (v139)',
+T('parallax foreground edges only + reduced motion (v141)',
   src.includes('edge>86')&&read('js/board3.js').includes('edge>80')&&
   read('js/game.js').includes('edge>80')&&
   src.includes('U.reduced?1:band[2]')&&

@@ -1114,3 +1114,13 @@ Saved prefs/pause/DEV gates untouched. Mechanics/numbers unchanged.
 v140 test 9/9, npc-ui 154/154, board-visibility 29/29; full suite
 remaining fails pre-existing stale (verified phase revert).
 Phone verdict required: walking feel, pill, settings.
+
+## 2026-12-17 15:10 CST - Bruno - v141 FLOW capability prototype
+
+Cliff — D.L. directed Sifu-style fighting as a capability after
+Board 4, learned in the Chair, arena first. Spec in
+docs/XTRIX_FLOW_CAPABILITY.md. Built arena-only v141: parry tap
+window, structure/BROKEN/takedown, flow target-switch, env throw
+bonus, FLOW/BASIC toggle. Board 4/real boards untouched, no save.
+dev-fight 169/169. Phone verdict decides numbers. Later wiring
+(Chair entry, save flag, poses) listed in spec, not built.
