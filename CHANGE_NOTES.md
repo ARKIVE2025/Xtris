@@ -851,3 +851,10 @@ Each note should include:
 - D.L.: move HIGHEST SCORE + FASTEST TIME strip from under PLAY to under DEVELOPER — HOMEY STARK on the front/start screen. Same save data/style, guest NONE YET, no locked boards listed. Strip centered, max-width 420px.
 - Files: `index.html`, `css/main.css`, `js/devtools.js` (lazy ?v=135), `sw.js`, `tests/board-visibility.test.js`, notes. Version/cache v135.
 - Tests: board-visibility 29/29 (new position check), node --check clean. Cliff: synced v134 first, nothing else changed. D.L. phone verdict pending.
+
+## 2026-12-17 06:20 CST - Bruno - v136 Board 4 door/phone sizes (ARKIVE2025/Xtris)
+
+- D.L.: Board 4 door and end phone sizes off; no door at true start; phone at end on a desk/wall, correct scale.
+- Removed start (left) server door. End door only, Runner-scale 238 tall at back wall (was 150 both ends). Escape phone: booth sprite + mismatched outline removed; drawn desk at end (top at Runner waist ~104 of ~232), phone base/handset on desk, wall plate + coiled cord, ringing shake/arcs + JACK OUT/PHONE label readable. Mechanics/timer/Agent/terminals/phone trigger unchanged.
+- Files: `js/dev-fight.js`, `index.html`, `sw.js`, `js/devtools.js`, `tests/dev-fight.test.js`, notes. Version/cache v136.
+- Tests: dev-fight 153/153 (new no-start-door/desk-phone check, version strings updated), node --check clean. Cliff: synced v135 first, nothing else changed. D.L. phone verdict pending.

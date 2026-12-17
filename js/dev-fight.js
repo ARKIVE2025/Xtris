@@ -1644,9 +1644,10 @@
       g.fillStyle='rgba(2,10,8,.14)';
       g.fillRect(0,0,BOARD4.worldW,bh);
     }
-    /* small background doors at spawn ends, never blocking */
-    drawB4(g,'prop-server-door',120,420,150,false);
-    drawB4(g,'prop-server-door',BOARD4.worldW-120,420,150,true);
+    /* D.L. Dec 17: no door at the true start. End door only,
+       Runner-scale (Runner draws ~232 tall at phone lane) as
+       back-wall set dressing behind the escape-phone desk. */
+    drawB4(g,'prop-server-door',BOARD4.worldW-64,452,238,true);
     b.lines.forEach(function(l,i){
       var col=l.done?'#46ff7a':(b.hacking&&b.hackId===i?
         '#ffd24a':'#37e0ff');
@@ -1674,23 +1675,65 @@
       }
       g.restore();
     });
+    /* Escape phone on a desk at the end (D.L. Dec 17): no booth.
+       Desk top at Runner waist height (~104 of ~232), phone base
+       + handset on top, readable ringing arcs + label above. */
     var ph=b.phone,ring=ph.ringing;
     g.save();g.translate(ph.x,ph.y);
+    var shake=(ring&&!U.reduced)?Math.sin(S.time*42)*1.6:0;
+    /* floor shadow + desk body/legs/top */
+    g.fillStyle='rgba(0,0,0,.45)';
+    g.beginPath();g.ellipse(0,6,86,10,0,0,7);g.fill();
+    g.fillStyle='#0b1c22';g.fillRect(-72,-96,144,88);
+    g.fillStyle='#102a33';g.fillRect(-80,-106,160,12);
+    g.strokeStyle=ring?'rgba(255,210,74,.85)':'rgba(55,224,255,.45)';
+    g.lineWidth=2;g.strokeRect(-80,-106,160,12);
+    g.strokeStyle='rgba(55,224,255,.28)';
+    g.strokeRect(-72,-96,144,88);
+    g.beginPath();g.moveTo(0,-96);g.lineTo(0,-8);g.stroke();
+    g.fillStyle='rgba(157,255,190,.7)';
+    g.fillRect(-34,-58,20,4);g.fillRect(14,-58,20,4);
+    /* wall plate + coiled cord up the back wall */
+    g.fillStyle='#0e222b';g.fillRect(38,-196,34,52);
+    g.strokeStyle='rgba(55,224,255,.5)';g.strokeRect(38,-196,34,52);
+    g.strokeStyle='rgba(214,255,224,.55)';g.lineWidth=2;
+    g.beginPath();
+    for(var ci=0;ci<=24;ci++){
+      var cy=-146+ci*1.7,cx=50+Math.sin(ci*1.4)*7;
+      if(ci===0)g.moveTo(cx,cy);else g.lineTo(cx,cy);
+    }
+    g.stroke();
+    /* phone base + handset on the desk */
+    g.save();g.translate(shake,0);
+    g.fillStyle=ring?'#2a2110':'#0d2027';
+    g.beginPath();
+    g.moveTo(-34,-106);g.lineTo(-26,-128);g.lineTo(22,-128);
+    g.lineTo(34,-106);g.closePath();g.fill();
+    g.strokeStyle=ring?'#ffd24a':'rgba(70,255,122,.65)';
+    g.lineWidth=2.5;g.stroke();
+    g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.8)';
+    g.beginPath();g.arc(-2,-114,7,0,7);g.fill();
+    g.strokeStyle=ring?'#ffd24a':'#9dffbe';g.lineWidth=7;
+    g.lineCap='round';g.beginPath();
+    g.moveTo(-30,-136);g.quadraticCurveTo(-2,-146,26,-136);
+    g.stroke();
+    g.fillStyle=ring?'#ffd24a':'#9dffbe';
+    g.beginPath();g.arc(-31,-134,8,0,7);g.arc(27,-134,8,0,7);g.fill();
+    g.restore();
     if(ring&&!U.reduced){
       var pulse=.5+.5*Math.sin(S.time*10);
       g.strokeStyle='rgba(255,210,74,'+(.35+.5*pulse)+')';
-      g.lineWidth=3;g.beginPath();
-      g.arc(0,-70,44+pulse*14,0,7);g.stroke();
+      g.lineWidth=3;
+      [-1,1].forEach(function(side){
+        g.beginPath();
+        g.arc(side*44,-140,16+pulse*8,
+          side<0?2.4:-.7,side<0?3.9:.8);g.stroke();
+      });
     }
-    if(!drawB4(g,'prop-phone-booth',0,6,210,false)){
-      g.fillStyle='#0a1410';g.fillRect(-26,-128,52,128);}
-    g.strokeStyle=ring?'#ffd24a':'rgba(70,255,122,.45)';
-    g.lineWidth=2.5;g.strokeRect(-26,-128,52,128);
-    g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.75)';
-    g.font='700 30px Rajdhani,system-ui,sans-serif';
-    g.textAlign='center';g.fillText('\u260e',0,-78);
-    g.font='700 12px "Share Tech Mono",monospace';
-    g.fillText(ring?'JACK OUT':'PHONE',0,-140);
+    g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.8)';
+    g.font='700 13px "Share Tech Mono",monospace';
+    g.textAlign='center';
+    g.fillText(ring?'JACK OUT':'PHONE',0,-160);
     g.restore();
     if(b.phase==='hack'&&!(U.hintT>0)){
       var t=Math.max(0,b.timer),mm=Math.floor(t/60),

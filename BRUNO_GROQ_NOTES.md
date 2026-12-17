@@ -981,3 +981,11 @@ boards listed. board-visibility 28/28. Phone verdict pending.
 Cliff: synced v134 first. D.L. directed records strip moved from
 under PLAY to under DEVELOPER — HOMEY STARK. Same data/style,
 guest NONE YET. board-visibility 29/29. Phone verdict pending.
+
+## 2026-12-17 06:20 CST - Bruno - v136 Board 4 door/phone
+
+Cliff: synced v135 first. D.L. directed: start door removed,
+end door Runner-scale 238, escape phone now on a desk at the
+end (waist-height desk, handset/base, wall plate/cord, ringing
+arcs/label), booth removed. Mechanics unchanged.
+dev-fight 153/153. Phone verdict pending.
