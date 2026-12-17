@@ -10,7 +10,7 @@
    revoked mid-fight). Storage is both scanned for and faked with
    a counter that must stay at zero.
 
-   Static only where runtime is unreasonable: phone CSS, the v124
+   Static only where runtime is unreasonable: phone CSS, the v125
    version/cache/precache, script order, and "no other game's
    names". Admin itself (server profile to XtrixDevTest.canUse)
    is the devtools suite's job; here canUse is the switch and
@@ -520,26 +520,34 @@ function board4(){
     S.enemies.some(e=>e.mode!=='dead'&&e.kind!=='agent'));
 }
 
+{ const S=board4();
+  T('board4: scrolling world wider than screen, terminals spread',
+    F.BOARD4.worldW===2560&&S.board4.lines[3].x-S.board4.lines[0].x>1500&&
+    S.board4.phone.x>2300);
+  S.player.x=2400;const cam=F.camera(S,900);
+  T('board4: camera follows to far end',cam>1500&&cam<=2560-900);
+  S.player.x=2500;run(S,.1,{right:true});
+  T('board4: player can walk the long board',S.player.x>2480); }
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v124 on title and intro',idx.includes('id="titleVersion">v124<')&&
-  idx.includes('VERSION v124'));
-T('v124 cache',sw.includes("var CACHE='jack-in-v124'"));
+T('v125 on title and intro',idx.includes('id="titleVersion">v125<')&&
+  idx.includes('VERSION v125'));
+T('v125 cache',sw.includes("var CACHE='jack-in-v125'"));
 T('fight art and code precached',
   sw.includes("'js/fight-art.js'")&&sw.includes("'js/dev-fight.js'"));
-T('art loads before the fight, both v124',
-  idx.indexOf('js/fight-art.js?v=124')>=0&&
-  idx.indexOf('js/fight-art.js?v=124')<idx.indexOf('js/dev-fight.js?v=124'));
-T('changed files v124',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=124'))&&
-  idx.includes('css/main.css?v=124')&&!idx.includes('?v=122'));
+T('art loads before the fight, both v125',
+  idx.indexOf('js/fight-art.js?v=125')>=0&&
+  idx.indexOf('js/fight-art.js?v=125')<idx.indexOf('js/dev-fight.js?v=125'));
+T('changed files v125',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=125'))&&
+  idx.includes('css/main.css?v=125')&&!idx.includes('?v=124'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
   dev.includes('XtrixDevFight.open()'));
 T('board4 door is the admin DEV sheet too',
-  dev.includes("group('BOARD 4 — SERVER VAULT')")&&
+  dev.includes("group('BOARD 4 — WRITE ACCESS')")&&
   dev.includes('XtrixDevFight.openBoard4()')&&
   src.includes('openBoard4'));
 T('session only: no storage, save, backend or reward calls',
@@ -570,9 +578,9 @@ T('sound through the existing settings hooks',
   src.includes('root.XtrixSfx.play(name)'));
 
 T('board4 sprites load before fight + precached',
-  idx.indexOf('assets/board4-sprites/sprites-data.js?v=124')>=0&&
-  idx.indexOf('assets/board4-sprites/sprites-data.js?v=124')<
-    idx.indexOf('js/dev-fight.js?v=124')&&
+  idx.indexOf('assets/board4-sprites/sprites-data.js?v=125')>=0&&
+  idx.indexOf('assets/board4-sprites/sprites-data.js?v=125')<
+    idx.indexOf('js/dev-fight.js?v=125')&&
   sw.includes("'assets/board4-sprites/sprites-data.js'"));
 T('board4 sprite wiring: kicks hack racks door booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
@@ -584,3 +592,12 @@ T('board4 sprite wiring: kicks hack racks door booth',
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);
+
+T('board4 meridian bg + story wired, precached',
+  idx.includes('board4-meridian5-bg-test-data.js?v=125')&&
+  idx.includes('story-images-data.js?v=125')&&
+  sw.includes('board4-meridian5-bg-test-data.js')&&
+  sw.includes('story-images-data.js')&&
+  src.includes('XTRIX_BOARD4_MERIDIAN_BG_TEST')&&
+  src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
+  src.includes('fight-upload-')&&src.includes('developer-access-'));

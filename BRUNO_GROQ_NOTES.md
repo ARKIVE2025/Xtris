@@ -777,3 +777,12 @@ Write Access story is D.L.-approved ("I am becoming a developer").
 Groq must not rewrite story lines. Rejected v1 rescue plot stays out.
 
 Assets/notes only, your v124 code untouched.
+
+## 2026-12-16 21:35 CST - Bruno - v125 Board 4 notes complete
+
+Cliff: synced v124 + your asset notes first. Meridian Floor 5
+panorama wired, 2560 scrolling world, terminals spread, doors
+small/background, controls/HUD same feel, Write Access panels
+intro/outro DEV-only (female fight-upload no sunglasses).
+Mechanics/sprites/combat preserved. dev-fight 134/134.
+Real Board 4 wiring still D.L. call. Phone verdict pending.

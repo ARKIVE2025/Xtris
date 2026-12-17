@@ -752,3 +752,10 @@ Each note should include:
 - Write Access story is D.L.-approved. Groq must not rewrite story lines.
 - Assets/notes only: no game code, version, or SW touched. Synced main at
   Cliff 1dfc209 (on Bruno v124) first; main re-checked before push.
+
+## 2026-12-16 21:35 CST - Bruno - v125 Board 4 Meridian Floor 5 scroll + Write Access panels (ARKIVE2025/Xtris)
+
+- Completed Cliff notes 20:45/20:48/21:20/21:25: D.L.-approved Meridian Floor 5 panorama wired (vault-cathedral rejected, not wired), Board 4 world 2560 wide with camera-follow scrolling, hack terminals spread along board (430/1060/1690/2260), phone far end 2440, big vault doors shrunk to small background doors at spawn ends, never blocking controls.
+- Controls/HUD unchanged feel: same pad/buttons/multi-touch, fight buttons same style; movement speeds preserved. Mechanics preserved: 90s, 4x6s hack, knockdown +3s, Agent endgame, Cliff sprites/combat.
+- Write Access story panels wired DEV-test only: intro writing-code + fight-upload (selected Runner, female no-sunglasses version), outro developer-access on win. Approved lines only, Groq does not rewrite, v1 rescue out. Real Board 4 story/Chair/reward wiring still D.L. call.
+- Files: js/dev-fight.js, js/devtools.js, tests/dev-fight.test.js, index.html, sw.js, notes. dev-fight 134/134.

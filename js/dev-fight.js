@@ -115,9 +115,12 @@
      90s clock, four lines at 6s held hack each, knockdown +3s,
      two enforcers kept on you (three once two lines are hacked),
      Agent regen 30hp/s and roughly double attack speed. */
-  var BOARD4={time:90,hackDur:6,knockdownBonus:3,phoneX:1180,
-    phoneY:438,agentHp:300,agentRegen:30,
-    lines:[{x:250,y:400},{x:500,y:462},{x:790,y:400},{x:1030,y:462}]};
+  var BOARD4={time:90,hackDur:6,knockdownBonus:3,worldW:2560,
+    phoneX:2440,phoneY:438,agentHp:300,agentRegen:30,
+    lines:[{x:430,y:400},{x:1060,y:462},{x:1690,y:400},{x:2260,y:462}]};
+  function worldW(S){return S&&S.board4?BOARD4.worldW:ARENA.w;}
+  function bMin(S){return ARENA.minX;}
+  function bMax(S){return worldW(S)-70;}
 
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
   function canUse(){
@@ -154,11 +157,11 @@
        {kind:'enforcer2',side:1,dx:330,y:442,hp:72},
        {kind:'enforcer',side:1,dx:510,y:472,hp:50}];
     S.enemies=specs.map(function(s,i){
-      var x=clamp(S.player.x+s.dx,ARENA.minX,ARENA.maxX);
+      var x=clamp(S.player.x+s.dx,bMin(S),bMax(S));
       /* never materialise on the Runner, even camped at a wall */
       if(Math.abs(x-S.player.x)<240)
         x=clamp(S.player.x-(s.dx<0?-1:1)*(310+i*50),
-          ARENA.minX,ARENA.maxX);
+          bMin(S),bMax(S));
       return {id:S.nextId++,kind:s.kind,side:s.side,x:x,y:s.y,z:0,vx:0,vz:0,
         face:x<S.player.x?1:-1,hp:s.hp,maxHp:s.hp,mode:'chase',t:0,modeDur:0,
         cooldown:.7+i*.35,attacks:0,attackName:null,didHit:false,
@@ -176,15 +179,15 @@
   }
   function spawnPressure(S){
     /* enforcers enter from the vault doors, never on the Runner */
-    var left=S.player.x>640;
-    var x=left?110:1170,y=400+(S.nextId%3)*34;
+    var left=S.player.x>BOARD4.worldW/2;
+    var x=clamp(S.player.x+(left?-760:760),110,BOARD4.worldW-110),y=400+(S.nextId%3)*34;
     spawnFighter(S,S.board4.hacked>=2&&S.nextId%3===0?'enforcer2':
       'enforcer',x,y,46);
     ev(S,'wave',x,y);
   }
   function setupBoard4(S){
     S.mode='board4';S.wave=0;
-    S.player.x=200;S.player.y=438;
+    S.player.x=240;S.player.y=438;
     S.board4={timer:BOARD4.time,phase:'hack',hacked:0,hacking:false,
       hackId:-1,spawnT:0,agentIn:false,
       phone:{x:BOARD4.phoneX,y:BOARD4.phoneY,ringing:false},
@@ -192,12 +195,12 @@
         return {id:i,x:l.x,y:l.y,progress:0,done:false};})};
     S.banner='HACK THE LINES';S.bannerT=1.6;
     spawnPressure(S);spawnPressure(S);
-    S.enemies[0].x=980;S.enemies[1].x=1120;
+    S.enemies[0].x=900;S.enemies[1].x=1180;
     S.enemies.forEach(function(e){e.side=1;e.face=-1;});
   }
   function spawnAgent(S){
     var b=S.board4;b.phase='agent';b.agentIn=true;b.phone.ringing=true;
-    var x=S.player.x>640?110:1170;
+    var x=clamp(S.player.x+(S.player.x>BOARD4.worldW/2?-820:820),110,BOARD4.worldW-110);
     var a=spawnFighter(S,'agent',x,438,BOARD4.agentHp);
     a.cooldown=.4;
     S.banner='AGENT INBOUND — GET TO THE PHONE';S.bannerT=2.2;
@@ -491,11 +494,11 @@
   function placeHeld(S){
     var p=S.player,e=enemyById(S,p.heldId);
     if(!e)return;
-    e.x=clamp(p.x+p.face*52,ARENA.minX,ARENA.maxX);
+    e.x=clamp(p.x+p.face*52,bMin(S),bMax(S));
     e.y=p.y;e.z=16;e.face=-p.face;
   }
-  function slide(o,dt,friction){
-    o.x=clamp(o.x+o.vx*dt,ARENA.minX,ARENA.maxX);
+  function slide(S,o,dt,friction){
+    o.x=clamp(o.x+o.vx*dt,bMin(S),bMax(S));
     o.vx*=Math.max(0,1-(friction||6)*dt);
     if(Math.abs(o.vx)<4)o.vx=0;
   }
@@ -574,30 +577,30 @@
                 S.board4.lines.length+' HACKED';S.bannerT=1.2;
             }
           }
-          slide(p,dt,8);return;
+          slide(S,p,dt,8);return;
         }
       }
       if(S.board4)S.board4.hacking=false;
       p.blocking=!!input.block;
-      if(p.blocking||p.blockT>0){slide(p,dt,8);return;}
-      if(mx){p.face=mx;p.x=clamp(p.x+mx*245*dt,ARENA.minX,ARENA.maxX);
+      if(p.blocking||p.blockT>0){slide(S,p,dt,8);return;}
+      if(mx){p.face=mx;p.x=clamp(p.x+mx*245*dt,bMin(S),bMax(S));
         p.moving=true;}
       if(my){p.y=clamp(p.y+my*155*dt,ARENA.minY,ARENA.maxY);
         p.moving=true;}
-      slide(p,dt,8);
+      slide(S,p,dt,8);
     }else if(p.mode==='dash'){
       /* committed slip: no steering, no block, i-frames active */
       p.blocking=false;
       p.t-=dt;
-      p.x=clamp(p.x+p.vx*dt,ARENA.minX,ARENA.maxX);
+      p.x=clamp(p.x+p.vx*dt,bMin(S),bMax(S));
       if(p.t<=0){p.vx=0;p.mode='free';}
     }else if(p.mode==='burst'){
-      p.blocking=false;p.t-=dt;slide(p,dt,4);
+      p.blocking=false;p.t-=dt;slide(S,p,dt,4);
       if(p.t<=0)p.mode='free';
     }else if(p.mode==='attack'){
       p.blocking=false;
       var a=p.attack;a.t+=dt;
-      if(a.t<=.14)p.x=clamp(p.x+p.face*a.lunge*dt,ARENA.minX,ARENA.maxX);
+      if(a.t<=.14)p.x=clamp(p.x+p.face*a.lunge*dt,bMin(S),bMax(S));
       playerHits(S);
       if(p.buffer==='punch'&&a.combo&&a.combo<3&&a.t>=a.cancelAt)
         startAttack(S,PUNCHES[a.combo+1]);
@@ -608,7 +611,7 @@
         p.attack.t+=dt;playerHits(S);
         if(p.attack.t>=p.attack.dur)p.attack=null;
       }else if(mx){p.face=mx;p.vx=mx*245;}
-      p.x=clamp(p.x+p.vx*dt,ARENA.minX,ARENA.maxX);
+      p.x=clamp(p.x+p.vx*dt,bMin(S),bMax(S));
       p.z+=p.vz*dt;p.vz-=GRAV*dt;
       if(p.z<=0){
         p.z=0;p.vz=0;p.vx=0;p.attack=null;p.mode='free';
@@ -616,14 +619,14 @@
       }
     }else if(p.mode==='holding'){
       p.blocking=false;p.holdT-=dt;
-      if(mx){p.face=mx;p.x=clamp(p.x+mx*95*dt,ARENA.minX,ARENA.maxX);
+      if(mx){p.face=mx;p.x=clamp(p.x+mx*95*dt,bMin(S),bMax(S));
         p.moving=true;}
       if(my){p.y=clamp(p.y+my*72*dt,ARENA.minY,ARENA.maxY);
         p.moving=true;}
       placeHeld(S);
       if(p.holdT<=0){releaseHeld(S,.6);p.mode='free';}
     }else{ /* throw / hurt / down / getup */
-      p.blocking=false;slide(p,dt,5);p.t-=dt;
+      p.blocking=false;slide(S,p,dt,5);p.t-=dt;
       if(p.t<=0&&S.status==='fighting'){
         if(p.mode==='down'){p.mode='getup';p.t=.38;
           p.invuln=Math.max(p.invuln,.8);}
@@ -658,13 +661,13 @@
       e.hp=Math.min(e.maxHp,e.hp+BOARD4.agentRegen*dt);
     e.cooldown=Math.max(0,e.cooldown-dt);
     e.moving=false;
-    if(e.mode==='dead'){slide(e,dt,5);e.deadT+=dt;return;}
+    if(e.mode==='dead'){slide(S,e,dt,5);e.deadT+=dt;return;}
     if(e.mode==='held'){placeHeld(S);return;}
     /* AIR (juggle) state: an enemy launched by punch3 or a throw
        arcs under gravity; they can be juggled while airborne and
        land as a knockdown. */
     if(e.mode==='air'){
-      e.x=clamp(e.x+e.vx*dt,ARENA.minX,ARENA.maxX);
+      e.x=clamp(e.x+e.vx*dt,bMin(S),bMax(S));
       e.z+=e.vz*dt;e.vz-=GRAV*dt;
       e.vx*=Math.max(0,1-2*dt);
       if(e.z<=0){
@@ -675,7 +678,7 @@
       return;
     }
     if(e.mode==='thrown'){
-      e.x=clamp(e.x+e.vx*dt,ARENA.minX,ARENA.maxX);
+      e.x=clamp(e.x+e.vx*dt,bMin(S),bMax(S));
       if(e.x<=ARENA.minX||e.x>=ARENA.maxX)e.vx=0;
       e.z+=e.vz*dt;e.vz-=GRAV*dt;
       S.enemies.forEach(function(o){ /* a thrown enforcer is a weapon */
@@ -695,7 +698,7 @@
     }
     if(e.mode==='hurt'||e.mode==='down'||e.mode==='getup'||
       e.mode==='recover'){
-      slide(e,dt,6);e.t-=dt;
+      slide(S,e,dt,6);e.t-=dt;
       if(e.t<=0){
         if(e.mode==='down'){e.mode='getup';e.t=.38;}
         else{
@@ -729,14 +732,14 @@
        the Runner is committed (attack / hurt / throw / dash / air). */
     e.face=p.x>=e.x?1:-1;
     var tx=clamp(p.x+e.side*(e.rank?178+e.rank*46:80),
-      ARENA.minX,ARENA.maxX);
+      bMin(S),bMax(S));
     var ty=clamp(p.y+(e.rank?(e.id%2?64:-64):0),
       ARENA.minY,ARENA.maxY);
     var dx=tx-e.x,dy=ty-e.y;
     var spd=e.kind==='agent'?305:152,spdY=e.kind==='agent'?195:102;
     if(Math.abs(dx)>4){e.x+=clamp(dx,-spd*dt,spd*dt);e.moving=true;}
     if(Math.abs(dy)>3){e.y+=clamp(dy,-spdY*dt,spdY*dt);e.moving=true;}
-    e.x=clamp(e.x,ARENA.minX,ARENA.maxX);
+    e.x=clamp(e.x,bMin(S),bMax(S));
     e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
     if(canAttack&&S.attackGap<=0&&e.cooldown<=0&&!e.rank&&
       p.mode!=='down'&&p.mode!=='getup'&&p.z<=50&&
@@ -841,8 +844,8 @@
         if(a.mode!=='chase'||b.mode!=='chase')continue;
         if(Math.abs(a.x-b.x)<48&&Math.abs(a.y-b.y)<26){
           var push=(a.x<=b.x?-1:1)*46*dt;
-          a.x=clamp(a.x+push,ARENA.minX,ARENA.maxX);
-          b.x=clamp(b.x-push,ARENA.minX,ARENA.maxX);
+          a.x=clamp(a.x+push,bMin(S),bMax(S));
+          b.x=clamp(b.x-push,bMin(S),bMax(S));
         }
       }
     if(S.board4&&S.board4.phase==='hack'&&S.knockdowns>kdBefore){
@@ -883,8 +886,9 @@
   }
   function cameraFor(S,viewW){
     if(!canUse()||!S)return 0;
-    if(viewW>=ARENA.w)return (ARENA.w-viewW)/2;
-    return clamp(S.player.x-viewW/2,0,ARENA.w-viewW);
+    var w=worldW(S);
+    if(viewW>=w)return (w-viewW)/2;
+    return clamp(S.player.x-viewW/2,0,w-viewW);
   }
 
   var api={canUse:canUse,create:create,step:step,action:action,
@@ -937,7 +941,7 @@
 
     var box=el('div','dev-fight');box.id='xtrixDevFight';
     box.setAttribute('role','dialog');
-    box.setAttribute('aria-label',board4?'Developer Board 4 server vault test':'Developer test fight');
+    box.setAttribute('aria-label',board4?'Developer Board 4 Write Access test':'Developer test fight');
     /* Inject styles only for the NEW combat-pass elements (focus
        bar, burst/dash button states, combo flash). The original
        df-* classes stay styled by the page stylesheet; anything
@@ -968,7 +972,7 @@
     var pauseBtn=btn('df-btn df-pause','❚❚','Pause');
     hud.appendChild(exitBtn);hud.appendChild(restartBtn);
     hud.appendChild(pauseBtn);
-    hud.appendChild(el('span','df-title',board4?'DEV · BOARD 4 — SERVER VAULT':'DEV · TEST FIGHT'));
+    hud.appendChild(el('span','df-title',board4?'DEV · BOARD 4 — WRITE ACCESS':'DEV · TEST FIGHT'));
     var health=el('div','df-health');
     health.setAttribute('aria-label','Runner health');
     var healthBar=el('i','');health.appendChild(healthBar);
@@ -1233,7 +1237,33 @@
     };
     function drain(){drainEvents(U);}
     U.drain=drain;
+    function showStory(U,kind){
+      var imgs=root.XTRIX_BOARD4_STORY_IMAGES;if(!imgs)return;
+      var sex=U.S.artRunner==='runnerF'?'female':'male';
+      var keys=kind==='intro'?
+        ['board4-v2-01-writing-code-'+sex,'board4-v2-03-fight-upload-'+sex]:
+        ['board4-v2-04-developer-access-'+sex];
+      var lines=kind==='intro'?
+        ['OPERATOR: Reach the terminal. Write your first change. Upload it.',
+         'OPERATOR: They will come while it uploads. Hold your ground.']:
+        ['OPERATOR: Developer access granted. Not given. Earned.'];
+      var ov=el('div','df-story');ov.setAttribute('role','dialog');
+      ov.style.cssText='position:absolute;inset:0;z-index:9;background:rgba(2,8,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center';
+      var img=doc.createElement('img');img.alt='Write Access story panel';
+      img.style.cssText='max-width:min(92vw,760px);max-height:62vh;object-fit:contain;border:1px solid rgba(70,255,122,.4)';
+      var cap=el('p','',lines[0]);
+      cap.style.cssText='color:#d6ffe0;font:600 16px Rajdhani,system-ui,sans-serif;margin:0';
+      var nx=btn('df-btn df-main-btn','CONTINUE');
+      var i=0;img.src=imgs[keys[0]]||'';
+      nx.addEventListener('click',function(){
+        i++;if(i<keys.length){img.src=imgs[keys[i]]||'';cap.textContent=lines[i]||'';}
+        else{U.paused=false;ov.remove();}});
+      ov.appendChild(img);ov.appendChild(cap);ov.appendChild(nx);
+      U.wrap.appendChild(ov);U.paused=true;U.storyOv=ov;
+    }
+    U.showStory=showStory;
 
+    if(board4)showStory(U,'intro');
     resize(U);drain();paintHud(U);render(U);
     U.last=root.performance&&root.performance.now?
       root.performance.now():0;
@@ -1388,6 +1418,7 @@
         ' knockdowns · best combo '+U.S.combo.best+
         ' · health '+Math.ceil(U.S.player.hp)+
         '. Test only — nothing was saved.';
+      if(U.S.board4&&U.S.status==='won')U.showStory(U,'outro');
       U.end.classList.remove('hidden');
     }
     paintHud(U);render(U);
@@ -1468,7 +1499,6 @@
     g.beginPath();g.ellipse(640,426,308,60,0,0,7);g.stroke();
     g.strokeStyle='rgba(55,224,255,.13)';
     g.beginPath();g.ellipse(640,426,238,44,0,0,7);g.stroke();
-    if(S.board4)drawVault(g,U);
     /* glowing boundary posts */
     [ARENA.minX-28,ARENA.maxX+28].forEach(function(px){
       [360,426,492].forEach(function(y){
@@ -1497,27 +1527,19 @@
     return map[pose]?pre+map[pose]:null;
   }
   function drawVault(g,U){
-    var S=U.S,b=S.board4,H=ARENA.horizon;
-    drawB4(g,'prop-server-door',110,492,300,false);
-    drawB4(g,'prop-server-door',1170,492,300,true);
-    /* server racks along the back wall, black-cyan, lit rows */
-    for(var x=30;x<ARENA.w-60;x+=118){
-      g.fillStyle='#04121a';g.fillRect(x,58,104,H-58);
-      g.strokeStyle='rgba(55,224,255,.35)';g.lineWidth=1.5;
-      g.strokeRect(x+.5,58.5,104,H-58);
-      for(var r=0;r<9;r++){
-        var y=74+r*25;
-        g.fillStyle='rgba(10,40,54,.9)';g.fillRect(x+8,y,88,17);
-        for(var d=0;d<6;d++){
-          var on=Math.abs(Math.sin(x*3.1+r*17+d*29+
-            (U.reduced?0:S.time*2)))>.35;
-          g.fillStyle=on?(d%3?'rgba(55,224,255,.9)':
-            'rgba(70,255,122,.9)'):'rgba(40,80,90,.5)';
-          g.fillRect(x+14+d*14,y+6,6,5);
-        }
-      }
+    var S=U.S,b=S.board4;
+    /* Meridian Floor 5 panorama (D.L. approved): long office
+       background, parallax 0.55, edges continuable not tiled. */
+    var bgSrc=root.XTRIX_BOARD4_MERIDIAN_BG_TEST;
+    var bg=bgSrc?cachedImg('board4bg','meridian5',bgSrc):null;
+    if(bg&&bg.complete&&bg.naturalWidth){
+      var bw=BOARD4.worldW,bh=ARENA.h;
+      g.drawImage(bg,0,0,bw,bh);
+      g.fillStyle='rgba(2,10,8,.18)';g.fillRect(0,0,bw,bh);
     }
-    /* hack terminals: glowing console + progress ring per line */
+    /* small background doors at spawn ends, never blocking */
+    drawB4(g,'prop-server-door',120,420,150,false);
+    drawB4(g,'prop-server-door',BOARD4.worldW-120,420,150,true);
     b.lines.forEach(function(l,i){
       var col=l.done?'#46ff7a':(b.hacking&&b.hackId===i?
         '#ffd24a':'#37e0ff');
@@ -1530,7 +1552,7 @@
       g.fillStyle='rgba(2,16,22,.55)';
       g.fillRect(-30,-86,60,86);
       g.strokeStyle=col;g.lineWidth=2;g.strokeRect(-30,-86,60,86);
-      g.fillStyle=col;g.globalAlpha=.25+ .55*l.progress;
+      g.fillStyle=col;g.globalAlpha=.25+.55*l.progress;
       g.fillRect(-24,-80,48,44*l.progress+4);g.globalAlpha=1;
       g.font='700 13px "Share Tech Mono",monospace';
       g.textAlign='center';g.fillStyle=col;
@@ -1545,7 +1567,6 @@
       }
       g.restore();
     });
-    /* escape phone far right; rings when it is time to run */
     var ph=b.phone,ring=ph.ringing;
     g.save();g.translate(ph.x,ph.y);
     if(ring&&!U.reduced){
@@ -1560,11 +1581,10 @@
     g.lineWidth=2.5;g.strokeRect(-26,-128,52,128);
     g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.75)';
     g.font='700 30px Rajdhani,system-ui,sans-serif';
-    g.textAlign='center';g.fillText('☎',0,-78);
+    g.textAlign='center';g.fillText('\u260e',0,-78);
     g.font='700 12px "Share Tech Mono",monospace';
     g.fillText(ring?'JACK OUT':'PHONE',0,-140);
     g.restore();
-    /* countdown, top center, red under 15s */
     if(b.phase==='hack'){
       var t=Math.max(0,b.timer),mm=Math.floor(t/60),
         ss=('0'+Math.floor(t%60)).slice(-2);
@@ -1573,11 +1593,12 @@
       g.shadowBlur=18;
       g.shadowColor=t<=15?'rgba(255,60,50,.9)':'rgba(55,224,255,.8)';
       g.fillStyle=t<=15?'#ff6b60':'#d6ffe0';
-      g.fillText(mm+':'+ss,640,52);
+      var cx=(U.cam||0)+(U.viewW||1280)/2;
+      g.fillText(mm+':'+ss,cx,52);
       g.font='700 14px "Share Tech Mono",monospace';
       g.fillStyle='rgba(157,255,190,.85)';g.shadowBlur=6;
       g.fillText('LINES '+b.hacked+'/'+b.lines.length+
-        ' · KNOCKDOWN +3s',640,76);
+        ' \u00b7 KNOCKDOWN +3s',cx,76);
       g.restore();
     }
   }
@@ -1713,7 +1734,8 @@
     var sx=U.shake?Math.sin(S.time*95)*U.shake:0;
     var sy=U.shake?Math.cos(S.time*83)*U.shake*.55:0;
     g.translate(-U.cam+sx,sy);
-    drawArena(g,U,U.cam-70,U.cam+viewW+70);
+    U.viewW=viewW;
+    if(S.board4){drawVault(g,U);}else drawArena(g,U,U.cam-70,U.cam+viewW+70);
     S.enemies.map(function(e){return {o:e,p:false};})
       .concat([{o:S.player,p:true}])
       .sort(function(a,b){return a.o.y-b.o.y;})
