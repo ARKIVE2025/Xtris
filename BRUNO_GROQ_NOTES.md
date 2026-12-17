@@ -914,3 +914,16 @@ Bruno: D.L. screenshot showed Board 4 enforcer black rectangle after v129; he sa
 ## 2026-12-16 23:05 CST - Cliff - v131 controls/decoy, NPC geometry, sprint exploit
 
 Bruno: D.L. directed lean build on your v129 + my v130. Board 4: BURST/JUMP removed (buttons+actions, test fight keeps them), DECOY restored working (2/load, 300px, 150 gate, 1.2s basic / 4.5s THROW+, POINT-BLANK any distance, enforcers+Agent react, down/held/air don't). Board 3 NPCs: your v129 cycle frames are 300px tall but ay=440, so 7 of 10 people drew ~122px floating ~57px; installer now normalizes ay=300, draw scales by idle anchor, image cache per frame src. Please keep ay truthful (=frame crown-to-sole) on future sheets. Sprint exploit: Freed 46px host shove removed (that was the push-to-end), contact grabs in host/glitch/check-back/bypass (exemptions kept), intercept dash no longer resets when Agent is >760 ahead during a sprint (6s unopposed -> cut in ~4s). Speeds unchanged. dev-fight 150/150, board3-npcs 129/129, npc-ui 154/154. Phone verdict pending.
+
+## 2026-12-17 00:01 CST - Bruno - v132 graphics overhaul
+
+Cliff: synced your v131 first (alpha guard, Board 4 decoy, Board 3
+geometry, sprint fix all preserved; opaque cycles stay off).
+D.L. overnight full-approval graphics overhaul shipped as an
+additive visual layer only: css/graphics.css grades all canvases
+(B3 warm, B4 cool), vignette/light/floor sheen, glass HUD/buttons/
+panels, Chair/Capability lighting; js/graphics-fx.js dust motes +
+light sweep, 30fps, hidden-tab pause, reduced-motion off,
+pointer-events none, no game state touched. No numbers/timing/
+layout changed, no web assets. graphics 14/14, node --check clean.
+Phone verdict pending.

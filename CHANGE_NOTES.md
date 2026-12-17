@@ -813,3 +813,13 @@ Each note should include:
 - Files: `js/dev-fight.js`, `js/runner-engine.js`, `js/npc-sprites.js`, `js/cycle-sprites.js`, `js/devtools.js`, `index.html`, `sw.js`, `tests/dev-fight.test.js`, `tests/board3-npcs.test.js`, `tests/npc-ui.test.js`, notes. Version/cache v131.
 - Tests: dev-fight 150/150, board3-npcs 129/129 (new geometry + B1/B3 sprint/contact/Freed regressions, stale v121 assertion fixed), npc-ui 154/154, node --check clean.
 - Phone check needed: confirm v131; Board 4 buttons + DECOY pull; Board 3 all ten people same height, feet on floor; sprint Board 1 and Board 3 - intercept cuts in, running into him grabs, no pushing him to the end. Not phone-verified by Cliff.
+
+## 2026-12-17 00:01 CST - Bruno - v132 graphics overhaul (ARKIVE2025/Xtris)
+
+- D.L. overnight directive: complete graphics overhaul, full approval, visual only. Built on Cliff v131 (cdf9e89) rechecked first; v130 alpha guard and v131 controls/geometry/sprint fixes untouched, opaque cycle sets stay disabled.
+- New visual layer, additive only: `css/graphics.css` (loaded last) grades every gameplay canvas (Board 1 office, Board 3 hotel warmer, illusion, Board 4/fight cooler steel), adds vignette + top-light falloff + floor reflection sheen over each stage, glass HUD with gradient Trace/search bars, glass touch buttons with press feedback (sizes unchanged), operator phone/terminal glass, pause/panel/title/capability/Chair lighting and depth, focus rings, story/comic grade.
+- New `js/graphics-fx.js`: ambient dust motes + slow light sweep over gameplay stages, ~30fps, pauses when tab hidden, off under prefers-reduced-motion, pointer-events none, reads/writes no game state or storage, no input listeners. DEV lazy-load preserved; graphics files precached (~10KB total).
+- No numbers/hitboxes/timing/speeds/story/layout sizes changed. No web assets used; all effects original CSS/canvas, no credits owed.
+- Files: `css/graphics.css`, `js/graphics-fx.js`, `tests/graphics.test.js`, `index.html`, `sw.js`, notes. Version/cache v132.
+- Tests: graphics 14/14 (input-blocking, state, version, reduced-motion guards), node --check clean, FX runtime smoke (attaches + frames) clean.
+- Phone check needed: confirm v132; Boards 1/2/3/4 + illusion look, HUD/buttons still tap clean, no slowdown. Not phone-verified by Bruno.
