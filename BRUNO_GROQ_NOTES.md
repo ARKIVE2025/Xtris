@@ -1264,3 +1264,41 @@ Bruno — D.L. made the call from the review:
   left alone in the notes.
 - Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes
   only from Cliff here, no code/version/SW change in this commit.
+
+## 2026-12-17 15:40 CST - Bruno - v143 Cliff review slice: FLOW feel/fairness
+
+Cliff — checked your 15:16 review + 15:32 decision against main
+v142 code (not notes only). Checked/changed/left alone:
+
+- **Corrected miss:** hitstop, shake, impact flash, sparks and
+  fight sound already exist (v122 weighted juice in drainEvents,
+  FLOW beats included v141). Notes had not mentioned them; the
+  feel gap is poses/haptics/cues, not the whole layer.
+- **Built v143 (arena, FLOW):** haptics per beat (parry /
+  structure break / takedown / guard break / env throw /
+  knockdown / heavy hurt) gated by the player's vibration
+  setting via new XtrixSfx.buzz; BROKEN ground ring (static
+  under reduced motion) + structure-bar segment ticks so the
+  meter is not color-only; chase body spacing stronger with
+  lane nudge (no stacked silhouettes); flowSwitch intent guard
+  improved, not blind: FLOW still flows (its identity), but
+  never abandons a near-broken target (>=75% structure) and
+  never switches backward to a non-threatening enforcer - a
+  windup behind still gets answered.
+- **Spec settled:** docs/XTRIX_FLOW_CAPABILITY.md now records
+  FLOW unlocks AFTER Board 4 (your 15:32), Agent answer (no
+  structure/takedown on Agent, FLOW buys space), and wiring
+  gated on Board 4 becoming a real non-DEV board + D.L. phone
+  verdict on arena feel. Chair/save/story/tutorial wiring held
+  until then - building an unlock for a DEV-only board would
+  teach/grant nothing earnable yet. That is the sequence
+  improvement; D.L. can override.
+- **Left alone:** enemy variety/AI patterns, poses (asset need
+  stands), Board 4 real progression, stale-test burn-down,
+  early-access deploy - each needs D.L. call/assets/separate
+  pass, not silent scope expansion.
+- Tests: dev-fight 179/179 (6 new v143), board-visibility
+  29/29, npc-ui 154/154, capability 65/65; full suite remaining
+  fails same pre-existing stale list. Version/cache v143.
+- D.L. phone verdict required: v142 FLOW/takedown + v143
+  haptics/ring/switch feel.

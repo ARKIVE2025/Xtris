@@ -608,18 +608,18 @@ function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v141 on title and intro',idx.includes('id="titleVersion">v142<')&&
-  idx.includes('VERSION v142'));
-T('v141 cache',sw.includes("var CACHE='jack-in-v142'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v143<')&&
+  idx.includes('VERSION v143'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v143'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=142')&&
-  dev.indexOf('js/fight-art.js?v=142')<dev.indexOf('js/dev-fight.js?v=142')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=143')&&
+  dev.indexOf('js/fight-art.js?v=143')<dev.indexOf('js/dev-fight.js?v=143')&&
   sw.includes('isDev'));
 T('changed files v141',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=142'))&&
-  idx.includes('css/main.css?v=142')&&!idx.includes('?v=140'));
+  .every(f=>idx.includes('js/'+f+'.js?v=143'))&&
+  idx.includes('css/main.css?v=143')&&!idx.includes('?v=140'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -657,9 +657,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=142')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=142')<
-    dev.indexOf('js/dev-fight.js?v=142'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=143')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=143')<
+    dev.indexOf('js/dev-fight.js?v=143'));
 T('board4 sprite wiring: kicks hack racks door, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -688,8 +688,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=142')&&
-  dev.includes('story-images-data.js?v=142')&&
+  dev.includes('board4-server-floor-bg-data.js?v=143')&&
+  dev.includes('story-images-data.js?v=143')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -788,6 +788,34 @@ T('parallax foreground edges only + reduced motion (v141)',
   src.includes('U.reduced?1:band[2]')&&
   read('js/board3.js').includes('reduced?1:band[2]')&&
   read('js/game.js').includes('REDUCED_MOTION'));
+
+/* v143 Cliff review slice: intent guard, spacing, haptics, cues */
+{ const d=duel({keepBoth:true});const S=d.S,p=d.p,e=d.e,o=S.enemies[1];
+  S.flow=true;S.combo.count=3;p.lastHitId=e.id;
+  Object.assign(e,{x:p.x+76,y:p.y,mode:'chase',cooldown:99,hp:100,structure:160,structureMax:200});
+  Object.assign(o,{x:p.x-160,y:p.y,mode:'chase',cooldown:99,hp:100,side:-1});
+  const px=p.x;F.action(S,'punch');
+  T('v143 flowSwitch does not abandon near-broken target',
+    p.x===px&&S.flowStats.switches===0);
+  o.mode='windup';o.t=9;o.modeDur=9;run(S,.4);p.mode='free';p.attack=null;
+  F.action(S,'punch');
+  T('v143 flowSwitch answers a windup threat',S.flowStats.switches>=1); }
+{ const d=duel({keepBoth:true});const S=d.S,a=S.enemies[0],b=S.enemies[1];
+  S.player.x=300;S.attackGap=99;
+  Object.assign(a,{x:800,y:438,mode:'chase',cooldown:99,side:1});
+  Object.assign(b,{x:812,y:440,mode:'chase',cooldown:99,side:1});
+  run(S,1,{});
+  T('v143 chase bodies separate, no stacking',
+    Math.abs(a.x-b.x)>=40||Math.abs(a.y-b.y)>=24); }
+T('v143 haptics wired + vibration-setting gated',
+  src.includes('XtrixSfx.buzz')&&src.includes('structureBreak:[45,30,45]')&&
+  read('js/settings-sfx.js').includes('buzz:function(p){buzz(p);}'));
+T('v143 BROKEN ring + structure ticks (not color-only)',
+  src.includes('BROKEN — TAKEDOWN')&&src.includes('g.ellipse(o.x,o.y+6')&&
+  src.includes('structure ticks'));
+T('v143 spec: unlock settled, wiring gated',
+  read('docs/XTRIX_FLOW_CAPABILITY.md').includes('FLOW unlocks AFTER Board 4')&&
+  read('docs/XTRIX_FLOW_CAPABILITY.md').includes('gated'));
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

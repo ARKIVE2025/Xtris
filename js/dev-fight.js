@@ -582,11 +582,29 @@
   function flowSwitch(S){
     var p=S.player;
     if(!S.flow||S.combo.count<1)return false;
+    /* v143 intent guard (Cliff review, improved): FLOW switching
+       is the capability's identity, so it still flows - but it
+       never abandons a target whose structure is nearly broken
+       (finish the break), and never switches backward to a
+       non-threatening enforcer behind the Runner. A windup
+       behind still gets answered. */
+    var cur=null,threat=false;
+    S.enemies.forEach(function(e){
+      if(e.id===p.lastHitId&&vulnerable(e)&&e.z<=20&&
+        (e.structure||0)>=(e.structureMax||100)*.75&&
+        Math.abs(e.x-p.x)<=130&&Math.abs(e.y-p.y)<=50)cur=e;
+      if(e.id!==p.lastHitId&&(e.mode==='windup'||e.mode==='attack')&&
+        Math.abs(e.x-p.x)<=FLOW.switchRange&&Math.abs(e.y-p.y)<=90)
+        threat=true;
+    });
+    if(cur&&!threat)return false;
     var best=null,bestScore=1e9;
     S.enemies.forEach(function(e){
       if(e.id===p.lastHitId||!vulnerable(e)||e.z>20)return;
       var dx=Math.abs(e.x-p.x),dy=Math.abs(e.y-p.y);
       if(dx>FLOW.switchRange||dy>90)return;
+      if((e.x-p.x)*p.face<-30&&e.mode!=='windup'&&
+        e.mode!=='attack')return; /* no backward flow */
       var score=dx+dy*2-((e.mode==='windup'||e.mode==='attack')?160:0);
       if(score<bestScore){bestScore=score;best=e;}
     });
@@ -1104,10 +1122,15 @@
       for(var j=i+1;j<S.enemies.length;j++){
         var a=S.enemies[i],b=S.enemies[j];
         if(a.mode!=='chase'||b.mode!=='chase')continue;
-        if(Math.abs(a.x-b.x)<48&&Math.abs(a.y-b.y)<26){
-          var push=(a.x<=b.x?-1:1)*46*dt;
+        if(Math.abs(a.x-b.x)<52&&Math.abs(a.y-b.y)<28){
+          /* v143 body spacing: chase bodies never stack into one
+             silhouette - push apart in x and nudge lanes apart */
+          var push=(a.x<=b.x?-1:1)*72*dt;
           a.x=clamp(a.x+push,bMin(S),bMax(S));
           b.x=clamp(b.x-push,bMin(S),bMax(S));
+          var lane=(a.y<=b.y?-1:1)*26*dt;
+          a.y=clamp(a.y+lane,ARENA.minY,ARENA.maxY);
+          b.y=clamp(b.y-lane,ARENA.minY,ARENA.maxY);
         }
       }
     if(S.board4&&S.board4.phase==='hack'&&S.knockdowns>kdBefore){
@@ -1585,6 +1608,16 @@
       timebonus:'click'};
     U.S.events.splice(0).forEach(function(e){
       if(sounds[e.type])sfx(sounds[e.type]);
+      /* v143 haptics (Cliff feel layer): distinct buzz per FLOW
+         beat, gated by the player's vibration setting inside
+         XtrixSfx.buzz - reduced motion still kills shake/flash
+         below, haptics follow their own setting. */
+      var buzz={parry:35,structureBreak:[45,30,45],
+        takedown:[60,30,90],guardBreak:[80,40,80],
+        envThrow:50,knockdown:40}[e.type]||
+        (e.type==='hurt'&&e.heavy?70:0);
+      if(buzz&&root.XtrixSfx&&root.XtrixSfx.buzz)
+        try{root.XtrixSfx.buzz(buzz);}catch(err){}
       if(U.reduced)return; /* no shake, hitstop, flash or sparks */
       var dir=e.dir||(e.x>=U.S.player.x?1:-1);
       if(e.type==='hit'||e.type==='hurt'){
@@ -2133,10 +2166,18 @@
         g.fillStyle=o.mode==='broken'?'#ffd24a':'#37e0ff';
         g.fillRect(o.x-w/2,top+9,
           w*clamp((o.structure||0)/(o.structureMax||100),0,1),5);
+        /* structure ticks: meter reads by segments, not color alone */
+        g.fillStyle='rgba(0,0,0,.85)';
+        for(var ti=1;ti<4;ti++)g.fillRect(o.x-w/2+w*ti/4,top+9,2,5);
         if(o.mode==='broken'){
           g.font='700 17px Rajdhani,system-ui,sans-serif';
           g.textAlign='center';g.fillStyle='#ffd24a';
           g.fillText('BROKEN — TAKEDOWN',o.x,top-10);
+          /* ground ring at the feet (static under reduced motion) */
+          var rp=U.reduced?46:46+Math.sin(S.time*9)*7;
+          g.strokeStyle='rgba(255,210,74,.9)';g.lineWidth=3;
+          g.beginPath();g.ellipse(o.x,o.y+6,rp,rp*.30,0,0,7);
+          g.stroke();
         }
       }
       if(o.mode==='windup'){

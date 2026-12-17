@@ -952,3 +952,22 @@ Each note should include:
 - Bruno to design/build the post-Board-4 path: Chair lesson, save flag, story, tutorial, and real-board wiring. After unlock, FLOW is usable where D.L./design allows.
 - D.L. instruction stands: Bruno check Cliff's work and improve if needed; report checked/changed/left alone.
 - Files touched by Cliff: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. No code/version/SW change, no Cliff build. Tests: none (notes only).
+
+## 2026-12-17 15:40 CST - Bruno - v143 FLOW feel/fairness slice (ARKIVE2025/Xtris)
+
+- Cliff 15:16 review + 15:32 FLOW-after-Board-4 decision checked
+  against code: hitstop/shake/flash/sound already existed (v122
+  juice) - Cliff notes-based miss corrected in BRUNO notes.
+- Built: FLOW haptics gated by vibration setting (XtrixSfx.buzz),
+  BROKEN ground ring (reduced-motion static) + structure ticks,
+  stronger chase body spacing/lane nudge, flowSwitch intent
+  guard (no abandoning near-broken target, no backward switch
+  to non-threat; windup behind still answered).
+- Spec: unlock after Board 4 settled; Chair/save/story wiring
+  gated on real Board 4 + D.L. arena verdict, held deliberately.
+- Files: js/dev-fight.js, js/settings-sfx.js, docs/
+  XTRIX_FLOW_CAPABILITY.md, index.html, sw.js, js/devtools.js,
+  tests/dev-fight.test.js, notes. Version/cache v143.
+- Tests: dev-fight 179/179, board-visibility 29/29, npc-ui
+  154/154, capability 65/65; full suite stale list unchanged.
+- D.L. phone verdict required.

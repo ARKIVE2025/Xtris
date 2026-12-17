@@ -1,6 +1,6 @@
 # XTRIX — FLOW capability spec
 
-Status: DEV test-fight arena prototype (v141). Not wired into real
+Status: DEV test-fight arena prototype (v141-v143). Not wired into real
 boards, Chair, or save yet. D.L. direction, 17 Dec 2026: Sifu-style
 fighting as a capability, unlocked after Board 4, learned in the Chair
 (the standing capability standard), tested first in the DEV arena.
@@ -65,7 +65,15 @@ blocked hit +20, decay 10/s after 1.5s, guard-break stun 0.8s.
 
 ## Later wiring (not this build)
 
-Chair CAPABILITY entry after Board 4, capability save flag, Board 4+
-boards opt in, tutorial lesson in Chair plain language, sprite
-needs: parry/deflect pose, takedown pose, broken/open pose per
-Runner/enforcer (prototype reuses block/grab/hurt poses).
+Settled 17 Dec (D.L. via Cliff notes): FLOW unlocks AFTER Board 4,
+basic Board 4 fighting first, Board 4 forcing FLOW off is correct
+for the first clear. Chair CAPABILITY entry after Board 4,
+capability save flag, story beat, tutorial lesson in Chair plain
+language, real-board wiring only where D.L./design allows - gated
+on Board 4 becoming a real (non-DEV) board and D.L. phone verdict
+on arena feel, so the unlock is earnable and the feel is proven
+before it is taught. Sprite needs: parry/deflect pose, takedown
+pose, broken/open pose per Runner/enforcer (prototype reuses
+block/grab/hurt poses + ring/tick cues). Agent answer: parry can
+deflect enforcers only; against the Agent FLOW buys space via
+decoy/dash/escape, never structure/takedown.

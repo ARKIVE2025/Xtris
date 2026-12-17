@@ -278,5 +278,6 @@
   else mount();
 
   window.XtrixSfx={play:function(name){if(FX[name])FX[name]();},
+    buzz:function(p){buzz(p);},
     setSfx:function(v){sfxOn=!!v;set('sfx',sfxOn);}};
 })();
