@@ -969,3 +969,9 @@ silent immunity on D.L.'s normal dive. Now opt-in only
 (xtrix-freed-mode-v2), normal entry clears DEV protection.
 Speeds unchanged. sprint 48/48, dev-fight 152/152.
 Phone verdict required.
+
+## 2026-12-17 06:10 CST - Bruno - v134 start records
+
+Cliff: D.L. asked start screen highest score + fastest time.
+Strip under PLAY from JackSave bests, NONE YET guest-safe, no
+boards listed. board-visibility 28/28. Phone verdict pending.

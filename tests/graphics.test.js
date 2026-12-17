@@ -10,10 +10,10 @@ const sw = fs.readFileSync(root + "/sw.js", "utf8");
 let pass = 0, fail = 0;
 function t(name, cond) { if (cond) pass++; else { fail++; console.log("FAIL", name); } }
 
-t("graphics css linked last", index.indexOf("css/graphics.css?v=133") > index.indexOf("css/board3.css"));
-t("graphics fx script loaded", index.includes("js/graphics-fx.js?v=133"));
-t("version v132 in index", index.includes("VERSION v133") && index.includes(">v133<"));
-t("sw cache v132", sw.includes("jack-in-v133"));
+t("graphics css linked last", index.indexOf("css/graphics.css?v=134") > index.indexOf("css/board3.css"));
+t("graphics fx script loaded", index.includes("js/graphics-fx.js?v=134"));
+t("version v132 in index", index.includes("VERSION v134") && index.includes(">v134<"));
+t("sw cache v132", sw.includes("jack-in-v134"));
 t("sw precaches graphics", sw.includes("css/graphics.css") && sw.includes("js/graphics-fx.js"));
 t("fx canvas cannot block input", /\.xtrix-fx\{[^}]*pointer-events:none/.test(css));
 t("lighting overlays cannot block input",

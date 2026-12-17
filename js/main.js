@@ -143,7 +143,25 @@
     b.classList.toggle('hidden',!done);
     b.innerHTML='BOARD 3 — THE SWITCHBOARD<small>The hotel lines are down · patch them</small>';
   }
-  window.refreshBoard2Gate=refreshBoard2Gate;refreshBoard2Gate();refreshBoard3Gate();
+  window.refreshBoard2Gate=refreshBoard2Gate;
+  /* Start-screen records: highest score + fastest time across
+     existing save bests. Guest-safe NONE YET, no boards listed. */
+  function refreshRecords(){
+    var sc=document.getElementById('recordScore'),
+        tm=document.getElementById('recordTime');
+    if(!sc||!tm||!window.JackSave)return;
+    var best=(JackSave.data()||{}).best||{},hi=null,fast=null;
+    Object.keys(best).forEach(function(k){
+      var b=best[k];if(!b)return;
+      if(isFinite(b.score))hi=hi==null?b.score:Math.max(hi,b.score);
+      if(isFinite(b.time)&&b.time>0)fast=fast==null?b.time:Math.min(fast,b.time);});
+    sc.textContent=hi==null?'NONE YET':String(Math.round(hi));
+    tm.textContent=fast==null?'NONE YET':JackSave.fmtTime(fast);
+  }
+  window.refreshRecords=refreshRecords;refreshRecords();
+  window.addEventListener('xtrix-save',refreshRecords);
+  setInterval(refreshRecords,3000);
+  refreshBoard2Gate();refreshBoard3Gate();
   /* Floor select is developer-only (D.L.): Freed players only */
   function refreshDevSelect(){
     var d=document.getElementById('devFloorSelect');if(!d)return;

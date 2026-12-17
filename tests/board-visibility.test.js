@@ -49,5 +49,14 @@ for(const f2 of ['css/main.css','css/board2.css','css/board3.css','js/npc-sprite
  T('engine loads clean',!err&&!!sb.XtrixRunner&&!!sb.XtrixRunner.RULES&&
    typeof sb.XtrixRunner.updateAgent==='function');}
 
+/* v134 start-screen records from existing save bests */
+T('records strip on start screen, guest-safe NONE YET',
+  idx.includes('id="recordScore">NONE YET')&&
+  idx.includes('id="recordTime">NONE YET')&&
+  idx.includes('HIGHEST SCORE')&&idx.includes('FASTEST TIME'));
+T('records read save bests, no boards listed',
+  fs.readFileSync(path.join(R,'js/main.js'),'utf8').includes('refreshRecords')&&
+  fs.readFileSync(path.join(R,'css/main.css'),'utf8').includes('.start-records'));
+
 console.log('board-visibility '+(n-f)+'/'+n);
 process.exit(f?1:0);

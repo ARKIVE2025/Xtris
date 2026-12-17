@@ -840,3 +840,8 @@ Each note should include:
 - Sprint-through root: normal-state sim caught 200/200 every Board 1 floor (intercept ~4.07s, caught ~4.4-4.7s avg) and Board 3 (caught ~4.3-4.5s avg). Phone run was protection leak: Freed developer mode defaulted ON, so D.L.'s normal Board 1 dive ran immune (no intercept/touch, elevator open). Developer mode now explicit opt-in (xtrix-freed-mode-v2, old key ignored); normal PLAY/Board 3 entry clears DEV invulnerable/frozen. Speeds 182/296/297/216 unchanged.
 - Files: js/cycle-fight.js, js/freed.js, js/devtools.js, js/main.js, js/board3.js, index.html, sw.js, tests (dev-fight, sprint-intercept, freed, freed-terminal, devtools, version strings), notes. Tests: sprint-intercept 48/48, dev-fight 152/152, freed-terminal 24/24, devtools 197/197, freed 62/62. Full suite run; remaining fails pre-existing stale (agent-camp 2, decoy 1+1, fpv 1, gate-load 2, length-grates 1, runner-engine 1, sprites-v121 3).
 - D.L. phone verdict required: normal dive should intercept/catch; developer mode only after turning it on at title.
+
+## 2026-12-17 06:10 CST - Bruno - v134 start-screen records (ARKIVE2025/Xtris)
+
+- D.L.: front/start screen shows highest score and fastest time. Records strip under PLAY in start panel, commercial glass style, from existing JackSave bests (max score, min time), refresh on save/interval. Guest-safe NONE YET, no boards/floors listed, locked-board rule preserved.
+- Files: index.html, css/main.css, js/main.js, js/devtools.js, sw.js, tests/board-visibility.test.js + version strings, notes. board-visibility 28/28, dev-fight 152/152, sprint-intercept 48/48. Phone verdict pending.
