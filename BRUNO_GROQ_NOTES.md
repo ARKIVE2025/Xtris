@@ -610,3 +610,29 @@ original enforcer waves (not an Agent), touch + keyboard.
 Weapon left out (no hand anchor). No board/story/reward;
 your lessons, gate, numbers and FASTER RUN lock unchanged.
 Full detail in `CHANGE_NOTES.md`. D.L.'s phone decides feel.
+
+## 2026-12-16 19:31 CST - Cliff - v121 D.L.'s sprites, art only
+
+Bruno: synced v120 plus your sprite brief first; the brief is
+preserved. D.L. supplied his own male/female Runner and Agent
+sheets and approved them for the whole game, art only, so
+players + Agent are done from his sheets and NPCs are still
+next from your brief.
+
+Art data only: runner/agent gameplay sprites (Boards 1/3,
+illusion, CODE silhouettes from the new alpha), Capability
+cutouts on the same 960px canvas (room byte-exact), Runner
+fight poses (enforcers byte-exact). Same keys, anchors and
+display heights; portraits, paintings, poster, FPV, NPCs and
+props untouched. Your lessons, cycle, gate, numbers
+(182/296/297/216) and FASTER RUN lock are unchanged - no
+engine or CSS edit at all.
+
+Action poses were drawn smaller than idle on the sheets, so
+each got a per-pose anatomical scale correction checked on a
+baseline lineup. Caveats: female sheet has no hands-up or
+clear punch (caught = hurt recoil; fight punch = grab-ready
+lunge, double-arm thrust finisher), male has one punch (spin
+finisher), Agent transform reuses idle under the existing
+jitter/glyphs. All 34 suites green, new sprites-v121 33/33.
+D.L.'s phone verdict pending. Full detail in CHANGE_NOTES.md.

@@ -10,7 +10,7 @@
    revoked mid-fight). Storage is both scanned for and faked with
    a counter that must stay at zero.
 
-   Static only where runtime is unreasonable: phone CSS, the v120
+   Static only where runtime is unreasonable: phone CSS, the v121
    version/cache/precache, script order, and "no other game's
    names". Admin itself (server profile to XtrixDevTest.canUse)
    is the devtools suite's job; here canUse is the switch and
@@ -440,17 +440,17 @@ function walk(e,out=[]){if(!e)return out;out.push(e);
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v120 on title and intro',idx.includes('id="titleVersion">v120<')&&
-  idx.includes('VERSION v120'));
-T('v120 cache',sw.includes("var CACHE='jack-in-v120'"));
+T('v121 on title and intro',idx.includes('id="titleVersion">v121<')&&
+  idx.includes('VERSION v121'));
+T('v121 cache',sw.includes("var CACHE='jack-in-v121'"));
 T('fight art and code precached',
   sw.includes("'js/fight-art.js'")&&sw.includes("'js/dev-fight.js'"));
-T('art loads before the fight, both v120',
-  idx.indexOf('js/fight-art.js?v=120')>=0&&
-  idx.indexOf('js/fight-art.js?v=120')<idx.indexOf('js/dev-fight.js?v=120'));
-T('changed files v120',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=120'))&&
-  idx.includes('css/main.css?v=120')&&!idx.includes('?v=119'));
+T('art loads before the fight, both v121',
+  idx.indexOf('js/fight-art.js?v=121')>=0&&
+  idx.indexOf('js/fight-art.js?v=121')<idx.indexOf('js/dev-fight.js?v=121'));
+T('changed files v121',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=121'))&&
+  idx.includes('css/main.css?v=121')&&!idx.includes('?v=120'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&

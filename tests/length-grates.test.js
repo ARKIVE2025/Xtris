@@ -325,7 +325,7 @@ T('speeds/gates/timings unchanged',
 T('v95 capability choice source kept',
   b3src.includes("XtrixCapabilities.has('throwPlus')")&&
   b3src.includes("XtrixCapabilities.has('pointBlank')")&&
-  idx.includes('VERSION v120')&&sw.includes('jack-in-v120'));
+  idx.includes('VERSION v121')&&sw.includes('jack-in-v121'));
 
 console.log('length-grates '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));
