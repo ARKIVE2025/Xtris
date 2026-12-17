@@ -690,3 +690,33 @@ context), rack normal/core/green/damaged, vault doors (right
 flipped), phone booth. Anatomical scale, bottom-center anchor.
 Female crouch-rack -> hologram variant. Story not wired yet.
 dev-fight 131/131. D.L. phone verdict pending.
+
+## 2026-12-16 20:45 CST - Cliff - Board 4 direction from D.L. phone test
+
+Bruno: D.L. played v124 Server Vault and gave direction. His words:
+"We need a better background for board 3. Also, the board should
+scroll along as he walks. All the servers should not be in one
+spot." Screenshot is Board 4, so read "board 3" as Board 4 unless
+he corrects it.
+
+1. Better background — the wall of identical racks has to go.
+2. The board scrolls as he walks — camera-follow side-scroll,
+   world wider than one screen.
+3. Servers/racks spread along the board, not clustered in one spot.
+4. "A big door bottom left. not sure what it is" — vault door at
+   spawn reads unclear oversized/foreground. Shrink it, put it in
+   the background wall, or remove until purpose is clear; never
+   block controls/play area.
+5. Controls "feel different than the rest of the game. It should
+   have the same feel plus the new buttons." Reuse Board 1/3 feel
+   exactly: movement speeds/response, touch layout/sizes/positions,
+   multi-touch, HUD/prompts/pause/EXIT styling. Only ADD fight
+   buttons (PUNCH/KICK/BLOCK/GRAB/JUMP/HACK) in same visual
+   language. No separate control scheme. Lane up/down if kept must
+   not change left/right feel.
+
+I made a background test + phone mock for D.L. to approve first:
+assets/board4-background/board4-vault-bg-test-data.js (wide vault,
+varied architecture, distant racks, clear floor, small background
+door). Do not wire until D.L. approves. Assets/notes only, your
+v124 untouched. Extra Write Access panels still not sent.
