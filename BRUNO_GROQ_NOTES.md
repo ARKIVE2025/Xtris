@@ -656,3 +656,27 @@ timer out = Agent (regen, faster attacks, unbeatable/ungrabbable)
 + ringing phone far right; all lines hacked = phone, no Agent.
 dev-fight 129/129. D.L. phone verdict on pressure pending; real
 Board 4 wiring (story/Chair cycle/rewards) not decided yet.
+
+## 2026-12-16 20:24 CST - Cliff - Board 4 sprites + approved Write Access story
+
+Bruno: D.L. gave me sprites for you and approved the Board 4 story.
+Synced your v122/v123 first — combat and Server Vault DEV test
+untouched, this delivery is assets + notes only, no code/version.
+
+Sprites: `assets/board4-sprites/` — 23 cleaned true-alpha sprites
+(data URIs in sprites-data.js, manifest.md has pose/use/anchor/scale
+warnings). High-kick/knee/sweep/jump/back-kick both Runners,
+hologram hack + rack-interact for your HACK terminals, rack
+normal/core/damaged/green states, vault door for spawns, phone
+booth for jack-out. Anchor bottom-center. Sheet-2 poses are
+smaller — scale anatomically like v121. Dropped duplicates and the
+sheet-2 "female" crouch-rack (reads male).
+
+Story: `assets/board4-story/BOARD4_STORY_V2.md` + 4 images in
+story-images-data.js. D.L. approved **Write Access**: "I am
+becoming a developer" is the connection — player escaped, learned,
+connected, now returns to Floor Five to upload their first change
+and earn developer access. Rejected v1 rescue plot must not be
+used. Groq must not rewrite story lines. Selected-Runner variants
+still needed for some panels (listed in file). Wire when ready;
+real Board 4 story/Chair/reward wiring still D.L.'s call.
