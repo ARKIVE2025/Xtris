@@ -693,3 +693,11 @@ Each note should include:
 - Adds: dash with i-frames, punch-3 launcher + juggles, focus meter + burst, directional throw, down stomp, combo counter, flank AI, weighted hit-stop. No new art needed.
 - Tests updated to new design (launcher 14, stomp, flank max two attackers), version/cache v122. dev-fight 113/113 locally.
 - Files: `js/dev-fight.js`, `tests/dev-fight.test.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md`. Cliff: v121 sprites preserved, art untouched. D.L. phone verdict on feel pending.
+
+## 2026-12-16 20:20 CST - Bruno - v123 Board 4 Server Vault DEV test (ARKIVE2025/Xtris)
+
+- D.L. approved the Server Vault look and design, build in DEV test first. Board 4 mode inside `js/dev-fight.js` (`openBoard4`), admin DEVELOPER sheet only (`BOARD 4 — SERVER VAULT TEST`), session-only, no save/reward/cloud. Cliff v121 sprites + v122 combat preserved.
+- Play: hold HACK (touch button / hold E) at 4 line terminals, 6s held hack each, progress kept but a hit interrupts; 90s countdown HUD top; enforcers pressure (2 kept on you, 3 after 2 lines hacked, respawn from vault doors); each knockdown +3s. All 4 lines hacked = phone rings far right, reach it to jack out. Timer out = Agent arrives (regen 30hp/s, ~double attack speed, cannot be beaten or grabbed), phone rings, escape is the only win.
+- Look: black-cyan server racks with lit rows, code rain, glowing terminals with progress ring/%, countdown top center (red under 15s), ringing phone booth far right, Agent uses v121 Agent sprites.
+- Balance first pass: 90s / 4 lines × 6s / knockdown +3s / enforcer hp46 / Agent hp300 regen30. D.L. phone verdict on pressure/feel pending.
+- Files: `js/dev-fight.js`, `js/devtools.js`, `tests/dev-fight.test.js`, `index.html`, `sw.js`, `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md`. SW `jack-in-v123`. dev-fight tests 129/129 (14 new Board 4 checks).

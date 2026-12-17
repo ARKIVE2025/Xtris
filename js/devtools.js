@@ -264,6 +264,10 @@
     btn(g._row,'TEST FIGHT — TRAINING SIM',function(){go(function(){
       return !!(root.XtrixDevFight&&XtrixDevFight.open());},'Test fight');});
     g.appendChild(el('p','dev-note','Small admin-only test: your selected Runner, lanes, punch combo, kick, jump kick, block, grab and throw against two waves of training enforcers. Session only — nothing is saved, rewarded or synced. EXIT comes back here.'));
+    g=group('BOARD 4 — SERVER VAULT');body.appendChild(g);
+    btn(g._row,'BOARD 4 — SERVER VAULT TEST',function(){go(function(){
+      return !!(root.XtrixDevFight&&XtrixDevFight.openBoard4());},'Board 4 test');});
+    g.appendChild(el('p','dev-note','Admin-only Board 4 test: hold HACK at four terminals against the clock, knockdowns add +3s, timer out brings the Agent — get to the ringing phone. Session only — nothing is saved, rewarded or synced. EXIT comes back here.'));
 
     g=group('SCENES');body.appendChild(g);
     btn(g._row,'BOARD 2 ILLUSION',function(){go(function(){

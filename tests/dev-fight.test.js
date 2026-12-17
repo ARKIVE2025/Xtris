@@ -10,7 +10,7 @@
    revoked mid-fight). Storage is both scanned for and faked with
    a counter that must stay at zero.
 
-   Static only where runtime is unreasonable: phone CSS, the v122
+   Static only where runtime is unreasonable: phone CSS, the v123
    version/cache/precache, script order, and "no other game's
    names". Admin itself (server profile to XtrixDevTest.canUse)
    is the devtools suite's job; here canUse is the switch and
@@ -436,24 +436,112 @@ function walk(e,out=[]){if(!e)return out;out.push(e);
   T('UI: no storage touched either',storageTouches===0);
 }
 
+
+/* ================= Board 4 DEV test: Server Vault ================= */
+admin=true;
+function board4(){
+  const S=F.create({board4:true});
+  S.enemies.forEach(e=>{e.x=1120;e.cooldown=99;});
+  S.attackGap=99;S.events.length=0;
+  return S;
+}
+{ const S=board4();
+  T('board4: vault setup, 90s, four lines, two enforcers',
+    S.mode==='board4'&&S.board4.timer===90&&
+    S.board4.lines.length===4&&S.enemies.length===2&&
+    !S.board4.phone.ringing);
+  S.player.x=S.board4.lines[0].x;S.player.y=S.board4.lines[0].y;
+  run(S,3,{hack:true});
+  T('board4: holding HACK progresses the line',
+    S.board4.hacking&&S.board4.lines[0].progress>.4&&
+    S.board4.lines[0].progress<.6);
+  run(S,3.2,{hack:true});
+  T('board4: line hacked after 6s held',
+    S.board4.hacked===1&&S.board4.lines[0].done);
+  T('board4: timer counted down while hacking',
+    S.board4.timer<84&&S.board4.timer>83);
+}
+{ const S=board4(),l=S.board4.lines[1];
+  S.player.x=l.x;S.player.y=l.y;run(S,2,{hack:true});
+  const prog=l.progress;
+  const e=S.enemies[0];
+  Object.assign(e,{x:S.player.x+70,y:S.player.y,mode:'chase',
+    cooldown:0,side:1,rank:0});
+  S.attackGap=0;S.player.invuln=0;
+  until(S,()=>S.player.hp<100,3,{hack:true});
+  T('board4: a hit interrupts the hack, progress kept',
+    S.player.hp<100&&!S.board4.hacking&&l.progress>=prog);
+}
+{ const S=board4();
+  S.board4.timer=50;
+  const e=S.enemies[0];
+  Object.assign(e,{x:S.player.x+72,y:S.player.y,mode:'chase',
+    cooldown:99,hp:10,maxHp:46,side:1});
+  S.player.face=1;
+  F.action(S,'kick');run(S,.6,{});
+  T('board4: knockdown adds +3s back',
+    S.knockdowns>=1&&S.board4.timer>52.2&&S.board4.timer<=53);
+}
+{ const S=board4();
+  S.board4.lines.forEach((l,i)=>{if(i<3){l.done=true;}});
+  S.board4.hacked=3;
+  const l=S.board4.lines[3];
+  S.player.x=l.x;S.player.y=l.y;run(S,6.2,{hack:true});
+  T('board4: all lines hacked rings the phone, no Agent',
+    S.board4.phase==='escape'&&S.board4.phone.ringing&&
+    !S.enemies.some(e=>e.kind==='agent'));
+  S.player.x=S.board4.phone.x;S.player.y=S.board4.phone.y;
+  run(S,.1,{});
+  T('board4: reaching the phone jacks out, won',
+    S.status==='won');
+}
+{ const S=board4();
+  S.board4.timer=.05;run(S,.2,{});
+  const a=S.enemies.find(e=>e.kind==='agent');
+  T('board4: timer out spawns the Agent, phone rings',
+    S.board4.phase==='agent'&&!!a&&S.board4.phone.ringing);
+  Object.assign(a,{x:S.player.x+72,y:S.player.y,mode:'chase',
+    cooldown:99,hp:5});
+  S.player.face=1;F.action(S,'kick');run(S,.5,{});
+  T('board4: Agent cannot be beaten, regenerates',
+    a.mode!=='dead'&&a.hp>1);
+  T('board4: Agent cannot be grabbed',
+    (Object.assign(a,{x:S.player.x+60,y:S.player.y,mode:'chase'}),
+     F.action(S,'grab')===false));
+  S.player.x=S.board4.phone.x;S.player.y=S.board4.phone.y;
+  run(S,.1,{});
+  T('board4: escaping the Agent at the phone wins',
+    S.status==='won'&&S.banner==='ESCAPED');
+}
+{ const S=board4();
+  S.enemies.forEach(e=>{e.mode='dead';e.hp=0;});
+  run(S,3,{});
+  T('board4: enforcer pressure respawns while hacking',
+    S.enemies.some(e=>e.mode!=='dead'&&e.kind!=='agent'));
+}
+
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v122 on title and intro',idx.includes('id="titleVersion">v122<')&&
-  idx.includes('VERSION v122'));
-T('v122 cache',sw.includes("var CACHE='jack-in-v122'"));
+T('v123 on title and intro',idx.includes('id="titleVersion">v123<')&&
+  idx.includes('VERSION v123'));
+T('v123 cache',sw.includes("var CACHE='jack-in-v123'"));
 T('fight art and code precached',
   sw.includes("'js/fight-art.js'")&&sw.includes("'js/dev-fight.js'"));
-T('art loads before the fight, both v122',
-  idx.indexOf('js/fight-art.js?v=122')>=0&&
-  idx.indexOf('js/fight-art.js?v=122')<idx.indexOf('js/dev-fight.js?v=122'));
-T('changed files v122',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=122'))&&
-  idx.includes('css/main.css?v=122')&&!idx.includes('?v=120'));
+T('art loads before the fight, both v123',
+  idx.indexOf('js/fight-art.js?v=123')>=0&&
+  idx.indexOf('js/fight-art.js?v=123')<idx.indexOf('js/dev-fight.js?v=123'));
+T('changed files v123',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=123'))&&
+  idx.includes('css/main.css?v=123')&&!idx.includes('?v=122'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
   dev.includes('XtrixDevFight.open()'));
+T('board4 door is the admin DEV sheet too',
+  dev.includes("group('BOARD 4 — SERVER VAULT')")&&
+  dev.includes('XtrixDevFight.openBoard4()')&&
+  src.includes('openBoard4'));
 T('session only: no storage, save, backend or reward calls',
   !/localStorage|sessionStorage|JackSave|fetch\(|XMLHttpRequest|firebase|XtrixFreed|syncSave|onWin/i
     .test(src));

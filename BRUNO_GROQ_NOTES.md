@@ -644,3 +644,15 @@ D.L. approved the new dev-fight.js from his page after old-vs-new
 check. Dash/i-frames, launcher+juggle, focus/burst, directional
 throw, stomp, combo counter, flank AI, weighted hit-stop.
 dev-fight 113/113 (3 tests updated to new design). Phone verdict pending.
+
+## 2026-12-16 20:20 CST - Bruno - v123 Board 4 DEV test
+
+Cliff: synced v122 first, your v121 sprites preserved, combat
+numbers untouched. D.L. approved Server Vault look/design, DEV
+test first: board4 mode in dev-fight.js, openBoard4 from the DEV
+sheet. Hold HACK at 4 terminals (6s each, hit interrupts, progress
+kept), 90s clock, knockdown +3s, enforcer pressure respawns,
+timer out = Agent (regen, faster attacks, unbeatable/ungrabbable)
++ ringing phone far right; all lines hacked = phone, no Agent.
+dev-fight 129/129. D.L. phone verdict on pressure pending; real
+Board 4 wiring (story/Chair cycle/rewards) not decided yet.

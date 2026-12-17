@@ -55,7 +55,16 @@
      orange-red at the commit frame, not just the ground ellipse.
    All admin-gated, pure+exportable, same art fallback chain,
    same test contract (create / step / action / artPose / camera).
-   No weapon pickup in this test: the pose art has no hand anchor. */
+   No weapon pickup in this test: the pose art has no hand anchor.
+
+   BOARD 4 DEV TEST (Dec 16 2026, D.L. approved look + design):
+   Server Vault. Same arena/combat, board4 mode only: hold HACK at
+   four line terminals against a 90s countdown, enforcers pressure
+   you, each knockdown adds +3s. Timer out = the Agent arrives
+   (regenerates, attacks far faster, cannot be beaten) and the
+   escape phone rings far right - reach it to jack out. Hack all
+   four lines first and the phone rings with no Agent. Still
+   admin-only, session-only, no save/reward. */
 "use strict";
 (function(root){
   var ARENA={w:1280,h:520,minX:70,maxX:1210,minY:348,maxY:492,
@@ -102,6 +111,13 @@
      damage, refreshes their down timer so it is a punish, not a loop. */
   var STOMP={dmgPunch:9,dmgKick:12,knockback:90,stun:.4,dur:.30,
     hitAt:.08,hitEnd:.18};
+  /* BOARD 4 balance (first feel pass, D.L. phone decides):
+     90s clock, four lines at 6s held hack each, knockdown +3s,
+     two enforcers kept on you (three once two lines are hacked),
+     Agent regen 30hp/s and roughly double attack speed. */
+  var BOARD4={time:90,hackDur:6,knockdownBonus:3,phoneX:1180,
+    phoneY:438,agentHp:300,agentRegen:30,
+    lines:[{x:250,y:400},{x:500,y:462},{x:790,y:400},{x:1030,y:462}]};
 
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
   function canUse(){
@@ -151,6 +167,42 @@
     S.wave=n;S.banner='WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
     ev(S,'wave',S.player.x,S.player.y);
   }
+  function spawnFighter(S,kind,x,y,hp){
+    var e={id:S.nextId++,kind:kind,side:x<S.player.x?-1:1,x:x,y:y,z:0,
+      vx:0,vz:0,face:x<S.player.x?1:-1,hp:hp,maxHp:hp,mode:'chase',t:0,
+      modeDur:0,cooldown:.8,attacks:0,attackName:null,didHit:false,
+      moving:false,deadT:0,pose:'idle',rank:0,thrownHit:null};
+    S.enemies.push(e);return e;
+  }
+  function spawnPressure(S){
+    /* enforcers enter from the vault doors, never on the Runner */
+    var left=S.player.x>640;
+    var x=left?110:1170,y=400+(S.nextId%3)*34;
+    spawnFighter(S,S.board4.hacked>=2&&S.nextId%3===0?'enforcer2':
+      'enforcer',x,y,46);
+    ev(S,'wave',x,y);
+  }
+  function setupBoard4(S){
+    S.mode='board4';S.wave=0;
+    S.player.x=200;S.player.y=438;
+    S.board4={timer:BOARD4.time,phase:'hack',hacked:0,hacking:false,
+      hackId:-1,spawnT:0,agentIn:false,
+      phone:{x:BOARD4.phoneX,y:BOARD4.phoneY,ringing:false},
+      lines:BOARD4.lines.map(function(l,i){
+        return {id:i,x:l.x,y:l.y,progress:0,done:false};})};
+    S.banner='HACK THE LINES';S.bannerT=1.6;
+    spawnPressure(S);spawnPressure(S);
+    S.enemies[0].x=980;S.enemies[1].x=1120;
+    S.enemies.forEach(function(e){e.side=1;e.face=-1;});
+  }
+  function spawnAgent(S){
+    var b=S.board4;b.phase='agent';b.agentIn=true;b.phone.ringing=true;
+    var x=S.player.x>640?110:1170;
+    var a=spawnFighter(S,'agent',x,438,BOARD4.agentHp);
+    a.cooldown=.4;
+    S.banner='AGENT INBOUND — GET TO THE PHONE';S.bannerT=2.2;
+    ev(S,'agent',x,438);
+  }
   function create(opts){
     if(!canUse())return null;
     opts=opts||{};
@@ -175,7 +227,9 @@
         moving:false,pose:'idle',
         /* combat-pass state: focus meter, dash cooldown */
         focus:0,dashCd:0}};
-    spawnWave(S,1);updatePoses(S);
+    S.mode='fight';S.board4=null;
+    if(opts.board4)setupBoard4(S);else spawnWave(S,1);
+    updatePoses(S);
     return S;
   }
   function enemyById(S,id){
@@ -207,6 +261,17 @@
       ev(S,'hit',e.x,e.y-60,{heavy:true,dir:o.dir,pummel:true});
       if(e.hp<=0){e.mode='dead';e.deadT=0;S.knockdowns++;
         ev(S,'knockdown',e.x,e.y,{heavy:true});}
+      return true;
+    }
+    if(e.kind==='agent'){
+      /* the Agent regenerates and cannot be beaten - hits only
+         buy a breath. No knockdown, no launch, no death. */
+      e.hp=Math.max(1,e.hp-dmg);S.hits++;
+      if(o.byPlayer){S.combo.count++;S.combo.t=S.combo.window;
+        S.combo.best=Math.max(S.combo.best,S.combo.count);}
+      e.mode='hurt';e.t=.12;e.attackName=null;
+      e.vx=(o.dir||1)*60;
+      ev(S,'hit',e.x,e.y-120,{heavy:true,dir:o.dir});
       return true;
     }
     var airborne=e.z>20;
@@ -262,6 +327,7 @@
       p.vx=dir*170;p.blockT=.15;ev(S,'block',p.x+p.face*40,p.y-120,{dir:dir});
       return true;
     }
+    if(S.board4)S.board4.hacking=false; /* hit interrupts the hack */
     p.hp=Math.max(0,p.hp-dmg);p.combo=0;p.comboT=0;p.attack=null;
     p.buffer=null;p.blocking=false;
     /* taking a hit breaks the combo chain and feeds focus - you
@@ -273,7 +339,7 @@
     p.vx=dir*(knockdown?280:170);p.z=0;p.vz=0;
     if(p.hp<=0){
       p.mode='down';p.t=99;S.status='lost';S.endT=0;
-      S.banner='SIMULATION ENDED';S.bannerT=2;
+      S.banner=S.board4?'CAUGHT':'SIMULATION ENDED';S.bannerT=2;
       ev(S,'lose',p.x,p.y);
     }else if(knockdown){
       p.mode='down';p.t=.85;p.invuln=1.7;
@@ -348,6 +414,7 @@
   function action(S,name,opts){
     if(!canUse()||!S||S.status!=='fighting')return false;
     var p=S.player;
+    if(S.board4)S.board4.hacking=false;
     if(name==='dash')return startDash(S,(opts&&opts.dir)||p.face);
     if(name==='burst')return startBurst(S);
     if(name==='punch'||name==='kick'){
@@ -402,6 +469,7 @@
       if(p.mode!=='free'||p.blocking)return false;
       var best=null,bestD=1e9;
       S.enemies.forEach(function(e){
+        if(e.kind==='agent')return; /* you do not grab the Agent */
         if(!(e.mode==='chase'||e.mode==='hurt'||e.mode==='recover'||
           e.mode==='windup')||e.z>10)return;
         var dx=(e.x-p.x)*p.face,dy=Math.abs(e.y-p.y);
@@ -484,6 +552,32 @@
     var mx=(input.right?1:0)-(input.left?1:0);
     var my=(input.down?1:0)-(input.up?1:0);
     if(p.mode==='free'){
+      if(S.board4&&input.hack&&!input.block&&!mx&&!my&&
+        S.board4.phase==='hack'){
+        var line=null;
+        S.board4.lines.forEach(function(l){
+          if(!l.done&&Math.abs(p.x-l.x)<=72&&Math.abs(p.y-l.y)<=44)
+            line=l;});
+        if(line){
+          S.board4.hacking=true;S.board4.hackId=line.id;
+          p.face=line.x>=p.x?1:-1;p.blocking=false;
+          line.progress=Math.min(1,line.progress+dt/BOARD4.hackDur);
+          if(line.progress>=1&&!line.done){
+            line.done=true;S.board4.hacked++;S.board4.hacking=false;
+            ev(S,'hack',line.x,line.y-120);
+            if(S.board4.hacked>=S.board4.lines.length){
+              S.board4.phase='escape';S.board4.phone.ringing=true;
+              S.banner='LINES HACKED — JACK OUT';S.bannerT=2.2;
+              ev(S,'phone',S.board4.phone.x,S.board4.phone.y);
+            }else{
+              S.banner='LINE '+S.board4.hacked+'/'+
+                S.board4.lines.length+' HACKED';S.bannerT=1.2;
+            }
+          }
+          slide(p,dt,8);return;
+        }
+      }
+      if(S.board4)S.board4.hacking=false;
       p.blocking=!!input.block;
       if(p.blocking||p.blockT>0){slide(p,dt,8);return;}
       if(mx){p.face=mx;p.x=clamp(p.x+mx*245*dt,ARENA.minX,ARENA.maxX);
@@ -541,7 +635,10 @@
     e.attacks++;
     e.attackName=e.attacks%3===0?'kick':'punch1';
     e.mode='windup';
-    e.modeDur=e.t=e.attackName==='kick'?.58:.42;
+    /* the Agent attacks much faster than any enforcer */
+    e.modeDur=e.t=e.kind==='agent'?
+      (e.attackName==='kick'?.26:.18):
+      (e.attackName==='kick'?.58:.42);
     e.face=S.player.x>=e.x?1:-1; /* locked: change lanes to dodge */
     ev(S,'tell',e.x,e.y-150);
   }
@@ -552,10 +649,13 @@
     var dx=(p.x-e.x)*e.face;
     if(p.z>55||dx<-16||dx>(kick?118:104)||
       Math.abs(p.y-e.y)>30)return;
-    damagePlayer(S,kick?10:7,e.x,kick);
+    if(e.kind==='agent')damagePlayer(S,kick?18:14,e.x,kick);
+    else damagePlayer(S,kick?10:7,e.x,kick);
   }
   function updateEnemy(S,e,dt,canAttack){
     var p=S.player;
+    if(e.kind==='agent'&&e.hp<e.maxHp)
+      e.hp=Math.min(e.maxHp,e.hp+BOARD4.agentRegen*dt);
     e.cooldown=Math.max(0,e.cooldown-dt);
     e.moving=false;
     if(e.mode==='dead'){slide(e,dt,5);e.deadT+=dt;return;}
@@ -617,9 +717,10 @@
       if(e.modeDur-e.t>=.07)enemyHit(S,e);
       e.t-=dt;
       if(e.t<=0){
-        e.mode='recover';e.t=.42;e.attackName=null;
-        e.cooldown=1.15+(e.id%3)*.18;
-        S.attackGap=Math.max(S.attackGap,.55);
+        e.mode='recover';e.t=e.kind==='agent'?.16:.42;
+        e.attackName=null;
+        e.cooldown=e.kind==='agent'?.30:1.15+(e.id%3)*.18;
+        S.attackGap=Math.max(S.attackGap,e.kind==='agent'?.12:.55);
       }
       return;
     }
@@ -632,14 +733,16 @@
     var ty=clamp(p.y+(e.rank?(e.id%2?64:-64):0),
       ARENA.minY,ARENA.maxY);
     var dx=tx-e.x,dy=ty-e.y;
-    if(Math.abs(dx)>4){e.x+=clamp(dx,-152*dt,152*dt);e.moving=true;}
-    if(Math.abs(dy)>3){e.y+=clamp(dy,-102*dt,102*dt);e.moving=true;}
+    var spd=e.kind==='agent'?305:152,spdY=e.kind==='agent'?195:102;
+    if(Math.abs(dx)>4){e.x+=clamp(dx,-spd*dt,spd*dt);e.moving=true;}
+    if(Math.abs(dy)>3){e.y+=clamp(dy,-spdY*dt,spdY*dt);e.moving=true;}
     e.x=clamp(e.x,ARENA.minX,ARENA.maxX);
     e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
     if(canAttack&&S.attackGap<=0&&e.cooldown<=0&&!e.rank&&
       p.mode!=='down'&&p.mode!=='getup'&&p.z<=50&&
       Math.abs(p.x-e.x)<=104&&Math.abs(p.x-e.x)>=24&&
-      Math.abs(p.y-e.y)<=26&&(p.x-e.x)*e.face>0)
+      Math.abs(p.y-e.y)<=(e.kind==='agent'?34:26)&&
+      (p.x-e.x)*e.face>0)
       startWindup(S,e);
   }
   function updatePoses(S){
@@ -652,6 +755,7 @@
       p.mode==='air'?(p.attack?'jumpKick':'jump'):
       p.mode==='attack'&&p.attack?
         (p.attack.downPummel?'kick':p.attack.pose):
+      (S.board4&&S.board4.hacking)?'grab':
       p.blocking?'block':p.moving?'walk':'idle';
     S.enemies.forEach(function(e){
       e.pose=e.mode==='dead'||e.mode==='down'?'down':
@@ -676,8 +780,29 @@
       updatePoses(S);return;
     }
     S.attackGap=Math.max(0,S.attackGap-dt);
+    var kdBefore=S.knockdowns;
     updatePlayer(S,dt,input);
-    if(S.intermission>0){
+    if(S.board4){
+      var b=S.board4;
+      if(b.phase==='hack'){
+        b.timer-=dt;
+        if(b.timer<=0){b.timer=0;spawnAgent(S);}
+      }
+    }
+    if(S.board4){
+      var b4=S.board4;
+      /* keep the pressure on while hacking; stop feeding the
+         arena once the phone is ringing */
+      if(b4.phase==='hack'){
+        var alive=S.enemies.filter(function(e){
+          return e.mode!=='dead';}).length;
+        var want=b4.hacked>=2?3:2;
+        if(alive<want){
+          b4.spawnT-=dt;
+          if(b4.spawnT<=0){spawnPressure(S);b4.spawnT=2.5;}
+        }else b4.spawnT=2.5;
+      }
+    }else if(S.intermission>0){
       S.intermission-=dt;
       S.enemies.forEach(function(e){e.deadT+=dt;});
       if(S.intermission<=0){
@@ -700,7 +825,8 @@
        dash or block to break the surround. While free, only one
        attacks at a time (the original feel). */
     var p=S.player;
-    var committed=p.mode==='attack'||p.mode==='hurt'||
+    var committed=(S.board4&&S.board4.hacking)||
+      p.mode==='attack'||p.mode==='hurt'||
       p.mode==='throw'||p.mode==='holding'||p.mode==='dash'||
       p.mode==='burst'||p.mode==='air';
     var maxAttackers=committed?2:1;
@@ -719,7 +845,21 @@
           b.x=clamp(b.x-push,ARENA.minX,ARENA.maxX);
         }
       }
-    if(S.enemies.length&&S.enemies.every(function(e){
+    if(S.board4&&S.board4.phase==='hack'&&S.knockdowns>kdBefore){
+      /* knockdowns buy time back */
+      S.board4.timer+=BOARD4.knockdownBonus*(S.knockdowns-kdBefore);
+      ev(S,'timebonus',S.player.x,S.player.y-170);
+    }
+    if(S.board4){
+      var ph=S.board4.phone;
+      if(ph.ringing&&Math.abs(p.x-ph.x)<=58&&
+        Math.abs(p.y-ph.y)<=48){
+        S.status='won';S.endT=0;
+        S.banner=S.board4.hacked>=S.board4.lines.length?
+          'JACKED OUT':'ESCAPED';
+        S.bannerT=2.2;ev(S,'win',ph.x,ph.y);
+      }
+    }else if(S.enemies.length&&S.enemies.every(function(e){
       return e.mode==='dead';})){
       if(S.wave===1){
         S.intermission=1.3;S.banner='WAVE 1 CLEAR';S.bannerT=1.3;
@@ -748,7 +888,7 @@
   }
 
   var api={canUse:canUse,create:create,step:step,action:action,
-    artPose:artPose,camera:cameraFor,ARENA:ARENA,
+    artPose:artPose,camera:cameraFor,ARENA:ARENA,BOARD4:BOARD4,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
   root.XtrixDevFight=api;
@@ -774,12 +914,14 @@
     return imgCache[k];
   }
 
-  function open(){
+  function open(opts){
+    opts=opts||{};var board4=!!opts.board4;
     if(!canUse())return false;
     if(live)return true;
     var reduced=!!(root.matchMedia&&
       root.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var U={S:create({reduced:reduced}),reduced:reduced,paused:false,
+    var U={S:create({reduced:reduced,board4:board4}),board4:board4,
+      reduced:reduced,paused:false,
       keys:{},touch:{},pointers:{},sparks:[],cam:null,raf:0,last:0,
       shake:0,hitstop:0,flash:0,flashColor:'#9dffbe',
       endShown:false,hintT:7,V:{w:960,h:420},
@@ -795,7 +937,7 @@
 
     var box=el('div','dev-fight');box.id='xtrixDevFight';
     box.setAttribute('role','dialog');
-    box.setAttribute('aria-label','Developer test fight');
+    box.setAttribute('aria-label',board4?'Developer Board 4 server vault test':'Developer test fight');
     /* Inject styles only for the NEW combat-pass elements (focus
        bar, burst/dash button states, combo flash). The original
        df-* classes stay styled by the page stylesheet; anything
@@ -826,7 +968,7 @@
     var pauseBtn=btn('df-btn df-pause','❚❚','Pause');
     hud.appendChild(exitBtn);hud.appendChild(restartBtn);
     hud.appendChild(pauseBtn);
-    hud.appendChild(el('span','df-title','DEV · TEST FIGHT'));
+    hud.appendChild(el('span','df-title',board4?'DEV · BOARD 4 — SERVER VAULT':'DEV · TEST FIGHT'));
     var health=el('div','df-health');
     health.setAttribute('aria-label','Runner health');
     var healthBar=el('i','');health.appendChild(healthBar);
@@ -844,7 +986,9 @@
     cv.width=960;cv.height=420;
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
-    var hint=el('div','df-hint',
+    var hint=el('div','df-hint',board4?
+      'Hold HACK at a glowing terminal to hack the line · knockdowns add +3s · '+
+      'timer out = the Agent comes and cannot be beaten — get to the ringing phone':
       'Line up in their lane · PUNCH ×3 launches · KICK · JUMP + KICK · '+
       'double-tap DASH · hold BLOCK · GRAB, then a direction + GRAB to throw · '+
       'FOCUS BURST when full');
@@ -852,7 +996,7 @@
     var legend=el('div','df-legend',
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · '+
       'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · F BURST · '+
-      'P PAUSE · R RESTART');
+      (board4?'HOLD E HACK · ':'')+'P PAUSE · R RESTART');
     legend.setAttribute('aria-hidden','true');
     wrap.appendChild(legend);
     var rotate=el('div','df-rotate');rotate.setAttribute('aria-hidden','true');
@@ -877,10 +1021,12 @@
     var grabBtn=btn('df-act','GRAB','Grab, or throw who you hold');
     var jumpBtn=btn('df-act','JUMP','Jump');
     var burstBtn=btn('df-act df-burst','BURST','Focus burst — when the meter is full');
+    var hackBtn=btn('df-act df-main','HACK','Hack — hold at a terminal');
     var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
-    [blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn].forEach(function(b){
-      acts.appendChild(b);});
+    (board4?[hackBtn,blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn]
+      :[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,punchBtn,kickBtn])
+      .forEach(function(b){acts.appendChild(b);});
     controls.appendChild(acts);
     wrap.appendChild(controls);
 
@@ -904,7 +1050,7 @@
 
     function clearInput(){
       U.keys={};U.touch={};U.pointers={};
-      [padBtns.up,padBtns.left,padBtns.right,padBtns.down,blockBtn]
+      [padBtns.up,padBtns.left,padBtns.right,padBtns.down,blockBtn,hackBtn]
         .forEach(function(b){b.classList.remove('held');});
     }
     U.clearInput=clearInput;
@@ -921,7 +1067,7 @@
     U.setPaused=setPaused;
     function restart(){
       if(!canUse())return false;
-      U.S=create({reduced:U.reduced});U.sparks=[];U.cam=null;
+      U.S=create({reduced:U.reduced,board4:U.board4});U.sparks=[];U.cam=null;
       U.endShown=false;U.hintT=7;hint.classList.remove('hidden');
       end.classList.add('hidden');U.paused=false;
       pauseBtn.textContent='❚❚';clearInput();drain();paintHud(U);
@@ -1001,6 +1147,7 @@
     bindDashTap(padBtns.left,-1);
     bindDashTap(padBtns.right,1);
     bindHold(blockBtn,'block');
+    bindHold(hackBtn,'hack');
     bindTap(punchBtn,function(){doAction('punch');});
     bindTap(kickBtn,function(){doAction('kick');});
     bindTap(jumpBtn,function(){doAction('jump');});
@@ -1081,7 +1228,8 @@
         right:!!(k.ArrowRight||k.KeyD||t.right),
         up:!!(k.ArrowUp||k.KeyW||t.up),
         down:!!(k.ArrowDown||k.KeyS||t.down),
-        block:!!(k.ShiftLeft||k.ShiftRight||t.block)};
+        block:!!(k.ShiftLeft||k.ShiftRight||t.block),
+        hack:!!(k.KeyE||t.hack)};
     };
     function drain(){drainEvents(U);}
     U.drain=drain;
@@ -1101,7 +1249,8 @@
     var sounds={hit:'deny',hurt:'deny',knockdown:'hide',block:'click',
       throw:'throwFx',grab:'click',wave:'warn',clear:'success',
       win:'success',lose:'caught',dash:'click',burst:'throwFx',
-      launch:'deny'};
+      launch:'deny',hack:'success',agent:'caught',phone:'warn',
+      timebonus:'click'};
     U.S.events.splice(0).forEach(function(e){
       if(sounds[e.type])sfx(sounds[e.type]);
       if(U.reduced)return; /* no shake, hitstop, flash or sparks */
@@ -1172,7 +1321,15 @@
     }
     var left=S.enemies.filter(function(e){
       return e.mode!=='dead';}).length;
-    U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT';
+    if(S.board4){
+      var b=S.board4,t=Math.max(0,Math.ceil(b.timer));
+      U.waveEl.textContent=(b.phase==='agent'?'AGENT INBOUND':
+        b.phase==='escape'?'JACK OUT':
+        '⏱ '+Math.floor(t/60)+':'+('0'+(t%60)).slice(-2))+
+        ' · LINES '+b.hacked+'/'+b.lines.length;
+      U.waveEl.style.color=b.phase==='hack'&&b.timer<=15?
+        '#ff6b60':'';
+    }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT';
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':'';
   }
@@ -1216,10 +1373,17 @@
     U.cam=U.cam==null?target:U.cam+(target-U.cam)*Math.min(1,dt*5);
     if(U.S.status!=='fighting'&&U.S.endT>.65&&!U.endShown){
       U.endShown=true;
-      U.endTitle.textContent=U.S.status==='won'?
-        'SIMULATION CLEAR':'SIMULATION ENDED';
-      U.endText.textContent=(U.S.status==='won'?
-        'Both waves down. ':'The enforcers keep the arena. ')+
+      U.endTitle.textContent=U.S.board4?
+        (U.S.status==='won'?
+          (U.S.board4.hacked>=U.S.board4.lines.length?
+            'LINES HACKED — JACKED OUT':'ESCAPED'):'CAUGHT'):
+        (U.S.status==='won'?'SIMULATION CLEAR':'SIMULATION ENDED');
+      U.endText.textContent=(U.S.board4?
+        ('Lines hacked '+U.S.board4.hacked+'/'+
+          U.S.board4.lines.length+' · time left '+
+          Math.max(0,Math.ceil(U.S.board4.timer))+'s. '):
+        (U.S.status==='won'?
+        'Both waves down. ':'The enforcers keep the arena. '))+
         U.S.hits+' hits landed · '+U.S.knockdowns+
         ' knockdowns · best combo '+U.S.combo.best+
         ' · health '+Math.ceil(U.S.player.hp)+
@@ -1304,6 +1468,7 @@
     g.beginPath();g.ellipse(640,426,308,60,0,0,7);g.stroke();
     g.strokeStyle='rgba(55,224,255,.13)';
     g.beginPath();g.ellipse(640,426,238,44,0,0,7);g.stroke();
+    if(S.board4)drawVault(g,U);
     /* glowing boundary posts */
     [ARENA.minX-28,ARENA.maxX+28].forEach(function(px){
       [360,426,492].forEach(function(y){
@@ -1312,6 +1477,83 @@
         g.beginPath();g.arc(px,y-46,5,0,7);g.fill();
       });
     });
+  }
+  function drawVault(g,U){
+    var S=U.S,b=S.board4,H=ARENA.horizon;
+    /* server racks along the back wall, black-cyan, lit rows */
+    for(var x=30;x<ARENA.w-60;x+=118){
+      g.fillStyle='#04121a';g.fillRect(x,58,104,H-58);
+      g.strokeStyle='rgba(55,224,255,.35)';g.lineWidth=1.5;
+      g.strokeRect(x+.5,58.5,104,H-58);
+      for(var r=0;r<9;r++){
+        var y=74+r*25;
+        g.fillStyle='rgba(10,40,54,.9)';g.fillRect(x+8,y,88,17);
+        for(var d=0;d<6;d++){
+          var on=Math.abs(Math.sin(x*3.1+r*17+d*29+
+            (U.reduced?0:S.time*2)))>.35;
+          g.fillStyle=on?(d%3?'rgba(55,224,255,.9)':
+            'rgba(70,255,122,.9)'):'rgba(40,80,90,.5)';
+          g.fillRect(x+14+d*14,y+6,6,5);
+        }
+      }
+    }
+    /* hack terminals: glowing console + progress ring per line */
+    b.lines.forEach(function(l,i){
+      var col=l.done?'#46ff7a':(b.hacking&&b.hackId===i?
+        '#ffd24a':'#37e0ff');
+      g.save();g.translate(l.x,l.y);
+      g.fillStyle='rgba(2,16,22,.92)';
+      g.fillRect(-30,-86,60,86);
+      g.strokeStyle=col;g.lineWidth=2;g.strokeRect(-30,-86,60,86);
+      g.fillStyle=col;g.globalAlpha=.25+ .55*l.progress;
+      g.fillRect(-24,-80,48,44*l.progress+4);g.globalAlpha=1;
+      g.font='700 13px "Share Tech Mono",monospace';
+      g.textAlign='center';g.fillStyle=col;
+      g.fillText(l.done?'HACKED':'LINE '+(i+1),0,-92);
+      if(!l.done){
+        g.beginPath();g.arc(0,-104,13,-Math.PI/2,
+          -Math.PI/2+l.progress*Math.PI*2);
+        g.lineWidth=4;g.strokeStyle=col;g.stroke();
+        g.fillStyle='rgba(214,255,224,.9)';
+        g.font='700 12px "Share Tech Mono",monospace';
+        g.fillText(Math.floor(l.progress*100)+'%',0,-100);
+      }
+      g.restore();
+    });
+    /* escape phone far right; rings when it is time to run */
+    var ph=b.phone,ring=ph.ringing;
+    g.save();g.translate(ph.x,ph.y);
+    if(ring&&!U.reduced){
+      var pulse=.5+.5*Math.sin(S.time*10);
+      g.strokeStyle='rgba(255,210,74,'+(.35+.5*pulse)+')';
+      g.lineWidth=3;g.beginPath();
+      g.arc(0,-70,44+pulse*14,0,7);g.stroke();
+    }
+    g.fillStyle='#0a1410';g.fillRect(-26,-128,52,128);
+    g.strokeStyle=ring?'#ffd24a':'rgba(70,255,122,.45)';
+    g.lineWidth=2.5;g.strokeRect(-26,-128,52,128);
+    g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.75)';
+    g.font='700 30px Rajdhani,system-ui,sans-serif';
+    g.textAlign='center';g.fillText('☎',0,-78);
+    g.font='700 12px "Share Tech Mono",monospace';
+    g.fillText(ring?'JACK OUT':'PHONE',0,-140);
+    g.restore();
+    /* countdown, top center, red under 15s */
+    if(b.phase==='hack'){
+      var t=Math.max(0,b.timer),mm=Math.floor(t/60),
+        ss=('0'+Math.floor(t%60)).slice(-2);
+      g.save();g.textAlign='center';
+      g.font='700 44px "Share Tech Mono",monospace';
+      g.shadowBlur=18;
+      g.shadowColor=t<=15?'rgba(255,60,50,.9)':'rgba(55,224,255,.8)';
+      g.fillStyle=t<=15?'#ff6b60':'#d6ffe0';
+      g.fillText(mm+':'+ss,640,52);
+      g.font='700 14px "Share Tech Mono",monospace';
+      g.fillStyle='rgba(157,255,190,.85)';g.shadowBlur=6;
+      g.fillText('LINES '+b.hacked+'/'+b.lines.length+
+        ' · KNOCKDOWN +3s',640,76);
+      g.restore();
+    }
   }
   function depthScale(y){
     return .88+(y-ARENA.minY)/(ARENA.maxY-ARENA.minY)*.18;
@@ -1370,8 +1612,11 @@
     else if(!U.reduced&&o.pose==='idle')bob=Math.sin(S.time*2.4+o.x)*1.6;
     if(isPlayer&&o.invuln>0&&o.mode!=='down'&&!U.reduced&&
       Math.floor(S.time*13)%2)g.globalAlpha*=.55;
-    var art=artPose(root.XtrixFightArt,
-      isPlayer?S.artRunner:o.kind,o.pose);
+    var art=o.kind==='agent'&&root.XtrixAgentSprites?
+      artPose({agent:root.XtrixAgentSprites},'agent',
+        o.mode==='attack'?'grab':o.moving?'chase':'idle'):
+      artPose(root.XtrixFightArt,
+        isPlayer?S.artRunner:o.kind,o.pose);
     var img=art&&art.entry.src?
       cachedImg(art.who,art.pose,art.entry.src):null;
     g.translate(o.x,o.y-o.z-bob);g.scale(o.face,1);
@@ -1400,7 +1645,8 @@
       var w=66*depthScale(o.y),top=o.y-o.z-h-16;
       g.save();
       g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-w/2-1,top-1,w+2,9);
-      g.fillStyle=o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
+      g.fillStyle=o.kind==='agent'?'#ff3b30':
+        o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
       g.fillRect(o.x-w/2,top,w*clamp(o.hp/o.maxHp,0,1),7);
       if(o.mode==='windup'){
         g.fillStyle=o.modeDur&&(o.t/o.modeDur)>.66?'#ff5a46':'#ffb340';
@@ -1478,6 +1724,7 @@
   }
 
   api.open=open;
+  api.openBoard4=function(){return open({board4:true});};
   api.close=function(){
     if(!canUse()||!live)return false;
     live.dispose();return true;
