@@ -1231,7 +1231,7 @@
           }
           return;
         }
-        var feet=w.lane===0?BACK:GROUND;
+        var feet=(w.lane===0?BACK:GROUND)+(w.yOff||0);
         var key=root.XtrixNpc&&root.XtrixNpc.castFor(S.level.id,i);
         var h=key&&root.XtrixNpcSprites&&root.XtrixNpcSprites[key]&&
           root.XtrixNpcSprites[key].h;

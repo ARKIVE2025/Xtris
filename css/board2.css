@@ -10,7 +10,7 @@
 .b2-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.08) 34%,rgba(0,0,0,.18) 55%,rgba(0,0,0,.88))}
 .b2-shade-level{background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,.42)),linear-gradient(180deg,rgba(0,0,0,.68),transparent 30%,rgba(0,0,0,.62))}
 .b2-top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 114px) 8px max(14px,env(safe-area-inset-left))}
+  padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 62px) 8px max(14px,env(safe-area-inset-left))}
   /* 114px clears the fixed settings (right:60px) + music (right:10px)
      42px circles, same reservation as Board 1's .game-hud. Without it
      EXIT sat hidden under them (D.L. phone report 2026-12-12). */

@@ -1314,11 +1314,11 @@
         var npcKey=window.XtrixNpc&&XtrixNpc.castFor(LV.id,wi);
         var npcH=npcKey&&window.XtrixNpcSprites[npcKey].h;
         var painted=npcKey&&XtrixNpc.draw(gx,npcKey,w.moving?'walk':'idle',w.x-cam,
-          w.lane===0?BACK_GROUND:GROUND,w.dir,npcH*(w.lane===0?0.95:1),
+          (w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),w.dir,npcH*(w.lane===0?0.95:1),
           w.lane===0?0.78:0.92,
           codeVision.on?((A&&w===A.host)?'host':'green'):null,
           w.moving?-Math.abs(Math.sin(w.phase))*2:0);
-        if(!painted)drawFigure(w.x-cam,w.lane===0?BACK_GROUND:GROUND,w.dir,w.phase,
+        if(!painted)drawFigure(w.x-cam,(w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),w.dir,w.phase,
           codeLook({coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
            agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.90:0.95,alpha:w.lane===0?0.78:0.92},
            !!(A&&w===A.host)));

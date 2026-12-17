@@ -118,8 +118,8 @@ ok(b3.includes('setPointerCapture')&&b3.includes('Object.keys(m).length'),'multi
 ok(main.includes('#objText,.b3-objText')&&main.includes('#phoneHud,.b3-phoneHud')&&
   main.includes('#termHud,.b3-termHud')&&main.includes('#codeWrap,.b3-codeWrap'),
   'shared main.css rules, not lookalike');
-ok(main.includes('padding-right:calc(env(safe-area-inset-right,0px) + 114px)'),
-  'EXIT clear of settings+music');
+ok(main.includes('padding-right:calc(env(safe-area-inset-right,0px) + 62px)'),
+  'EXIT clear of settings gear (v140)');
 ok(main.includes('.touch-controls button{width:52px;height:52px')&&
   main.includes('button.pill{height:46px'),'targets >=44px in smallest layout');
 ok(b3css.includes('orientation:portrait')&&b3css.includes('flex-wrap:wrap')&&

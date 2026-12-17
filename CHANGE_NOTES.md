@@ -910,3 +910,10 @@ Each note should include:
 - Preserve gameplay numbers/speeds, controls feel, objectives, and host readability. Sequence with guard/sprint/parallax work already in flight (main was Bruno v139 `f70d132` when checked; parallax now implemented all boards per Bruno note, phone verdict pending) — re-check notes + main before building/pushing, no collision/overwrite.
 - Verification: targeted tests, full run pre-push, exact version/link in notes, D.L. phone verdict required.
 - Files touched by Cliff in this commit: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. Tests: none run (notes only); pushed files to be read back exact.
+
+## v140 - 2026-12-17 - walking stride, SEARCH/HACK pill, settings cleanup
+- Stride phase tied to ground speed + per-person cadence; depth
+  sidestep instead of pass-through; Board 3 label declutter.
+- SEARCH/HACK compact top pill, pointer-events none.
+- Music/fullscreen inside Settings; one fixed gear only.
+- Visual/UX only, mechanics unchanged. Phone verdict required.

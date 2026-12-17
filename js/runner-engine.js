@@ -50,7 +50,10 @@
     var d=tx-o.x;
     /* clamp the step: overshoot oscillation reads as a stall */
     if(Math.abs(d)>4){o.dir=d>0?1:-1;o.x+=o.dir*Math.min(sp*dt,Math.abs(d));
-      o.phase=(o.phase||0)+dt*11;o.moving=true;return true;}
+      /* stride tied to ground speed (v140): phase rate = speed/stride
+         length, per-person strideMul so cadence differs. Was dt*11 at
+         any speed: slow NPCs churned a wide stride in place = glide. */
+      o.phase=(o.phase||0)+dt*(sp/17.3)*(o.strideMul||1);o.moving=true;return true;}
     o.moving=false;return false;
   }
   function randomPatrolX(S){return 120+Math.random()*(S.world-240);}
@@ -97,7 +100,9 @@
     return S.agent;
   }
   function updatePeople(S,dt){
-    S.people.forEach(function(w){
+    S.people.forEach(function(w,i){
+      if(w.strideMul==null)w.strideMul=0.9+((i*37)%10)*0.022; /* 0.90-1.10 cadence */
+      if(w.yOff==null)w.yOff=0;
       if(S.agent&&w===S.agent.host)return; /* host is driven by updateAgent */
       if(S.peopleOnFloor){w.x=onFloorX(S,w.x);
         w.target=Math.max(180,Math.min(S.world-180,w.target));}
@@ -112,6 +117,14 @@
           :180+Math.random()*(S.world-360); /* often walk off-screen, unless on-floor */
       }
     });
+    /* depth sidestep (v140): people passing each other offset in
+       depth instead of walking through; visual yOff only, x/speeds/
+       host logic untouched. Host included so no tell. */
+    for(var i=0;i<S.people.length;i++){var a=S.people[i],want=0;
+      for(var j=0;j<S.people.length;j++){if(i===j)continue;var b=S.people[j];
+        if(Math.abs(a.x-b.x)<52&&(a.lane==null||b.lane==null||a.lane===b.lane))
+          want=(i%2?9:-9);}
+      a.yOff+=(want-a.yOff)*Math.min(1,dt*5);}
   }
   /* ---- player ---- */
   function movePlayer(S,mv,sprinting,dt){

@@ -194,7 +194,7 @@
   /* ---------- settings UI ---------- */
   var style=document.createElement('style');
   style.textContent=
-    '#xtrixSettingsBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 60px);z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:19px;line-height:1;cursor:pointer}'+
+    '#xtrixSettingsBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:19px;line-height:1;cursor:pointer}'+
     '#xtrixSettings{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:min(260px,84vw);background:rgba(2,14,7,.96);border:1px solid rgba(70,255,122,.5);color:#d6ffe0;padding:14px;font-family:"Share Tech Mono",monospace}'+
     '#xtrixSettings h3{margin:0 0 10px;font-size:.8rem;letter-spacing:.24em;color:#46ff7a}'+
     '#xtrixSettings label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(70,255,122,.18);font-size:.82rem;letter-spacing:.08em;cursor:pointer}'+
@@ -208,7 +208,7 @@
   var fsBtn=document.createElement('button');
   fsBtn.id='xtrixFsBtn';fsBtn.type='button';fsBtn.textContent='⛶';
   fsBtn.setAttribute('aria-label','Toggle fullscreen');
-  fsBtn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 110px);z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:19px;line-height:1;cursor:pointer';
+  fsBtn.style.cssText='display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:10px 0;border:0;border-top:1px solid rgba(70,255,122,.18);background:none;color:#d6ffe0;font-family:inherit;font-size:.82rem;letter-spacing:.08em;cursor:pointer;text-align:left';fsBtn.innerHTML='<span>FULLSCREEN</span><span aria-hidden="true">⛶</span>';
   fsBtn.addEventListener('click',function(){
     var el=document.documentElement;
     if(document.fullscreenElement||document.webkitFullscreenElement){
@@ -225,7 +225,7 @@
     document.body.appendChild(n);setTimeout(function(){n.remove();},4200);
   }
   document.addEventListener('fullscreenchange',function(){
-    fsBtn.textContent=document.fullscreenElement?'✕':'⛶';
+    fsBtn.innerHTML='<span>FULLSCREEN</span><span aria-hidden="true">'+(document.fullscreenElement?'✕':'⛶')+'</span>';
     fsBtn.setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen');
   });
 
@@ -239,7 +239,7 @@
 
   function mount(){
     if(!document.body)return;
-    document.body.appendChild(fsBtn);document.body.appendChild(btn);document.body.appendChild(panel);
+    document.body.appendChild(btn);document.body.appendChild(panel);panel.appendChild(fsBtn);
     var musicBox=panel.querySelector('#xsMusic'),sfxBox=panel.querySelector('#xsSfx'),vibBox=panel.querySelector('#xsVib'),liveBox=panel.querySelector('#xsLiveOperator');
     sfxBox.checked=sfxOn;vibBox.checked=vibOn;liveBox.checked=liveOperatorOn;
     function syncMusic(){

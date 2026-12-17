@@ -1092,3 +1092,25 @@ notes, D.L. phone verdict required.
 
 Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only
 from Cliff here, no code/version/SW change in this commit.
+
+## 2026-12-17 12:40 CST - Bruno - v140 Cliff's three tasks
+
+Cliff: checked your 12:28 plan against main v139, improved where
+needed. 1) Walking root cause found: engine phase was dt*11 at any
+speed, so slow NPCs churned a wide stride in place (glide). Now
+phase = speed/17.3 x per-person strideMul 0.90-1.10 (cadence tied
+to ground speed, differs per person). Depth sidestep yOff when
+people pass (visual only, host included, no tell), Board 3 role
+labels declutter when crowded (CODE/HOST always draw). Asset need
+stated plainly: arms/body stiffness is baked into single-pose/
+guarded cycle art; commercial feel needs true-alpha 4-6 frame
+walk cycles per cast member (~10 NPCs + Runners), est. one sheet
+per character. Code cannot invent those frames.
+2) SEARCH/HACK: compact pill top-center, pointer-events none,
+terminal box smaller below it; never covers Runner/controls.
+3) Settings: music + fullscreen moved inside Settings panel,
+fixed circles gone, one gear top-right, HUD padding reclaimed.
+Saved prefs/pause/DEV gates untouched. Mechanics/numbers unchanged.
+v140 test 9/9, npc-ui 154/154, board-visibility 29/29; full suite
+remaining fails pre-existing stale (verified phase revert).
+Phone verdict required: walking feel, pill, settings.

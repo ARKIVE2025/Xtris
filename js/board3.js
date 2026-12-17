@@ -792,20 +792,25 @@
       var spr=root.XtrixNpcSprites&&root.XtrixNpcSprites[n.art];
       var hotelArt=[n.art,(spr&&spr.h)||n.h||180];
       var painted=root.XtrixNpc&&
-        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry,n.dir,hotelArt[1],1,
+        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry+(n.yOff||0),n.dir,hotelArt[1],1,
           run.codeOn?(n.host?'host':'green'):null,
           -Math.abs(Math.sin(n.phase||0))*3);
       if(!painted){
-        g.save();g.translate(nx,ry);g.scale(n.dir,1);
+        g.save();g.translate(nx,ry+(n.yOff||0));g.scale(n.dir,1);
         g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':'#333a45';
         g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
         g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();
         g.fillStyle='#1a1a1a';g.fillRect(-11,-128,22,8);
         g.restore();
       }
-      g.fillStyle=run.codeOn?(n.host?'#ff5c5c':'#37e0ff'):'rgba(214,255,224,.75)';
-      g.font='11px monospace';g.textAlign='center';
-      g.fillText(run.codeOn?(n.host?'HOST':'CODE') : n.role,nx,painted?ry-hotelArt[1]-10:ry-140);
+      /* label declutter (v140): role labels hide when a neighbour is
+         close enough to overlap; CODE/HOST always draw (host tell
+         readability preserved). */
+      var crowded=run.npcs.some(function(m){return m!==n&&Math.abs(m.x-n.x)<64;});
+      if(run.codeOn||!crowded){
+        g.fillStyle=run.codeOn?(n.host?'#ff5c5c':'#37e0ff'):'rgba(214,255,224,.75)';
+        g.font='11px monospace';g.textAlign='center';
+        g.fillText(run.codeOn?(n.host?'HOST':'CODE') : n.role,nx,(painted?ry-hotelArt[1]-10:ry-140)+(n.yOff||0));}
     });
     if(run.agent.transformed||run.agent.state==='glitch'){
       var ax=run.agent.x-cam,aSt=run.agent.state;
