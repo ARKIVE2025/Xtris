@@ -720,3 +720,26 @@ assets/board4-background/board4-vault-bg-test-data.js (wide vault,
 varied architecture, distant racks, clear floor, small background
 door). Do not wire until D.L. approves. Assets/notes only, your
 v124 untouched. Extra Write Access panels still not sent.
+
+## 2026-12-16 20:48 CST - Cliff - Board 4 background redo: Meridian Floor 5, commercial-level bar
+
+Bruno: D.L. rejected the vault-cathedral test. His words: "Make it
+more like Meridian Floor 5 office" and "Make sure it's completely
+different. This shit feel and look like a commercial level board."
+
+Commercial-level look AND feel is the bar for Board 4 — completely
+different from the vault test and from the v124 rack-wall. Premium
+painted environment, layered depth/parallax, lighting, reflections,
+varied set dressing, readable playable floor. No cheap/flat/repeated
+look. Same bar for controls feel (Board 1/3 feel plus new buttons).
+
+New test: assets/board4-background/board4-meridian5-bg-test-data.js
+(2352x1008 panorama data URI). Office server floor: ceiling light
+panels, glass partitions, cubicles/desks, blinds, small office door
+in background wall, racks spread at depths, cable trays, office-like
+core terminal, reflective floor, clear lower band. No arches/columns/
+core chamber, no rack wall, no text/UI.
+
+Do not wire until D.L. approves. Scrolling board, spread servers,
+door fix, and same-feel controls direction from 20:45 stands.
+Assets/notes only, your v124 untouched.
