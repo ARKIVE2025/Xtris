@@ -1,0 +1,118 @@
+/* XTRIX graphics overhaul v132 — visual layer only.
+   Loaded last so it grades/polishes every board without touching
+   mechanics: no layout sizes, hitboxes, speeds or timing change.
+   Every overlay is pointer-events:none and sits under HUD/controls. */
+
+/* ---- Cinematic grade on every gameplay canvas ---- */
+#game,.b3-game .b3-run,.b2i-canvas,.df-canvas{
+  filter:contrast(1.07) saturate(1.14) brightness(1.03);
+}
+/* Board 3 hotel: warmer practical light. Board 4 / fight: cooler steel. */
+.b3-game .b3-run{filter:contrast(1.06) saturate(1.18) brightness(1.04) sepia(.10)}
+.df-canvas{filter:contrast(1.09) saturate(1.10) brightness(1.02) hue-rotate(-4deg)}
+.b2i-canvas{filter:contrast(1.08) saturate(1.16) brightness(1.03)}
+
+/* ---- Lighting: vignette + top light falloff + floor reflection sheen ---- */
+.game-wrap::before,.df-wrap::before,.b3-game::before{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.42) 100%),
+    linear-gradient(180deg,rgba(160,255,200,.07),transparent 22%,transparent 78%,rgba(0,0,0,.30));
+}
+.game-wrap::after,.df-wrap::after,.b3-game::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:26%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(120,255,190,.05) 55%,rgba(0,0,0,.22));
+  mix-blend-mode:screen;
+}
+/* Ambient FX canvas (js/graphics-fx.js): dust motes + light sweep */
+.b3-game .game-hud{position:relative;z-index:4}
+.xtrix-fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;mix-blend-mode:screen}
+
+/* ---- HUD glass polish ---- */
+.game-hud{
+  background:linear-gradient(180deg,rgba(6,18,10,.94),rgba(3,8,5,.90));
+  box-shadow:0 6px 24px rgba(0,0,0,.55),inset 0 -1px 0 rgba(70,255,122,.28);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+#objText,.b3-objText,.b2i-objText{text-shadow:0 0 12px rgba(70,255,122,.45)}
+.tracebar{border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
+.tracebar i{background:linear-gradient(90deg,#1d7a3d,#46ff7a 55%,#ffb340 82%,#ff3b30);
+  box-shadow:0 0 10px rgba(70,255,122,.65);border-radius:99px;transition:width .25s ease}
+.searchbar{border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
+.searchbar i{background:linear-gradient(90deg,#1d7a3d,#46ff7a);box-shadow:0 0 10px rgba(70,255,122,.7);border-radius:99px}
+.btn.panic{border-radius:8px;background:linear-gradient(180deg,rgba(16,34,20,.9),rgba(5,14,8,.9));
+  box-shadow:0 2px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(180,255,205,.18)}
+.btn.panic:active{transform:translateY(1px)}
+
+/* ---- Touch controls: glass, glow, press feedback (sizes unchanged) ---- */
+.touch-controls button,.df-controls button{
+  background:radial-gradient(120% 120% at 50% 28%,rgba(38,80,50,.88),rgba(5,16,9,.86) 70%);
+  box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(190,255,215,.25),inset 0 -8px 16px rgba(0,0,0,.45);
+  text-shadow:0 0 8px rgba(70,255,122,.5);
+  transition:transform .08s ease,background .12s ease,box-shadow .12s ease;
+}
+.touch-controls button:active,.touch-controls button.held,
+.df-controls button:active,.df-controls button.held{
+  transform:scale(.94);
+  box-shadow:0 0 22px rgba(70,255,122,.75),inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+/* ---- Operator phone / terminal / search glass ---- */
+#phoneHud,#termHud,#searchWrap,.b3-searchWrap,.b2i-searchWrap{
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(8,22,13,.94),rgba(3,10,6,.94));
+  box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 1px rgba(70,255,122,.14),0 0 26px rgba(70,255,122,.14);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+#phoneHud{border-left:3px solid var(--green)}
+
+/* ---- Pause / overlays / panels ---- */
+.pause-menu{background:radial-gradient(90% 90% at 50% 45%,rgba(4,16,9,.72),rgba(1,4,3,.92));
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pause-box,.howto-brief-box{border-radius:14px;
+  box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 34px rgba(70,255,122,.12)}
+.start-panel{border-radius:14px;
+  box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 34px rgba(70,255,122,.12),inset 0 1px 0 rgba(190,255,215,.14)}
+.jackin{border-radius:10px;transition:transform .1s ease,box-shadow .15s ease}
+.jackin:hover{box-shadow:0 0 26px rgba(70,255,122,.35)}
+.jackin:active{transform:scale(.985)}
+.xtrix-logo{filter:drop-shadow(0 0 26px rgba(70,255,122,.55)) drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+.runner-card{border-radius:12px;transition:transform .15s ease,box-shadow .15s ease}
+.runner-card.sel{box-shadow:0 0 0 1px rgba(70,255,122,.7),0 14px 36px rgba(0,0,0,.6),0 0 30px rgba(70,255,122,.28)}
+.capcard{border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(190,255,215,.12)}
+.chip{border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(190,255,215,.14)}
+
+/* ---- Board 2 Chair + Capability scene lighting ---- */
+.b2-stage{border-radius:12px;position:relative;overflow:hidden;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55),0 16px 44px rgba(0,0,0,.5)}
+.b2-stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(115% 95% at 50% 40%,transparent 58%,rgba(0,0,0,.45) 100%),
+             linear-gradient(180deg,rgba(170,255,210,.06),transparent 24%)}
+.b2-card{border-radius:12px;box-shadow:0 16px 44px rgba(0,0,0,.5)}
+.cap-scene{border-radius:12px;box-shadow:inset 0 0 70px rgba(0,0,0,.6)}
+.cap-scene::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(115% 95% at 50% 42%,transparent 56%,rgba(0,0,0,.5) 100%),
+             linear-gradient(180deg,rgba(170,255,210,.07),transparent 22%,transparent 80%,rgba(0,0,0,.32))}
+.cap-card{border-radius:12px;box-shadow:0 16px 44px rgba(0,0,0,.55),0 0 26px rgba(70,255,122,.12)}
+
+/* ---- Title / ship screen depth ---- */
+.viewport-media img{filter:contrast(1.06) saturate(1.12) brightness(1.02)}
+.hud-frame i{filter:drop-shadow(0 0 6px rgba(70,255,122,.8))}
+.scanlines{opacity:.5}
+
+/* ---- Respect reduced motion / data: static grade only ---- */
+@media (prefers-reduced-motion:reduce){
+  .touch-controls button,.df-controls button,.jackin,.runner-card{transition:none}
+  .xtrix-fx{display:none}
+}
+
+/* ---- Focus, selection, scrollbars, story/comic grade ---- */
+button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px;
+  box-shadow:0 0 18px rgba(70,255,122,.55)}
+::selection{background:rgba(70,255,122,.35);color:#eafff1}
+*{scrollbar-color:rgba(70,255,122,.45) rgba(3,10,6,.9);scrollbar-width:thin}
+.xtrix-story-img,.comic-img,.chair-photo img{filter:contrast(1.06) saturate(1.12) brightness(1.02)}
+@keyframes xtrixTitleGlow{0%,100%{text-shadow:0 0 18px rgba(70,255,122,.35)}
+  50%{text-shadow:0 0 34px rgba(70,255,122,.65)}}
+.game-title .subtitle{animation:xtrixTitleGlow 3.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.game-title .subtitle{animation:none}}
