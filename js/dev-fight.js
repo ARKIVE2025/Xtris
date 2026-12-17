@@ -169,6 +169,10 @@
     if(!art[w])w=who==='enforcer2'?'enforcer':
       who==='runnerF'?'runnerM':who;
     if(!art[w])return null;
+    var flow=root.XtrixFlowArt;
+    if(flow&&flow[w]&&flow[w][pose])
+      return {who:w,pose:pose,entry:flow[w][pose],
+        idle:art[w].idle||flow[w][pose]};
     var p=art[w][pose]?pose:'idle';
     if(!art[w][p])return null;
     return {who:w,pose:p,entry:art[w][p],idle:art[w].idle||art[w][p]};
@@ -396,13 +400,14 @@
          combo survives. Late/held block is a normal block, but
          blocked hits build the Runner's structure. */
       if(S.flow&&p.parryT>0&&attacker&&attacker.kind!=='agent'){
-        p.parryT=0;p.blockT=.18;p.vx=dir*90;
+        p.parryT=0;p.blockT=.18;p.vx=dir*90;p.flowPose='parry';p.flowPoseT=.35;
         p.invuln=Math.max(p.invuln,.25);
         p.focus=Math.min(FOCUS.max,p.focus+FLOW.parryFocus);
         S.combo.count++;S.combo.t=S.combo.window;
         S.combo.best=Math.max(S.combo.best,S.combo.count);
         S.flowStats.parries++;
         attacker.attackName=null;attacker.didHit=true;
+        attacker.flowPose='parried';attacker.flowPoseT=.65;
         if(!addStructure(S,attacker,FLOW.parryStructure)){
           attacker.mode='recover';attacker.t=.65;
           attacker.cooldown=Math.max(attacker.cooldown,.9);
@@ -416,7 +421,7 @@
         p.structure=Math.min(FLOW.playerStructureMax,
           p.structure+FLOW.blockStructure);p.structureT=0;
         if(p.structure>=FLOW.playerStructureMax){
-          p.structure=0;p.blocking=false;p.mode='hurt';
+          p.structure=0;p.blocking=false;p.mode='hurt';p.flowPose='guardbreak';p.flowPoseT=FLOW.guardBreakStun;
           p.t=FLOW.guardBreakStun;p.invuln=Math.max(p.invuln,.9);
           S.flowStats.guardBreaks++;
           S.banner='GUARD BROKEN';S.bannerT=1.1;
@@ -640,7 +645,7 @@
     if(Math.abs(step)<24&&Math.abs(best.y-p.y)<20)return false;
     p.x=clamp(p.x+step,bMin(S),bMax(S));
     p.y=clamp(p.y+clamp(best.y-p.y,-40,40),ARENA.minY,ARENA.maxY);
-    p.face=dir;S.flowStats.switches++;
+    p.face=dir;S.flowStats.switches++;p.flowPose='flowstep';p.flowPoseT=.30;
     ev(S,'flowSwitch',p.x,p.y-120,{dir:dir});
     return true;
   }
@@ -804,6 +809,7 @@
     p.blockT=Math.max(0,p.blockT-dt);
     p.dashCd=Math.max(0,p.dashCd-dt);
     p.parryT=Math.max(0,(p.parryT||0)-dt);
+    p.flowPoseT=Math.max(0,(p.flowPoseT||0)-dt);
     if(S.flow&&p.structure>0){
       p.structureT+=dt;
       if(p.structureT>FLOW.playerDecayDelay)
@@ -1058,26 +1064,36 @@
       startWindup(S,e);
   }
   function updatePoses(S){
-    var p=S.player;
+    var p=S.player,flow=S.flow&&!S.board4;
     p.pose=p.mode==='down'?'down':p.mode==='getup'?'getup':
+      flow&&p.flowPoseT>0&&(p.mode==='hurt'||p.mode==='free')?p.flowPose:
       p.mode==='hurt'?'hurt':p.mode==='throw'?'throwPose':
       p.mode==='holding'?'grab':
-      p.mode==='dash'?DASH.pose:
+      p.mode==='dash'?(flow?'dodge':DASH.pose):
       p.mode==='burst'?'punch3':
-      p.mode==='takedown'?'grab':
+      p.mode==='takedown'?(flow?'takedown':'grab'):
       p.mode==='air'?(p.attack?'jumpKick':'jump'):
       p.mode==='attack'&&p.attack?
-        (p.attack.downPummel?'kick':p.attack.pose):
+        (p.attack.downPummel?(flow?'sweep':'kick'):
+          flow&&p.attack.pose==='punch1'?'palm':
+          flow&&p.attack.pose==='punch2'?'elbow':
+          flow&&p.attack.pose==='kick'?'sweep':p.attack.pose):
       (S.board4&&S.board4.hacking)?'hack':
+      flow&&p.parryT>0?'parry':
       p.blocking?'block':p.moving?'walk':'idle';
     S.enemies.forEach(function(e){
       e.pose=e.mode==='dead'||e.mode==='down'?'down':
         e.mode==='getup'?'getup':
-        e.mode==='hurt'||e.mode==='thrown'||e.mode==='air'?'hurt':
+        flow&&e.mode==='broken'?(e.t<1.1?'kneel':'broken'):
+        flow&&e.flowPoseT>0&&e.mode==='recover'?e.flowPose:
+        e.mode==='hurt'?(flow?'stagger':'hurt'):
+        e.mode==='thrown'||e.mode==='air'?'hurt':
         e.mode==='held'?'held':
         e.mode==='broken'?'hurt':
-        e.mode==='windup'?(e.attackName==='kick'?'kickWind':'punchWind'):
-        e.mode==='attack'?(e.attackName||'punch1'):
+        e.mode==='windup'?(flow&&e.attackName==='kick'?'windupLow':
+          e.attackName==='kick'?'kickWind':'punchWind'):
+        e.mode==='attack'?(flow&&e.attackName==='punch1'?'strike':
+          e.attackName||'punch1'):
         e.mode==='recover'?(e.attackName==='kick'?'kickRecover':'punchRecover'):
         e.moving?'walk':'idle';
     });
@@ -1096,6 +1112,7 @@
       updatePoses(S);return;
     }
     S.attackGap=Math.max(0,S.attackGap-dt);
+    S.enemies.forEach(function(e){e.flowPoseT=Math.max(0,(e.flowPoseT||0)-dt);});
     var kdBefore=S.knockdowns;
     updatePlayer(S,dt,input);
     if(S.board4)updateDecoy(S,dt);

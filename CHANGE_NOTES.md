@@ -1010,3 +1010,10 @@ Each note should include:
 - Required distinction: GRAB = control/reposition/throw, usable anytime close (direction choice, wall/enemy throw, brief hold, enemy can struggle/escape); TAKEDOWN = BROKEN-only finisher, unique multi-beat animation, distinct enemy reaction, camera push/frame, hitstop/sound/haptic beat, clear health/structure payoff (enemy down/out, Runner structure/focus reward if design allows). Different purpose, animation, camera, and feedback — D.L. must tell them apart blind.
 - Notes support the cause: no takedown pose exists; fight poses are duplicated (male grab=throwPose; female punch1=punch2=grab, no true punch), one pose per state + procedural motion. Interim code/feedback separation now, true distinct frames art-blocked (Phase 1 feedback/camera/payoff, Phase 3 animation).
 - Bruno: check Cliff's work, improve if needed, report checked/changed/left alone. Notes only, no code/version/SW change.
+
+## v145 - 2026-12-17 - FLOW sprite sheets wired (Bruno)
+D.L.'s FLOW sheets sliced true-alpha into js/flow-art.js (DEV
+lazy-load): both coat Runners parry/palm/elbow/sweep/dodge/
+takedown/guardbreak/flowstep, enforcer broken/kneel/stagger/
+parried/windup-low/strike. FLOW arena only; BASIC and Board 4
+unchanged. Tests dev-fight 197/197. Phone verdict pending.

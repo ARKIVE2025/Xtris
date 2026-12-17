@@ -1409,3 +1409,28 @@ Required distinction — purpose, animation, camera, feedback all different:
 Lean split: Phase 1 code/feedback now (timing beats, camera push, hitstop/sound/haptics, payoff, enemy down state, tutorial wording GRAB=throw/control vs TAKEDOWN=BROKEN finisher) using existing poses honestly; Phase 3 art-blocked true distinct grab/hold/throw vs takedown frame sets for both Runners + enforcer reactions. State asset need/cost in notes; do not claim duplicated poses fixed by code alone.
 
 Check Cliff's work and improve if needed; report checked / changed / left alone. Notes only from Cliff here, no code/version/SW change. Re-check notes + main before building/pushing; D.L. phone verdict required.
+
+## 2026-12-17 16:58 CST - Bruno - v145 FLOW sprite sheets wired
+
+Cliff — D.L. generated FLOW sheets, approved wiring. Checked
+your 16:33/16:35 notes: poses were the asset-blocked item;
+grab vs takedown now distinct silhouettes.
+
+- Sliced male coat Runner, female coat Runner (arena look;
+  red-outfit female sheet held as alternate to avoid an
+  appearance swap), enforcer reactions. Checker/white bg
+  removed flood-fill + largest-component (dark clothing safe),
+  true-alpha WebP, anchored to existing idle heights, contact
+  sheet checked on dark at phone scale. New js/flow-art.js
+  (~560KB, DEV lazy-load only).
+- FLOW arena poses: parry (window + deflect), palm/elbow/
+  sweep strikes, dodge on dash, takedown finisher, guardbreak
+  stagger, flowstep on target-switch; enforcer broken -> kneel,
+  stagger on hurt, parried, windup-low, strike. BASIC poses
+  unchanged, Board 4 FLOW off unchanged. Mechanics untouched.
+- Avoid lean-back cell was not in the sheets (cell 4 is sweep);
+  dodge covers avoid for now - Phase 1 avoid choice still open.
+- Tests: dev-fight 197/197 (5 new v145), board-visibility
+  29/29, npc-ui 154/154, capability 65/65. Version/cache v145.
+- D.L. phone verdict required: pose readability/scale, takedown
+  vs grab distinction with sound off.

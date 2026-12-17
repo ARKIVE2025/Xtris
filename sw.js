@@ -1,6 +1,6 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v144';
+var CACHE='jack-in-v145';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css','css/board2.css','css/board3.css','css/graphics.css',
@@ -28,7 +28,7 @@ self.addEventListener('fetch',function(e){
   var isAsset=reqUrl.pathname.indexOf('/assets/')>=0;
   /* DEV-only fight/Board4 art+code: lazy-loaded on DEV open,
      runtime-cached after first load, never precached. */
-  var isDev=/fight-art|cycle-fight|dev-fight|board4-sprites|board4-background|board4-story/.test(reqUrl.pathname);
+  var isDev=/fight-art|cycle-fight|flow-art|dev-fight|board4-sprites|board4-background|board4-story/.test(reqUrl.pathname);
   e.respondWith(
     caches.match(e.request,{ignoreSearch:true}).then(function(hit){
       if((isAsset||isDev)&&hit)return hit;

@@ -153,17 +153,17 @@ T('wide stage centres the arena, no letterbox',F.camera(S,1500)===-110);
 { const d=duel();
   F.action(d.S,'punch');run(d.S,.38); /* attack over, window open */
   T('combo window: late tap still chains',
-    F.action(d.S,'punch')&&d.p.pose==='punch2'); }
+    F.action(d.S,'punch')&&d.p.pose==='elbow'); }
 { const d=duel();
   F.action(d.S,'punch');run(d.S,1.2);
   T('combo window expires back to punch 1',
-    F.action(d.S,'punch')&&d.p.pose==='punch1'); }
+    F.action(d.S,'punch')&&d.p.pose==='palm'); }
 { const d=duel({enemy:{x:752,mode:'recover',t:99}}); /* out of punch range, in kick range */
   F.action(d.S,'punch');run(d.S,.4);
   const missed=d.e.hp===100;
   d.e.x=d.p.x+112;d.e.y=d.p.y;
   F.action(d.S,'kick');
-  T('kick pose',d.p.pose==='kick');
+  T('kick pose',d.p.pose==='sweep');
   run(d.S,.5);
   T('kick reaches further, 13, heavy stun',
     missed&&d.e.hp===87&&(d.e.mode==='hurt'||d.e.mode==='chase')); }
@@ -190,7 +190,7 @@ function attacker(opts={}){
 { const d=attacker();
   run(d.S,.2,{block:true});
   T('windup tell before any damage',
-    d.e.mode==='windup'&&d.p.hp===100&&d.p.pose==='block'&&
+    d.e.mode==='windup'&&d.p.hp===100&&(d.p.pose==='block'||d.p.pose==='parry')&&
     d.S.events.some(e=>e.type==='tell'));
   run(d.S,.8,{block:true});
   T('block negates a faced hit',
@@ -400,16 +400,16 @@ function walk(e,out=[]){if(!e)return out;out.push(e);
   fire(right,'pointerup',{pointerId:2});
   fire(btn('PUNCH'),'pointerdown');
   T('UI: PUNCH button punches on pointerdown',
-    U.state().player.pose==='punch1');
+    U.state().player.pose==='palm');
   frame(14);
   key('KeyK');
-  T('UI: K kicks',U.state().player.pose==='kick');
+  T('UI: K kicks',U.state().player.pose==='sweep');
   key('KeyK',false);frame(14);
   key('Space');
   T('UI: Space jumps',U.state().player.mode==='air');
   key('Space',false);frame(20);
   key('ShiftLeft');frame(2);
-  T('UI: Shift blocks',U.state().player.pose==='block');
+  T('UI: Shift blocks',U.state().player.pose==='block'||U.state().player.pose==='parry');
   key('ShiftLeft',false);
   T('UI: sound went through the settings hooks',sounds.length>0);
   /* pause really pauses */
@@ -608,18 +608,18 @@ function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v141 on title and intro',idx.includes('id="titleVersion">v144<')&&
-  idx.includes('VERSION v144'));
-T('v141 cache',sw.includes("var CACHE='jack-in-v144'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v145<')&&
+  idx.includes('VERSION v145'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v145'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=144')&&
-  dev.indexOf('js/fight-art.js?v=144')<dev.indexOf('js/dev-fight.js?v=144')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=145')&&
+  dev.indexOf('js/fight-art.js?v=145')<dev.indexOf('js/dev-fight.js?v=145')&&
   sw.includes('isDev'));
 T('changed files v141',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=144'))&&
-  idx.includes('css/main.css?v=144')&&!idx.includes('?v=140'));
+  .every(f=>idx.includes('js/'+f+'.js?v=145'))&&
+  idx.includes('css/main.css?v=145')&&!idx.includes('?v=140'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -657,9 +657,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=144')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=144')<
-    dev.indexOf('js/dev-fight.js?v=144'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=145')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=145')<
+    dev.indexOf('js/dev-fight.js?v=145'));
 T('board4 sprite wiring: kicks hack racks door, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -688,8 +688,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=144')&&
-  dev.includes('story-images-data.js?v=144')&&
+  dev.includes('board4-server-floor-bg-data.js?v=145')&&
+  dev.includes('story-images-data.js?v=145')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -817,41 +817,41 @@ T('v143 spec: unlock settled, wiring gated',
   read('docs/XTRIX_FLOW_CAPABILITY.md').includes('FLOW unlocks AFTER Board 4')&&
   read('docs/XTRIX_FLOW_CAPABILITY.md').includes('gated'));
 
-/* v144 FLOW feedback: no silent FLOW/TAKEDOWN taps */
+/* v145 FLOW feedback: no silent FLOW/TAKEDOWN taps */
 { const d=duel(); d.e.structure=45;
-  T('v144 takedown before BROKEN shows structure %',
+  T('v145 takedown before BROKEN shows structure %',
     F.action(d.S,'takedown')===false&&/BREAK STRUCTURE FIRST — 50%/.test(d.S.banner)); }
 { const d=duel(); Object.assign(d.e,{mode:'broken',t:2,x:d.p.x+320,y:d.p.y});
-  T('v144 BROKEN too far says get closer',
+  T('v145 BROKEN too far says get closer',
     F.action(d.S,'takedown')===false&&/BROKEN — GET CLOSER/.test(d.S.banner)); }
 { const d=duel(); Object.assign(d.e,{mode:'broken',t:2,x:d.p.x+80,y:d.p.y+120});
-  T('v144 BROKEN wrong lane says same lane',
+  T('v145 BROKEN wrong lane says same lane',
     F.action(d.S,'takedown')===false&&/BROKEN — SAME LANE/.test(d.S.banner)); }
 { const d=duel(); Object.assign(d.e,{mode:'broken',t:2}); d.p.blocking=true;
-  T('v144 BROKEN while blocking says release BLOCK',
+  T('v145 BROKEN while blocking says release BLOCK',
     F.action(d.S,'takedown')===false&&/RELEASE BLOCK/.test(d.S.banner)); }
 { const d=duel(); Object.assign(d.e,{mode:'broken',t:2}); d.p.mode='attack';
-  T('v144 BROKEN mid-move says finish move',
+  T('v145 BROKEN mid-move says finish move',
     F.action(d.S,'takedown')===false&&/FINISH YOUR MOVE/.test(d.S.banner)); }
 { const d=duel({create:{flow:false}});
-  T('v144 FLOW off takedown explains enable',
+  T('v145 FLOW off takedown explains enable',
     F.action(d.S,'takedown')===false&&/FLOW OFF/.test(d.S.banner));
-  T('v144 FLOW toggle banners ON with next step',
+  T('v145 FLOW toggle banners ON with next step',
     F.action(d.S,'flowToggle')&&/FLOW ON — BREAK STRUCTURE/.test(d.S.banner)); }
 { const S=F.create({board4:true});
-  T('v144 Board 4 FLOW explains unlock after Board 4',
+  T('v145 Board 4 FLOW explains unlock after Board 4',
     F.action(S,'flowToggle')===false&&/UNLOCKS AFTER BOARD 4/.test(S.banner)&&
     F.action(S,'takedown')===false&&/BASIC FIGHT HERE/.test(S.banner)); }
 { const d=duel(); d.S.intermission=1;
-  T('v144 wave-clear FLOW tap gives feedback',
+  T('v145 wave-clear FLOW tap gives feedback',
     F.action(d.S,'takedown')===false&&/WAVE CLEAR/.test(d.S.banner)); }
 { const d=duel(); d.S.status='won';
-  T('v144 won FLOW tap gives feedback',
+  T('v145 won FLOW tap gives feedback',
     F.action(d.S,'flowToggle')===false&&/SIMULATION CLEAR/.test(d.S.banner)); }
 { const d=duel(); d.S.status='lost';
-  T('v144 lost takedown tap gives feedback',
+  T('v145 lost takedown tap gives feedback',
     F.action(d.S,'takedown')===false&&/SIMULATION ENDED/.test(d.S.banner)); }
-T('v144 ready/unavailable/flash CSS + label fit + tutorial hints',
+T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
   css.includes('.df-act.ready')&&css.includes('.df-act.unavailable')&&
   css.includes('.df-act.tap-flash')&&css.includes('.df-act.df-takedown')&&
   src.includes("classList.toggle('unavailable'")&&
@@ -859,6 +859,29 @@ T('v144 ready/unavailable/flash CSS + label fit + tutorial hints',
   src.includes('FLOW ON: same lane')&&src.includes('release ' )&&
   src.includes('FLOW unlocks after Board 4 — basic fight here')&&
   src.includes("U.flowBtn.disabled=false"));
+
+/* v145 FLOW sprite sheets wired (D.L. art) */
+{ const flowSrc=read('js/flow-art.js');
+  T('v145 flow art sets + poses present',
+    flowSrc.includes('window.XtrixFlowArt')&&
+    ['parry','palm','elbow','sweep','dodge','takedown',
+     'guardbreak','flowstep','broken','kneel','stagger',
+     'windupLow','parried'].every(k=>flowSrc.includes('"'+k+'"'))&&
+    read('js/devtools.js').includes('js/flow-art.js?v=145')); }
+{ const d=duel(); F.action(d.S,'punch');
+  T('v145 FLOW punch1 uses palm pose',d.p.pose==='palm'); }
+{ const d=duel({create:{flow:false}}); F.action(d.S,'punch');
+  T('v145 BASIC punch pose unchanged',d.p.pose==='punch1'); }
+{ const d=duel(); Object.assign(d.e,{mode:'broken',t:2,structure:100});
+  F.step(d.S,.02,{});
+  const brokenPose=d.e.pose; d.e.t=.5; F.step(d.S,.02,{});
+  T('v145 broken then kneel enforcer poses',
+    brokenPose==='broken'&&d.e.pose==='kneel');
+  T('v145 takedown pose distinct from grab',
+    F.action(d.S,'takedown')&&d.p.pose==='takedown'); }
+{ const S=F.create({board4:true}); S.player.mode='takedown';
+  F.step(S,.02,{});
+  T('v145 Board 4 FLOW poses off',S.player.pose!=='takedown'); }
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);
