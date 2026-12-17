@@ -17,7 +17,7 @@ room). Cliff cleaned backgrounds to true alpha, separated, deduped.
 - Rack-interact poses have the rack baked into the sprite; use as a
   hack/upload beat pose at a terminal, or crop if you need Runner alone.
 
-## Sprites kept (23)
+## Sprites kept (23 + desk-phone v138)
 | file | who | pose | size | suggested Board 4 use |
 |---|---|---|---|---|
 | `runner-m-idle.webp` | male Runner | idle | 160x308 | Board 4 stance / story panel |
@@ -43,6 +43,7 @@ room). Cliff cleaned backgrounds to true alpha, separated, deduped.
 | `prop-server-rack-green.webp` | prop | server rack, green/complete | 86x178 | line complete state |
 | `prop-server-door.webp` | prop | server vault door | 306x317 | enforcer spawn door / arena dressing |
 | `prop-phone-booth.webp` | prop | phone booth | 213x349 | jack-out phone, far right |
+| `prop-desk-phone` (data URI only) | prop | desk + desk telephone | 560x438 | Board 4 escape phone on desk, far right (v138, Bruno-generated to match set, true alpha) |
 
 ## Dropped / duplicates
 - Near-identical second high-kicks, extra hologram poses, duplicate racks/

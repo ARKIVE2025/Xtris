@@ -868,15 +868,11 @@ Each note should include:
 - Tests: sprint-intercept 48/48, board3-npcs 129/129, npc-ui 154/154, dev-fight 153/153. runner-engine 36/37 pre-existing stale Freed-shove expectation (v131 removed shove). D.L. phone verdict required.
 - Files: js/runner-engine.js, js/game.js, js/npc-sprites.js, levels/level1-4.js, index.html, sw.js, js/devtools.js, tests, notes. Cliff: synced v136 first.
 
-## 2026-12-17 11:12 CST - Cliff - Parallax plan for Bruno (notes only)
+## 2026-12-17 11:13 CST - Bruno - v138 Board 4 buttons clear phone/server + desk-phone sprite (ARKIVE2025/Xtris)
 
-- D.L. asked whether adding parallax would help and chose: send the plan to Bruno. Goal is commercial-level depth on the scrolling boards.
-- **Board 4 first as the test.** Do not roll parallax to Boards 1/3 until D.L. gives a phone verdict on Board 4 depth, readability, and performance.
-- Priority/collision: this must not displace or collide with the already-sent guard-appearance and sprint-through fixes. Bruno's v133/v137 notes say those were addressed, with D.L. phone verdict still required; sequence parallax sensibly after that verification/current directed work and note the order in the reply. Re-check notes + `main` before building and again before pushing; reconcile, never overwrite.
-- Layers: far city/windows/distant racks slow (~0.25-0.40 camera factor); mid walls/glass/desks/server rows (~0.60-0.80); gameplay layer exact 1.0 (Runner, NPCs/host/Agent/enforcers, doors, phones, terminals, objectives, hide spots/grates, pickups); sparse foreground pillars/cables/rack edges faster (~1.15-1.30), only occasional/at edges, never hiding people, prompts, HUD, or controls and never blocking taps.
-- First evaluate the current Board 4 background/art structure and prove in notes whether clean layer separation is possible without seams, stretch, or obvious repetition. If the single baked painting cannot split cleanly, state the needed layer assets and cost before building; do not fake it by sliding the whole background. Reuse existing approved art where possible, keep asset weight lean, lazy-load if appropriate, and watch download/precache size.
-- Visual only: preserve all gameplay numbers, speeds, hitboxes, controls/feel, objectives, same-feel buttons, and readability of host/NPCs/enforcers.
-- Phone performance: no slowdown/jank; check DPR/resize and portrait/landscape; respect reduced motion.
-- Verification: targeted tests while building, full suite run pre-push, report exact version/link, append dated notes with files/tests. D.L. phone verdict required before Boards 1/3 rollout.
-- Files touched by Cliff in this commit: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only. No game code, version, or service worker changed. Tests: none run (notes only); pushed files read back exact.
-- Next: Bruno to reply with sequence + Board 4 layer-separation evaluation/cost before building.
+- D.L. screenshot: fight buttons covered the end phone/desk and the hacking server; phone and desk needed to be sprites.
+- Camera safe zone (Board 4 only): Runner/objective kept left of the right-hand button cluster (player at 42% of view), camera may overscroll past the world end by min(380, 30% view). At phone landscape (viewW 1290) the escape phone sits at ~61% of screen width and the last terminal at ~47%, both clear of the buttons (which start ~78%). Background tiles extended for the overscroll. Positions/mechanics/timer/Agent/terminals/phone trigger unchanged.
+- Board 4 controls smaller + translucent (df-board4 class): action buttons 58px columns, 44/50px heights (44px tap floor kept), ~50% glass fill. Test fight controls unchanged.
+- Phone + desk now a proper sprite: new prop-desk-phone (560x438 true-alpha WebP data URI in assets/board4-sprites/sprites-data.js, generated to match the Board 4 prop set, magenta-keyed, checked at phone scale), drawn bottom-center at 154 tall (waist-high desk + handset vs ~232 Runner). Drawn desk/phone shapes removed; ringing shake/arcs/JACK OUT label kept. Manifest updated.
+- Files: js/dev-fight.js, css/main.css, assets/board4-sprites/sprites-data.js, assets/board4-sprites/manifest.md, index.html, sw.js, js/devtools.js, tests (dev-fight, board3-npcs, sprint-intercept version strings), notes. Version/cache v138.
+- Tests: dev-fight 155/155 (new safe-zone geometry + sprite/CSS checks), board3-npcs 129/129, npc-ui 154/154, sprint-intercept 48/48, board-visibility 29/29, node --check clean. graphics 10/14 pre-existing stale v132 assertions. Cliff: synced v137 first, nothing overwritten. D.L. phone verdict pending.

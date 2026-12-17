@@ -973,6 +973,17 @@
     if(!canUse()||!S)return 0;
     var w=worldW(S);
     if(viewW>=w)return (w-viewW)/2;
+    if(S.board4){
+      /* D.L. Dec 17: fight buttons covered the end phone/desk and
+         the last hacking server. Board 4 camera keeps the Runner
+         and objective left of the right-hand button cluster and
+         may overscroll past the world end by that safe zone, so
+         the phone (2440) and last terminal (2260) sit in clear
+         view at phone landscape instead of under the buttons.
+         Camera only: positions/mechanics unchanged. */
+      var safe=Math.min(380,viewW*.30);
+      return clamp(S.player.x-viewW*.42,-safe*.35,w-viewW+safe);
+    }
     return clamp(S.player.x-viewW/2,0,w-viewW);
   }
 
@@ -1024,7 +1035,7 @@
       });
     });
 
-    var box=el('div','dev-fight');box.id='xtrixDevFight';
+    var box=el('div','dev-fight'+(board4?' df-board4':''));box.id='xtrixDevFight';
     box.setAttribute('role','dialog');
     box.setAttribute('aria-label',board4?'Developer Board 4 Write Access test':'Developer test fight');
     /* Inject styles only for the NEW combat-pass elements (focus
@@ -1639,10 +1650,10 @@
     var bg=bgSrc?cachedImg('board4bg','serverfloor',bgSrc):null;
     if(bg&&bg.complete&&bg.naturalWidth){
       var bh=ARENA.h,bw=bh*bg.naturalWidth/bg.naturalHeight;
-      for(var bx=0;bx<BOARD4.worldW;bx+=bw)
+      for(var bx=-bw;bx<BOARD4.worldW+480;bx+=bw)
         g.drawImage(bg,bx,0,bw,bh);
       g.fillStyle='rgba(2,10,8,.14)';
-      g.fillRect(0,0,BOARD4.worldW,bh);
+      g.fillRect(-480,0,BOARD4.worldW+960,bh);
     }
     /* D.L. Dec 17: no door at the true start. End door only,
        Runner-scale (Runner draws ~232 tall at phone lane) as
@@ -1675,65 +1686,34 @@
       }
       g.restore();
     });
-    /* Escape phone on a desk at the end (D.L. Dec 17): no booth.
-       Desk top at Runner waist height (~104 of ~232), phone base
-       + handset on top, readable ringing arcs + label above. */
+    /* Escape phone + desk sprite at the end (D.L. Dec 17):
+       proper prop-desk-phone sprite (true alpha, game art style),
+       not drawn shapes and no booth. Bottom-center anchor at the
+       phone lane; total height 154 = waist-high desk + handset
+       against the ~232 Runner. Ringing shake/arcs/label only. */
     var ph=b.phone,ring=ph.ringing;
-    g.save();g.translate(ph.x,ph.y);
     var shake=(ring&&!U.reduced)?Math.sin(S.time*42)*1.6:0;
-    /* floor shadow + desk body/legs/top */
+    g.save();g.translate(ph.x,ph.y);
     g.fillStyle='rgba(0,0,0,.45)';
-    g.beginPath();g.ellipse(0,6,86,10,0,0,7);g.fill();
-    g.fillStyle='#0b1c22';g.fillRect(-72,-96,144,88);
-    g.fillStyle='#102a33';g.fillRect(-80,-106,160,12);
-    g.strokeStyle=ring?'rgba(255,210,74,.85)':'rgba(55,224,255,.45)';
-    g.lineWidth=2;g.strokeRect(-80,-106,160,12);
-    g.strokeStyle='rgba(55,224,255,.28)';
-    g.strokeRect(-72,-96,144,88);
-    g.beginPath();g.moveTo(0,-96);g.lineTo(0,-8);g.stroke();
-    g.fillStyle='rgba(157,255,190,.7)';
-    g.fillRect(-34,-58,20,4);g.fillRect(14,-58,20,4);
-    /* wall plate + coiled cord up the back wall */
-    g.fillStyle='#0e222b';g.fillRect(38,-196,34,52);
-    g.strokeStyle='rgba(55,224,255,.5)';g.strokeRect(38,-196,34,52);
-    g.strokeStyle='rgba(214,255,224,.55)';g.lineWidth=2;
-    g.beginPath();
-    for(var ci=0;ci<=24;ci++){
-      var cy=-146+ci*1.7,cx=50+Math.sin(ci*1.4)*7;
-      if(ci===0)g.moveTo(cx,cy);else g.lineTo(cx,cy);
-    }
-    g.stroke();
-    /* phone base + handset on the desk */
-    g.save();g.translate(shake,0);
-    g.fillStyle=ring?'#2a2110':'#0d2027';
-    g.beginPath();
-    g.moveTo(-34,-106);g.lineTo(-26,-128);g.lineTo(22,-128);
-    g.lineTo(34,-106);g.closePath();g.fill();
-    g.strokeStyle=ring?'#ffd24a':'rgba(70,255,122,.65)';
-    g.lineWidth=2.5;g.stroke();
-    g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.8)';
-    g.beginPath();g.arc(-2,-114,7,0,7);g.fill();
-    g.strokeStyle=ring?'#ffd24a':'#9dffbe';g.lineWidth=7;
-    g.lineCap='round';g.beginPath();
-    g.moveTo(-30,-136);g.quadraticCurveTo(-2,-146,26,-136);
-    g.stroke();
-    g.fillStyle=ring?'#ffd24a':'#9dffbe';
-    g.beginPath();g.arc(-31,-134,8,0,7);g.arc(27,-134,8,0,7);g.fill();
+    g.beginPath();g.ellipse(0,6,92,10,0,0,7);g.fill();
     g.restore();
+    drawB4(g,'prop-desk-phone',ph.x+shake,ph.y+4,154,false);
+    g.save();g.translate(ph.x,ph.y);
     if(ring&&!U.reduced){
       var pulse=.5+.5*Math.sin(S.time*10);
       g.strokeStyle='rgba(255,210,74,'+(.35+.5*pulse)+')';
       g.lineWidth=3;
       [-1,1].forEach(function(side){
         g.beginPath();
-        g.arc(side*44,-140,16+pulse*8,
+        g.arc(side*52,-128,16+pulse*8,
           side<0?2.4:-.7,side<0?3.9:.8);g.stroke();
       });
     }
-    g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.8)';
+    g.fillStyle=ring?'#ffd24a':'rgba(157,255,190,.85)';
     g.font='700 13px "Share Tech Mono",monospace';
     g.textAlign='center';
-    g.fillText(ring?'JACK OUT':'PHONE',0,-160);
+    g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=6;
+    g.fillText(ring?'JACK OUT':'PHONE',0,-168);
     g.restore();
     if(b.phase==='hack'&&!(U.hintT>0)){
       var t=Math.max(0,b.timer),mm=Math.floor(t/60),

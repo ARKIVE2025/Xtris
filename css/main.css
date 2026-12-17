@@ -609,6 +609,16 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   .df-acts{grid-template-columns:repeat(3,64px)}
   .df-act{height:48px}.df-act.df-main{height:56px}
 }
+/* Board 4 controls (D.L. Dec 17): smaller + translucent so the
+   end phone/desk and hacking servers stay visible; camera safe
+   zone in dev-fight does the rest. 44px tap floor kept. */
+.df-board4 .df-acts{grid-template-columns:repeat(3,58px);gap:5px}
+.df-board4 .df-act{height:44px;font-size:.62rem}
+.df-board4 .df-act.df-main{height:50px;font-size:.7rem}
+.df-board4 .df-controls button{
+  background:radial-gradient(120% 120% at 50% 28%,rgba(38,80,50,.52),rgba(5,16,9,.48) 70%);
+  border-color:rgba(70,255,122,.45)}
+.df-board4 .df-controls{padding-right:max(6px,env(safe-area-inset-right,0px))}
 @media (prefers-reduced-motion:reduce){
   .df-rotate .rot-ico{animation:none}
   .df-health i{transition:none}

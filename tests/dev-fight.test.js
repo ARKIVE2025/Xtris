@@ -525,24 +525,24 @@ function board4(){
     F.BOARD4.worldW===2560&&S.board4.lines[3].x-S.board4.lines[0].x>1500&&
     S.board4.phone.x>2300);
   S.player.x=2400;const cam=F.camera(S,900);
-  T('board4: camera follows to far end',cam>1500&&cam<=2560-900);
+  T('board4: camera follows to far end + button safe overscroll',cam>1500&&cam<=2560-900+270);
   S.player.x=2500;run(S,.1,{right:true});
   T('board4: player can walk the long board',S.player.x>2480); }
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v137 on title and intro',idx.includes('id="titleVersion">v137<')&&
-  idx.includes('VERSION v137'));
-T('v137 cache',sw.includes("var CACHE='jack-in-v137'"));
+T('v138 on title and intro',idx.includes('id="titleVersion">v138<')&&
+  idx.includes('VERSION v138'));
+T('v138 cache',sw.includes("var CACHE='jack-in-v138'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=137')&&
-  dev.indexOf('js/fight-art.js?v=137')<dev.indexOf('js/dev-fight.js?v=137')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=138')&&
+  dev.indexOf('js/fight-art.js?v=138')<dev.indexOf('js/dev-fight.js?v=138')&&
   sw.includes('isDev'));
-T('changed files v137',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=137'))&&
-  idx.includes('css/main.css?v=137')&&!idx.includes('?v=136'));
+T('changed files v138',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=138'))&&
+  idx.includes('css/main.css?v=138')&&!idx.includes('?v=137'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -580,9 +580,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=137')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=137')<
-    dev.indexOf('js/dev-fight.js?v=137'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=138')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=138')<
+    dev.indexOf('js/dev-fight.js?v=138'));
 T('board4 sprite wiring: kicks hack racks door, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -593,13 +593,26 @@ T('board4: no start door, end door Runner-scale, desk phone',
   (src.match(/prop-server-door/g)||[]).length===1&&
   src.includes("BOARD4.worldW-64,452,238")&&
   !src.includes('prop-phone-booth')&&
-  src.includes('Escape phone on a desk')&&
+  src.includes('Escape phone + desk sprite')&&
   src.includes("ring?'JACK OUT':'PHONE'"));
+{ const S=board4(),viewW=1290; /* phone landscape logical width */
+  S.player.x=S.board4.phone.x;
+  const phoneFrac=(S.board4.phone.x-F.camera(S,viewW))/viewW;
+  S.player.x=S.board4.lines[3].x;
+  const termFrac=(S.board4.lines[3].x-F.camera(S,viewW))/viewW;
+  T('board4: phone + last terminal clear of right buttons (v138)',
+    phoneFrac>0.4&&phoneFrac<0.70&&termFrac>0.3&&termFrac<0.70); }
+T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
+  src.includes("drawB4(g,'prop-desk-phone'")&&
+  read('assets/board4-sprites/sprites-data.js').includes('"prop-desk-phone"')&&
+  src.includes("' df-board4'")&&
+  css.includes('.df-board4 .df-acts{grid-template-columns:repeat(3,58px)')&&
+  css.includes('.df-board4 .df-controls button'));
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=137')&&
-  dev.includes('story-images-data.js?v=137')&&
+  dev.includes('board4-server-floor-bg-data.js?v=138')&&
+  dev.includes('story-images-data.js?v=138')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));

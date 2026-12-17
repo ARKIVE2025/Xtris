@@ -89,7 +89,7 @@ T('speeds D.L. set stay',E.RULES.agentChase===297&&E.RULES.agentHunted===216&&
    for(let i=0;i<126;i++){E.updateTrace(S,DT,{working:true});E.updateIntercept(S,DT);}
    S.working=false;S.agent.x=100;S.agent.state='seek';S.agent.dir=-1;}
  T('spot-to-spot stealth never intercepted',!S.events.includes('intercept')&&S.player.x>1700);}
-/* a 2s burst alone is cheap (v137: ~4 Trace) */
+/* a 2s burst alone is cheap (v138: ~4 Trace) */
 {const r=sprint({floor:1,world:4140,start:220,agentX:100,finalX:4070,
     exitX:4022,hides:sb.LEVEL1.hides,trace:0},2);
  T('2s burst free',!r.hit&&!r.S.caught);}
@@ -115,7 +115,7 @@ T('answers once exemption ends',loaded().agent.x>1320);
 /* sprint heat actually builds when sprintT persists (the live bug) */
 {const S=make({floor:1,world:4140,start:220,agentX:100,finalX:4070,trace:0});
  for(let i=0;i<360;i++){S.player.sprinting=true;E.updateTrace(S,DT,{});}
- T('6s sprint heat ~95 trace (v137 earlier bite)',S.trace>88&&S.trace<100);}
+ T('6s sprint heat ~95 trace (v138 earlier bite)',S.trace>88&&S.trace<100);}
 
 /* adapters: every floor opted in, state persisted, tell shown */
 const game=read('js/game.js'),b3=read('js/board3.js'),
@@ -129,7 +129,7 @@ T('Board 3 dash/cooldown/sprintT persisted',
   b3.includes('dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0')&&
   b3.includes('run.dash=S.dash;run.cooldown=S.cooldown;run.sprintT=S.sprintT||0'));
 T("Board 3 tell",b3.includes("HE'S AHEAD"));
-T('v133 version/cache',idx.includes('VERSION v137')&&sw.includes('jack-in-v137'));
+T('v133 version/cache',idx.includes('VERSION v138')&&sw.includes('jack-in-v138'));
 /* v133 root cause: Freed developer mode defaulted ON, so D.L.'s
    normal Board 1 dive ran immune. Opt-in only now, and normal
    PLAY entry clears DEV protection on Boards 1 and 3. */
