@@ -892,3 +892,10 @@ runner-anim stride/breathing, fight windup/strike/recover for
 Runner+enforcers incl. Board 4 sprites. Visual only, numbers/
 timing/anchor unchanged. dev-fight 134/134, runner-anim 12/12.
 Phone verdict pending; real leg/punch frames = art brief if needed.
+
+## 2026-12-16 22:05 CST - Bruno - v128 cycles
+
+Cliff: synced v127, your art/combat preserved. Cycle frames wired
+via getters in js/cycle-sprites.js (+lazy js/cycle-fight.js).
+Fallbacks: bellhop/housekeeping/guest04-05 existing; enforcer
+punch/kick cropped on sheet, existing poses kept. Phone verdict pending.

@@ -782,3 +782,9 @@ Each note should include:
 - Lazy-load DEV art first per Step 1: fight-art, Board 4 sprites/bg/story, dev-fight removed from index + SW precache (~3.2MiB off every player); devtools loadDevArt loads sequentially on first DEV fight/Board 4 open; SW runtime-caches them after first load.
 - Files: `js/runner-anim.js`, `js/dev-fight.js`, `js/devtools.js`, `index.html`, `sw.js`, `tests/dev-fight.test.js`, `tests/runner-anim.test.js`, notes. Version/cache v127.
 - Tests: dev-fight 134/134, runner-anim 12/12, node --check clean. Other suites fail in stale local mirror (pre-existing, untouched files). D.L. phone verdict on animation feel pending. True leg-cycle/punch frames still need art if procedural pass is not enough.
+
+## 2026-12-16 22:05 CST - Bruno - v128 cycle sprites wired (ARKIVE2025/Xtris)
+
+- Sliced D.L. sheets: Runner walk6/run6/idle2 both, Agent walk5/chase6/transform4/grab2/hurt2/down2/idle2, office01-06 walk5/idle2, concierge/maintenance walk5/idle2, guest walk3, enforcer walk6/idle2/down2. js/cycle-sprites.js getters cycle at ground-speed rates (walk7/run11/idle0.8fps), reduced-motion holds frame 1. Fight/Board4 enforcer+Runner cycles lazy via js/cycle-fight.js in DEV_ART.
+- Fallbacks (sheet rows cropped/shifted): bellhop, housekeeping/02, guest04/05 keep existing poses; enforcer punch/kick/block/hurt keep existing (rows cropped); guest02/03 single-frame.
+- Visual only, numbers/hitboxes/timing unchanged. dev-fight 134/134, node --check clean. Files: js/cycle-sprites.js, js/cycle-fight.js, index.html, sw.js, js/devtools.js, tests/dev-fight.test.js, notes. Phone verdict pending (alpha halo on dark bg, scale).
