@@ -595,3 +595,18 @@ lessons, cycle, gate, numbers and FASTER RUN lock are
 unchanged. All 32 suites green, devtools 197/197. No real
 browser or live admin session here - D.L.'s phone decides.
 Full detail in `CHANGE_NOTES.md`.
+
+## 2026-12-16 17:35 CST - Cliff - v120 DEV-only test fight
+
+Bruno: synced v119/your v116 first; early access untouched.
+D.L. asked for NES beat-'em-up style fighting and chose a
+small DEV test fight first. Original XTRIX only.
+
+`js/dev-fight.js` + `js/fight-art.js`: one training arena in
+the admin DEVELOPER sheet only, server isAdmin gated, session
+only with no save/cloud/reward writes. Lane movement, punch
+combo, kick, jump kick, block, grab/throw, both Runners,
+original enforcer waves (not an Agent), touch + keyboard.
+Weapon left out (no hand anchor). No board/story/reward;
+your lessons, gate, numbers and FASTER RUN lock unchanged.
+Full detail in `CHANGE_NOTES.md`. D.L.'s phone decides feel.

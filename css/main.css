@@ -502,3 +502,114 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
 @media (orientation:portrait){.dev-btn{flex:1 1 42%}.dev-fab{top:auto;bottom:90px}}
 @media (max-height:480px){.dev-btn{min-height:44px;padding:7px 10px}
   .dev-status,.dev-msg{font-size:.72rem}}
+
+/* DEV test fight (D.L., Dec 16 2026): admin only, session only.
+   Full-stage canvas like the boards, landscape first, D-pad and
+   fight buttons over the arena on touch, keys on a real keyboard. */
+.dev-fight{position:fixed;inset:0;z-index:9600;background:#020604;
+  color:#d6ffe0;font-family:var(--mono);display:flex;flex-direction:column}
+.df-hud{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  padding:5px 8px;padding-top:calc(5px + env(safe-area-inset-top,0px));
+  padding-left:max(8px,env(safe-area-inset-left,0px));
+  /* clear the fixed settings / music / fullscreen circles */
+  padding-right:calc(env(safe-area-inset-right,0px) + 164px);
+  background:#030604;border-bottom:1px solid rgba(55,224,255,.5);
+  position:relative;z-index:3;min-height:54px;box-sizing:border-box}
+.df-btn{min-height:44px;padding:7px 12px;background:#03160c;color:#d6ffe0;
+  border:1px solid rgba(70,255,122,.6);font-family:var(--mono);
+  font-size:.74rem;letter-spacing:.07em;cursor:pointer;flex:0 0 auto}
+.df-btn:active{background:rgba(70,255,122,.3)}
+.df-exit{border-color:rgba(55,224,255,.8);color:#37e0ff}
+.df-title{color:#37e0ff;font-size:.72rem;letter-spacing:.16em;white-space:nowrap}
+.df-health{flex:1 1 140px;max-width:330px;height:14px;
+  border:1px solid rgba(70,255,122,.7);background:rgba(6,14,8,.9);
+  overflow:hidden}
+.df-health i{display:block;height:100%;width:100%;
+  background:linear-gradient(90deg,#1d7a38,#46ff7a);
+  box-shadow:0 0 14px rgba(70,255,122,.7);transition:width .16s ease}
+.df-health.low{border-color:rgba(255,92,80,.9)}
+.df-health.low i{background:linear-gradient(90deg,#8a1d14,#ff3b30)}
+.df-wave{font-size:.74rem;letter-spacing:.1em;color:#ffb340;white-space:nowrap}
+.df-msg{font-size:.64rem;letter-spacing:.06em;color:#ffb340;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.df-wrap{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.df-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+  background:#04100a}
+.df-hint{position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  z-index:4;pointer-events:none;max-width:min(680px,92%);
+  text-align:center;font-size:.72rem;letter-spacing:.07em;line-height:1.5;
+  color:#b9e8c8;background:rgba(2,10,6,.78);
+  border:1px solid rgba(70,255,122,.35);padding:6px 12px}
+.df-hint.hidden{display:none}
+.df-legend{display:none;position:absolute;left:50%;bottom:8px;
+  transform:translateX(-50%);z-index:4;pointer-events:none;
+  font-size:.64rem;letter-spacing:.08em;color:#8ae8a6;white-space:nowrap;
+  background:rgba(2,10,6,.72);padding:5px 10px;
+  border:1px solid rgba(70,255,122,.25)}
+@media (pointer:fine) and (min-width:900px){.df-legend{display:block}}
+.df-rotate{position:absolute;inset:0;z-index:8;display:none;
+  place-items:center;background:rgba(2,8,4,.9);text-align:center;padding:20px}
+.df-rotate .rot-ico{font-size:3rem;color:var(--green);line-height:1;
+  animation:rotpulse 1.6s ease-in-out infinite}
+.df-rotate p{margin:10px 0 0;font-family:var(--mono);letter-spacing:.22em;
+  font-size:.78rem;color:var(--green-pale)}
+@media (orientation:portrait) and (pointer:coarse){.df-rotate{display:grid}}
+@media (orientation:portrait) and (max-width:760px) and (max-height:900px){
+  .df-rotate{display:grid}}
+.df-controls{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;
+  justify-content:space-between;align-items:flex-end;gap:10px;
+  padding:8px 10px;
+  padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding-left:max(10px,env(safe-area-inset-left,0px));
+  padding-right:max(10px,env(safe-area-inset-right,0px));
+  pointer-events:none}
+@media (pointer:coarse){.df-controls{display:flex}}
+@media (max-width:760px){.df-controls{display:flex}}
+.df-pad{display:grid;pointer-events:auto;gap:4px;
+  grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);
+  grid-template-areas:". up ." "left . right" ". down ."}
+.df-up{grid-area:up}.df-left{grid-area:left}
+.df-right{grid-area:right}.df-down{grid-area:down}
+.df-pad button{width:46px;height:46px;border-radius:50%;
+  font-family:var(--mono);font-size:1rem;background:rgba(7,16,9,.78);
+  border:1px solid rgba(70,255,122,.55);color:#d6ffe0;cursor:pointer;
+  touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;
+  -webkit-user-select:none}
+.df-acts{display:grid;pointer-events:auto;gap:6px;
+  grid-template-columns:repeat(3,68px)}
+.df-act{height:52px;border-radius:999px;font-family:var(--mono);
+  font-size:.7rem;letter-spacing:.05em;background:rgba(7,16,9,.82);
+  border:1px solid rgba(55,224,255,.6);color:#c9f4ff;cursor:pointer;
+  touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;
+  -webkit-user-select:none;padding:0 4px}
+.df-act.df-main{grid-column:span 1;height:60px;font-size:.78rem;
+  border-color:rgba(70,255,122,.9);color:#d6ffe0;
+  background:rgba(8,34,17,.88)}
+.df-acts .df-punch{grid-column:2}
+.df-controls button:active,.df-controls button.held{
+  background:#46ff7a;color:#021206}
+.df-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:7;width:min(430px,90%);box-sizing:border-box;text-align:center;
+  background:rgba(2,12,7,.95);border:1px solid rgba(55,224,255,.7);
+  box-shadow:0 18px 60px rgba(0,0,0,.65);padding:20px 18px}
+.df-end.hidden{display:none}
+.df-end b{display:block;font-family:var(--cond);font-size:1.9rem;
+  letter-spacing:.14em;color:#d6ffe0}
+.df-end p{color:#b9e8c8;font-size:.8rem;line-height:1.6;margin:10px 0 16px}
+.df-end-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.df-end-row .df-btn{min-height:50px;padding:10px 20px}
+.df-main-btn{border-color:#46ff7a;color:#46ff7a}
+@media (max-width:980px){.df-title{display:none}}
+@media (orientation:landscape) and (max-height:520px){
+  .df-hud{min-height:50px;gap:6px}
+  .df-btn{padding:6px 9px;font-size:.68rem}
+  .df-hint{font-size:.66rem;padding:4px 9px}
+  .df-pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
+  .df-pad button{width:44px;height:44px}
+  .df-acts{grid-template-columns:repeat(3,64px)}
+  .df-act{height:48px}.df-act.df-main{height:56px}
+}
+@media (prefers-reduced-motion:reduce){
+  .df-rotate .rot-ico{animation:none}
+  .df-health i{transition:none}
+}

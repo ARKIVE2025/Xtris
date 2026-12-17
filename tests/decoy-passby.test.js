@@ -155,7 +155,7 @@ T('grace 90px / 1.0s',E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0)
  run(S,2,walk);T('Freed still untouchable',!S.caught);}
 
 const idx=read('index.html'),sw=read('sw.js');
-T('v119 version/cache',idx.includes('VERSION v119')&&sw.includes('jack-in-v119'));
+T('v120 version/cache',idx.includes('VERSION v120')&&sw.includes('jack-in-v120'));
 T('shared engine owns it',read('js/runner-engine.js').includes('decoyDistracted')&&
   !read('js/game.js').includes('decoyPassClear')&&
   !read('js/board3.js').includes('decoyPassClear'));

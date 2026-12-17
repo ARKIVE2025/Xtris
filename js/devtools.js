@@ -154,6 +154,7 @@
     try{if(root.XtrixBoard2)XtrixBoard2.close();}catch(e){}
     try{if(root.XtrixBoard3)XtrixBoard3.close();}catch(e){}
     try{if(root.XtrixDevBoard1)XtrixDevBoard1.close();}catch(e){}
+    try{if(root.XtrixDevFight)XtrixDevFight.close();}catch(e){}
   }
   function go(fn,label){
     if(!activate())return;
@@ -258,6 +259,11 @@
       btn(g._row,'SWITCHBOARD '+n,function(){go(function(){
         return XtrixBoard3.devSwitchboard(n);},'Switchboard '+n);});
     });
+
+    g=group('FIGHTING TEST');body.appendChild(g);
+    btn(g._row,'TEST FIGHT — TRAINING SIM',function(){go(function(){
+      return !!(root.XtrixDevFight&&XtrixDevFight.open());},'Test fight');});
+    g.appendChild(el('p','dev-note','Small admin-only test: your selected Runner, lanes, punch combo, kick, jump kick, block, grab and throw against two waves of training enforcers. Session only — nothing is saved, rewarded or synced. EXIT comes back here.'));
 
     g=group('SCENES');body.appendChild(g);
     btn(g._row,'BOARD 2 ILLUSION',function(){go(function(){

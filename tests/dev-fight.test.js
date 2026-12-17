@@ -1,0 +1,487 @@
+/* XTRIX DEV test fight (D.L., Dec 16 2026): a small original
+   belt-scrolling training simulation, admin only and session only.
+
+   Runtime wherever it is feasible: the pure simulation in
+   js/dev-fight.js is created, stepped and fought for real -
+   lanes, the three-hit combo, kick, jump kick, block, grab and
+   throw, enforcer AI, waves, win and lose - and the phone UI runs
+   against a fake DOM with a hand-driven clock (touch holds,
+   multi-touch, keys, pause, restart, exit back to DEV, admin
+   revoked mid-fight). Storage is both scanned for and faked with
+   a counter that must stay at zero.
+
+   Static only where runtime is unreasonable: phone CSS, the v120
+   version/cache/precache, script order, and "no other game's
+   names". Admin itself (server profile to XtrixDevTest.canUse)
+   is the devtools suite's job; here canUse is the switch and
+   every API must refuse when it is off. No real browser or phone
+   is involved, so feel still needs D.L.'s phone. */
+"use strict";
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const R=path.join(__dirname,'..');
+let pass=0;const fail=[];
+function T(n,c){c?pass++:fail.push(n)}
+const read=f=>fs.readFileSync(path.join(R,f),'utf8');
+
+/* ---------- the admin switch and the selected Runner ---------- */
+let admin=false,selected='runnerM',storageTouches=0;
+global.XtrixDevTest={canUse:()=>admin};
+global.XtrixCharacters={runnerId:()=>selected};
+global.localStorage={getItem(){storageTouches++;return null},
+  setItem(){storageTouches++},removeItem(){storageTouches++}};
+delete global.XtrixFightArt;
+const F=require(path.join(R,'js/dev-fight.js'));
+function run(S,sec,input){
+  let left=sec;
+  while(left>0){const d=Math.min(left,.05);F.step(S,d,input||{});left-=d;}
+  return S;
+}
+function until(S,fn,sec,input){
+  let t=0;
+  while(t<(sec||4)&&!fn()){F.step(S,.02,input||{});t+=.02;}
+  return fn();
+}
+/* one enforcer, lined up, in no hurry to hit back */
+function duel(opts={}){
+  const S=F.create(opts.create||{}),p=S.player,e=S.enemies[0];
+  S.enemies=opts.keepBoth?S.enemies:[e];
+  p.x=640;p.y=438;p.face=1;
+  Object.assign(e,{x:720,y:438,side:1,mode:'chase',cooldown:99,
+    hp:100,maxHp:100},opts.enemy||{});
+  S.attackGap=99;S.events.length=0;
+  return {S,p,e};
+}
+
+/* ================= admin gate: every API refuses ================= */
+T('guest/ordinary/Freed: create refuses',F.create()===null);
+T('step refuses',F.step({player:{}},.1,{})===null);
+T('action refuses',F.action({status:'fighting',player:{mode:'free'}},'punch')===false);
+T('artPose refuses',F.artPose({enforcer:{idle:{}}},'enforcer','idle')===null);
+T('camera refuses',F.camera({player:{x:640}},800)===0);
+T('open/close/restart/state refuse',
+  F.open()===false&&F.close()===false&&F.restart()===false&&F.state()===null);
+admin=true;
+T('admin creates a fight',!!F.create());
+
+/* ================= Runner selection and art fallback ================= */
+selected='runnerM';
+let S=F.create({art:null});
+T('male Runner selected',S.runner==='runnerM'&&S.artRunner==='runnerM'&&!S.artFallback);
+selected='runnerF';
+S=F.create({art:null});
+T('female Runner, no art: male shown and exposed',
+  S.runner==='runnerF'&&S.artRunner==='runnerM'&&S.artFallback===true);
+const fakeArt={runnerM:{idle:{ax:1,ay:2,src:'m'},punch1:{ax:1,ay:2,src:'mp'}},
+  runnerF:{idle:{ax:1,ay:2,src:'f'}},
+  enforcer:{idle:{ax:1,ay:2,src:'e'},kick:{ax:1,ay:2,src:'ek'}}};
+S=F.create({art:fakeArt});
+T('female Runner with art: herself, no fallback',
+  S.artRunner==='runnerF'&&!S.artFallback&&S.enforcer2Available===false);
+S=F.create({art:Object.assign({},fakeArt,{enforcer2:{idle:{ax:1,ay:2,src:'e2'}}})});
+T('enforcer2 availability exposed',S.enforcer2Available===true);
+T('missing pose falls back to idle',
+  F.artPose(fakeArt,'runnerF','jumpKick').pose==='idle');
+T('present pose is used',F.artPose(fakeArt,'enforcer','kick').pose==='kick');
+T('missing enforcer2 falls back to enforcer',
+  F.artPose(fakeArt,'enforcer2','kick').who==='enforcer');
+T('missing female art falls back to male',
+  F.artPose({runnerM:fakeArt.runnerM},'runnerF','punch1').who==='runnerM');
+T('no art at all is graceful',F.artPose(null,'runnerM','idle')===null);
+selected='runnerM';
+if(fs.existsSync(path.join(R,'js/fight-art.js'))){
+  const sb={window:{}};vm.createContext(sb);
+  vm.runInContext(read('js/fight-art.js'),sb,{filename:'js/fight-art.js'});
+  const A=sb.window.XtrixFightArt;
+  const runnerPoses=['idle','walk','punch1','punch2','punch3','kick','jump',
+    'jumpKick','block','grab','throwPose','hurt','down','getup'];
+  const foePoses=['idle','walk','punch1','kick','hurt','down','getup','held'];
+  T('real art: both Runners, every pose',
+    ['runnerM','runnerF'].every(k=>A[k]&&runnerPoses.every(p=>A[k][p])));
+  T('real art: enforcers, every pose',
+    ['enforcer','enforcer2'].every(k=>!A[k]||foePoses.every(p=>A[k][p]))&&!!A.enforcer);
+  T('real art: feet anchors and WebP data',
+    Object.values(A).every(c=>Object.values(c).every(p=>
+      p.ax>0&&p.ay>0&&/^data:image\/webp;base64,/.test(p.src))));
+}else T('fight art not landed yet: fallback path covered above',true);
+
+/* ================= lanes, movement, camera ================= */
+({S}=duel());
+let p=S.player;
+run(S,.5,{right:true});
+T('walk right, facing right',p.x>740&&p.face===1&&p.pose==='walk');
+run(S,.5,{left:true});
+T('walk left, facing left',p.face===-1&&p.x<680);
+run(S,2,{up:true});
+T('lane up clamps at the back',p.y===F.ARENA.minY);
+run(S,2,{down:true});
+T('lane down clamps at the front',p.y===F.ARENA.maxY);
+run(S,3,{right:true});
+T('arena wall clamps',p.x===F.ARENA.maxX);
+p.x=640;
+T('camera follows a narrow stage',F.camera(S,800)===240);
+p.x=1210;T('camera clamps at the wall',F.camera(S,800)===480);
+T('wide stage centres the arena, no letterbox',F.camera(S,1500)===-110);
+{ const d=duel({enemy:{y:498}}); /* 60 below the Runner's lane */
+  F.action(d.S,'punch');run(d.S,.4);
+  T('punch misses a different lane',d.e.hp===100); }
+{ const d=duel({enemy:{x:560,side:-1}});
+  F.action(d.S,'punch');run(d.S,.4);
+  T('punch misses behind you',d.e.hp===100); }
+{ const d=duel();
+  F.action(d.S,'punch');run(d.S,.4);
+  T('punch lands in lane for 7',d.e.hp===93&&d.S.hits===1); }
+
+/* ================= combo, kick, jump kick ================= */
+{ const d=duel();
+  T('punch 1 starts',F.action(d.S,'punch')&&d.p.pose==='punch1');
+  run(d.S,.16);
+  T('punch 1 landed',d.e.hp===93);
+  T('second tap buffers',F.action(d.S,'punch')===true);
+  run(d.S,.12);
+  T('recovery cancels into punch 2',d.p.pose==='punch2');
+  run(d.S,.10);
+  T('punch 2 landed for 8',d.e.hp===85);
+  F.action(d.S,'punch');run(d.S,.12);
+  T('third hit comes out',d.p.pose==='punch3');
+  run(d.S,.25);
+  T('punch 3: 12 and a knockdown',d.e.hp===73&&d.e.mode==='down'&&
+    d.e.pose==='down'&&d.S.knockdowns===1);
+  T('down enforcer cannot be farmed',
+    (run(d.S,.3),F.action(d.S,'punch'),run(d.S,.3),d.e.hp===73));
+  T('he gets up, then chases',
+    until(d.S,()=>d.e.mode==='getup',2)&&d.e.pose==='getup'&&
+    until(d.S,()=>d.e.mode==='chase',2)); }
+{ const d=duel();
+  F.action(d.S,'punch');run(d.S,.38); /* attack over, window open */
+  T('combo window: late tap still chains',
+    F.action(d.S,'punch')&&d.p.pose==='punch2'); }
+{ const d=duel();
+  F.action(d.S,'punch');run(d.S,1.2);
+  T('combo window expires back to punch 1',
+    F.action(d.S,'punch')&&d.p.pose==='punch1'); }
+{ const d=duel({enemy:{x:752,mode:'recover',t:99}}); /* out of punch range, in kick range */
+  F.action(d.S,'punch');run(d.S,.4);
+  const missed=d.e.hp===100;
+  d.e.x=d.p.x+112;d.e.y=d.p.y;
+  F.action(d.S,'kick');
+  T('kick pose',d.p.pose==='kick');
+  run(d.S,.5);
+  T('kick reaches further, 13, heavy stun',
+    missed&&d.e.hp===87&&(d.e.mode==='hurt'||d.e.mode==='chase')); }
+{ const d=duel({enemy:{x:740}});
+  T('jump leaves the floor',F.action(d.S,'jump')&&d.p.pose==='jump');
+  run(d.S,.18);
+  T('airborne',d.p.z>60&&d.p.mode==='air');
+  T('kick in the air is the jump kick',
+    F.action(d.S,'kick')&&d.p.pose==='jumpKick');
+  run(d.S,.35);
+  T('jump kick: 15 and a knockdown',d.e.hp===85&&d.e.mode==='down');
+  T('lands back on his feet',until(d.S,()=>d.p.mode==='free',2)&&d.p.z===0); }
+{ const d=duel();
+  F.action(d.S,'jump');run(d.S,.1);
+  T('punch in the air also jump-kicks',
+    F.action(d.S,'punch')&&d.p.pose==='jumpKick'); }
+
+/* ================= block ================= */
+function attacker(opts={}){
+  const d=duel(opts);
+  d.e.cooldown=0;d.S.attackGap=0;d.S.events.length=0;
+  return d;
+}
+{ const d=attacker();
+  run(d.S,.2,{block:true});
+  T('windup tell before any damage',
+    d.e.mode==='windup'&&d.p.hp===100&&d.p.pose==='block'&&
+    d.S.events.some(e=>e.type==='tell'));
+  run(d.S,.8,{block:true});
+  T('block negates a faced hit',
+    d.p.hp===100&&d.S.events.some(e=>e.type==='block')); }
+{ const d=attacker({enemy:{x:560,side:-1}});
+  run(d.S,1,{block:true});
+  T('block does not cover your back: 7 through',d.p.hp===93); }
+{ const d=attacker();
+  run(d.S,1);
+  T('unblocked enforcer punch is a fair 7',d.p.hp===93); }
+{ const d=duel();
+  const x=d.p.x;run(d.S,.5,{block:true,right:true});
+  T('no walking through a block',d.p.x===x&&d.p.pose==='block'); }
+
+/* ================= grab and throw ================= */
+{ const d=duel({keepBoth:true});
+  const other=d.S.enemies[1];
+  Object.assign(other,{x:880,y:438,side:1,mode:'chase',cooldown:99,
+    hp:100,maxHp:100});
+  d.e.x=702;
+  T('grab a close enforcer',F.action(d.S,'grab')&&
+    d.p.mode==='holding'&&d.p.pose==='grab'&&
+    d.e.mode==='held'&&d.e.pose==='held');
+  run(d.S,.3,{right:true});
+  T('carry him slowly, still held in front',
+    d.e.mode==='held'&&d.e.x>d.p.x&&d.p.x<690);
+  T('GRAB again throws him',F.action(d.S,'grab')&&
+    d.e.mode==='thrown'&&d.p.pose==='throwPose');
+  run(d.S,.9);
+  T('thrown enforcer lands hard: 18, down',
+    d.e.hp===82&&(d.e.mode==='down'||d.e.mode==='getup'));
+  T('and knocks his friend down for 10',
+    other.hp===90&&(other.mode==='down'||other.mode==='getup'||
+      other.mode==='chase')); }
+{ const d=duel({enemy:{x:820}});
+  T('grab whiffs at range',F.action(d.S,'grab')===false); }
+{ const d=duel({enemy:{x:700,mode:'down',t:.9}});
+  T('no grabbing a down enforcer',F.action(d.S,'grab')===false); }
+{ const d=duel({enemy:{x:700,mode:'hurt',t:.3}});
+  T('stunned enforcer can be grabbed',F.action(d.S,'grab')===true);
+  run(d.S,2.9);
+  T('hold times out and lets go',
+    d.p.mode==='free'&&d.e.mode!=='held'); }
+
+/* ================= enforcer AI, knockdown, fairness ================= */
+S=F.create();
+T('wave 1: two enforcers, both sides',
+  S.enemies.length===2&&S.enemies[0].side===-1&&S.enemies[1].side===1&&
+  S.enemies[0].x<S.player.x&&S.enemies[1].x>S.player.x);
+{ const before=S.enemies.map(e=>Math.abs(e.x-S.player.x));
+  run(S,1.6);
+  T('enforcers close in and line up',
+    S.enemies.every((e,i)=>Math.abs(e.x-S.player.x)<before[i])); }
+{ const d=duel({keepBoth:true});
+  Object.assign(d.S.enemies[1],{x:560,y:438,side:-1,mode:'chase',
+    cooldown:0,hp:100,maxHp:100});
+  d.e.cooldown=0;d.S.attackGap=0;
+  let worst=0;
+  for(let i=0;i<70;i++){F.step(d.S,.05,{});
+    worst=Math.max(worst,d.S.enemies.filter(e=>
+      e.mode==='windup'||e.mode==='attack').length);}
+  T('never more than one attacker at once',worst===1);
+  T('the Runner is not melted',d.p.hp>=72); }
+{ const d=attacker();
+  d.e.attacks=2; /* his next is the kick */
+  T('enforcer kick knocks the Runner down for 10',
+    until(d.S,()=>d.p.mode==='down',2)&&d.p.hp===90&&d.p.pose==='down');
+  T('Runner gets up protected',
+    until(d.S,()=>d.p.mode==='getup',2)&&d.p.invuln>0&&
+    until(d.S,()=>d.p.mode==='free',2)); }
+{ const d=attacker({enemy:{y:498}});
+  d.e.y=498;run(d.S,.4);
+  T('enforcer changes lanes toward you',d.e.y<498); }
+
+/* ================= waves, win, lose ================= */
+{ const S2=F.create(),p2=S2.player;
+  p2.hp=80;
+  S2.enemies[0].mode='dead';S2.enemies[0].hp=0;
+  const last=S2.enemies[1];
+  Object.assign(last,{x:p2.x+76,y:p2.y,mode:'chase',cooldown:99,hp:5});
+  S2.attackGap=99;
+  F.action(S2,'punch');run(S2,.3);
+  T('wave 1 clear banner and breather',
+    S2.intermission>0&&S2.banner==='WAVE 1 CLEAR'&&S2.status==='fighting');
+  run(S2,1.5);
+  T('wave 2: three enforcers, one heavier, +20 health',
+    S2.wave===2&&S2.enemies.length===3&&
+    S2.enemies.some(e=>e.kind==='enforcer2'&&e.maxHp===72)&&p2.hp===100);
+  S2.enemies.slice(0,2).forEach(e=>{e.mode='dead';e.hp=0});
+  const fin=S2.enemies[2];
+  Object.assign(fin,{x:p2.x+76,y:p2.y,mode:'chase',cooldown:99,hp:5});
+  S2.attackGap=99;p2.face=1;
+  F.action(S2,'punch');run(S2,.4);
+  T('clearing wave 2 wins the simulation',
+    S2.status==='won'&&S2.events.some(e=>e.type==='win'));
+  T('no fighting after the win',F.action(S2,'punch')===false); }
+{ const d=attacker();
+  d.p.hp=5;run(d.S,1.2);
+  T('health gone: simulation ended',
+    d.S.status==='lost'&&d.p.hp===0&&d.p.pose==='down'&&
+    d.S.events.some(e=>e.type==='lose'));
+  T('no fighting after the loss',F.action(d.S,'jump')===false); }
+{ const a=F.create(),b=F.create();
+  T('a fresh fight is a clean restart state',
+    a.wave===1&&a.player.hp===100&&a.enemies.length===2&&a.time===0&&
+    JSON.stringify(a.enemies.map(e=>[e.x,e.y,e.hp]))===
+    JSON.stringify(b.enemies.map(e=>[e.x,e.y,e.hp]))); }
+T('reduced motion is carried in state',F.create({reduced:true}).reduced===true);
+T('pure logic touched no storage',storageTouches===0);
+
+/* ================= phone UI against a fake DOM ================= */
+function ctx2d(){return new Proxy({},{get:(t,k)=>k in t?t[k]:
+    k==='measureText'?()=>({width:80}):
+    String(k).startsWith('create')?()=>({addColorStop(){}}):()=>{},
+  set:(t,k,v)=>{t[k]=v;return true}})}
+class El{
+  constructor(tag){this.tagName=String(tag||'div').toUpperCase();
+    this.style={};this.children=[];this.parentNode=null;
+    this._cls=new Set();this.listeners={};this.attrs={};this._text='';
+    this.id='';this.width=0;this.height=0}
+  get className(){return [...this._cls].join(' ')}
+  set className(v){this._cls=new Set(String(v||'').split(/\s+/).filter(Boolean))}
+  get classList(){const s=this._cls;return{add:(...c)=>c.forEach(x=>s.add(x)),
+    remove:(...c)=>c.forEach(x=>s.delete(x)),contains:c=>s.has(c),
+    toggle:(c,f)=>{(f===undefined?!s.has(c):f)?s.add(c):s.delete(c)}}}
+  get textContent(){return this._text+this.children.map(c=>c.textContent).join('')}
+  set textContent(v){this._text=String(v==null?'':v);this.children=[]}
+  appendChild(c){if(c.parentNode)c.remove();c.parentNode=this;this.children.push(c);return c}
+  remove(){if(this.parentNode){this.parentNode.children=
+    this.parentNode.children.filter(x=>x!==this);this.parentNode=null}}
+  setAttribute(k,v){this.attrs[k]=String(v);if(k==='id')this.id=String(v)}
+  addEventListener(n,f){(this.listeners[n]=this.listeners[n]||[]).push(f)}
+  removeEventListener(n,f){this.listeners[n]=(this.listeners[n]||[]).filter(x=>x!==f)}
+  getContext(){return this._ctx||(this._ctx=ctx2d())}
+  getBoundingClientRect(){return {width:900,height:380,left:0,top:0}}
+  setPointerCapture(){}
+}
+function walk(e,out=[]){if(!e)return out;out.push(e);
+  (e.children||[]).forEach(c=>walk(c,out));return out}
+{
+  let uiAdmin=false,reduced=false,devOpened=0,now=0,rafCb=null,rafId=0;
+  const docL={},winL={},sounds=[];
+  const body=new El('body');
+  const document={readyState:'complete',hidden:false,body,
+    createElement:t=>new El(t),
+    getElementById:id=>walk(body).find(e=>e.id===id)||null,
+    addEventListener:(n,f)=>{(docL[n]=docL[n]||[]).push(f)},
+    removeEventListener:(n,f)=>{docL[n]=(docL[n]||[]).filter(x=>x!==f)}};
+  const sb={console,Math,JSON,Date,document,devicePixelRatio:2,
+    performance:{now:()=>now},
+    requestAnimationFrame:cb=>{rafCb=cb;return ++rafId},
+    cancelAnimationFrame:()=>{rafCb=null},
+    Image:class{constructor(){this.complete=false;this.naturalWidth=0}},
+    matchMedia:()=>({matches:reduced}),
+    getComputedStyle:()=>({display:'none'}),
+    addEventListener:(n,f)=>{(winL[n]=winL[n]||[]).push(f)},
+    removeEventListener:(n,f)=>{winL[n]=(winL[n]||[]).filter(x=>x!==f)},
+    localStorage:{getItem(){storageTouches++;return null},
+      setItem(){storageTouches++},removeItem(){storageTouches++}},
+    XtrixDevTest:{canUse:()=>uiAdmin},
+    XtrixCharacters:{runnerId:()=>'runnerF'},
+    XtrixDevTools:{open:()=>{devOpened++;return true}},
+    XtrixSfx:{play:n=>sounds.push(n)}};
+  sb.window=sb;sb.globalThis=sb;vm.createContext(sb);
+  vm.runInContext(read('js/dev-fight.js'),sb,{filename:'js/dev-fight.js'});
+  const U=sb.XtrixDevFight;
+  const frame=(n=1)=>{for(let i=0;i<n;i++){now+=50;
+    const cb=rafCb;rafCb=null;if(cb)cb(now)}};
+  const box=()=>document.getElementById('xtrixDevFight');
+  const btn=t=>walk(box()).find(e=>e.tagName==='BUTTON'&&e._text===t);
+  const fire=(e,n,ev={})=>(e.listeners[n]||[]).slice()
+    .forEach(f=>f(Object.assign({preventDefault(){},pointerId:1},ev)));
+  const key=(code,down=true)=>(docL[down?'keydown':'keyup']||[]).slice()
+    .forEach(f=>f({code,key:code,repeat:false,preventDefault(){},target:body}));
+
+  T('UI: non-admin sees nothing at all',
+    U.open()===false&&!box()&&body.children.length===0);
+  uiAdmin=true;
+  T('UI: admin opens the arena',U.open()===true&&!!box());
+  T('UI: selected female Runner, fallback exposed without art',
+    U.state().runner==='runnerF'&&U.state().artFallback===true&&
+    walk(box()).some(e=>e._cls.has('df-msg')&&/PENDING/.test(e._text)));
+  T('UI: EXIT, RESTART, pause and every fight button',
+    ['EXIT','RESTART','❚❚','BLOCK','GRAB','JUMP','PUNCH','KICK']
+      .every(t=>!!btn(t))&&
+    ['▲','◀','▶','▼'].every(t=>!!btn(t)));
+  T('UI: controls documented on screen',
+    walk(box()).some(e=>/J PUNCH/.test(e._text)&&/SHIFT BLOCK/.test(e._text))&&
+    walk(box()).some(e=>/PUNCH ×3/.test(e._text)));
+  { const cv=walk(box()).find(e=>e.tagName==='CANVAS');
+    T('UI: full stage at DPR 2, like the boards',
+      cv.width===1800&&cv.height===760); }
+  T('UI: rotate hint present',
+    walk(box()).some(e=>e._cls.has('df-rotate')));
+  U.state().attackGap=99; /* controls here; AI is covered above */
+  U.state().enemies.forEach(e=>e.cooldown=99);
+  frame(4);
+  T('UI: the loop fights',U.state().time>.15);
+  /* touch: hold right with two fingers, lift one */
+  const right=btn('▶'),x0=U.state().player.x;
+  fire(right,'pointerdown',{pointerId:1});
+  fire(right,'pointerdown',{pointerId:2});
+  fire(right,'pointerup',{pointerId:1});
+  frame(6);
+  T('UI: multi-touch hold survives one finger lifting',
+    U.state().player.x>x0+40);
+  fire(right,'pointerup',{pointerId:2});
+  fire(btn('PUNCH'),'pointerdown');
+  T('UI: PUNCH button punches on pointerdown',
+    U.state().player.pose==='punch1');
+  frame(14);
+  key('KeyK');
+  T('UI: K kicks',U.state().player.pose==='kick');
+  key('KeyK',false);frame(14);
+  key('Space');
+  T('UI: Space jumps',U.state().player.mode==='air');
+  key('Space',false);frame(20);
+  key('ShiftLeft');frame(2);
+  T('UI: Shift blocks',U.state().player.pose==='block');
+  key('ShiftLeft',false);
+  T('UI: sound went through the settings hooks',sounds.length>0);
+  /* pause really pauses */
+  fire(btn('❚❚'),'click');
+  const t0=U.state().time;frame(6);
+  T('UI: pause holds the simulation',U.state().time===t0);
+  fire(btn('▶'),'click');frame(3);
+  T('UI: resume fights on',U.state().time>t0);
+  /* restart is a clean session state */
+  U.state().player.hp=31;U.state().wave=2;
+  fire(btn('RESTART'),'click');
+  T('UI: RESTART resets health, wave and enforcers',
+    U.state().player.hp===100&&U.state().wave===1&&
+    U.state().enemies.length===2&&U.state().status==='fighting');
+  /* exit removes everything and goes back to DEV */
+  fire(btn('EXIT'),'click');
+  T('UI: EXIT removes the arena and reopens DEV',
+    !box()&&U.state()===null&&devOpened===1);
+  /* reduced motion, then admin revoked mid-fight */
+  reduced=true;
+  T('UI: reduced motion honoured',U.open()===true&&U.state().reduced===true);
+  uiAdmin=false;frame(1);
+  T('UI: admin gone mid-fight, fight gone',!box());
+  T('UI: no storage touched either',storageTouches===0);
+}
+
+/* ================= static: wiring, CSS, originality ================= */
+const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
+  src=read('js/dev-fight.js'),dev=read('js/devtools.js');
+T('v120 on title and intro',idx.includes('id="titleVersion">v120<')&&
+  idx.includes('VERSION v120'));
+T('v120 cache',sw.includes("var CACHE='jack-in-v120'"));
+T('fight art and code precached',
+  sw.includes("'js/fight-art.js'")&&sw.includes("'js/dev-fight.js'"));
+T('art loads before the fight, both v120',
+  idx.indexOf('js/fight-art.js?v=120')>=0&&
+  idx.indexOf('js/fight-art.js?v=120')<idx.indexOf('js/dev-fight.js?v=120'));
+T('changed files v120',['devtools','game','main','board2','board3']
+  .every(f=>idx.includes('js/'+f+'.js?v=120'))&&
+  idx.includes('css/main.css?v=120')&&!idx.includes('?v=119'));
+T('the only door is the admin DEV sheet',
+  dev.includes("group('FIGHTING TEST')")&&
+  dev.includes('TEST FIGHT — TRAINING SIM')&&
+  dev.includes('XtrixDevFight.open()'));
+T('session only: no storage, save, backend or reward calls',
+  !/localStorage|sessionStorage|JackSave|fetch\(|XMLHttpRequest|firebase|XtrixFreed|syncSave|onWin/i
+    .test(src));
+T('original Xtrix only',
+  !/double dragon|matrix|\bneo\b|morpheus|trinity|billy|jimmy lee/i.test(src));
+T('no weapon pickup in this test (no hand anchor in the art)',
+  !/baton|pickup/i.test(src.replace(/\/\*[\s\S]*?\*\//g,'')));
+T('phone CSS: full stage, D-pad, fight buttons, 44px floor',
+  /\.dev-fight\{position:fixed;inset:0/.test(css)&&
+  css.includes('.df-pad{display:grid')&&css.includes('.df-acts{display:grid')&&
+  /\.df-pad button\{width:44px;height:44px\}/.test(css)&&
+  /\.df-btn\{min-height:44px/.test(css));
+T('phone CSS: portrait rotate, safe areas, coarse controls',
+  /orientation:portrait\) and \(pointer:coarse\)\{\.df-rotate\{display:grid\}\}/.test(css)&&
+  css.includes('safe-area-inset-bottom')&&
+  /@media \(pointer:coarse\)\{\.df-controls\{display:flex\}\}/.test(css));
+T('phone CSS: reduced motion and short landscape',
+  /prefers-reduced-motion:reduce\)\{\s*\.df-rotate/.test(css)&&
+  css.includes('@media (orientation:landscape) and (max-height:520px)'));
+T('enemy health bars and windup tell are drawn',
+  src.includes('o.hp/o.maxHp')&&src.includes("g.fillText('!'"));
+T('depth sorting and shadows',
+  src.includes('sort(function(a,b){return a.o.y-b.o.y;})')&&
+  src.includes('shadow stays on the floor'));
+T('sound through the existing settings hooks',
+  src.includes('root.XtrixSfx.play(name)'));
+
+console.log('dev-fight '+pass+'/'+(pass+fail.length)+
+  (fail.length?' FAIL '+fail.join('; '):''));
+process.exit(fail.length?1:0);
