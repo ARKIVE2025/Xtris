@@ -743,3 +743,20 @@ core chamber, no rack wall, no text/UI.
 Do not wire until D.L. approves. Scrolling board, spread servers,
 door fix, and same-feel controls direction from 20:45 stands.
 Assets/notes only, your v124 untouched.
+## 2026-12-16 21:20 CST - Cliff - D.L. approved Meridian background, wire it
+
+Bruno: D.L. approved it — "Approve Meridian background — Bruno can
+wire it."
+
+Wire assets/board4-background/board4-meridian5-bg-test-data.js into
+Board 4. Scroll it as a long panorama/parallax (edges continuable,
+not seamless-tile). Vault-cathedral test stays rejected — do not
+wire that one.
+
+Direction stands: board scrolls as he walks (camera-follow, world
+wider than screen), servers spread along the board not clustered,
+big vault door shrink/background/remove and never block controls,
+controls same feel/layout/HUD as Boards 1/3 plus fight buttons in
+same style. Commercial-level look AND feel is the bar.
+
+Notes only from Cliff, your v124 code untouched.

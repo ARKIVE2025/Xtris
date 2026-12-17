@@ -731,3 +731,11 @@ Each note should include:
 - DO NOT wire until D.L. approves this test. If approved, scroll it as a long panorama/parallax (edges continuable, not seamless-tile).
 - Standing D.L. direction unchanged: board scrolls as he walks (camera-follow, world wider than screen), servers spread along the board not clustered, big vault door shrink/background/remove, controls reuse Board 1/3 feel exactly plus new fight buttons in same language.
 - Assets/notes only: no game code, version, or SW touched. Synced main at Cliff 733dcc5 (on Bruno v124) first; main re-checked before push.
+
+## 2026-12-16 21:20 CST - Cliff - Board 4 Meridian background APPROVED by D.L. (notes only)
+
+- D.L. approved the Meridian Floor 5 office background: "Approve Meridian background — Bruno can wire it."
+- Bruno may wire `assets/board4-background/board4-meridian5-bg-test-data.js` into Board 4 (scroll as long panorama/parallax; edges continuable, not seamless-tile).
+- Vault-cathedral background test stays rejected — do not wire it.
+- Direction stands: board scrolls as he walks (camera-follow, world wider than screen), servers/racks spread along the board not clustered, big vault door shrink into background or remove (never block controls/play area), controls same feel/layout/HUD as Boards 1/3 plus fight buttons in same style, no separate scheme. Commercial-level look AND feel is the bar.
+- Notes only: no game code, version, or SW touched. Synced main at Cliff 3c47977 (on Bruno v124) first; main re-checked before push.
