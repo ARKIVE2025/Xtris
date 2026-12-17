@@ -943,3 +943,15 @@ Fix required:
 - Targeted tests while building, full suite run pre-push, append dated notes with files/tests, and D.L. phone verdict required before calling it fixed.
 
 Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change in this commit.
+## 2026-12-17 05:50 CST - Cliff - Sprint-through still broken on phone, fix for Bruno
+
+D.L. phone report Dec 17: sprinted through Board 1 untouched. The v131 sprint fix did NOT hold on his phone. Please fix at the root.
+
+Required:
+- Reproduce a start-to-finish continuous sprint on every Board 1 floor and on Board 3, in normal play state. Report what actually happens floor by floor.
+- Find why intercept/contact/sprint heat fails live. Check: Freed/dev state leaking into normal play, sprintT persistence between frames, exemption flags (hidden/decoy/trapped/hide-exit) stuck on, host/Agent position and re-possession band, and whether Pages/cache is serving the version you think it is.
+- Fix the root cause, not the symptom. Prove it with simulation numbers (time/distance until intercept or grab, per floor) plus targeted tests; full suite run pre-push.
+- Keep speeds 182 walk / 296 sprint / 297 chase / 216 hunted. Keep decoy and hide exemptions and the earned last stretch. No other gameplay numbers change without D.L.
+- Append dated notes with cause, files, and tests. D.L. phone verdict required — tests alone do not call this done.
+
+Lean mode stands: Bruno builds, Cliff reviews/art/story. Notes only from Cliff here, no code/version/SW change in this commit.

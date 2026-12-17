@@ -828,3 +828,8 @@ Each note should include:
 - Notes only, no code/version/service-worker change. Current game remains Bruno v132.
 - D.L. found Board 4 guards change appearance when hit: mixed art sets. Guarded opaque idle/walk/down cycle frames are blocked by the v130 alpha guard so original clean poses draw; clean hurt/block/punch/kick cycle frames install as a different-looking guard; down swaps back.
 - Bruno instructed in `BRUNO_GROQ_NOTES.md`: one consistent enforcer appearance across idle/walk/punch/kick/block/hurt/down/getup/held for both enforcers; proper true-alpha sheets preferred, interim hold whole set to one consistent set; same audit for Runner/Agent/NPC guarded sets; no gameplay numbers/timing/hitboxes change; phone-scale contact sheet before wiring; targeted tests, full run pre-push, D.L. phone verdict.
+## 2026-12-17 05:50 CST - Cliff - Sprint-through fix notes for Bruno
+
+- Notes only, no code/version/service-worker change. Current game remains Bruno v132.
+- D.L. phone report Dec 17: sprinted through Board 1 untouched; v131 sprint fix did not hold on phone.
+- Bruno instructed in `BRUNO_GROQ_NOTES.md`: reproduce continuous start-to-finish sprint on every Board 1 floor + Board 3, find why intercept/contact/heat fails live (Freed/dev state, sprintT persistence, exemptions, host position, Pages/cache version), fix root, prove with simulation numbers + targeted tests, full run pre-push, speeds 182/296/297/216 and decoy/hide exemptions + earned last stretch kept, D.L. phone verdict required.
