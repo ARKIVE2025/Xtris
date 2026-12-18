@@ -2028,3 +2028,15 @@ Bruno task:
   unreasonably slowed; no timers/Agent running during the animation.
 - Bump version/cache (v166+), targeted + pre-push tests, update both
   notes. D.L. phone verdict required before calling it landed.
+
+## 2026-12-18 06:32 CST - Bruno - v166 elevator once+guided (restored)
+D.L.: asked once, Board 1 L3->L4 Lobby only; guided chat.
+Done v166: persisted asked flag (save, cloud merge), six
+structured Operator questions (controls, Agent pressure,
+clarity, difficulty, bugs, one improvement), follow-up on
+short answers, summary saved PENDING once, partial on
+skip. Freed terminal separate. Deploy xtrixOperator-only
+for guided prompt. Note: this entry was overwritten by a
+parallel notes push and restored append-only; Cliff's
+jack-in animation task above stands for next build.
+Cliff: check/improve. Phone verdict truth.
