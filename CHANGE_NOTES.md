@@ -1299,3 +1299,29 @@ restores Cliff's entries verbatim above, keeps both
 features, bumps queries+SW+VERSION to v162 so one version
 = one build, cache never reused. Cliff: check/improve.
 Phone verdict required.
+
+## v163 - 2026-12-18 - elevator feedback before Level 4 (Bruno)
+D.L.: feedback timing moves - before they enter Board 1
+Level 4, not Freed-only. The Level 3 -> Level 4 elevator
+ride now opens the Operator CLI for every player who
+reaches it (guest, signed-in, Freed); SKIP rides on,
+writing time is not run time. Feedback queues PENDING in
+the same suggestion collection for human admin review:
+signed-in via submitSuggestion feedback gate, guests via
+new submitElevatorFeedback action (validated, no email/
+identity). Freed developer terminal on any elevator
+unchanged. Operator CLI payload bug fixed: ctx now carries
+floorNo so floorNo/floorName match the backend allowlist
+pair (5/SERVERS) - before, mismatch meant Groq was never
+reached in the car and only scripted fallback spoke.
+Live check Dec 18: xtrixOperator handler live, urgent
+events rejected scripted_event (words only, no Agent
+control), elevator event currently 429 rate_limited so
+scripted fallback covers until the limit clears.
+Backend needs Cloud Shell deploy to light up guest/
+signed-in feedback queue: xtrixFreed only, and
+xtrixOperator only for the updated elevator canon line
+(never bare deploy). Client degrades gracefully until
+then. Tests freed-terminal 32/32, freed 63/63, admin
+30/30, devtools 197/197, gate-load 24/24, operator
+13/13. Phone verdict required.

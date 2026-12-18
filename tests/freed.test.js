@@ -131,7 +131,10 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       T('security down',objectiveDone());
       park();P.x=LV.elevatorX;step(90);T('floor3',LV.id===3);
       park();P.x=spots[objIdx].x;keys={KeyE:true};step(60);keys={};
-      park();P.x=LV.elevatorX;step(90);T('lobby',LV.id===4);
+      park();P.x=LV.elevatorX;step(30);
+      T('feedback car before lobby',transition&&transition.feedbackRide);
+      document.getElementById('freedSkip').listeners.click[0]();step(90);
+      T('lobby',LV.id===4);
       T('run saw whole board',XtrixFreedGame.run().visited.join()=== '1,2,3,4');
       park();P.x=LV.finalPhoneX;step(1);
       T('guest win ends dive',!gameRunning);

@@ -60,6 +60,23 @@ exports.xtrixFreed=onRequest(
         .set({email,status:"pending",createdAt:Date.now()},{merge:true});
       return res.json({ok:true});
     }
+    if(earlyBody.action==="submitElevatorFeedback"){
+      /* Board 1 Level 4 elevator feedback (D.L. Dec 18): every player
+         who reaches the Lobby ride may write, guest included. Same
+         validation as Freed suggestions, queued PENDING in the same
+         collection for human admin review. No email/identity stored. */
+      const v=L.validateSuggestion(earlyBody);
+      if(v.error)return res.status(400).json({error:v.error});
+      if(!v.value.context||v.value.context.floorId!==3)
+        return res.status(400).json({error:"bad_context"});
+      const nowG=Date.now();
+      const sRef=await db.collection("xtrixSuggestions").add({
+        ...v.value,freedName:"RUNNER",source:"elevator-l4",
+        status:"pending",createdAt:nowG,updatedAt:nowG});
+      return res.json({suggestion:{id:sRef.id,...v.value,freedName:"RUNNER",
+        status:"pending",mine:true},
+        note:"Queued for review. Nothing changes in the game until a human approves and ships it."});
+    }
     const m=/^Bearer (.+)$/.exec(req.get("authorization")||"");
     if(!m)return res.status(401).json({error:"sign_in_required"});
     let token;
@@ -117,20 +134,28 @@ exports.xtrixFreed=onRequest(
         return res.json({freed:true,freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,freedName:name});
       }
       if(body.action==="submitSuggestion"){
-        if(!(data&&data.freed))return res.status(403).json({error:"not_freed"});
+        /* Signed-in players may also write from the Level 4 elevator
+           feedback ride before becoming Freed (D.L. Dec 18); the
+           per-user cooldown/daily cap below still applies. */
+        const feedbackRide=!!(body.context&&body.context.feedbackElevator);
+        if(!(data&&data.freed)&&!feedbackRide)
+          return res.status(403).json({error:"not_freed"});
         const v=L.validateSuggestion(body);
         if(v.error)return res.status(400).json({error:v.error});
         const day=new Date(now).toISOString().slice(0,10);
         const doc=await db.runTransaction(async tx=>{
           const snap=await tx.get(ref), u=snap.data()||{};
-          if(!u.freed)throw Object.assign(new Error("not_freed"),{code:403});
+          if(!u.freed&&!feedbackRide)
+            throw Object.assign(new Error("not_freed"),{code:403});
           if(u.lastSubmitAt&&now-u.lastSubmitAt<COOLDOWN_MS)
             throw Object.assign(new Error("too_fast"),{code:429});
           const count=u.submitDay===day?(u.submitCount||0):0;
           if(count>=MAX_PER_DAY)
             throw Object.assign(new Error("daily_limit"),{code:429});
           const sRef=db.collection("xtrixSuggestions").doc();
-          const entry={...v.value,uid,freedName:u.freedName||"FREED",
+          const entry={...v.value,uid,
+            freedName:u.freedName||(feedbackRide?"RUNNER":"FREED"),
+            ...(feedbackRide?{source:"elevator-l4"}:{}),
             status:"pending",createdAt:now,updatedAt:now};
           tx.set(sRef,entry);
           tx.set(ref,{lastSubmitAt:now,submitDay:day,submitCount:count+1,

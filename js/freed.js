@@ -7,6 +7,9 @@
    are REVIEWED by a human. Nothing a player submits ever changes the
    game by itself; the elevator terminal only feels like it might.
    Freed players see each other's suggestions — that stream IS the code.
+   Dec 18 (D.L.): the elevator ride into Board 1 Level 4 opens the
+   Operator feedback CLI for every player who reaches it; feedback
+   queues PENDING for the same human admin review.
    No email is stored or shown anywhere in here. */
 "use strict";
 window.XtrixFreed=(function(){
@@ -241,14 +244,21 @@ window.XtrixFreed=(function(){
     var c=elevatorCtx;
     el('freedCtx').textContent='// '+(c.floorName||'')+(c.room?' · '+c.room:'')+
       (c.spot?' · near '+c.spot:'')+'  →  '+(c.toFloorName||'');
-    el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
-    el('freedFormMsg').textContent=(state.cloudOk===false||state.streamOk===false)
+    var head=document.querySelector('.freed-term-head');
+    if(head)head.innerHTML=c.feedback
+      ?'🔴 OPERATOR UPLINK // ELEVATOR FEEDBACK <span class="freed-dim">before the Lobby. talk to me.</span>'
+      :'🔴 RED PILL // DEVELOPER TERMINAL <span class="freed-dim">the car is moving. so is the code.</span>';
+    el('freedStream').innerHTML=c.feedback&&!state.freed
+      ?'<p class="freed-dim">// your words go to a human, PENDING review. nothing changes by itself.</p>'
+      :suggestionStreamHTML(state.suggestions);
+    el('freedFormMsg').textContent=(!c.feedback&&(state.cloudOk===false||state.streamOk===false))
       ?'// ship unreachable — the terminal is open, but suggestions cannot load or send right now. SKIP still rides on.':'';
     el('freedTitle').value='';el('freedDetails').value='';
     elevatorCli(c);
     el('freedSubmit').disabled=false;el('freedSkip').textContent='SKIP — RIDE ON';
     loadSuggestions().then(function(){
-      if(el('freedTerminal')&&!el('freedTerminal').classList.contains('hidden')){
+      if(el('freedTerminal')&&!el('freedTerminal').classList.contains('hidden')&&
+         !(elevatorCtx&&elevatorCtx.feedback&&!state.freed)){
         el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
         if(state.streamOk===false&&!el('freedFormMsg').textContent)
           el('freedFormMsg').textContent='// ship unreachable — suggestions cannot load or send right now. SKIP still rides on.';}
@@ -258,7 +268,9 @@ window.XtrixFreed=(function(){
      typing line by line, asking for feedback. Scripted fallback. */
   function elevatorCli(c){
     var cli=el('freedCli');if(!cli)return;
-    var lines=['> RED PILL TAKEN. ELEVATOR UPLINK ESTABLISHED','> OPERATOR ON THE LINE.'];
+    var lines=[c.feedback?'> ELEVATOR UPLINK ESTABLISHED. LOBBY NEXT.'
+                         :'> RED PILL TAKEN. ELEVATOR UPLINK ESTABLISHED',
+               '> OPERATOR ON THE LINE.'];
     cli.textContent='';
     var li=0;
     function typeLine(text,done){
@@ -278,8 +290,11 @@ window.XtrixFreed=(function(){
       try{
         fetch('https://us-central1-modals-270fa.cloudfunctions.net/xtrixOperator',{
           method:'POST',headers:{'Content-Type':'application/json'},
+          /* floorNo/floorName must match the backend allowlist pair
+             (14 OFFICE / 9 SECURITY / 5 SERVERS / 1 LOBBY) or Groq
+             is never reached and only the scripted fallback speaks. */
           body:JSON.stringify({event:'elevator',runner:c.runner||'runnerM',
-            floorNo:c.floorNo||14,floorName:c.floorName||'OFFICE',
+            floorNo:c.floorNo||5,floorName:c.floorName||'SERVERS',
             objective:'escape',trace:0})
         }).then(function(r){return r.json();}).then(function(d){
           if(done)return;done=true;clearTimeout(timer);
@@ -289,18 +304,38 @@ window.XtrixFreed=(function(){
     }
     next();
   }
+  function guestFeedback(payload){
+    /* Guests have no auth token: the backend's submitElevatorFeedback
+       action validates and queues PENDING for admin review, exactly
+       like early-access requests. No email, no identity stored. */
+    return fetch(window.XTRIX_FREED_ENDPOINT,{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({action:'submitElevatorFeedback'},payload))
+    }).then(function(r){return r.json().catch(function(){return {};}).then(function(d){
+      if(!r.ok)throw new Error(d.error||('http_'+r.status));return d;});});
+  }
   function submitSuggestion(){
     var msg=el('freedFormMsg'),btn=el('freedSubmit');
     btn.disabled=true;msg.textContent='Writing into the code…';
     var c=elevatorCtx||{};
-    return api('submitSuggestion',{
+    var payload={
       category:el('freedCategory').value,
       title:el('freedTitle').value,details:el('freedDetails').value,
-      context:{floorId:c.floorId,room:c.room,spot:c.spot,runner:c.runner}
-    }).then(function(d){
+      context:{floorId:c.floorId,room:c.room,spot:c.spot,runner:c.runner,
+        feedbackElevator:!!c.feedback}};
+    var send=c.feedback&&!state.user?guestFeedback(payload)
+      :api('submitSuggestion',payload).catch(function(e){
+        /* signed-in but not Freed yet, or backend predates the
+           feedback gate: fall back to the guest queue */
+        if(c.feedback&&(e.message==='not_freed'||e.message==='sign_in_required'))
+          return guestFeedback(payload);
+        throw e;});
+    return send.then(function(d){
       if(d.suggestion)state.suggestions.unshift(d.suggestion);
       el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
-      msg.textContent='In the code, PENDING. A human reviews it — the game does not change by itself, even if the car feels like it did.';
+      msg.textContent=c.feedback
+        ?'Heard. PENDING — a human reviews it before anything changes. Lobby next. Run.'
+        :'In the code, PENDING. A human reviews it — the game does not change by itself, even if the car feels like it did.';
       el('freedSkip').textContent='CONTINUE RIDE ▶';
     }).catch(function(e){
       btn.disabled=false;

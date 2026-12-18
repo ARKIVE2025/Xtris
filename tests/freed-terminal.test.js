@@ -159,6 +159,36 @@ const OPEN=`!document.getElementById('freedTerminal').classList.contains('hidden
      store:{'xtrix-freed-profile':JSON.stringify({uid:'u9',freed:true,freedBoard:1})}});
    collect('uid',await run(s,`await XtrixFreed.signIn();${WAIT}
      T('other uid cache ignored',!XtrixFreed.isFreed());`));}
+  // 7 D.L. Dec 18: guest feedback ride into Board 1 Level 4
+  {const calls=[];
+   const fetchMock=(url,init)=>{const b=JSON.parse(init.body);calls.push({url,b});
+     const r=(ok,d)=>Promise.resolve({ok,json:()=>Promise.resolve(d)});
+     if(String(url).includes('xtrixOperator'))return r(true,{text:'Talk to me. What felt wrong in there?'});
+     if(b.action==='submitElevatorFeedback')
+       return r(true,{suggestion:{id:'g1',status:'pending',title:b.title,details:b.details}});
+     return r(false,{error:'unknown_action'});};
+   const s=makeSandbox({fetch:fetchMock});
+   collect('guest-l4-feedback',await run(s,`
+     setInterval=(fn)=>{for(let i=0;i<300;i++)fn();return 0;};
+     gameRunning=true;resetGame(3);park();
+     P.x=spots[objIdx].x;keys={KeyE:true};step(60);keys={};
+     T('drive found, objective done',objectiveDone());
+     park();P.x=LV.elevatorX;step(1);
+     T('feedback ride holds the car',transition&&transition.devRide&&transition.feedbackRide);
+     step(30);T('feedback terminal opens for guest',${OPEN});
+     T('ctx is SERVERS ride',transition.ctx.feedback&&transition.ctx.floorId===3&&transition.ctx.floorNo===5);
+     document.getElementById('freedTitle').value='Agent too fast';
+     document.getElementById('freedDetails').value='Sprint heat bites before I can hide.';
+     document.getElementById('freedSubmit').listeners.click[0]();${WAIT}
+     T('guest feedback PENDING',/PENDING/.test(document.getElementById('freedFormMsg').textContent));
+     document.getElementById('freedSkip').listeners.click[0]();step(30);
+     T('skip arrives Lobby L4',!transition&&LV.id===4);
+   `));
+   const op=calls.find(c=>String(c.url).includes('xtrixOperator'));
+   T('operator live payload valid pair',!!op&&op.b.event==='elevator'&&op.b.floorNo===5&&op.b.floorName==='SERVERS');
+   const fb=calls.find(c=>c.b.action==='submitElevatorFeedback');
+   T('guest submit queued via feedback action',!!fb&&fb.b.context.floorId===3&&fb.b.context.feedbackElevator===true);
+  }
   console.log(pass+' passed, '+fail.length+' failed');
   fail.forEach(f=>console.log('FAIL',f));process.exit(fail.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

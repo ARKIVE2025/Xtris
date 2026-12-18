@@ -316,9 +316,16 @@
        car (false) even on a Freed account, or the terminal car
        (true) - but true still needs real Freed developer mode,
        so the terminal can never be faked from here. */
+    /* D.L. Dec 18: feedback before Board 1 Level 4. The ride from
+       Level 3 (SERVERS) into Level 4 (LOBBY) opens the Operator CLI
+       for EVERY player who reaches it, guest or not - not Freed-only.
+       Freed developer rides keep opening on any elevator. An explicit
+       devRide:false (developer normal-car test) still suppresses it. */
+    var feedbackRide=kind==='elevator'&&toId===4&&LV.id===3&&
+      !(rideOpts&&rideOpts.devRide===false);
     var devRide=kind==='elevator'&&
-      ((rideOpts&&rideOpts.devRide!=null)?!!rideOpts.devRide&&freedDev():freedDev());
-    transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,devRide:devRide,
+      (((rideOpts&&rideOpts.devRide!=null)?!!rideOpts.devRide&&freedDev():freedDev())||feedbackRide);
+    transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,devRide:devRide,feedbackRide:feedbackRide,
       throwUpgrade:false&&kind==='elevator'&&toId===2&&
         !(window.JackSave&&JackSave.isUnlocked&&JackSave.isUnlocked(2)),
       /* a Freed ride lasts as long as the writing does; submit/skip ends it */
@@ -328,7 +335,8 @@
     if(devRide){
       var from=LV,near=null,best=1e9;
       spots.forEach(function(s){var d=Math.abs(s.x-P.x);if(d<best){best=d;near=s;}});
-      transition.ctx={floorId:from.id,floorName:from.short,room:roomName(P.x),
+      transition.ctx={floorId:from.id,floorNo:from.floorNo,floorName:from.short,room:roomName(P.x),
+        feedback:!!feedbackRide,
         spot:near?near.label:null,
         toFloorName:(LEVELS_ALL[toId]||{}).short||'',
         runner:window.XtrixCharacters?XtrixCharacters.runnerId():'runnerM'};
@@ -1393,6 +1401,7 @@
     else if(pTerm&&!P.hidden){promptTxt=P.searching?'…':'HOLD HACK';}
     else if(inZone&&!P.hidden){promptTxt='↓ HIDE';}
     else if(!P.hidden&&LV.exit==='elevator'&&freedDev()){promptTxt='ELEVATOR ▶ TERMINAL';}
+    else if(!P.hidden&&LV.exit==='elevator'&&objectiveDone()&&LV.id===3){promptTxt='ELEVATOR ▶ OPERATOR FEEDBACK';}
     else if(!P.hidden&&LV.exit==='elevator'&&objectiveDone()){promptTxt='ELEVATOR ▶';}
     else if(!P.hidden&&LV.exit==='elevator'&&P.x>LV.elevatorX-160){promptTxt='LIFT LOCKED — FINISH THE FLOOR';}
     else if(!P.hidden&&LV.exit==='phone'){promptTxt='☎ ▶';}

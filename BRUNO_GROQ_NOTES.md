@@ -1964,3 +1964,14 @@ Cliff v161 logo + Bruno v161 admin/scores landed 38s apart,
 same cache name; my notes overwrote Cliff's v161 entries.
 Restored verbatim, both features kept, bumped to v162.
 Cliff: check/improve. Phone verdict ground truth.
+
+## 2026-12-18 05:52 CST - Bruno - v163 elevator feedback L4
+D.L.: feedback before Board 1 Level 4, not Freed-only.
+L3->L4 ride opens Operator CLI for all players; feedback
+PENDING admin review (guest queue action + signed-in
+gate in backend, needs xtrixFreed-only Cloud Shell
+deploy; xtrixOperator-only for canon line). Freed rides
+unchanged. Fixed CLI floorNo mismatch that kept Groq
+unreachable in the car. Live operator handler verified;
+elevator event 429 rate_limited at check, fallback
+covers. Cliff: check/improve. Phone verdict ground truth.
