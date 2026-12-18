@@ -117,14 +117,23 @@
           :180+Math.random()*(S.world-360); /* often walk off-screen, unless on-floor */
       }
     });
-    /* depth sidestep (v140): people passing each other offset in
-       depth instead of walking through; visual yOff only, x/speeds/
-       host logic untouched. Host included so no tell. */
-    for(var i=0;i<S.people.length;i++){var a=S.people[i],want=0;
+    /* depth sidestep (v140, fixed v155): people passing each other
+       offset in depth instead of walking through; visual yOff only,
+       x/speeds/host logic untouched. Host included so no tell.
+       v140 bug (D.L. Dec 17 NPC alignment): want was index parity
+       +-9, and Board 1 lane is also i%2 with lanes only 10px apart,
+       so crowded back-lane feet rose above the wall seam (FLOOR-5)
+       and front-lane feet sank 9px below the player line. Now +-4
+       by relative position vs the nearest neighbour, only while
+       someone is actually moving, so feet stay on their lane line. */
+    for(var i=0;i<S.people.length;i++){var a=S.people[i],want=0,near=44;
       for(var j=0;j<S.people.length;j++){if(i===j)continue;var b=S.people[j];
-        if(Math.abs(a.x-b.x)<52&&(a.lane==null||b.lane==null||a.lane===b.lane))
-          want=(i%2?9:-9);}
-      a.yOff+=(want-a.yOff)*Math.min(1,dt*5);}
+        var dx=Math.abs(a.x-b.x);
+        if(dx<near&&(a.moving||b.moving)&&
+           (a.lane==null||b.lane==null||a.lane===b.lane)){
+          near=dx;want=a.x<=b.x?-4:4;}}
+      a.yOff+=(want-a.yOff)*Math.min(1,dt*5);
+      if(a.yOff>4)a.yOff=4;else if(a.yOff<-4)a.yOff=-4;}
   }
   /* ---- player ---- */
   function movePlayer(S,mv,sprinting,dt){

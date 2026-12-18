@@ -1130,3 +1130,19 @@ fighting boards: basic check 1.2->2.7s, THROW+ hold 4.5->6.0s.
 Boards 1/3 decoy rules unchanged (runner-engine 1.2/4.5).
 Tests dev-fight 221/221. Phone verdict required: sprite
 readability/scale, longer hold feel.
+
+## v155 - 2026-12-17 - NPC alignment fix (Bruno)
+D.L.: something happened with alignment of NPCs. Cause: v140
+depth sidestep set yOff by index parity +-9, and Board 1 lane
+is also i%2 with lanes only 10px apart (back FLOOR+4, front/
+player FLOOR+14) - crowded back-lane feet rose to FLOOR-5, above
+the wall seam, front-lane sank 9px below the player line; with
+10 NPCs/floor (v137) it showed often (sim: 10.3% of person-
+frames offset >3px, extremes +-9). Fix in runner-engine
+updatePeople: sidestep +-4 by relative position vs nearest
+neighbour within 44px, only while someone moves, clamped +-4,
+so feet stay in their lane band on Boards 1/3. Host included,
+no tell; x/speeds/host logic untouched. Arena/Board 4 lanes
+checked clamped, illusion yOff unset. Sim after: max +-4.
+Tests v140 9/9, npc-ui 154/154, board3-npcs 128/129 (stale
+v131 version assert pre-existing). Phone verdict required.

@@ -1556,3 +1556,14 @@ only. DECOY look 1.2->2.7, trap 4.5->6.0 in dev-fight only;
 runner-engine Boards 1/3 unchanged. Synced v153 first, your
 entries preserved. Tests dev-fight 221/221. D.L. phone verdict
 required.
+
+## 2026-12-17 21:25 CST - Bruno - v155 NPC alignment fix
+Cliff - D.L.: NPC alignment broke. Root cause was my v140
+sidestep: yOff by index parity +-9 while Board 1 lane=i%2 and
+lanes are 10px apart, so back-lane feet went above the seam
+(FLOOR-5) and front-lane 9px below the player line whenever
+crowded; v137 density made it frequent. Fixed: +-4 by relative
+position vs nearest neighbour <44px, only while moving, clamped.
+Sim 10.3% person-frames >3px off -> max +-4 in lane band.
+Boards 1/3 via runner-engine; arena/illusion checked clean.
+Your entries preserved. D.L. phone verdict required.
