@@ -136,15 +136,15 @@
      Agent regen 30hp/s and roughly double attack speed. */
   /* DECOY (v131, D.L. Dec 16: BURST/JUMP out of Board 4 for now,
      DECOY back): same rules as Boards 1/3 - 2 per board load,
-     300px facing throw, 0.45s flight, 150px gate judged once at
-     the throw (too close still spends it), POINT-BLANK eligible
-     at any distance. v154 (D.L.): actual decoy sprite (prop art,
+     300px facing throw, 0.45s flight. v159 (D.L.): decoy works
+     regardless of proximity on fighting boards - no 150px gate
+     here (Boards 1/3 keep theirs in runner-engine). v154 (D.L.): actual decoy sprite (prop art,
      not placeholder dot) and +1.5s on fighting boards going
      forward - basic check 1.2->2.7s, THROW+ hold 4.5->6.0s.
      Boards 1/3 decoy rules unchanged (runner-engine).
      Active enforcers AND the Agent turn to the noise; down /
      held / thrown / airborne / hurt enemies do not react. */
-  var DECOY={count:2,dist:300,flight:.45,gate:150,look:2.7,trap:6.0};
+  var DECOY={count:2,dist:300,flight:.45,look:2.7,trap:6.0};
   var BOARD4={time:90,hackDur:6,knockdownBonus:1,bonusCap:12,worldW:2560,
     hackRangeX:88,hackRangeY:54,
     phoneX:2440,phoneY:438,agentHp:300,agentRegen:30,
@@ -552,10 +552,12 @@
   function throwHeld(S,dir){
     var p=S.player,e=enemyById(S,p.heldId);
     if(!e)return false;
-    /* dir: 1 forward (default), -1 back, 0 up-arc. Up-arc trades
+    /* dir: absolute 1 right / -1 left / 0 up-arc; unspecified
+       means FORWARD = p.face (v159: defaulting to 1 threw the
+       held NPC right/backwards when facing left). Up-arc trades
        distance for height so a thrown enforcer clears the pack and
        lands behind them - a positioning throw, not just a finisher. */
-    dir=(dir===-1||dir===0||dir===1)?dir:1;
+    dir=(dir===-1||dir===0||dir===1)?dir:p.face;
     p.heldId=null;p.holdT=0;p.mode='throw';p.t=.36;
     var vx=dir===0?p.face*180:dir*545;
     var vz=dir===0?560:365;
@@ -571,16 +573,10 @@
     if(b.decoys<=0){S.banner='NO DECOYS';S.bannerT=1.0;
       ev(S,'noDecoys',p.x,p.y-120);return false;}
     b.decoys--;
-    var nearest=1e9;
-    S.enemies.forEach(function(e){
-      if(e.mode==='chase'||e.mode==='windup'||e.mode==='attack'||
-          e.mode==='recover')
-        nearest=Math.min(nearest,Math.abs(e.x-p.x));});
-    var pull=b.pointBlank||nearest>=DECOY.gate;
+    /* v159 (D.L.): fighting boards - decoy pulls regardless of
+       proximity, close or far. Boards 1/3 keep the 150px rule. */
     b.decoyProj={x0:p.x,y:p.y,
-      x1:clamp(p.x+p.face*DECOY.dist,bMin(S),bMax(S)),t:0,pull:pull};
-    if(!pull){S.banner='TOO CLOSE — DECOY NEEDS 150';S.bannerT=1.2;
-      ev(S,'tooClose',p.x,p.y-120);}
+      x1:clamp(p.x+p.face*DECOY.dist,bMin(S),bMax(S)),t:0,pull:true};
     ev(S,'decoy',p.x,p.y-80,{dir:p.face});
     updatePoses(S);
     return true;
@@ -1809,7 +1805,7 @@
     bindTap(grabBtn,function(){
       /* grab button: tap grabs; if already holding, tap throws
          forward (the common case). Keyboard L uses direction keys. */
-      if(U.S.player.mode==='holding')doAction('throw',{dir:1});
+      if(U.S.player.mode==='holding')doAction('throw'); /* forward = facing */
       else doAction('grab');
     });
 
@@ -1854,14 +1850,14 @@
           if(U.keys.ArrowUp||U.keys.KeyW)d=0;
           else if(U.keys.ArrowLeft||U.keys.KeyA)d=-1;
           else if(U.keys.ArrowRight||U.keys.KeyD)d=1;
-          else d=1;
+          else d=U.S.player.face;
           doAction('throw',{dir:d});
         }else doAction('kick');
       }
       else if(e.code==='Space'&&!board4&&!autoArena)doAction('jump');
       else if(e.code==='KeyL'){
         if(U.S.player.mode==='holding'){
-          var d2=1;
+          var d2=U.S.player.face;
           if(U.keys.ArrowUp||U.keys.KeyW)d2=0;
           else if(U.keys.ArrowLeft||U.keys.KeyA)d2=-1;
           else if(U.keys.ArrowRight||U.keys.KeyD)d2=1;

@@ -1217,3 +1217,19 @@ still rings phone with no Agent by design. Tests
 dev-fight 231/231, devtools 197/197, board3-npcs 129/129,
 sprint 48/48, decoy 23/23+36/36, fpv 29/29. Phone verdict
 required.
+
+## v159 - 2026-12-18 - grab-left parity + fighting-board decoy (Bruno)
+D.L. phone test: grab facing left did not match facing right;
+decoy should work regardless of proximity on fighting boards.
+Cause: throwHeld defaulted dir to 1 (absolute right), and the
+GRAB button/keyboard defaults also passed dir 1, so a left-facing
+grab threw the NPC right/backwards (vx +545 both facings, sim).
+Fix: unspecified throw direction = forward = facing, in sim, GRAB
+button and keyboard defaults; explicit directional throws stay
+absolute. Decoy: Board 4/fighting-board throwDecoy no longer has
+the 150px proximity gate - pulls close or far, both facings;
+Boards 1/3 keep their 150px rule in runner-engine (capability
+68/68, decoy suites green). Tests dev-fight 234/234 (3 new v159
+parity/close-decoy checks), devtools 197/197, board3-npcs
+129/129, sprint 48/48, npc-ui 154/154, board-visibility 29/29.
+Phone verdict required.

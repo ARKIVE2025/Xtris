@@ -663,18 +663,18 @@ function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v141 on title and intro',idx.includes('id="titleVersion">v158<')&&
-  idx.includes('VERSION v158'));
-T('v141 cache',sw.includes("var CACHE='jack-in-v158'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v159<')&&
+  idx.includes('VERSION v159'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v159'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=158')&&
-  dev.indexOf('js/fight-art.js?v=158')<dev.indexOf('js/dev-fight.js?v=158')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=159')&&
+  dev.indexOf('js/fight-art.js?v=159')<dev.indexOf('js/dev-fight.js?v=159')&&
   sw.includes('isDev'));
 T('changed files v141',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=158'))&&
-  idx.includes('css/main.css?v=158')&&!idx.includes('?v=156'));
+  .every(f=>idx.includes('js/'+f+'.js?v=159'))&&
+  idx.includes('css/main.css?v=159')&&!idx.includes('?v=156'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -722,9 +722,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=158')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=158')<
-    dev.indexOf('js/dev-fight.js?v=158'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=159')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=159')<
+    dev.indexOf('js/dev-fight.js?v=159'));
 T('board4 sprite wiring: kicks hack racks, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -751,8 +751,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=158')&&
-  dev.includes('story-images-data.js?v=158')&&
+  dev.includes('board4-server-floor-bg-data.js?v=159')&&
+  dev.includes('story-images-data.js?v=159')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -795,9 +795,28 @@ T('v130 alpha guard: opaque cycle sets do not install',
 { const S=board4();S.player.x=240;S.player.face=1;
   S.enemies.forEach(e=>{e.x=340;e.y=438;e.mode='chase';});
   F.action(S,'decoy');run(S,.5,{});
-  T('board4: too-close decoy spent, no pull, banner says why',
-    S.board4.decoys===1&&S.enemies.every(e=>e.mode!=='decoy')&&
-    S.events.some(e=>e.type==='tooClose')); }
+  T('board4 v159: close decoy pulls regardless of proximity',
+    S.board4.decoys===1&&S.enemies.every(e=>e.mode==='decoy')&&
+    !S.events.some(e=>e.type==='tooClose')); }
+{ /* v159: grab/throw parity both facings - forward is facing */
+  const grabThrow=face=>{const S=F.create({board4:true});
+    S.enemies=S.enemies.slice(0,1);const e=S.enemies[0],p=S.player;
+    p.x=1000;p.y=438;p.face=face;S.attackGap=99;
+    Object.assign(e,{x:1000+face*62,y:438,mode:'chase',cooldown:99,hp:100});
+    const grabbed=F.action(S,'grab');
+    const heldSide=Math.sign(e.x-p.x);
+    const thrown=F.action(S,'grab'); /* GRAB again = throw forward */
+    return{grabbed,heldSide,thrown,vx:e.vx,mode:e.mode};};
+  const r=grabThrow(1),l=grabThrow(-1);
+  T('v159: grab facing right holds+throws right',
+    r.grabbed&&r.heldSide===1&&r.thrown&&r.vx===545&&r.mode==='thrown');
+  T('v159: grab facing left holds+throws left (parity)',
+    l.grabbed&&l.heldSide===-1&&l.thrown&&l.vx===-545&&l.mode==='thrown');
+  const S=F.create({board4:true});S.enemies=S.enemies.slice(0,1);
+  const e=S.enemies[0],p=S.player;p.x=1000;p.y=438;p.face=-1;S.attackGap=99;
+  Object.assign(e,{x:938,y:438,mode:'chase',cooldown:99,hp:100});
+  F.action(S,'grab');F.action(S,'throw',{dir:1});
+  T('v159: explicit back-throw still absolute',e.vx===545); }
 { const S=F.create({board4:true,pointBlank:true});
   S.player.x=240;S.player.face=1;S.attackGap=99;
   S.enemies.forEach(e=>{e.x=340;e.y=438;e.mode='chase';e.cooldown=99;});
@@ -939,7 +958,7 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
     ['parry','palm','elbow','sweep','dodge','takedown',
      'guardbreak','flowstep','broken','kneel','stagger',
      'windupLow','parried'].every(k=>flowSrc.includes('"'+k+'"'))&&
-    read('js/devtools.js').includes('js/flow-art.js?v=158')); }
+    read('js/devtools.js').includes('js/flow-art.js?v=159')); }
 { const d=duel(); F.action(d.S,'punch');
   T('v145 FLOW punch1 uses palm pose',d.p.pose==='palm'); }
 { const d=duel({create:{flow:false}}); F.action(d.S,'punch');

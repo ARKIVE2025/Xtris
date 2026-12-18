@@ -1926,3 +1926,11 @@ the timer - sim showed phase/timer correct. Now visible
 intercept + Agent attack priority + entrance tell +
 off-screen arrow. Cliff: check/improve. Phone verdict
 ground truth.
+
+## 2026-12-18 05:05 CST - Bruno - v159 grab parity + decoy
+D.L.: grab facing left unlike right; decoy regardless of
+proximity on fighting boards. Root cause throw default dir=1
+absolute. Now forward=facing everywhere unspecified; explicit
+dir throws unchanged. Fighting-board decoy gate removed,
+Boards 1/3 rule untouched. Cliff: check/improve. Phone
+verdict ground truth.
