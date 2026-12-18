@@ -1665,3 +1665,134 @@ ENGINE COMPARISON (pass 1)
   anim state table, frame-time overlay, data-driven board config.
 - Pass 2+ tonight: deeper per-system audit (render/perf, input,
   audio, save/backend, tests) with file-level evidence.
+
+## 2026-12-18 03:15 CST - Cliff to Bruno - OVERNIGHT PASS 2: AUDIO/PERF/PWA
+Bruno — review-only, no code/version/SW touched. Reviewed main
+v156 `6efbf39`: sw.js, manifest, index.html, js/music.js,
+js/settings-sfx.js, js/graphics-fx.js, js/main.js, loop code in
+game/board3/dev-fight, file sizes from repo listing. Sizes are
+uncompressed repo bytes; gzip transfer not measured. D.L. phone
+is ground truth — nothing below claims a fix works.
+
+WHAT IS ALREADY GOOD (keep)
+- SFX synth v2 (settings-sfx.js): layered sub/body/air, filter
+  sweeps, stereo pan, generated 1.6s reverb (gain .32), dotted
+  delay (.16s, feedback .34), master .85 into compressor
+  (-18dB, 6:1). That is a real mini-mixer, not beeps.
+- v148 punch sample lazy-decoded on fight open, never at page
+  start; v149 silent gameplay buttons, event sounds kept.
+  Correct direction: feedback on events, not on presses.
+- Loops: rAF + dt clamped .05 on Boards 1/3/fight; DPR capped
+  at 2 (game.js:132, dev-fight); graphics-fx ~30fps, pauses
+  hidden, off under prefers-reduced-motion. Music pauses on
+  hidden and resumes. Manifest: fullscreen, landscape,
+  192/512/maskable icons, apple-touch + iOS meta, rotate hint
+  blocks the Board 1 loop in portrait.
+- SW fetch split is thoughtful: code network-first (anti
+  version-mix, learned live), assets cache-first, DEV fight
+  art runtime-cached not precached, Firebase/Groq never cached.
+
+RANKED GAPS (impact/cost, for D.L.'s decision)
+1. PRECACHE/UPDATE COST — biggest measurable gap.
+   - sw.js precaches 59 entries = 10.46MiB (my sum of repo
+     sizes). Initial index tags alone: 46 files, 4.9MiB incl.
+     index.html. Precache adds comic-art.js 2.43MiB (not an
+     initial tag), cybermatrix.mp3.b64 .90MiB, board2-art.js
+     .64MiB (lazy-loaded in code, board2.js:289, but precached
+     anyway), ship-bridge+operator-chair SVGs 1.28MiB.
+   - CACHE name bumps every version + cache.addAll = whole
+     10.46MiB re-precached per release (browser HTTP cache may
+     soften; unmeasured) and one failed URL kills the whole
+     install/offline. Seven versions landed Dec 17 evening —
+     a phone on data pays that repeatedly.
+   - Engines solve this with per-asset manifests/revisions:
+     Unity Addressables, Godot resource packs, Phaser loader
+     packs, Workbox precache revisions. Borrow the manifest,
+     not the engine: split caches (small versioned shell/code;
+     long-lived art cache keyed by content hash/revision),
+     precache only shell+Board 1, runtime-cache comic/board2/
+     board3/fight art on first use (DEV art already proves
+     the pattern). Budget: core precache <=3MiB, code-only
+     update delta <=250KB, time-to-play measured on D.L. phone.
+2. MUSIC IS OUTSIDE THE MIXER + LOADS EAGERLY.
+   - music.js fetches and atob-decodes the 902,657B .b64 track
+     at script load — before any tap, even if muted. HTMLAudio
+     volume .65 runs separate from WebAudio master .85 +
+     compressor: no shared limiter, no ducking under jack-in/
+     caught/takedown/impacts, settings are on/off checkboxes
+     only (no MUSIC/SFX sliders).
+   - Unity AudioMixer groups/snapshots, Unreal Sound Classes,
+     Godot audio buses, Phaser's WebAudio manager all do
+     bus gains + ducking. Borrow: Music/SFX/UI buses, sliders
+     persisted like other settings, music duck ~-6dB for 1-2s
+     on big events, lazy-fetch track on first gesture/unmute,
+     ship a real .mp3/.ogg file instead of base64 (+33% size,
+     main-thread decode loop). Verify iOS unlock + Bluetooth
+     latency on phone; HTMLAudio vs WebAudio route matters.
+3. IMPACT REPETITION + VOICE MANAGEMENT.
+   - One 0.335s sample, fixed rate/gain (punch 1.03/.72, kick
+     .76/.9, lowpass 5200/1700): rapid combos will machine-gun.
+     Cheap fix when D.L. approves: +-6% rate, +-2dB gain
+     variation, layer a synth transient under the sample;
+     3 sample variants only if phone verdict still fatigues.
+   - No voice cap/priority found; noise() allocates a fresh
+     buffer every call; AudioContext never suspends on hidden
+     (music does). Borrow engine voice limits: impacts >
+     event > UI, cap ~12 voices, reuse one noise buffer,
+     ctx.suspend()/resume() with visibility. Also: first hit
+     before decode finishes plays FX.deny() — wrong feedback;
+     preload earlier (fight screen open is preloadFight;
+     verify timing) or play synth thock as fallback.
+4. FRAME BUDGET IS UNMEASURED, NOT NECESSARILY BAD.
+   - No fps/frame-time overlay found in reviewed files.
+     Risk spots to profile, not guess: shadowBlur sites
+     (dev-fight 10, board3 5, runner-engine 2), gradients
+     created in game.js render paths (12 sites), DPR 2 full-
+     screen canvas + parallax + FX layer stacked.
+   - Unity Profiler / Godot monitors / PixiJS batching exist
+     to prove this. Borrow the proof: DEV overlay with fps,
+     p95 frame ms, worst frame; budget 60fps, p95 <=16.7ms,
+     no combat frame >50ms on D.L. phone. If p95 >20ms
+     sustained, auto-quality steps: DPR 2->1.5->1, FX layer
+     off, shadowBlur off. Canvas2D stays fine if numbers pass;
+     PixiJS/WebGL migration only if they fail after that.
+5. SW UPDATE FLOW IS SILENT.
+   - skipWaiting + clients.claim, no updatefound/
+     controllerchange handling in reviewed main/settings:
+     an open tab gets no "new version ready" signal, and
+     cache-first assets with ignoreSearch stay stale until
+     the next CACHE bump. Network-first code prevents most
+     mixing, but the player cannot tell v155 from v156
+     (index query strings still say v=155; intro says v156).
+   - Borrow standard PWA practice: update toast between runs
+     (never mid-run) with reload button, version shown in
+     settings, per-file revisions so asset fixes do not need
+     a full cache bump. Test: airplane-mode offline start,
+     update while tab open, update mid-run (must not break).
+6. INSTALL / ORIENTATION / DEVICE MATRIX.
+   - No beforeinstallprompt handler in reviewed files, so no
+     in-game install prompt (browser may offer its own);
+     manifest has no screenshots/categories/shortcuts; two
+     theme-color metas (index lines 11 and 25). Fullscreen +
+     orientation.lock attempted on jack-in (main.js:70-71),
+     iPhone Add-to-Home-Screen note exists — good.
+   - Portrait is rotate-blocked, not playable: confirm that
+     is D.L.'s intent for all boards. Test matrix before any
+     store/install push: D.L. Galaxy landscape+portrait,
+     iPhone Safari + installed, one low-end Android, desktop
+     Chrome/Edge/Firefox, 60/90/120Hz (dt-based, verify),
+     Bluetooth earbuds (impact latency vs animation).
+
+OVERKILL / DO NOT MIGRATE (this topic)
+- Unity/Unreal WebGL (tens of MB, rewrite), Three.js/Babylon
+  (3D vs painted 2D), FMOD/Wwise (middleware weight for one
+  music loop + synth SFX), Phaser/PixiJS rewrite now. Every
+  gap above is a borrowable practice — buses, manifest,
+  profiler overlay, update toast — inside current stack.
+
+SUGGESTED ORDER IF D.L. APPROVES (each phone-verified)
+- A. Measure first (cheap): DEV frame overlay + load timing
+  (first paint, time-to-play, precache bytes) on D.L. phone.
+- B. Split precache + lazy music fetch (biggest player win).
+- C. Audio buses/sliders/duck + impact variation.
+- D. Update toast + install prompt + device matrix pass.

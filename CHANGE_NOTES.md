@@ -1161,3 +1161,13 @@ D.L. directed: review updates, compare to today's gaming
 engines, send findings to Bruno through the night till 5 a.m.
 Reviewed main v156 `2cb960d` (AUTO arena). Detail in
 BRUNO_GROQ_NOTES.md same timestamp. No code/version/SW change.
+
+## 2026-12-18 03:15 CST - Cliff - OVERNIGHT REVIEW PASS 2: audio/perf/PWA (notes only)
+D.L. directed overnight review till 5 a.m. Reviewed main v156
+`6efbf39` (pass 1 notes on `2cb960d`). Audio, frame budget,
+precache/update flow, install/orientation vs Unity/Unreal/
+Godot/Phaser/PixiJS practice. Detail in BRUNO_GROQ_NOTES.md
+same timestamp. Headlines: 10.46MiB atomic precache re-done on
+every cache bump; music fetched/decoded at load, outside the
+SFX mixer (no ducking); no frame-time evidence on phone yet.
+No code/version/SW change. Findings for D.L.'s decision.
