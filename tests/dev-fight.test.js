@@ -909,6 +909,33 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
   const e=S.enemies[0];e.kind='agent';e.structure=0;
   F.action(S,'punch');F.step(S,.5,{});
   T('v147 Agent never structure-broken',e.mode!=='broken'); }
+
+/* v150 floating joystick */
+{ const v=F.joyVector(4,0,52);
+  T('v150 joy deadzone',v.x===0&&v.mag===0); }
+{ const v=F.joyVector(52,0,52);
+  T('v150 joy full tilt =1',Math.abs(v.x-1)<1e-9&&v.mag===1); }
+{ const v=F.joyVector(200,200,52);
+  T('v150 joy diagonal clamped',Math.abs(Math.hypot(v.x,v.y)-1)<1e-9); }
+{ const half=F.joyVector(26,0,52),full=F.joyVector(52,0,52);
+  T('v150 joy magnitude walk<sprint',half.x>0&&half.x<full.x); }
+{ const S=F.create({});const x0=S.player.x;
+  F.step(S,.5,{mx:.5,my:0});
+  const slow=S.player.x-x0;
+  const S2=F.create({});const x2=S2.player.x;
+  F.step(S2,.5,{right:true});
+  T('v150 analog half speed, digital unchanged',
+    Math.abs(slow-(S2.player.x-x2)/2)<2&&Math.abs((S2.player.x-x2)-122.5)<2); }
+{ const S=F.create({});const y0=S.player.y;
+  F.step(S,.5,{mx:0,my:-1});
+  T('v150 analog lane up',S.player.y<y0-70); }
+{ const src2=require('fs').readFileSync(__dirname+'/../js/dev-fight.js','utf8');
+  const css2=require('fs').readFileSync(__dirname+'/../css/main.css','utf8');
+  const set2=require('fs').readFileSync(__dirname+'/../js/settings-sfx.js','utf8');
+  T('v150 joyzone+multitouch+setting wired',
+    src2.includes('df-joyzone')&&src2.includes('setPointerCapture')&&
+    src2.includes('xtrix-joystick')&&css2.includes('.df-joyknob')&&
+    set2.includes('xsJoystick')); }
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

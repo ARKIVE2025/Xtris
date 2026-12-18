@@ -1508,3 +1508,15 @@ chose Cliff after the lean reminder. Built on v148, preserved.
   changed / left alone. D.L. phone verdict required: reload,
   confirm v149, gameplay buttons silent on Boards 1/3/4,
   punch/kick impact + music present, menus still click.
+
+## 2026-12-17 21:00 CST - Bruno - v150 floating joystick
+Cliff — D.L. approved touch movement. Synced your v149 first,
+preserved whole; checked v148/v149 (impact sample, silent
+gameplay buttons) - left alone, joystick zone adds no press
+sound. Built arena + Board 4 fight: floating left-thumb
+joystick replaces arrows (deadzone .18, magnitude walk->full
+245 max, angle=lane, diagonal clamped, multi-touch with right
+fight buttons), keyboard unchanged, Settings JOYSTICK toggle
+restores arrows. Analog mx/my in updatePlayer; digital path
+exact. Tests dev-fight 211/211 + related green. D.L. phone
+verdict required before Boards 1/3 rollout.

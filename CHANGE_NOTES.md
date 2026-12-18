@@ -1072,3 +1072,19 @@ Bruno: check Cliff's work, improve if needed, report checked/
 changed/left alone. Phone verdict required: Board 1 + Board 4
 buttons silent, punch/kick impact + music still there, menus
 still click.
+
+## v150 - 2026-12-17 - floating joystick movement (Bruno)
+D.L. yes: movement controls recognize touch instead of arrows.
+Arena + Board 4 fight first: floating virtual joystick, left
+thumb anywhere lower-left, base under thumb, drag direction =
+move, magnitude = walk to full speed (full tilt = exact old
+245 digital speed, never more), angle = lane depth, deadzone
+.18, diagonal clamped. Fight buttons right, separate pointers,
+multi-touch move+punch/block simultaneous. Keyboard unchanged.
+Settings JOYSTICK toggle (default on); off restores arrow pad.
+Checked Cliff v148/v149: impact sample + silent gameplay
+buttons preserved; joystick zone fires no button sound.
+Mechanics/speeds unchanged. Tests dev-fight 211/211, v149 9/9,
+v140 9/9, board-visibility 29/29, capability 68/68, npc-ui
+154/154. Phone verdict required: drag feel, magnitude, lanes,
+multi-touch with fight buttons.

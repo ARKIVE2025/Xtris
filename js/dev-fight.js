@@ -149,6 +149,19 @@
   function bMax(S){return worldW(S)-70;}
 
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+  /* Floating joystick (v150, D.L.): drag vector -> analog move.
+     Deadzone .18, magnitude rescaled so a gentle push walks and
+     full tilt reaches exactly the old digital speed - never more.
+     Diagonal magnitude clamps to 1, so lanes never speed up. */
+  var JOY={radius:52,dead:.18};
+  function joyVector(dx,dy,radius){
+    radius=radius||JOY.radius;
+    var m=Math.sqrt(dx*dx+dy*dy)/radius;
+    if(!(m>JOY.dead))return {x:0,y:0,mag:0};
+    var mag=Math.min(1,(m-JOY.dead)/(1-JOY.dead));
+    var ux=dx/(m*radius),uy=dy/(m*radius);
+    return {x:ux*mag,y:uy*mag,mag:mag};
+  }
   function canUse(){
     return !!(root.XtrixDevTest&&root.XtrixDevTest.canUse&&
       root.XtrixDevTest.canUse());
@@ -822,10 +835,13 @@
       p.focus=Math.max(0,p.focus-FOCUS.decay*dt);
     if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)p.combo=0;}
     p.moving=false;
-    var mx=(input.right?1:0)-(input.left?1:0);
-    var my=(input.down?1:0)-(input.up?1:0);
+    var mx=(typeof input.mx==='number')?clamp(input.mx,-1,1):
+      (input.right?1:0)-(input.left?1:0);
+    var my=(typeof input.my==='number')?clamp(input.my,-1,1):
+      (input.down?1:0)-(input.up?1:0);
     if(p.mode==='free'){
-      if(S.board4&&input.hack&&!input.block&&!mx&&!my&&
+      if(S.board4&&input.hack&&!input.block&&
+        Math.abs(mx)<.1&&Math.abs(my)<.1&&
         S.board4.phase==='hack'){
         var line=null;
         S.board4.lines.forEach(function(l){
@@ -855,8 +871,8 @@
       if(S.flow&&input.block&&!p.blocking)p.parryT=FLOW.parryWindow;
       p.blocking=!!input.block;
       if(p.blocking||p.blockT>0){slide(S,p,dt,8);return;}
-      if(mx){p.face=mx;p.x=clamp(p.x+mx*245*dt,bMin(S),bMax(S));
-        p.moving=true;}
+      if(mx){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;
+        p.x=clamp(p.x+mx*245*dt,bMin(S),bMax(S));p.moving=true;}
       if(my){p.y=clamp(p.y+my*155*dt,ARENA.minY,ARENA.maxY);
         p.moving=true;}
       slide(S,p,dt,8);
@@ -882,7 +898,7 @@
       if(p.attack){
         p.attack.t+=dt;playerHits(S);
         if(p.attack.t>=p.attack.dur)p.attack=null;
-      }else if(mx){p.face=mx;p.vx=mx*245;}
+      }else if(mx){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;p.vx=mx*245;}
       p.x=clamp(p.x+p.vx*dt,bMin(S),bMax(S));
       p.z+=p.vz*dt;p.vz-=GRAV*dt;
       if(p.z<=0){
@@ -891,8 +907,8 @@
       }
     }else if(p.mode==='holding'){
       p.blocking=false;p.holdT-=dt;
-      if(mx){p.face=mx;p.x=clamp(p.x+mx*95*dt,bMin(S),bMax(S));
-        p.moving=true;}
+      if(mx){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;
+        p.x=clamp(p.x+mx*95*dt,bMin(S),bMax(S));p.moving=true;}
       if(my){p.y=clamp(p.y+my*72*dt,ARENA.minY,ARENA.maxY);
         p.moving=true;}
       placeHeld(S);
@@ -1244,7 +1260,8 @@
   }
 
   var api={canUse:canUse,create:create,step:step,action:action,
-    artPose:artPose,camera:cameraFor,ARENA:ARENA,BOARD4:BOARD4,FLOW:FLOW,
+    artPose:artPose,camera:cameraFor,joyVector:joyVector,JOY:JOY,
+    ARENA:ARENA,BOARD4:BOARD4,FLOW:FLOW,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
   root.XtrixDevFight=api;
@@ -1283,6 +1300,7 @@
       board4:board4,flowLearned:flowLearned,
       reduced:reduced,paused:false,
       keys:{},touch:{},pointers:{},sparks:[],cam:null,raf:0,last:0,
+      joy:{id:null,cx:0,cy:0,x:0,y:0,mag:0},joyOn:true,
       shake:0,hitstop:0,flash:0,flashColor:'#9dffbe',
       endShown:false,hintT:7,V:{w:960,h:420},
       lastTap:{left:0,right:0}};
@@ -1349,12 +1367,12 @@
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
     var hint=el('div','df-hint',board4?
-      'Hold HACK at a glowing terminal to hack the line · knockdowns add +3s · '+
+      'Drag left thumb to move · hold HACK at a glowing terminal to hack the line · knockdowns add +3s · '+
       'DECOY (×2) pulls them off you — throw it from 150+ away · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
       (U.flowLearned?'FLOW ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
         'FLOW unlocks after Board 4 — basic fight here'):
-      'FLOW ON: same lane · PUNCH/KICK fill STRUCTURE · tap BLOCK as '+
+      'Drag left thumb to move · FLOW ON: same lane · PUNCH/KICK fill STRUCTURE · tap BLOCK as '+
       'their strike lands to PARRY · BROKEN ring = get close, release '+
       'BLOCK, tap TAKEDOWN');
     wrap.appendChild(hint);
@@ -1383,6 +1401,18 @@
       pad.appendChild(padBtns[d[0]]);
     });
     controls.appendChild(pad);
+    /* Floating joystick zone: left thumb anywhere in the lower-left
+       area; base appears under the thumb, knob follows the drag.
+       Fight buttons stay right and keep their own pointers, so
+       move + punch/block work at the same time (multi-touch). */
+    var joyZone=el('div','df-joyzone');
+    joyZone.setAttribute('aria-label','Move - drag left thumb');
+    var joyBase=el('div','df-joybase');
+    var joyKnob=el('div','df-joyknob');
+    var joyLabel=el('span','df-joylabel','MOVE');
+    joyBase.appendChild(joyKnob);joyZone.appendChild(joyBase);
+    joyZone.appendChild(joyLabel);
+    wrap.appendChild(joyZone);
     var acts=el('div','df-acts');
     var blockBtn=btn('df-act','BLOCK','Block — hold');
     var dashBtn=btn('df-act df-dash','DASH','Dash — double-tap, or tap');
@@ -1430,6 +1460,9 @@
 
     function clearInput(){
       U.keys={};U.touch={};U.pointers={};
+      U.joy={id:null,cx:0,cy:0,x:0,y:0,mag:0};
+      joyBase.classList.remove('active');
+      joyKnob.style.transform='translate(-50%,-50%)';
       [padBtns.up,padBtns.left,padBtns.right,padBtns.down,blockBtn,hackBtn]
         .forEach(function(b){b.classList.remove('held');});
     }
@@ -1470,6 +1503,7 @@
       if(root.removeEventListener){
         root.removeEventListener('resize',onResize);
         root.removeEventListener('blur',clearInput);
+        root.removeEventListener('xtrix-joystick',onJoySetting);
       }
       if(box.remove)box.remove();
       if(live===U)live=null;
@@ -1484,6 +1518,64 @@
     restartBtn.addEventListener('click',function(){restart();});
     retryBtn.addEventListener('click',function(){restart();});
     pauseBtn.addEventListener('click',function(){setPaused(!U.paused);});
+
+    /* --- floating joystick --- */
+    function joySetting(){
+      /* settings plug-in owns persistence; fight reads it live */
+      try{
+        if(root.XtrixSfx&&root.XtrixSfx.joystickOn)
+          return root.XtrixSfx.joystickOn()!==false;
+      }catch(e){}
+      return true;
+    }
+    function applyJoySetting(){
+      U.joyOn=joySetting();
+      joyZone.style.display=U.joyOn?'':'none';
+      pad.style.display=U.joyOn?'none':'';
+      if(!U.joyOn)clearInput();
+    }
+    function onJoySetting(){if(live===U)applyJoySetting();}
+    if(root.addEventListener)
+      root.addEventListener('xtrix-joystick',onJoySetting);
+    function joyPlace(cx,cy,dx,dy){
+      var zr=joyZone.getBoundingClientRect();
+      joyBase.style.left=(cx-zr.left)+'px';
+      joyBase.style.top=(cy-zr.top)+'px';
+      var v=joyVector(dx,dy,JOY.radius);
+      U.joy.x=v.x;U.joy.y=v.y;U.joy.mag=v.mag;
+      var km=Math.sqrt(dx*dx+dy*dy),cap=JOY.radius;
+      var kx=km>cap?dx/km*cap:dx,ky=km>cap?dy/km*cap:dy;
+      joyKnob.style.transform='translate(calc(-50% + '+kx+'px),'+
+        'calc(-50% + '+ky+'px))';
+    }
+    joyZone.addEventListener('pointerdown',function(e){
+      if(!U.joyOn||U.joy.id!=null)return;
+      if(e&&e.preventDefault)e.preventDefault();
+      try{joyZone.setPointerCapture(e.pointerId);}catch(err){}
+      var zr=joyZone.getBoundingClientRect();
+      /* clamp the floating base inside the zone so the knob
+         never slides under the fight buttons or off-screen */
+      var cx=clamp(e.clientX,zr.left+62,zr.right-62);
+      var cy=clamp(e.clientY,zr.top+62,zr.bottom-62);
+      U.joy.id=e.pointerId;U.joy.cx=cx;U.joy.cy=cy;
+      joyBase.classList.add('active');
+      joyPlace(cx,cy,e.clientX-cx,e.clientY-cy);
+    });
+    joyZone.addEventListener('pointermove',function(e){
+      if(U.joy.id==null||e.pointerId!==U.joy.id)return;
+      if(e&&e.preventDefault)e.preventDefault();
+      joyPlace(U.joy.cx,U.joy.cy,e.clientX-U.joy.cx,e.clientY-U.joy.cy);
+    });
+    function joyOff(e){
+      if(U.joy.id==null||(e&&e.pointerId!=null&&e.pointerId!==U.joy.id))return;
+      U.joy={id:null,cx:0,cy:0,x:0,y:0,mag:0};
+      joyBase.classList.remove('active');
+      joyKnob.style.transform='translate(-50%,-50%)';
+    }
+    joyZone.addEventListener('pointerup',joyOff);
+    joyZone.addEventListener('pointercancel',joyOff);
+    joyZone.addEventListener('lostpointercapture',joyOff);
+    applyJoySetting();
 
     /* js/controls.js, mirrored: pointer capture per finger, a hold
        survives another finger lifting, taps fire on pointerdown */
@@ -1624,11 +1716,17 @@
     }
     U.readInput=function(){
       var k=U.keys,t=U.touch;
+      var dx=(k.ArrowRight||k.KeyD||t.right?1:0)-
+        (k.ArrowLeft||k.KeyA||t.left?1:0);
+      var dy=(k.ArrowDown||k.KeyS||t.down?1:0)-
+        (k.ArrowUp||k.KeyW||t.up?1:0);
+      var analog=U.joyOn&&U.joy.id!=null;
       return {
-        left:!!(k.ArrowLeft||k.KeyA||t.left),
-        right:!!(k.ArrowRight||k.KeyD||t.right),
-        up:!!(k.ArrowUp||k.KeyW||t.up),
-        down:!!(k.ArrowDown||k.KeyS||t.down),
+        mx:analog?U.joy.x:dx,my:analog?U.joy.y:dy,
+        left:dx<0||(analog&&U.joy.x<-.25),
+        right:dx>0||(analog&&U.joy.x>.25),
+        up:dy<0||(analog&&U.joy.y<-.25),
+        down:dy>0||(analog&&U.joy.y>.25),
         block:!!(k.ShiftLeft||k.ShiftRight||t.block),
         hack:!!(k.KeyE||t.hack)};
     };
