@@ -2,7 +2,7 @@
    like board 1"): real js/board3.js in a fake DOM, frames driven by
    hand. Host vision/transform, chase-to-last-seen, search/give-up,
    hide bypass/grace/check-back, CODE charge, THROW+ trap, capture,
-   wrong-jack lock, EXIT loop, Floor 4 phone. */
+   wrong-jack lock, EXIT loop, end exit every floor (v170). */
 "use strict";
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const R=path.join(__dirname,'..')+'/';
@@ -281,10 +281,38 @@ function jack(g,dest){return g.buttons().find(e=>
  g.step(1);
  T('ringing Floor 4 phone beats the grab, Act 3 complete',
    !g.run()&&g.completed.includes(3));}
-{const g=game([],1),r=g.run();r.patched=true;r.rings=false;r.x=3780;
- agent(g,400);g.key('KeyE');g.step(1);g.key('KeyE',false);
- T('silent phone explains itself, no finish',
-   !!g.run()&&/silent/i.test(r.msg));}
+/* --- end exit (v170, D.L. phone test): patched floor exits at the
+   end phone on EVERY floor; unpatched explains, never skips --- */
+for(let fl=1;fl<=4;fl++){
+  const lines=[1,2,3,4].slice(0,fl); /* this floor + earlier patched */
+  const g=game(lines,fl),r=g.run();
+  T('floor '+fl+' entered patched from saved lines',r.patched===true);
+  r.x=r.phoneX;agent(g,400);
+  g.key('KeyE');g.step(1);g.key('KeyE',false);
+  if(fl<4)T('floor '+fl+' patched end ENTER exits to floor '+(fl+1),
+    !!g.run()&&g.run().floor.id===fl+1&&g.completed.length===0);
+  else T('floor 4 patched end ENTER jacks out, complete once',
+    !g.run()&&g.completed.length===1&&g.completed[0]===3);
+  g.step(3);
+  T('floor '+fl+' exit does not double-complete',g.completed.length===(fl<4?0:1));
+}
+{const g=game([],1),r=g.run();r.x=r.phoneX;agent(g,400);
+ g.key('KeyE');g.step(1);g.key('KeyE',false);
+ T('unpatched end ENTER: patch-first feedback, no skip',
+   !!g.run()&&g.run().floor.id===1&&/patch this floor/i.test(r.msg)&&
+   g.completed.length===0);}
+/* touch ENTER at the end (pointerdown on the real button) */
+{const g=game([1],1),r=g.run();r.x=r.phoneX;agent(g,400);
+ const wrap=g.box.children[0],btn=wrap.querySelector('#b3S');
+ (btn.listeners.pointerdown||[]).forEach(f=>f({preventDefault(){},pointerId:1}));
+ g.step(1);
+ T('touch ENTER exits patched floor 1 to floor 2',
+   !!g.run()&&g.run().floor.id===2);}
+/* out-of-order patched floor exits to the floor still needed */
+{const g=game([2],2),r=g.run();r.x=r.phoneX;agent(g,400);
+ g.key('Enter');g.step(1);g.key('Enter',false);
+ T('patched floor 2 with floor 1 missing exits to floor 1, no skip',
+   !!g.run()&&g.run().floor.id===1);}
 
 /* --- hotel objective + art wiring untouched --- */
 ['xtrix-board3-lines','world:3900,doorX:2350,phoneX:3780','time:75,need:6',

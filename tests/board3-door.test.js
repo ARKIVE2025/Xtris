@@ -1,4 +1,4 @@
-/* XTRIX v169 Board 3 maintenance door (D.L. approved Dec 18 2026):
+/* XTRIX v170 Board 3 maintenance door (D.L. approved Dec 18 2026):
    walnut/brass hotel service door replaces the industrial/neon crop,
    orange box and floating label on every Board 3 floor. */
 "use strict";
@@ -25,10 +25,10 @@ T('patched check kept',b3.includes("g.fillText('✓',dx,doorY+78)"));
 T('objective prompt kept',b3.includes('ENTER — PATCH LINES'));
 T('all four floors keep doorX',[2350,2150,2500,2250].every(x=>b3.includes('doorX:'+x)));
 T('index loads door before board3',
-  idx.indexOf('js/board3-door.js?v=169')>0&&
-  idx.indexOf('js/board3-door.js?v=169')<idx.indexOf('js/board3.js?v=169'));
-T('sw precaches door + v169 cache',sw.includes("'js/board3-door.js'")&&sw.includes('jack-in-v169'));
-T('version v169 shown',idx.includes('VERSION v169'));
+  idx.indexOf('js/board3-door.js?v=170')>0&&
+  idx.indexOf('js/board3-door.js?v=170')<idx.indexOf('js/board3.js?v=170'));
+T('sw precaches door + v170 cache',sw.includes("'js/board3-door.js'")&&sw.includes('jack-in-v170'));
+T('version v170 shown',idx.includes('VERSION v170'));
 console.log('board3-door '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));
 process.exit(fail.length?1:0);

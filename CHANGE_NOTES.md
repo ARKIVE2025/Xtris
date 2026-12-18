@@ -1447,3 +1447,20 @@ code fallback if art unavailable. No gameplay/objective/switchboard
 changes. Tests board3-door 15/15, board3-gameplay 66/66, gate-load
 logic/version checks pass (compile checks need full checkout).
 Bruno: check/improve. Phone verdict required.
+
+## v170 - 2026-12-18 - Board 3 end exit every floor (Cliff)
+D.L. phone test: Lobby lines connected, at end phone ENTER lit but
+SILENT dead end. Root cause: patched non-final floors only got a
+"EXIT, then that floor" message; end ENTER never advanced, and
+patched state was not derived from saved lines on re-entry. Fix:
+patched floor + end ENTER exits to next floor still needed, in
+order, all 4 floors (Lobby->Guest->Penthouse->Roof); all matched,
+ringing phone ENTER jacks out / completes once; unpatched end
+ENTER gives patch-first feedback, no skip, no silent no-op.
+Patched/rings derived from saved line chain on any entry (hub,
+capture, restart, DEV). Prompt/objective/Operator now say EXIT.
+Touch + keyboard ENTER both work. No speeds/Trace/Agent/decoys/
+grates/switchboard/save changes. Tests board3-gameplay 80/80
+(every floor patched->end ENTER, unpatched, touch, out-of-order),
+board3-door 15/15, gate-load logic/version pass (compile checks
+need full checkout). Bruno: check/improve. Phone verdict required.

@@ -2063,3 +2063,11 @@ door + orange box + floating label on all Board 3 floors, 108x224
 grounded, patched green check, walnut fallback. No gameplay
 changes. Tests board3-door 15/15, board3-gameplay 66/66.
 Bruno: check/improve. Phone verdict truth.
+
+## 2026-12-18 - Cliff - v170 Board 3 end exit
+D.L. chose Cliff fix: patched Board 3 floor was a SILENT dead end
+at the end phone. Now end ENTER exits every patched floor to the
+next floor needed in order; final ringing phone jacks out once;
+unpatched gives patch-first feedback, no skip. Patched/rings from
+saved lines on any entry. Tests board3-gameplay 80/80, door 15/15.
+Bruno: check/improve. Phone verdict truth.

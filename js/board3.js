@@ -167,7 +167,7 @@
     c.appendChild(el('p','b3-dim','Line chain: '+FLOORS.map(function(f){
       return (done.indexOf(f.id)>=0?'✓':'○')+' Floor '+f.id;}).join(' → ')+
       (need===0?' — all lines match. The phone can ring.':
-       ' — connect Floor '+need+' next, in order, or the phone will not ring.')));
+       ' — connect Floor '+need+' next, in order. The end phone exits each patched floor; it rings to jack out once all match.')));
     FLOORS.forEach(function(f){
       var locked=f.id!==need&&done.indexOf(f.id)<0;
       var b=el('button','b3-floor',
@@ -182,8 +182,9 @@
   }
 
   /* Running level: side-scroll hotel floor. Run to the maintenance
-     door — only inside do you see the switchboard.
-     After patching, run to the ringing escape phone. */
+     door — only inside do you see the switchboard. After patching,
+     run to the end phone and ENTER: it exits to the next floor in
+     order, and rings to jack out once every floor matches (v170). */
   var run=null,runKeys={},runRAF=null,runUi=null,runPaused=false;
   var RUN_SHORT={1:'LOBBY',2:'GUEST FLOORS',3:'PENTHOUSE',4:'ROOF'};
   /* Board 1 UI, reused (D.L., Dec 13: "UI should be the same"): the
@@ -368,7 +369,7 @@
     /* ENTER is contextual: hold-to-HACK near a terminal (2.4s, feet
        planted, Trace -22, once per terminal), door/phone otherwise.
        Optional relief only; patching never requires it. */
-    var term=(run.hidden||(run.patched&&Math.abs(run.x-run.phoneX)<130))?null:nearTerm(run); /* phone beats terminal */
+    var term=(run.hidden||Math.abs(run.x-run.phoneX)<130)?null:nearTerm(run); /* end phone beats terminal */
     run.hacking=!!(inEnter()&&term);
     if(run.hacking){
       if(run.hackTarget!==term){run.hackTarget=term;run.hackP=0;}
@@ -401,10 +402,24 @@
           decoys:run.decoys,codeCharge:run.codeCharge,terms:run.terms};
         stopRun();start(f,snap);return false;
       }
-      if(run.patched&&Math.abs(run.x-run.phoneX)<130){
-        if(run.rings){stopRun();finishRun(f);return false;}
-        run.msg='☎ SILENT — all 4 floors must match in order. Next: Floor '+nextFloorNeeded()+'. EXIT, then that floor.';
-        sfx('deny');
+      if(Math.abs(run.x-run.phoneX)<130){
+        /* End exit (v170, D.L. phone test): a patched floor exits
+           here — ENTER advances to the next floor still needed, in
+           order, on every floor. All matched: the ringing phone
+           jacks out. Unpatched: clear feedback, never a silent
+           no-op and never a skip. */
+        if(run.patched){
+          var need=nextFloorNeeded();
+          if(need===0){stopRun();finishRun(f);return false;}
+          var nf=FLOORS[need-1];
+          door(nf,{trace:run.trace,clock:run.clock,caught:run.caught,
+            codeCharge:run.codeCharge,
+            msg:'✓ FLOOR '+f.id+' LINES CONNECTED — FLOOR '+need+' NEXT'});
+          return false;
+        }
+        if(run.t-(run.endMsgT||-9)>1.2){run.endMsgT=run.t;
+          run.msg='☎ SILENT — patch this floor\'s lines first. Maintenance door ▶';
+          sfx('deny');}
       }
     }
     /* Trace (Board 1): no decay, no near-people bonus. 0.5/s base,
@@ -518,7 +533,8 @@
     q('#b3PauseQuit').addEventListener('click',hub);
     var lay=b3Layout(f.id),props=b3Props(f.id);
     run={floor:f,x:carry.x!=null?carry.x:120,world:lay.world,doorX:lay.doorX,phoneX:lay.phoneX,grateKind:lay.grate,grates:props.grates,grateAnim:null,
-      patched:!!carry.patched,rings:!!carry.rings,face:1,step:0,
+      patched:!!carry.patched||linesDone().indexOf(f.id)>=0,
+      rings:!!carry.rings||nextFloorNeeded()===0,face:1,step:0,
       trace:carry.trace||0,hunted:(carry.trace||0)>=100,hidden:false,
       codeOn:false,codeCharge:carry.codeCharge!=null?carry.codeCharge:E.RULES.codeMax,
       decoys:carry.decoys!=null?carry.decoys:E.RULES.decoysPerFloor,decoy:null,proj:null,
@@ -549,9 +565,9 @@
   /* Paint Level 1's HUD from Board 3 state. Words and bars only. */
   function paintRunUi(){
     if(!run||!runUi)return;
-    var u=runUi,term=run.hidden?null:nearTerm(run);
+    var u=runUi,term=(run.hidden||Math.abs(run.x-run.phoneX)<130)?null:nearTerm(run);
     u.obj.textContent=!run.patched?'◎ MAINTENANCE DOOR ▶':
-      run.rings?'☎ PHONE ▶▶':'✓ LINES · FLOOR '+nextFloorNeeded()+' NEXT';
+      run.rings?'☎ PHONE ▶▶':'✓ LINES · EXIT ▶ FLOOR '+nextFloorNeeded();
     u.list.textContent=(run.patched?'▣ ':'▢ ')+'⚡'+
       run.terms.filter(function(t){return t.hacked;}).length+'/'+run.terms.length+' ◉'+run.decoys+
       ' ⏱'+Math.floor(run.clock/60)+':'+('0'+Math.floor(run.clock%60)).slice(-2);
@@ -562,7 +578,7 @@
     u.enter.textContent=term?'HACK':'ENTER';
     u.enter.classList.toggle('ready',!!(!run.hidden&&(term||
       (!run.patched&&Math.abs(run.x-run.doorX)<70)||
-      (run.patched&&Math.abs(run.x-run.phoneX)<130))));
+      (Math.abs(run.x-run.phoneX)<130))));
     u.hide.classList.toggle('ready',!!nearestGrate()&&!run.hidden);
     u.code.classList.toggle('held',run.codeOn);
     var hacking=run.hackP>0,done=run.hackDoneT&&run.t<run.hackDoneT;
@@ -586,7 +602,7 @@
       u.phoneBody.textContent=key==='start'?
         (run.floor.id===1?'The lines are damaged. Maintenance door, then patch them in order. The floor grates can hide you — look for them yourself.':'The lines are damaged. Maintenance door, then patch them in order. Watch the people.'): 
         key==='ring'?'All lines match. That phone is ringing — RUN.':
-        'Floor lines connected. Floor '+nextFloorNeeded()+' next, in order.';
+        'Floor lines connected. Run to the end phone and ENTER to exit — Floor '+nextFloorNeeded()+' next, in order.';
       u.phone.classList.remove('hidden');
     }
   }
@@ -734,7 +750,7 @@
     g.font='700 15px monospace';
     g.fillStyle='rgba(0,5,3,.78)';g.fillRect(px-52,132,104,24);
     g.fillStyle=run.patched?'#46ff7a':'rgba(180,220,195,.9)';
-    g.fillText(run.patched?'☎ ESCAPE':'☎',px,149);
+    g.fillText(run.patched?(run.rings?'☎ ESCAPE':'☎ EXIT'):'☎ SILENT',px,149);
     var propKey=run.patched&&run.rings?'phoneRinging':(run.patched?'phoneEscapeOn':'phoneEscapeOff');
     var prop=root.XtrixPropSprites&&root.XtrixPropSprites[propKey];
     var phoneImg=cachedImg('prop:'+propKey,prop&&prop.src);
@@ -915,7 +931,8 @@
     else if(!run.patched&&Math.abs(run.x-run.doorX)<70)promptTxt='ENTER — PATCH LINES';
     else if(!run.hidden&&nearestGrate())promptTxt='↓ HIDE';
     else if(!run.hidden&&run.patched&&run.rings)promptTxt='☎ ▶▶';
-    else if(run.patched&&Math.abs(run.x-run.phoneX)<130)promptTxt=run.rings?'ENTER — JACK OUT':'☎ SILENT';
+    else if(Math.abs(run.x-run.phoneX)<130)promptTxt=!run.patched?'☎ SILENT — PATCH LINES FIRST':
+      run.rings?'ENTER — JACK OUT':'ENTER — EXIT TO FLOOR '+nextFloorNeeded();
     if(promptTxt){
       g.font='12px monospace';g.textAlign='center';
       var pw=((g.measureText(promptTxt)||{}).width||80)+18;
