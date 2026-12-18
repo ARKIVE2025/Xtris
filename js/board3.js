@@ -702,19 +702,32 @@
       g.fillStyle='rgba(255,120,100,.8)';g.font='10px monospace';g.textAlign='center';
       g.fillText('CAM',cx,58);
     });
-    /* maintenance door (the switchboard objective, not a hide) */
+    /* maintenance door (the switchboard objective, not a hide):
+       D.L.-approved walnut/brass hotel service door (v169), hotel
+       scale beside the NPCs, bottom grounded at the floor line.
+       No orange box or floating label; the brass plaque, teal seam
+       and the HUD/prompt carry the objective read. */
     var dx=run.doorX-cam;
-    var doorImg=b3Img('door');
-    g.save();g.shadowColor=run.patched?'rgba(70,255,122,.85)':'rgba(255,179,64,.7)';g.shadowBlur=26;
-    if(doorImg)g.drawImage(doorImg,535,80,340,590,dx-64,112,128,H-202);
-    else{g.fillStyle=run.patched?'#123524':'#1a2b33';g.fillRect(dx-46,120,92,H-210);}
+    var doorImg=cachedImg('b3:maintDoor',root.XTRIX_BOARD3_DOOR);
+    var doorH=224,doorW=108,doorY=H-90-doorH;
+    g.fillStyle='rgba(0,0,0,.4)';g.beginPath();
+    g.ellipse(dx,H-86,52,7,0,0,7);g.fill();
+    g.save();
+    g.shadowColor=run.patched?'rgba(70,255,122,.55)':'rgba(45,212,191,.35)';
+    g.shadowBlur=run.patched?18:10;
+    if(doorImg)g.drawImage(doorImg,dx-doorW/2,doorY,doorW,doorH);
+    else{ /* code-drawn walnut fallback while/if art is unavailable */
+      g.fillStyle='#2a1a10';g.fillRect(dx-46,doorY+8,92,doorH-8);
+      g.strokeStyle='#4a2f1a';g.lineWidth=3;g.strokeRect(dx-46,doorY+8,92,doorH-8);
+      g.strokeStyle='#3a2413';g.lineWidth=2;
+      g.strokeRect(dx-34,doorY+34,28,110);g.strokeRect(dx+6,doorY+34,28,110);
+      g.strokeRect(dx-34,doorY+158,28,38);g.strokeRect(dx+6,doorY+158,28,38);
+      g.fillStyle='#8a6a34';g.fillRect(dx-40,H-112,80,16);
+      g.fillRect(dx-26,doorY+84,52,11);
+      g.beginPath();g.arc(dx+34,doorY+140,5,0,7);g.fill();}
     g.restore();
-    g.strokeStyle=run.patched?'#46ff7a':'#ffb340';g.lineWidth=3;g.strokeRect(dx-64,112,128,H-202);
-    g.fillStyle=run.patched?'#46ff7a':'#ffb340';
-    g.font='700 15px monospace';g.textAlign='center';
-    g.fillStyle='rgba(0,5,3,.78)';g.fillRect(dx-82,86,164,24);g.fillStyle=run.patched?'#46ff7a':'#ffb340';
-    g.fillText(run.patched?'✓ LINES FIXED':'MAINTENANCE',dx,103);
-    g.fillRect(dx+30,268,7,7);
+    if(run.patched){g.fillStyle='#46ff7a';g.font='700 17px monospace';
+      g.textAlign='center';g.fillText('✓',dx,doorY+78);}
     /* escape phone */
     var px=run.phoneX-cam;
     g.fillStyle=run.patched?'#46ff7a':'rgba(180,220,195,.85)';

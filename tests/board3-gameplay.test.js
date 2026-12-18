@@ -289,7 +289,7 @@ function jack(g,dest){return g.buttons().find(e=>
 /* --- hotel objective + art wiring untouched --- */
 ['xtrix-board3-lines','world:3900,doorX:2350,phoneX:3780','time:75,need:6',
  'time:65,need:10','time:60,need:8','dests:shuffle(f.dests)','completeBoard(3)',
- 'XtrixAgentSprites','b3Img(\'door\')','terminalHacked','cameraCeiling',
+ 'XtrixAgentSprites','XTRIX_BOARD3_DOOR','terminalHacked','cameraCeiling',
  '>THROW+</button>'].forEach(t=>T('kept: '+t,code.includes(t)));
 T('no Trace-55 chaser / cooldown / unlimited CODE left',
   !code.includes('trace>=55')&&!code.includes('agentCooldown')&&

@@ -2055,3 +2055,11 @@ locked. Done v168: display rename only (id/save 'flow' kept),
 catalog ALL in capabilities.js, Chair summary all-five list,
 choice locked options, ladder LVL 5 XTRIX ARTS locked after
 Board 4. Cliff: check/improve. Phone verdict truth.
+
+## 2026-12-18 - Cliff - v169 Board 3 maintenance door
+D.L. approved test sprite, Cliff built: walnut/brass hotel service
+door (js/board3-door.js true-alpha WebP) replaces industrial/neon
+door + orange box + floating label on all Board 3 floors, 108x224
+grounded, patched green check, walnut fallback. No gameplay
+changes. Tests board3-door 15/15, board3-gameplay 66/66.
+Bruno: check/improve. Phone verdict truth.

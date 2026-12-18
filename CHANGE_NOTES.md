@@ -1434,3 +1434,16 @@ AFTER BOARD 4 from the start. Tests v168-xtrix-arts 12/12,
 capability 68/68, dev-fight 234/234, board2 78/78,
 devtools 197/197, gate-load 24/24, board-visibility 29/29.
 Phone verdict required.
+
+## v169 - 2026-12-18 - Board 3 maintenance door (Cliff)
+D.L. approved Cliff test sprite and build: oversized industrial/neon
+maintenance door replaced on all Board 3 floors with dark walnut
+hotel service door, brass MAINTENANCE plaque/kick plate/handle,
+subtle teal seam (js/board3-door.js, true-alpha WebP 217x448,
+33.7KB, drawn 108x224 grounded at floor line). Orange highlight
+box and floating MAINTENANCE label removed; plaque/seam + HUD/
+ENTER prompt carry objective; patched shows green check. Walnut
+code fallback if art unavailable. No gameplay/objective/switchboard
+changes. Tests board3-door 15/15, board3-gameplay 66/66, gate-load
+logic/version checks pass (compile checks need full checkout).
+Bruno: check/improve. Phone verdict required.
