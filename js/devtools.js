@@ -171,11 +171,11 @@
   /* Lazy-load DEV-only fight/Board4 art+code (~3.2MiB) on first
      DEV fight open instead of every player downloading it.
      Sequential so art globals exist before dev-fight reads them. */
-  var DEV_ART=['js/fight-art.js?v=166',
-    'assets/board4-sprites/sprites-data.js?v=166',
-    'assets/board4-background/board4-server-floor-bg-data.js?v=166',
-    'assets/board4-story/story-images-data.js?v=166',
-    'js/cycle-fight.js?v=166','js/flow-art.js?v=166','js/dev-fight.js?v=166'];
+  var DEV_ART=['js/fight-art.js?v=167',
+    'assets/board4-sprites/sprites-data.js?v=167',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=167',
+    'assets/board4-story/story-images-data.js?v=167',
+    'js/cycle-fight.js?v=167','js/flow-art.js?v=167','js/dev-fight.js?v=167'];
   var devArtLoading=null;
   function loadDevArt(){
     if(root.XtrixDevFight&&root.XtrixFightArt)return Promise.resolve(true);
@@ -193,13 +193,14 @@
   function goFight(board4,label){
     if(!activate())return;
     closeOverlay();closeAll();
-    loadDevArt().then(function(ok){
+    var enter=function(){loadDevArt().then(function(ok){
       var opened=false;
       try{opened=ok&&!!(root.XtrixDevFight&&
         (board4?XtrixDevFight.openBoard4():XtrixDevFight.open()));}
       catch(e){opened=false;}
       if(!opened){openOverlay();say(label+' could not open.');}
-    });
+    });};
+    if(root.XtrixJackInTransition)root.XtrixJackInTransition(enter,{fast:true});else enter();
   }
   function group(title){
     var g=el('div','dev-group');g.appendChild(el('h3','',title));

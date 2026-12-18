@@ -1362,6 +1362,26 @@ feedback with specific questions/follow-ups, suggestion
 restated for PENDING save. No version bump (backend
 only, deploy pending Cloud Shell --only).
 
+## v166 - 2026-12-18 - elevator CLI once + guided (Bruno)
+D.L.: CLI suggestion asked once only, after Board 1 Level 3
+going to Level 4 Lobby; chat guided, not open-ended.
+Once-only: elevatorFeedbackAsked flag persists in save
+(cleanFlags, cloud-merged); set when the CLI opens, so
+answered, skipped, replayed or reloaded never asks again,
+and no other elevator asks. Freed developer terminal
+stays separate/open-ended. Guided: Operator leads six
+structured questions in order (controls, Agent pressure,
+objective clarity, difficulty, bugs, one improvement);
+short answers get one follow-up; Groq acknowledges/
+follows up in tone (guided step/topic in backend prompt,
+validated), client always asks next; summary shown and
+saved once PENDING (partial answers save on skip). FORM
+fallback unchanged. Backend xtrixOperator-only deploy
+needed for guided prompt (never bare); scripted acks
+cover until then. Tests elevator-cli 18/18,
+freed-terminal 35/35, freed 63/63, operator 14/14,
+board-visibility 29/29. Phone verdict required.
+
 ## 2026-12-18 06:34 CST - Cliff to Bruno - Jack-in animation for ALL boards (D.L. direction, notes only)
 
 D.L.: starting the game gives the jack-in animation; it needs to be for
@@ -1389,3 +1409,12 @@ Bruno task:
   unreasonably slowed; no timers/Agent running during the animation.
 - Bump version/cache (v166+), targeted + pre-push tests, update both
   notes. D.L. phone verdict required before calling it landed.
+
+## v167 - 2026-12-18 - jack-in animation all boards (Bruno)
+Cliff task (D.L. direction): shared seat jack-in transition
+before Board 2, Board 3, Act 2 Chair entry and DEV fight/
+Board 4 (fast), same feel as Board 1. Tap/key skip,
+reduced-motion straight in, fail-safe timeout, re-entry
+guard. Splash/intro/illusion/comic preserved. Also restored
+Cliff's 06:34 entry above (parallel notes overwrite) and
+v166 elevator entry in BRUNO notes. Phone verdict required.

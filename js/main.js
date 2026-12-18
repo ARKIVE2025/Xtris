@@ -58,7 +58,7 @@
     if(window.JackSave&&JackSave.completeBoard&&!(window.XtrixDevTest&&XtrixDevTest.active()))JackSave.completeBoard(1,true);
     closeOverlay();
     var open2=function(){if(window.XtrixBoard2&&XtrixBoard2.returnToChair)XtrixBoard2.returnToChair(1);else if(window.XtrixBoard2&&XtrixBoard2.open)XtrixBoard2.open();};
-    if(window.XtrixStory)XtrixStory.transition(1,2,open2);else open2();
+    var go2=function(){jackInTransition(open2);};if(window.XtrixStory)XtrixStory.transition(1,2,go2);else go2();
   }
   function retryGame(){
     clearTimers();stopRain();stopGame();clearInput();
@@ -67,6 +67,40 @@
     canvas.style.display='none';
     startGame();
   }
+  /* v167 shared jack-in transition (Cliff task, D.L. direction):
+     every board entry gets the seat sequence. Tap/key skips,
+     reduced-motion goes straight in, fail-safe always fires. */
+  var jackInBusy=false;
+  function jackInTransition(done,opts){
+    opts=opts||{};
+    if(jackInBusy)return false;
+    var reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(reduced){done&&done();return true;}
+    jackInBusy=true;
+    overlay.classList.add('open');document.body.style.overflow='hidden';
+    document.querySelector('.overlay .inner').classList.remove('game-mode');
+    phaseSeat.classList.remove('hidden');phaseIn.classList.add('hidden');phaseEnd.classList.add('hidden');
+    canvas.style.display='';startRain();
+    var dur=opts.fast?1600:2800,finished=false;
+    var steps=[[0,'SIT BACK','Jacking in\u2026',8],[.32,'','\u2026',38],[.58,'','Dropping\u2026',72],[.85,'LINK','In.',100]];
+    steps.forEach(function(st){later(function(){seatStatus.textContent=st[1];seatTitle.textContent=st[2];seatText.textContent='';seatBar.style.width=st[3]+'%';seatPct.textContent=st[3]+'%';},Math.round(dur*st[0]));});
+    function finish(){
+      if(finished)return;finished=true;jackInBusy=false;
+      overlay.removeEventListener('click',finish,true);
+      document.removeEventListener('keydown',keySkip,true);
+      clearTimers();stopRain();canvas.style.display='none';
+      phaseSeat.classList.add('hidden');
+      overlay.classList.remove('open');
+      if(done)done();
+    }
+    function keySkip(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')finish();}
+    overlay.addEventListener('click',finish,true);
+    document.addEventListener('keydown',keySkip,true);
+    later(finish,dur);
+    setTimeout(finish,dur+1500); /* fail-safe: never trap behind animation */
+    return true;
+  }
+  window.XtrixJackInTransition=jackInTransition;
   function openJackIn(){
     /* v133: normal PLAY clears DEV protection (see devtools) */
     if(window.XtrixDevTest&&XtrixDevTest.clearProtection)XtrixDevTest.clearProtection();

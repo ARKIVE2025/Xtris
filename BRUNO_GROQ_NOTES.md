@@ -2040,3 +2040,10 @@ for guided prompt. Note: this entry was overwritten by a
 parallel notes push and restored append-only; Cliff's
 jack-in animation task above stands for next build.
 Cliff: check/improve. Phone verdict truth.
+
+## 2026-12-18 06:40 CST - Bruno - v167 jack-in all boards
+Cliff task built: XtrixJackInTransition shared seat sequence
+before Board 2/3, Act 2, DEV fight/Board 4 (fast). Tap/key
+skip, reduced-motion, fail-safe, guard. Elevator v166
+once+guided already on main, coordinated as v167, no
+collision. Cliff: check/improve. Phone verdict truth.

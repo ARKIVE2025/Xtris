@@ -1148,7 +1148,7 @@
   }
   function wire(){
     var b=doc.getElementById('board3Btn');
-    if(b&&!b.__b3){b.__b3=true;b.addEventListener('click',open);}
+    if(b&&!b.__b3){b.__b3=true;b.addEventListener('click',function(){if(root.XtrixJackInTransition)root.XtrixJackInTransition(function(){open();});else open();});}
   }
   if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',wire);else wire();
   /* Keyboard by e.code, as js/controls.js: Shift no longer turns

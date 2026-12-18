@@ -1026,7 +1026,7 @@
   api._state=function(){return {session:session,progress:progress,paused:paused};};
   function wire(){
     var b=doc.getElementById('board2Btn');
-    if(b&&!b.__b2){b.__b2=true;b.addEventListener('click',open);}
+    if(b&&!b.__b2){b.__b2=true;b.addEventListener('click',function(){if(root.XtrixJackInTransition)root.XtrixJackInTransition(function(){open();});else open();});}
   }
   if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',wire);else wire();
   doc.addEventListener('keydown',function(e){
