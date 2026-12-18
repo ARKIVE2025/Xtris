@@ -1172,14 +1172,16 @@ single number blocks per-board server claims, guest save is
 localStorage-only with no export/backup, no telemetry.
 No code/version/SW/backend change.
 
-## 2026-12-18 01:15 CST - Cliff - OVERNIGHT REVIEW PASS 2 (notes only)
-Input + combat + FLOW review vs modern engine/combat
-practice. Reviewed main `6efbf39` (v156 + pass-1 notes) and
-js/dev-fight.js. Detail in BRUNO_GROQ_NOTES.md same
-timestamp. No code/version/SW change. Headlines: buffer/
-cancel, parry/structure/BROKEN/takedown, dash i-frames,
-hitstop/haptics already modern-shaped with tuned numbers;
-top gaps = avoid-vs-parry read + enemy tells, punch-only
-buffer with no expiry, one combo chain, enforcer-only enemy
-variety. Pass-1 correction: v145 FLOW sheets did land;
-grab-vs-takedown is a phone-verdict item, not art-blocked.
+## 2026-12-18 03:15 CST - Cliff - OVERNIGHT REVIEW PASS 2: audio/perf/PWA (notes only)
+D.L. directed overnight review till 5 a.m. Reviewed main v156
+`6efbf39` (pass 1 notes on `2cb960d`). Audio, frame budget,
+precache/update flow, install/orientation vs Unity/Unreal/
+Godot/Phaser/PixiJS practice. Detail in BRUNO_GROQ_NOTES.md
+same timestamp. Headlines: 10.46MiB atomic precache re-done on
+every cache bump; music fetched/decoded at load, outside the
+SFX mixer (no ducking); no frame-time evidence on phone yet.
+No code/version/SW change. Findings for D.L.'s decision.
+- Reconcile note: parallel overnight passes pushed whole-file
+  from the same base and overwrote each other (audio pass
+  `0e92b1b` was clobbered); this section re-appended onto
+  current main. Other topics may need the same re-append.
