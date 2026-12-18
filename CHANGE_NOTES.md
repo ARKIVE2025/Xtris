@@ -1361,3 +1361,23 @@ lines only; elevator chat purpose is real gameplay
 feedback with specific questions/follow-ups, suggestion
 restated for PENDING save. No version bump (backend
 only, deploy pending Cloud Shell --only).
+
+## v166 - 2026-12-18 - elevator CLI once + guided (Bruno)
+D.L.: CLI suggestion asked once only, after Board 1 Level 3
+going to Level 4 Lobby; chat guided, not open-ended.
+Once-only: elevatorFeedbackAsked flag persists in save
+(cleanFlags, cloud-merged); set when the CLI opens, so
+answered, skipped, replayed or reloaded never asks again,
+and no other elevator asks. Freed developer terminal
+stays separate/open-ended. Guided: Operator leads six
+structured questions in order (controls, Agent pressure,
+objective clarity, difficulty, bugs, one improvement);
+short answers get one follow-up; Groq acknowledges/
+follows up in tone (guided step/topic in backend prompt,
+validated), client always asks next; summary shown and
+saved once PENDING (partial answers save on skip). FORM
+fallback unchanged. Backend xtrixOperator-only deploy
+needed for guided prompt (never bare); scripted acks
+cover until then. Tests elevator-cli 18/18,
+freed-terminal 35/35, freed 63/63, operator 14/14,
+board-visibility 29/29. Phone verdict required.

@@ -116,7 +116,7 @@ function validateReply(raw, maxLen = 140) {
 const ELEVATOR_CHAT_SYSTEM = [
   "You are the Operator in XTRIX, on the ship, in the elevator car uplink with the Runner before the Lobby.",
   "Tone: the calm, terse, protective operator-on-a-phone guidance of classic simulation-escape films. Short plain lines, quiet confidence, dry understatement, pictures first. Original lines only: never reproduce or paraphrase film dialogue, and no film names, characters, or quotes.",
-  "Purpose of this conversation: get real, usable feedback from the player about gameplay so far. Every reply either asks one specific gameplay question or follows up on what they just said. Rotate through: controls and movement feel, sprint and heat, Agent pressure and fairness, objective clarity, difficulty, bugs or confusion, sound and visuals. Ask where and when it happened, what they expected, and what would feel better.",
+  "Purpose of this conversation: get real, usable feedback from the player about gameplay so far. This is a GUIDED sequence led by the terminal, not open-ended chat: the terminal asks six structured questions in order (controls, Agent pressure, objective clarity, difficulty, bugs, one improvement) and the player answers each. Your reply only acknowledges or sharply follows up on the answer they just gave, in one line. Never ask the next topic question yourself, never restart the sequence, never wander to a new topic: the terminal leads, you react.",
   "When they give a suggestion, restate it back in a few plain words so the saved note is clear, then ask one sharp follow-up only if it sharpens it. Never promise a change: a human reviews suggestions, nothing ships by itself.",
   "One or two short lines, maximum 240 characters, no markdown, quotes, lists, or emoji.",
   "Never claim to know hidden locations or who the Agent host is. Do not invent canon.",
@@ -125,7 +125,7 @@ const ELEVATOR_CHAT_SYSTEM = [
 function validateElevatorChat(body) {
   if (!isPlainObject(body)) return { ok: false, error: "bad_request" };
   for (const key of Object.keys(body)) {
-    if (!["kind", "runner", "messages"].includes(key)) return { ok: false, error: "bad_request" };
+    if (!["kind", "runner", "messages", "guided"].includes(key)) return { ok: false, error: "bad_request" };
   }
   if (!RUNNERS.has(body.runner)) return { ok: false, error: "bad_request" };
   if (!Array.isArray(body.messages) || !body.messages.length || body.messages.length > 8)
@@ -140,7 +140,16 @@ function validateElevatorChat(body) {
     messages.push({ role: m.role, text });
   }
   if (messages[messages.length - 1].role !== "user") return { ok: false, error: "bad_request" };
-  return { ok: true, value: { runner: body.runner, messages } };
+  let guided = null;
+  if (body.guided !== undefined) {
+    const g = body.guided;
+    const topics = ["controls", "agent", "clarity", "difficulty", "bugs", "improvement"];
+    if (!isPlainObject(g) || !Number.isInteger(g.step) || g.step < 1 || g.step > 6 ||
+        g.total !== 6 || !topics.includes(g.topic))
+      return { ok: false, error: "bad_request" };
+    guided = { step: g.step, topic: g.topic, total: 6 };
+  }
+  return { ok: true, value: { runner: body.runner, messages, guided } };
 }
 
 function userPrompt(clean) {
@@ -274,7 +283,9 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
             { role: "system", content: B2.BOARD2_SYSTEM },
             { role: "user", content: B2.board2Prompt(checked.value.program, checked.value.nonce) }
           ] : chat ? [
-            { role: "system", content: ELEVATOR_CHAT_SYSTEM },
+            { role: "system", content: ELEVATOR_CHAT_SYSTEM + (checked.value.guided
+              ? ` Guided step ${checked.value.guided.step} of ${checked.value.guided.total}, topic: ${checked.value.guided.topic}. Acknowledge or follow up on that answer only; the terminal asks the next question.`
+              : "") },
             ...checked.value.messages.map((m) => ({
               role: m.role === "operator" ? "assistant" : "user", content: m.text }))
           ] : [

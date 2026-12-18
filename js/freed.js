@@ -24,7 +24,7 @@ window.XtrixFreed=(function(){
      the old default-on key is ignored. Normal play is normal
      until the player turns developer mode on themselves. */
   try{state.mode=localStorage.getItem('xtrix-freed-mode-v2')==='on';}catch(e){state.mode=false;}
-  var auth=null,built=false,applyingCloud=false,syncTimer=null,elevatorCtx=null,elevatorResume=null,chatHistory=[],chatBusy=false,chatPending='';
+  var auth=null,built=false,applyingCloud=false,syncTimer=null,elevatorCtx=null,elevatorResume=null,chatHistory=[],chatBusy=false,chatPending='',guided=null;
 
   /* ---------- pure helpers (unit-tested) ---------- */
   function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -45,7 +45,11 @@ window.XtrixFreed=(function(){
       if(b&&typeof b==='object')Object.keys(b).forEach(function(k){
         var n=Number(k);
         if(Number.isInteger(n)&&n>=1&&n<=20&&b[k]===true)boards[n]=true;});});
-    return {v:1,unlocked:unlocked.sort(),best:best,boards:boards,
+    var flags={};
+    [local.flags,cloud.flags].forEach(function(f){
+      if(f&&typeof f==='object')Object.keys(f).forEach(function(k){
+        if(/^[a-zA-Z0-9_-]{1,48}$/.test(k)&&f[k]===true)flags[k]=true;});});
+    return {v:1,unlocked:unlocked.sort(),best:best,boards:boards,flags:flags,
       settings:Object.assign({},cloud.settings||{},local.settings||{})};
   }
   function codeLineFor(s){
@@ -228,9 +232,55 @@ window.XtrixFreed=(function(){
     });
   }
 
+  /* Guided elevator feedback (D.L. Dec 18): asked ONCE, only on the
+     Board 1 Level 3 -> Level 4 Lobby ride. The Operator leads a
+     structured sequence; the user answers each, short answers get
+     one follow-up, and one summary saves PENDING. Not open-ended.
+     The Freed developer terminal (any elevator, developer mode)
+     stays separate and open-ended. */
+  var FEEDBACK_FLAG='elevatorFeedbackAsked';
+  var GUIDED_QUESTIONS=[
+    {topic:'controls',label:'Controls',
+     q:'First: controls. Movement, sprint, buttons — what felt right, what fought you?',
+     follow:'Where did the controls bite hardest — which floor, which moment?'},
+    {topic:'agent',label:'Agent pressure',
+     q:'The Agent. Pressure fair, or did he find you too easy — or too late?',
+     follow:'Tell me the moment he felt unfair, or too slow to matter.'},
+    {topic:'clarity',label:'Objective clarity',
+     q:'Objectives. Did you always know what the floor wanted from you?',
+     follow:'Which objective left you guessing, and what did you try first?'},
+    {topic:'difficulty',label:'Difficulty',
+     q:'Difficulty so far — too soft, too hard, or pitched right?',
+     follow:'What made it feel that way — deaths, Trace, time?'},
+    {topic:'bugs',label:'Bugs',
+     q:'Anything break? Glitches, stuck spots, buttons that did nothing?',
+     follow:'Where exactly — floor and spot, so we can find it.'},
+    {topic:'improvement',label:'One improvement',
+     q:'Last one. One change that would make this game better. Just one.',
+     follow:'Why that one above the rest?'}];
+  function feedbackAsked(){
+    return !!(window.JackSave&&JackSave.flag&&JackSave.flag(FEEDBACK_FLAG));}
+  function markFeedbackAsked(){
+    if(window.JackSave&&JackSave.setFlag)JackSave.setFlag(FEEDBACK_FLAG);}
+  function guidedSummary(answers){
+    var lines=GUIDED_QUESTIONS.filter(function(q){
+      return answers&&answers[q.topic];}).map(function(q){
+      return q.label+': '+String(answers[q.topic]).replace(/\s+/g,' ').trim().slice(0,110);});
+    return {category:'other',
+      title:'Elevator feedback — guided (Board 1 L3 to L4 Lobby)',
+      details:lines.join('\n').slice(0,800)};
+  }
+  function guidedAnswered(){
+    return !!(guided&&Object.keys(guided.answers).length);}
+
   /* ---------- elevator terminal ---------- */
   function el(id){return document.getElementById(id);}
   function closeElevator(resume){
+    /* Skipping mid-sequence still saves the answers given, once. */
+    if(resume&&guided&&!guided.saved&&guidedAnswered()){
+      guided.saved=true;
+      try{saveSuggestionPayload(guidedSummary(guided.answers)).catch(function(){});}catch(e){}
+    }
     var box=el('freedTerminal');if(box)box.classList.add('hidden');
     var r=elevatorResume;elevatorResume=null;elevatorCtx=null;
     if(resume&&r)r();
@@ -246,7 +296,7 @@ window.XtrixFreed=(function(){
       (c.spot?' · near '+c.spot:'')+'  →  '+(c.toFloorName||'');
     var head=document.querySelector('.freed-term-head');
     if(head)head.innerHTML=c.feedback
-      ?'🔴 OPERATOR UPLINK // ELEVATOR FEEDBACK <span class="freed-dim">before the Lobby. talk to me.</span>'
+      ?'🔴 OPERATOR UPLINK // ELEVATOR FEEDBACK <span class="freed-dim">before the Lobby. six questions, once. skip anytime.</span>'
       :'🔴 RED PILL // DEVELOPER TERMINAL <span class="freed-dim">the car is moving. so is the code.</span>';
     el('freedStream').innerHTML=c.feedback&&!state.freed
       ?'<p class="freed-dim">// your words go to a human, PENDING review. nothing changes by itself.</p>'
@@ -255,6 +305,11 @@ window.XtrixFreed=(function(){
       ?'// ship unreachable — the terminal is open, but suggestions cannot load or send right now. SKIP still rides on.':'';
     el('freedTitle').value='';el('freedDetails').value='';
     chatHistory=[];chatBusy=false;chatPending='';
+    /* Asked once (D.L.): flag persists in save (cloud-merged), so
+       replays, other elevators and reloads never ask again, whether
+       the player answers, skips, or closes the car. */
+    guided=c.feedback?{step:0,answers:{},followed:false,done:false,saved:false}:null;
+    if(c.feedback)markFeedbackAsked();
     if(el('freedChatInput'))el('freedChatInput').value='';
     setElevatorMode('chat');
     elevatorCli(c);
@@ -287,6 +342,15 @@ window.XtrixFreed=(function(){
       else ask();
     }
     function ask(){
+      if(c.feedback&&guided){
+        typeLine('> Six questions, Runner. Plain answers. Then the Lobby.',function(){
+          var q=GUIDED_QUESTIONS[0];
+          appendCli('> Operator [1/'+GUIDED_QUESTIONS.length+']: '+q.q);
+          chatHistory.push({role:'operator',text:q.q});
+          var inp=el('freedChatInput');if(inp&&inp.focus)inp.focus();
+        });
+        return;
+      }
       var fallback='> Talk to me, Runner. What felt wrong in there? Write it below.';
       var done=false;
       var timer=setTimeout(function(){if(!done){done=true;typeLine(fallback,function(){});}},2500);
@@ -345,15 +409,69 @@ window.XtrixFreed=(function(){
     return fetch('https://us-central1-modals-270fa.cloudfunctions.net/xtrixOperator',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({kind:'elevatorChat',runner:c.runner||'runnerM',
+        guided:guided?{step:Math.min(guided.step+1,GUIDED_QUESTIONS.length),
+          topic:(GUIDED_QUESTIONS[Math.min(guided.step,GUIDED_QUESTIONS.length-1)]||{}).topic,
+          total:GUIDED_QUESTIONS.length}:undefined,
         messages:chatHistory.slice(-8)})
     }).then(function(r){return r.json();}).then(function(d){
       if(!d||!d.text)throw new Error('operator_unavailable');return d.text;});
+  }
+  function sendGuided(text,input){
+    var q=GUIDED_QUESTIONS[guided.step];
+    appendCli('runner> '+text);
+    chatHistory.push({role:'user',text:text.slice(0,500)});
+    guided.answers[q.topic]=guided.answers[q.topic]
+      ?guided.answers[q.topic]+' / '+text:text;
+    var finish=function(){chatBusy=false;if(input.focus)input.focus();};
+    /* Short answer: one sharp follow-up, then move on. */
+    if(text.length<15&&!guided.followed){
+      guided.followed=true;
+      appendCli('> Operator: '+q.follow);
+      chatHistory.push({role:'operator',text:q.follow});
+      finish();return;
+    }
+    guided.step++;guided.followed=false;
+    if(guided.step<GUIDED_QUESTIONS.length){
+      var nextQ=GUIDED_QUESTIONS[guided.step];
+      var askNext=function(ack){
+        if(ack)appendCli('> Operator: '+ack);
+        appendCli('> Operator ['+(guided.step+1)+'/'+GUIDED_QUESTIONS.length+']: '+nextQ.q);
+        chatHistory.push({role:'operator',text:nextQ.q});
+        finish();};
+      /* Groq acknowledges/follows up in tone; the client always
+         leads the next structured question. Scripted ack if down. */
+      var acked=false;
+      var timer=setTimeout(function(){if(!acked){acked=true;askNext('Copy that.');}},3500);
+      operatorChatReply().then(function(reply){
+        if(acked)return;acked=true;clearTimeout(timer);
+        chatHistory.push({role:'operator',text:reply});askNext(reply);
+      }).catch(function(){
+        if(acked)return;acked=true;clearTimeout(timer);askNext('Copy that.');});
+      return;
+    }
+    /* Sequence complete: show the summary, save it once PENDING. */
+    guided.done=true;
+    var summary=guidedSummary(guided.answers);
+    appendCli('> Operator: That is the whole picture. Logging it:');
+    summary.details.split('\n').forEach(function(line){appendCli('>   '+line);});
+    guided.saved=true;
+    saveSuggestionPayload(summary).then(function(){
+      appendCli('> [summary saved PENDING for human review]');
+      appendCli('> Operator: Lobby next, Runner. Run.');
+      el('freedSkip').textContent='CONTINUE RIDE ▶';
+      el('freedSkipChat').textContent='CONTINUE RIDE ▶';
+    }).catch(function(){
+      guided.saved=false;
+      appendCli('> [could not save — ship unreachable. Tap FORM, or ride on.]');
+    }).then(finish,finish);
   }
   function sendChat(){
     if(chatBusy)return;
     var input=el('freedChatInput');if(!input)return;
     var text=input.value.replace(/\s+/g,' ').trim();if(!text)return;
     input.value='';chatBusy=true;
+    if(guided&&elevatorCtx&&elevatorCtx.feedback&&!guided.done){
+      sendGuided(text,input);return;}
     appendCli('runner> '+text);
     chatHistory.push({role:'user',text:text.slice(0,500)});
     chatPending=chatPending?chatPending+' '+text:text;
@@ -400,6 +518,7 @@ window.XtrixFreed=(function(){
       context:{floorId:c.floorId,room:c.room,spot:c.spot,runner:c.runner,
         feedbackElevator:!!c.feedback}};
     return saveSuggestionPayload(payload).then(function(d){
+      if(guided)guided.saved=true;
       el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
       msg.textContent=c.feedback
         ?'Heard. PENDING — a human reviews it before anything changes. Lobby next. Run.'
@@ -665,5 +784,6 @@ window.XtrixFreed=(function(){
     /* pure helpers, exported for the runtime tests */
     mergeSave:mergeSave,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
     suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
-    adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML,chatSuggestion:chatSuggestion};
+    adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML,chatSuggestion:chatSuggestion,
+    guidedSummary:guidedSummary,GUIDED_QUESTIONS:GUIDED_QUESTIONS,feedbackAsked:feedbackAsked};
 })();

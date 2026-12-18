@@ -177,15 +177,19 @@ const OPEN=`!document.getElementById('freedTerminal').classList.contains('hidden
      T('feedback ride holds the car',transition&&transition.devRide&&transition.feedbackRide);
      step(30);T('feedback terminal opens for guest',${OPEN});
      T('ctx is SERVERS ride',transition.ctx.feedback&&transition.ctx.floorId===3&&transition.ctx.floorNo===5);
+     T('guided Q1 controls asked',/First: controls/.test(document.getElementById('freedCli').textContent));
+     T('asked flag set on open',JackSave.flag('elevatorFeedbackAsked'));
      document.getElementById('freedTitle').value='Agent too fast';
      document.getElementById('freedDetails').value='Sprint heat bites before I can hide.';
      document.getElementById('freedSubmit').listeners.click[0]();${WAIT}
      T('guest feedback PENDING',/PENDING/.test(document.getElementById('freedFormMsg').textContent));
      document.getElementById('freedSkip').listeners.click[0]();step(30);
      T('skip arrives Lobby L4',!transition&&LV.id===4);
+     resetGame(3);park();beginTransition('elevator',4);
+     T('replay ride never asks again',transition&&!transition.feedbackRide&&!transition.devRide);
    `));
    const op=calls.find(c=>String(c.url).includes('xtrixOperator'));
-   T('operator live payload valid pair',!!op&&op.b.event==='elevator'&&op.b.floorNo===5&&op.b.floorName==='SERVERS');
+   T('guided opening is client-led, no open elevator event',!op||op.b.event!=='elevator');
    const fb=calls.find(c=>c.b.action==='submitElevatorFeedback');
    T('guest submit queued via feedback action',!!fb&&fb.b.context.floorId===3&&fb.b.context.feedbackElevator===true);
   }

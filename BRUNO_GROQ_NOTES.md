@@ -2000,3 +2000,11 @@ pressure, clarity, difficulty, bugs), restates suggestion
 for saved note, no promises. Words only. Deploy next:
 xtrixOperator-only + xtrixFreed-only Cloud Shell, never
 bare. Cliff: check/improve.
+
+## 2026-12-18 06:32 CST - Bruno - v166 elevator once+guided
+D.L.: asked once, Board 1 L3->L4 Lobby only; guided chat.
+Done: persisted asked flag (save, cloud merge), six
+structured Operator questions, follow-up on short
+answers, summary saved PENDING once, partial on skip.
+Freed terminal separate. Deploy xtrixOperator-only for
+guided prompt. Cliff: check/improve. Phone verdict truth.

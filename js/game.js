@@ -321,8 +321,12 @@
        for EVERY player who reaches it, guest or not - not Freed-only.
        Freed developer rides keep opening on any elevator. An explicit
        devRide:false (developer normal-car test) still suppresses it. */
+    /* Asked ONCE (D.L. Dec 18): only this L3->L4 Lobby ride, and
+       never again once asked (answered or skipped) — the flag
+       persists in save. Freed developer rides stay separate. */
     var feedbackRide=kind==='elevator'&&toId===4&&LV.id===3&&
-      !(rideOpts&&rideOpts.devRide===false);
+      !(rideOpts&&rideOpts.devRide===false)&&
+      !(window.JackSave&&JackSave.flag&&JackSave.flag('elevatorFeedbackAsked'));
     var devRide=kind==='elevator'&&
       (((rideOpts&&rideOpts.devRide!=null)?!!rideOpts.devRide&&freedDev():freedDev())||feedbackRide);
     transition={kind:kind,t:0,from:LV,toId:toId,swapped:false,devRide:devRide,feedbackRide:feedbackRide,
@@ -1401,7 +1405,7 @@
     else if(pTerm&&!P.hidden){promptTxt=P.searching?'…':'HOLD HACK';}
     else if(inZone&&!P.hidden){promptTxt='↓ HIDE';}
     else if(!P.hidden&&LV.exit==='elevator'&&freedDev()){promptTxt='ELEVATOR ▶ TERMINAL';}
-    else if(!P.hidden&&LV.exit==='elevator'&&objectiveDone()&&LV.id===3){promptTxt='ELEVATOR ▶ OPERATOR FEEDBACK';}
+    else if(!P.hidden&&LV.exit==='elevator'&&objectiveDone()&&LV.id===3&&!(window.JackSave&&JackSave.flag&&JackSave.flag('elevatorFeedbackAsked'))){promptTxt='ELEVATOR ▶ OPERATOR FEEDBACK';}
     else if(!P.hidden&&LV.exit==='elevator'&&objectiveDone()){promptTxt='ELEVATOR ▶';}
     else if(!P.hidden&&LV.exit==='elevator'&&P.x>LV.elevatorX-160){promptTxt='LIFT LOCKED — FINISH THE FLOOR';}
     else if(!P.hidden&&LV.exit==='phone'){promptTxt='☎ ▶';}

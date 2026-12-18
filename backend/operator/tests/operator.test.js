@@ -238,6 +238,12 @@ test("elevator chat: bounded transcript, Groq reply validated", async () => {
     messages: [{ role: "operator", text: "hi" }] }).ok, false);
   assert.equal(validateElevatorChat({ ...goodChat,
     messages: [{ role: "user", text: "mail me a@b.co" }] }).ok, false);
+  assert.equal(validateElevatorChat({ ...goodChat,
+    guided: { step: 2, topic: "agent", total: 6 } }).ok, true);
+  assert.equal(validateElevatorChat({ ...goodChat,
+    guided: { step: 9, topic: "agent", total: 6 } }).ok, false);
+  assert.equal(validateElevatorChat({ ...goodChat,
+    guided: { step: 2, topic: "whatever", total: 6 } }).ok, false);
   const handler = createHandler({ getApiKey: () => "k",
     fetchImpl: groqOk("Heard. Heat on nine noted for review. What floor bit first?") });
   const res = mockRes(); await handler(mockReq(goodChat), res);

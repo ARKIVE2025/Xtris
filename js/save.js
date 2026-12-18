@@ -4,7 +4,7 @@
 "use strict";
 window.JackSave=(function(){
   var KEY='jackin-save-v1';
-  function defaults(){return {v:1,unlocked:[1],best:{},boards:{},settings:{music:true}};}
+  function defaults(){return {v:1,unlocked:[1],best:{},boards:{},flags:{},settings:{music:true}};}
   /* Completed boards (Act gate): only true flags, sane ids. */
   function cleanBoards(b){
     var out={};
@@ -19,6 +19,14 @@ window.JackSave=(function(){
       if(Number.isInteger(n)&&n>=1&&n<=20&&v&&typeof v==='object'&&
         isFinite(v.time)&&v.time>0&&isFinite(v.score)&&v.score>=0)
         out[n]={time:+v.time,score:+v.score};});
+    return out;
+  }
+  /* One-time flags (e.g. elevator feedback asked once, D.L. Dec 18):
+     only true flags, sane names, survive cloud merge. */
+  function cleanFlags(f){
+    var out={};
+    if(f&&typeof f==='object')Object.keys(f).forEach(function(k){
+      if(/^[a-zA-Z0-9_-]{1,48}$/.test(k)&&f[k]===true)out[k]=true;});
     return out;
   }
   function cleanUnlocked(u){
@@ -38,6 +46,7 @@ window.JackSave=(function(){
       out.unlocked=cleanUnlocked(d.unlocked);
       out.best=cleanBest(d.best);
     out.boards=cleanBoards(d.boards);
+    out.flags=cleanFlags(d.flags);
       if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
       return out;
     }catch(e){return defaults();}
@@ -57,6 +66,7 @@ window.JackSave=(function(){
     out.unlocked=cleanUnlocked(d.unlocked);
     out.best=cleanBest(d.best);
     out.boards=cleanBoards(d.boards);
+    out.flags=cleanFlags(d.flags);
     if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
     data=out;persist();return data;
   }
@@ -88,6 +98,9 @@ window.JackSave=(function(){
     return o==null?!!(data.boards&&data.boards[id]):o;}
   function unlock(id){if(dev())return;
     if(id<=4&&data.unlocked.indexOf(id)<0){data.unlocked.push(id);persist();}}
+  function flag(k){return !!(data.flags&&data.flags[k]);}
+  function setFlag(k){if(dev())return;if(!data.flags)data.flags={};
+    if(data.flags[k])return;data.flags[k]=true;persist();}
   function getSetting(k){return data.settings[k];}
   function setSetting(k,v){data.settings[k]=v;persist();}
   function reset(){data=defaults();persist();}
@@ -98,5 +111,5 @@ window.JackSave=(function(){
   }
   return {data:function(){return data;},isUnlocked:isUnlocked,best:best,
     recordWin:recordWin,unlock:unlock,completeBoard:completeBoard,boardDone:boardDone,getSetting:getSetting,setSetting:setSetting,
-    reset:reset,replace:replace,fmtTime:fmtTime};
+    reset:reset,replace:replace,fmtTime:fmtTime,flag:flag,setFlag:setFlag};
 })();
