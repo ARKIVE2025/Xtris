@@ -447,7 +447,7 @@
         p.focus=Math.min(FOCUS.max,p.focus+FLOW.parryFocus);
         S.combo.count++;S.combo.t=S.combo.window;
         S.combo.best=Math.max(S.combo.best,S.combo.count);
-        S.flowStats.parries++;
+        S.flowStats.parries++;if(S.auto)S.autoStats.parries++;
         attacker.attackName=null;attacker.didHit=true;
         attacker.flowPose='parried';attacker.flowPoseT=.65;
         if(!addStructure(S,attacker,FLOW.parryStructure)){
@@ -616,7 +616,7 @@
     if(S.board4&&!S.flow)return flowBanner(S,
       'FLOW UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
     if(!S.flow)return flowBanner(S,
-      'FLOW OFF — TAP FLOW: OFF TO ENABLE');
+      'FLOW OFF — TAP BASIC TO CYCLE TO FLOW');
     if(e&&p.blocking)return flowBanner(S,
       'BROKEN — RELEASE BLOCK, THEN TAKEDOWN');
     if(e&&p.mode!=='free')return flowBanner(S,
@@ -695,7 +695,7 @@
     if(!canUse()||!S)return false;
     var p=S.player;
     if(S.status!=='fighting'||S.intermission>0){
-      if(name==='flowToggle'||name==='takedown')
+      if(name==='flowToggle'||name==='takedown'||name==='tap')
         return flowBanner(S,S.intermission>0?'WAVE CLEAR — NEXT WAVE INCOMING':
           S.status==='won'?'SIMULATION CLEAR — RESTART TO FIGHT AGAIN':
           'SIMULATION ENDED — RESTART TO FIGHT AGAIN');
@@ -752,7 +752,7 @@
       }
       if(p.mode!=='free'||p.blocking)return false;
       /* FLOW: a strike near a BROKEN enforcer is the takedown */
-      if(S.flow&&brokenInReach(S))return doTakedown(S);
+      if(S.flow&&!(opts&&opts.auto)&&brokenInReach(S))return doTakedown(S);
       flowSwitch(S);
       /* DOWN PUMMEL: if a downed enemy is in reach, a grounded
          normal becomes a stomp instead of whiffing over them. */
@@ -1184,16 +1184,24 @@
       return {mx:0,my:0};
     }
     if(p.mode!=='free')return {mx:0,my:0};
-    if(p.blocking&&p.parryT>0)return {mx:0,my:0,block:true};
-    if(p.blocking)return {mx:0,my:0};
-    /* auto-parry: faced windup about to land */
+    if(p.blocking){
+      /* hold block through the strike: parry window may expire
+         before the hit lands (windup-end +0.07s), normal block
+         must still be up. Release once no threat is swinging. */
+      var swinging=S.enemies.some(function(e){
+        return (e.mode==='windup'||e.mode==='attack')&&
+          Math.abs(e.x-p.x)<=150&&Math.abs(e.y-p.y)<=44;});
+      return swinging?{mx:0,my:0,block:true}:{mx:0,my:0};
+    }
+    /* auto-parry: trigger late enough that the .22 window still
+       covers hit landing (windup t<=.15, hit at t=-.07) */
     var threat=null;
     S.enemies.forEach(function(e){
-      if(e.mode==='windup'&&e.t<=FLOW.parryWindow&&
+      if(e.mode==='windup'&&e.t<=FLOW.parryWindow-.07&&
         Math.abs(e.x-p.x)<=135&&Math.abs(e.y-p.y)<=36)threat=e;});
     if(threat){
       p.face=threat.x>=p.x?1:-1;p.parryT=FLOW.parryWindow;
-      p.blocking=true;S.autoStats.parries++;
+      p.blocking=true;
       return {mx:0,my:0,block:true};
     }
     var best=null,bestD=1e9,broken=null;
@@ -1204,18 +1212,25 @@
       var d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)*2;
       if(d<bestD){bestD=d;best=e;}
     });
-    if(!best){
-      if(broken){p.face=broken.x>=p.x?1:-1;
-        if(S.bannerT<=0){S.banner='BROKEN — TAP TAKEDOWN';S.bannerT=1;}}
-      return {mx:0,my:0};
+    if(broken){
+      /* specials matter: AUTO never takes down. Close to prompt
+         range, face it, hold strikes, pause engage decay. */
+      S.autoEngage=Math.min(3,S.autoEngage+dt);
+      p.face=broken.x>=p.x?1:-1;
+      if(S.bannerT<=0){S.banner='BROKEN — TAP TAKEDOWN';S.bannerT=1;}
+      var bdx=broken.x-p.x,bdy=broken.y-p.y;
+      if(Math.abs(bdx)<=140&&Math.abs(bdy)<=40)return {mx:0,my:0};
+      var bwant=broken.x-p.face*110;
+      return {mx:clamp((bwant-p.x)/60,-1,1),my:clamp(bdy/40,-1,1)};
     }
+    if(!best)return {mx:0,my:0};
     var dx=best.x-p.x,dy=best.y-p.y;
     p.face=dx>=0?1:-1;
     var inRange=Math.abs(dx)<=78&&Math.abs(dy)<=28;
     if(inRange){
       S.autoStats.strikes++;
       /* every 4th auto strike is a kick for variety/structure */
-      action(S,S.autoStats.strikes%4===0?'kick':'punch');
+      action(S,S.autoStats.strikes%4===0?'kick':'punch',{auto:true});
       return {mx:0,my:0};
     }
     S.autoStats.approaches++;
@@ -1320,6 +1335,10 @@
         ev(S,'timebonus',S.player.x,S.player.y-170);}
     }
     if(S.board4){
+      /* cull faded bodies so long Board 4 runs don't accumulate
+         updated/drawn corpses (arena keeps them for wave check) */
+      S.enemies=S.enemies.filter(function(e){
+        return !(e.mode==='dead'&&e.deadT>2);});
       var ph=S.board4.phone;
       if(ph.ringing&&Math.abs(p.x-ph.x)<=58&&
         Math.abs(p.y-ph.y)<=48){
@@ -1496,9 +1515,8 @@
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
       (U.flowLearned?'FLOW ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
         'FLOW unlocks after Board 4 — basic fight here'):
-      'AUTO: TAP TO FIGHT — Runner approaches, aligns, combos and parries · specials are buttons: TAKEDOWN / BURST / GRAB · joystick overrides · FLOW ON: same lane · tap BLOCK as '+
-      'their strike lands to PARRY · BROKEN ring = get close, release '+
-      'BLOCK, tap TAKEDOWN');
+      'AUTO: TAP TO FIGHT — Runner approaches, aligns, combos and parries · specials are buttons: TAKEDOWN / BURST / GRAB · joystick overrides · '+
+      'BROKEN ring = Runner closes in, you tap TAKEDOWN');
     wrap.appendChild(hint);
     var legend=el('div','df-legend',board4?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '+
@@ -1789,8 +1807,11 @@
         setPaused(!U.paused);return;
       }
       if(e.code==='KeyR'&&!e.repeat){restart();return;}
-      /* double-tap dash on keyboard: A/D or arrows, non-repeat only */
-      if(!e.repeat){
+      var autoArena=!board4&&U.S.auto;
+      /* double-tap dash on keyboard: A/D or arrows, non-repeat only.
+         AUTO parity: manual dash/kick/jump/block stay off, same
+         as touch; specials (F/E/L) and V cycle stay live. */
+      if(!e.repeat&&!autoArena){
         var now=Date.now();
         if(e.code==='ArrowLeft'||e.code==='KeyA'){
           if(now-U.lastTap.left<DASH.doubleTap*1000)
@@ -1810,7 +1831,7 @@
       U.keys[e.code]=true;
       if(U.paused||e.repeat)return;
       if(e.code==='KeyJ')doAction('punch');
-      else if(e.code==='KeyK'){
+      else if(e.code==='KeyK'&&!autoArena){
         /* KICK while holding a direction after a grab = throw that
            way; otherwise a heavy kick. */
         if(U.S.player.mode==='holding'){
@@ -1822,7 +1843,7 @@
           doAction('throw',{dir:d});
         }else doAction('kick');
       }
-      else if(e.code==='Space'&&!board4)doAction('jump');
+      else if(e.code==='Space'&&!board4&&!autoArena)doAction('jump');
       else if(e.code==='KeyL'){
         if(U.S.player.mode==='holding'){
           var d2=1;
@@ -1858,7 +1879,7 @@
         right:dx>0||(analog&&U.joy.x>.25),
         up:dy<0||(analog&&U.joy.y<-.25),
         down:dy>0||(analog&&U.joy.y>.25),
-        block:!!(k.ShiftLeft||k.ShiftRight||t.block),
+        block:!(!board4&&U.S.auto)&&!!(k.ShiftLeft||k.ShiftRight||t.block),
         hack:!!(k.KeyE||t.hack)};
     };
     function drain(){drainEvents(U);}

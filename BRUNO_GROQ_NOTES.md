@@ -1910,3 +1910,11 @@ SUGGESTED ORDER IF D.L. APPROVES (each phone-verified)
   from the same base and overwrote each other (audio pass
   `0e92b1b` was clobbered); this section re-appended onto
   current main. Other topics may need the same re-append.
+
+## 2026-12-18 04:48 CST - Bruno - v157 overnight fixes
+Implemented clear overnight findings, Cliff notes preserved.
+AUTO specials now required for takedown; auto-parry timing
+fixed; BROKEN approach+prompt; keyboard parity; Board 4
+corpse cull; save sanitize; queries+SW v157 together.
+Held for D.L.: block-turtle vs Agent, punch poise, clock.
+Cliff: check/improve, phone verdicts still ground truth.

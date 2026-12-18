@@ -114,7 +114,7 @@ LEVELS.forEach(L=>{
     L.startX===220&&L.escapeX===64&&exit>L.world-120&&exit-L.startX>3500);
   T('B1 F'+L.id+' 5-6 hides, spacing kept',hides.length>=5&&hides.length<=6&&
     gaps(hides).every(g=>g>=450&&g<=850)&&hides[0]-L.startX<=600&&exit-hides[hides.length-1]<=500);
-  T('B1 F'+L.id+' 7 people, no duplicates added',L.workers===7);
+  T('B1 F'+L.id+' 10 people, no duplicates added',L.workers===10);
 });
 T('B1 cameras/terminals scaled so Trace is not easier',
   LEVELS.map(L=>L.terminals.length+'/'+L.cameras.length).join(' ')==='4/3 4/4 4/3 3/3');

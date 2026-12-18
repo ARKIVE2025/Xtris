@@ -122,7 +122,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
     collect('guest',await run(s,`
       T('guest not freed',!XtrixFreed.isFreed()&&!XtrixFreed.developerMode());
       gameRunning=true;resetGame(1);
-      T('floor1',LV.id===1&&workers.length===7);
+      T('floor1',LV.id===1&&workers.length===10);
       clearFloor1();T('keycard',P.hasObj);
       park();P.x=LV.elevatorX;step(1);
       T('guest elevator is the old 3s ride',transition&&transition.dur===3.0&&!transition.devRide);

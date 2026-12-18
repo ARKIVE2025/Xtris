@@ -115,7 +115,7 @@ function make(opts={}){
   const body=new El('body'),head=new El('head');
   const mk=(tag,id,cls,parent,text)=>{const e=new El(tag);if(id)e.id=id;
     if(cls)e.className=cls;if(text!=null)e._text=text;(parent||body).appendChild(e);return e};
-  mk('span','titleVersion',null,body,'v134');
+  mk('span','titleVersion',null,body,'v157');
   ['runnerSelect','levelSelect'].forEach(id=>mk('div',id));
   ['board2Btn','board3Btn'].forEach(id=>mk('button',id));
   mk('div','devFloorSelect','hidden');
@@ -160,7 +160,7 @@ function make(opts={}){
     dispatchEvent:e=>{if(e.type==='xtrix-save')flags.saveEvents++;
       (winL[e.type]||[]).slice().forEach(f=>f(e));return true},
     confirm:()=>flags.confirm,location:{reload:()=>flags.reloads++},
-    caches:{keys:async()=>['jack-in-v134']},
+    caches:{keys:async()=>['jack-in-v157']},
     localStorage:{getItem:k=>k in store?store[k]:null,
       setItem:(k,v)=>store[k]=String(v),removeItem:k=>delete store[k]},
     XtrixIntro:{},XtrixBoard2Art:{},
@@ -205,16 +205,16 @@ function make(opts={}){
 /* ================= static: version, cache, CSS, backend ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   devSrc=read('js/devtools.js'),freedSrc=read('js/freed.js');
-T('v133 on title and intro',idx.includes('id="titleVersion">v134<')&&
-  idx.includes('VERSION v134'));
-T('v133 cache',sw.includes("var CACHE='jack-in-v134'"));
+T('v133 on title and intro',idx.includes('id="titleVersion">v157<')&&
+  idx.includes('VERSION v157'));
+T('v133 cache',sw.includes("var CACHE='jack-in-v157'"));
 T('devtools precached',sw.includes("'js/devtools.js'"));
 T('devtools v133 and loads after freed',
-  idx.indexOf('js/freed.js?v=134')>=0&&
-  idx.indexOf('js/freed.js?v=134')<idx.indexOf('js/devtools.js?v=134'));
+  idx.indexOf('js/freed.js?v=157')>=0&&
+  idx.indexOf('js/freed.js?v=157')<idx.indexOf('js/devtools.js?v=157'));
 T('changed boards v133',['game','main','board2','board2-illusion','board3',
   'save','capabilities','characters','story']
-  .every(f=>idx.includes('js/'+f+'.js?v=134')));
+  .every(f=>idx.includes('js/'+f+'.js?v=157')));
 T('phone buttons 46px, never under 44',/\.dev-btn\{min-height:46px/.test(css)&&
   /max-height:480px\)\{\.dev-btn\{min-height:44px/.test(css)&&
   /\.dev-fab\{[^}]*min-height:44px/.test(css));
@@ -376,10 +376,10 @@ T('overlay groups',eq(all(g.dev()).filter(e=>e.tagName==='H3').map(e=>e._text),
 }
 { const diag=all(g.dev()).find(e=>e._cls.has('dev-diag'))._text;
   T('diagnostics: version, board, screen, DPR, orientation, SW, cache',
-    diag.includes('Version v133')&&diag.includes('Board 1')&&
+    diag.includes('Version v157')&&diag.includes('Board 1')&&
     diag.includes('Screen 900×400')&&diag.includes('DPR 2')&&
     diag.includes('landscape')&&diag.includes('controlling this page')&&
-    diag.includes('Cache: jack-in-v134'));
+    diag.includes('Cache: jack-in-v157'));
   T('diagnostics: real flags, FASTER RUN locked',
     diag.includes('Board 1 not complete')&&diag.includes('Chair done: files')&&
     diag.includes('THROW+')&&diag.includes('FASTER RUN locked')&&
@@ -422,7 +422,7 @@ for(const [n,tag] of [[1,'L1 · OFFICE'],[2,'L2 · SECURITY'],[3,'L3 · SERVERS'
     !g.id('phaseIn')._cls.has('hidden')&&g.id('tracePct')._text==='80%');
   g.step(4);
   T('Board 1 floor '+n+' actually runs and renders',
-    g.sb.gameRunning&&g.sb.LV.id===n&&g.sb.workers.length===7&&!!g.sb.P&&!!g.sb.A);
+    g.sb.gameRunning&&g.sb.LV.id===n&&g.sb.workers.length===10&&!!g.sb.P&&!!g.sb.A);
 }
 T('fresh preset did not stop a lobby jump, real save untouched',
   g.unchanged()&&g.flags.saveEvents===0);

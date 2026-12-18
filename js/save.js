@@ -12,6 +12,22 @@ window.JackSave=(function(){
       var n=Number(k);if(Number.isInteger(n)&&n>=1&&n<=20&&b[k]===true)out[n]=true;});
     return out;
   }
+  function cleanBest(b){
+    var out={};
+    if(b&&typeof b==='object')Object.keys(b).forEach(function(k){
+      var n=Number(k),v=b[k];
+      if(Number.isInteger(n)&&n>=1&&n<=20&&v&&typeof v==='object'&&
+        isFinite(v.time)&&v.time>0&&isFinite(v.score)&&v.score>=0)
+        out[n]={time:+v.time,score:+v.score};});
+    return out;
+  }
+  function cleanUnlocked(u){
+    var out=[];
+    if(Array.isArray(u))u.forEach(function(n){
+      if(Number.isInteger(n)&&n>=1&&n<=4&&out.indexOf(n)<0)out.push(n);});
+    if(out.indexOf(1)<0)out.push(1);
+    return out;
+  }
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
@@ -19,9 +35,8 @@ window.JackSave=(function(){
       var d=JSON.parse(raw);
       if(!d||typeof d!=='object')return defaults();
       var out=defaults();
-      if(Array.isArray(d.unlocked))out.unlocked=d.unlocked.filter(function(n){return typeof n==='number'&&n>0;});
-      if(out.unlocked.indexOf(1)<0)out.unlocked.push(1);
-      if(d.best&&typeof d.best==='object')out.best=d.best;
+      out.unlocked=cleanUnlocked(d.unlocked);
+      out.best=cleanBest(d.best);
     out.boards=cleanBoards(d.boards);
       if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
       return out;
@@ -39,9 +54,8 @@ window.JackSave=(function(){
   function replace(d){
     if(!d||typeof d!=='object')return data;
     var out=defaults();
-    if(Array.isArray(d.unlocked))out.unlocked=d.unlocked.filter(function(n){return typeof n==='number'&&n>0&&n<=4;});
-    if(out.unlocked.indexOf(1)<0)out.unlocked.push(1);
-    if(d.best&&typeof d.best==='object')out.best=d.best;
+    out.unlocked=cleanUnlocked(d.unlocked);
+    out.best=cleanBest(d.best);
     out.boards=cleanBoards(d.boards);
     if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
     data=out;persist();return data;
@@ -78,7 +92,7 @@ window.JackSave=(function(){
   function setSetting(k,v){data.settings[k]=v;persist();}
   function reset(){data=defaults();persist();}
   function fmtTime(s){
-    if(s==null||!isFinite(s))return '--:--';
+    if(s==null||!isFinite(s)||s<0)return '--:--';
     var m=Math.floor(s/60),r=Math.floor(s%60);
     return m+':'+(r<10?'0':'')+r;
   }

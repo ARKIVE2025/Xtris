@@ -1185,3 +1185,18 @@ No code/version/SW change. Findings for D.L.'s decision.
   from the same base and overwrote each other (audio pass
   `0e92b1b` was clobbered); this section re-appended onto
   current main. Other topics may need the same re-append.
+
+## v157 - 2026-12-18 - overnight clear fixes (Bruno)
+D.L. begin 04:48. AUTO: no auto-takedown (auto strike path
+bypasses broken conversion, specials matter), auto-parry
+trigger t<=.15 + block held through strike, parries counted
+only when landed, AUTO closes to BROKEN and prompts instead
+of ignoring/fighting on. Hint/banner text fixed (BASIC cycle),
+keyboard parity in AUTO (K/Space/dash/Shift off, specials
+live), intermission TAP banner. Cache-bust queries ?v=157
+with SW jack-in-v157 together. Board 4 dead bodies culled
+deadT>2. save.js cleanBest/cleanUnlocked sanitize corrupt
+best/unlocked, fmtTime negative guard. Stale-test sweep:
+dev-fight 228/228, devtools 197/197, board3-npcs/sprint/
+decoy/fpv/freed green. Held design calls: block-turtle vs
+Agent, punch poise, Board 4 clock. Phone verdict required.
