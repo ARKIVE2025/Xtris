@@ -218,11 +218,17 @@
   document.addEventListener('pointerdown',function(e){
     var b=e.target&&e.target.closest?e.target.closest('button'):null;
     if(!b)return;
+    /* v149 (D.L.): no button-press sounds during gameplay.
+       Touch controls (Boards 1/3 + illusion: move/run/search/
+       CODE/HIDE/THROW), fight controls (Board 4 pad + actions),
+       and in-game HUD pause/restart/exit are silent on press.
+       Event sounds still fire from game messages (NOISE/HIDDEN/
+       CODE VISION), landed punch/kick impacts unchanged, and
+       menu buttons keep the click. */
+    if(b.closest&&b.closest('.touch-controls,.df-controls'))return;
+    if(/^(pauseBtn|b3PauseBtn|b3RestartBtn|b3ExitBtn)$/.test(b.id))return;
     if(b.hasAttribute('data-jackin'))FX.jackin();
-    else if(b.id==='tT')FX.throwFx();
-    else if(b.id==='tH')FX.hide();
-    else if(b.id==='tC')FX.code();
-    else if(!/^(tL|tR|tSpr|tS)$/.test(b.id))FX.click();
+    else FX.click();
   },true);
 
   /* ---------- settings UI ---------- */

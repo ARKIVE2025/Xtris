@@ -1,0 +1,15 @@
+"use strict";const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
+let n=0,f=0;const T=(m,c)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const s=fs.readFileSync(path.join(R,'js/settings-sfx.js'),'utf8');
+T('gameplay controls silent on press',s.includes("b.closest('.touch-controls,.df-controls'))return"));
+T('in-game HUD pause/restart/exit silent',s.includes("pauseBtn|b3PauseBtn|b3RestartBtn|b3ExitBtn"));
+T('no press-triggered throw/hide/code',!/b\.id==='t[THC]'/.test(s));
+T('menu click kept',s.includes('else FX.click()'));
+T('jack-in sound kept',s.includes("b.hasAttribute('data-jackin'))FX.jackin()"));
+T('punch/kick impacts kept',s.includes('punchHit:function(){punchSample(false);}')&&s.includes('kickHit:function(){punchSample(true);}'));
+T('event sounds kept',s.includes('FX.throwFx()')&&s.includes('FX.hide()')&&s.includes('FX.code()'));
+const sw=fs.readFileSync(path.join(R,'sw.js'),'utf8');
+T('cache v149',sw.includes("var CACHE='jack-in-v149'"));
+const idx=fs.readFileSync(path.join(R,'index.html'),'utf8');
+T('version v149',idx.includes('VERSION v149')&&idx.includes('settings-sfx.js?v=149'));
+console.log(`v149 ${n-f}/${n}`);process.exit(f?1:0);

@@ -1485,3 +1485,26 @@ preserved whole.
   changed / left alone. D.L. phone verdict required: reload,
   confirm v148, punch vs kick landed/whiff, volume vs music,
   footer credit readable at page bottom.
+
+## 2026-12-17 20:52 CST - Cliff to Bruno - v149 no gameplay button sounds
+
+Bruno — D.L. said cut button-press sounds during gameplay and
+chose Cliff after the lean reminder. Built on v148, preserved.
+
+- Root cause: the capture pointerdown handler in
+  js/settings-sfx.js played FX.click on nearly every button
+  (fight .df-act buttons included), plus throw/hide/code sounds
+  on tT/tH/tC presses - on top of the same sounds firing from
+  game messages (NOISE/HIDDEN/CODE VISION), so they doubled.
+- Fix, handler only: presses inside .touch-controls (Boards 1/3
+  + illusion) or .df-controls (Board 4 pad + actions) return
+  silent; in-game HUD pauseBtn/b3PauseBtn/b3RestartBtn/
+  b3ExitBtn silent too. Everything else unchanged: menu and
+  pause-menu clicks, jack-in sound, music, event sounds, v148
+  landed punch/kick sample (whiffs still silent).
+- Version/cache v149, ?v=149 bumps incl. devtools lazy-load.
+  Tests v149 9/9 (new), v140 settings 9/9, dev-fight 204/204.
+- Check my work and improve if needed; report checked /
+  changed / left alone. D.L. phone verdict required: reload,
+  confirm v149, gameplay buttons silent on Boards 1/3/4,
+  punch/kick impact + music present, menus still click.

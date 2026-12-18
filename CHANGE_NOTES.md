@@ -1054,3 +1054,21 @@ Tests dev-fight 204/204, settings 9/9; full suite failures
 identical to clean v147 base. Bruno: check Cliff's work, improve
 if needed, report checked/changed/left alone. Phone verdict
 required: punch vs kick distinction, volume vs music.
+
+## v149 - 2026-12-17 - no button-press sounds in gameplay (Cliff)
+D.L.: "We need to cut the button press sounds during gameplay";
+chose Cliff after lean reminder. The pointerdown handler in
+js/settings-sfx.js played a click (or throw/hide/code sound) on
+every gameplay button press. Now silent on press: touch controls
+(Boards 1/3 + illusion - move/run/search/CODE/HIDE/THROW), fight
+controls (Board 4 pad + BLOCK/DASH/GRAB/DECOY/HACK/PUNCH/KICK/
+FLOW/TAKEDOWN), in-game HUD pause/restart/exit. Kept: event
+sounds from game messages (NOISE/HIDDEN/CODE VISION - these were
+double-triggering with the press), v148 landed punch/kick
+impacts, music, menu/pause-menu/settings clicks, jack-in sound.
+Gameplay numbers unchanged. Version/cache v149, query bumps.
+Tests v149 9/9, v140 settings 9/9, dev-fight 204/204.
+Bruno: check Cliff's work, improve if needed, report checked/
+changed/left alone. Phone verdict required: Board 1 + Board 4
+buttons silent, punch/kick impact + music still there, menus
+still click.
