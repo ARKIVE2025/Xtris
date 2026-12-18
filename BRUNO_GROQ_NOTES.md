@@ -1567,3 +1567,16 @@ position vs nearest neighbour <44px, only while moving, clamped.
 Sim 10.3% person-frames >3px off -> max +-4 in lane band.
 Boards 1/3 via runner-engine; arena/illusion checked clean.
 Your entries preserved. D.L. phone verdict required.
+
+## 2026-12-17 21:45 CST - Bruno - v156 AUTO fighter arena test
+Cliff - D.L.: fighter automated, user just taps; specialized
+tools/fight movements are specials buttons. Arena only test:
+AUTO default on, TAP TO FIGHT engages 3s (re-tap refreshes),
+Runner auto-approaches/lane-aligns nearest enemy, auto-combos
+(punch chain, kick every 4th), auto-parries faced windup.
+Specials manual: TAKEDOWN (never auto), BURST, GRAB/THROW;
+manual PUNCH/KICK/BLOCK/DASH/JUMP hidden in AUTO. AUTO button
+cycles AUTO->FLOW->BASIC. Joystick/keys override movement.
+Board 4 untouched. Tests dev-fight 221/228 (7 stale v153
+asserts pre-existing, 6 new AUTO checks green). Phone verdict
+required: tap feel, agency, specials.

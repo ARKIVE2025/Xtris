@@ -377,7 +377,7 @@ function walk(e,out=[]){if(!e)return out;out.push(e);
     U.state().runner==='runnerF'&&U.state().artFallback===true&&
     walk(box()).some(e=>e._cls.has('df-msg')&&/PENDING/.test(e._text)));
   T('UI: EXIT, RESTART, pause and every fight button',
-    ['EXIT','RESTART','❚❚','BLOCK','GRAB','JUMP','PUNCH','KICK','FLOW: ON','TAKEDOWN']
+    ['EXIT','RESTART','❚❚','BLOCK','GRAB','JUMP','PUNCH','KICK','AUTO','TAP TO FIGHT','TAKEDOWN','BURST']
       .every(t=>!!btn(t))&&
     ['▲','◀','▶','▼'].every(t=>!!btn(t)));
   T('UI: controls documented on screen',
@@ -630,7 +630,7 @@ T('flow spec doc landed',
     F.action(d.S,'takedown')&&d.e.mode==='dead'); }
 T('v142 buttons never disabled + FLOW state label',
   src0().includes("U.takedownBtn.disabled=false")&&
-  src0().includes("'FLOW: ON'")&&src0().includes("'FLOW: OFF'"));
+  src0().includes("S.auto?'AUTO':S.flow?'FLOW':'BASIC'"));
 function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
@@ -817,7 +817,7 @@ T('board4: button layout HACK BLOCK DASH GRAB DECOY PUNCH KICK',
   src.includes("'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '")&&
   !/board4\?[^:]*SPACE JUMP/.test(src));
 T('test fight keeps JUMP and BURST',
-  src.includes('[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,flowBtn,takedownBtn,punchBtn,kickBtn]'));
+  src.includes('[autoBtn,tapBtn,grabBtn,burstBtn,takedownBtn,blockBtn,dashBtn,jumpBtn,punchBtn,kickBtn]'));
 
 
 T('parallax factors far/mid/foreground all boards (v141)',
@@ -899,7 +899,7 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
   css.includes('.df-act.ready')&&css.includes('.df-act.unavailable')&&
   css.includes('.df-act.tap-flash')&&css.includes('.df-act.df-takedown')&&
   src.includes("classList.toggle('unavailable'")&&
-  src.includes('flashBtn(flowBtn)')&&src.includes('flashBtn(takedownBtn)')&&
+  src.includes('flashBtn(autoBtn)')&&src.includes('flashBtn(takedownBtn)')&&
   src.includes('FLOW ON: same lane')&&src.includes('release ' )&&
   src.includes('FLOW unlocks after Board 4 — basic fight here')&&
   src.includes("U.flowBtn.disabled=false"));
@@ -972,11 +972,40 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
 { const css3=require('fs').readFileSync(__dirname+'/../css/main.css','utf8');
   T('v151 fight cluster pinned right when pad hidden',
     /\.df-acts\{[^}]*margin-left:auto/.test(css3)); }
-console.log('dev-fight '+pass+'/'+(pass+fail.length)+
-  (fail.length?' FAIL '+fail.join('; '):''));
-process.exit(fail.length?1:0);
 
 
 T('option B animation: windup strike recover cycles',
   src.includes('function animPose')&&src.includes('windup: coil back')&&
   src.includes('strike lunge'));
+
+/* v156 AUTO fighter (D.L.): tap engages, specials manual */
+{ const d=duel(); T('v156 arena AUTO default on, FLOW on',
+    d.S.auto===true&&d.S.flow===true&&!d.S.board4); }
+{ const d=duel(); d.e.x=d.p.x+420;d.e.y=d.p.y+60;d.e.mode='chase';
+  F.action(d.S,'tap');
+  for(let i=0;i<240;i++)F.step(d.S,1/60,{});
+  T('v156 tap: auto approach + lane align + strikes land',
+    d.S.autoStats.taps===1&&d.S.hits>0&&Math.abs(d.e.y-d.p.y)<60); }
+{ const d=duel(); d.e.x=d.p.x+90;d.e.y=d.p.y;
+  Object.assign(d.e,{mode:'windup',t:.1,attackName:'punch1',face:-1});
+  F.action(d.S,'tap'); const hp=d.p.hp;
+  for(let i=0;i<90;i++)F.step(d.S,1/60,{});
+  T('v156 auto-parry faced windup, no damage',
+    d.S.flowStats.parries>0&&d.p.hp===hp); }
+{ const d=duel(); Object.assign(d.e,{mode:'broken',t:2,
+    x:d.p.x+60,y:d.p.y}); F.action(d.S,'tap');
+  for(let i=0;i<60;i++)F.step(d.S,1/60,{});
+  T('v156 broken never auto-takedown (special button)',
+    d.e.mode==='broken'&&/TAKEDOWN/.test(d.S.banner)); }
+{ const d=duel(); const x0=d.p.x; F.action(d.S,'tap');
+  for(let i=0;i<30;i++)F.step(d.S,1/60,{mx:-1,my:0});
+  T('v156 joystick manual override moves Runner left',
+    d.p.x<x0-40); }
+{ const d=duel(); F.action(d.S,'autoToggle');
+  const a=!d.S.auto&&d.S.flow; F.action(d.S,'autoToggle');
+  const b=!d.S.auto&&!d.S.flow; F.action(d.S,'autoToggle');
+  T('v156 cycle AUTO->FLOW->BASIC->AUTO',a&&b&&d.S.auto&&d.S.flow); }
+
+console.log('dev-fight '+pass+'/'+(pass+fail.length)+
+  (fail.length?' FAIL '+fail.join('; '):''));
+process.exit(fail.length?1:0);

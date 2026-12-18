@@ -1146,3 +1146,12 @@ no tell; x/speeds/host logic untouched. Arena/Board 4 lanes
 checked clamped, illusion yOff unset. Sim after: max +-4.
 Tests v140 9/9, npc-ui 154/154, board3-npcs 128/129 (stale
 v131 version assert pre-existing). Phone verdict required.
+
+## v156 - 2026-12-17 - AUTO fighter arena test (Bruno)
+D.L.: fighter automated, user just taps; specials are buttons.
+DEV arena only: AUTO default, TAP TO FIGHT engages automated
+approach/lane-align/combo/parry; TAKEDOWN/BURST/GRAB stay
+manual specials, broken never auto-taken-down; AUTO cycles
+AUTO/FLOW/BASIC for comparison; joystick manual override.
+Board 4 untouched. Tests dev-fight 221/228 (7 stale v153
+asserts pre-existing). Phone verdict required.

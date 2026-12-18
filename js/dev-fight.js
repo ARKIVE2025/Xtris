@@ -304,6 +304,10 @@
          opts.flow===false; Board 4 only when learned in the
          Chair (opts.flow===true passed by open()). */
       flow:opts.board4?opts.flow===true:opts.flow!==false,
+      /* AUTO fighter test (v156, D.L.): arena only, default on.
+         Tap engages; specials stay manual buttons. */
+      auto:!opts.board4&&opts.auto!==false,autoEngage:0,
+      autoStats:{taps:0,strikes:0,parries:0,approaches:0},
       flowLearned:opts.flowLearned===true||opts.flow===true,
       flowStats:{parries:0,breaks:0,takedowns:0,switches:0,
         envThrows:0,guardBreaks:0},
@@ -698,10 +702,27 @@
       return false;
     }
     if(S.board4)S.board4.hacking=false;
+    if(name==='autoToggle'){
+      if(S.board4)return flowBanner(S,'AUTO IS ARENA TEST ONLY');
+      /* cycle AUTO -> FLOW -> BASIC -> AUTO for comparison */
+      if(S.auto){S.auto=false;S.flow=true;S.autoEngage=0;
+        S.banner='FLOW — MANUAL FIGHT';}
+      else if(S.flow){S.flow=false;S.banner='BASIC — MANUAL FIGHT';}
+      else{S.auto=true;S.flow=true;
+        S.banner='AUTO — TAP TO FIGHT, SPECIALS ARE BUTTONS';}
+      S.bannerT=1.4;ev(S,'flowToggle',p.x,p.y-140);return true;
+    }
+    if(name==='tap'){
+      if(S.board4)return false;
+      S.auto=true;S.flow=true;S.autoEngage=3;
+      S.autoStats.taps++;
+      S.banner='AUTO FIGHT';S.bannerT=.7;
+      ev(S,'flowToggle',p.x,p.y-140);return true;
+    }
     if(name==='flowToggle'){
       if(S.board4&&!S.flow&&!S.flowLearned)return flowBanner(S,
         'FLOW UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
-      S.flow=!S.flow;
+      S.auto=false;S.autoEngage=0;S.flow=!S.flow;
       S.banner=S.flow?'FLOW ON — BREAK STRUCTURE, THEN TAKEDOWN':
         'FLOW OFF — BASIC FIGHT';S.bannerT=1.25;
       ev(S,'flowToggle',p.x,p.y-140);
@@ -1141,6 +1162,67 @@
         e.moving?'walk':'idle';
     });
   }
+  /* AUTO fighter (v156): while engaged, Runner approaches and
+     lane-aligns to nearest enemy, auto-combos in range, and
+     auto-parries a faced windup about to land. Specials
+     (TAKEDOWN/BURST/GRAB/DECOY) stay manual; a broken enemy is
+     never auto-taken-down. Joystick/keys override movement. */
+  function autoControl(S,dt,input){
+    if(!S.auto||S.board4||S.autoEngage<=0)return input;
+    S.autoEngage=Math.max(0,S.autoEngage-dt);
+    var p=S.player;
+    var mx=(typeof input.mx==='number')?input.mx:
+      (input.right?1:0)-(input.left?1:0);
+    var my=(typeof input.my==='number')?input.my:
+      (input.down?1:0)-(input.up?1:0);
+    if(Math.abs(mx)>.25||Math.abs(my)>.25)return input; /* manual override */
+    if(p.mode==='attack'){
+      /* buffer next combo hit like a tap through */
+      if(p.attack&&p.attack.combo&&p.attack.combo<3&&
+        p.attack.t>=p.attack.hitAt&&!p.buffer){
+        p.buffer='punch';S.autoStats.strikes++;}
+      return {mx:0,my:0};
+    }
+    if(p.mode!=='free')return {mx:0,my:0};
+    if(p.blocking&&p.parryT>0)return {mx:0,my:0,block:true};
+    if(p.blocking)return {mx:0,my:0};
+    /* auto-parry: faced windup about to land */
+    var threat=null;
+    S.enemies.forEach(function(e){
+      if(e.mode==='windup'&&e.t<=FLOW.parryWindow&&
+        Math.abs(e.x-p.x)<=135&&Math.abs(e.y-p.y)<=36)threat=e;});
+    if(threat){
+      p.face=threat.x>=p.x?1:-1;p.parryT=FLOW.parryWindow;
+      p.blocking=true;S.autoStats.parries++;
+      return {mx:0,my:0,block:true};
+    }
+    var best=null,bestD=1e9,broken=null;
+    S.enemies.forEach(function(e){
+      if(e.mode==='broken'){broken=e;return;}
+      if(!vulnerable(e)&&e.mode!=='down')return;
+      if(e.z>20)return;
+      var d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)*2;
+      if(d<bestD){bestD=d;best=e;}
+    });
+    if(!best){
+      if(broken){p.face=broken.x>=p.x?1:-1;
+        if(S.bannerT<=0){S.banner='BROKEN — TAP TAKEDOWN';S.bannerT=1;}}
+      return {mx:0,my:0};
+    }
+    var dx=best.x-p.x,dy=best.y-p.y;
+    p.face=dx>=0?1:-1;
+    var inRange=Math.abs(dx)<=78&&Math.abs(dy)<=28;
+    if(inRange){
+      S.autoStats.strikes++;
+      /* every 4th auto strike is a kick for variety/structure */
+      action(S,S.autoStats.strikes%4===0?'kick':'punch');
+      return {mx:0,my:0};
+    }
+    S.autoStats.approaches++;
+    var wantX=best.x-p.face*64;
+    return {mx:clamp((wantX-p.x)/60,-1,1),
+      my:clamp(dy/40,-1,1)};
+  }
   function substep(S,dt,input){
     S.time+=dt;
     S.bannerT=Math.max(0,S.bannerT-dt);
@@ -1157,6 +1239,7 @@
     S.attackGap=Math.max(0,S.attackGap-dt);
     S.enemies.forEach(function(e){e.flowPoseT=Math.max(0,(e.flowPoseT||0)-dt);});
     var kdBefore=S.knockdowns;
+    input=autoControl(S,dt,input);
     updatePlayer(S,dt,input);
     if(S.board4)updateDecoy(S,dt);
     if(S.board4){
@@ -1413,7 +1496,7 @@
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
       (U.flowLearned?'FLOW ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
         'FLOW unlocks after Board 4 — basic fight here'):
-      'Drag left thumb to move · FLOW ON: same lane · PUNCH/KICK fill STRUCTURE · tap BLOCK as '+
+      'AUTO: TAP TO FIGHT — Runner approaches, aligns, combos and parries · specials are buttons: TAKEDOWN / BURST / GRAB · joystick overrides · FLOW ON: same lane · tap BLOCK as '+
       'their strike lands to PARRY · BROKEN ring = get close, release '+
       'BLOCK, tap TAKEDOWN');
     wrap.appendChild(hint);
@@ -1423,7 +1506,7 @@
       'HOLD E HACK · P PAUSE · R RESTART':
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · '+
       'L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · '+
-      'DOUBLE-TAP DASH · F BURST · V FLOW/BASIC · P PAUSE · R RESTART');
+      'DOUBLE-TAP DASH · F BURST · V AUTO/FLOW/BASIC · P PAUSE · R RESTART');
     legend.setAttribute('aria-hidden','true');
     wrap.appendChild(legend);
     var rotate=el('div','df-rotate');rotate.setAttribute('aria-hidden','true');
@@ -1467,12 +1550,14 @@
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
     var flowBtn=btn('df-act df-flow','FLOW','Toggle FLOW capability prototype / basic fight');
     var takedownBtn=btn('df-act df-takedown','TAKEDOWN','Takedown — finish a structure-broken enforcer');
+    var tapBtn=btn('df-act df-main df-tap','TAP TO FIGHT','Tap — automated fighter engages');
+    var autoBtn=btn('df-act df-flow','AUTO','Cycle AUTO / FLOW / BASIC');
     /* Board 4 layout (D.L. Dec 16): HACK BLOCK DASH GRAB DECOY
        PUNCH KICK - no JUMP, no BURST. Test fight unchanged. */
     (board4?(U.flowLearned?
         [hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,takedownBtn,punchBtn,kickBtn]:
         [hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn])
-      :[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,flowBtn,takedownBtn,punchBtn,kickBtn])
+      :[autoBtn,tapBtn,grabBtn,burstBtn,takedownBtn,blockBtn,dashBtn,jumpBtn,punchBtn,kickBtn])
       .forEach(function(b){acts.appendChild(b);});
     controls.appendChild(acts);
     wrap.appendChild(controls);
@@ -1492,7 +1577,8 @@
     U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;
     U.burstBtn=board4?null:burstBtn;
-    U.flowBtn=board4?null:flowBtn;
+    U.flowBtn=board4?null:autoBtn;U.tapBtn=board4?null:tapBtn;
+    U.manualBtns=board4?[]:[blockBtn,dashBtn,jumpBtn,punchBtn,kickBtn];
     U.takedownBtn=(board4&&!U.flowLearned)?null:takedownBtn;
     U.decoyBtn=board4?decoyBtn:null;
     U.hackBtn=board4?hackBtn:null;
@@ -1681,8 +1767,10 @@
       if(root.setTimeout)root.setTimeout(function(){
         b.classList.remove('tap-flash');},190);
     }
-    if(!board4)bindTap(flowBtn,function(){flashBtn(flowBtn);
-      doAction('flowToggle');paintHud(U);});
+    if(!board4){bindTap(autoBtn,function(){flashBtn(autoBtn);
+      doAction('autoToggle');paintHud(U);});
+      bindTap(tapBtn,function(){flashBtn(tapBtn);
+        doAction('tap');paintHud(U);});}
     if(!board4||U.flowLearned)bindTap(takedownBtn,function(){
       flashBtn(takedownBtn);doAction('takedown');paintHud(U);});
     bindTap(grabBtn,function(){
@@ -1715,7 +1803,8 @@
         }
       }
       if(e.code==='KeyF'&&!e.repeat&&!board4){doAction('burst');return;}
-      if(e.code==='KeyV'&&!e.repeat&&!board4){doAction('flowToggle');paintHud(U);return;}
+      if(e.code==='KeyV'&&!e.repeat&&!board4){doAction('autoToggle');paintHud(U);return;}
+      if(e.code==='KeyJ'&&!e.repeat&&!board4&&U.S.auto){doAction('tap');return;}
       if(e.code==='KeyE'&&!e.repeat&&!board4){doAction('takedown');return;}
       if(e.code==='KeyT'&&!e.repeat&&board4){doAction('decoy');return;}
       U.keys[e.code]=true;
@@ -1928,11 +2017,15 @@
         U.hackBtn.classList.toggle('ready',aligned);
         U.hackBtn.classList.toggle('unavailable',!aligned);
       }
-    }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT · '+(S.flow?'FLOW':'BASIC');
+    }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT · '+
+      (S.auto?'AUTO':S.flow?'FLOW':'BASIC');
+    if(U.manualBtns)U.manualBtns.forEach(function(b){
+      b.style.display=S.auto?'none':'';});
+    if(U.tapBtn)U.tapBtn.style.display=S.auto?'':'none';
     if(U.flowBtn){U.flowBtn.disabled=false;
-      U.flowBtn.textContent=S.flow?'FLOW: ON':'FLOW: OFF';
-      U.flowBtn.classList.toggle('ready',!!S.flow);
-      U.flowBtn.classList.toggle('unavailable',!S.flow);}
+      U.flowBtn.textContent=S.auto?'AUTO':S.flow?'FLOW':'BASIC';
+      U.flowBtn.classList.toggle('ready',!!(S.auto||S.flow));
+      U.flowBtn.classList.toggle('unavailable',!(S.auto||S.flow));}
     if(U.takedownBtn){
       var ready=S.flow&&S.enemies.some(function(e){
         return e.mode==='broken'&&
