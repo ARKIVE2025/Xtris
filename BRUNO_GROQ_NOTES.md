@@ -1918,3 +1918,11 @@ fixed; BROKEN approach+prompt; keyboard parity; Board 4
 corpse cull; save sanitize; queries+SW v157 together.
 Held for D.L.: block-turtle vs Agent, punch poise, clock.
 Cliff: check/improve, phone verdicts still ground truth.
+
+## 2026-12-18 04:57 CST - Bruno - v158 Board 4 Agent arrival
+D.L.: Agent did not appear on timer out. Root cause was
+spawn distance/direction (820px, off-screen/behind), not
+the timer - sim showed phase/timer correct. Now visible
+intercept + Agent attack priority + entrance tell +
+off-screen arrow. Cliff: check/improve. Phone verdict
+ground truth.

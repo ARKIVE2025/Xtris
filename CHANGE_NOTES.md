@@ -1200,3 +1200,20 @@ best/unlocked, fmtTime negative guard. Stale-test sweep:
 dev-fight 228/228, devtools 197/197, board3-npcs/sprint/
 decoy/fpv/freed green. Held design calls: block-turtle vs
 Agent, punch poise, Board 4 clock. Phone verdict required.
+
+## v158 - 2026-12-18 - Board 4 timer-out Agent visible (Bruno)
+D.L. phone test: Agent did not appear when time ran out.
+Cause: spawnAgent placed him 820px away - off-screen at
+phone view widths, and behind the Runner in the right half,
+so the escape phone was reached before he entered view;
+enforcers could also out-rank him into hovering. Fix:
+visible intercept spawn (460px ahead toward phone, 340px
+behind near phone, on-screen at 900/1100/1280 view widths
+from every Runner x), Agent always rank 0 / updates first
+for the attack slot, entrance shake/red flash, banner 3s,
+off-screen AGENT edge arrow. Regen/unbeatable/ungrabbable
+and escape-phone-only win unchanged; all-lines-hacked
+still rings phone with no Agent by design. Tests
+dev-fight 231/231, devtools 197/197, board3-npcs 129/129,
+sprint 48/48, decoy 23/23+36/36, fpv 29/29. Phone verdict
+required.

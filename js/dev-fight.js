@@ -275,12 +275,21 @@
     S.enemies.forEach(function(e){e.side=1;e.face=-1;});
   }
   function spawnAgent(S){
-    var b=S.board4;b.phase='agent';b.agentIn=true;b.phone.ringing=true;
-    var x=clamp(S.player.x+(S.player.x>BOARD4.worldW/2?-820:820),110,BOARD4.worldW-110);
-    var a=spawnFighter(S,'agent',x,438,BOARD4.agentHp);
-    a.cooldown=.4;
-    S.banner='AGENT INBOUND — GET TO THE PHONE';S.bannerT=2.2;
-    ev(S,'agent',x,438);
+    var b=S.board4;if(!b||b.agentIn)return;
+    b.phase='agent';b.agentIn=true;b.phone.ringing=true;
+    /* v158 (D.L. phone test: Agent never appeared): he spawned
+       820px away, off-screen at phone view widths, and behind
+       the Runner in the right half - so the phone was reached
+       before he ever entered view. Spawn a visible intercept:
+       460px ahead toward the phone, or 340px behind when the
+       Runner is already near the phone. Both inside the
+       narrowest phone camera (player at 42% of ~900 view). */
+    var ahead=S.player.x<BOARD4.phoneX-520;
+    var x=clamp(S.player.x+(ahead?460:-340),110,BOARD4.worldW-110);
+    var a=spawnFighter(S,'agent',x,S.player.y,BOARD4.agentHp);
+    a.cooldown=.4;a.rank=0;
+    S.banner='AGENT INBOUND — GET TO THE PHONE';S.bannerT=3;
+    ev(S,'agent',x,S.player.y);
   }
   function create(opts){
     if(!canUse())return null;
@@ -1292,6 +1301,10 @@
       S.enemies.filter(function(e){
         return e.side===side&&e.mode==='chase';})
       .sort(function(a,b){
+        /* v158: the Agent always takes the fight slot on his
+           side - enforcers never out-rank him into hovering */
+        if((a.kind==='agent')!==(b.kind==='agent'))
+          return a.kind==='agent'?-1:1;
         return Math.abs(a.x-S.player.x)-Math.abs(b.x-S.player.x);})
       .forEach(function(e,i){e.rank=i;});
     });
@@ -1306,7 +1319,9 @@
       p.mode==='burst'||p.mode==='air';
     var maxAttackers=committed?2:1;
     var attackerCount=0;
-    S.enemies.forEach(function(e){
+    S.enemies.slice().sort(function(a,b){
+      return (b.kind==='agent')-(a.kind==='agent');
+    }).forEach(function(e){
       updateEnemy(S,e,dt,attackerCount<maxAttackers);
       if(e.mode==='windup'||e.mode==='attack')attackerCount++;
     });
@@ -1948,6 +1963,8 @@
         (e.type==='hurt'&&e.heavy?70:0);
       if(buzz&&root.XtrixSfx&&root.XtrixSfx.buzz)
         try{root.XtrixSfx.buzz(buzz);}catch(err){}
+      if(e.type==='agent'){U.shake=Math.max(U.shake,9);
+        U.flash=Math.max(U.flash,.12);U.flashColor='#ff3b30';}
       if(U.reduced)return; /* no shake, hitstop, flash or sparks */
       var dir=e.dir||(e.x>=U.S.player.x?1:-1);
       if(e.type==='hit'||e.type==='hurt'){
@@ -2634,6 +2651,24 @@
         g.fillRect(U.cam+fx-17,0,34,ARENA.h);
         g.fillStyle='rgba(55,224,255,'+(fa*.5)+')';
         g.fillRect(U.cam+fx+(fx<viewW/2?15:-17),0,2,ARENA.h);
+      }
+    }
+    /* v158: off-screen Agent arrow - timer-out arrival can
+       never be missed, even if the Runner runs the other way */
+    if(S.board4&&S.board4.phase==='agent'){
+      var ag=null;S.enemies.forEach(function(e){
+        if(e.kind==='agent'&&e.mode!=='dead')ag=e;});
+      if(ag&&(ag.x<U.cam+30||ag.x>U.cam+viewW-30)){
+        var left=ag.x<U.cam+viewW/2;
+        var ax=U.cam+(left?44:viewW-44);
+        g.save();g.textAlign='center';
+        g.fillStyle='#ff3b30';g.shadowColor='rgba(255,59,48,.9)';
+        g.shadowBlur=14;
+        g.font='700 34px Rajdhani,system-ui,sans-serif';
+        g.fillText(left?'◀':'▶',ax,150);
+        g.font='700 15px "Share Tech Mono",monospace';
+        g.fillText('AGENT',ax,172);
+        g.restore();
       }
     }
     if(S.bannerT>0&&S.banner){
