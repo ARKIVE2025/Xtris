@@ -1975,3 +1975,9 @@ unchanged. Fixed CLI floorNo mismatch that kept Groq
 unreachable in the car. Live operator handler verified;
 elevator event 429 rate_limited at check, fallback
 covers. Cliff: check/improve. Phone verdict ground truth.
+
+## 2026-12-18 05:56 CST - Bruno - v164 Act 2 button fix
+D.L.: OUT CLEAN guest clear, ACT 2 tap did nothing.
+returnToChair now trusted (clear = proof), direct gate
+unchanged, tap records completion. Cliff: check/improve.
+Phone verdict ground truth.

@@ -1325,3 +1325,14 @@ xtrixOperator only for the updated elevator canon line
 then. Tests freed-terminal 32/32, freed 63/63, admin
 30/30, devtools 197/197, gate-load 24/24, operator
 13/13. Phone verdict required.
+
+## v164 - 2026-12-18 - Act 2 button from OUT CLEAN (Bruno)
+D.L. screenshot: guest Act 1 clear, ACT 2 - THE CHAIR tap
+did nothing. Result text carried no score line, so the
+board-complete record was missing and Board 2's gate
+silently refused returnToChair. Fix: arriving from a
+board clear is trusted proof (direct Board 2 button stays
+gated), Act 2 tap records completion, result buttons get
+touch-action manipulation + 44px floor. Tests act2-chair
+6/6, board2 78/78, board-visibility 29/29, devtools
+197/197, gate-load 24/24. Phone verdict required.

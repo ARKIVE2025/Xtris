@@ -906,14 +906,18 @@
     try{if(root.screen&&screen.orientation&&screen.orientation.lock){
       var q=screen.orientation.lock('landscape');if(q&&q.catch)q.catch(function(){});}}catch(e){}
   }
-  function open(message){
-    /* Act gate: Board 2 only after Board 1 is complete (or Freed). */
+  function open(message,trusted){
+    /* Act gate: Board 2 only after Board 1 is complete (or Freed).
+       trusted: arriving straight from a board clear (returnToChair)
+       is itself proof - never silently refuse that tap even if the
+       save record is missing (D.L. Dec 18: OUT CLEAN guest clear,
+       ACT 2 button did nothing). */
     var dev=devTest();
     var done=dev&&dev.boardDone(1)!=null?dev.boardDone(1):
       !!((root.JackSave&&JackSave.boardDone&&JackSave.boardDone(1))||
       (root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed())||
       (root.JackSave&&JackSave.best&&JackSave.best(4)));
-    if(!done)return;
+    if(!done&&!trusted)return;
     /* Re-entry guard (the double Operator popup, Dec 15 2026): an
        illusion already running, or its Operator card already up,
        is the only one - a second open must not start another loop
@@ -1017,7 +1021,7 @@
     setVisit({choice:null,from:fromBoard||null});
     var msg='Welcome back. One thing to learn this visit — choose carefully, there is no re-choosing.';
     if(devTest())devOpen('hub',msg); /* test return: no gate, no illusion */
-    else open(msg);
+    else open(msg,true);
   };
   api._state=function(){return {session:session,progress:progress,paused:paused};};
   function wire(){

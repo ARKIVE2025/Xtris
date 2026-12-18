@@ -53,6 +53,9 @@
     }
   }
   function goAct2(){
+    /* The clear that showed this button earns the Chair even if
+       save/levels were unavailable at endDive time. */
+    if(window.JackSave&&JackSave.completeBoard&&!(window.XtrixDevTest&&XtrixDevTest.active()))JackSave.completeBoard(1,true);
     closeOverlay();
     var open2=function(){if(window.XtrixBoard2&&XtrixBoard2.returnToChair)XtrixBoard2.returnToChair(1);else if(window.XtrixBoard2&&XtrixBoard2.open)XtrixBoard2.open();};
     if(window.XtrixStory)XtrixStory.transition(1,2,open2);else open2();
