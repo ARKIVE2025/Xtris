@@ -304,5 +304,11 @@ T('fallback: no painting, choice still works',g.cls('cap-room').length===0&&
    !/TRAPPED — 3s|FULL 3 SECONDS|full 3 seconds|traps him for 3 seconds|full 3s/.test(
      idx+b2+fs.readFileSync(path.join(R,'js/game.js'),'utf8')+
      fs.readFileSync(path.join(R,'js/board3.js'),'utf8')));}
+{ const st={};const C2=require('../js/capabilities.js');
+  const mem={getItem:k=>st[k]||null,setItem:(k,v)=>st[k]=String(v)};
+  T('v147 FLOW locked before Board4',C2.claimFlow({4:false},mem)===null&&!C2.has('flow',mem));
+  T('v147 FLOW claim after Board4',!!C2.claimFlow({4:true},mem)&&C2.has('flow',mem));
+  T('v147 FLOW persists + no double claim',C2.status({4:true},mem).flow&&
+    C2.claimFlow({4:true},mem)===null); }
 console.log('capability '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL: '+fail.join('; '):''));
 process.exit(fail.length?1:0);

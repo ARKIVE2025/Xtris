@@ -263,9 +263,11 @@
       /* combo tally: count, time-left on the window, and the best
          chain this fight - exposed for the end-of-fight readout. */
       combo:{count:0,t:0,window:COMBO.window,best:0},
-      /* FLOW arena prototype: on unless opts.flow===false;
-         Board 4 forces it off below (real boards not wired). */
-      flow:opts.flow!==false,
+      /* FLOW (v147, D.L. approved): arena on unless
+         opts.flow===false; Board 4 only when learned in the
+         Chair (opts.flow===true passed by open()). */
+      flow:opts.board4?opts.flow===true:opts.flow!==false,
+      flowLearned:opts.flowLearned===true||opts.flow===true,
       flowStats:{parries:0,breaks:0,takedowns:0,switches:0,
         envThrows:0,guardBreaks:0},
       player:{x:640,y:438,z:0,vx:0,vz:0,face:1,hp:100,maxHp:100,
@@ -276,7 +278,6 @@
         focus:0,dashCd:0,parryT:0,structure:0,structureT:0,
         lastHitId:null}};
     S.mode='fight';S.board4=null;
-    if(opts.board4)S.flow=false;
     if(opts.board4)setupBoard4(S,opts);else spawnWave(S,1);
     updatePoses(S);
     return S;
@@ -571,7 +572,7 @@
   }
   function doTakedown(S){
     var p=S.player,e=brokenInReach(S);
-    if(S.board4)return flowBanner(S,
+    if(S.board4&&!S.flow)return flowBanner(S,
       'FLOW UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
     if(!S.flow)return flowBanner(S,
       'FLOW OFF — TAP FLOW: OFF TO ENABLE');
@@ -661,7 +662,7 @@
     }
     if(S.board4)S.board4.hacking=false;
     if(name==='flowToggle'){
-      if(S.board4)return flowBanner(S,
+      if(S.board4&&!S.flow&&!S.flowLearned)return flowBanner(S,
         'FLOW UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
       S.flow=!S.flow;
       S.banner=S.flow?'FLOW ON — BREAK STRUCTURE, THEN TAKEDOWN':
@@ -975,7 +976,11 @@
         e.z=0;
         /* FLOW environmental throw: landing into a fixture
            (arena doors/walls) hits harder and breaks structure */
-        var env=S.flow&&FLOW.envX.some(function(x){
+        /* Board 4 fixtures: hack terminals/racks + escape desk.
+           Arena: end walls. Agent never structure-broken. */
+        var fixtures=S.board4?S.board4.lines.map(function(l){return l.x;})
+          .concat([S.board4.phone.x]):FLOW.envX;
+        var env=S.flow&&e.kind!=='agent'&&fixtures.some(function(x){
           return Math.abs(e.x-x)<=70;});
         if(env){S.flowStats.envThrows++;
           ev(S,'envThrow',e.x,e.y-120,{heavy:true,
@@ -1064,7 +1069,7 @@
       startWindup(S,e);
   }
   function updatePoses(S){
-    var p=S.player,flow=S.flow&&!S.board4;
+    var p=S.player,flow=S.flow;
     p.pose=p.mode==='down'?'down':p.mode==='getup'?'getup':
       flow&&p.flowPoseT>0&&(p.mode==='hurt'||p.mode==='free')?p.flowPose:
       p.mode==='hurt'?'hurt':p.mode==='throw'?'throwPose':
@@ -1271,8 +1276,11 @@
     if(live)return true;
     var reduced=!!(root.matchMedia&&
       root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var flowLearned=!!(root.XtrixCapabilities&&
+      root.XtrixCapabilities.has&&root.XtrixCapabilities.has('flow'));
     var U={S:create({reduced:reduced,board4:board4,
-      flow:opts.flow}),board4:board4,
+      flow:board4?flowLearned:opts.flow,flowLearned:flowLearned}),
+      board4:board4,flowLearned:flowLearned,
       reduced:reduced,paused:false,
       keys:{},touch:{},pointers:{},sparks:[],cam:null,raf:0,last:0,
       shake:0,hitstop:0,flash:0,flashColor:'#9dffbe',
@@ -1342,7 +1350,8 @@
       'Hold HACK at a glowing terminal to hack the line · knockdowns add +3s · '+
       'DECOY (×2) pulls them off you — throw it from 150+ away · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
-      'FLOW unlocks after Board 4 — basic fight here':
+      (U.flowLearned?'FLOW ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
+        'FLOW unlocks after Board 4 — basic fight here'):
       'FLOW ON: same lane · PUNCH/KICK fill STRUCTURE · tap BLOCK as '+
       'their strike lands to PARRY · BROKEN ring = get close, release '+
       'BLOCK, tap TAKEDOWN');
@@ -1387,7 +1396,9 @@
     var takedownBtn=btn('df-act df-takedown','TAKEDOWN','Takedown — finish a structure-broken enforcer');
     /* Board 4 layout (D.L. Dec 16): HACK BLOCK DASH GRAB DECOY
        PUNCH KICK - no JUMP, no BURST. Test fight unchanged. */
-    (board4?[hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn]
+    (board4?(U.flowLearned?
+        [hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,takedownBtn,punchBtn,kickBtn]:
+        [hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn])
       :[blockBtn,dashBtn,grabBtn,jumpBtn,burstBtn,flowBtn,takedownBtn,punchBtn,kickBtn])
       .forEach(function(b){acts.appendChild(b);});
     controls.appendChild(acts);
@@ -1409,7 +1420,7 @@
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;
     U.burstBtn=board4?null:burstBtn;
     U.flowBtn=board4?null:flowBtn;
-    U.takedownBtn=board4?null:takedownBtn;
+    U.takedownBtn=(board4&&!U.flowLearned)?null:takedownBtn;
     U.decoyBtn=board4?decoyBtn:null;
     if(board4)focus.style.display='none'; /* no BURST, no dead meter */
     doc.body.appendChild(box);
@@ -1442,7 +1453,7 @@
     function restart(){
       if(!canUse())return false;
       U.S=create({reduced:U.reduced,board4:U.board4,
-        flow:U.S?U.S.flow:undefined});U.sparks=[];U.cam=null;
+        flow:U.S?U.S.flow:undefined,flowLearned:U.flowLearned});U.sparks=[];U.cam=null;
       U.endShown=false;U.hintT=7;hint.classList.remove('hidden');
       end.classList.add('hidden');U.paused=false;
       pauseBtn.textContent='❚❚';clearInput();drain();paintHud(U);
@@ -1534,12 +1545,10 @@
       if(root.setTimeout)root.setTimeout(function(){
         b.classList.remove('tap-flash');},190);
     }
-    if(!board4){
-      bindTap(flowBtn,function(){flashBtn(flowBtn);
-        doAction('flowToggle');paintHud(U);});
-      bindTap(takedownBtn,function(){flashBtn(takedownBtn);
-        doAction('takedown');paintHud(U);});
-    }
+    if(!board4)bindTap(flowBtn,function(){flashBtn(flowBtn);
+      doAction('flowToggle');paintHud(U);});
+    if(!board4||U.flowLearned)bindTap(takedownBtn,function(){
+      flashBtn(takedownBtn);doAction('takedown');paintHud(U);});
     bindTap(grabBtn,function(){
       /* grab button: tap grabs; if already holding, tap throws
          forward (the common case). Keyboard L uses direction keys. */
@@ -1840,8 +1849,22 @@
         (U.S.flow?(' · parries '+U.S.flowStats.parries+
           ' · takedowns '+U.S.flowStats.takedowns):'')+
         ' · health '+Math.ceil(U.S.player.hp)+
-        '. Test only — nothing was saved.';
-      if(U.S.board4&&U.S.status==='won')U.showStory(U,'outro');
+        (U.S.board4&&U.S.status==='won'&&
+          U.S.board4.hacked>=U.S.board4.lines.length?
+          '. Board 4 complete — FLOW waits in the Chair (CAPABILITY).':
+          '. Test only — nothing was saved.');
+      if(U.S.board4&&U.S.status==='won'){
+        /* Earn path (v147): full clear (all lines + jack out)
+           completes Board 4 in the real save unless a DEV test
+           preset is driving - then it stays test memory. */
+        if(U.S.board4.hacked>=U.S.board4.lines.length&&
+          root.JackSave&&JackSave.completeBoard){
+          var preset=root.XtrixDevTest&&XtrixDevTest.state&&
+            XtrixDevTest.state().preset;
+          JackSave.completeBoard(4,!preset);
+        }
+        U.showStory(U,'outro');
+      }
       U.end.classList.remove('hidden');
     }
     paintHud(U);render(U);

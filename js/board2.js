@@ -617,8 +617,9 @@
      shows, asks for the pick, and lets the player try it. */
   function capStatus(){
     if(root.XtrixCapabilities)return root.XtrixCapabilities.status();
-    return {throwPlus:false,pointBlank:false,claimed:{1:null,3:null},
-      boards:{1:false,3:false},missing:['throwPlus','pointBlank'],
+    return {throwPlus:false,pointBlank:false,flow:false,canClaimFlow:false,
+      claimed:{1:null,3:null},
+      boards:{1:false,3:false,4:false},missing:['throwPlus','pointBlank'],
       canChoose:false,canClaimBoard3:false,board3Ability:null};
   }
   function capSfx(n){try{if(root.XtrixSfx)XtrixSfx.play(n);}catch(e){}}
@@ -871,7 +872,17 @@
       sc2.appendChild(el('p','b2-teach',
         'Complete Board 1 — floor 1 through the ringing phone — and the Chair owes you one capability: THROW+ or POINT-BLANK.'));
     }
+    /* FLOW (v147): CAPABILITY 06, earned after Board 4, learned
+       here. Parry, break structure, takedown. Agent immune. */
+    sc2.appendChild(el('p','b2-teach',s2.flow?
+      'FLOW is yours — parry the strike, break their structure, take them down. It never works on the Agent.':
+      s2.canClaimFlow?
+      'Board 4 is done. FLOW is loaded: tap BLOCK as the strike lands to parry, fill their structure, then TAKEDOWN when they break.':
+      'FLOW waits after Board 4 — hack every line and jack out, then learn it here.'));
     var sa=el('div','cap-actions');
+    if(s2.canClaimFlow)sa.appendChild(capBtn('LEARN FLOW ▶','b2-primary',function(){
+      if(root.XtrixCapabilities&&root.XtrixCapabilities.claimFlow()){
+        capSfx('success');render();}}));
     sa.appendChild(capBtn('BACK TO THE CHAIR','b2-primary',function(){hub();}));
     sc2.appendChild(sa);main.appendChild(sc2);
   }

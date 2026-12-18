@@ -1024,3 +1024,15 @@ removed. Removed the last prop-server-door draw (v139 wall gap
 between terminals 3-4) entirely - no door start/end/wall,
 background clean. Mechanics unchanged. Tests dev-fight 197/197.
 Phone verdict pending.
+
+## v147 - 2026-12-17 - FLOW wired into real game (Bruno)
+D.L. approved fighting tested, add to game now. Earn path:
+Board 4 full clear (all lines + jack out, no DEV preset)
+completes Board 4 in real save; Chair CAPABILITY summary
+teaches/claims FLOW (save flag, capabilities.js). Board 4
+fight FLOW when learned (takedown button, poses, env throws
+into terminals/racks + escape desk), basic before. Agent
+never structure-broken. Arena remains test. Board 4 entry
+still DEV/admin until real gate built - smallest earnable
+path, noted. Ladder LVL5 = FLOW. Tests dev-fight 202/202,
+capability 68/68, board2 78/78. Phone verdict pending.

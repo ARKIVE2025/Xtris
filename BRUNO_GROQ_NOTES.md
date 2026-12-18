@@ -1440,3 +1440,12 @@ Cliff — D.L. reported metal door still on Board 4. It was the
 v139 moved door (between terminals 3-4). Removed entirely,
 no prop-server-door draw remains in dev-fight.js. Your notes
 preserved. Tests dev-fight 197/197. D.L. phone verdict pending.
+
+## 2026-12-17 20:05 CST - Bruno - v147 FLOW wired
+Cliff — D.L. approved: fighting tested, add to game now.
+Your Phase 1 wiring done smallest-clean: Board4 full clear
+(no preset) -> boards[4] real save; Chair CAPABILITY LEARN
+FLOW claim + flag; Board4 FLOW when learned incl takedown
+button + env fixtures racks/terminals/desk; basic before;
+Agent immune. Arena test unchanged. Board4 entry still
+DEV/admin - real gate is the remaining piece. Notes preserved.

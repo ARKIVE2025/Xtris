@@ -1,7 +1,13 @@
 # XTRIX — FLOW capability spec
 
-Status: DEV test-fight arena prototype (v141-v143). Not wired into real
-boards, Chair, or save yet. D.L. direction, 17 Dec 2026: Sifu-style
+Status: WIRED v147 (D.L. approved fighting tested, add to game).
+Board 4 full clear (all lines hacked + jack out, no DEV preset)
+completes Board 4 in the real save; FLOW is then learned in the
+Chair CAPABILITY summary (claimFlow, save flag in capabilities).
+Board 4 fight uses FLOW when learned, basic before; env throws
+into terminals/racks + escape desk. Arena remains the test space.
+Board 4 entry is still DEV/admin until its real gate is built -
+that is the smallest earnable path for now. D.L. direction, 17 Dec 2026: Sifu-style
 fighting as a capability, unlocked after Board 4, learned in the Chair
 (the standing capability standard), tested first in the DEV arena.
 

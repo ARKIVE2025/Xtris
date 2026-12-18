@@ -22,12 +22,12 @@
 (function(root){
   var KEY='xtrix-capabilities-v1';
   var POOL=['throwPlus','pointBlank'];
-  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK'};
+  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',flow:'FLOW'};
   function storageOf(s){return s||root.localStorage;}
-  function fresh(){return {v:1,throwPlus:false,pointBlank:false,claimed:{}};}
+  function fresh(){return {v:1,throwPlus:false,pointBlank:false,flow:false,claimed:{}};}
   function clean(d){
     var p=fresh();if(!d||typeof d!=='object')return p;
-    POOL.forEach(function(id){p[id]=d[id]===true;});
+    POOL.forEach(function(id){p[id]=d[id]===true;});p.flow=d.flow===true;
     if(d.claimed&&typeof d.claimed==='object')[1,3].forEach(function(b){
       var id=d.claimed[b]||d.claimed[String(b)];
       if(POOL.indexOf(id)>=0&&p.claimed[1]!==id&&p.claimed[3]!==id){
@@ -78,11 +78,11 @@
     }catch(e){return fresh();}
   }
   function boardsOf(boards){
-    if(boards)return {1:boards[1]===true,3:boards[3]===true};
+    if(boards)return {1:boards[1]===true,3:boards[3]===true,4:boards[4]===true};
     var done=function(n){
       try{return !!(root.JackSave&&JackSave.boardDone&&JackSave.boardDone(n));}
       catch(e){return false;}};
-    return {1:done(1),3:done(3)};
+    return {1:done(1),3:done(3),4:done(4)};
   }
   /* One read for the Chair, the boards and the tests. A reward is
      available only from a real boards[] completion: old best[4]
@@ -95,7 +95,8 @@
     var d=devTest(storage),ov=d?d.capability():null;
     var p=ov?clean(Object.assign({v:1},ov)):load(storage),b=boardsOf(boards);
     var missing=POOL.filter(function(id){return !p[id];});
-    return {throwPlus:p.throwPlus,pointBlank:p.pointBlank,
+    return {throwPlus:p.throwPlus,pointBlank:p.pointBlank,flow:p.flow,
+      canClaimFlow:!!(b[4]&&!p.flow),
       claimed:{1:p.claimed[1]||null,3:p.claimed[3]||null},
       boards:b,missing:missing,
       canChoose:!!(b[1]&&!p.claimed[1]&&missing.length===2),
@@ -119,11 +120,21 @@
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
+  /* FLOW (D.L. Dec 17): earned after Board 4, learned in the
+     Chair. Separate from the Board1/3 choice pool. */
+  function claimFlow(boards,storage){
+    var st=status(boards,storage);
+    if(!st.canClaimFlow)return null;
+    var d=devTest(storage),ov=d?d.capability():null;
+    var p=ov?clean(Object.assign({v:1},ov)):load(storage);p.flow=true;
+    if(d)d.noteCapability(p);else persist(p,storage);
+    return status(boards,storage);
+  }
   function has(id,storage){
     var d=devTest(storage),ov=d?d.capability():null;
     return (ov?ov[id]:load(storage)[id])===true;}
   var api={KEY:KEY,POOL:POOL,NAMES:NAMES,fresh:fresh,clean:clean,load:load,
-    status:status,choose:choose,claimBoard3:claimBoard3,has:has};
+    status:status,choose:choose,claimBoard3:claimBoard3,claimFlow:claimFlow,has:has};
   root.XtrixCapabilities=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

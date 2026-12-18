@@ -64,8 +64,10 @@ window.JackSave=(function(){
     persist();
     return {newBest:newBest,unlockedNext:unlockedNext,best:data.best[id]};
   }
-  function completeBoard(id){
-    var d=dev();if(d){d.noteBoardDone(id,data.boards);return;}
+  function completeBoard(id,forceReal){
+    /* forceReal: a real clear reached through the DEV entry with
+       no test preset (Board 4, v147) still earns progression. */
+    var d=forceReal?null:dev();if(d){d.noteBoardDone(id,data.boards);return;}
     if(!data.boards)data.boards={};data.boards[id]=true;persist();}
   function boardDone(id){
     var d=dev(),o=d?d.boardDone(id):null;

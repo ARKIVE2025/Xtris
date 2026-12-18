@@ -608,18 +608,18 @@ function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v141 on title and intro',idx.includes('id="titleVersion">v146<')&&
-  idx.includes('VERSION v146'));
-T('v141 cache',sw.includes("var CACHE='jack-in-v146'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v147<')&&
+  idx.includes('VERSION v147'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v147'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=146')&&
-  dev.indexOf('js/fight-art.js?v=146')<dev.indexOf('js/dev-fight.js?v=146')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=147')&&
+  dev.indexOf('js/fight-art.js?v=147')<dev.indexOf('js/dev-fight.js?v=147')&&
   sw.includes('isDev'));
 T('changed files v141',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=146'))&&
-  idx.includes('css/main.css?v=146')&&!idx.includes('?v=140'));
+  .every(f=>idx.includes('js/'+f+'.js?v=147'))&&
+  idx.includes('css/main.css?v=147')&&!idx.includes('?v=140'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -628,9 +628,10 @@ T('board4 door is the admin DEV sheet too',
   dev.includes("group('BOARD 4 — WRITE ACCESS')")&&
   dev.includes('XtrixDevFight.openBoard4()')&&
   src.includes('openBoard4'));
-T('session only: no storage, save, backend or reward calls',
-  !/localStorage|sessionStorage|JackSave|fetch\(|XMLHttpRequest|firebase|XtrixFreed|syncSave|onWin/i
-    .test(src));
+T('v147 only save call is Board4 completion, no storage/backend',
+  !/localStorage|sessionStorage|fetch\(|XMLHttpRequest|firebase|syncSave|onWin/i
+    .test(src)&&(src.match(/JackSave/g)||[]).length<=3&&
+  src.includes('JackSave.completeBoard(4,!preset)'));
 T('original Xtrix only',
   !/double dragon|matrix|\bneo\b|morpheus|trinity|billy|jimmy lee/i.test(src));
 T('no weapon pickup in this test (no hand anchor in the art)',
@@ -657,9 +658,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=146')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=146')<
-    dev.indexOf('js/dev-fight.js?v=146'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=147')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=147')<
+    dev.indexOf('js/dev-fight.js?v=147'));
 T('board4 sprite wiring: kicks hack racks, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -686,8 +687,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=146')&&
-  dev.includes('story-images-data.js?v=146')&&
+  dev.includes('board4-server-floor-bg-data.js?v=147')&&
+  dev.includes('story-images-data.js?v=147')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -865,7 +866,7 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
     ['parry','palm','elbow','sweep','dodge','takedown',
      'guardbreak','flowstep','broken','kneel','stagger',
      'windupLow','parried'].every(k=>flowSrc.includes('"'+k+'"'))&&
-    read('js/devtools.js').includes('js/flow-art.js?v=146')); }
+    read('js/devtools.js').includes('js/flow-art.js?v=147')); }
 { const d=duel(); F.action(d.S,'punch');
   T('v145 FLOW punch1 uses palm pose',d.p.pose==='palm'); }
 { const d=duel({create:{flow:false}}); F.action(d.S,'punch');
@@ -880,6 +881,22 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
 { const S=F.create({board4:true}); S.player.mode='takedown';
   F.step(S,.02,{});
   T('v145 Board 4 FLOW poses off',S.player.pose!=='takedown'); }
+{ const S=F.create({board4:true});
+  T('v147 Board4 basic before FLOW learned',S.flow===false&&
+    F.action(S,'takedown')===false); }
+{ const S=F.create({board4:true,flow:true});
+  T('v147 Board4 FLOW when learned',S.flow===true&&S.flowLearned);
+  const e=S.enemies[0];Object.assign(e,{mode:'broken',t:2,x:S.player.x+80,y:S.player.y});
+  T('v147 Board4 takedown works',F.action(S,'takedown')===true); }
+{ const S=F.create({board4:true,flow:true});
+  const e=S.enemies[0],lx=S.board4.lines[0].x;
+  Object.assign(e,{mode:'thrown',x:lx,y:438,z:1,vz:-10,vx:0,thrownHit:{}});
+  F.step(S,.05,{});
+  T('v147 Board4 env throw into rack/terminal',S.flowStats.envThrows===1); }
+{ const S=F.create({board4:true,flow:true});
+  const e=S.enemies[0];e.kind='agent';e.structure=0;
+  F.action(S,'punch');F.step(S,.5,{});
+  T('v147 Agent never structure-broken',e.mode!=='broken'); }
 console.log('dev-fight '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

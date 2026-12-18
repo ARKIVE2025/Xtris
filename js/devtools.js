@@ -91,7 +91,7 @@
     setLines:function(a){if(active())S.lines=(a||[]).slice();},
     capability:function(){return active()&&S.caps?copy(S.caps):null;},
     noteCapability:function(p){if(!active()||!p)return;
-      S.caps={throwPlus:!!p.throwPlus,pointBlank:!!p.pointBlank,
+      S.caps={throwPlus:!!p.throwPlus,pointBlank:!!p.pointBlank,flow:!!p.flow,
         claimed:copy(p.claimed||{})};
       S.capName=S.caps.throwPlus&&S.caps.pointBlank?'both':
         S.caps.throwPlus?'throwPlus':S.caps.pointBlank?'pointBlank':'none';},
@@ -171,11 +171,11 @@
   /* Lazy-load DEV-only fight/Board4 art+code (~3.2MiB) on first
      DEV fight open instead of every player downloading it.
      Sequential so art globals exist before dev-fight reads them. */
-  var DEV_ART=['js/fight-art.js?v=146',
-    'assets/board4-sprites/sprites-data.js?v=146',
-    'assets/board4-background/board4-server-floor-bg-data.js?v=146',
-    'assets/board4-story/story-images-data.js?v=146',
-    'js/cycle-fight.js?v=146','js/flow-art.js?v=146','js/dev-fight.js?v=146'];
+  var DEV_ART=['js/fight-art.js?v=147',
+    'assets/board4-sprites/sprites-data.js?v=147',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=147',
+    'assets/board4-story/story-images-data.js?v=147',
+    'js/cycle-fight.js?v=147','js/flow-art.js?v=147','js/dev-fight.js?v=147'];
   var devArtLoading=null;
   function loadDevArt(){
     if(root.XtrixDevFight&&root.XtrixFightArt)return Promise.resolve(true);
