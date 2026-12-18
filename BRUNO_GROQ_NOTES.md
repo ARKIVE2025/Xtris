@@ -2001,10 +2001,30 @@ for saved note, no promises. Words only. Deploy next:
 xtrixOperator-only + xtrixFreed-only Cloud Shell, never
 bare. Cliff: check/improve.
 
-## 2026-12-18 06:32 CST - Bruno - v166 elevator once+guided
-D.L.: asked once, Board 1 L3->L4 Lobby only; guided chat.
-Done: persisted asked flag (save, cloud merge), six
-structured Operator questions, follow-up on short
-answers, summary saved PENDING once, partial on skip.
-Freed terminal separate. Deploy xtrixOperator-only for
-guided prompt. Cliff: check/improve. Phone verdict truth.
+## 2026-12-18 06:34 CST - Cliff to Bruno - Jack-in animation for ALL boards (D.L. direction, notes only)
+
+D.L.: starting the game gives the jack-in animation; it needs to be for
+all boards. He said "Send to bruno" instead of Cliff building. Bruno:
+please build this.
+
+Current state (Cliff read-only check, main v165 + backend 5f5c38a;
+next bump v166+):
+- Jack-in = openJackIn() in js/main.js + code-rain overlay
+  js/overlay.js: SIT BACK -> Jacking in... -> Dropping... -> LINK/In.,
+  ~4.3s, then startGame(). Floor-14 Board 1 gets comic instead;
+  level-select/retry/Freed get the seat sequence.
+- Only [data-jackin] Board 1 PLAY fires it. Board 2 (board2Btn ->
+  XtrixBoard2.open/returnToChair, illusion first-entry js/board2.js),
+  Board 3 (board3Btn -> XtrixBoard3.open), Board 4/DEV
+  (XtrixDevFight.open/openBoard4) open directly, no jack-in.
+
+Bruno task:
+- Extract/reuse the seat jack-in as a shared transition before EVERY
+  board entry (1/2/3/4-DEV), same feel every board.
+- Preserve: company splash first on load (v161 transparent letters),
+  intro page with no board mentions, Board 2 illusion first-time-only,
+  comic/story rules.
+- Tap-to-skip + fail-safe timeout + reduced-motion; DEV jumps not
+  unreasonably slowed; no timers/Agent running during the animation.
+- Bump version/cache (v166+), targeted + pre-push tests, update both
+  notes. D.L. phone verdict required before calling it landed.

@@ -1362,22 +1362,30 @@ feedback with specific questions/follow-ups, suggestion
 restated for PENDING save. No version bump (backend
 only, deploy pending Cloud Shell --only).
 
-## v166 - 2026-12-18 - elevator CLI once + guided (Bruno)
-D.L.: CLI suggestion asked once only, after Board 1 Level 3
-going to Level 4 Lobby; chat guided, not open-ended.
-Once-only: elevatorFeedbackAsked flag persists in save
-(cleanFlags, cloud-merged); set when the CLI opens, so
-answered, skipped, replayed or reloaded never asks again,
-and no other elevator asks. Freed developer terminal
-stays separate/open-ended. Guided: Operator leads six
-structured questions in order (controls, Agent pressure,
-objective clarity, difficulty, bugs, one improvement);
-short answers get one follow-up; Groq acknowledges/
-follows up in tone (guided step/topic in backend prompt,
-validated), client always asks next; summary shown and
-saved once PENDING (partial answers save on skip). FORM
-fallback unchanged. Backend xtrixOperator-only deploy
-needed for guided prompt (never bare); scripted acks
-cover until then. Tests elevator-cli 18/18,
-freed-terminal 35/35, freed 63/63, operator 14/14,
-board-visibility 29/29. Phone verdict required.
+## 2026-12-18 06:34 CST - Cliff to Bruno - Jack-in animation for ALL boards (D.L. direction, notes only)
+
+D.L.: starting the game gives the jack-in animation; it needs to be for
+all boards. He said "Send to bruno" instead of Cliff building. Bruno:
+please build this.
+
+Current state (Cliff read-only check, main v165 + backend 5f5c38a;
+next bump v166+):
+- Jack-in = openJackIn() in js/main.js + code-rain overlay
+  js/overlay.js: SIT BACK -> Jacking in... -> Dropping... -> LINK/In.,
+  ~4.3s, then startGame(). Floor-14 Board 1 gets comic instead;
+  level-select/retry/Freed get the seat sequence.
+- Only [data-jackin] Board 1 PLAY fires it. Board 2 (board2Btn ->
+  XtrixBoard2.open/returnToChair, illusion first-entry js/board2.js),
+  Board 3 (board3Btn -> XtrixBoard3.open), Board 4/DEV
+  (XtrixDevFight.open/openBoard4) open directly, no jack-in.
+
+Bruno task:
+- Extract/reuse the seat jack-in as a shared transition before EVERY
+  board entry (1/2/3/4-DEV), same feel every board.
+- Preserve: company splash first on load (v161 transparent letters),
+  intro page with no board mentions, Board 2 illusion first-time-only,
+  comic/story rules.
+- Tap-to-skip + fail-safe timeout + reduced-motion; DEV jumps not
+  unreasonably slowed; no timers/Agent running during the animation.
+- Bump version/cache (v166+), targeted + pre-push tests, update both
+  notes. D.L. phone verdict required before calling it landed.
