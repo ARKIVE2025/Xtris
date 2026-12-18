@@ -1017,3 +1017,10 @@ lazy-load): both coat Runners parry/palm/elbow/sweep/dodge/
 takedown/guardbreak/flowstep, enforcer broken/kneel/stagger/
 parried/windup-low/strike. FLOW arena only; BASIC and Board 4
 unchanged. Tests dev-fight 197/197. Phone verdict pending.
+
+## v146 - 2026-12-17 - Board 4 metal door removed (Bruno)
+D.L. phone: metal door image still on Board 4, should have been
+removed. Removed the last prop-server-door draw (v139 wall gap
+between terminals 3-4) entirely - no door start/end/wall,
+background clean. Mechanics unchanged. Tests dev-fight 197/197.
+Phone verdict pending.

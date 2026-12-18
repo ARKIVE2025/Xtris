@@ -1990,12 +1990,8 @@
       g.fillStyle='rgba(2,10,8,.14)';
       g.fillRect(cam-80,0,viewW+160,bh);
     }
-    /* D.L. Dec 17: no door at the true start, and the remaining
-       door graphic moved off the escape-phone desk (it sat right
-       behind it). It now stands in the clear wall gap between
-       terminals 3 (1690) and 4 (2260), Runner-scale 238, clear of
-       the desk phone (2440), terminals and the button cluster. */
-    drawB4(g,'prop-server-door',1975,452,238,true);
+    /* D.L. Dec 17: no metal door graphic on Board 4 at all -
+       start, end, or wall. Background wall stays clean. */
     b.lines.forEach(function(l,i){
       var col=l.done?'#46ff7a':(b.hacking&&b.hackId===i?
         '#ffd24a':'#37e0ff');

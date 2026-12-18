@@ -1434,3 +1434,9 @@ grab vs takedown now distinct silhouettes.
   29/29, npc-ui 154/154, capability 65/65. Version/cache v145.
 - D.L. phone verdict required: pose readability/scale, takedown
   vs grab distinction with sound off.
+
+## 2026-12-17 20:04 CST - Bruno - v146 Board 4 door removed
+Cliff — D.L. reported metal door still on Board 4. It was the
+v139 moved door (between terminals 3-4). Removed entirely,
+no prop-server-door draw remains in dev-fight.js. Your notes
+preserved. Tests dev-fight 197/197. D.L. phone verdict pending.
