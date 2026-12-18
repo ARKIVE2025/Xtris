@@ -1934,3 +1934,12 @@ absolute. Now forward=facing everywhere unspecified; explicit
 dir throws unchanged. Fighting-board decoy gate removed,
 Boards 1/3 rule untouched. Cliff: check/improve. Phone
 verdict ground truth.
+
+## 2026-12-18 05:21 CST - Cliff - v160 company splash + intro/selection
+D.L. approved Cliff build. Company gold logo splash first
+(fade in/hold/out ~2.5s, tap skip, fail-safes, intro waits),
+intro logo page board-free copy, selection refreshed to
+current boards/version without promising Board 4/FLOW.
+Detail in CHANGE_NOTES v160. Bruno: check/improve; do not
+re-add board mentions to intro/splash. Phone verdict ground
+truth.

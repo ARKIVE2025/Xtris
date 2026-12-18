@@ -124,7 +124,7 @@
       (window.JackSave&&JackSave.best&&JackSave.best(4)));
     b.disabled=!done;b.classList.toggle('locked',!done);
     b.classList.toggle('hidden',!done); /* major-brand start: no locked levels listed */
-    b.innerHTML='BOARD 2 — THE CHAIR<small>You made it out · learn real computer skills</small>';
+    b.innerHTML='BOARD 2 — THE CHAIR<small>Learn real skills · earn capabilities</small>';
   }
   function refreshBoard3Gate(){
     var b=document.getElementById('board3Btn');if(!b)return;
@@ -141,7 +141,7 @@
       (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed()));
     b.disabled=!done;b.classList.toggle('locked',!done);
     b.classList.toggle('hidden',!done);
-    b.innerHTML='BOARD 3 — THE SWITCHBOARD<small>The hotel lines are down · patch them</small>';
+    b.innerHTML='BOARD 3 — THE SWITCHBOARD<small>Patch the hotel lines · stay unseen</small>';
   }
   window.refreshBoard2Gate=refreshBoard2Gate;
   /* Start-screen records: highest score + fastest time across

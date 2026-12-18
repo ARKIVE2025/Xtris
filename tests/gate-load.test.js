@@ -22,6 +22,7 @@ const layers=[...head.matchAll(/<(canvas|div)\b([^>]*)>/g)]
     id:(m[2].match(/id="([^"]+)"/)||[])[1]||null,
     z:Number((m[2].match(/z-index:(\d+)/)||[])[1]||0)}));
 T('gate layers found',layers.length===3);
+T('company splash named + topmost (CSS layer)',idx.includes('id="companySplash"')&&idx.includes('#companySplash{position:fixed;inset:0;z-index:200000'));
 T('no anonymous full-screen layer',layers.every(l=>l.id));
 T('backdrop is named',layers.some(l=>l.id==='xtrixGateBg'&&l.z===99997));
 
@@ -80,8 +81,8 @@ const uris=[...art.matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g)].map(m
 T('7 capability images',uris.length===7);
 T('capability images are WebP',uris.every(u=>
   Buffer.from(u,'base64').slice(0,4).toString()==='RIFF'));
-T('network-first code/pages',/fetch\(e\.request\)\.catch/.test(sw));
-T('v121 version/cache',idx.includes('VERSION v121')&&sw.includes('jack-in-v121'));
+T('network-first code/pages',/return fetch\(e\.request\)\.then/.test(sw)&&/\.catch\(function\(\)\{return hit;\}\)/.test(sw));
+T('v160 version/cache',idx.includes('VERSION v160')&&sw.includes('jack-in-v160'));
 
 console.log('gate-load '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

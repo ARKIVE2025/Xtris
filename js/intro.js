@@ -1,6 +1,19 @@
 /* XTRIX — original theatrical intro. Short, skippable, never traps play. */
 "use strict";
 window.XtrixIntro=(function(){
+  var splash=document.getElementById('companySplash');
+  if(splash&&!window.__xtrixIntroWaited){
+    window.__xtrixIntroWaited=true;
+    var waited=0,iv=setInterval(function(){
+      waited+=100;
+      if(!document.getElementById('companySplash')||waited>=3600){
+        clearInterval(iv);
+        var sc=document.createElement('script');sc.src='js/intro.js?v=160';
+        document.head.appendChild(sc);
+      }
+    },100);
+    return {finish:function(){},duration:0,waiting:true};
+  }
   var box=document.getElementById('bootLoader');
   if(!box)return false;
   var canvas=document.getElementById('introRain'), trace=document.getElementById('bootPct'), bar=document.getElementById('bootBar');
@@ -30,9 +43,9 @@ window.XtrixIntro=(function(){
     phase('signal','SIGNAL FOUND'); phase('logo'); phase('title'); phase('jack','LINK READY');
   }else{
     later(function(){phase('signal','SIGNAL FOUND');},180);
-    later(function(){if(trace)trace.textContent='TRACE RISING // BOARD 1';},760);
+    later(function(){if(trace)trace.textContent='HE KNOWS YOU ARE INSIDE';},760);
     later(function(){phase('logo');},900);
-    later(function(){phase('title','MERIDIAN OFFICE');},1500);
+    later(function(){phase('title','STEALTH · ACTION · SURVIVAL');},1500);
     later(function(){phase('jack','LINK READY');},2250);
   }
   later(finish,duration);

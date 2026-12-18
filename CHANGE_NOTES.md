@@ -1233,3 +1233,28 @@ Boards 1/3 keep their 150px rule in runner-engine (capability
 parity/close-decoy checks), devtools 197/197, board3-npcs
 129/129, sprint 48/48, npc-ui 154/154, board-visibility 29/29.
 Phone verdict required.
+
+## v160 - 2026-12-18 - company splash + intro/selection refresh (Cliff)
+D.L.: company gold logo before any game loads, fade in/out;
+intro + selection words/graphics updated to current gameplay/
+boards/version; nothing about boards on the intro logo page.
+Company splash is first in body (z 200000, above gate): gold
+emblem (assets/company-logo.svg, 38KB wrapper / 28,788 B WebP, #notforsale +
+corner mark removed) fades/scales in .7s, holds, fades out,
+gone ~2.5s (reduced-motion .9s); tap/key skip, img-error and
+3.4s hard timeout fail-safes; intro waits for splash (max
+3.6s) so it is not burned behind it. Intro: trace no longer
+names a board/Meridian - SIGNAL FOUND / HE KNOWS YOU ARE
+INSIDE / STEALTH-ACTION-SURVIVAL / LINK READY, gold rule +
+tagline, VERSION v160. Selection: kicker BETA STEALTH-ACTION
+v160, feature chips (STEALTH/DECOYS/CODE VISION/CAPABILITIES),
+gold panel edge, Play = Board 1 Meridian Office, Chair =
+learn real skills/earn capabilities, Switchboard = patch
+lines/stay unseen; Board 4/FLOW not promised (still gated).
+Queries+SW jack-in-v160 together; logo precached (+29KB).
+Tests v160-splash 13/13, gate-load 24/24 (stale network-first
+regex fixed), dev-fight 234/234, devtools 197/197,
+board-visibility 29/29; full suite failing set identical on
+clean v159 (agent-camp, fpv-speed, graphics, length-grates,
+runner-engine, sprites-v121, v149). Phone verdict required:
+splash timing/feel, intro read, selection fit.
