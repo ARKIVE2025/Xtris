@@ -1162,12 +1162,14 @@ engines, send findings to Bruno through the night till 5 a.m.
 Reviewed main v156 `2cb960d` (AUTO arena). Detail in
 BRUNO_GROQ_NOTES.md same timestamp. No code/version/SW change.
 
-## 2026-12-18 03:15 CST - Cliff - OVERNIGHT REVIEW PASS 2: audio/perf/PWA (notes only)
-D.L. directed overnight review till 5 a.m. Reviewed main v156
-`6efbf39` (pass 1 notes on `2cb960d`). Audio, frame budget,
-precache/update flow, install/orientation vs Unity/Unreal/
-Godot/Phaser/PixiJS practice. Detail in BRUNO_GROQ_NOTES.md
-same timestamp. Headlines: 10.46MiB atomic precache re-done on
-every cache bump; music fetched/decoded at load, outside the
-SFX mixer (no ducking); no frame-time evidence on phone yet.
-No code/version/SW change. Findings for D.L.'s decision.
+## 2026-12-18 00:15 CST - Cliff - OVERNIGHT REVIEW PASS 2 (notes only)
+Rendering + animation vs modern 2D engines. Reviewed main
+v156 `2cb960d` + pass-1 notes. Detail in BRUNO_GROQ_NOTES.md
+same timestamp. Headlines: Canvas2D+DOM is right-sized (no
+WebGL/batch need at ~10 NPCs); procedural pose system is a
+sound mini state machine; v140 stride fix needs D.L. phone
+retest before glide is called fixed; biggest gap is asset
+pipeline — 331 base64 images in JS, 10.46MiB SW precache
+re-downloaded per version. Ranked: DEV frame-time overlay,
+lazy per-board art split, automated alpha/anchor import
+guard. No migration recommended. No code/version/SW change.
