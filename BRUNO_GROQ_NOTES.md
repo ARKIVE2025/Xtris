@@ -2071,3 +2071,15 @@ next floor needed in order; final ringing phone jacks out once;
 unpatched gives patch-first feedback, no skip. Patched/rings from
 saved lines on any entry. Tests board3-gameplay 80/80, door 15/15.
 Bruno: check/improve. Phone verdict truth.
+
+## 2026-12-18 - Cliff - v171 Board 3 two Agents + hack decoy
+D.L.: Board 3 twist - two secret hosts from floor start, opposite
+sides; Cliff build chosen. Engine agents array, Board 1 still 1.
+Both same profile (297/216, vision, search, re-possess distinct/
+side, intercept fairness, capture once). HIDE both bypass/-35
+once; decoy distracts both, noise spent when both checked/
+trapped, THROW+ traps each. CODE shows both HOST. Teaching in
+Operator/hub/How to Play. Hack reward Board 3 only: successful
+terminal hack 1-in-3 +1 decoy, cap 4, once per terminal, clear
+feedback; Board 1 unchanged. Tests two-agents 18/18, gameplay
+84/84, door 15/15. Bruno: check/improve. Phone verdict truth.

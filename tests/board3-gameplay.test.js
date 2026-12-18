@@ -79,13 +79,26 @@ function game(lines,floorId){
 function agent(g,x,opts){const r=g.run(),a=r.agent;
   Object.assign(a,{x,dir:1,state:'host',transformed:false,bypass:null,
     checkbackT:0,lostT:0,cycle:0,target:x,lastSeen:x},opts||{});
-  a.host.x=x;return a;}
+  a.host.x=x;
+  /* park the second host far away unless a test drives it itself */
+  const b=r.agents&&r.agents[1];
+  if(b&&!(opts&&opts.keepSecond)){
+    const px=[350,1950,3650].sort((u,v)=>
+      Math.min(Math.abs(v-r.x),Math.abs(v-x))-
+      Math.min(Math.abs(u-r.x),Math.abs(u-x)))[0];
+    Object.assign(b,{x:px,dir:px<r.x?-1:1,state:'host',transformed:false,
+      bypass:null,checkbackT:0,lostT:0,cycle:4,target:px,lastSeen:px});
+    b.host.x=px;}
+  return a;}
 
 /* --- spawn + Trace pace: no Trace-55 omniscient chaser --- */
 {const g=game([],1),r=g.run();
- T('one random ordinary host, far from spawn',
-   r.npcs.filter(n=>n.host).length===1&&r.agent.state==='host'&&
-   Math.abs(r.agent.x-r.x)>520&&!r.agent.transformed);
+ T('two secret hosts from floor start, distinct, far, ordinary',
+   r.npcs.filter(n=>n.host).length===2&&r.agents.length===2&&
+   r.agents[0].host!==r.agents[1].host&&
+   r.agents.every(a=>a.state==='host'&&!a.transformed&&
+     Math.abs(a.x-r.x)>520)&&
+   Math.abs(r.agents[0].x-r.agents[1].x)>=1200);
  agent(g,2400);g.step(20);
  T('Trace is Board 1 base 0.5/s, nobody summoned',
    near(r.trace,0.5,0.05)&&r.agent.state==='host');
@@ -214,7 +227,7 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
  const r2=g.run();
  T('caught: back a floor, Trace 85, +30s real, decoys full, host far',
    r2.floor.id===1&&r2.trace===85&&r2.clock>=41.5&&r2.clock<43&&
-   r2.decoys===2&&Math.abs(r2.agent.x-r2.x)>520&&r2.caught===1);}
+   r2.decoys===2&&r2.agents.every(a=>Math.abs(a.x-r2.x)>520)&&r2.caught===1);}
 {const g=game([],1),r=g.run();r.x=1000;r.terms[0].hacked=true;r.decoy={x:500,age:0};
  agent(g,1020,{dir:-1,state:'chase',transformed:true,lastSeen:1000});
  g.step(1);let n=0;while(g.run()===r&&n++<80)g.step(1);
@@ -251,7 +264,7 @@ function jack(g,dest){return g.buttons().find(e=>
  const r=g.run();
  T('Trace persists through patching (-15), clock/decoys/terminals carry',
    !!r&&r.patched&&r.x===2350&&near(r.trace,45,0.2)&&r.clock>=5&&
-   r.decoys===1&&r.terms[0].hacked&&Math.abs(r.agent.x-r.x)>520);
+   r.decoys===1&&r.terms[0].hacked&&r.agents.every(a=>Math.abs(a.x-r.x)>520)&&r.agents[0].x<r.x&&r.agents[1].x>r.x);
  T('phone silent until every line matches',!r.rings);}
 {const g=game([],1);const st=board(g);
  const wrong=st.dests.find(d=>d!==st.calls[st.idx][1]);
@@ -313,6 +326,28 @@ for(let fl=1;fl<=4;fl++){
  g.key('Enter');g.step(1);g.key('Enter',false);
  T('patched floor 2 with floor 1 missing exits to floor 1, no skip',
    !!g.run()&&g.run().floor.id===1);}
+
+/* --- hack reward (D.L. Dec 18): 1-in-3 +1 decoy, cap 4, once --- */
+function hackOnce(g,roll){
+  const r=g.run(),real=Math.random;
+  r.x=r.terms[0].x;r.terms[0].hacked=false;agent(g,3400);
+  Math.random=()=>roll;
+  try{g.key('KeyE');g.step(60);g.key('KeyE',false);}finally{Math.random=real;}
+  return r;}
+{const g=game([],1),r=g.run();r.decoys=2;
+ hackOnce(g,0.1);
+ T('successful hack roll <1/3 earns +1 decoy with feedback',
+   r.decoys===3&&/\+1 DECOY/.test(r.msg));
+ const d=r.decoys;g.key('KeyE');g.step(60);g.key('KeyE',false);
+ T('same completed terminal never re-rolls',r.decoys===d);}
+{const g=game([],1),r=g.run();r.decoys=2;
+ hackOnce(g,0.9);
+ T('failed roll: no decoy, no misleading feedback',
+   r.decoys===2&&!/\+1 DECOY/.test(r.msg)&&r.terms[0].hacked);}
+{const g=game([],1),r=g.run();r.decoys=4;
+ hackOnce(g,0.1);
+ T('cap 4 held: winning roll at cap adds nothing, no +1 claim',
+   r.decoys===4&&!/\+1 DECOY/.test(r.msg));}
 
 /* --- hotel objective + art wiring untouched --- */
 ['xtrix-board3-lines','world:3900,doorX:2350,phoneX:3780','time:75,need:6',

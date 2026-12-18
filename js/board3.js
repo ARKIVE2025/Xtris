@@ -162,7 +162,7 @@
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k','ACT 3 — THE SWITCHBOARD'));
     c.appendChild(el('h2','','The lines are damaged.'));
-    c.appendChild(el('p','b3-dim','The hotel lines are down. Behind every maintenance door, a switchboard. Patch each incoming call to the correct jack before it drops. Wrong jack: spark, time lost.'));
+    c.appendChild(el('p','b3-dim','The hotel lines are down. Behind every maintenance door, a switchboard. Patch each incoming call to the correct jack before it drops. Wrong jack: spark, time lost. Two of the people on every floor are Agents, closing from opposite sides — CODE VISION shows both hosts.'));
     var done=linesDone(),need=nextFloorNeeded();
     c.appendChild(el('p','b3-dim','Line chain: '+FLOORS.map(function(f){
       return (done.indexOf(f.id)>=0?'✓':'○')+' Floor '+f.id;}).join(' → ')+
@@ -213,7 +213,7 @@
     return {world:run.world,floor:run.floor.id,
       player:{x:run.x,dir:run.face,hidden:run.hidden,moving:run.moving,
         sprinting:run.sprinting,phase:run.step},
-      agent:run.agent,people:run.npcs,hides:run.grates,
+      agent:run.agent,agents:run.agents,agentCount:2,people:run.npcs,hides:run.grates,
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
       throws:run.decoys,code:{on:run.codeOn,charge:run.codeCharge},
       working:run.hacking,
@@ -226,18 +226,19 @@
       upgraded:!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus')),
       pointBlank:!!(root.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),trap:'place',
       margin:40,peopleOnFloor:true,intercept:{finalX:run.phoneX},dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0,caught:false,
-      onEvent:function(name,S){syncEngine(S);
+      onEvent:function(name,S,A){syncEngine(S);
+        var both=(run.agents||[]).filter(function(X){return X.transformed;}).length>=2;
         if(name==='glitch'){run.msg='⚠ —';sfx('warn');}
-        else if(name==='agent'){run.msg='⚠ AGENT';sfx('warn');}
-        else if(name==='heard')run.msg='⚠ HE HEARD YOU';
-        else if(name==='out')run.msg="HE'S OUT";
+        else if(name==='agent'){run.msg=both?'⚠ AGENTS — BOTH SIDES':'⚠ AGENT';sfx('warn');}
+        else if(name==='heard')run.msg='⚠ HEARD YOU — CHECK BACK';
+        else if(name==='out')run.msg='AGENT OUT';
         else if(name==='trapped'){run.msg='TRAPPED — 4.5s';sfx('success');}
-        else if(name==='bait')run.msg='HE TOOK THE BAIT';
-        else if(name==='lost')run.msg='HE LOST YOU';
-        else if(name==='intercept'){run.msg="⚠ HE'S AHEAD";sfx('warn');}
+        else if(name==='bait')run.msg='BAIT TAKEN';
+        else if(name==='lost')run.msg='LOST YOU';
+        else if(name==='intercept'){run.msg='⚠ AGENT AHEAD';sfx('warn');}
         else if(name==='found')run.msg='⚠ FOUND — RUN / HIDE';
         else if(name==='noise')run.msg='NOISE';
-        else if(name==='pulled')run.msg='HE TURNS TO THE NOISE';
+        else if(name==='pulled')run.msg='THEY TURN TO THE NOISE';
         else if(name==='tooClose')run.msg='TOO CLOSE — DECOY NEEDS 150';
         else if(name==='noDecoys')run.msg='NO DECOYS';
         else if(name==='codeOn')run.msg='CODE VISION';
@@ -252,7 +253,7 @@
   function syncEngine(S){
     run.x=S.player.x;run.face=S.player.dir;run.hidden=S.player.hidden;
     run.moving=S.player.moving;run.sprinting=S.player.sprinting;
-    run.agent=S.agent;run.trace=S.trace;run.hunted=S.hunted;
+    run.agent=S.agent;run.agents=S.agents;run.trace=S.trace;run.hunted=S.hunted;
     run.decoy=S.noise;run.proj=S.proj;run.decoys=S.throws;
     run.codeOn=S.code.on;run.codeCharge=S.code.charge;
     run.dash=S.dash;run.cooldown=S.cooldown;run.sprintT=S.sprintT||0;
@@ -304,7 +305,10 @@
         h:c.h,host:false,
         phase:Math.random()*6,target:x,pauseT:Math.random()*2,
         speed:42+Math.random()*26,moving:false};});
-    withEngine(function(S){E.possess(S,E.pickHost(S,null));});
+    /* Two secret hosts from floor start (D.L. Dec 18 2026 twist):
+       opposite approaches, both >520px away, ordinary, no tell.
+       Board 1 keeps one Agent; the engine default is unchanged. */
+    withEngine(function(S){E.spawnAgents(S,2);});
   }
   function updateNpcs(dt){withEngine(function(S){E.updatePeople(S,dt);});}
   function unhide3(){withEngine(function(S){E.unhide(S);});}
@@ -377,7 +381,14 @@
       if(run.hackP>=1){
         term.hacked=true;run.hackP=0;run.hackTarget=null;run.hacking=false;
         cutTrace(B3_HACK_CUT);
-        run.msg='HACKED ✓ TRACE CUT ✓';run.hackDoneT=run.t+1.6;
+        /* Hack reward (D.L. Dec 18 2026): each successful terminal
+           hack rolls once - 1 in 3 for +1 decoy, max 4 held.
+           Board 3 only; starting 2/floor and refill rules stand. */
+        var earned=Math.random()<1/3&&run.decoys<4;
+        if(earned)run.decoys++;
+        run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 DECOY (◉'+run.decoys+')'
+                      :'HACKED ✓ TRACE CUT ✓';
+        run.hackDoneT=run.t+1.6;
         if(root.XtrixSfx)XtrixSfx.play('success');
       }
     }else if(run.hackP>0){ /* released: progress decays, Board 1 style */
@@ -433,7 +444,7 @@
     withEngine(function(S){E.updateDecoy(S,dt);});
     if(frozen){ /* the floor holds still; the developer walks it */
       run.npcs.forEach(function(n){n.moving=false;});
-      if(run.agent)run.agent.moving=false;
+      (run.agents||[]).forEach(function(A){A.moving=false;});
     }else{updateNpcs(dt);updateAgent3(dt);}
     return true;
   }
@@ -541,7 +552,7 @@
       caught:carry.caught||0,caughtT:-1,clock:carry.clock||0,t:0,
       moving:false,sprinting:false,hacking:false,msg:carry.msg||'',
       terms:carry.terms||props.terms,cams:props.cams,
-      hackP:0,hackTarget:null,camWarnT:-9,dash:0,cooldown:0,sprintT:0,npcs:[],agent:null};
+      hackP:0,hackTarget:null,camWarnT:-9,dash:0,cooldown:0,sprintT:0,npcs:[],agent:null,agents:[]};
     spawnHotel(run.x);
     var gen=++runGen;
     drawRun(cv);
@@ -600,7 +611,7 @@
     else{
       u.phoneFrom.textContent='☎ OPERATOR · TRACE '+Math.floor(run.trace)+'%';
       u.phoneBody.textContent=key==='start'?
-        (run.floor.id===1?'The lines are damaged. Maintenance door, then patch them in order. The floor grates can hide you — look for them yourself.':'The lines are damaged. Maintenance door, then patch them in order. Watch the people.'): 
+        (run.floor.id===1?'Two signals in this hotel — two of these people are Agents, closing from opposite sides. Maintenance door, patch in order. Floor grates hide you; CODE VISION shows both hosts.':'Two signals again, opposite sides. Maintenance door, patch in order. CODE VISION shows both hosts.'): 
         key==='ring'?'All lines match. That phone is ringing — RUN.':
         'Floor lines connected. Run to the end phone and ENTER to exit — Floor '+nextFloorNeeded()+' next, in order.';
       u.phone.classList.remove('hidden');
@@ -809,7 +820,8 @@
     }
     /* NPCs + Agent */
     run.npcs.forEach(function(n){
-      if(n.host&&(run.agent.transformed||run.agent.state==='glitch'))return;
+      if(n.host&&(run.agents||[]).some(function(A){
+        return A.host===n&&(A.transformed||A.state==='glitch');}))return;
       var nx=n.x-cam;if(nx<-80||nx>W+80)return;
       /* D.L.'s hotel people at honest scale, each person their own
          sprite (n.art) at that sprite's own crown-to-sole height,
@@ -841,10 +853,11 @@
         g.font='11px monospace';g.textAlign='center';
         g.fillText(run.codeOn?(n.host?'HOST':'CODE') : n.role,nx,(painted?ry-hotelArt[1]-10:ry-140)+(n.yOff||0));}
     });
-    if(run.agent.transformed||run.agent.state==='glitch'){
-      var ax=run.agent.x-cam,aSt=run.agent.state;
+    (run.agents||[]).forEach(function(agent){
+    if(agent.transformed||agent.state==='glitch'){
+      var ax=agent.x-cam,aSt=agent.state;
       var aKey=run.caughtT>=0?'grab':aSt==='glitch'?'transform':
-        !run.agent.moving?'idle':aSt==='chase'?'chase':'walk'; /* Board 1 poses */
+        !agent.moving?'idle':aSt==='chase'?'chase':'walk'; /* Board 1 poses */
       var aSpr=root.XtrixAgentSprites&&root.XtrixAgentSprites[aKey];
       var aImg=aSpr&&cachedImg('agent:'+aKey,aSpr.src);
       /* Level 1 glitch effect around the Agent */
@@ -856,13 +869,13 @@
       }
       if(aImg){
         var asc=0.78;
-        g.save();g.translate(ax,ry);g.scale(run.agent.dir<0?-1:1,1) /* facing = movement, not the player */;
+        g.save();g.translate(ax,ry);g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.75)';g.shadowBlur=18;
         g.drawImage(aImg,-aSpr.ax*asc,-aSpr.ay*asc,
           aImg.naturalWidth*asc,aImg.naturalHeight*asc);
         g.restore();
       }else{
-        g.save();g.translate(ax,ry);g.scale(run.agent.dir<0?-1:1,1) /* facing = movement, not the player */;
+        g.save();g.translate(ax,ry);g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.8)';g.shadowBlur=18;
         g.fillStyle='#050507';
         g.beginPath();g.moveTo(-14,-112);g.lineTo(14,-112);g.lineTo(20,-6);g.lineTo(-20,-6);g.closePath();g.fill();
@@ -874,8 +887,9 @@
       }
       g.fillStyle='#ff5c5c';g.font='700 13px monospace';g.textAlign='center';
       g.fillText(aSt==='trapped'?'TRAPPED':aSt==='glitch'?'⚠':'AGENT',ax,ry-205);
-      if(run.caughtT>=0)E.drawCaught(g,W,H);
     }
+    });
+    if(run.caughtT>=0)E.drawCaught(g,W,H);
     if(run.proj){var ppx=run.proj.x0+(run.proj.x1-run.proj.x0)*run.proj.t-cam,
         ppy=ry-70-Math.sin(Math.PI*run.proj.t)*90;
       g.fillStyle='#ffb340';g.fillRect(ppx-3,ppy-3,6,6);}

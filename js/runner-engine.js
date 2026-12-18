@@ -41,7 +41,15 @@
             4:{sight:350,transformTime:0.8,hostSpeed:72}}
   };
   function tune(S){return RULES.floors[S.floor]||RULES.floors[1];}
-  function emit(S,name){if(S.onEvent)S.onEvent(name,S);}
+  function emit(S,name,A){if(S.onEvent)S.onEvent(name,S,A);}
+  /* Two-Agent boards (Board 3, D.L. Dec 18 2026): S.agents holds
+     every Agent; S.agent stays as the primary alias so Board 1
+     (agentCount 1, the default) and its adapter are unchanged. */
+  function agentsOf(S){
+    if(S.agents&&S.agents.length)return S.agents;
+    return S.agent?[S.agent]:[];}
+  function isHostPerson(S,w){
+    return agentsOf(S).some(function(A){return A.host===w;});}
   function cutTrace(S,n){
     S.trace=Math.max(0,S.trace-n);
     if(S.hunted&&S.trace<100)S.hunted=false;
@@ -62,10 +70,10 @@
       if(Math.abs(x-S.player.x)>=380)return x;}
     return S.player.x<S.world/2?S.world-160:160;
   }
-  function canSee(S,range){
-    if(S.player.hidden)return false;
-    var d=S.player.x-S.agent.x;
-    return Math.abs(d)<RULES.pointBlank||(d*S.agent.dir>0&&Math.abs(d)<range);
+  function canSee(S,range,A){
+    A=A||S.agent;if(!A||S.player.hidden)return false;
+    var d=S.player.x-A.x;
+    return Math.abs(d)<RULES.pointBlank||(d*A.dir>0&&Math.abs(d)<range);
   }
   /* peopleOnFloor (Board 3 only, D.L. Dec 15 2026: more NPCs,
      and they stay): ordinary patrol, the host and the transformed
@@ -77,33 +85,77 @@
      re-enter patrol exactly as before. No speed, sight, Trace,
      capture or other fairness number changes either way. */
   function onFloorX(S,x){return Math.max(40,Math.min(S.world-40,x));}
-  function syncHost(S){var a=S.agent;if(!a||!a.host)return;
+  function syncHost(S,a){a=a||S.agent;if(!a||!a.host)return;
     if(S.peopleOnFloor)a.x=onFloorX(S,a.x);
     a.host.x=a.x;a.host.dir=a.dir;a.host.phase=a.phase;a.host.moving=a.moving;}
+  function syncHosts(S){agentsOf(S).forEach(function(A){syncHost(S,A);});}
   /* Host is random and ordinary, never spawned on top of you:
      >520px away when anyone is, else the farthest person. */
-  function pickHost(S,exclude){
+  function pickHost(S,exclude,side){
+    var ex=Array.isArray(exclude)?exclude:(exclude?[exclude]:[]);
+    function ok(w){return ex.indexOf(w)<0&&!isHostPerson(S,w);}
     var far=S.people.filter(function(w){
-      return w!==exclude&&Math.abs(w.x-S.player.x)>RULES.hostSpawnDist;});
+      return ok(w)&&Math.abs(w.x-S.player.x)>RULES.hostSpawnDist;});
+    if(side){var sided=far.filter(function(w){
+        return (w.x-S.player.x)*side>0;});
+      if(sided.length)far=sided;}
     if(far.length)return far[Math.floor(Math.random()*far.length)];
-    var rest=S.people.filter(function(w){return w!==exclude;});
+    var rest=S.people.filter(ok);
     rest.sort(function(a,b){
       return Math.abs(b.x-S.player.x)-Math.abs(a.x-S.player.x);});
     return rest[0]||S.people[0];
   }
-  function possess(S,w){
-    S.people.forEach(function(m){if('host' in m)m.host=m===w;});
-    S.agent={host:w,x:w.x,dir:w.dir,phase:w.phase||0,state:'host',
+  /* Spawn hosts on opposite approaches: one each side of the
+     player when the floor allows; at a floor edge (player x120)
+     nobody safe is behind, so split the floor instead - one
+     nearer host ahead, one far host beyond the objective, at
+     least 1200px apart, both >520px from the player. No instant
+     pincer: neither starts transformed or in touch/sight grab. */
+  function pickHosts(S,count){
+    count=count||1;
+    if(count===1)return [pickHost(S,null)];
+    var far=S.people.filter(function(w){
+      return Math.abs(w.x-S.player.x)>RULES.hostSpawnDist;});
+    var left=far.filter(function(w){return w.x<S.player.x;});
+    var right=far.filter(function(w){return w.x>S.player.x;});
+    function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+    if(left.length&&right.length)return [rnd(left),rnd(right)];
+    var pool=(right.length?right:left).slice().sort(function(a,b){
+      return Math.abs(a.x-S.player.x)-Math.abs(b.x-S.player.x);});
+    if(pool.length<2)return [pickHost(S,null),pickHost(S,pool[0])];
+    var nearPool=pool.filter(function(w){
+      return Math.abs(w.x-pool[pool.length-1].x)>=1200;});
+    var near=rnd(nearPool.length?nearPool:pool.slice(0,Math.max(1,pool.length-1)));
+    var farPool=pool.filter(function(w){
+      return w!==near&&Math.abs(w.x-near.x)>=1200;});
+    var farW=farPool.length?rnd(farPool):pool[pool.length-1];
+    return near.x<farW.x?[near,farW]:[farW,near];
+  }
+  function possess(S,w,slot){
+    slot=slot||0;
+    var A={host:w,x:w.x,dir:w.dir,phase:w.phase||0,state:'host',slot:slot,
+      side:slot===1?1:-1,
       transformed:false,glitchT:0,lastSeen:S.player.x,lostT:0,cycle:0,
       target:w.x,bypass:null,seekPhase:'go',seekT:0,seekDir:1,
-      checkX:null,checkbackT:0,trapT:0,hostLookT:0,decoyPass:false,passGraceT:0,moving:false};
-    return S.agent;
+      checkX:null,checkbackT:0,trapT:0,hostLookT:0,decoyPass:false,passGraceT:0,moving:false,noiseWait:0};
+    if(!S.agents)S.agents=S.agent?[S.agent]:[];
+    S.agents[slot]=A;
+    if(slot===0||!S.agent)S.agent=A;
+    S.people.forEach(function(m){
+      if('host' in m)m.host=isHostPerson(S,m);});
+    return A;
+  }
+  function spawnAgents(S,count){
+    S.agents=[];S.agent=null;
+    var hosts=pickHosts(S,count||S.agentCount||1);
+    hosts.forEach(function(w,i){possess(S,w,i);});
+    return S.agents;
   }
   function updatePeople(S,dt){
     S.people.forEach(function(w,i){
       if(w.strideMul==null)w.strideMul=0.9+((i*37)%10)*0.022; /* 0.90-1.10 cadence */
       if(w.yOff==null)w.yOff=0;
-      if(S.agent&&w===S.agent.host)return; /* host is driven by updateAgent */
+      if(isHostPerson(S,w))return; /* hosts are driven by updateAgent */
       if(S.peopleOnFloor){w.x=onFloorX(S,w.x);
         w.target=Math.max(180,Math.min(S.world-180,w.target));}
       if(w.pauseT>0){w.pauseT-=dt;w.moving=false;return;}
@@ -209,11 +261,13 @@
      inside the gate says so instead of failing silently, and can
      still latch later if the gap genuinely opens. */
   function decoyPull(S){
-    if(!S.agent)return true;
     if(S.pointBlank)return true;
-    var dist=Math.abs(S.agent.x-S.player.x);
-    var sees=S.agent.transformed&&canSee(S,tune(S).sight+40);
-    return !((sees||dist<100)&&dist<RULES.decoyGate);
+    /* Gate judged against BOTH Agents: either one right on you
+       and seeing you makes it too close; otherwise it latches. */
+    return !agentsOf(S).some(function(A){
+      var dist=Math.abs(A.x-S.player.x);
+      var sees=A.transformed&&canSee(S,tune(S).sight+40,A);
+      return (sees||dist<100)&&dist<RULES.decoyGate;});
   }
   function throwDecoy(S){
     if(S.player.hidden||S.proj)return false;
@@ -239,43 +293,54 @@
      it, the host's look and the THROW+ trap all count; a
      too-close throw grants nothing. */
   function decoyDistracted(S){
-    var A=S.agent;
     return !!((S.proj&&S.proj.pull)||(S.noise&&S.noise.pull)||
-      (A&&(A.state==='trapped'||A.hostLookT>0)));
+      agentsOf(S).some(function(A){
+        return A.state==='trapped'||A.hostLookT>0;}));
+  }
+  /* A noise is only spent once every Agent has checked it (or
+     been trapped by it): the first to arrive cannot consume it
+     and free the second to grab you mid pass-by. */
+  function markNoiseChecked(S,A){
+    if(!S.noise)return;
+    (S.noise.checked=S.noise.checked||{})[A.slot||0]=true;
+    if(agentsOf(S).every(function(X){
+        return S.noise.checked[X.slot||0]||X.state==='trapped';}))
+      S.noise=null;
   }
   /* ---- HIDE IS POWER (D.L., Dec 12) ----
      Behind a door he MUST bypass you. 560px beyond it (clamped),
      no vision/hearing/touch for at least 4s, leaving during it
      guarantees 2.8s more grace. Trace -35 on a FRESH bypass only,
      so re-hiding can never farm it (fixed in the shared engine). */
-  function startBypass(S){
-    var A=S.agent;if(!A)return;
-    var fresh=!A.bypass,hideX=S.player.x,d=hideX-A.x,dir;
+  function startBypass(S,A){
+    A=A||S.agent;if(!A)return;
+    var fresh=!A.bypass&&!S._hideCutDone,hideX=S.player.x,d=hideX-A.x,dir;
     if(Math.abs(d)>60)dir=d>0?1:-1; /* keep coming — and go past */
     else{dir=A.dir||1;
       if((dir>0?S.world-80-hideX:hideX-80)<380)dir=-dir;}
     A.bypass={hideX:hideX,dir:dir,t:0,graceT:0,
       targetX:Math.max(80,Math.min(S.world-80,hideX+dir*RULES.hideBypassDist))};
     if(A.state!=='glitch')A.state='bypass';
-    if(fresh)cutTrace(S,RULES.hideTraceCut);
+    if(fresh){S._hideCutDone=true;cutTrace(S,RULES.hideTraceCut);}
   }
   function unhide(S){
     if(!S.player.hidden)return;
-    S.player.hidden=false;
-    if(S.agent&&S.agent.bypass)
-      S.agent.bypass.graceT=Math.max(S.agent.bypass.graceT,RULES.hideExitGrace);
+    S.player.hidden=false;S._hideCutDone=false;
+    agentsOf(S).forEach(function(A){
+      if(A.bypass)A.bypass.graceT=Math.max(A.bypass.graceT,RULES.hideExitGrace);});
   }
   function hideAt(S,hideX){
     S.player.x=hideX; /* behind the door, not beside it */
     S.player.hidden=true;S.player.moving=false;
-    if(S.agent&&S.agent.bypass)startBypass(S); /* restart, no second cut */
+    agentsOf(S).forEach(function(A){
+      if(A.bypass)startBypass(S,A);}); /* restart, no second cut */
   }
-  function updateBypass(S,dt){
-    var A=S.agent,P=S.player,b=A.bypass;b.t+=dt;
+  function updateBypass(S,dt,A){
+    A=A||S.agent;var P=S.player,b=A.bypass;b.t+=dt;
     if(b.graceT>0)b.graceT-=dt;
     if(A.state==='glitch'){
       A.glitchT-=dt;
-      if(A.glitchT<=0){A.transformed=true;A.state='bypass';emit(S,'agent');}
+      if(A.glitchT<=0){A.transformed=true;A.state='bypass';emit(S,'agent',A);}
       return;
     }
     A.state='bypass';
@@ -316,46 +381,51 @@
      Freed, and an Agent already ahead resets the count. */
   function dashLimit(S){return 1400-9.7*S.trace;}
   function updateIntercept(S,dt){
-    var A=S.agent,P=S.player;
-    if(!S.intercept||S.freed||!A||!P)return;
+    var P=S.player,agents=agentsOf(S);
+    if(!S.intercept||S.freed||!agents.length||!P)return;
     if(S.cooldown>0)S.cooldown-=dt;
-    if(decoyDistracted(S)||A.passGraceT>0){S.dash=0;return;}
-    /* v131 (D.L. phone, Dec 16): he sprinted 6s (~1776px) on
-       Board 3 before meeting the Agent. The old reset - Agent
-       anywhere ahead zeroes the dash count - meant a host
-       spawned far ahead gave a whole unopposed sprint, heat
-       alone reaching transform Trace only at ~6.5s. Now the
-       reset only applies when he is ahead INSIDE the intercept
-       band (encounter imminent, or walking normally); a
-       sustained rightward sprint with him >760 ahead still
-       counts, so the intercept cuts in at the designed
-       tolerance (~1200px / ~4s of sprint) on Boards 1 and 3. */
-    if(A.x>P.x+60&&!(P.sprinting&&P.moving&&P.dir>0&&A.x>P.x+760)){
+    if(decoyDistracted(S)||agents.some(function(A){return A.passGraceT>0;})){
       S.dash=0;return;}
+    /* An Agent already ahead inside the band is the encounter;
+       with two Agents that is the pincer working, no teleport. */
+    var ahead=agents.some(function(A){
+      return A.x>P.x+60&&!(P.sprinting&&P.moving&&P.dir>0&&A.x>P.x+760);});
+    if(ahead){S.dash=0;return;}
     if(P.hidden)return;
     if(P.moving&&P.dir>0)S.dash+=(P.sprinting?RULES.sprint:RULES.walk)*dt;
     else S.dash=Math.max(0,S.dash-120*dt);
     if(S.cooldown>0||S.dash<dashLimit(S))return;
-    if(A.bypass||A.state==='trapped'||(S.noise&&(S.noise.pull||A.state==='decoy')))return;
+    var A=agents.filter(function(X){
+      return !X.bypass&&X.state!=='trapped'&&
+        !(S.noise&&(S.noise.pull||X.state==='decoy'));})[0];
+    if(!A)return;
     var finalX=S.intercept.finalX;
     var target=Math.min(P.x+560,finalX-170);
     if(target-P.x<420)return;
     var best=null,bd=1e9;
     S.people.forEach(function(w){
-      if(w===A.host||w.x<P.x+420||w.x>P.x+760||w.x>finalX-140)return;
+      if(isHostPerson(S,w)||w.x<P.x+420||w.x>P.x+760||w.x>finalX-140)return;
       var d=Math.abs(w.x-target);if(d<bd){bd=d;best=w;}});
-    var old=A.host;
-    if(best)possess(S,best);else S.agent.x=target;
-    A=S.agent;
+    var old=A.host,slot=A.slot||0;
+    if(best)A=possess(S,best,slot);else A.x=target;
     if(old&&old!==A.host){old.pauseT=2;old.target=randomPatrolX(S);}
     A.transformed=false;A.state='glitch';A.glitchT=1.1;A.dir=-1;
     A.bypass=null;A.lastSeen=P.x;A.lostT=0;
     S.dash=0;S.cooldown=2.5;
-    emit(S,'intercept');syncHost(S);
+    emit(S,'intercept',A);syncHost(S,A);
   }
   /* ---- the Agent ---- */
   function updateAgent(S,dt){
-    var A=S.agent,P=S.player;
+    if(S._giveUpCutCd>0)S._giveUpCutCd-=dt;
+    if(!S.freed)updateIntercept(S,dt);
+    var agents=agentsOf(S).slice();
+    for(var i=0;i<agents.length;i++){
+      updateOneAgent(S,dt,agents[i]);
+      if(S.caught)break; /* one capture, once, whoever grabbed */
+    }
+  }
+  function updateOneAgent(S,dt,A){
+    var P=S.player;
     if(S.freed){
       /* Freed: he cannot touch you AND does not stick to you —
          the host just patrols like a worker, unaware. */
@@ -368,7 +438,7 @@
          the way to the exit ("simply pushed to the end"). He
          steps off to a far patrol instead; immunity is kept,
          the player passes, nobody gets pushed. */
-      syncHost(S);return;
+      syncHost(S,A);return;
     }
     /* Distracted = pass-by: no touch, and sight, hearing,
        check-back, transformation or the intercept cannot cancel
@@ -385,13 +455,13 @@
     if(!distracted&&A.passGraceT>0){
       A.passGraceT-=dt;
       if(Math.abs(A.x-P.x)>=RULES.decoyPassClear)A.passGraceT=0;
-      else if(A.passGraceT>0){A.moving=false;syncHost(S);return;}
+      else if(A.passGraceT>0){A.moving=false;syncHost(S,A);return;}
     }
     /* Trapped is trapped: the full 4.5s. Nothing cancels it. */
     if(A.state==='trapped'){
       A.trapT-=dt;A.moving=false;
-      if(A.trapT<=0){A.state='patrol';A.lostT=0;A.target=farPatrolX(S);emit(S,'out');}
-      syncHost(S);return;
+      if(A.trapT<=0){A.state='patrol';A.lostT=0;A.target=farPatrolX(S);emit(S,'out',A);}
+      syncHost(S,A);return;
     }
     /* v131 contact rule (D.L. phone, Dec 16): sprinting INTO the
        host/Agent is a grab, in every state. Host, glitch,
@@ -405,38 +475,37 @@
     if(!distracted&&!(A.passGraceT>0)&&!P.hidden&&
         !(A.bypass&&A.bypass.graceT>0)&&
         Math.abs(A.x-P.x)<RULES.touchDist){
-      S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
-      emit(S,'caught');syncHost(S);return;
+      if(!S.caught){S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
+        emit(S,'caught',A);}syncHost(S,A);return;
     }
-    updateIntercept(S,dt);A=S.agent;
     var dist=Math.abs(A.x-P.x);
     A.moving=false;
     if(distracted){A.bypass=null;A.checkbackT=0;}
     if(P.hidden&&!distracted&&!A.bypass&&(A.state==='glitch'||A.state==='chase'||
         (A.state==='seek'&&dist<=900)||(A.transformed&&S.hunted&&dist<=760)||dist<=320))
-      startBypass(S);
-    if(A.bypass){updateBypass(S,dt);syncHost(S);return;}
+      startBypass(S,A);
+    if(A.bypass){updateBypass(S,dt,A);syncHost(S,A);return;}
     /* Check-back stand, transformed or not (shared fix: the
        untransformed host used to skip the 1.2s scan, and the
        stale timer could freeze him after a later transform). */
     if(A.checkbackT>0){
       A.checkbackT-=dt;A.moving=false;A.dir=P.x>=A.x?1:-1;
-      syncHost(S);return;
+      syncHost(S,A);return;
     }
     if(A.state==='host'){
       A.cycle+=dt;
       var hears=!P.hidden&&((S.working&&dist<520)||(P.sprinting&&dist<380));
       if(A.hostLookT>0){
         A.hostLookT-=dt;A.moving=false; /* checking the noise, ordinary */
-      }else if(!distracted&&!P.hidden&&(canSee(S,tune(S).sight)||S.trace>=RULES.transformTrace)){
+      }else if(!distracted&&!P.hidden&&(canSee(S,tune(S).sight,A)||S.trace>=RULES.transformTrace)){
         A.state='glitch';A.glitchT=tune(S).transformTime;
-        A.dir=P.x>=A.x?1:-1;emit(S,'glitch');
-      }else if(S.noise){
+        A.dir=P.x>=A.x?1:-1;emit(S,'glitch',A);
+      }else if(S.noise&&!(S.noise.checked&&S.noise.checked[A.slot||0])){
         /* Shared fix: the host investigates a decoy too — a person
            checking a noise, at a person's pace. No trap, no tell
            beyond behaviour; sight and Trace above still win. */
         if(Math.abs(S.noise.x-A.x)>30)moveToward(A,S.noise.x,82,dt);
-        else{S.noise=null;A.hostLookT=1.3;A.moving=false;}
+        else{A.hostLookT=1.3;A.moving=false;markNoiseChecked(S,A);}
       }else if(distracted){
         A.moving=false; /* eligible decoy in flight: no drift, no tell */
       }else if(P.hidden){
@@ -449,25 +518,25 @@
       }else{
         A.dir=P.x>=A.x?1:-1; /* stands and stares, 1.8s */
       }
-      syncHost(S);return;
+      syncHost(S,A);return;
     }
     if(A.state==='glitch'){
       A.glitchT-=dt;if(!P.hidden)A.dir=P.x>=A.x?1:-1;
       if(A.glitchT<=0){A.transformed=true;A.state=P.hidden?'seek':'chase';
         if(A.state==='seek'){A.seekPhase='go';A.seekT=0;A.checkX=null;}
         else A.lastSeen=P.x;
-        emit(S,'agent');}
-      syncHost(S);return;
+        emit(S,'agent',A);}
+      syncHost(S,A);return;
     }
     /* transformed */
-    var sees=canSee(S,tune(S).sight+40);
+    var sees=canSee(S,tune(S).sight+40,A);
     var hears2=!P.hidden&&((S.working&&dist<520)||(P.sprinting&&dist<380));
     if(S.noise&&!S.noise.pull&&decoyPull(S))S.noise.pull=true;
-    if(S.noise&&S.noise.pull){
+    if(S.noise&&S.noise.pull&&!(S.noise.checked&&S.noise.checked[A.slot||0])){
       /* Latched: he goes to the noise even if he has run past it,
          and sight cannot cancel the pull on the way there. */
       var was=A.state;A.state='decoy';
-      if(was==='chase'&&!S.noise.pulled){S.noise.pulled=true;emit(S,'pulled');}
+      if(was==='chase'&&!S.noise.pulled){S.noise.pulled=true;emit(S,'pulled',A);}
     }else if(P.hidden){
       if(A.state==='chase'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;}
     }else if(sees||(dist<100&&(S.hunted||A.state==='seek'||A.state==='decoy'||A.state==='chase'))){
@@ -482,22 +551,24 @@
     if(A.state==='chase'){
       moveToward(A,S.hunted?P.x:A.lastSeen,S.hunted?RULES.agentHunted:RULES.agentChase,dt);
     }else if(A.state==='decoy'&&S.noise){
-      if(Math.abs(S.noise.x-A.x)>30)moveToward(A,S.noise.x,156,dt);
+      if(Math.abs(S.noise.x-A.x)>30){A.noiseWait=0;moveToward(A,S.noise.x,156,dt);}
       else if(S.upgraded){
         if(S.trap==='door'){
           var nd=null,ndd=1e9;
           (S.hides||[]).forEach(function(h){
             var d=Math.abs(h.x-A.x);if(d<ndd){ndd=d;nd=h;}});
-          if(nd){A.x=nd.x;syncHost(S);}
+          if(nd){A.x=nd.x;syncHost(S,A);}
         }
-        S.noise=null;A.state='trapped';A.trapT=RULES.trapTime;A.moving=false;
-        emit(S,'trapped');
-      }else if((S.noise.wait=(S.noise.wait||0)+dt)<RULES.decoyLook){
+        A.state='trapped';A.trapT=RULES.trapTime;A.moving=false;
+        markNoiseChecked(S,A);
+        emit(S,'trapped',A);
+      }else if((A.noiseWait=(A.noiseWait||0)+dt)<RULES.decoyLook){
         A.moving=false; /* at the noise, checking it - the pull holds */
       }else{
-        A.lastSeen=S.noise.x;S.noise=null;A.state='seek';
+        A.lastSeen=S.noise.x;A.noiseWait=0;A.state='seek';
+        markNoiseChecked(S,A);
         A.seekPhase='look';A.seekT=0;A.seekDir=A.dir;A.checkX=null;
-        emit(S,'bait');
+        emit(S,'bait',A);
       }
     }else if(A.state==='seek'){
       /* search, don't camp: last-seen, look, one more point, give up */
@@ -517,19 +588,26 @@
         A.dir=A.seekT<0.5?A.seekDir:-A.seekDir;
         if(A.seekT>=1.0){
           A.state='patrol';A.lostT=0;
-          A.target=P.x<S.world/2?S.world-200:200; /* far zone: exit window */
-          var wasHunted=S.hunted;cutTrace(S,RULES.giveUpTraceCut);
-          if(wasHunted&&!S.hunted)emit(S,'lost');
+          /* far zone on his assigned side: exit window, and the
+             two Agents re-cover opposite approaches */
+          A.target=agentsOf(S).length>1?(A.side<0?200:S.world-200)
+            :(P.x<S.world/2?S.world-200:200);
+          var wasHunted=S.hunted;
+          if(!(S._giveUpCutCd>0)){cutTrace(S,RULES.giveUpTraceCut);
+            if(agentsOf(S).length>1)S._giveUpCutCd=8;}
+          if(wasHunted&&!S.hunted)emit(S,'lost',A);
         }
       }
     }else{ /* patrol: off your screen, he may be someone else — far only */
       A.state='patrol';A.lostT+=dt;
       if(A.lostT>2&&dist>650){
         var far=S.people.filter(function(n){
-          return n!==A.host&&Math.abs(n.x-P.x)>RULES.hostSpawnDist;});
+          return !isHostPerson(S,n)&&Math.abs(n.x-P.x)>RULES.hostSpawnDist;});
+        var sided=far.filter(function(n){return (n.x-P.x)*(A.side||-1)>0;});
+        if(sided.length)far=sided;
         if(far.length){
           var old=A.host;
-          possess(S,far[Math.floor(Math.random()*far.length)]);
+          possess(S,far[Math.floor(Math.random()*far.length)],A.slot||0);
           old.pauseT=2;old.target=randomPatrolX(S);return;
         }
         A.lostT=0; /* nobody far: he stays himself (shared fix) */
@@ -538,22 +616,26 @@
         if(A.target<-40||A.target>S.world+40)A.target=randomPatrolX(S);}
       else if(A.x<-80||A.x>S.world+80){ /* walked off: regenerate in someone far */
         var far2=S.people.filter(function(n){
-          return n!==A.host&&Math.abs(n.x-P.x)>RULES.hostSpawnDist;});
+          return !isHostPerson(S,n)&&Math.abs(n.x-P.x)>RULES.hostSpawnDist;});
         if(far2.length){var old2=A.host;
-          possess(S,far2[Math.floor(Math.random()*far2.length)]);
+          possess(S,far2[Math.floor(Math.random()*far2.length)],A.slot||0);
           old2.x=P.x<S.world/2?S.world+40:-40;old2.target=randomPatrolX(S);return;}
         A.target=P.x<S.world/2?S.world+120:-120;
       }
       if(Math.abs(A.x-A.target)<10||(P.hidden&&Math.abs(A.target-P.x)<320))
         A.target=!S.peopleOnFloor&&Math.random()<0.5?(A.x<S.world/2?-120:S.world+120)
-          :(P.hidden?farPatrolX(S):randomPatrolX(S));
+          :(P.hidden?farPatrolX(S)
+            :agentsOf(S).length>1
+              ?(A.side<0?180+Math.random()*Math.max(200,S.world/2-180)
+                        :S.world/2+Math.random()*Math.max(200,S.world/2-180))
+              :randomPatrolX(S));
       moveToward(A,A.target,100,dt);
     }
-    syncHost(S);
+    syncHost(S,A);
     if(!distracted&&!decoyDistracted(S)&&!(A.passGraceT>0)&&
         Math.abs(A.x-P.x)<RULES.touchDist&&!P.hidden){
-      S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
-      emit(S,'caught');
+      if(!S.caught){S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
+        emit(S,'caught',A);}
     }
   }
   /* Bruno's CAUGHT effect, shared: red flash, glitch slices,
@@ -572,7 +654,8 @@
   }
   root.XtrixRunner={RULES:RULES,tune:tune,cutTrace:cutTrace,
     moveToward:moveToward,randomPatrolX:randomPatrolX,farPatrolX:farPatrolX,
-    canSee:canSee,syncHost:syncHost,pickHost:pickHost,possess:possess,
+    canSee:canSee,syncHost:syncHost,syncHosts:syncHosts,agentsOf:agentsOf,
+    pickHost:pickHost,pickHosts:pickHosts,possess:possess,spawnAgents:spawnAgents,
     updatePeople:updatePeople,movePlayer:movePlayer,cameraX:cameraX,
     onCamera:onCamera,updateTrace:updateTrace,toggleCode:toggleCode,
     updateCode:updateCode,decoyPull:decoyPull,throwDecoy:throwDecoy,updateDecoy:updateDecoy,

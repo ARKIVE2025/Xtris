@@ -1464,3 +1464,35 @@ grates/switchboard/save changes. Tests board3-gameplay 80/80
 (every floor patched->end ENTER, unpatched, touch, out-of-order),
 board3-door 15/15, gate-load logic/version pass (compile checks
 need full checkout). Bruno: check/improve. Phone verdict required.
+
+## v171 - 2026-12-18 - Board 3 two Agents + hack decoy (Cliff)
+D.L. twist, Cliff build chosen after lean reminder: Board 3 every
+floor starts with TWO secret hosts among the 10 hotel people,
+opposite approaches (one each side mid-floor; at floor edge split
+near/far >=1200px apart, both >520px, ordinary, no tell). Shared
+runner-engine extended to agents array (S.agent primary alias,
+Board 1 default exactly 1 Agent, Board 2 illusion untouched).
+Both: same profile - facing vision/hearing, glitch/transform,
+chase 297, hunted 216, search/check-back, re-possess distinct
+person on assigned side (never other host), intercept fairness
+(Agent ahead in band = no teleport; both behind cut-in >=420
+with 1.1s tell/cooldown), capture once whoever grabs. CODE
+VISION marks both HOST, never grates. HIDE: both bypass, Trace
+-35 once, exit grace/check-back per Agent, no camp. Decoy: gate
+judged vs both, eligible pull distracts both, pass-by protected,
+noise spent only when both checked/trapped, THROW+ traps each
+4.5s on arrival, Point-Blank preserved. Freed/dev invulnerable
+and freeze apply to both. Operator/hub/How to Play teach two
+signals opposite sides; HUD plural/truthful (AGENTS - BOTH
+SIDES, AGENT AHEAD, THEY TURN TO THE NOISE). Switchboard,
+maintenance door, v170 end-exit preserved; respawn on every
+floor entry/capture/restart/DEV jump.
+Hack reward (D.L. same build): each successful Board 3 terminal
+hack rolls once, 1-in-3 +1 decoy, max 4 held, "+1 DECOY (n)"
+feedback only on earn; Board 1 hacking unchanged. Start 2/floor
+and refill rules preserved.
+Tests board3-two-agents 18/18, board3-gameplay 84/84 (incl.
+deterministic hack roll success/fail/cap/once), board3-door
+15/15, gate-load logic/version pass (compile checks need full
+checkout). Bruno: check/improve. Phone verdict required -
+especially pincer fairness at door/phone legs.
