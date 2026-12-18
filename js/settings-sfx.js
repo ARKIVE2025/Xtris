@@ -1,6 +1,10 @@
-/* XTRIX — settings + sound effects plug-in (prepared, not yet live).
-   No audio assets: every effect is synthesized with WebAudio, so the
-   shell stays thin and offline play keeps working.
+/* XTRIX — settings + sound effects plug-in.
+   Effects are synthesized with WebAudio, plus one sampled fight
+   impact (v148): cropped 1.705-2.040s from "FGHTImpt_Punch Sounds
+   Strong" by Guilherme Silveira Miotto, Leonardo Felix Costa and
+   Gabriel Reynaud Barbosa Reis / posdesigndesom, Freesound 847838,
+   CC BY 4.0. Credit also at the bottom of index.html. The crop is
+   embedded below so offline play keeps working.
    Hooks in by observing the HUD the game already writes (#gameMsg,
    #phoneHud, #endStatus) — game.js needs no changes.
    Settings persist through JackSave when present. */
@@ -92,6 +96,34 @@
     src.connect(f);f.connect(g);g.connect(out(opt.pan,opt.wet,opt.echo));
     src.start(t);src.stop(t+dur+0.05);
   }
+  /* Sampled punch impact: decoded lazily on fight open (never at
+     page start), 0.335s mono MP3, peak-safe. Kick reuses the crop
+     at 0.76 rate through a lowpass - lower, heavier, longer. */
+  var PUNCH_B64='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';
+  var punchBuf=null,punchLoading=false;
+  function loadPunch(){
+    var c=audio();if(!c||punchBuf||punchLoading)return;
+    punchLoading=true;
+    try{
+      var bin=atob(PUNCH_B64),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      var done=function(buf){punchBuf=buf;punchLoading=false;};
+      var fail=function(){punchLoading=false;};
+      var p=c.decodeAudioData(bytes.buffer,done,fail);
+      if(p&&p.catch)p.catch(fail);
+    }catch(e){punchLoading=false;}
+  }
+  function punchSample(kick){
+    var c=audio();if(!c)return;
+    if(!punchBuf){loadPunch();FX.deny();return;}
+    var src=c.createBufferSource();src.buffer=punchBuf;
+    src.playbackRate.value=kick?0.76:1.03;
+    var f=c.createBiquadFilter();f.type='lowpass';
+    f.frequency.value=kick?1700:5200;
+    var g=c.createGain();g.gain.value=kick?0.9:0.72;
+    src.connect(f);f.connect(g);g.connect(out(0,0.08,0));
+    src.start();
+  }
   function buzz(pattern){if(vibOn&&navigator.vibrate)try{navigator.vibrate(pattern);}catch(e){}}
 
   var FX={
@@ -149,6 +181,8 @@
       [1318.5,1568,1975.5,2637,3136].forEach(function(f,i){
         tone(f,0.4,'sine',0.055,i*0.06,null,{pan:-0.5+i*0.25,wet:0.75,echo:0.55});});
       tone(329.6,0.6,'triangle',0.07,0,null,{wet:0.5,sustain:0.5});},
+    punchHit:function(){punchSample(false);},
+    kickHit:function(){punchSample(true);},
     deny:function(){ /* muted low thock, not a buzzer */
       tone(174.6,0.2,'triangle',0.13,0,130.8,{wet:0.3});
       noise(0.05,0.04,0,900,{filterType:'lowpass'});}
@@ -278,6 +312,7 @@
   else mount();
 
   window.XtrixSfx={play:function(name){if(FX[name])FX[name]();},
+    preloadFight:function(){loadPunch();},
     buzz:function(p){buzz(p);},
     setSfx:function(v){sfxOn=!!v;set('sfx',sfxOn);}};
 })();

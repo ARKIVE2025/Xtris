@@ -325,9 +325,9 @@
           S.player.focus+FOCUS.perHit);
       }
       e.t=.95;e.vx=(o.dir||1)*(o.knockback||80);
-      ev(S,'hit',e.x,e.y-60,{heavy:true,dir:o.dir,pummel:true});
+      ev(S,'hit',e.x,e.y-60,{heavy:true,dir:o.dir,pummel:true,kind:o.attack||null});
       if(e.hp<=0){e.mode='dead';e.deadT=0;S.knockdowns++;
-        ev(S,'knockdown',e.x,e.y,{heavy:true});}
+        ev(S,'knockdown',e.x,e.y,{heavy:true,kind:o.attack||null});}
       return true;
     }
     if(e.kind==='agent'){
@@ -338,7 +338,7 @@
         S.combo.best=Math.max(S.combo.best,S.combo.count);}
       e.mode='hurt';e.t=.12;e.attackName=null;
       e.vx=(o.dir||1)*60;
-      ev(S,'hit',e.x,e.y-120,{heavy:true,dir:o.dir});
+      ev(S,'hit',e.x,e.y-120,{heavy:true,dir:o.dir,kind:o.attack||null});
       return true;
     }
     var airborne=e.z>20;
@@ -361,7 +361,7 @@
     e.vx=(o.dir||1)*(o.knockback||150);
     if(e.hp<=0){
       e.mode='dead';e.deadT=0;S.knockdowns++;
-      ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir});
+      ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir,kind:o.attack||null});
     }else if(broke){
       /* BROKEN stands open; addStructure set mode/t already */
       e.z=0;e.vz=0;e.vx=(o.dir||1)*60;
@@ -372,13 +372,13 @@
       e.vx=(o.dir||1)*o.launch.vx;e.z=Math.max(e.z,20);
       e.thrownHit={}; /* reuse the thrownHit bookkeeping so a juggle
          hit never double-counts an enemy already tagged this swing */
-      ev(S,'launch',e.x,e.y-120,{heavy:true,dir:o.dir});
+      ev(S,'launch',e.x,e.y-120,{heavy:true,dir:o.dir,kind:o.attack||null});
     }else if(o.knockdown){
       e.mode='down';e.t=.95;S.knockdowns++;
-      ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir});
+      ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir,kind:o.attack||null});
     }else{
       e.mode='hurt';e.t=o.stun||.36;
-      ev(S,'hit',e.x,e.y-120,{heavy:!!o.heavy,dir:o.dir});
+      ev(S,'hit',e.x,e.y-120,{heavy:!!o.heavy,dir:o.dir,kind:o.attack||null});
     }
     return true;
   }
@@ -712,7 +712,7 @@
         var stomp={t:0,hitIds:{},name:'stomp',pose:'kick',combo:0,
           dur:STOMP.dur,hitAt:STOMP.hitAt,hitEnd:STOMP.hitEnd,
           cancelAt:STOMP.dur,
-          dmg:name==='kick'?STOMP.dmgKick:STOMP.dmgPunch,
+          dmg:name==='kick'?STOMP.dmgKick:STOMP.dmgPunch,sound:name,
           range:74,lane:30,knockback:STOMP.knockback,lunge:0,
           stun:STOMP.stun,downPummel:true,heavy:true};
         p.combo=0;p.comboT=0;
@@ -792,7 +792,7 @@
         knockdown:!isJuggle&&a.knockdown,
         launch:!isJuggle&&a.launch,
         stun:a.stun,juggle:isJuggle,byPlayer:true,
-        heavy:a.heavy,pummel:a.downPummel});
+        heavy:a.heavy,pummel:a.downPummel,attack:a.sound||a.name});
     });
   }
   function endAttack(S){
@@ -1287,6 +1287,8 @@
       endShown:false,hintT:7,V:{w:960,h:420},
       lastTap:{left:0,right:0}};
     if(!U.S)return false;
+    if(root.XtrixSfx&&root.XtrixSfx.preloadFight)
+      try{root.XtrixSfx.preloadFight();}catch(e){}
     /* decode every pose now so a move never flashes a hologram */
     if(root.XtrixFightArt)Object.keys(root.XtrixFightArt).forEach(function(k){
       Object.keys(root.XtrixFightArt[k]).forEach(function(pose){
@@ -1680,7 +1682,12 @@
       envThrow:'throwFx',guardBreak:'caught',flowSwitch:'click',
       timebonus:'click'};
     U.S.events.splice(0).forEach(function(e){
-      if(sounds[e.type])sfx(sounds[e.type]);
+      /* v148 sampled impact replaces the synth thock on landed
+         punch/kick only (whiffs stay silent); kick is the same
+         crop pitched down/heavier in settings-sfx.js. */
+      if(/^punch/.test(e.kind||''))sfx('punchHit');
+      else if(e.kind==='kick'||e.kind==='jumpKick')sfx('kickHit');
+      else if(sounds[e.type])sfx(sounds[e.type]);
       /* v143 haptics (Cliff feel layer): distinct buzz per FLOW
          beat, gated by the player's vibration setting inside
          XtrixSfx.buzz - reduced motion still kills shake/flash

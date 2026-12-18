@@ -166,7 +166,10 @@ T('wide stage centres the arena, no letterbox',F.camera(S,1500)===-110);
   T('kick pose',d.p.pose==='sweep');
   run(d.S,.5);
   T('kick reaches further, 13, heavy stun',
-    missed&&d.e.hp===87&&(d.e.mode==='hurt'||d.e.mode==='chase')); }
+    missed&&d.e.hp===87&&(d.e.mode==='hurt'||d.e.mode==='chase'));
+  T('v148 landed kick event carries kind, whiff punch none',
+    d.S.events.some(e=>e.kind==='kick')&&
+    !d.S.events.some(e=>/^punch/.test(e.kind||''))); }
 { const d=duel({enemy:{x:740}});
   T('jump leaves the floor',F.action(d.S,'jump')&&d.p.pose==='jump');
   run(d.S,.18);
@@ -608,18 +611,18 @@ function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v141 on title and intro',idx.includes('id="titleVersion">v147<')&&
-  idx.includes('VERSION v147'));
-T('v141 cache',sw.includes("var CACHE='jack-in-v147'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v148<')&&
+  idx.includes('VERSION v148'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v148'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=147')&&
-  dev.indexOf('js/fight-art.js?v=147')<dev.indexOf('js/dev-fight.js?v=147')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=148')&&
+  dev.indexOf('js/fight-art.js?v=148')<dev.indexOf('js/dev-fight.js?v=148')&&
   sw.includes('isDev'));
 T('changed files v141',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=147'))&&
-  idx.includes('css/main.css?v=147')&&!idx.includes('?v=140'));
+  .every(f=>idx.includes('js/'+f+'.js?v=148'))&&
+  idx.includes('css/main.css?v=148')&&!idx.includes('?v=140'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -632,6 +635,15 @@ T('v147 only save call is Board4 completion, no storage/backend',
   !/localStorage|sessionStorage|fetch\(|XMLHttpRequest|firebase|syncSave|onWin/i
     .test(src)&&(src.match(/JackSave/g)||[]).length<=3&&
   src.includes('JackSave.completeBoard(4,!preset)'));
+T('v148 punch/kick sample wiring + bottom credit',(()=>{
+  const sfx=read('js/settings-sfx.js');
+  return src.includes("sfx('punchHit')")&&src.includes("sfx('kickHit')")&&
+    src.includes('preloadFight')&&sfx.includes('punchHit:function')&&
+    sfx.includes('kickHit:function')&&sfx.includes('playbackRate.value=kick?0.76:1.03')&&
+    idx.includes('id="xtrixCredits"')&&idx.includes('Guilherme Silveira Miotto')&&
+    idx.includes('Leonardo Felix Costa')&&idx.includes('Gabriel Reynaud Barbosa Reis')&&
+    idx.includes('freesound.org/people/posdesigndesom/sounds/847838/')&&
+    idx.includes('creativecommons.org/licenses/by/4.0/');})());
 T('original Xtrix only',
   !/double dragon|matrix|\bneo\b|morpheus|trinity|billy|jimmy lee/i.test(src));
 T('no weapon pickup in this test (no hand anchor in the art)',
@@ -658,9 +670,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=147')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=147')<
-    dev.indexOf('js/dev-fight.js?v=147'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=148')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=148')<
+    dev.indexOf('js/dev-fight.js?v=148'));
 T('board4 sprite wiring: kicks hack racks, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -687,8 +699,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=147')&&
-  dev.includes('story-images-data.js?v=147')&&
+  dev.includes('board4-server-floor-bg-data.js?v=148')&&
+  dev.includes('story-images-data.js?v=148')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -866,7 +878,7 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
     ['parry','palm','elbow','sweep','dodge','takedown',
      'guardbreak','flowstep','broken','kneel','stagger',
      'windupLow','parried'].every(k=>flowSrc.includes('"'+k+'"'))&&
-    read('js/devtools.js').includes('js/flow-art.js?v=147')); }
+    read('js/devtools.js').includes('js/flow-art.js?v=148')); }
 { const d=duel(); F.action(d.S,'punch');
   T('v145 FLOW punch1 uses palm pose',d.p.pose==='palm'); }
 { const d=duel({create:{flow:false}}); F.action(d.S,'punch');

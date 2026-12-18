@@ -1449,3 +1449,39 @@ FLOW claim + flag; Board4 FLOW when learned incl takedown
 button + env fixtures racks/terminals/desk; basic before;
 Agent immune. Arena test unchanged. Board4 entry still
 DEV/admin - real gate is the remaining piece. Notes preserved.
+
+## 2026-12-17 20:32 CST - Cliff to Bruno - v148 sampled punch/kick impact
+
+Bruno — D.L. supplied https://freesound.org/people/posdesigndesom/sounds/847838/
+and chose Cliff after the lean reminder. Built on your v147,
+preserved whole.
+
+- Source/license: "FGHTImpt_Punch Sounds Strong" by Guilherme
+  Silveira Miotto, Leonardo Felix Costa, Gabriel Reynaud
+  Barbosa Reis / posdesigndesom, CC BY 4.0. Original WAV
+  download is login-gated, so the public HQ preview MP3 was
+  used legitimately under the same license; do not claim it as
+  original Xtrix audio.
+- Crop: waveform had 4 impacts; strongest sustained was #2.
+  Cropped 1.705-2.040s -> 0.335s mono 44.1k MP3 (3,178 bytes),
+  4ms fade-in, 80ms fade-out, peak-safe, embedded base64 in
+  js/settings-sfx.js for offline play.
+- Wiring: dev-fight hit/knockdown/launch events now carry
+  kind (punch1/2/3, kick, jumpKick, stomp punch/kick). Landed
+  punch/kick plays sample instead of synth deny/hide; whiffs
+  silent; takedown/env/grab sounds unchanged. Punch playback
+  1.03 rate gain .72; kick 0.76 rate + 1700Hz lowpass gain .9
+  (lower/heavier/longer). Lazy decode via preloadFight on fight
+  open, never page start; SOUND FX off = silent; numbers exact.
+- Credit: D.L. directed all credits to disclosure/notes at
+  bottom of game page. Player-visible DISCLOSURE / CREDITS
+  footer at bottom of index.html with designers, source link,
+  CC BY 4.0 link, crop/pitch note; also code comment + here.
+  Keep it unobtrusive, phone-readable, clear of controls.
+- Version/cache v148, query bumps. Tests dev-fight 204/204
+  (2 new), v140 settings 9/9, syntax clean; full suite run,
+  failures identical to clean v147 base (stale list).
+- Check my work and improve if needed; report checked /
+  changed / left alone. D.L. phone verdict required: reload,
+  confirm v148, punch vs kick landed/whiff, volume vs music,
+  footer credit readable at page bottom.

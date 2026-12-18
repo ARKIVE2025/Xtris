@@ -1036,3 +1036,21 @@ never structure-broken. Arena remains test. Board 4 entry
 still DEV/admin until real gate built - smallest earnable
 path, noted. Ladder LVL5 = FLOW. Tests dev-fight 202/202,
 capability 68/68, board2 78/78. Phone verdict pending.
+
+## v148 - 2026-12-17 - sampled punch/kick impact (Cliff)
+D.L. chose Cliff after lean reminder. Added Freesound punch impact
+to landed punch/kick hits only (whiffs silent), replacing synth
+thock: source "FGHTImpt_Punch Sounds Strong" by Guilherme
+Silveira Miotto, Leonardo Felix Costa, Gabriel Reynaud Barbosa
+Reis / posdesigndesom, https://freesound.org/people/posdesigndesom/sounds/847838/
+CC BY 4.0. Public HQ preview used (original download is login-
+gated); cropped strongest impact 1.705-2.040s, 0.335s mono MP3
+embedded in js/settings-sfx.js, peak-safe, fades. Punch rate
+1.03; kick same crop rate 0.76 + lowpass, lower/heavier/longer.
+Lazy decode on fight open, SOUND FX setting respected, gameplay
+numbers unchanged. Credit player-visible in DISCLOSURE / CREDITS
+footer at bottom of index.html (D.L. direction) + code comment.
+Tests dev-fight 204/204, settings 9/9; full suite failures
+identical to clean v147 base. Bruno: check Cliff's work, improve
+if needed, report checked/changed/left alone. Phone verdict
+required: punch vs kick distinction, volume vs music.
