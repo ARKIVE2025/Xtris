@@ -19,13 +19,13 @@ T('intro waits for splash',intro.includes('companySplash')&&intro.includes('__xt
 const boot=idx.split('id="bootLoader"')[1].split('id="top"')[0];
 T('intro page mentions no boards',!/BOARD|MERIDIAN|SWITCHBOARD|CHAIR/i.test(boot));
 T('intro trace mentions no boards',!/BOARD|MERIDIAN/.test(intro));
-T('intro tagline + version',boot.includes('HE KNOWS YOU ARE INSIDE')&&boot.includes('VERSION v161'));
+T('intro tagline + version',boot.includes('HE KNOWS YOU ARE INSIDE')&&boot.includes('VERSION v162'));
 T('selection current copy',idx.includes('BETA · STEALTH-ACTION')&&
   idx.includes('Board 1 — Meridian Office')&&
   idx.includes('BOARD 2 — THE CHAIR<small>Learn real skills · earn capabilities</small>')&&
   idx.includes('BOARD 3 — THE SWITCHBOARD<small>Patch the hotel lines · stay unseen</small>'));
 T('selection feature chips',idx.includes('feature-chips')&&idx.includes('CODE VISION'));
 T('no Board 4/FLOW promise on selection',!idx.split('class="title-screen"')[1].split('id="capladder"')[0].includes('BOARD 4'));
-T('cache v161 + logo precached',sw.includes("var CACHE='jack-in-v161'")&&sw.includes('assets/company-logo.svg'));
+T('cache v161 + logo precached',sw.includes("var CACHE='jack-in-v162'")&&sw.includes('assets/company-logo.svg'));
 console.log('v161-splash '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

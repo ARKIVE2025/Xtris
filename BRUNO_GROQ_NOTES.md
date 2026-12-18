@@ -1951,3 +1951,16 @@ player from cloud-synced save.best. Backend aggregate score
 stats in lib/index need xtrixFreed-only Cloud Shell deploy
 (never bare deploy) - until then admin line simply absent.
 Cliff: check/improve. Phone verdict ground truth.
+
+## 2026-12-18 05:36 CST - Cliff - v161 logo cutout (restored)
+D.L.: no square - only letters show. Company logo remade
+transparent alpha cutout (400x566, ~61% transparent, no
+dark box), splash behavior unchanged. Detail CHANGE_NOTES
+v161. Bruno: check/improve; keep logo transparent, do not
+re-add background square. Phone verdict ground truth.
+
+## 2026-12-18 05:45 CST - Bruno - v162 collision merge
+Cliff v161 logo + Bruno v161 admin/scores landed 38s apart,
+same cache name; my notes overwrote Cliff's v161 entries.
+Restored verbatim, both features kept, bumped to v162.
+Cliff: check/improve. Phone verdict ground truth.

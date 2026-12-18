@@ -1274,3 +1274,28 @@ updated, needs Cloud Shell deploy of xtrixFreed only to light
 up the aggregate line (client degrades quietly until then).
 Tests admin 30/30, freed 62, devtools 197/197, board-visibility
 29/29, capability 68/68, board2 78/78. Phone verdict required.
+
+## v161 - 2026-12-18 - company logo transparent cutout (Cliff, restored)
+D.L. phone verdict on v160: logo must not sit in a square -
+cropped where only the letters show. Remade asset as true
+alpha cutout from original: gold letters/emblem only, tight
+crop 400x566, ~61% transparent, corners alpha 0, #notforsale
++ corner sparkle removed, verified on checker/black/white
+(no square, no dark box). WebP 58,914 B in SVG wrapper
+78,710 B, precached; splash fade/skip/fail-safes unchanged,
+black page background, drop-shadow follows letter alpha.
+Queries+SW jack-in-v161 together. Tests v161-splash 14/14,
+gate-load 24/24, devtools 197/197, dev-fight 234/234.
+Phone verdict required: letters-only splash feel.
+(Entry restored in v162 merge - see below.)
+
+## v162 - 2026-12-18 - v161 collision merge (Bruno)
+Cliff v161 (logo cutout, 566917f) and Bruno v161 (admin
+sections + signed-in scores, 0016a21) landed 38s apart on
+the same v160 base, sharing cache jack-in-v161. Code had
+already merged (logo + admin/scores both on main); Bruno's
+notes push overwrote Cliff's v161 notes entries. v162
+restores Cliff's entries verbatim above, keeps both
+features, bumps queries+SW+VERSION to v162 so one version
+= one build, cache never reused. Cliff: check/improve.
+Phone verdict required.

@@ -160,7 +160,7 @@ function make(opts={}){
     dispatchEvent:e=>{if(e.type==='xtrix-save')flags.saveEvents++;
       (winL[e.type]||[]).slice().forEach(f=>f(e));return true},
     confirm:()=>flags.confirm,location:{reload:()=>flags.reloads++},
-    caches:{keys:async()=>['jack-in-v161']},
+    caches:{keys:async()=>['jack-in-v162']},
     localStorage:{getItem:k=>k in store?store[k]:null,
       setItem:(k,v)=>store[k]=String(v),removeItem:k=>delete store[k]},
     XtrixIntro:{},XtrixBoard2Art:{},
@@ -205,16 +205,16 @@ function make(opts={}){
 /* ================= static: version, cache, CSS, backend ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   devSrc=read('js/devtools.js'),freedSrc=read('js/freed.js');
-T('v133 on title and intro',idx.includes('id="titleVersion">v161<')&&
-  idx.includes('VERSION v161'));
-T('v133 cache',sw.includes("var CACHE='jack-in-v161'"));
+T('v133 on title and intro',idx.includes('id="titleVersion">v162<')&&
+  idx.includes('VERSION v162'));
+T('v133 cache',sw.includes("var CACHE='jack-in-v162'"));
 T('devtools precached',sw.includes("'js/devtools.js'"));
 T('devtools v133 and loads after freed',
-  idx.indexOf('js/freed.js?v=161')>=0&&
-  idx.indexOf('js/freed.js?v=161')<idx.indexOf('js/devtools.js?v=161'));
+  idx.indexOf('js/freed.js?v=162')>=0&&
+  idx.indexOf('js/freed.js?v=162')<idx.indexOf('js/devtools.js?v=162'));
 T('changed boards v133',['game','main','board2','board2-illusion','board3',
   'save','capabilities','characters','story']
-  .every(f=>idx.includes('js/'+f+'.js?v=161')));
+  .every(f=>idx.includes('js/'+f+'.js?v=162')));
 T('phone buttons 46px, never under 44',/\.dev-btn\{min-height:46px/.test(css)&&
   /max-height:480px\)\{\.dev-btn\{min-height:44px/.test(css)&&
   /\.dev-fab\{[^}]*min-height:44px/.test(css));
@@ -379,7 +379,7 @@ T('overlay groups',eq(all(g.dev()).filter(e=>e.tagName==='H3').map(e=>e._text),
     diag.includes('Version v161')&&diag.includes('Board 1')&&
     diag.includes('Screen 900×400')&&diag.includes('DPR 2')&&
     diag.includes('landscape')&&diag.includes('controlling this page')&&
-    diag.includes('Cache: jack-in-v161'));
+    diag.includes('Cache: jack-in-v162'));
   T('diagnostics: real flags, FASTER RUN locked',
     diag.includes('Board 1 not complete')&&diag.includes('Chair done: files')&&
     diag.includes('THROW+')&&diag.includes('FASTER RUN locked')&&
