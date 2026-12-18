@@ -46,7 +46,7 @@ window.JackPhone=(function(){
   function next(){
     showing=queue.shift()||null;paint();
     if(timer){clearTimeout(timer);timer=null;}
-    if(showing)timer=setTimeout(next,3600);
+    if(showing)timer=setTimeout(next,5600);
   }
   /* urgent jumps the queue; same event is not repeated back-to-back;
      the queue is capped so messages never lag behind the action */
@@ -65,13 +65,15 @@ window.JackPhone=(function(){
     if(event===lastKey&&now-lastAt<8000&&!urgent)return null;
     lastKey=event;lastAt=now;
     var msg={event:event,text:text,ctx:ctx||{}};
+    if(window.XtrixOpVoice){var vk=event==='diveStart'?(msg.ctx.runner==='runnerF'?'diveF':'diveM'):event==='floor'?'floor'+msg.ctx.floorNo:event==='objective'?(msg.ctx.objective==='hack'?'objHack':'objGot'):event;
+      if(!XtrixOpVoice.speak(vk,{urgent:!!urgent}))XtrixOpVoice.speakText(text,{urgent:!!urgent});}
     if(urgent){queue=[];showing=null;queue.push(msg);next();return msg;}
     if(queue.length>=2)queue.shift();
     queue.push(msg);
     if(!showing)next();
     return msg;
   }
-  function dismiss(){next();}
+  function dismiss(){if(window.XtrixOpVoice)XtrixOpVoice.stop();next();}
   /* HOW TO PLAY through the Operator (D.L., 2026-12-13). A static,
      scripted briefing in index.html — no live-model/API call, no
      host or item locations. The button is on the game screen from
@@ -89,7 +91,7 @@ window.JackPhone=(function(){
     if(!howtoWasPaused&&window.JackPause)window.JackPause.pause();
     if(!(window.JackPause&&window.JackPause.paused))return false; /* never read under a live Agent */
     if(timer){clearTimeout(timer);timer=null;}
-    howtoOpen=true;howtoOpener=opener||document.getElementById('howtoBtn');
+    howtoOpen=true;if(window.XtrixOpVoice)XtrixOpVoice.speak('howto');howtoOpener=opener||document.getElementById('howtoBtn');
     var cue=document.getElementById('howtoBtn');
     if(cue)cue.classList.remove('howto-cue'); /* seen it: the button stays, the pulse goes */
     var pm=document.getElementById('pauseMenu');
@@ -100,11 +102,11 @@ window.JackPhone=(function(){
     return true;
   }
   function closeHowto(){
-    if(!howtoOpen)return;
+    if(!howtoOpen)return;if(window.XtrixOpVoice)XtrixOpVoice.stop();
     howtoOpen=false;
     var box=document.getElementById('howtoBrief');
     if(box)box.classList.add('hidden');
-    if(showing&&!timer)timer=setTimeout(next,3600);
+    if(showing&&!timer)timer=setTimeout(next,5600);
     if(howtoWasPaused){var pm=document.getElementById('pauseMenu');
       if(pm)pm.classList.remove('hidden');}
     else if(window.JackPause)window.JackPause.resume();

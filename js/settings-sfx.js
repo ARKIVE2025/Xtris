@@ -16,6 +16,7 @@
   var sfxOn=get('sfx',true)!==false;
   var vibOn=get('vibration',true)!==false;
   var liveOperatorOn=get('liveOperator',true)!==false;
+  var opVoiceOn=get('operatorVoice',true)!==false;
   var joystickOn=get('joystick',true)!==false;
 
   /* ---------- synth v2: layered, filtered, space ----------
@@ -277,13 +278,14 @@
     '<label>SOUND FX <input type="checkbox" id="xsSfx"></label>'+
     '<label>VIBRATION <input type="checkbox" id="xsVib"></label>'+
     '<label>LIVE OPERATOR <input type="checkbox" id="xsLiveOperator"></label>'+
+    '<label>OPERATOR VOICE <input type="checkbox" id="xsOpVoice"></label>'+
     '<label>JOYSTICK <input type="checkbox" id="xsJoystick"></label>';
 
   function mount(){
     if(!document.body)return;
     document.body.appendChild(btn);document.body.appendChild(panel);panel.appendChild(fsBtn);
-    var musicBox=panel.querySelector('#xsMusic'),sfxBox=panel.querySelector('#xsSfx'),vibBox=panel.querySelector('#xsVib'),liveBox=panel.querySelector('#xsLiveOperator'),joyBox=panel.querySelector('#xsJoystick');
-    sfxBox.checked=sfxOn;vibBox.checked=vibOn;liveBox.checked=liveOperatorOn;joyBox.checked=joystickOn;
+    var musicBox=panel.querySelector('#xsMusic'),sfxBox=panel.querySelector('#xsSfx'),vibBox=panel.querySelector('#xsVib'),liveBox=panel.querySelector('#xsLiveOperator'),voiceBox=panel.querySelector('#xsOpVoice'),joyBox=panel.querySelector('#xsJoystick');
+    sfxBox.checked=sfxOn;vibBox.checked=vibOn;liveBox.checked=liveOperatorOn;voiceBox.checked=opVoiceOn;joyBox.checked=joystickOn;
     function syncMusic(){
       var muted=false;try{muted=localStorage.getItem('jackin-music-muted')==='1';}catch(e){}
       musicBox.checked=!muted;
@@ -314,6 +316,10 @@
     });
     liveBox.addEventListener('change',function(){
       liveOperatorOn=liveBox.checked;set('liveOperator',liveOperatorOn);
+    });
+    voiceBox.addEventListener('change',function(){
+      opVoiceOn=voiceBox.checked;set('operatorVoice',opVoiceOn);
+      if(!opVoiceOn&&window.XtrixOpVoice)XtrixOpVoice.stop();
     });
     joyBox.addEventListener('change',function(){
       joystickOn=joyBox.checked;set('joystick',joystickOn);

@@ -88,7 +88,7 @@ window.XtrixComic=(function(){
   function show(i){
     idx=i;var p=PANELS[i];
     img.src=window.XtrixComicArt[artKey(p)]||'';
-    lineEl.textContent=p.line;hintEl.textContent=p.hint||'';
+    lineEl.textContent=p.line;if(window.XtrixOpVoice)XtrixOpVoice.speak('comic'+(i+1),{urgent:true});hintEl.textContent=p.hint||'';
     tapEl.textContent=i===PANELS.length-1?'TAP \u2014 JACK IN \u25b8':'TAP \u25b8';
     for(var d=0;d<dots.children.length;d++)
       dots.children[d].className=d<=i?'on':'';
@@ -102,7 +102,7 @@ window.XtrixComic=(function(){
   }
   function finish(){
     if(!active)return;
-    active=false;box.classList.remove('open');
+    active=false;if(window.XtrixOpVoice)XtrixOpVoice.stop();box.classList.remove('open');
     var cb=done;done=null;if(cb)cb();
   }
   /* cb runs when the briefing ends (final tap, SKIP, Esc) or at once if the

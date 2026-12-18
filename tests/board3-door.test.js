@@ -26,9 +26,9 @@ T('objective prompt kept',b3.includes('ENTER — PATCH LINES'));
 T('all four floors keep doorX',[2350,2150,2500,2250].every(x=>b3.includes('doorX:'+x)));
 T('index loads door before board3',
   idx.indexOf('js/board3-door.js?v=171')>0&&
-  idx.indexOf('js/board3-door.js?v=171')<idx.indexOf('js/board3.js?v=171'));
-T('sw precaches door + v171 cache',sw.includes("'js/board3-door.js'")&&sw.includes('jack-in-v171'));
-T('version v171 shown',idx.includes('VERSION v171'));
+  idx.indexOf('js/board3-door.js?v=171')<idx.indexOf('js/board3.js?v=172'));
+T('sw precaches door + v171 cache',sw.includes("'js/board3-door.js'")&&sw.includes('jack-in-v172'));
+T('version v171 shown',idx.includes('VERSION v172'));
 console.log('board3-door '+pass+'/'+(pass+fail.length)+
   (fail.length?' FAIL: '+fail.join('; '):''));
 process.exit(fail.length?1:0);

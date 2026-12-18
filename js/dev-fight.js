@@ -1914,10 +1914,10 @@
       var nx=btn('df-btn df-main-btn','CONTINUE');
       var i=0;img.src=imgs[keys[0]]||'';
       nx.addEventListener('click',function(){
-        i++;if(i<keys.length){img.src=imgs[keys[i]]||'';cap.textContent=lines[i]||'';}
+        i++;if(i<keys.length){img.src=imgs[keys[i]]||'';cap.textContent=lines[i]||'';if(root.XtrixOpVoice)root.XtrixOpVoice.speak('b4intro2',{urgent:true});}
         else{U.paused=false;ov.remove();}});
       ov.appendChild(img);ov.appendChild(cap);ov.appendChild(nx);
-      U.wrap.appendChild(ov);U.paused=true;U.storyOv=ov;
+      U.wrap.appendChild(ov);U.paused=true;U.storyOv=ov;if(root.XtrixOpVoice)root.XtrixOpVoice.speak(kind==='intro'?'b4intro1':'b4outro',{urgent:true});
     }
     U.showStory=showStory;
 

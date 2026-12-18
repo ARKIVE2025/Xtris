@@ -325,7 +325,7 @@
     op.appendChild(el('p','',message||(progress.cleared?
       'All four lights on. Now you know what you are looking at in there.':
       'You made it out. Sit back. I will load the skills one at a time.')));
-    mid.appendChild(op);box.appendChild(mid);
+    mid.appendChild(op);box.appendChild(mid);if(root.XtrixOpVoice)root.XtrixOpVoice.speakText(message||(progress.cleared?'All four lights on. Now you know what you are looking at in there.':'You made it out. Sit back. I will load the skills one at a time.'));
     var grid=el('div','b2-programs');
     var next=LEVELS.filter(function(L){return progress.done.indexOf(L.id)<0;})[0];
     var v=visit();
@@ -362,7 +362,8 @@
          Started now, never waited on: steps shown before a reply
          lands use scripted mission wording. */
       live:root.XtrixBoard2Live?XtrixBoard2Live.begin(id):null};
-    paused=false;
+    paused=false;session.voiceId=Date.now()+'-'+id;
+    if(root.XtrixOpVoice)root.XtrixOpVoice.speak('b2intro'+({files:0,terminal:1,code:2,build:3}[id]));
     if(id==='build')capBegin();
     render();
   }
@@ -425,6 +426,7 @@
     }else{
       card.appendChild(el('span','b2-kicker','🎮 REBUILD THE XTRIX · MISSION '+(session.idx+1)+' / '+L.steps.length+' · WORLD '+Math.round(session.idx/L.steps.length*100)+'% RESTORED'));
       card.appendChild(el('p','b2-teach',st.teach));
+      if(root.XtrixOpVoice)root.XtrixOpVoice.speak('teach'+(({files:0,terminal:5,code:11}[L.id]||0)+session.idx),{once:session.voiceId+'-teach'+session.idx});
       card.appendChild(el('h2','',root.XtrixBoard2Live&&session.live?
         XtrixBoard2Live.question(session.live,session.idx,st.q):st.q));
       if(st.sequence){
@@ -455,7 +457,8 @@
         clear.addEventListener('click',function(){session.seq=[];render();});row.appendChild(clear);
       }
       card.appendChild(row);
-      if(session.hint)card.appendChild(el('p','b2-hint',session.hint));
+      if(session.hint){card.appendChild(el('p','b2-hint',session.hint));
+        if(root.XtrixOpVoice)root.XtrixOpVoice.speak('hint'+(({files:0,terminal:5,code:11}[L.id]||0)+session.idx),{once:session.voiceId+'-hint'+session.idx+'-'+session.mistakes});}
     }
     return card;
   }
@@ -729,7 +732,7 @@
       box.appendChild(intro);
       var line=el('div','cap-line');
       line.appendChild(el('span','','☎ OPERATOR'));
-      line.appendChild(el('p','',CAP_INTRO[session.capIntro]));
+      line.appendChild(el('p','',CAP_INTRO[session.capIntro]));if(root.XtrixOpVoice)root.XtrixOpVoice.speak('capIntro'+session.capIntro,{once:session.voiceId+'-capIntro'+session.capIntro});
       line.appendChild(el('small','','TAP THE DARK TO CONTINUE'));
       var skip=el('button','cap-skip','SKIP');
       skip.addEventListener('click',function(){
@@ -767,7 +770,7 @@
          the mission/world-restored kicker from the lesson programs
          cannot be reused here - it read an undefined L (v105). */
       card.appendChild(el('span','b2-kicker','☎ OPERATOR · WATCH '+(session.capIdx+1)+' / '+teach.length));
-      card.appendChild(el('p','b2-teach',sc.line));
+      card.appendChild(el('p','b2-teach',sc.line));if(root.XtrixOpVoice&&sc.line)root.XtrixOpVoice.speakText(sc.line,{once:session.voiceId+'-scene'+session.capIdx});
       var row=el('div','cap-actions');
       row.appendChild(capBtn(session.capIdx+1<teach.length?'NEXT ▶':
         session.capReward==='board1'?'THE CHOICE ▶':
@@ -784,7 +787,7 @@
       cc.appendChild(el('span','b2-kicker','☎ OPERATOR · BOARD 1 COMPLETE'));
       cc.appendChild(el('h2','','One capability. You choose.'));
       cc.appendChild(el('p','b2-teach',
-        'You got out, so the Chair owes you one. The other waits after Board 3. Faster Run and Xtrix Arts stay locked for now.'));
+        'You got out, so the Chair owes you one. The other waits after Board 3. Faster Run and Xtrix Arts stay locked for now.'));if(root.XtrixOpVoice)root.XtrixOpVoice.speak('capChoose',{once:session.voiceId+'-choose'});
       var grid=el('div','cap-choice-grid');
       ['throwPlus','pointBlank'].forEach(function(id){
         var a=CAP_CHOICE[id];
@@ -851,7 +854,8 @@
       if(phase==='try'){
         var tc=capCard('cap-try-card');
         tc.appendChild(el('span','b2-kicker','☎ OPERATOR · '+info.name));
-        tc.appendChild(el('p','b2-teach',!session.capThrow?info.tryLine:
+        if(root.XtrixOpVoice)root.XtrixOpVoice.speakText(!session.capThrow?info.tryLine:(session.capThrow.phase==='noise'?'He goes to the sound, not to you.':'Trapped. Four and a half seconds. Run.'),{once:session.voiceId+'-try'+(session.capThrow?session.capThrow.phase:'start')});
+      tc.appendChild(el('p','b2-teach',!session.capThrow?info.tryLine:
           session.capThrow.phase==='flight'?'Puck away.':
           session.capThrow.phase==='noise'?'He goes to the sound, not to you.':
           session.capThrow.phase==='passby'?'He is on the noise. Walk straight by him.':
@@ -864,7 +868,7 @@
         var uc=capCard('cap-unlock-card');
         uc.appendChild(el('span','b2-kicker','UPLOAD COMPLETE'));
         uc.appendChild(el('h2','',info.name+' — YOURS'));
-        uc.appendChild(el('p','b2-teach',info.yours));
+        uc.appendChild(el('p','b2-teach',info.yours));if(root.XtrixOpVoice)root.XtrixOpVoice.speakText(info.yours,{once:session.voiceId+'-yours'});
         var ua=el('div','cap-actions');
         var st=capStatus();
         if(st.canClaimBoard3)

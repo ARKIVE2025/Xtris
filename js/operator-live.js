@@ -20,6 +20,7 @@ window.XtrixOperatorLive=(function(){
   function enabled(){
     try{
       if(window.JackSave&&JackSave.getSetting('liveOperator')===false)return false;
+      if(window.XtrixOpVoice&&XtrixOpVoice.enabled())return false; /* v172: voiced scripted lines, no unvoiced dynamic text */
     }catch(e){}
     return true;
   }

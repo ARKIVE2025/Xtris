@@ -243,16 +243,16 @@
   .runner-select{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
   #codeWrap,.b3-codeWrap,.b2i-codeWrap{position:absolute;top:8px;left:10px;z-index:6;width:92px;font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;color:var(--muted);pointer-events:none}
   #codeBar,.b3-codeBar,.b2i-codeBar{display:block;height:100%;width:100%;background:#37e0ff}
-  #phoneHud,.b3-phoneHud,.b2i-phoneHud{position:absolute;top:8px;right:10px;z-index:7;width:min(230px,42vw);background:rgba(3,10,7,.94);border:1px solid var(--line-bright);border-radius:14px;padding:8px 11px 9px;box-shadow:0 8px 28px rgba(0,0,0,.6);cursor:pointer;animation:phonein .22s ease-out}
+  #phoneHud,.b3-phoneHud,.b2i-phoneHud{position:absolute;top:10px;left:50%;transform:translateX(-50%);right:auto;z-index:7;width:min(560px,86vw);background:rgba(2,10,6,.96);border:2px solid var(--line-bright);border-radius:16px;padding:12px 16px 14px;box-shadow:0 10px 36px rgba(0,0,0,.75);cursor:pointer;animation:phonein .22s ease-out;text-align:center}
   @keyframes phonein{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
-  #phoneFrom,.b3-phoneFrom,.b2i-phoneFrom{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;color:var(--green)}
-  #phoneBody,.b3-phoneBody,.b2i-phoneBody{margin:4px 0 0;font-family:var(--mono);font-size:.72rem;line-height:1.35;color:var(--green-pale)}
+  #phoneFrom,.b3-phoneFrom,.b2i-phoneFrom{font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.18em;color:var(--green)}
+  #phoneBody,.b3-phoneBody,.b2i-phoneBody{margin:6px 0 0;font-family:var(--mono);font-size:clamp(1rem,2.6vmin,1.25rem);font-weight:600;line-height:1.4;color:#f2fff5}
   #termHud,.b3-termHud,.b2i-termHud{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:7;width:min(270px,62vw);pointer-events:none;background:rgba(2,8,4,.95);border:1px solid #37e0ff;padding:7px 10px;pointer-events:none;box-shadow:0 0 22px rgba(55,224,255,.25)}
   .term-head{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;color:#37e0ff}
   #termLog,.b3-termLog,.b2i-termLog{margin:5px 0;font-family:var(--mono);font-size:.66rem;line-height:1.4;color:var(--green-pale);white-space:pre-wrap}
   #termBar,.b3-termBar,.b2i-termBar{display:block;height:100%;width:0;background:#37e0ff}
   @media (orientation:landscape) and (max-height:520px){
-    #phoneHud,.b3-phoneHud,.b2i-phoneHud{width:min(205px,36vw);padding:6px 9px}#phoneBody,.b3-phoneBody,.b2i-phoneBody{font-size:.66rem}
+    #phoneHud,.b3-phoneHud,.b2i-phoneHud{width:min(520px,92vw);padding:10px 12px}#phoneBody,.b3-phoneBody,.b2i-phoneBody{font-size:1rem}
     #termLog,.b3-termLog,.b2i-termLog{font-size:.6rem;line-height:1.3}
   }
 

@@ -334,6 +334,7 @@
         !(window.JackSave&&JackSave.isUnlocked&&JackSave.isUnlocked(2)),
       /* a Freed ride lasts as long as the writing does; submit/skip ends it */
       dur:devRide?86400:(kind==='elevator'?3.0:1.2)};
+    if(window.XtrixOpVoice)XtrixOpVoice.speak(kind==='caught'?'gotYou':'elev'+LV.id,{urgent:kind==='caught'});
     P.searching=false;P.moving=false;searchWrap.classList.add('hidden');
     if(typeof clearInput==='function')clearInput();
     if(devRide){

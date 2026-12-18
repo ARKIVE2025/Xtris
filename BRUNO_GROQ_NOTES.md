@@ -2083,3 +2083,16 @@ Operator/hub/How to Play. Hack reward Board 3 only: successful
 terminal hack 1-in-3 +1 decoy, cap 4, once per terminal, clear
 feedback; Board 1 unchanged. Tests two-agents 18/18, gameplay
 84/84, door 15/15. Bruno: check/improve. Phone verdict truth.
+
+## 2026-12-18 - Cliff - v172 Operator voice entire game
+D.L. approved hard human voice, entire game, popup fallback.
+124 pre-generated clips assets/voice/*.mp3.b64 lazy/runtime-
+cached, js/op-voice.js queue/urgent/duck/mute/once guards, big
+centered readable card 5.6s. Coverage comic/Board1/elevator/
+Board3/illusion/Chair teach+hint+Capability/story/Board4/howto
+summary. Voice on: Groq dynamic Operator text replaced by
+scripted voiced line; Board2 Groq q/options stay text lesson.
+No device TTS. Future backend human-voice for verbatim dynamic
+lines is Bruno/D.L. decision. Tests voice 25/25, board3 84/84,
+two-agents 18/18, door 15/15. Bruno check/improve/report.
+Phone verdict truth.

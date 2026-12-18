@@ -540,12 +540,12 @@
       if(!m){phoneHud.classList.add('hidden');phoneT=0;return;}
       phoneFrom.textContent='☎ OPERATOR · TRACE '+Math.floor(S.trace)+'%';
       phoneBody.textContent=m;
-      phoneHud.classList.remove('hidden');phoneT=3.6;
+      phoneHud.classList.remove('hidden');phoneT=5.6;
     }
     function sendPhone(event,urgent){
       var text=root.JackPhone&&root.JackPhone.lineFor?
         root.JackPhone.lineFor(event,phoneCtx()):null;
-      if(!text)return;
+      if(!text)return;if(window.XtrixOpVoice)XtrixOpVoice.speakText(text,{urgent:!!urgent});
       if(urgent){phoneQueue=[text];showPhone();return;}
       if(phoneQueue.length>=2)phoneQueue.shift();
       phoneQueue.push(text);
@@ -734,7 +734,7 @@
       card.appendChild(el('span','','☎ OPERATOR'));
       var p=el('p','',LINES[0]);card.appendChild(p);
       var next=btn('b2-primary','NEXT ▶');card.appendChild(next);
-      game.appendChild(card);sfx('phone');
+      game.appendChild(card);sfx('phone');if(window.XtrixOpVoice)XtrixOpVoice.speak('illusion1',{urgent:true});
       var finished=false;
       function advance(){
         if(finished)return;
@@ -746,7 +746,7 @@
           finished=true;if(!opts.preserveFlag)markSeen();dispose();
           if(opts.onDone)opts.onDone();return;
         }
-        p.textContent=LINES[i];
+        p.textContent=LINES[i];if(window.XtrixOpVoice)XtrixOpVoice.speak('illusion'+(i+1),{urgent:true});
         next.textContent=i===LINES.length-1?'THE CHAIR ▶':'NEXT ▶';
       }
       next.addEventListener('click',advance);

@@ -386,7 +386,7 @@
            Board 3 only; starting 2/floor and refill rules stand. */
         var earned=Math.random()<1/3&&run.decoys<4;
         if(earned)run.decoys++;
-        run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 DECOY (◉'+run.decoys+')'
+        if(earned&&window.XtrixOpVoice)XtrixOpVoice.speak('b3hackDecoy');run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 DECOY (◉'+run.decoys+')'
                       :'HACKED ✓ TRACE CUT ✓';
         run.hackDoneT=run.t+1.6;
         if(root.XtrixSfx)XtrixSfx.play('success');
@@ -535,7 +535,7 @@
       tb.setAttribute('aria-label',up?'Throw upgraded decoy — traps him for 4.5 seconds':
         'Throw basic decoy — noise only');}
     runUi.phone.addEventListener('pointerdown',function(e){
-      e.preventDefault();if(run)run.phoneOff=run.phoneKey;runUi.phone.classList.add('hidden');});
+      e.preventDefault();if(window.XtrixOpVoice)XtrixOpVoice.stop();if(run)run.phoneOff=run.phoneKey;runUi.phone.classList.add('hidden');});
     q('#b3ExitBtn').addEventListener('click',hub);
     q('#b3RestartBtn').addEventListener('click',function(){door(f);});
     q('#b3PauseBtn').addEventListener('click',function(){setRunPaused(!runPaused);});
@@ -615,6 +615,8 @@
         key==='ring'?'All lines match. That phone is ringing — RUN.':
         'Floor lines connected. Run to the end phone and ENTER to exit — Floor '+nextFloorNeeded()+' next, in order.';
       u.phone.classList.remove('hidden');
+      if(run.voiceKey!==key+'-'+run.floor.id){run.voiceKey=key+'-'+run.floor.id;
+        if(window.XtrixOpVoice)XtrixOpVoice.speak(key==='start'?(run.floor.id===1?'b3start1':'b3start'):key==='ring'?'b3ring':'b3patched',{urgent:key==='ring'});}
     }
   }
   function drawRun(cv){

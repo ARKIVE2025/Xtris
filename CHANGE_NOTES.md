@@ -1496,3 +1496,33 @@ deterministic hack roll success/fail/cap/once), board3-door
 15/15, gate-load logic/version pass (compile checks need full
 checkout). Bruno: check/improve. Phone verdict required -
 especially pincer fairness at door/phone legs.
+
+## v172 - 2026-12-18 - Operator hard voice entire game + big card (Cliff)
+D.L.: cannot read Operator while playing; tested voices, soft and
+tense rejected, hard human voice approved, then "Voice for the
+entire game. Pop up as fallback." Cliff build chosen after lean
+reminder. Pre-generated clips only (same approved voice/speed),
+NO device/robotic TTS. 124 clips, assets/voice/*.mp3.b64, lazy
+one-at-a-time fetch + SW runtime cache, ~30KB/clip, ~5MB total
+b64 if every clip ever loads; module js/op-voice.js precached.
+Coverage: comic 9, Board 1 phone/elevator/caught/objective/
+Trace/Agent/lobby, Board 3 two-signals/start/patched/ring/hack-
+decoy, illusion 4 + phone, Chair hub/intros/done, Files/Terminal/
+Code teach 18 + hints 18, Capability intro/scenes/choice/try/
+yours/locked/Arts, story transitions, Board 4 Write Access
+Operator lines, How to Play summary. Big readable card: centered
+top, min(560px,86vw), ~1-1.25rem bold, dark backing, 5.6s, tap
+dismiss stops voice; text always fallback. Playback: one at a
+time, urgent interrupts, queue cap 2, repeat/once guards, hidden
+tab stops, music ducks to 0.12 and restores, Settings OPERATOR
+VOICE toggle (default on), fail silent to text. Dynamic Groq
+Operator lines: when voice on, scripted voiced line replaces
+dynamic text (no unvoiced normal path); voice off keeps Groq
+text. Board 2 Groq question/options remain text lesson; teach/
+hint scripted and voiced. How to Play cards remain paused text
+reference with voiced summary. Future: backend human-voice
+service if dynamic lines must speak verbatim - Bruno/D.L. call.
+Tests operator-voice 25/25, board3-gameplay 84/84, two-agents
+18/18, board3-door 15/15; gate-load needs full checkout.
+Bruno: check/improve/report. Phone verdict required: voice
+volume vs music, card readability while moving, Board 3 start.

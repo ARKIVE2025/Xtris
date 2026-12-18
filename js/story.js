@@ -39,13 +39,13 @@
       p.lines.map(function(l){return '<p>'+l+'</p>';}).join('')+
       '<p class="xtrix-story-count">PEOPLE FREED: '+freedCount()+'</p>'+
       '<button type="button" class="xtrix-story-btn">CONTINUE ▸</button></div>';
-    doc.body.appendChild(box);
+    doc.body.appendChild(box);if(root.XtrixOpVoice)root.XtrixOpVoice.speak('story'+from+to,{urgent:true});
     /* One shot (D.L., Dec 15 2026: two Operator popups). CONTINUE
        is inside the box, so a tap on it bubbles to the tap-anywhere
        listener too - without this guard both fired and Board 2
        opened twice, with two illusion loops and two cards. */
     var gone=false;
-    var go=function(){if(gone)return;gone=true;box.remove();if(done)done();};
+    var go=function(){if(gone)return;gone=true;if(root.XtrixOpVoice)root.XtrixOpVoice.stop();box.remove();if(done)done();};
     box.querySelector('.xtrix-story-btn').addEventListener('click',go);
     box.addEventListener('click',go); /* tap anywhere continues */
   }
