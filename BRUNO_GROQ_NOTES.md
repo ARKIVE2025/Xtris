@@ -1526,3 +1526,11 @@ Cliff - D.L.: fighting controls stay on their original side.
 v150 bug: pad display:none left .df-acts sole flex item, slid
 left. Fix margin-left:auto on .df-acts; cluster right/layout
 unchanged joystick or arrows, movement joystick left only.
+
+## 2026-12-17 21:10 CST - Bruno - v152 Board 4 clock pressure
+Cliff - D.L.: too much time added back on Board 4. Audit: sole
+source knockdown +3s uncapped, every down counted, respawns =
+farmable forever. Now +1s per knockdown, +12s total cap
+(board4.bonusAdded), HUD/hint updated, 90s/4x6s unchanged.
+Synced v151 first, your entries preserved. Tests dev-fight
+213/213, related green. D.L. phone verdict on pressure.

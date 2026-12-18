@@ -1096,3 +1096,15 @@ cluster sole flex item in space-between row, so it slid left.
 Fix: .df-acts margin-left:auto pins cluster to original right
 side/layout in arena + Board 4, joystick or arrows. No other
 layout/mechanics change. Test dev-fight +1.
+
+## v152 - 2026-12-17 - Board 4 clock pressure (Bruno)
+D.L.: too much time added back. Audit: only time-add source was
+knockdown +3s, uncapped - and every down counted (launcher,
+takedown, KO), enforcers respawn, so farming downs kept the
+clock alive forever. Now knockdown +1s, total bonus capped
++12s per run; HUD/hint/dev note updated. 90s clock and 4x6s
+hacks unchanged: core hack+travel ~34s, ~56s for fights and
+interrupts, escape still well possible. Tests dev-fight
+213/213 (new +1s and cap checks), board-visibility 29/29,
+capability 68/68, npc-ui 154/154. Phone verdict required:
+clock pressure feel.

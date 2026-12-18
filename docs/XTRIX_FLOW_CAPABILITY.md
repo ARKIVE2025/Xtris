@@ -48,7 +48,7 @@ fighting as a capability, unlocked after Board 4, learned in the Chair
    fixtures (doors/walls in the arena; racks/terminals when this
    reaches Board 4-style boards) deals bonus damage and breaks
    structure. On timed boards the takedown/env finish is the
-   breathing-room reward (Board 4 knockdown +3s rule applies).
+   breathing-room reward (Board 4 knockdown +1s (capped +12s) rule applies).
 5. **Enemy behaviour.** Unchanged turn-taking/flank rules: one
    attacker while you are free, two while committed. FLOW rewards
    reading tells, it does not remove pressure.

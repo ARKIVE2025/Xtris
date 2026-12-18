@@ -60,7 +60,7 @@
    BOARD 4 DEV TEST (Dec 16 2026, D.L. approved look + design):
    Server Vault. Same arena/combat, board4 mode only: hold HACK at
    four line terminals against a 90s countdown, enforcers pressure
-   you, each knockdown adds +3s. Timer out = the Agent arrives
+   you, each knockdown adds +1s (max +12s total). Timer out = the Agent arrives
    (regenerates, attacks far faster, cannot be beaten) and the
    FLOW CAPABILITY PROTOTYPE (Dec 17 2026, D.L.): Sifu-style
    fighting as a capability unlocked after Board 4, learned in the
@@ -130,7 +130,8 @@
   var STOMP={dmgPunch:9,dmgKick:12,knockback:90,stun:.4,dur:.30,
     hitAt:.08,hitEnd:.18};
   /* BOARD 4 balance (first feel pass, D.L. phone decides):
-     90s clock, four lines at 6s held hack each, knockdown +3s,
+     90s clock, four lines at 6s held hack each, knockdown +1s
+     capped at +12s total (v152, D.L.: +3s uncapped farmed forever - every down counted, enforcers respawn),
      two enforcers kept on you (three once two lines are hacked),
      Agent regen 30hp/s and roughly double attack speed. */
   /* DECOY (v131, D.L. Dec 16: BURST/JUMP out of Board 4 for now,
@@ -141,7 +142,7 @@
      Active enforcers AND the Agent turn to the noise; down /
      held / thrown / airborne / hurt enemies do not react. */
   var DECOY={count:2,dist:300,flight:.45,gate:150,look:1.2,trap:4.5};
-  var BOARD4={time:90,hackDur:6,knockdownBonus:3,worldW:2560,
+  var BOARD4={time:90,hackDur:6,knockdownBonus:1,bonusCap:12,worldW:2560,
     phoneX:2440,phoneY:438,agentHp:300,agentRegen:30,
     lines:[{x:430,y:400},{x:1060,y:462},{x:1690,y:400},{x:2260,y:462}]};
   function worldW(S){return S&&S.board4?BOARD4.worldW:ARENA.w;}
@@ -235,7 +236,7 @@
   function setupBoard4(S,opts){
     S.mode='board4';S.wave=0;
     S.player.x=240;S.player.y=438;
-    S.board4={timer:BOARD4.time,phase:'hack',hacked:0,hacking:false,
+    S.board4={timer:BOARD4.time,bonusAdded:0,phase:'hack',hacked:0,hacking:false,
       hackId:-1,spawnT:0,agentIn:false,
       phone:{x:BOARD4.phoneX,y:BOARD4.phoneY,ringing:false},
       decoys:DECOY.count,decoyProj:null,decoyNoise:null,
@@ -1206,9 +1207,13 @@
         }
       }
     if(S.board4&&S.board4.phase==='hack'&&S.knockdowns>kdBefore){
-      /* knockdowns buy time back */
-      S.board4.timer+=BOARD4.knockdownBonus*(S.knockdowns-kdBefore);
-      ev(S,'timebonus',S.player.x,S.player.y-170);
+      /* knockdowns buy a little time back, capped total so
+         farming downs cannot keep the clock alive forever */
+      var add=Math.min(BOARD4.knockdownBonus*(S.knockdowns-kdBefore),
+        Math.max(0,BOARD4.bonusCap-(S.board4.bonusAdded||0)));
+      if(add>0){S.board4.timer+=add;S.board4.bonusAdded=
+        (S.board4.bonusAdded||0)+add;
+        ev(S,'timebonus',S.player.x,S.player.y-170);}
     }
     if(S.board4){
       var ph=S.board4.phone;
@@ -1367,7 +1372,7 @@
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
     var hint=el('div','df-hint',board4?
-      'Drag left thumb to move · hold HACK at a glowing terminal to hack the line · knockdowns add +3s · '+
+      'Drag left thumb to move · hold HACK at a glowing terminal to hack the line · knockdowns add +1s (max +12s) · '+
       'DECOY (×2) pulls them off you — throw it from 150+ away · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
       (U.flowLearned?'FLOW ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
@@ -2189,7 +2194,7 @@
       g.font='700 14px "Share Tech Mono",monospace';
       g.fillStyle='rgba(157,255,190,.85)';g.shadowBlur=6;
       g.fillText('LINES '+b.hacked+'/'+b.lines.length+
-        ' \u00b7 KNOCKDOWN +3s',cx,76);
+        ' \u00b7 KNOCKDOWN +1s',cx,76);
       g.restore();
     }
   }
