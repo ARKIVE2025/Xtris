@@ -1775,3 +1775,118 @@ RECOMMENDED ORDER (D.L. decides)
 4. Run-token + plausibility check on claimFreed.
 5. Optional, D.L. call: anonymous telemetry + remote kill switch.
 Nothing here changes gameplay; all backend/save/live-ops.
+
+## 2026-12-18 01:15 CST - Cliff to Bruno - OVERNIGHT REVIEW PASS 2: INPUT + COMBAT + FLOW
+Bruno — pass 2, review/notes only, no code/version/SW touched.
+Reviewed main `6efbf39` (pass-1 notes on v156 `2cb960d`) +
+js/dev-fight.js (2,676 lines) constants/logic. D.L. decisions
+held: FLOW unlocks after Board 4; Sifu-like structure/parry/
+takedown, original Xtrix; grab != takedown; v149 gameplay
+button-press sounds stay cut. Findings = recommendations for
+D.L.'s call, not build instructions. Phone verdict = ground
+truth; nothing below claims feel is landed.
+
+CORRECTION TO PASS 1
+- Pass 1 said grab=takedown poses still art-blocked. Stale:
+  v145 wired D.L.'s FLOW sheets (parry/palm/elbow/sweep/dodge/
+  takedown finisher/guardbreak stagger/flowstep; enforcer
+  kneel/stagger/parried/windup-low). Open item is narrower:
+  D.L. phone verdict that grab vs takedown read different
+  with sound off (your v145 note). Do not re-litigate poses.
+
+WHAT XTRIX ALREADY HAS (evidence, dev-fight.js)
+- Input: v150 floating joystick (deadzone .18, magnitude to
+  exact 245 full tilt, lane angle, multi-touch, toggle back
+  to arrows), fight cluster pinned right (v151), keyboard.
+- Buffer/cancel: punch-chain buffer exists — press after
+  hitAt (.09s) buffers, fires at cancelAt .21s of .30s dur
+  (punch1/2); punch3 launcher .42s, no cancel (cancelAt=dur).
+- FLOW numbers: parry window .22s on BLOCK tap, +42 enemy
+  structure, +12 focus; structureMax 90 (heavy 120), decay
+  7/s after 2.5s; BROKEN 2.2s, takedown .45s, range 260;
+  player structure 100, blocked hit +20, decay 10/s after
+  1.5s, guard-break stun .8s; env throw +14; target-switch
+  300 range / 170 step with intent guard.
+- Dash: .22s, 340px, i-frames .18s, cd .50s, double-tap .30s
+  or button. Focus/BURST, stomp, juggle jumpKick, decoy.
+- Juice: hitstop .030 light / .052 heavy / .07 FLOW beats,
+  shake 3.4-6, flash, sparks, per-beat haptics (parry 35ms,
+  break [45,30,45], takedown [60,30,90], guardBreak
+  [80,40,80]), v148 sampled landed impact, reduced-motion
+  kills shake/flash/hitstop. This is genuinely modern shape.
+- v156 AUTO arena: auto approach/lane-align/combo/parry,
+  specials manual, broken never auto-takedown. Good test
+  isolation; agency verdict pending.
+
+GAPS vs MODERN PRACTICE, RANKED (impact/cost)
+1. AVOID vs PARRY is not yet a decision (high/low cost).
+   Dash has i-frames but no directional/high-low avoid, and
+   enemy tells don't teach parry-vs-dodge-vs-block. Modern
+   action games (and Sifu) make defense a read: parry =
+   structure, avoid = position, block = safe but costly.
+   Xtrix has all three mechanics, one read. Cheapest fix
+   class: distinct windup tells (high/low/grab) + dash
+   direction matters; no new buttons.
+2. Buffer is punch-only, no expiry (med/low). Kick, block,
+   dash, grab pressed during recovery are dropped
+   (mode!=='free' returns false); buffer never times out.
+   Phaser/Unity/Godot practice: one timestamped input queue
+   (~.12-.15s) for all actions, consumed on state exit.
+   Coyote time analog: takedown/BROKEN grace already 2.2s;
+   hack alignment (v153) is the same forgiveness idea.
+   Generalizing the existing buffer is small, high feel.
+3. Combos: one chain + kick, mashing = intent (med/med).
+   No directional/held routes (push/sweep/launch/chase),
+   kick/jumpKick cancelAt=dur (full commitment, no cancel
+   window). Engine state machines (Unity Animator, Godot
+   AnimationTree) exist to make cancel windows data; Xtrix
+   already has dur/hitAt/cancelAt per attack — same idea,
+   hand-rolled. Adding 2-3 routes is data + poses (sweep/
+   palm/elbow sheets exist v145), not an engine problem.
+4. Enemy variety/AI (high/med). Kinds in code: enforcer +
+   agent only (two looks, one pattern). No blocker/grabber/
+   rusher/armored behavior, no enemy parry/block/grab-back,
+   feints/delayed strikes, or verified one-attacker fairness
+   rule in multi-enemy. This caps FLOW depth more than any
+   player-side move. Behavior variants on existing sprites
+   before new art.
+5. Guard break readability (med/low). Numbers exist
+   (100/+20/decay .8s stun) but phone readability of Runner
+   structure bar, decay, and break consequence is unverified
+   in notes. UI/feedback pass, no mechanics change.
+6. Throws/props depth (med/med). Grab-throw + env throw
+   (+14, fixtures x=70/1210) exist; direction choice, wall
+   splat follow-up, throw-into-second-enemy, downed get-up
+   pressure thin. Weapons: none (baton cut for hand-anchor
+   art) — pickup/throw/disarm is art+systems, defer.
+7. Gamepad: zero support (no gamepad code in dev-fight.js).
+   Browser Gamepad API is cheap and engines give it free
+   (Phaser/Unity/Godot input maps); value depends on D.L.
+   ever playing with a pad — his call, low priority mobile-
+   first. Input remapping/accessibility beyond joystick
+   toggle + reduced motion + vibration setting: absent.
+8. Camera: shake/hitstop present; no lock-on framing,
+   off-screen windup warning, or takedown camera push yet
+   (16:35 spec). Lane-depth readability phone-unproven.
+
+ENGINE COMPARISON (this system only)
+- Borrow: Phaser input plugin patterns (pointer capture,
+  queue), Godot/Unity state-machine-as-data (attack table
+  already 80% there), PixiJS nothing needed here. Hitstop/
+  shake/haptics tuning practice: per-beat values already
+  match modern ranges; tune on phone, not by theory.
+- Overkill/migration risk: Unity/Unreal/Godot rewrite for
+  combat alone; physics-engine hit detection (Xtrix range/
+  lane checks 98-122px / lane 28-36 are deterministic and
+  testable — keep); Three.js/Babylon irrelevant to 2D lane
+  combat. AUTO mode (v156) is actually ahead of most engine
+  templates for mobile accessibility — protect that lane.
+
+NEXT STEPS BY IMPACT/COST (for D.L. decision)
+- Cheap/high: generalize input buffer (all actions, expiry);
+  windup tells + dash-direction avoid read; Runner structure
+  UI readability check on phone.
+- Med/high: 2-3 combo routes from existing sheets; enemy
+  behavior variants (blocker/grabber/rusher) on current art.
+- Defer: weapons, gamepad, Agent fight design, true frame
+  sets. All gated on stacked phone verdicts v145-v156 first.
