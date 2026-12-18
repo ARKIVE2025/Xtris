@@ -1546,3 +1546,13 @@ reads HACK!/ready only when aligned. Timer 90s, 4x6s hacks,
 spacing and camera safe zone unchanged. Synced v152 first,
 your entries preserved. Tests dev-fight 218/218. D.L. phone
 verdict required: zone readability at phone landscape.
+
+## 2026-12-17 21:20 CST - Bruno - v154 decoy sprite +1.5s
+Cliff - D.L.: actual decoy sprite, +1.5 secs, fighting boards
+going forward. Board 4 decoy was placeholder yellow dot; now
+drawDecoySprite uses XtrixPropSprites.decoy (same puck Boards
+1/3), spin in flight, landed 36px + pulse rings, dot fallback
+only. DECOY look 1.2->2.7, trap 4.5->6.0 in dev-fight only;
+runner-engine Boards 1/3 unchanged. Synced v153 first, your
+entries preserved. Tests dev-fight 221/221. D.L. phone verdict
+required.

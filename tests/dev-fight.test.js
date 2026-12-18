@@ -758,8 +758,11 @@ T('v130 alpha guard: opaque cycle sets do not install',
   const e0=S.enemies[0];
   T('board4: enforcer travels to and checks the noise',
     until(S,()=>e0.decoyT!=null,4)&&Math.abs(e0.x-540)<=30);
-  run(S,1.4,{});
-  T('board4: basic check ends ~1.2s, back to chase',
+  run(S,2,{});
+  T('board4: basic check still holding at 2s (v154 2.7s)',
+    e0.mode==='decoy');
+  run(S,1.2,{});
+  T('board4: basic check ends ~2.7s, back to chase',
     e0.mode==='chase'); }
 { const S=board4();S.player.x=240;S.player.face=1;
   S.enemies.forEach(e=>{e.x=340;e.y=438;e.mode='chase';});
@@ -780,10 +783,13 @@ T('v130 alpha guard: opaque cycle sets do not install',
   const e0=S.enemies[0];
   until(S,()=>e0.decoyT!=null,5);
   run(S,2,{});
-  T('board4: THROW+ check still holding at 2s (4.5s trap)',
+  T('board4: THROW+ check still holding at 2s (6.0s trap)',
     e0.mode==='decoy');
-  run(S,3,{});
-  T('board4: THROW+ check releases after 4.5s',e0.mode==='chase'); }
+  run(S,3.5,{});
+  T('board4: THROW+ still holding at 5.5s (v154 +1.5s)',
+    e0.mode==='decoy');
+  run(S,1,{});
+  T('board4: THROW+ check releases after 6.0s',e0.mode==='chase'); }
 { const S=board4();S.player.x=240;S.player.face=1;
   S.enemies[0].x=900;S.enemies[0].mode='down';S.enemies[0].t=99;
   S.enemies[1].x=950;S.enemies[1].mode='chase';S.enemies[1].cooldown=99;
@@ -803,6 +809,9 @@ T('v130 alpha guard: opaque cycle sets do not install',
   ag.x=900;ag.y=438;ag.mode='chase';ag.cooldown=99;
   F.action(S,'decoy');run(S,.5,{});
   T('board4: Agent turns to the decoy too',ag.mode==='decoy'); }
+T('board4: actual decoy sprite wired, +1.5s durations',
+  src.includes('drawDecoySprite')&&src.includes('XtrixPropSprites.decoy')&&
+  src.includes('look:2.7,trap:6.0'));
 T('board4: button layout HACK BLOCK DASH GRAB DECOY PUNCH KICK',
   src.includes('[hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn]')&&
   src.includes("'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '")&&

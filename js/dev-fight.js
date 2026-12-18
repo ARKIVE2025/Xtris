@@ -137,11 +137,14 @@
   /* DECOY (v131, D.L. Dec 16: BURST/JUMP out of Board 4 for now,
      DECOY back): same rules as Boards 1/3 - 2 per board load,
      300px facing throw, 0.45s flight, 150px gate judged once at
-     the throw (too close still spends it), basic check 1.2s,
-     THROW+ check 4.5s, POINT-BLANK eligible at any distance.
+     the throw (too close still spends it), POINT-BLANK eligible
+     at any distance. v154 (D.L.): actual decoy sprite (prop art,
+     not placeholder dot) and +1.5s on fighting boards going
+     forward - basic check 1.2->2.7s, THROW+ hold 4.5->6.0s.
+     Boards 1/3 decoy rules unchanged (runner-engine).
      Active enforcers AND the Agent turn to the noise; down /
      held / thrown / airborne / hurt enemies do not react. */
-  var DECOY={count:2,dist:300,flight:.45,gate:150,look:1.2,trap:4.5};
+  var DECOY={count:2,dist:300,flight:.45,gate:150,look:2.7,trap:6.0};
   var BOARD4={time:90,hackDur:6,knockdownBonus:1,bonusCap:12,worldW:2560,
     hackRangeX:88,hackRangeY:54,
     phoneX:2440,phoneY:438,agentHp:300,agentRegen:30,
@@ -1072,7 +1075,7 @@
           e.x=clamp(e.x,bMin(S),bMax(S));
           e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
         }else{
-          /* at the noise: basic check 1.2s, THROW+ holds 4.5s */
+          /* at the noise: basic check 2.7s, THROW+ holds 6.0s (v154 +1.5s fighting boards) */
           if(e.decoyT==null)e.decoyT=S.board4.throwPlus?
             DECOY.trap:DECOY.look;
           e.decoyT-=dt;
@@ -1309,6 +1312,20 @@
       var im=new root.Image();im.src=src;imgCache[k]=im;
     }
     return imgCache[k];
+  }
+  /* v154: actual decoy sprite - D.L.'s prop art (same puck as
+     Boards 1/3), true alpha. Returns false until loaded so the
+     caller can keep a fallback dot. */
+  function drawDecoySprite(g,cx,bottom,h,rot){
+    var p=root.XtrixPropSprites&&root.XtrixPropSprites.decoy;
+    if(!p||!p.src)return false;
+    var im=cachedImg('prop','decoy',p.src);
+    if(!im.complete||!im.naturalWidth)return false;
+    var w=h*im.naturalWidth/im.naturalHeight;
+    g.save();g.translate(cx,bottom-h/2);
+    if(rot)g.rotate(rot);
+    g.drawImage(im,-w/2,-h/2,w,h);g.restore();
+    return true;
   }
 
   function open(opts){
@@ -2464,8 +2481,9 @@
       if(pr){
         var dx=pr.x0+(pr.x1-pr.x0)*pr.t;
         var dy=pr.y-70-Math.sin(pr.t*Math.PI)*90;
-        g.fillStyle='#ffd24a';g.beginPath();
-        g.arc(dx,dy,7,0,7);g.fill();
+        if(!drawDecoySprite(g,dx,dy+17,34,pr.t*Math.PI*4)){
+          g.fillStyle='#ffd24a';g.beginPath();
+          g.arc(dx,dy,7,0,7);g.fill();}
         g.strokeStyle='rgba(255,210,74,.5)';g.lineWidth=2;
         g.beginPath();g.arc(pr.x1,pr.y-6,16,0,7);g.stroke();
       }
@@ -2477,8 +2495,9 @@
         [18,34,50].forEach(function(r){
           g.beginPath();g.ellipse(nz.x,nz.y-4,r+pulse*8,
             (r+pulse*8)*.32,0,0,7);g.stroke();});
-        g.fillStyle='#ffd24a';g.beginPath();
-        g.arc(nz.x,nz.y-10,6,0,7);g.fill();
+        if(!drawDecoySprite(g,nz.x,nz.y+2,36)){
+          g.fillStyle='#ffd24a';g.beginPath();
+          g.arc(nz.x,nz.y-10,6,0,7);g.fill();}
       }
       g.restore();
     }

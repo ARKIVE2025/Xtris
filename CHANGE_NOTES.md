@@ -1119,3 +1119,14 @@ aligned. One hackAlignment() helper drives sim, marker and
 button so sight matches acceptance. Timer/hack duration,
 terminal spacing, camera safe zone unchanged. Tests
 dev-fight 218/218. Phone verdict required.
+
+## v154 - 2026-12-17 - decoy sprite +1.5s fighting boards (Bruno)
+D.L.: need the actual decoy sprite, add 1.5 secs, for fighting
+boards going forward. Board 4/arena decoy was a placeholder
+yellow dot; now draws D.L.'s actual decoy prop sprite (same
+puck as Boards 1/3, true alpha) spinning in flight and landed
+with pulse rings, dot only as load fallback. Duration +1.5s
+fighting boards: basic check 1.2->2.7s, THROW+ hold 4.5->6.0s.
+Boards 1/3 decoy rules unchanged (runner-engine 1.2/4.5).
+Tests dev-fight 221/221. Phone verdict required: sprite
+readability/scale, longer hold feel.
