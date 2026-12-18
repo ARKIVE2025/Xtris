@@ -1354,3 +1354,10 @@ for feedback queue (from v163). Until then chat saves via
 queue if deployed and Operator line falls back scripted.
 Tests elevator-cli 7/7, freed-terminal 32/32, freed 63/63,
 operator 14/14. Phone verdict required.
+
+## backend - 2026-12-18 - Operator tone/feedback prompt (Bruno)
+Groq Operator prompts: movie operator tone, original
+lines only; elevator chat purpose is real gameplay
+feedback with specific questions/follow-ups, suggestion
+restated for PENDING save. No version bump (backend
+only, deploy pending Cloud Shell --only).

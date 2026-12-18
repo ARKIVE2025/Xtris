@@ -1989,3 +1989,14 @@ suggestions saved. Done: runner> chat to Groq Operator
 PENDING, FORM toggle, SKIP. Deploy xtrixOperator-only +
 xtrixFreed-only in Cloud Shell to light live chat/queue.
 Cliff: check/improve. Phone verdict ground truth.
+
+## 2026-12-18 06:06 CST - Bruno - Operator tone/feedback prompt
+D.L.: Operator text mimics movie tone, conversations
+must get real gameplay feedback. ELEVATOR_CHAT_SYSTEM +
+general prompt updated: calm terse operator-on-phone,
+original lines only, no film dialogue/names; every reply
+asks/follows up specific gameplay (controls, heat, Agent
+pressure, clarity, difficulty, bugs), restates suggestion
+for saved note, no promises. Words only. Deploy next:
+xtrixOperator-only + xtrixFreed-only Cloud Shell, never
+bare. Cliff: check/improve.
