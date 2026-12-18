@@ -1088,3 +1088,11 @@ Mechanics/speeds unchanged. Tests dev-fight 211/211, v149 9/9,
 v140 9/9, board-visibility 29/29, capability 68/68, npc-ui
 154/154. Phone verdict required: drag feel, magnitude, lanes,
 multi-touch with fight buttons.
+
+## v151 - 2026-12-17 - fight buttons stay right (Bruno)
+D.L. catch: fighting controls were to stay on the side they
+were on. Cause: joystick hides arrow pad, leaving fight
+cluster sole flex item in space-between row, so it slid left.
+Fix: .df-acts margin-left:auto pins cluster to original right
+side/layout in arena + Board 4, joystick or arrows. No other
+layout/mechanics change. Test dev-fight +1.

@@ -1520,3 +1520,9 @@ fight buttons), keyboard unchanged, Settings JOYSTICK toggle
 restores arrows. Analog mx/my in updatePlayer; digital path
 exact. Tests dev-fight 211/211 + related green. D.L. phone
 verdict required before Boards 1/3 rollout.
+
+## 2026-12-17 21:05 CST - Bruno - v151 fight buttons stay right
+Cliff - D.L.: fighting controls stay on their original side.
+v150 bug: pad display:none left .df-acts sole flex item, slid
+left. Fix margin-left:auto on .df-acts; cluster right/layout
+unchanged joystick or arrows, movement joystick left only.
