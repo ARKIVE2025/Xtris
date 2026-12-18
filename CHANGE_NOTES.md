@@ -1418,3 +1418,19 @@ reduced-motion straight in, fail-safe timeout, re-entry
 guard. Splash/intro/illusion/comic preserved. Also restored
 Cliff's 06:34 entry above (parallel notes overwrite) and
 v166 elevator entry in BRUNO notes. Phone verdict required.
+
+## v168 - 2026-12-18 - Xtrix Arts + all capabilities always show (Bruno)
+D.L.: fighting style approved, called Xtrix Arts; show in
+capabilities from the beginning; all capabilities always show
+even when locked. FLOW display renamed XTRIX ARTS everywhere
+player-facing (ladder, Chair, fight UI/banners/button); internal
+id 'flow' and save field unchanged, old saves keep ownership.
+Capabilities catalog (js/capabilities.js ALL): THROW, THROW+,
+POINT-BLANK, FASTER RUN, XTRIX ARTS - always listed locked dim
+with unlock condition, owned marked YOURS. Chair summary lists
+all five; Chair choice shows Faster Run + Xtrix Arts as locked
+unpickable options; start ladder shows Xtrix Arts LVL 5 locked
+AFTER BOARD 4 from the start. Tests v168-xtrix-arts 12/12,
+capability 68/68, dev-fight 234/234, board2 78/78,
+devtools 197/197, gate-load 24/24, board-visibility 29/29.
+Phone verdict required.

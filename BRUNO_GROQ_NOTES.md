@@ -2047,3 +2047,11 @@ before Board 2/3, Act 2, DEV fight/Board 4 (fast). Tap/key
 skip, reduced-motion, fail-safe, guard. Elevator v166
 once+guided already on main, coordinated as v167, no
 collision. Cliff: check/improve. Phone verdict truth.
+
+## 2026-12-18 11:01 CST - Bruno - v168 Xtrix Arts
+D.L.: fighting style approved = Xtrix Arts, visible in
+capabilities from beginning, all capabilities always show
+locked. Done v168: display rename only (id/save 'flow' kept),
+catalog ALL in capabilities.js, Chair summary all-five list,
+choice locked options, ladder LVL 5 XTRIX ARTS locked after
+Board 4. Cliff: check/improve. Phone verdict truth.

@@ -619,9 +619,9 @@
   function doTakedown(S){
     var p=S.player,e=brokenInReach(S);
     if(S.board4&&!S.flow)return flowBanner(S,
-      'FLOW UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
+      'XTRIX ARTS UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
     if(!S.flow)return flowBanner(S,
-      'FLOW OFF — TAP BASIC TO CYCLE TO FLOW');
+      'XTRIX ARTS OFF — TAP BASIC TO CYCLE TO XTRIX ARTS');
     if(e&&p.blocking)return flowBanner(S,
       'BROKEN — RELEASE BLOCK, THEN TAKEDOWN');
     if(e&&p.mode!=='free')return flowBanner(S,
@@ -711,7 +711,7 @@
       if(S.board4)return flowBanner(S,'AUTO IS ARENA TEST ONLY');
       /* cycle AUTO -> FLOW -> BASIC -> AUTO for comparison */
       if(S.auto){S.auto=false;S.flow=true;S.autoEngage=0;
-        S.banner='FLOW — MANUAL FIGHT';}
+        S.banner='XTRIX ARTS — MANUAL FIGHT';}
       else if(S.flow){S.flow=false;S.banner='BASIC — MANUAL FIGHT';}
       else{S.auto=true;S.flow=true;
         S.banner='AUTO — TAP TO FIGHT, SPECIALS ARE BUTTONS';}
@@ -726,10 +726,10 @@
     }
     if(name==='flowToggle'){
       if(S.board4&&!S.flow&&!S.flowLearned)return flowBanner(S,
-        'FLOW UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
+        'XTRIX ARTS UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
       S.auto=false;S.autoEngage=0;S.flow=!S.flow;
-      S.banner=S.flow?'FLOW ON — BREAK STRUCTURE, THEN TAKEDOWN':
-        'FLOW OFF — BASIC FIGHT';S.bannerT=1.25;
+      S.banner=S.flow?'XTRIX ARTS ON — BREAK STRUCTURE, THEN TAKEDOWN':
+        'XTRIX ARTS OFF — BASIC FIGHT';S.bannerT=1.25;
       ev(S,'flowToggle',p.x,p.y-140);
       return true;
     }
@@ -1524,8 +1524,8 @@
       'Drag left thumb to move · stand in the floor zone (green = aligned) and hold HACK · knockdowns add +1s (max +12s) · '+
       'DECOY (×2) pulls them off you — throw it from 150+ away · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
-      (U.flowLearned?'FLOW ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
-        'FLOW unlocks after Board 4 — basic fight here'):
+      (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
+        'XTRIX ARTS unlocks after Board 4 — basic fight here'):
       'AUTO: TAP TO FIGHT — Runner approaches, aligns, combos and parries · specials are buttons: TAKEDOWN / BURST / GRAB · joystick overrides · '+
       'BROKEN ring = Runner closes in, you tap TAKEDOWN');
     wrap.appendChild(hint);
@@ -1535,7 +1535,7 @@
       'HOLD E HACK · P PAUSE · R RESTART':
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · '+
       'L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · '+
-      'DOUBLE-TAP DASH · F BURST · V AUTO/FLOW/BASIC · P PAUSE · R RESTART');
+      'DOUBLE-TAP DASH · F BURST · V AUTO/XTRIX ARTS/BASIC · P PAUSE · R RESTART');
     legend.setAttribute('aria-hidden','true');
     wrap.appendChild(legend);
     var rotate=el('div','df-rotate');rotate.setAttribute('aria-hidden','true');
@@ -1577,10 +1577,10 @@
     var hackBtn=btn('df-act df-main','HACK','Hack — hold at a terminal');
     var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
-    var flowBtn=btn('df-act df-flow','FLOW','Toggle FLOW capability prototype / basic fight');
+    var flowBtn=btn('df-act df-flow','XTRIX ARTS','Toggle Xtrix Arts fighting style / basic fight');
     var takedownBtn=btn('df-act df-takedown','TAKEDOWN','Takedown — finish a structure-broken enforcer');
     var tapBtn=btn('df-act df-main df-tap','TAP TO FIGHT','Tap — automated fighter engages');
-    var autoBtn=btn('df-act df-flow','AUTO','Cycle AUTO / FLOW / BASIC');
+    var autoBtn=btn('df-act df-flow','AUTO','Cycle AUTO / XTRIX ARTS / BASIC');
     /* Board 4 layout (D.L. Dec 16): HACK BLOCK DASH GRAB DECOY
        PUNCH KICK - no JUMP, no BURST. Test fight unchanged. */
     (board4?(U.flowLearned?
@@ -2052,12 +2052,12 @@
         U.hackBtn.classList.toggle('unavailable',!aligned);
       }
     }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT · '+
-      (S.auto?'AUTO':S.flow?'FLOW':'BASIC');
+      (S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC');
     if(U.manualBtns)U.manualBtns.forEach(function(b){
       b.style.display=S.auto?'none':'';});
     if(U.tapBtn)U.tapBtn.style.display=S.auto?'':'none';
     if(U.flowBtn){U.flowBtn.disabled=false;
-      U.flowBtn.textContent=S.auto?'AUTO':S.flow?'FLOW':'BASIC';
+      U.flowBtn.textContent=S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC';
       U.flowBtn.classList.toggle('ready',!!(S.auto||S.flow));
       U.flowBtn.classList.toggle('unavailable',!(S.auto||S.flow));}
     if(U.takedownBtn){
@@ -2131,7 +2131,7 @@
         ' · health '+Math.ceil(U.S.player.hp)+
         (U.S.board4&&U.S.status==='won'&&
           U.S.board4.hacked>=U.S.board4.lines.length?
-          '. Board 4 complete — FLOW waits in the Chair (CAPABILITY).':
+          '. Board 4 complete — XTRIX ARTS waits in the Chair (CAPABILITY).':
           '. Test only — nothing was saved.');
       if(U.S.board4&&U.S.status==='won'){
         /* Earn path (v147): full clear (all lines + jack out)

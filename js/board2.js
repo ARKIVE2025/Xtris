@@ -622,6 +622,18 @@
       boards:{1:false,3:false,4:false},missing:['throwPlus','pointBlank'],
       canChoose:false,canClaimBoard3:false,board3Ability:null};
   }
+  function capAllRows(st){
+    var owned={throw:true,throwPlus:!!st.throwPlus,
+      pointBlank:!!st.pointBlank,faster:false,flow:!!st.flow};
+    var all=(root.XtrixCapabilities&&root.XtrixCapabilities.ALL)||[
+      {id:'throw',no:'LVL 1',name:'THROW',unlock:'YOURS FROM LEVEL 1'},
+      {id:'throwPlus',no:'LVL 2',name:'THROW+',unlock:'CHAIR · BOARD 1 OR 3'},
+      {id:'pointBlank',no:'LVL 3',name:'POINT-BLANK',unlock:'CHAIR · BOARD 1 OR 3'},
+      {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'LOCKED UNTIL FURTHER NOTICE'},
+      {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · AFTER BOARD 4'}];
+    return all.map(function(c){return {id:c.id,no:c.no,name:c.name,
+      unlock:c.unlock,owned:!!owned[c.id]};});
+  }
   function capSfx(n){try{if(root.XtrixSfx)XtrixSfx.play(n);}catch(e){}}
   function capMarkDone(){
     /* The chair program is done once a capability is claimed,
@@ -772,7 +784,7 @@
       cc.appendChild(el('span','b2-kicker','☎ OPERATOR · BOARD 1 COMPLETE'));
       cc.appendChild(el('h2','','One capability. You choose.'));
       cc.appendChild(el('p','b2-teach',
-        'You got out, so the Chair owes you one. The other waits after Board 3. Faster Run stays locked.'));
+        'You got out, so the Chair owes you one. The other waits after Board 3. Faster Run and Xtrix Arts stay locked for now.'));
       var grid=el('div','cap-choice-grid');
       ['throwPlus','pointBlank'].forEach(function(id){
         var a=CAP_CHOICE[id];
@@ -784,6 +796,18 @@
         b.addEventListener('click',function(){
           session.capPick=id;session.capPhase='confirm';capSfx('click');render();});
         grid.appendChild(b);
+      });
+      /* Locked capabilities still show as options (D.L. Dec 18),
+         dim and unpickable, with how they unlock. */
+      [['FASTER RUN','LOCKED UNTIL FURTHER NOTICE'],
+       ['XTRIX ARTS','The fighting style. Parry, break structure, takedown. Learn it here after Board 4.']]
+      .forEach(function(lk){
+        var lb=el('button','cap-ability cap-ability-locked');
+        lb.disabled=true;lb.setAttribute('aria-disabled','true');
+        lb.appendChild(el('small','','🔒 LOCKED'));
+        lb.appendChild(el('b','',lk[0]));
+        lb.appendChild(el('span','',lk[1]));
+        grid.appendChild(lb);
       });
       cc.appendChild(grid);main.appendChild(cc);
       return;
@@ -872,15 +896,26 @@
       sc2.appendChild(el('p','b2-teach',
         'Complete Board 1 — floor 1 through the ringing phone — and the Chair owes you one capability: THROW+ or POINT-BLANK.'));
     }
-    /* FLOW (v147): CAPABILITY 06, earned after Board 4, learned
-       here. Parry, break structure, takedown. Agent immune. */
+    /* XTRIX ARTS (v147 FLOW, renamed D.L. Dec 18): earned after
+       Board 4, learned here. Parry, break structure, takedown. */
     sc2.appendChild(el('p','b2-teach',s2.flow?
-      'FLOW is yours — parry the strike, break their structure, take them down. It never works on the Agent.':
+      'XTRIX ARTS is yours — parry the strike, break their structure, take them down. It never works on the Agent.':
       s2.canClaimFlow?
-      'Board 4 is done. FLOW is loaded: tap BLOCK as the strike lands to parry, fill their structure, then TAKEDOWN when they break.':
-      'FLOW waits after Board 4 — hack every line and jack out, then learn it here.'));
+      'Board 4 is done. XTRIX ARTS is loaded: tap BLOCK as the strike lands to parry, fill their structure, then TAKEDOWN when they break.':
+      'XTRIX ARTS waits after Board 4 — hack every line and jack out, then learn it here.'));
+    /* All capabilities always show (D.L. Dec 18), locked dim with
+       unlock condition, owned marked yours - from the beginning. */
+    var allList=el('div','cap-all-list');
+    capAllRows(s2).forEach(function(r){
+      var row=el('div','cap-all-row'+(r.owned?' is-owned':' is-locked'));
+      row.appendChild(el('small','',r.no));
+      row.appendChild(el('b','',(r.owned?'✓ ':'🔒 ')+r.name));
+      row.appendChild(el('span','',r.owned?'YOURS':r.unlock));
+      allList.appendChild(row);
+    });
+    sc2.appendChild(allList);
     var sa=el('div','cap-actions');
-    if(s2.canClaimFlow)sa.appendChild(capBtn('LEARN FLOW ▶','b2-primary',function(){
+    if(s2.canClaimFlow)sa.appendChild(capBtn('LEARN XTRIX ARTS ▶','b2-primary',function(){
       if(root.XtrixCapabilities&&root.XtrixCapabilities.claimFlow()){
         capSfx('success');render();}}));
     sa.appendChild(capBtn('BACK TO THE CHAIR','b2-primary',function(){hub();}));

@@ -658,23 +658,23 @@ T('flow spec doc landed',
     F.action(d.S,'takedown')&&d.e.mode==='dead'); }
 T('v142 buttons never disabled + FLOW state label',
   src0().includes("U.takedownBtn.disabled=false")&&
-  src0().includes("S.auto?'AUTO':S.flow?'FLOW':'BASIC'"));
+  src0().includes("S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC'"));
 function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v141 on title and intro',idx.includes('id="titleVersion">v162<')&&
-  idx.includes('VERSION v162'));
-T('v141 cache',sw.includes("var CACHE='jack-in-v162'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v168<')&&
+  idx.includes('VERSION v168'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v168'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=162')&&
-  dev.indexOf('js/fight-art.js?v=162')<dev.indexOf('js/dev-fight.js?v=162')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=168')&&
+  dev.indexOf('js/fight-art.js?v=168')<dev.indexOf('js/dev-fight.js?v=168')&&
   sw.includes('isDev'));
 T('changed files v141',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=162'))&&
-  idx.includes('css/main.css?v=162')&&!idx.includes('?v=156'));
+  .every(f=>idx.includes('js/'+f+'.js?v=168'))&&
+  idx.includes('css/main.css?v=168')&&!idx.includes('?v=156'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -722,9 +722,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=162')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=162')<
-    dev.indexOf('js/dev-fight.js?v=162'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=168')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=168')<
+    dev.indexOf('js/dev-fight.js?v=168'));
 T('board4 sprite wiring: kicks hack racks, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -751,8 +751,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=162')&&
-  dev.includes('story-images-data.js?v=162')&&
+  dev.includes('board4-server-floor-bg-data.js?v=168')&&
+  dev.includes('story-images-data.js?v=168')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -926,9 +926,9 @@ T('v143 spec: unlock settled, wiring gated',
     F.action(d.S,'takedown')===false&&/FINISH YOUR MOVE/.test(d.S.banner)); }
 { const d=duel({create:{flow:false}});
   T('v145 FLOW off takedown explains enable',
-    F.action(d.S,'takedown')===false&&/FLOW OFF/.test(d.S.banner));
+    F.action(d.S,'takedown')===false&&/XTRIX ARTS OFF/.test(d.S.banner));
   T('v145 FLOW toggle banners ON with next step',
-    F.action(d.S,'flowToggle')&&/FLOW ON — BREAK STRUCTURE/.test(d.S.banner)); }
+    F.action(d.S,'flowToggle')&&/XTRIX ARTS ON — BREAK STRUCTURE/.test(d.S.banner)); }
 { const S=F.create({board4:true});
   T('v145 Board 4 FLOW explains unlock after Board 4',
     F.action(S,'flowToggle')===false&&/UNLOCKS AFTER BOARD 4/.test(S.banner)&&
@@ -948,7 +948,7 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
   src.includes("classList.toggle('unavailable'")&&
   src.includes('flashBtn(autoBtn)')&&src.includes('flashBtn(takedownBtn)')&&
   src.includes('BROKEN ring = Runner closes in')&&src.includes('you tap TAKEDOWN')&&
-  src.includes('FLOW unlocks after Board 4 — basic fight here')&&
+  src.includes('XTRIX ARTS unlocks after Board 4 — basic fight here')&&
   src.includes("U.flowBtn.disabled=false"));
 
 /* v145 FLOW sprite sheets wired (D.L. art) */
@@ -958,7 +958,7 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
     ['parry','palm','elbow','sweep','dodge','takedown',
      'guardbreak','flowstep','broken','kneel','stagger',
      'windupLow','parried'].every(k=>flowSrc.includes('"'+k+'"'))&&
-    read('js/devtools.js').includes('js/flow-art.js?v=162')); }
+    read('js/devtools.js').includes('js/flow-art.js?v=168')); }
 { const d=duel(); F.action(d.S,'punch');
   T('v145 FLOW punch1 uses palm pose',d.p.pose==='palm'); }
 { const d=duel({create:{flow:false}}); F.action(d.S,'punch');

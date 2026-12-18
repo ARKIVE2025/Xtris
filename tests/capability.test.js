@@ -116,7 +116,7 @@ T('POINT-BLANK shown: any distance, no trap',g.cls('cap-pointblank').length===1&
   g.text().includes('ANY DISTANCE, BASIC DECOY TOO')&&g.text().includes('NO TRAP')&&
   g.text().includes('FASTER RUN')&&g.text().includes('LOCKED UNTIL FURTHER NOTICE'));
 g.btn('THE CHOICE ▶').click();
-T('two ability cards, faster run not a button',g.cls('cap-ability').length===2&&
+T('two ability cards, faster run not a button',g.cls('cap-ability').length===4&&g.cls('cap-ability-locked').length===2&&
   g.cls('cap-locked')[0].tagName==='DIV'&&g.text().includes('One capability. You choose.')&&
   g.text().includes('The other waits after Board 3'));
 T('choice holograms stand in the room',g.cls('cap-choice-holo').length===2&&
@@ -126,7 +126,7 @@ T('each card says what it does not do',g.text().includes('Does not work close in
 g.cls('cap-ability-pointBlank')[0].click();
 T('confirm screen',!!g.btn('CONFIRM — POINT-BLANK')&&!!g.btn('BACK'));
 g.btn('BACK').click();
-T('back returns to the choice',g.cls('cap-ability').length===2);
+T('back returns to the choice',g.cls('cap-ability').length===4&&g.cls('cap-ability-locked').length===2);
 g.cls('cap-ability-pointBlank')[0].click();g.btn('CONFIRM — POINT-BLANK').click();
 T('point-blank claimed once, throw+ not granted',caps(g).pointBlank===true&&
   caps(g).throwPlus===false&&caps(g).claimed[1]==='pointBlank');
@@ -154,7 +154,7 @@ g=make('runnerF',true);
 g.B.open();g.B.start('build');
 T('female Runner in the middle',g.cls('cap-runner')[0].src.endsWith('F-IDLE'));
 g.btn('SKIP').click();
-T('skip lands on the unmade choice, never past it',g.cls('cap-ability').length===2);
+T('skip lands on the unmade choice, never past it',g.cls('cap-ability').length===4&&g.cls('cap-ability-locked').length===2);
 g.cls('cap-ability-throwPlus')[0].click();g.btn('CONFIRM — THROW+').click();
 g.btn('THROW').click();
 T('reduced motion: trapped result at once',g.cls('cap-throw-trapped').length===1&&
@@ -275,7 +275,9 @@ T('numbers D.L. set stay put',E.RULES.agentChase===297&&E.RULES.agentHunted===21
   E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0);
 T('faster run locked, engine never reads it',g.B.CAP_LOCKED[0].locked===true&&
   !/faster-run|FASTER RUN/.test(fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8'))&&
-  !/faster/i.test(fs.readFileSync(path.join(R,'js/capabilities.js'),'utf8').replace(/FASTER RUN is not in this file:[^]*?display only in the Chair\./,'')));
+  !/faster/i.test(fs.readFileSync(path.join(R,'js/capabilities.js'),'utf8')
+    .replace(/FASTER RUN is not in this file:[^]*?display only in the Chair\./,'')
+    .replace(/\{id:'faster'[^}]*\},/,''))); /* v168 catalog display only */
 
 /* An older local signal is never deleted by the new room. */
 const old={'xtrix-board2-v1':JSON.stringify({v:1,done:['files'],
@@ -290,7 +292,7 @@ T('older local data preserved',g.B._state().progress.signal.line==='old line'&&
 g=make('runnerF',true,{},{1:true},{noArt:true});
 g.B.open();g.B.start('build');g.btn('SKIP').click();
 T('fallback: no painting, choice still works',g.cls('cap-room').length===0&&
-  g.cls('cap-runner')[0].src.endsWith('F-IDLE')&&g.cls('cap-ability').length===2);
+  g.cls('cap-runner')[0].src.endsWith('F-IDLE')&&g.cls('cap-ability').length===4&&g.cls('cap-ability-locked').length===2);
 {const idx=fs.readFileSync(path.join(R,'index.html'),'utf8'),
   sw=fs.readFileSync(path.join(R,'sw.js'),'utf8'),
   css=fs.readFileSync(path.join(R,'css/board2.css'),'utf8'),

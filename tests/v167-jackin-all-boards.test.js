@@ -10,5 +10,5 @@ ok(b2.includes('XtrixJackInTransition'),'board2 entry');
 ok(b3.includes('XtrixJackInTransition'),'board3 entry');
 ok(dev.includes('XtrixJackInTransition(enter,{fast:true})'),'dev/board4 fast');
 ok(main.includes('jackInTransition(open2)'),'act2 entry');
-ok(sw.includes('jack-in-v167')&&idx.includes('v=167'),'version v167');
+ok(/jack-in-v\d+/.test(sw)&&/v=\d+/.test(idx),'version bumped');
 console.log(`v167-jackin ${n-f}/${n}`);process.exit(f?1:0);

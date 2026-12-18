@@ -22,7 +22,17 @@
 (function(root){
   var KEY='xtrix-capabilities-v1';
   var POOL=['throwPlus','pointBlank'];
-  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',flow:'FLOW'};
+  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',flow:'XTRIX ARTS'};
+  /* Every capability, always shown (D.L. Dec 18 2026): locked ones
+     stay visible with their unlock condition so the player knows
+     what is coming. Internal id 'flow' is kept for save compat;
+     its display name is XTRIX ARTS, the approved fighting style. */
+  var ALL=[
+    {id:'throw',no:'LVL 1',name:'THROW',unlock:'YOURS FROM LEVEL 1'},
+    {id:'throwPlus',no:'LVL 2',name:'THROW+',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
+    {id:'pointBlank',no:'LVL 3',name:'POINT-BLANK',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
+    {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'LOCKED UNTIL FURTHER NOTICE'},
+    {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · LEARN AFTER BOARD 4'}];
   function storageOf(s){return s||root.localStorage;}
   function fresh(){return {v:1,throwPlus:false,pointBlank:false,flow:false,claimed:{}};}
   function clean(d){
@@ -120,7 +130,7 @@
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
-  /* FLOW (D.L. Dec 17): earned after Board 4, learned in the
+  /* XTRIX ARTS (FLOW, D.L. Dec 17/18): earned after Board 4, learned in the
      Chair. Separate from the Board1/3 choice pool. */
   function claimFlow(boards,storage){
     var st=status(boards,storage);
@@ -133,7 +143,7 @@
   function has(id,storage){
     var d=devTest(storage),ov=d?d.capability():null;
     return (ov?ov[id]:load(storage)[id])===true;}
-  var api={KEY:KEY,POOL:POOL,NAMES:NAMES,fresh:fresh,clean:clean,load:load,
+  var api={KEY:KEY,POOL:POOL,NAMES:NAMES,ALL:ALL,fresh:fresh,clean:clean,load:load,
     status:status,choose:choose,claimBoard3:claimBoard3,claimFlow:claimFlow,has:has};
   root.XtrixCapabilities=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
