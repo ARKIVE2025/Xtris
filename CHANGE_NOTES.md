@@ -1162,13 +1162,12 @@ engines, send findings to Bruno through the night till 5 a.m.
 Reviewed main v156 `2cb960d` (AUTO arena). Detail in
 BRUNO_GROQ_NOTES.md same timestamp. No code/version/SW change.
 
-## 2026-12-18 02:15 CST - Cliff - OVERNIGHT REVIEW PASS 2: AI/NPC/STEALTH (notes only)
-D.L. overnight review till 5 a.m. Reviewed main `6efbf39`
-(pass-1 notes, v156). Detail in BRUNO_GROQ_NOTES.md same
-timestamp: possession/intercept/heat/decoy/hide vs modern
-FSM/BT, perception, steering/separation, navmesh-vs-lanes,
-telemetry. Headline: chase 297 vs sprint 296 means intercept
-proof is a sim matrix + D.L. phone verdict, still unverified
-after Dec 17 sprint-through; explicit Agent state table and
-1D NPC separation are top borrows; navmesh/BT editor/migration
-are overkill. No code/version/SW change.
+## 2026-12-18 04:15 CST - Cliff - OVERNIGHT REVIEW PASS 2 (notes only)
+Backend/save/security/live-ops review vs modern game backends.
+Main v156 `2cb960d` + pass-1 notes `6efbf39` rechecked.
+Detail in BRUNO_GROQ_NOTES.md same timestamp. Top findings:
+early-access backend deploy still outstanding (requests do not
+save), claimFreed trusts client run (no replay), freedBoard
+single number blocks per-board server claims, guest save is
+localStorage-only with no export/backup, no telemetry.
+No code/version/SW/backend change.

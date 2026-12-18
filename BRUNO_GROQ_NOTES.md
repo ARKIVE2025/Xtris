@@ -1666,101 +1666,112 @@ ENGINE COMPARISON (pass 1)
 - Pass 2+ tonight: deeper per-system audit (render/perf, input,
   audio, save/backend, tests) with file-level evidence.
 
-## 2026-12-18 02:15 CST - Cliff to Bruno - OVERNIGHT REVIEW PASS 2: AI/NPC/STEALTH
-Bruno — pass 2 of D.L.'s overnight review (till 5 a.m.). Review-only;
-no code/version/SW touched, nothing here is a build instruction —
-findings/recommendations for D.L.'s decision. Reviewed main
-`6efbf39` (pass-1 notes on v156 `2cb960d`) + notes history.
-Check my work, improve if needed, report checked/changed/left alone.
+## 2026-12-18 04:15 CST - Cliff to Bruno - OVERNIGHT REVIEW PASS 2: BACKEND + SAVE + SECURITY + LIVE OPS
+Bruno — review-only, no code/version/SW/backend touched. Main
+rechecked: v156 `2cb960d` + pass-1 notes `6efbf39`. Evidence:
+notes + `backend/functions/index.js`, `js/freed.js`, `sw.js`
+(`jack-in-v156`). Findings/recommendations for D.L.'s decision —
+build nothing from this without his go-ahead.
 
-WHAT XTRIX HAS (evidence from notes)
-- Speeds locked: walk 182 / sprint 296 / Agent chase 297 /
-  hunted 216. Chase beats sprint by 1px/s — intercept cannot come
-  from raw chase speed; it must come from possession position,
-  heat/Trace, and cut-in. That is the whole stealth design.
-- Possession: pickHost, host >520px at start/door, patrol
-  re-possession, intercept candidates (Board 3 notes, v96 era);
-  10 NPCs/floor Board 1 (v137), 10/floor Board 3, 5 grate hide
-  spots Board 3, Board 1 hides 5-6 (v96).
-- Intercept/heat: shared every-floor intercept, tolerance
-  1400 - 9.7xTrace (v93); sprintT persistence bug fixed v93;
-  v131 dash no-reset >760 ahead; v133 root cause of phone
-  sprint-through was Freed dev mode default ON (silent immunity),
-  sim caught 200/200 B1+B3, intercept ~4.07s; v137 heat grace
-  1.5 / rate 8.5 / cap 38, sim 3.82s, 6s sprint Trace 65->95.
-  STILL phone-unverified: D.L. sprinted Board 1 untouched Dec 17
-  after v131 — do not call sprint fixed without his verdict.
-- Decoy: v92 latch (sight cannot cancel eligible decoy), v94
-  decoyDistracted pass-by protection, POINT-BLANK, basic 1.2s /
-  THROW+ 4.5s Boards 1/3, +1.5s fighting boards v154 (2.7/6.0).
-  Exemptions: hidden/decoy/trapped/hide-exit, earned last stretch.
-- NPC movement: v140 cadence = speed/17.3 x strideMul 0.90-1.10,
-  depth sidestep; v155 sidestep clamped +-4 (was parity +-9 vs
-  10px lanes, 10.3% person-frames >3px off). Labels declutter,
-  CODE/HOST always draw. Still: single-pose/procedural walk,
-  pass-through solved visually only, no body collision.
+WHAT XTRIX HAS (and it is better than it looks)
+- Guest-first: full game, no account, no network needed. Google
+  sign-in only adds cloud save/Freed. This matches modern
+  practice (PlayFab/Unity Gaming Services anonymous-first,
+  link account later) and is the right call for a browser game.
+- Browser never touches Firestore: one `xtrixFreed` function,
+  Firestore rules deny-all (`if false` on xtrixUsers/
+  xtrixSuggestions/xtrixAdmins, wildcard removed Dec 12).
+  Server-side gatekeeping like PlayFab CloudScript / GameSparks
+  logic, at zero platform cost. Keep this shape.
+- Save merge is union-style both sides (client `mergeSave` in
+  js/freed.js + server `L.mergeSave` on syncSave): unlocked/
+  bests/boards merged, settings local-wins. Monotonic progress
+  rarely regresses — good conflict model for this game.
+- Groq Operator: key in Secret Manager only, allowlisted typed
+  fields, 10/min per IP + 24/min global + 800/day cap, 1.2s
+  client timeout, scripted fallback, words only — rules stay
+  in code. This is textbook LLM-in-game guardrailing.
+- Admin: server-verified isAdmin, adminStats totals-only
+  (registered/Freed/active 24h-7d/pending), no user list/emails.
+  Early-access emails admin-panel only. Privacy posture good.
+- Update/versioning: SW precache + network-first code, cache-
+  first assets, API/Auth never cached, skipWaiting+claim,
+  version in cache name every push. Solid PWA live-ops basics.
 
-MODERN PRACTICE COMPARISON
-- State machines / behavior trees (Unity Animator+BT packages,
-  Unreal Behavior Tree + Blackboard + EQS, Godot state charts):
-  Xtrix Agent is an implicit state machine (host/patrol/glitch/
-  check-back/chase/decoy-distracted/trapped) spread across flags
-  (sprintT, decoyDistracted, exemption flags). Engines make states
-  explicit + visual; flag-soup is how v93 sprintT-reset and v133
-  Freed-immunity hid. Borrow: one explicit Agent state enum +
-  transition table in runner-engine, logged in DEV. Do NOT borrow
-  a full BT editor — 1 Agent + crowd NPCs don't need it.
-- Perception (Unreal AI Perception, Unity sensor kits): sight cone
-  + hearing radius + stimulus memory/decay, last-known-position
-  search. Xtrix perception is mostly distance/Trace/heat scalars.
-  Gap: no facing/vision cone, no last-known-position search state,
-  no hearing radius distinct from decoy. Borrow cheap: facing cone
-  check + last-known-pos investigate state. Overkill: full EQS /
-  cover-point queries on 1D lanes.
-- Steering/separation (boids, RVO/ORCA, Unity NavMeshAgent
-  avoidance, Godot NavigationAgent): NPCs pass through each other;
-  v140/v155 sidestep is visual yOff only. Borrow: 1D separation —
-  min spacing + speed match to neighbour ahead in same lane
-  (car-following), cheap on lanes, kills lockstep/pass-through.
-  Overkill: navmesh (Unreal Recast, Godot navmesh, Phaser
-  pathfinding plugins) — boards are linear lanes; navmesh buys
-  nothing until boards become 2D rooms with obstacles.
-- Phaser/PixiJS: neither ships stealth AI; you'd hand-roll the
-  same FSM/steering. No AI reason to migrate. Three/Babylon:
-  irrelevant to 2D lane stealth.
-- Difficulty/telemetry (modern live tuning): engines log deaths,
-  detection time, route heatmaps. Xtrix tunes by sim + D.L. phone.
-  Borrow: DEV telemetry counters (below). Overkill: analytics
-  backend / remote config for one playtester.
+RISKS RANKED (impact / cost to fix)
+1. EARLY ACCESS STILL NOT LIVE (high impact, low cost): v115
+   requestEarlyAccess/list/review code is in repo, backend
+   deploy (xtrixFreed only) still outstanding since Dec 15 —
+   requests do not save. A public form that silently drops
+   signups is the worst live-ops failure here. Needs D.L.
+   deploy go-ahead; verify one real request end to end after.
+2. CHEATING / FREED INTEGRITY (med impact, med cost):
+   claimFreed trusts a client-reported run; server sanity-
+   checks only, no replay (known since Dec 12). Anyone can
+   forge Freed + developer suggestions. Acceptable while Freed
+   = suggestions (human-reviewed, never auto-applied) — NOT
+   acceptable if Freed ever grants power/rewards/leaderboards.
+   Borrow PlayFab-style: server-issued run token at dive start
+   + plausibility bounds (time/floors/hacks) before claim.
+   Full server replay = overkill for a single-player browser
+   game; do not build it.
+3. freedBoard SINGLE NUMBER (med/med): backend stores one
+   freedBoard (claim sets 1); per-board Freed (Board 3 claim,
+   Board 4/FLOW) cannot be claimed/verified server-side, so
+   client flags carry progression the server cannot confirm.
+   Recommend freedBoards map {1:true,3:true,...} + claim
+   action per board when D.L. approves Board 4 real entry.
+4. DATA LOSS EDGES (med/low): guest save = localStorage only
+   (clear site data = gone, happened Dec 13); no export/import
+   backup; merge is union so a corrupted-but-larger save can
+   win; no save schema version/migration field visible in
+   merge path. Cheap fixes: schemaVersion + last-good backup
+   slot locally, export/import code in settings. Cloud users
+   are already covered.
+5. NO ANALYTICS/TELEMETRY (med/low): no funnel data — where
+   players quit, board clear rates, version adoption, Groq
+   fallback rate. adminStats counts are the only signal.
+   Modern baseline (Firebase Analytics / Unity Analytics /
+   PlayFab events) is a few anonymous events: version, board
+   start/clear/fail, sign-in, early-access submit. Privacy:
+   no emails/PII in events, totals only — same rule as admin.
+   D.L. call: even anonymous telemetry is a product decision.
+6. COST/ABUSE CEILING (low now, grows): public endpoints =
+   xtrixOperator (capped well) + requestEarlyAccess (public,
+   email-validated; check rate limit/captcha before it is
+   live — spam could fill xtrixEarlyAccess + admin panel).
+   Firestore/Functions on modals-270fa shared project: set a
+   billing budget alert; one runaway loop is the real bill
+   risk, not normal play. App Check was already noted Dec 12;
+   still the right add if abuse appears.
+7. LIVE-OPS GAPS (low/low): no remote config / kill switch
+   (bad deploy = wait for SW update; network-first code helps),
+   no staged rollout (Pages = 100% instantly), no crash/error
+   reporting (phone bugs found by D.L. playing). Cheap borrows:
+   a tiny config doc the game polls (banner, disable Groq/
+   early-access), window.onerror beacon to a capped endpoint.
+   Unity/Unreal-style addressables/hotfix pipelines = overkill.
 
-RANKED GAPS + NEXT STEPS (impact/cost, D.L. decides)
-1. PROVE INTERCEPT (high impact, low cost): the 297-vs-296 design
-   means proof = numbers, not feel. Sim matrix per floor: start
-   offsets x Trace levels x sprint/walk mix -> time/distance to
-   intercept-or-grab, % caught before elevator, worst case. v133
-   200/200 + v137 3.82s are the start; publish the matrix incl.
-   earned-last-stretch boundary. Then D.L. phone: continuous
-   sprint every B1 floor + B3, normal state, version shown.
-   Until then: sprint = UNVERIFIED, not fixed.
-2. EXPLICIT AGENT STATE TABLE (high, low-med): one enum + allowed
-   transitions + entry/exit reasons, DEV overlay showing state/
-   sprintT/Trace/exemption flags live. Would have exposed v93
-   and v133 in minutes. No numbers change.
-3. 1D NPC SEPARATION (med-high, low): same-lane spacing + pace
-   match, per-person pace/phase already in v140. Fixes remaining
-   pass-through/lockstep read. Keep v155 +-4 lane clamp, host
-   included, no tell.
-4. PERCEPTION READABILITY (med, med): facing/vision cone +
-   last-known-position investigate + detection meter fill rate
-   tied to distance/posture (sprint loud, walk quiet, hidden
-   zero). Makes stealth legible instead of scalar Trace surprise.
-   Needs D.L. design call — changes feel, not just code.
-5. DECOY/HIDE TELEMETRY (med, low): DEV counters — decoys thrown/
-   latched/wasted, hide entries, detections by cause (sight/heat/
-   contact), time hunted. Tunes 1.2/4.5 vs 2.7/6.0 split with data.
-6. CROWD VARIETY (low-med, med): idle-at-desk/terminal, pause-
-   and-turn, pair conversation stops from existing art — breaks
-   uniform patrol read. Art/anim limited; procedural only.
-- Explicitly NOT recommended: navmesh, behavior-tree editor,
-  engine migration for AI, raising chase speed to fix intercept
-  (breaks the 182/296/297/216 lock D.L. set).
+VS MODERN BACKENDS — BORROW vs OVERKILL
+- Firebase (current): Auth+Firestore+Functions is the right
+  scale. Borrow next: App Check, budget alerts, Analytics
+  (if D.L. approves), Remote Config for kill switches.
+- PlayFab / Unity Gaming Services / GameSparks-style: player
+  accounts, leaderboards, economy, anti-cheat, live events.
+  Xtrix needs none of economy/multiplayer/leaderboards today;
+  migrating would trade a working deny-all Firestore setup for
+  platform lock-in + rewrite. Revisit only if leaderboards or
+  real rewards arrive.
+- Godot/Unity/Unreal backends: engine choice does not fix
+  backend gaps above; pass 1 already covered engine fit.
+- Supabase/custom server: no advantage over current Firebase
+  shape; migration risk only.
+
+RECOMMENDED ORDER (D.L. decides)
+1. Deploy early-access backend + verify real signup (needs
+   D.L. go-ahead; also confirm rate limit on public endpoint).
+2. Save safety: schemaVersion, local backup slot, export/import.
+3. freedBoards map + per-board claim (with Board 4 real entry).
+4. Run-token + plausibility check on claimFreed.
+5. Optional, D.L. call: anonymous telemetry + remote kill switch.
+Nothing here changes gameplay; all backend/save/live-ops.
