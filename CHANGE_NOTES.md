@@ -1259,15 +1259,18 @@ clean v159 (agent-camp, fpv-speed, graphics, length-grates,
 runner-engine, sprites-v121, v149). Phone verdict required:
 splash timing/feel, intro read, selection fit.
 
-## v161 - 2026-12-18 - company logo transparent cutout (Cliff)
-D.L. phone verdict on v160: logo must not sit in a square -
-cropped where only the letters show. Remade asset as true
-alpha cutout from original: gold letters/emblem only, tight
-crop 400x566, ~61% transparent, corners alpha 0, #notforsale
-+ corner sparkle removed, verified on checker/black/white
-(no square, no dark box). WebP 58,914 B in SVG wrapper
-78,710 B, precached; splash fade/skip/fail-safes unchanged,
-black page background, drop-shadow follows letter alpha.
-Queries+SW jack-in-v161 together. Tests v161-splash 14/14,
-gate-load 24/24, devtools 197/197, dev-fight 234/234.
-Phone verdict required: letters-only splash feel.
+## v161 - 2026-12-18 - admin sections + signed-in scores (Bruno)
+D.L.: suggestion review / player approval tight and bunched in
+one section - separate section; signed-in players need scores
+tracked. Admin is now three roomy sections (ADMIN overview,
+SUGGESTION REVIEW, PLAYER APPROVAL) with spaced items and 44px
+actions. Signed-in panel gains YOUR SCORES: best score +
+fastest clear per board, persisted to the account via cloud
+save (save.best per uid, already synced on every save) and
+shown back to that player only. Admin overview adds aggregate
+tracked-score stats (players with scores, highest, fastest) -
+counts only, no player list/names/emails; backend lib/index
+updated, needs Cloud Shell deploy of xtrixFreed only to light
+up the aggregate line (client degrades quietly until then).
+Tests admin 30/30, freed 62, devtools 197/197, board-visibility
+29/29, capability 68/68, board2 78/78. Phone verdict required.

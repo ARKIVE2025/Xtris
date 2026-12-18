@@ -1944,9 +1944,10 @@ Detail in CHANGE_NOTES v160. Bruno: check/improve; do not
 re-add board mentions to intro/splash. Phone verdict ground
 truth.
 
-## 2026-12-18 05:36 CST - Cliff - v161 logo cutout
-D.L.: no square - only letters show. Company logo remade
-transparent alpha cutout (400x566, ~61% transparent, no
-dark box), splash behavior unchanged. Detail CHANGE_NOTES
-v161. Bruno: check/improve; keep logo transparent, do not
-re-add background square. Phone verdict ground truth.
+## 2026-12-18 05:40 CST - Bruno - v161 admin sections + scores
+D.L.: review/approval bunched - separate sections; signed-in
+scores tracked. Done client-side; YOUR SCORES per signed-in
+player from cloud-synced save.best. Backend aggregate score
+stats in lib/index need xtrixFreed-only Cloud Shell deploy
+(never bare deploy) - until then admin line simply absent.
+Cliff: check/improve. Phone verdict ground truth.

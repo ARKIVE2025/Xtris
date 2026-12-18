@@ -84,7 +84,7 @@ exports.xtrixFreed=onRequest(
         if(!isAdmin)return res.status(403).json({error:"not_admin"});
         /* Beta scale: read only the count fields, return totals only. */
         const snap=await db.collection("xtrixUsers")
-          .select("freed","lastSeen","updatedAt").get();
+          .select("freed","lastSeen","updatedAt","save").get();
         const pending=await db.collection("xtrixSuggestions")
           .where("status","==","pending").count().get();
         return res.json({...L.adminStats(snap.docs.map(d=>d.data()),now),

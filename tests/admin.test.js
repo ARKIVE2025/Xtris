@@ -28,22 +28,41 @@ T('freed count',stats.freed===2);
 T('active 24h',stats.active24h===2);
 T('active 7d',stats.active7d===3);
 T('aggregate only, no ids/names/emails',
-  Object.keys(stats).sort().join()===['active24h','active7d','freed','signedIn'].sort().join());
+  Object.keys(stats).sort().join()===['active24h','active7d','fastestTime','freed','highestScore','playersWithScores','signedIn'].sort().join());
+/* tracked signed-in scores: aggregate top/fastest, no per-player list */
+const scored=L.adminStats([
+  {save:{best:{1:{time:300,score:900},3:{time:240,score:1200}}}},
+  {save:{best:{1:{time:200,score:700}}}},
+  {save:{best:{}}},{save:{best:{1:{time:'x',score:'y'}}}},{}
+],now);
+T('players with tracked scores',scored.playersWithScores===2);
+T('highest tracked score',scored.highestScore===1200);
+T('fastest tracked clear',scored.fastestTime===200);
+T('no scores = zeros/null',stats.playersWithScores===0&&stats.highestScore===0&&stats.fastestTime===null);
 T('empty is zeros',L.adminStats([],now).signedIn===0&&L.adminStats(null,now).freed===0);
 
 const idx=fs.readFileSync(path.join(R,'backend/functions/index.js'),'utf8');
 const freed=fs.readFileSync(path.join(R,'js/freed.js'),'utf8');
 T('stats action admin-gated',/adminStats"\)\{\s*\n\s*if\(!isAdmin\)return res\.status\(403\)/.test(idx));
 T('review still admin-gated',idx.includes('reviewSuggestion')&&idx.includes('not_admin'));
-T('count fields only read',idx.includes('.select("freed","lastSeen","updatedAt")'));
+T('count+score fields only read',idx.includes('.select("freed","lastSeen","updatedAt","save")'));
 T('lastSeen server touch',idx.includes('lastSeen:now,createdAt')&&idx.includes('updatedAt:now,lastSeen:now'));
 T('no email stored or hardcoded',!/email\s*:\s*token|XTRIX_ADMIN_EMAIL\s*=\s*"/.test(idx));
 T('retired admin doc path gone from code',!idx.includes('xtrixAdmins")')&&!idx.includes('token.admin'));
 T('admin in Freed and non-Freed panels',(freed.match(/adminHTML\(\)\+/g)||[]).length===2);
 T('admin only when server says so',freed.includes("return state.isAdmin?"));
 T('counts labelled plainly',freed.includes('SIGNED IN')&&freed.includes('ACTIVE 24H')&&
-  freed.includes('Counts only, no player list'));
+  freed.includes('Aggregate counts only'));
 T('old backend degrades quietly',freed.includes('Counts arrive with the next backend deploy'));
 T('suggestion review kept',freed.includes('SUGGESTION REVIEW')&&freed.includes('data-review'));
+/* v161 separate roomy sections + own tracked scores */
+T('admin sections separate',freed.includes('aria-label="Admin overview"')&&
+  freed.includes('aria-label="Suggestion review"')&&freed.includes('aria-label="Player approval"')&&
+  freed.includes('PLAYER APPROVAL'));
+T('own scores section signed-in',freed.includes('YOUR SCORES')&&
+  (freed.match(/ownScoresHTML\(\)\+adminHTML\(\)/g)||[]).length===2);
+T('scores persist via cloud save best',freed.includes("api('syncSave',{save:JackSave.data()})"));
+const css=fs.readFileSync(path.join(R,'css/main.css'),'utf8');
+T('roomy section css',css.includes('.freed-section{')&&css.includes('.freed-admin-actions .btn{min-height:44px'));
 
 console.log('admin '+(n-f)+'/'+n);process.exit(f?1:0);

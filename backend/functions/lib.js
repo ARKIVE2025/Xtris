@@ -110,17 +110,33 @@ function isAdminToken(token,adminEmail){
 function adminStats(users,now){
   const list=Array.isArray(users)?users:[];
   const at=Number(now)||Date.now(),day=86400000;
-  let freed=0,active24h=0,active7d=0;
+  let freed=0,active24h=0,active7d=0,playersWithScores=0,highestScore=0,fastestTime=null;
   for(const u of list){
     if(!u||typeof u!=="object")continue;
     if(u.freed)freed++;
+    /* Tracked signed-in scores: aggregate only (how many players
+       have a best, the top score, the fastest clear). Per-player
+       bests stay in that player's own save, never listed here. */
+    const best=u.save&&u.save.best;
+    if(best&&typeof best==="object"){
+      let has=false;
+      for(const k of Object.keys(best)){
+        const b=best[k];
+        if(b&&isFinite(b.score)&&isFinite(b.time)&&b.time>0){
+          has=true;
+          if(b.score>highestScore)highestScore=Math.round(b.score);
+          if(fastestTime===null||b.time<fastestTime)fastestTime=b.time;
+        }
+      }
+      if(has)playersWithScores++;
+    }
     const seen=Number(u.lastSeen||u.updatedAt||0);
     if(seen&&seen<=at+300000){
       if(at-seen<=day)active24h++;
       if(at-seen<=7*day)active7d++;
     }
   }
-  return {signedIn:list.length,freed,active24h,active7d};
+  return {signedIn:list.length,freed,active24h,active7d,playersWithScores,highestScore,fastestTime};
 }
 module.exports={CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,

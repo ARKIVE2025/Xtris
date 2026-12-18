@@ -308,7 +308,7 @@ for(const admin of [false,true]){
     !!f.exact(f.id('freedDevTools'),'OPEN DEVELOPER OPTIONS')&&
     !!f.id('xtrixDevFab')&&!f.id('xtrixDevFab')._cls.has('hidden'));
   T('admin panel keeps counts and review, counts only',
-    !!f.id('freedAdminStats')&&deep(f.id('freedAdminStats')).includes('Counts only, no player list'));
+    !!f.id('freedAdminStats')&&deep(f.id('freedAdminStats')).includes('Aggregate counts only'));
   /* cloud guards, with a signed-in user and a counting backend */
   f.sb.XtrixDevTest.setPreset('board3');
   const sent=f.flags.fetch.length;

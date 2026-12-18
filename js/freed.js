@@ -319,19 +319,55 @@ window.XtrixFreed=(function(){
      (D.L. 2026-12-13). The server decides isAdmin; until the
      backend is deployed with the admin account configured, this
      simply never renders. Counts are aggregate only. */
+  /* Signed-in scores (D.L. Dec 18): best score/time per board,
+     persisted to the player's account via cloud save (syncSave
+     carries save.best per uid) and shown back to that player.
+     Guests keep local-only records on the front screen. */
+  function playerScoresHTML(best){
+    var names={1:'BOARD 1 · MERIDIAN OFFICE',2:'BOARD 2 · THE CHAIR',
+      3:'BOARD 3 · THE SWITCHBOARD',4:'BOARD 4 · SERVER VAULT'};
+    var rows=[1,2,3,4].map(function(n){
+      var b=best&&(best[n]||best[String(n)]);
+      var ok=b&&isFinite(b.score)&&isFinite(b.time)&&b.time>0;
+      return '<div class="freed-score-row"><span>'+names[n]+'</span>'+
+        (ok?'<b>'+Math.round(b.score)+'</b><span class="freed-dim">best score</span>'+
+            '<b>'+(window.JackSave?JackSave.fmtTime(b.time):Math.round(b.time)+'s')+'</b>'+
+            '<span class="freed-dim">fastest</span>'
+           :'<span class="freed-dim">no clear tracked yet</span>')+'</div>';
+    }).join('');
+    return '<section class="freed-section freed-scores" aria-label="Your tracked scores">'+
+      '<h3>YOUR SCORES</h3><p class="freed-dim">Tracked to your signed-in account — '+
+      'best score and fastest clear per board, synced across devices.</p>'+rows+'</section>';
+  }
+  function ownScoresHTML(){
+    return playerScoresHTML(window.JackSave?JackSave.data().best:{});
+  }
+  /* Admin areas are separate roomy sections (D.L. Dec 18): overview,
+     suggestion review and player approval no longer bunch together. */
   function adminHTML(){
-    return state.isAdmin?'<div class="freed-admin"><p><b>ADMIN</b></p>'+
+    return state.isAdmin?'<div class="freed-admin">'+
+      '<section class="freed-section" aria-label="Admin overview"><h3>ADMIN</h3>'+
       '<div id="freedDevTools"></div>'+
-      '<div id="freedAdminStats"><p class="freed-dim">Counting signals…</p></div>'+
-      '<p><b>SUGGESTION REVIEW</b></p>'+
-       '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div>'+'<p><b>EARLY ACCESS REQUESTS</b></p><div id="freedEarlyList"><p class="freed-dim">Loading…</p></div></div>':'';
+      '<div id="freedAdminStats"><p class="freed-dim">Counting signals…</p></div></section>'+
+      '<section class="freed-section" aria-label="Suggestion review"><h3>SUGGESTION REVIEW</h3>'+
+      '<p class="freed-dim">Pending Freed suggestions. Approve or reject — nothing ships by itself.</p>'+
+      '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div></section>'+
+      '<section class="freed-section" aria-label="Player approval"><h3>PLAYER APPROVAL</h3>'+
+      '<p class="freed-dim">Early access requests. Approve or reject each player.</p>'+
+      '<div id="freedEarlyList"><p class="freed-dim">Loading…</p></div></section></div>':'';
   }
   function adminStatsHTML(d){
     function n(v){return Number.isFinite(Number(v))?Math.max(0,Math.round(Number(v))):0;}
-    return '<p><b>'+n(d&&d.signedIn)+'</b> SIGNED IN · <b>'+n(d&&d.freed)+
+    var h='<p><b>'+n(d&&d.signedIn)+'</b> SIGNED IN · <b>'+n(d&&d.freed)+
       '</b> FREED · <b>'+n(d&&d.active24h)+'</b> ACTIVE 24H · <b>'+
       n(d&&d.active7d)+'</b> ACTIVE 7D · <b>'+n(d&&d.pendingSuggestions)+
-      '</b> PENDING</p><p class="freed-dim">Signed in = jacked in with Google at least once. Counts only, no player list.</p>';
+      '</b> PENDING</p>';
+    if(d&&typeof d.playersWithScores==='number')
+      h+='<p><b>'+n(d.playersWithScores)+'</b> PLAYERS WITH TRACKED SCORES · '+
+        '<b>'+n(d.highestScore)+'</b> HIGHEST SCORE'+
+        (d.fastestTime?' · <b>'+(window.JackSave?JackSave.fmtTime(d.fastestTime):n(d.fastestTime)+'s')+'</b> FASTEST CLEAR':'')+'</p>';
+    return h+'<p class="freed-dim">Signed in = jacked in with Google at least once. '+
+      'Aggregate counts only — no player list, names or emails.</p>';
   }
   function renderPanel(){
     var box=el('freedPanel');if(!box)return;
@@ -345,7 +381,7 @@ window.XtrixFreed=(function(){
         ' Cloud save is not reachable yet — playing on local save.':
         ' Progress saves to your account.')+'</p>'+
         '<p class="freed-dim">Clear the whole board — floor 1 to the ringing phone — to become Freed.</p>'+
-        adminHTML()+
+        ownScoresHTML()+adminHTML()+
         '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }else{
       h='<p><b>FREED'+(state.freedName?' — '+escapeHtml(state.freedName):'')+'</b> · developer of XTRIX</p>';
@@ -356,7 +392,7 @@ window.XtrixFreed=(function(){
       h+='<label class="freed-toggle"><input type="checkbox" id="freedModeBox"'+
          (state.mode?' checked':'')+' /> DEVELOPER MODE — Agents cannot touch you, unlimited CODE, freeze, any floor, elevator terminal. Developer dives are unscored.</label>'+
          '<p class="freed-dim">Terminal: in Board 1 developer mode, ride any elevator (far right, objective or not) or tap an L1-L4 floor button — the coding terminal opens in the car.</p>'+
-         adminHTML()+
+         ownScoresHTML()+adminHTML()+
          '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }
     if(state.message)h+='<p class="freed-msg">'+escapeHtml(state.message)+'</p>';
@@ -388,9 +424,11 @@ window.XtrixFreed=(function(){
       var eb=el('freedEarlyList');if(!eb)return;
       var reqs=d.requests||[];
       eb.innerHTML=reqs.length?reqs.map(function(x){
-        return '<div class="freed-admin-item">'+escapeHtml(x.email)+' · '+escapeHtml(x.status)+
-        ' <button type="button" class="btn" data-early-approve="'+escapeHtml(x.id)+'">APPROVE</button>'+
-        ' <button type="button" class="btn" data-early-reject="'+escapeHtml(x.id)+'">REJECT</button></div>';
+        return '<div class="freed-admin-item"><div class="freed-admin-main"><b>'+
+        escapeHtml(x.email)+'</b><span class="freed-dim">'+escapeHtml(x.status)+'</span></div>'+
+        '<div class="freed-admin-actions">'+
+        '<button type="button" class="btn" data-early-approve="'+escapeHtml(x.id)+'">APPROVE</button>'+
+        '<button type="button" class="btn" data-early-reject="'+escapeHtml(x.id)+'">REJECT</button></div></div>';
       }).join(''):'<p class="freed-dim">No early access requests yet.</p>';
       eb.querySelectorAll('[data-early-approve]').forEach(function(b){
         b.addEventListener('click',function(){api('reviewEarlyAccess',{id:b.getAttribute('data-early-approve'),status:'approved'}).then(renderAdmin);});});
@@ -401,13 +439,16 @@ window.XtrixFreed=(function(){
       var items=(d.suggestions||[]).filter(function(x){return x.status==='pending';});
       if(!items.length){box.innerHTML='<p class="freed-dim">No pending suggestions.</p>';return;}
       box.innerHTML=items.map(function(x){
-        return '<div class="freed-admin-item"><b>'+escapeHtml(x.title)+'</b> · '+
-          escapeHtml(x.category||'')+' · by '+escapeHtml(x.freedName||'FREED')+
-          '<br>'+escapeHtml(x.details)+
-          '<br><span class="freed-dim">'+escapeHtml((x.context&&x.context.floorId)||'')+
-          ' '+escapeHtml((x.context&&x.context.room)||'')+'</span> '+
-          '<button type="button" class="btn" data-review="approved" data-id="'+x.id+'">APPROVE</button> '+
-          '<button type="button" class="btn" data-review="rejected" data-id="'+x.id+'">REJECT</button></div>';
+        return '<div class="freed-admin-item"><div class="freed-admin-main">'+
+          '<b>'+escapeHtml(x.title)+'</b>'+
+          '<span class="freed-dim">'+escapeHtml(x.category||'')+' · by '+
+          escapeHtml(x.freedName||'FREED')+
+          ((x.context&&(x.context.floorId||x.context.room))?
+            ' · '+escapeHtml(x.context.floorId||'')+' '+escapeHtml(x.context.room||''):'')+
+          '</span><p>'+escapeHtml(x.details)+'</p></div>'+
+          '<div class="freed-admin-actions">'+
+          '<button type="button" class="btn" data-review="approved" data-id="'+x.id+'">APPROVE</button>'+
+          '<button type="button" class="btn" data-review="rejected" data-id="'+x.id+'">REJECT</button></div></div>';
       }).join('');
       box.querySelectorAll('[data-review]').forEach(function(b){
         b.addEventListener('click',function(){
@@ -506,5 +547,5 @@ window.XtrixFreed=(function(){
     /* pure helpers, exported for the runtime tests */
     mergeSave:mergeSave,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
     suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
-    adminStatsHTML:adminStatsHTML};
+    adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML};
 })();

@@ -373,6 +373,23 @@
 .freed-dim{color:rgba(180,220,195,.72)}
 .freed-msg{color:#ffb340}
 .freed-toggle{display:block;margin:.45rem 0;cursor:pointer}
+/* v161 admin/player sections (D.L.): review, approval and scores
+   each get their own roomy card instead of one bunched block. */
+.freed-section{margin:.9rem 0;padding:.85rem .9rem;border:1px solid rgba(70,255,122,.35);
+  background:rgba(2,14,9,.65);border-radius:8px}
+.freed-section h3{margin:0 0 .55rem;font-size:.95rem;letter-spacing:.14em;color:#46ff7a}
+.freed-admin-item{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:flex-start;
+  justify-content:space-between;padding:.75rem .2rem;border-top:1px dashed rgba(70,255,122,.25)}
+.freed-admin-item:first-child{border-top:0}
+.freed-admin-main{flex:1 1 260px;display:grid;gap:.3rem;min-width:0;overflow-wrap:anywhere}
+.freed-admin-main p{margin:0;white-space:pre-wrap}
+.freed-admin-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.freed-admin-actions .btn{min-height:44px;padding:.55rem 1rem}
+.freed-score-row{display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:baseline;
+  padding:.55rem .2rem;border-top:1px dashed rgba(70,255,122,.25)}
+.freed-score-row:first-of-type{border-top:0}
+.freed-score-row span:first-child{flex:1 1 180px;letter-spacing:.06em}
+.freed-score-row b{color:#fff;font-size:1rem}
 .freed-panel input[type=text],.freed-panel input:not([type]){background:#03120a;color:#d6ffe0;
   border:1px solid rgba(70,255,122,.5);padding:.35rem;font-family:monospace;max-width:100%}
 .freed-hud{position:absolute;top:.35rem;left:.35rem;z-index:30;display:flex;gap:.3rem;
