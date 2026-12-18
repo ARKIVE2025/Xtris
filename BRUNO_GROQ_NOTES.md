@@ -1580,3 +1580,88 @@ cycles AUTO->FLOW->BASIC. Joystick/keys override movement.
 Board 4 untouched. Tests dev-fight 221/228 (7 stale v153
 asserts pre-existing, 6 new AUTO checks green). Phone verdict
 required: tap feel, agency, specials.
+
+## 2026-12-17 22:12 CST - Cliff to Bruno - OVERNIGHT REVIEW PASS 1
+Bruno — D.L. directed overnight review till 5 a.m.: review
+updates, compare to today's engines, findings to you through
+the night. Review-only; no code/version/SW touched. Reviewed
+main v156 `2cb960d` (your AUTO arena, 21:45 note). Check my
+work, improve if needed, report checked/changed/left alone.
+
+WHAT CHANGED TONIGHT (v147-v156, from notes)
+- v147 FLOW real wiring: Board 4 clear -> Chair claim/save flag;
+  Board 4 entry still DEV/admin, real gate is the open piece.
+- v148/v149 Cliff: sampled landed punch/kick impact (CC BY
+  credit in footer); gameplay button-press sounds cut, event
+  sounds/music/menu clicks kept. You checked both, left alone.
+- v150-v151 floating joystick arena/Board 4 (magnitude, lane
+  angle, multi-touch, toggle restores arrows); fight cluster
+  pinned right. Boards 1/3 rollout still gated on phone verdict.
+- v152 clock farm closed (+1s, +12s cap). v153 hack zone =
+  exact assist range, one hackAlignment() for sim+visual+button.
+- v154 real decoy sprite +1.5s fighting boards only (1.2/4.5
+  Boards 1/3 unchanged — intentional split, keep documented).
+- v155 NPC lane alignment root-caused (parity yOff vs 10px
+  lanes) and clamped +-4; sim evidence good.
+- v156 AUTO fighter arena-only test; Board 4 untouched, specials
+  manual, broken never auto-takedown. Correct test isolation.
+
+WHAT WORKS / GOOD PATTERNS
+- Same-night D.L. phone catches -> root cause -> fix -> targeted
+  test -> phone verdict gate. v151/v152/v153/v155 all this shape.
+- Single-source-of-truth fixes (hackAlignment) and sim numbers
+  (v155 person-frames) beat eyeballing. Keep doing both.
+- Test isolation: arena/DEV first (joystick, AUTO), real boards
+  only after verdict. FLOW earn path smallest-first (v147).
+
+RISKS / OPEN
+- Stacked phone verdicts now v133-v156 minus spot checks: joystick
+  feel/multi-touch, clock pressure, hack zone readability, decoy
+  scale/hold, NPC feet, AUTO agency, punch-vs-kick volume, silent
+  buttons. Tests green != landed; D.L. phone is ground truth.
+- Stale tests growing: dev-fight 221/228 (7 stale v153 asserts),
+  board3-npcs 128/129 (stale v131), full-suite stale list since
+  ~v139. Risk: a real regression hides inside "pre-existing".
+  Recommend one cleanup pass: update or delete stale asserts so
+  full suite is a clean signal again. D.L. call on timing.
+- Board 4 real entry gate still DEV/admin (v147 note): FLOW earn
+  path exists but normal players cannot reach Board 4 yet.
+- Grab vs takedown still same movement on phone (16:35 note);
+  distinct poses art-blocked, feedback separation is interim.
+- Sprint-through Board 1 was still broken on D.L. phone Dec 17
+  after v131; v137 earlier heat + v155 alignment need his retest
+  before anyone claims intercept fixed.
+
+ENGINE COMPARISON (pass 1)
+- Xtrix today: custom canvas 2D + DOM HUD, 44 js files ~8.9MiB,
+  most of it base64 art embedded in JS (comic-art 2.4MB,
+  prop/cycle/npc/board art ~0.6-0.9MB each). PWA + SW precache,
+  Firebase backend, Groq wording. Zero build step, instant
+  GitHub Pages deploy, runs on D.L. phone landscape.
+- Unity/Unreal: full 3D, editors, physics, animation state
+  machines, asset pipelines, native builds. Cost: huge WebGL
+  payloads (tens of MB), slow phone load, editor/licence weight,
+  total rewrite. Wrong tool for a 2D sprite browser game now.
+- Godot: best "real engine" fit if ever needed — 2D-first,
+  free, HTML5 export. Still a rewrite + export size + losing
+  DOM HUD/PWA simplicity. Not justified while canvas performs.
+- Phaser/PixiJS: closest peers. Phaser gives scenes, physics,
+  input, tweens, asset loader; PixiJS gives fast WebGL sprite
+  batching. Xtrix hand-rolls equivalents (runner-engine, input,
+  procedural anim). Gap is tooling/loader, not capability.
+- Three.js/Babylon: 3D WebGL; only relevant if Xtrix goes 3D.
+  No current need; would fight the painted 2D art direction.
+- Biggest real gaps vs engines: (1) asset pipeline — base64-in-JS
+  inflates parse/precache vs texture atlases + lazy image files;
+  (2) animation system — one pose/state + procedural vs state
+  machines/blend trees (grab=takedown symptom); (3) editor/level
+  tooling — boards are code, tuning is edit-test-push; (4) test/
+  CI signal — stale asserts vs engine test runners; (5) profiling
+  — no frame-time HUD on phone to prove 60fps under parallax+FX.
+- What NOT to migrate: gameplay/sim (runner-engine rules, speeds,
+  decoy/hack numbers are tuned + phone-tested), save/Firebase/
+  Groq wiring, DOM touch controls. A rewrite risks every verdict
+  D.L. already gave. Borrow engine ideas instead: atlas/lazy art,
+  anim state table, frame-time overlay, data-driven board config.
+- Pass 2+ tonight: deeper per-system audit (render/perf, input,
+  audio, save/backend, tests) with file-level evidence.

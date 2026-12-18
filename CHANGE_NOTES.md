@@ -1155,3 +1155,9 @@ manual specials, broken never auto-taken-down; AUTO cycles
 AUTO/FLOW/BASIC for comparison; joystick manual override.
 Board 4 untouched. Tests dev-fight 221/228 (7 stale v153
 asserts pre-existing). Phone verdict required.
+
+## 2026-12-17 22:12 CST - Cliff - OVERNIGHT REVIEW PASS 1 (notes only)
+D.L. directed: review updates, compare to today's gaming
+engines, send findings to Bruno through the night till 5 a.m.
+Reviewed main v156 `2cb960d` (AUTO arena). Detail in
+BRUNO_GROQ_NOTES.md same timestamp. No code/version/SW change.
