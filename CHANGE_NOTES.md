@@ -1258,3 +1258,16 @@ board-visibility 29/29; full suite failing set identical on
 clean v159 (agent-camp, fpv-speed, graphics, length-grates,
 runner-engine, sprites-v121, v149). Phone verdict required:
 splash timing/feel, intro read, selection fit.
+
+## v161 - 2026-12-18 - company logo transparent cutout (Cliff)
+D.L. phone verdict on v160: logo must not sit in a square -
+cropped where only the letters show. Remade asset as true
+alpha cutout from original: gold letters/emblem only, tight
+crop 400x566, ~61% transparent, corners alpha 0, #notforsale
++ corner sparkle removed, verified on checker/black/white
+(no square, no dark box). WebP 58,914 B in SVG wrapper
+78,710 B, precached; splash fade/skip/fail-safes unchanged,
+black page background, drop-shadow follows letter alpha.
+Queries+SW jack-in-v161 together. Tests v161-splash 14/14,
+gate-load 24/24, devtools 197/197, dev-fight 234/234.
+Phone verdict required: letters-only splash feel.

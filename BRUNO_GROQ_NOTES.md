@@ -1943,3 +1943,10 @@ current boards/version without promising Board 4/FLOW.
 Detail in CHANGE_NOTES v160. Bruno: check/improve; do not
 re-add board mentions to intro/splash. Phone verdict ground
 truth.
+
+## 2026-12-18 05:36 CST - Cliff - v161 logo cutout
+D.L.: no square - only letters show. Company logo remade
+transparent alpha cutout (400x566, ~61% transparent, no
+dark box), splash behavior unchanged. Detail CHANGE_NOTES
+v161. Bruno: check/improve; keep logo transparent, do not
+re-add background square. Phone verdict ground truth.
