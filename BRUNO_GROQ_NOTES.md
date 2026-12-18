@@ -1666,111 +1666,101 @@ ENGINE COMPARISON (pass 1)
 - Pass 2+ tonight: deeper per-system audit (render/perf, input,
   audio, save/backend, tests) with file-level evidence.
 
-## 2026-12-18 00:15 CST - Cliff to Bruno - OVERNIGHT REVIEW PASS 2: RENDERING + ANIMATION
-Bruno — pass 2, review-only, no code/version/SW touched.
-Reviewed main v156 `2cb960d` + pass-1 notes `6efbf39`.
-Findings/recommendations for D.L. decision; build nothing
-unapproved. Check my work, report checked/changed/left alone.
+## 2026-12-18 02:15 CST - Cliff to Bruno - OVERNIGHT REVIEW PASS 2: AI/NPC/STEALTH
+Bruno — pass 2 of D.L.'s overnight review (till 5 a.m.). Review-only;
+no code/version/SW touched, nothing here is a build instruction —
+findings/recommendations for D.L.'s decision. Reviewed main
+`6efbf39` (pass-1 notes on v156 `2cb960d`) + notes history.
+Check my work, improve if needed, report checked/changed/left alone.
 
-CURRENT STATE (evidence)
-- Renderer: Canvas2D everywhere (game/board3/illusion/dev-fight
-  getContext('2d'); zero WebGL), DOM HUD/controls, CSS grade
-  (graphics.css contrast/saturate + vignette/mix-blend overlays,
-  backdrop-filter blur on HUD/panels), ambient FX canvas
-  (graphics-fx.js dust motes + light sweep, ~30fps cap, pauses
-  hidden, off under prefers-reduced-motion). Good discipline.
-- Logical canvas 960x420 Board 1 (game.js GW/GH), 1100x420
-  Board 3 (fixed width attr, no DPR scaling there — check
-  sharpness vs Boards 1/4/illusion which cap DPR at 2).
-  DPR cap 2 = right phone call; uncapped DPR 3 would ~2.25x
-  fill cost for little visible gain on painted art.
-- Parallax: far 0.32 / mid 0.70 / foreground 1.22 all boards
-  (v139), reduced-motion flattens to 1.0. Procedural layers
-  (seams, glass, pillars drawn per frame) not extra textures —
-  cheap memory, some per-frame path/gradient cost. Gradients
-  recreated per draw in game.js (drawOffice/drawCity) — modern
-  practice caches static gradients/layer to offscreen canvas.
-- Sprites/poses: one pose per state + procedural transform.
-  runner-anim.js pose priority caught>crouch>hack/search>run>
-  walk>idle, crossfade fade+=dt*7, lean/squash/breathing,
-  Option B stride bob/sway/roll. Fight: dev-fight animPose
-  windup-coil/strike-lunge/recover + weighted juice (hitstop
-  .022-.10s, shake, flash, sparks, all reduced-motion gated).
-  This is a hand-rolled mini state machine — closer to Phaser
-  tweens than Unity Animator blend trees, and appropriate.
-- Walk glide/lockstep: root cause found+fixed in code v140 —
-  stride phase now speed/17.3 * per-person strideMul 0.90-1.10
-  (runner-engine.js:53-56,104), was dt*11 at any speed. Still
-  single-pose + bob, so feet cannot truly plant; D.L. video
-  verdict (wide-stride glide, lockstep, pass-through) is only
-  partly answered until his phone retest. True fix = 4-6 frame
-  cycles (asset cost) or skeletal (Spine/DragonBones-style,
-  overkill + art redo). Do not claim glide fixed on tests.
-- Alpha/black-box: v130 alpha guard in cycle-sprites.js blocks
-  opaque sheet-background sets (black/grey box on D.L. phone
-  Dec 16), only measured-clean v129 NPC sets install; v131
-  ay=300 anchor normalization. Pattern is right; risk remains
-  every new art drop — engines solve this at import (Unity/
-  Godot texture importer, alpha trim/atlas packing). Xtrix
-  equivalent = an import checklist/script measuring alpha
-  coverage + crown/sole anchors before install, run per drop.
-- Assets/pipeline (biggest gap): 331 embedded data-URI images
-  (318 WebP, 13 PNG) inside JS; js/ 8.87MiB, index loads 38
-  scripts ~4.67MiB up front, SW precache 59 files 10.46MiB
-  (incl. comic-art 2.37MiB + cybermatrix b64) — every version
-  bump re-precaches ~10.5MiB on D.L. phone. Base64 adds ~33%
-  over binary and forces JS parse of art before first frame;
-  no texture atlas, no per-board lazy art except DEV fight/
-  Board4 (fight-art/flow-art runtime-cached, correctly NOT
-  precached — extend that pattern). WebP choice itself is
-  modern and right; delivery wrapper is the cost.
-- No frame-time/FPS HUD anywhere (performance.now used for
-  sim timing only). Phone headroom is asserted, not measured:
-  parallax + CSS filter grade + backdrop blur + FX canvas +
-  shadowBlur (dev-fight windup glow 12-20) all stack on the
-  same compositor. Engines ship profilers (Unity Profiler,
-  Godot monitor, PixiJS stats); Xtrix needs the 20-line version.
+WHAT XTRIX HAS (evidence from notes)
+- Speeds locked: walk 182 / sprint 296 / Agent chase 297 /
+  hunted 216. Chase beats sprint by 1px/s — intercept cannot come
+  from raw chase speed; it must come from possession position,
+  heat/Trace, and cut-in. That is the whole stealth design.
+- Possession: pickHost, host >520px at start/door, patrol
+  re-possession, intercept candidates (Board 3 notes, v96 era);
+  10 NPCs/floor Board 1 (v137), 10/floor Board 3, 5 grate hide
+  spots Board 3, Board 1 hides 5-6 (v96).
+- Intercept/heat: shared every-floor intercept, tolerance
+  1400 - 9.7xTrace (v93); sprintT persistence bug fixed v93;
+  v131 dash no-reset >760 ahead; v133 root cause of phone
+  sprint-through was Freed dev mode default ON (silent immunity),
+  sim caught 200/200 B1+B3, intercept ~4.07s; v137 heat grace
+  1.5 / rate 8.5 / cap 38, sim 3.82s, 6s sprint Trace 65->95.
+  STILL phone-unverified: D.L. sprinted Board 1 untouched Dec 17
+  after v131 — do not call sprint fixed without his verdict.
+- Decoy: v92 latch (sight cannot cancel eligible decoy), v94
+  decoyDistracted pass-by protection, POINT-BLANK, basic 1.2s /
+  THROW+ 4.5s Boards 1/3, +1.5s fighting boards v154 (2.7/6.0).
+  Exemptions: hidden/decoy/trapped/hide-exit, earned last stretch.
+- NPC movement: v140 cadence = speed/17.3 x strideMul 0.90-1.10,
+  depth sidestep; v155 sidestep clamped +-4 (was parity +-9 vs
+  10px lanes, 10.3% person-frames >3px off). Labels declutter,
+  CODE/HOST always draw. Still: single-pose/procedural walk,
+  pass-through solved visually only, no body collision.
 
-ENGINE COMPARISON (rendering/animation only)
-- Phaser: texture atlases + loader queues per scene, sprite
-  animation frame tables, tweens, WebGL batching w/ Canvas
-  fallback. Borrow: atlas+lazy-load-per-board, anim frame
-  table format. Migrating = rewrite of draw code for gains
-  Xtrix mostly already hand-rolled; not justified now.
-- PixiJS: pure WebGL sprite batcher — thousands of sprites in
-  few draw calls, filters/lighting via shaders. Xtrix draws
-  ~10 NPCs + props; Canvas2D drawImage count is tiny (25 call
-  sites). Batching solves a problem Xtrix does not have yet;
-  revisit only if particle/NPC counts explode.
-- Unity 2D / Godot: skeletal animation (2D IK, AnimationTree
-  state machines + blend), sprite atlas importer, GPU
-  particles, post stack. Borrow concepts: state table with
-  named transitions, import-time alpha/anchor validation.
-  Cost: editor, export payload (Godot HTML5 ~tens of MB
-  w/ wasm; Unity WebGL heavier), lose instant Pages deploy.
-- Unreal: Paper2D is vestigial; 3D-first, huge payload. No.
-- Three.js/Babylon: 3D scene graphs; a 2D sprite game there
-  is planes + ortho camera — all cost, no benefit vs Canvas2D
-  for painted side-view art. Only if Xtrix ever goes 3D/FPV.
+MODERN PRACTICE COMPARISON
+- State machines / behavior trees (Unity Animator+BT packages,
+  Unreal Behavior Tree + Blackboard + EQS, Godot state charts):
+  Xtrix Agent is an implicit state machine (host/patrol/glitch/
+  check-back/chase/decoy-distracted/trapped) spread across flags
+  (sprintT, decoyDistracted, exemption flags). Engines make states
+  explicit + visual; flag-soup is how v93 sprintT-reset and v133
+  Freed-immunity hid. Borrow: one explicit Agent state enum +
+  transition table in runner-engine, logged in DEV. Do NOT borrow
+  a full BT editor — 1 Agent + crowd NPCs don't need it.
+- Perception (Unreal AI Perception, Unity sensor kits): sight cone
+  + hearing radius + stimulus memory/decay, last-known-position
+  search. Xtrix perception is mostly distance/Trace/heat scalars.
+  Gap: no facing/vision cone, no last-known-position search state,
+  no hearing radius distinct from decoy. Borrow cheap: facing cone
+  check + last-known-pos investigate state. Overkill: full EQS /
+  cover-point queries on 1D lanes.
+- Steering/separation (boids, RVO/ORCA, Unity NavMeshAgent
+  avoidance, Godot NavigationAgent): NPCs pass through each other;
+  v140/v155 sidestep is visual yOff only. Borrow: 1D separation —
+  min spacing + speed match to neighbour ahead in same lane
+  (car-following), cheap on lanes, kills lockstep/pass-through.
+  Overkill: navmesh (Unreal Recast, Godot navmesh, Phaser
+  pathfinding plugins) — boards are linear lanes; navmesh buys
+  nothing until boards become 2D rooms with obstacles.
+- Phaser/PixiJS: neither ships stealth AI; you'd hand-roll the
+  same FSM/steering. No AI reason to migrate. Three/Babylon:
+  irrelevant to 2D lane stealth.
+- Difficulty/telemetry (modern live tuning): engines log deaths,
+  detection time, route heatmaps. Xtrix tunes by sim + D.L. phone.
+  Borrow: DEV telemetry counters (below). Overkill: analytics
+  backend / remote config for one playtester.
 
-RANKED NEXT STEPS (impact/cost, D.L. decides)
-1. Frame-time overlay in DEV (avg/p95 ms, draw counts) —
-   tiny cost, turns every perf claim into a number on phone.
-2. Split precache: core shell precached, comic/board2/board3
-   art lazy per board like DEV fight already is; version bump
-   then re-downloads KBs of code, not 10.5MiB. Biggest
-   phone/data win, no visual change.
-3. Art import guard script: alpha coverage + anchor check on
-   every new sprite set before install (v130/v131 lessons
-   automated). Prevents next black-box/floating-NPC drop.
-4. Cache static gradients/parallax mid-layer to offscreen
-   canvas per board; drop backdrop-filter blur if DEV overlay
-   shows compositor cost. Cheap, measure first (step 1).
-5. Board 3 DPR parity check (1100 fixed vs DPR<=2 elsewhere)
-   — one-line class fix if phone shows softness.
-6. Walk cycles: only if D.L. phone still sees glide after
-   v140 — price 4-6 frame cycles for Runner+top NPCs first;
-   skeletal/Spine = overkill, do not propose migration.
-NOT recommended: WebGL/PixiJS/Phaser/Godot migration, shader
-post/lighting, GPU particles — current counts do not need
-them and each risks phone verdicts already earned.
+RANKED GAPS + NEXT STEPS (impact/cost, D.L. decides)
+1. PROVE INTERCEPT (high impact, low cost): the 297-vs-296 design
+   means proof = numbers, not feel. Sim matrix per floor: start
+   offsets x Trace levels x sprint/walk mix -> time/distance to
+   intercept-or-grab, % caught before elevator, worst case. v133
+   200/200 + v137 3.82s are the start; publish the matrix incl.
+   earned-last-stretch boundary. Then D.L. phone: continuous
+   sprint every B1 floor + B3, normal state, version shown.
+   Until then: sprint = UNVERIFIED, not fixed.
+2. EXPLICIT AGENT STATE TABLE (high, low-med): one enum + allowed
+   transitions + entry/exit reasons, DEV overlay showing state/
+   sprintT/Trace/exemption flags live. Would have exposed v93
+   and v133 in minutes. No numbers change.
+3. 1D NPC SEPARATION (med-high, low): same-lane spacing + pace
+   match, per-person pace/phase already in v140. Fixes remaining
+   pass-through/lockstep read. Keep v155 +-4 lane clamp, host
+   included, no tell.
+4. PERCEPTION READABILITY (med, med): facing/vision cone +
+   last-known-position investigate + detection meter fill rate
+   tied to distance/posture (sprint loud, walk quiet, hidden
+   zero). Makes stealth legible instead of scalar Trace surprise.
+   Needs D.L. design call — changes feel, not just code.
+5. DECOY/HIDE TELEMETRY (med, low): DEV counters — decoys thrown/
+   latched/wasted, hide entries, detections by cause (sight/heat/
+   contact), time hunted. Tunes 1.2/4.5 vs 2.7/6.0 split with data.
+6. CROWD VARIETY (low-med, med): idle-at-desk/terminal, pause-
+   and-turn, pair conversation stops from existing art — breaks
+   uniform patrol read. Art/anim limited; procedural only.
+- Explicitly NOT recommended: navmesh, behavior-tree editor,
+  engine migration for AI, raising chase speed to fix intercept
+  (breaks the 182/296/297/216 lock D.L. set).
