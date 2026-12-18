@@ -24,7 +24,7 @@ window.XtrixFreed=(function(){
      the old default-on key is ignored. Normal play is normal
      until the player turns developer mode on themselves. */
   try{state.mode=localStorage.getItem('xtrix-freed-mode-v2')==='on';}catch(e){state.mode=false;}
-  var auth=null,built=false,applyingCloud=false,syncTimer=null,elevatorCtx=null,elevatorResume=null;
+  var auth=null,built=false,applyingCloud=false,syncTimer=null,elevatorCtx=null,elevatorResume=null,chatHistory=[],chatBusy=false,chatPending='';
 
   /* ---------- pure helpers (unit-tested) ---------- */
   function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -254,6 +254,9 @@ window.XtrixFreed=(function(){
     el('freedFormMsg').textContent=(!c.feedback&&(state.cloudOk===false||state.streamOk===false))
       ?'// ship unreachable — the terminal is open, but suggestions cannot load or send right now. SKIP still rides on.':'';
     el('freedTitle').value='';el('freedDetails').value='';
+    chatHistory=[];chatBusy=false;chatPending='';
+    if(el('freedChatInput'))el('freedChatInput').value='';
+    setElevatorMode('chat');
     elevatorCli(c);
     el('freedSubmit').disabled=false;el('freedSkip').textContent='SKIP — RIDE ON';
     loadSuggestions().then(function(){
@@ -304,6 +307,79 @@ window.XtrixFreed=(function(){
     }
     next();
   }
+
+  /* Matrix CLI chat is primary (D.L. Dec 18): talk to the Operator,
+     chat suggestions save PENDING; structured form is fallback. */
+  function setElevatorMode(mode){
+    var form=el('freedForm'),chat=el('freedChatRow'),btn=el('freedFormToggle');
+    if(form)form.classList.toggle('hidden',mode!=='form');
+    if(chat)chat.classList.toggle('hidden',mode==='form');
+    if(btn)btn.textContent=mode==='form'?'⌨ CHAT':'▤ FORM';
+    var stream=el('freedStream');
+    if(stream)stream.classList.toggle('hidden',mode!=='form'&&!!(elevatorCtx&&elevatorCtx.feedback&&!state.freed));
+  }
+  function appendCli(text){
+    var cli=el('freedCli');if(!cli)return;
+    cli.textContent+=text+'\n';cli.scrollTop=cli.scrollHeight;
+  }
+  function chatSuggestion(text){
+    var clean=String(text||'').replace(/\s+/g,' ').trim();
+    return {category:'other',title:clean.slice(0,80),
+      details:clean.slice(0,800)};
+  }
+  function saveSuggestionPayload(payload){
+    var c=elevatorCtx||{};
+    payload.context={floorId:c.floorId,room:c.room,spot:c.spot,runner:c.runner,
+      feedbackElevator:!!c.feedback};
+    var send=c.feedback&&!state.user?guestFeedback(payload)
+      :api('submitSuggestion',payload).catch(function(e){
+        if(c.feedback&&(e.message==='not_freed'||e.message==='sign_in_required'))
+          return guestFeedback(payload);
+        throw e;});
+    return send.then(function(d){
+      if(d.suggestion)state.suggestions.unshift(d.suggestion);
+      return d;});
+  }
+  function operatorChatReply(){
+    var c=elevatorCtx||{};
+    return fetch('https://us-central1-modals-270fa.cloudfunctions.net/xtrixOperator',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({kind:'elevatorChat',runner:c.runner||'runnerM',
+        messages:chatHistory.slice(-8)})
+    }).then(function(r){return r.json();}).then(function(d){
+      if(!d||!d.text)throw new Error('operator_unavailable');return d.text;});
+  }
+  function sendChat(){
+    if(chatBusy)return;
+    var input=el('freedChatInput');if(!input)return;
+    var text=input.value.replace(/\s+/g,' ').trim();if(!text)return;
+    input.value='';chatBusy=true;
+    appendCli('runner> '+text);
+    chatHistory.push({role:'user',text:text.slice(0,500)});
+    chatPending=chatPending?chatPending+' '+text:text;
+    var finish=function(){chatBusy=false;if(input.focus)input.focus();};
+    if(chatPending.length<10){
+      appendCli('> Operator: Say a little more — what should change, and why?');
+      chatHistory.push({role:'operator',text:'Say a little more — what should change, and why?'});
+      finish();return;
+    }
+    var toSave=chatPending;chatPending='';
+    saveSuggestionPayload(chatSuggestion(toSave)).then(function(){
+      appendCli('> [saved PENDING for human review]');
+      el('freedSkip').textContent='CONTINUE RIDE ▶';
+      return operatorChatReply().then(function(reply){
+        appendCli('> Operator: '+reply);
+        chatHistory.push({role:'operator',text:reply});
+      }).catch(function(){
+        var reply='Heard, Runner. Logged. A human reviews it — nothing changes by itself.';
+        appendCli('> Operator: '+reply);
+        chatHistory.push({role:'operator',text:reply});
+      });
+    }).catch(function(e){
+      chatPending=toSave;
+      appendCli('> [could not save — '+(e&&e.message==='no_emails'?'no email addresses, please':'ship unreachable')+'. Try again, or tap FORM.]');
+    }).then(finish,finish);
+  }
   function guestFeedback(payload){
     /* Guests have no auth token: the backend's submitElevatorFeedback
        action validates and queues PENDING for admin review, exactly
@@ -323,15 +399,7 @@ window.XtrixFreed=(function(){
       title:el('freedTitle').value,details:el('freedDetails').value,
       context:{floorId:c.floorId,room:c.room,spot:c.spot,runner:c.runner,
         feedbackElevator:!!c.feedback}};
-    var send=c.feedback&&!state.user?guestFeedback(payload)
-      :api('submitSuggestion',payload).catch(function(e){
-        /* signed-in but not Freed yet, or backend predates the
-           feedback gate: fall back to the guest queue */
-        if(c.feedback&&(e.message==='not_freed'||e.message==='sign_in_required'))
-          return guestFeedback(payload);
-        throw e;});
-    return send.then(function(d){
-      if(d.suggestion)state.suggestions.unshift(d.suggestion);
+    return saveSuggestionPayload(payload).then(function(d){
       el('freedStream').innerHTML=suggestionStreamHTML(state.suggestions);
       msg.textContent=c.feedback
         ?'Heard. PENDING — a human reviews it before anything changes. Lobby next. Run.'
@@ -536,7 +604,15 @@ window.XtrixFreed=(function(){
         '<div id="freedCtx" class="freed-dim"></div>'+
         '<pre id="freedCli" class="freed-cli" aria-live="polite"></pre>'+
         '<div id="freedStream" class="freed-stream" aria-label="Suggestions from Freed players — the code"></div>'+
-        '<div class="freed-form">'+
+        '<div id="freedChatRow" class="freed-chat-row">'+
+        '<span class="freed-prompt" aria-hidden="true">runner&gt;</span>'+
+        '<input id="freedChatInput" maxlength="500" autocomplete="off" '+
+        'placeholder="talk to the Operator — your suggestion saves PENDING" aria-label="Chat with the Operator" />'+
+        '<button type="button" class="btn primary" id="freedChatSend">SEND</button></div>'+
+        '<div class="freed-btns freed-mode-btns">'+
+        '<button type="button" class="btn" id="freedFormToggle">▤ FORM</button>'+
+        '<button type="button" class="btn" id="freedSkipChat">SKIP — RIDE ON</button></div>'+
+        '<div id="freedForm" class="freed-form hidden">'+
         '<label>WHAT <select id="freedCategory">'+
         ['bug','floor','agent','ability','story','controls','sound','other'].map(function(c){
           return '<option value="'+c+'">'+c.toUpperCase()+'</option>';}).join('')+
@@ -549,6 +625,13 @@ window.XtrixFreed=(function(){
       wrap.appendChild(term);
       el('freedSubmit').addEventListener('click',submitSuggestion);
       el('freedSkip').addEventListener('click',function(){closeElevator(true);});
+      el('freedSkipChat').addEventListener('click',function(){closeElevator(true);});
+      el('freedChatSend').addEventListener('click',sendChat);
+      el('freedChatInput').addEventListener('keydown',function(e){
+        if(e.key==='Enter'){e.preventDefault();sendChat();}});
+      el('freedFormToggle').addEventListener('click',function(){
+        var form=el('freedForm');
+        setElevatorMode(form&&form.classList.contains('hidden')?'form':'chat');});
       /* typing must never drive the Runner */
       ['keydown','keyup'].forEach(function(t){
         term.addEventListener(t,function(e){e.stopPropagation();});});
@@ -582,5 +665,5 @@ window.XtrixFreed=(function(){
     /* pure helpers, exported for the runtime tests */
     mergeSave:mergeSave,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
     suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
-    adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML};
+    adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML,chatSuggestion:chatSuggestion};
 })();

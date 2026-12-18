@@ -227,3 +227,20 @@ test("game: stale reply dropped after urgent/reset; toggle off = no calls", asyn
   assert.equal(calls, 0);
   assert.match(off.shown[0].text, /You are in/);
 });
+
+test("elevator chat: bounded transcript, Groq reply validated", async () => {
+  const { validateElevatorChat } = require("../functions/lib/operator");
+  const goodChat = { kind: "elevatorChat", runner: "runnerM",
+    messages: [{ role: "user", text: "Sprint heat feels too harsh on floor 9" }] };
+  assert.equal(validateElevatorChat(goodChat).ok, true);
+  assert.equal(validateElevatorChat({ ...goodChat, email: "a@b.co" }).ok, false);
+  assert.equal(validateElevatorChat({ ...goodChat,
+    messages: [{ role: "operator", text: "hi" }] }).ok, false);
+  assert.equal(validateElevatorChat({ ...goodChat,
+    messages: [{ role: "user", text: "mail me a@b.co" }] }).ok, false);
+  const handler = createHandler({ getApiKey: () => "k",
+    fetchImpl: groqOk("Heard. Heat on nine noted for review. What floor bit first?") });
+  const res = mockRes(); await handler(mockReq(goodChat), res);
+  assert.equal(res.statusCode, 200);
+  assert.match(res.body.text, /Heard/);
+});

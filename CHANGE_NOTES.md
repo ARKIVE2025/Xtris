@@ -1336,3 +1336,21 @@ gated), Act 2 tap records completion, result buttons get
 touch-action manipulation + 44px floor. Tests act2-chair
 6/6, board2 78/78, board-visibility 29/29, devtools
 197/197, gate-load 24/24. Phone verdict required.
+
+## v165 - 2026-12-18 - elevator Matrix CLI chat (Bruno)
+D.L.: suggestion popup must look like Matrix CLI; form is
+fallback; user can chat or choose form; chat suggestions
+saved. Elevator terminal rebuilt chat-primary: black/green
+scanline CLI, runner> prompt, type to the Groq Operator
+(new bounded elevatorChat kind in xtrixOperator backend,
+words only, no identity), each substantive chat message
+saves PENDING for human admin review (guest queue /
+signed-in gate, same as v163), Operator replies in the
+CLI with scripted fallback if Groq rate-limited/down.
+FORM button opens structured fallback; SKIP rides on.
+Backend deploy needed Cloud Shell only, never bare:
+xtrixOperator only for live chat replies, xtrixFreed only
+for feedback queue (from v163). Until then chat saves via
+queue if deployed and Operator line falls back scripted.
+Tests elevator-cli 7/7, freed-terminal 32/32, freed 63/63,
+operator 14/14. Phone verdict required.

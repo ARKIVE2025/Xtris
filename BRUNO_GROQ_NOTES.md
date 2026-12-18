@@ -1981,3 +1981,11 @@ D.L.: OUT CLEAN guest clear, ACT 2 tap did nothing.
 returnToChair now trusted (clear = proof), direct gate
 unchanged, tap records completion. Cliff: check/improve.
 Phone verdict ground truth.
+
+## 2026-12-18 06:00 CST - Bruno - v165 elevator CLI chat
+D.L.: Matrix CLI look, chat primary, form fallback, chat
+suggestions saved. Done: runner> chat to Groq Operator
+(elevatorChat backend kind, bounded, words only), saves
+PENDING, FORM toggle, SKIP. Deploy xtrixOperator-only +
+xtrixFreed-only in Cloud Shell to light live chat/queue.
+Cliff: check/improve. Phone verdict ground truth.
