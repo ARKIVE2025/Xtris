@@ -143,9 +143,29 @@
      held / thrown / airborne / hurt enemies do not react. */
   var DECOY={count:2,dist:300,flight:.45,gate:150,look:1.2,trap:4.5};
   var BOARD4={time:90,hackDur:6,knockdownBonus:1,bonusCap:12,worldW:2560,
+    hackRangeX:88,hackRangeY:54,
     phoneX:2440,phoneY:438,agentHp:300,agentRegen:30,
     lines:[{x:430,y:400},{x:1060,y:462},{x:1690,y:400},{x:2260,y:462}]};
   function worldW(S){return S&&S.board4?BOARD4.worldW:ARENA.w;}
+  /* Board 4 hack alignment (D.L. Dec 17): one source of truth for
+     sim, floor marker, terminal highlight and HACK button, so what
+     the player sees is exactly what the hack accepts. Assist range
+     88x54 (was invisible 72x44); timer/hack duration unchanged. */
+  function hackAlignment(S){
+    if(!S||!S.board4||S.board4.phase!=='hack')return null;
+    var p=S.player,best=null;
+    S.board4.lines.forEach(function(l){
+      if(l.done)return;
+      var dx=p.x-l.x,dy=p.y-l.y;
+      var score=Math.abs(dx)/BOARD4.hackRangeX+
+        Math.abs(dy)/BOARD4.hackRangeY;
+      if(!best||score<best.score)best={line:l,dx:dx,dy:dy,score:score,
+        aligned:Math.abs(dx)<=BOARD4.hackRangeX&&
+          Math.abs(dy)<=BOARD4.hackRangeY,
+        near:Math.abs(dx)<=190&&Math.abs(dy)<=96};
+    });
+    return best;
+  }
   function bMin(S){return ARENA.minX;}
   function bMax(S){return worldW(S)-70;}
 
@@ -844,10 +864,8 @@
       if(S.board4&&input.hack&&!input.block&&
         Math.abs(mx)<.1&&Math.abs(my)<.1&&
         S.board4.phase==='hack'){
-        var line=null;
-        S.board4.lines.forEach(function(l){
-          if(!l.done&&Math.abs(p.x-l.x)<=72&&Math.abs(p.y-l.y)<=44)
-            line=l;});
+        var align=hackAlignment(S);
+        var line=align&&align.aligned?align.line:null;
         if(line){
           S.board4.hacking=true;S.board4.hackId=line.id;
           p.face=line.x>=p.x?1:-1;p.blocking=false;
@@ -1266,6 +1284,7 @@
 
   var api={canUse:canUse,create:create,step:step,action:action,
     artPose:artPose,camera:cameraFor,joyVector:joyVector,JOY:JOY,
+    hackAlignment:hackAlignment,
     ARENA:ARENA,BOARD4:BOARD4,FLOW:FLOW,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
@@ -1372,7 +1391,7 @@
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
     var hint=el('div','df-hint',board4?
-      'Drag left thumb to move · hold HACK at a glowing terminal to hack the line · knockdowns add +1s (max +12s) · '+
+      'Drag left thumb to move · stand in the floor zone (green = aligned) and hold HACK · knockdowns add +1s (max +12s) · '+
       'DECOY (×2) pulls them off you — throw it from 150+ away · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
       (U.flowLearned?'FLOW ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
@@ -1459,6 +1478,7 @@
     U.flowBtn=board4?null:flowBtn;
     U.takedownBtn=(board4&&!U.flowLearned)?null:takedownBtn;
     U.decoyBtn=board4?decoyBtn:null;
+    U.hackBtn=board4?hackBtn:null;
     if(board4)focus.style.display='none'; /* no BURST, no dead meter */
     doc.body.appendChild(box);
     live=U;
@@ -1885,6 +1905,12 @@
         U.decoyBtn.disabled=b.decoys<=0;}
       U.waveEl.style.color=b.phase==='hack'&&b.timer<=15?
         '#ff6b60':'';
+      if(U.hackBtn){
+        var ha=hackAlignment(S),aligned=!!(ha&&ha.aligned);
+        U.hackBtn.textContent=aligned?'HACK!':'HACK';
+        U.hackBtn.classList.toggle('ready',aligned);
+        U.hackBtn.classList.toggle('unavailable',!aligned);
+      }
     }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT · '+(S.flow?'FLOW':'BASIC');
     if(U.flowBtn){U.flowBtn.disabled=false;
       U.flowBtn.textContent=S.flow?'FLOW: ON':'FLOW: OFF';
@@ -2125,13 +2151,34 @@
     }
     /* D.L. Dec 17: no metal door graphic on Board 4 at all -
        start, end, or wall. Background wall stays clean. */
+    var alignNow=hackAlignment(S);
     b.lines.forEach(function(l,i){
-      var col=l.done?'#46ff7a':(b.hacking&&b.hackId===i?
+      var ha=alignNow,isTarget=ha&&ha.line===l;
+      var aligned=isTarget&&ha.aligned,near=isTarget&&ha.near;
+      var col=(l.done||aligned)?'#46ff7a':(b.hacking&&b.hackId===i?
         '#ffd24a':'#37e0ff');
       var rackKey=l.done?'prop-server-rack-green':
         (b.hacking&&b.hackId===i)?'prop-server-rack-core':
         b.phase==='agent'?'prop-server-rack-damaged':
         'prop-server-rack-normal';
+      /* Alignment floor zone: exact hack range, green when the
+         Runner is aligned, cyan when near, faint when far. */
+      g.save();g.translate(l.x,l.y+10);
+      var pulse=U.reduced?0:.5+.5*Math.sin(S.time*6);
+      g.beginPath();g.ellipse(0,0,BOARD4.hackRangeX,20,0,0,7);
+      g.fillStyle=l.done?'rgba(70,255,122,.10)':
+        aligned?'rgba(70,255,122,'+(.30+.18*pulse)+')':
+        near?'rgba(55,224,255,.20)':'rgba(55,224,255,.07)';
+      g.fill();
+      g.lineWidth=aligned?4:2;
+      g.strokeStyle=l.done?'rgba(70,255,122,.45)':
+        aligned?'#46ff7a':near?'#37e0ff':'rgba(55,224,255,.45)';
+      if(near&&!aligned&&g.setLineDash)g.setLineDash([8,6]);
+      g.stroke();if(g.setLineDash)g.setLineDash([]);
+      g.beginPath();g.ellipse(0,0,BOARD4.hackRangeX*.55,11,0,0,7);
+      g.strokeStyle=aligned?'rgba(255,255,255,.85)':
+        'rgba(55,224,255,.35)';g.lineWidth=2;g.stroke();
+      g.restore();
       drawB4(g,rackKey,l.x,l.y+6,190,false);
       g.save();g.translate(l.x,l.y);
       g.fillStyle='rgba(2,16,22,.55)';
@@ -2141,7 +2188,7 @@
       g.fillRect(-24,-80,48,44*l.progress+4);g.globalAlpha=1;
       g.font='700 13px "Share Tech Mono",monospace';
       g.textAlign='center';g.fillStyle=col;
-      g.fillText(l.done?'HACKED':'LINE '+(i+1),0,-92);
+      g.fillText(l.done?'HACKED':aligned?'HOLD HACK':near?'GET IN ZONE':'LINE '+(i+1),0,-92);
       if(!l.done){
         g.beginPath();g.arc(0,-104,13,-Math.PI/2,
           -Math.PI/2+l.progress*Math.PI*2);

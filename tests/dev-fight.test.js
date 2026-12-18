@@ -530,6 +530,23 @@ function board4(){
     S.enemies.some(e=>e.mode!=='dead'&&e.kind!=='agent'));
 }
 
+{ const S=board4(),l=S.board4.lines[0];
+  S.player.x=l.x+80;S.player.y=l.y+50;
+  let a=F.hackAlignment(S);
+  T('board4 align: inside assist zone reads aligned',
+    a&&a.line===l&&a.aligned&&a.near);
+  run(S,.5,{hack:true});
+  T('board4 align: aligned edge still hacks',S.board4.hacking&&l.progress>0);
+  S.player.x=l.x+150;S.player.y=l.y;a=F.hackAlignment(S);
+  T('board4 align: near but not aligned is distinct',
+    a&&a.near&&!a.aligned);
+  S.player.x=l.x+400;a=F.hackAlignment(S);
+  T('board4 align: far is neither',a&&!a.near&&!a.aligned);
+  const src=read('js/dev-fight.js');
+  T('board4 align: floor zone + HOLD HACK + HACK! button states',
+    src.includes('Alignment floor zone')&&src.includes("'HOLD HACK'")&&
+    src.includes("'GET IN ZONE'")&&src.includes("aligned?'HACK!':'HACK'"));
+}
 { const S=board4();
   T('board4: scrolling world wider than screen, terminals spread',
     F.BOARD4.worldW===2560&&S.board4.lines[3].x-S.board4.lines[0].x>1500&&
@@ -618,18 +635,18 @@ function src0(){return read('js/dev-fight.js');}
 /* ================= static: wiring, CSS, originality ================= */
 const idx=read('index.html'),sw=read('sw.js'),css=read('css/main.css'),
   src=read('js/dev-fight.js'),dev=read('js/devtools.js');
-T('v141 on title and intro',idx.includes('id="titleVersion">v152<')&&
-  idx.includes('VERSION v152'));
-T('v141 cache',sw.includes("var CACHE='jack-in-v152'"));
+T('v141 on title and intro',idx.includes('id="titleVersion">v153<')&&
+  idx.includes('VERSION v153'));
+T('v141 cache',sw.includes("var CACHE='jack-in-v153'"));
 T('DEV art lazy-loaded, not in index or precache',
   !idx.includes('fight-art.js')&&!idx.includes('dev-fight.js')&&
   !sw.includes("'js/fight-art.js'")&&!sw.includes("'js/dev-fight.js'")&&
-  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=152')&&
-  dev.indexOf('js/fight-art.js?v=152')<dev.indexOf('js/dev-fight.js?v=152')&&
+  dev.includes('loadDevArt')&&dev.includes('js/fight-art.js?v=153')&&
+  dev.indexOf('js/fight-art.js?v=153')<dev.indexOf('js/dev-fight.js?v=153')&&
   sw.includes('isDev'));
 T('changed files v141',['devtools','game','main','board2','board3']
-  .every(f=>idx.includes('js/'+f+'.js?v=152'))&&
-  idx.includes('css/main.css?v=152')&&!idx.includes('?v=151'));
+  .every(f=>idx.includes('js/'+f+'.js?v=153'))&&
+  idx.includes('css/main.css?v=153')&&!idx.includes('?v=152'));
 T('the only door is the admin DEV sheet',
   dev.includes("group('FIGHTING TEST')")&&
   dev.includes('TEST FIGHT — TRAINING SIM')&&
@@ -677,9 +694,9 @@ T('sound through the existing settings hooks',
 
 T('board4 sprites lazy-loaded before fight code',
   !idx.includes('sprites-data.js')&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=152')>=0&&
-  dev.indexOf('assets/board4-sprites/sprites-data.js?v=152')<
-    dev.indexOf('js/dev-fight.js?v=152'));
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=153')>=0&&
+  dev.indexOf('assets/board4-sprites/sprites-data.js?v=153')<
+    dev.indexOf('js/dev-fight.js?v=153'));
 T('board4 sprite wiring: kicks hack racks, desk phone no booth',
   ['high-kick','back-kick','knee','sweep','jump-kick','hologram',
    'prop-server-rack-normal','prop-server-rack-core',
@@ -706,8 +723,8 @@ T('board4: desk+phone is a sprite, controls smaller/translucent (v138)',
 
 T('board4 server-floor bg + story wired, lazy-loaded',
   !idx.includes('board4-server-floor-bg-data.js')&&
-  dev.includes('board4-server-floor-bg-data.js?v=152')&&
-  dev.includes('story-images-data.js?v=152')&&
+  dev.includes('board4-server-floor-bg-data.js?v=153')&&
+  dev.includes('story-images-data.js?v=153')&&
   src.includes('XTRIX_BOARD4_SERVER_FLOOR_BG')&&
   src.includes('XTRIX_BOARD4_STORY_IMAGES')&&
   src.includes('fight-upload-')&&src.includes('developer-access-'));
@@ -885,7 +902,7 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
     ['parry','palm','elbow','sweep','dodge','takedown',
      'guardbreak','flowstep','broken','kneel','stagger',
      'windupLow','parried'].every(k=>flowSrc.includes('"'+k+'"'))&&
-    read('js/devtools.js').includes('js/flow-art.js?v=152')); }
+    read('js/devtools.js').includes('js/flow-art.js?v=153')); }
 { const d=duel(); F.action(d.S,'punch');
   T('v145 FLOW punch1 uses palm pose',d.p.pose==='palm'); }
 { const d=duel({create:{flow:false}}); F.action(d.S,'punch');

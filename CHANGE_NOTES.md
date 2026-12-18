@@ -1108,3 +1108,14 @@ interrupts, escape still well possible. Tests dev-fight
 213/213 (new +1s and cap checks), board-visibility 29/29,
 capability 68/68, npc-ui 154/154. Phone verdict required:
 clock pressure feel.
+
+## v153 - 2026-12-17 - Board 4 hack alignment (Bruno)
+D.L.: hard to know whether player is aligned to hack. Hack
+range was invisible. Now: floor zone under each terminal sized
+to the exact assist range (88x54, was 72x44), faint far,
+dashed cyan near with GET IN ZONE, bright green aligned with
+HOLD HACK; HACK button reads HACK! and lights only when
+aligned. One hackAlignment() helper drives sim, marker and
+button so sight matches acceptance. Timer/hack duration,
+terminal spacing, camera safe zone unchanged. Tests
+dev-fight 218/218. Phone verdict required.

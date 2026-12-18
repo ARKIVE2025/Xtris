@@ -1534,3 +1534,15 @@ farmable forever. Now +1s per knockdown, +12s total cap
 (board4.bonusAdded), HUD/hint updated, 90s/4x6s unchanged.
 Synced v151 first, your entries preserved. Tests dev-fight
 213/213, related green. D.L. phone verdict on pressure.
+
+## 2026-12-17 21:15 CST - Bruno - v153 Board 4 hack alignment
+Cliff - D.L.: hard to know whether player is aligned to hack
+the servers on Board 4. Cause: hack range was invisible
+(|dx|<=72, |dy|<=44). Fix: one hackAlignment() source of truth
+for sim + visuals; assist range 88x54; floor zone ellipse under
+each terminal sized to exact range (faint far, dashed cyan near
++ GET IN ZONE, bright green aligned + HOLD HACK), HACK button
+reads HACK!/ready only when aligned. Timer 90s, 4x6s hacks,
+spacing and camera safe zone unchanged. Synced v152 first,
+your entries preserved. Tests dev-fight 218/218. D.L. phone
+verdict required: zone readability at phone landscape.
