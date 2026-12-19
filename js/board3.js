@@ -122,7 +122,8 @@
   /* Level 1 props, reused (D.L., Dec 13): the same embedded sprites
      and numbers as Board 1 — no new art. Terminals are optional
      Trace relief only, never a patch gate; cameras are what make
-     Trace real in the hotel. */
+     Trace real in the hotel - except the roof (Floor 4), where
+     D.L. replaced cameras with patrolling drone detectors (v176). */
   function propImg(key){var p=root.XtrixPropSprites&&root.XtrixPropSprites[key];
     return cachedImg('prop:'+key,p&&p.src);}
   function drawProp(g,key,cx,bottom,h,maxW){
@@ -143,13 +144,31 @@
     3:{world:3900,doorX:2500,phoneX:3820,grate:'stone',grates:[700,1400,2050,2900,3500],
        terms:[1000,1750,3200],cams:[{x:1200,ph:.6},{x:2250,ph:2.8},{x:3300,ph:4.7}],slots:[440,780,1150,1490,1860,2200,2570,2910,3280,3620]},
     4:{world:3900,doorX:2250,phoneX:3790,grate:'roof',grates:[600,1300,1950,2700,3400],
-       terms:[950,1650,3050],cams:[{x:1100,ph:0},{x:2150,ph:2.4},{x:3200,ph:4.4}],slots:[460,810,1160,1520,1870,2230,2580,2940,3290,3630]}};
+       terms:[950,1650,3050],cams:[],
+       drones:[{x:1100,ph:0},{x:2150,ph:2.4},{x:3200,ph:4.4}],
+       slots:[460,810,1160,1520,1870,2230,2580,2940,3290,3630]}};
   function b3Layout(id){return B3_LAYOUTS[id]||B3_LAYOUTS[1];}
   function b3Props(id){var L=b3Layout(id);return {
     terms:L.terms.map(function(x){return {x:x,hacked:false};}),
-    cams:L.cams.map(function(c){return {x:c.x,ph:c.ph};}),
+    cams:(L.cams||[]).map(function(c){return {x:c.x,ph:c.ph};}),
+    drones:(L.drones||[]).map(function(d){return {x:d.x,ph:d.ph};}),
     grates:L.grates.map(function(x){return {x:x};})};}
   function camCentre(c,t){return root.XtrixRunner.cameraX(c,t);}
+  /* Roof drone detectors (D.L. Dec 18: "On the roof of board 3.
+     We don't need cameras. We need drone like detectors."):
+     each drone patrols +-240px around its post at a slow hover
+     pace, sensor cone straight down. Detection matches the
+     camera standard it replaces - inside 72px of the cone centre
+     and not hidden, Trace +5.5/s via the shared engine - so the
+     roof reads different without changing the numbers. Timing
+     your pass under a patrol, or a roof grate, beats it. */
+  var DRONE_RANGE=240,DRONE_RATE=0.45;
+  function droneX(d,t){return d.x+Math.sin(t*DRONE_RATE+d.ph)*DRONE_RANGE;}
+  function droneDir(d,t){return Math.cos(t*DRONE_RATE+d.ph)>=0?1:-1;}
+  function onDrone(drones,x,t,hidden){
+    if(hidden)return false;
+    return (drones||[]).some(function(d){
+      return Math.abs(x-droneX(d,t))<72;});}
   function nearTerm(r){var best=null,bd=70;
     r.terms.forEach(function(tm){var d=Math.abs(r.x-tm.x);
       if(!tm.hacked&&d<bd){bd=d;best=tm;}});return best;}
@@ -444,11 +463,13 @@
     /* Trace (Board 1): no decay, no near-people bonus. 0.5/s base,
        +1.7 hacking, +0.9 sprinting; 100 = hunted. */
     var onCam=withEngine(function(S){return E.onCamera(S,run.cams,run.t);});
-    run.onCam=onCam;
+    var onDr=onDrone(run.drones,run.x,run.t,run.hidden);
+    run.onCam=onCam;run.onDrone=onDr;
     var frozen=!!(devTest()&&devTest().frozen());
     withEngine(function(S){E.updateTrace(S,dt,
-      {working:run.hacking,onCam:onCam,frozen:frozen});});
-    if(onCam&&!frozen&&run.t-run.camWarnT>2.6){run.camWarnT=run.t;run.msg='⚠ CAM';sfx('warn');}
+      {working:run.hacking,onCam:onCam||onDr,frozen:frozen});});
+    if((onCam||onDr)&&!frozen&&run.t-run.camWarnT>2.6){run.camWarnT=run.t;
+      run.msg=onDr?'⚠ DRONE':'⚠ CAM';sfx('warn');}
     withEngine(function(S){E.updateDecoy(S,dt);});
     if(frozen){ /* the floor holds still; the developer walks it */
       run.npcs.forEach(function(n){n.moving=false;});
@@ -559,7 +580,7 @@
       decoys:carry.decoys!=null?carry.decoys:E.RULES.decoysPerFloor,decoy:null,proj:null,
       caught:carry.caught||0,caughtT:-1,clock:carry.clock||0,t:0,
       moving:false,sprinting:false,hacking:false,msg:carry.msg||'',
-      terms:carry.terms||props.terms,cams:props.cams,
+      terms:carry.terms||props.terms,cams:props.cams,drones:props.drones,
       hackP:0,hackTarget:null,camWarnT:-9,dash:0,cooldown:0,sprintT:0,npcs:[],agent:null,agents:[]};
     spawnHotel(run.x);
     var gen=++runGen;
@@ -592,7 +613,7 @@
       ' ⏱'+Math.floor(run.clock/60)+':'+('0'+Math.floor(run.clock%60)).slice(-2);
     u.msg.textContent=run.msg||'';
     u.traceBar.style.width=run.trace+'%';
-    u.tracePct.textContent=Math.floor(run.trace)+'%'+(run.hunted?' ⚠':(run.onCam?' CAM':''));
+    u.tracePct.textContent=Math.floor(run.trace)+'%'+(run.hunted?' ⚠':(run.onDrone?' DRONE':(run.onCam?' CAM':'')));
     u.codeBar.style.width=run.codeCharge+'%';
     u.enter.textContent=term?'HACK':'ENTER';
     u.enter.classList.toggle('ready',!!(!run.hidden&&(term||
@@ -619,7 +640,7 @@
     else{
       u.phoneFrom.textContent='☎ OPERATOR · TRACE '+Math.floor(run.trace)+'%';
       u.phoneBody.textContent=key==='start'?
-        (run.floor.id===1?'Two signals in this hotel — two of these people are Agents, closing from opposite sides. Maintenance door, patch in order. Floor grates hide you; CODE VISION shows both hosts.':'Two signals again, opposite sides. Maintenance door, patch in order. CODE VISION shows both hosts.'): 
+        (run.floor.id===1?'Two signals in this hotel — two of these people are Agents, closing from opposite sides. Maintenance door, patch in order. Floor grates hide you; CODE VISION shows both hosts.':run.floor.id===4?'Roof exchange. No cameras up here — drone detectors patrol instead. Time your pass under them, or use a roof grate. Two Agents, opposite sides.':'Two signals again, opposite sides. Maintenance door, patch in order. CODE VISION shows both hosts.'): 
         key==='ring'?'All lines match. That phone is ringing — RUN.':
         'Floor lines connected. Run to the end phone and ENTER to exit — Floor '+nextFloorNeeded()+' next, in order.';
       u.phone.classList.remove('hidden');
@@ -682,6 +703,12 @@
       g.beginPath();g.moveTo(c2.x-cam,26);g.lineTo(ctr-cam-78,ground);
       g.lineTo(ctr-cam+78,ground);g.closePath();g.fill();
       node(c2.x,30,'#ff3b30','CAM');});
+    (run.drones||[]).forEach(function(d){
+      var dx2=droneX(d,t);
+      g.fillStyle='rgba(255,59,48,.10)';
+      g.beginPath();g.moveTo(dx2-cam,64);g.lineTo(dx2-cam-78,ground);
+      g.lineTo(dx2-cam+78,ground);g.closePath();g.fill();
+      node(dx2,52,'#ff3b30','DRONE',true);});
     node(run.doorX,ground-124,run.patched?'#46ff7a':'rgba(255,179,64,.7)',
       'MAINTENANCE',!run.patched);
     node(run.phoneX,ground-94,'#ffb340',
@@ -800,6 +827,38 @@
       g.beginPath();g.arc(cx,88,3.5,0,7);g.fill();
       g.fillStyle='rgba(255,120,100,.8)';g.font='10px monospace';g.textAlign='center';
       g.fillText('CAM',cx,58);
+    });
+    /* Roof drone detectors: sprite patrols with its cone, hover
+       bob + tilt into travel, red eye leading. Cone brightens
+       while it has you. Code-drawn fallback if art is missing. */
+    (run.drones||[]).forEach(function(d,i){
+      var wx=droneX(d,run.t),dx3=wx-cam;
+      if(dx3<-280||dx3>W+280)return;
+      var dir=droneDir(d,run.t);
+      var bobY=Math.sin(run.t*2.1+d.ph*2)*5,cy=80+bobY;
+      var hot=run.onDrone&&Math.abs(run.x-wx)<72;
+      g.fillStyle=hot?'rgba(255,59,48,.20)':'rgba(255,80,50,.08)';
+      g.beginPath();g.moveTo(dx3,cy+16);g.lineTo(dx3-78,H-90);
+      g.lineTo(dx3+78,H-90);g.closePath();g.fill();
+      g.fillStyle='rgba(0,0,0,.35)';g.beginPath();
+      g.ellipse(dx3,H-86,44,6,0,0,7);g.fill();
+      var dim=propImg('droneDetector');
+      if(dim){var dw=136,dh=dw*dim.naturalHeight/dim.naturalWidth;
+        g.save();g.translate(dx3,cy);g.rotate(dir*0.045);g.scale(dir,1);
+        if(hot){g.shadowColor='rgba(255,59,48,.85)';g.shadowBlur=16;}
+        g.drawImage(dim,-dw/2,-dh/2,dw,dh);g.restore();}
+      else{g.save();g.translate(dx3,cy);g.scale(dir,1);
+        g.fillStyle='#232a2e';g.beginPath();
+        g.ellipse(0,0,42,15,0,0,7);g.fill();
+        g.strokeStyle='rgba(180,200,205,.7)';g.lineWidth=3;
+        g.beginPath();g.moveTo(-58,-12);g.lineTo(-18,-12);
+        g.moveTo(18,-12);g.lineTo(58,-12);g.stroke();
+        g.fillStyle='#ff3b30';g.beginPath();g.arc(30,4,7,0,7);g.fill();
+        g.restore();}
+      g.fillStyle=(Math.floor(run.t*2+i)%2)?'#ff3b30':'#7a1d16';
+      g.beginPath();g.arc(dx3,cy-24,3.5,0,7);g.fill();
+      g.fillStyle='rgba(255,120,100,.85)';g.font='10px monospace';
+      g.textAlign='center';g.fillText('DRONE',dx3,cy-34);
     });
     /* maintenance door (the switchboard objective, not a hide):
        D.L.-approved walnut/brass hotel service door (v169), hotel
@@ -1284,5 +1343,5 @@
     devOpenFloor:devOpenFloor,devSwitchboard:devSwitchboard,
     devSetTrace:devSetTrace,devRefill:devRefill,devCurrent:devCurrent,
     _state:function(){return state;},_run:function(){return run;},
-    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm},FLOORS:FLOORS};
+    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm,droneX:droneX,droneDir:droneDir,onDrone:onDrone},FLOORS:FLOORS};
 })(typeof window!=='undefined'?window:globalThis);

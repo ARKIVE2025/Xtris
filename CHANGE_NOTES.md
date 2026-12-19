@@ -1591,3 +1591,23 @@ Now: "Never faster than him. Faster walk, sprint heat builds
 slower. Learn it here after Board 3." Banned-copy test added
 (Sprint past him). Mechanic unchanged. Tests v174 suite 20/20,
 capability 68/68, board2 78/78.
+
+## v176 - 2026-12-18 - Board 3 roof drone detectors (Bruno)
+D.L.: "On the roof of board 3. We don't need cameras. We need
+drone like detectors. Create sprite."
+Floor 4 (ROOF EXCHANGE) cameras removed; three drone detectors
+patrol +-240px around the old camera posts (1100/2150/3200),
+hover bob/tilt, sprite flips with travel, red sensor eye leading,
+cone straight down brightening while it has you. Detection keeps
+the camera standard it replaces: inside 72px of cone centre and
+not hidden, Trace +5.5/s shared engine; roof grates still hide.
+Warning/HUD read DRONE; CODE VISION node DRONE with moving cone;
+Operator roof line names the drones. Floors 1-3 keep cameras.
+Sprite: generated gunmetal detector, magenta-keyed to true
+alpha (360x139 RGBA), embedded prop-sprites droneDetector,
+code-drawn fallback kept. Tests v176-roof-drones 30/30,
+board3-props 43/43 (2 stale asserts fixed), gameplay 84/84,
+graphics 36/36, two-agents 18/18, v174 20/20, v173 24/24,
+gate-load 24/24, capability 68/68. Pre-existing stale:
+board3-npcs 123/129. Phone verdict required: drone size/patrol
+pace/cone read on roof.

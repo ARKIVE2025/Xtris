@@ -37,10 +37,10 @@ ok(24+5.5*4-22<75,'careful run with one hack stays under');
 ["'terminalHacked':'terminalActive'","'cameraCeiling'","'decoy'",
  "run.hackP+=dt/E.RULES.hackTime","cutTrace(B3_HACK_CUT)","E.onCamera","E.updateTrace",
  "inEnter()&&!term","!run.hacking","HOLD HACK","HACKING",
- "'BURNED':'TERMINAL'","'MAINTENANCE'","'ESCAPE'","'CAM'",
+ "'BURNED':'TERMINAL'","'MAINTENANCE'","'ESCAPE ☎'","'CAM'","'DRONE'",
  "inEnter()&&term"].forEach(t=>ok(js.includes(t),'wired: '+t));
 ok(!js.includes('b3-ctl')&&js.includes("term?'HACK':'ENTER'"),'no new button: ENTER/HACK contextual in Level 1 slot');
-ok(!js.includes('hideDoorOffice')&&js.includes("b3Img('door')"),'hotel maintenance door kept');
+ok(!js.includes('hideDoorOffice')&&js.includes('XTRIX_BOARD3_DOOR'),'hotel maintenance door kept');
 /* fallbacks kept for every reused sprite */
 ok(js.includes("if(!drawProp(g,tm.hacked")&&js.includes("if(!drawProp(g,'cameraCeiling'")
   &&js.includes("if(!drawProp(g,'decoy'"),'code-drawn fallbacks');

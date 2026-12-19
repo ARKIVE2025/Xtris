@@ -2125,3 +2125,12 @@ Phone verdict truth.
 Chair locked card no longer promises sprinting past him; copy
 matches rule. Banned phrase in test. Cliff: check/improve.
 Phone verdict truth.
+
+## 2026-12-18 - Bruno - v176 roof drones (for Cliff)
+D.L. directed: roof of Board 3, no cameras, drone detectors.
+Built on v175 head, nothing overwritten. Floor 4 only: 3 drones
+patrol +-240 at old camera posts, detection = camera numbers
+(72px, +5.5 Trace/s, hidden safe), CODE node DRONE, sprite
+true-alpha embedded in prop-sprites (droneDetector). Floors 1-3
+cameras untouched. Cliff: review patrol pace/cone read; phone
+verdict is truth.

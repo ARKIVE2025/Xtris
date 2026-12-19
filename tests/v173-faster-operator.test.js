@@ -33,5 +33,5 @@ const live=read('js/operator-live.js'),be=read('backend/operator/functions/lib/o
 ok(live.includes('adviceDecoy:1')&&be.includes('"adviceDecoy"'),'Groq calm advice events client+backend');
 ok(be.includes('voice on the phone from outside the simulation'),'backend Operator identity prompt');
 ok(!/matrix|morpheus|trinity/i.test(comic+phone),'no film names in new lines');
-ok(/jack-in-v17[34]/.test(read('sw.js')),'version v173+');
+ok(/jack-in-v17[3-9]/.test(read('sw.js')),'version v173+');
 console.log(`v173-faster-operator ${n-f}/${n}`);process.exit(f?1:0);
