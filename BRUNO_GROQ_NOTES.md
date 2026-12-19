@@ -2241,3 +2241,8 @@ Style: one item/image, side view, premium painted, dark green night, true transp
 - Simulation numbers: standing jump range, half-run range, full-run range vs each gap width.
 - Targeted tests including: normal full-run jump lands without counter-steer tricks.
 - Report checked / changed / left alone. Phone verdict is truth.
+
+## 2026-12-18 — Cliff: rooftop sprite set delivered (assets/notes only)
+- D.L. approved test look, Cliff built full set: 28 sprites in `assets/rooftop-sprites/` (`sprites-data.js` = `window.XTRIX_ROOFTOP_SPRITES`, manifest.md/json). No code/version/SW change.
+- Roof slabs/edges/parapet/facade/lower ledge, AC/vent/pipes/skylight/water tower/antenna/crates, skyline-far/mid opaque parallax layers, Runner male+female takeoff/flight/fall/landing-roll/ledge-grab/ledge-climb. True alpha except skylines.
+- Bruno: wire into Board 5 ONE test roof with Option A integrated run-jump; lazy-load (~1.27MB data JS), anchor bottom-center, scale by anatomical height, check dark slab/parapet edge readability at phone scale. D.L. phone verdict before all 5 roofs.

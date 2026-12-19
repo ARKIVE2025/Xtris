@@ -1,0 +1,229 @@
+{
+ "count": 28,
+ "sprites": [
+  {
+   "file": "building-facade-windows.webp",
+   "key": "building-facade-windows",
+   "w": 292,
+   "h": 635,
+   "bytes": 22856,
+   "alpha": true
+  },
+  {
+   "file": "lower-roof-ledge.webp",
+   "key": "lower-roof-ledge",
+   "w": 900,
+   "h": 599,
+   "bytes": 96408,
+   "alpha": true
+  },
+  {
+   "file": "roof-ac-unit.webp",
+   "key": "roof-ac-unit",
+   "w": 452,
+   "h": 379,
+   "bytes": 29850,
+   "alpha": true
+  },
+  {
+   "file": "roof-antenna.webp",
+   "key": "roof-antenna",
+   "w": 149,
+   "h": 539,
+   "bytes": 16334,
+   "alpha": true
+  },
+  {
+   "file": "roof-crates.webp",
+   "key": "roof-crates",
+   "w": 324,
+   "h": 258,
+   "bytes": 15586,
+   "alpha": true
+  },
+  {
+   "file": "roof-ledge-drain.webp",
+   "key": "roof-ledge-drain",
+   "w": 900,
+   "h": 355,
+   "bytes": 56322,
+   "alpha": true
+  },
+  {
+   "file": "roof-parapet.webp",
+   "key": "roof-parapet",
+   "w": 1200,
+   "h": 208,
+   "bytes": 45758,
+   "alpha": true
+  },
+  {
+   "file": "roof-pipes.webp",
+   "key": "roof-pipes",
+   "w": 323,
+   "h": 409,
+   "bytes": 20438,
+   "alpha": true
+  },
+  {
+   "file": "roof-skylight.webp",
+   "key": "roof-skylight",
+   "w": 452,
+   "h": 247,
+   "bytes": 20196,
+   "alpha": true
+  },
+  {
+   "file": "roof-slab-left-edge.webp",
+   "key": "roof-slab-left-edge",
+   "w": 456,
+   "h": 295,
+   "bytes": 17510,
+   "alpha": true
+  },
+  {
+   "file": "roof-slab-mid.webp",
+   "key": "roof-slab-mid",
+   "w": 900,
+   "h": 258,
+   "bytes": 40982,
+   "alpha": true
+  },
+  {
+   "file": "roof-slab-right-edge.webp",
+   "key": "roof-slab-right-edge",
+   "w": 462,
+   "h": 294,
+   "bytes": 17540,
+   "alpha": true
+  },
+  {
+   "file": "roof-vent.webp",
+   "key": "roof-vent",
+   "w": 185,
+   "h": 295,
+   "bytes": 13394,
+   "alpha": true
+  },
+  {
+   "file": "roof-water-tower.webp",
+   "key": "roof-water-tower",
+   "w": 250,
+   "h": 511,
+   "bytes": 23782,
+   "alpha": true
+  },
+  {
+   "file": "runner-f-fall.webp",
+   "key": "runner-f-fall",
+   "w": 340,
+   "h": 470,
+   "bytes": 36100,
+   "alpha": true
+  },
+  {
+   "file": "runner-f-flight.webp",
+   "key": "runner-f-flight",
+   "w": 520,
+   "h": 273,
+   "bytes": 45464,
+   "alpha": true
+  },
+  {
+   "file": "runner-f-landing-roll.webp",
+   "key": "runner-f-landing-roll",
+   "w": 340,
+   "h": 280,
+   "bytes": 25698,
+   "alpha": true
+  },
+  {
+   "file": "runner-f-ledge-climb.webp",
+   "key": "runner-f-ledge-climb",
+   "w": 284,
+   "h": 518,
+   "bytes": 34694,
+   "alpha": true
+  },
+  {
+   "file": "runner-f-ledge-grab.webp",
+   "key": "runner-f-ledge-grab",
+   "w": 262,
+   "h": 608,
+   "bytes": 31410,
+   "alpha": true
+  },
+  {
+   "file": "runner-f-takeoff.webp",
+   "key": "runner-f-takeoff",
+   "w": 360,
+   "h": 457,
+   "bytes": 38902,
+   "alpha": true
+  },
+  {
+   "file": "runner-m-fall.webp",
+   "key": "runner-m-fall",
+   "w": 401,
+   "h": 677,
+   "bytes": 43576,
+   "alpha": true
+  },
+  {
+   "file": "runner-m-flight.webp",
+   "key": "runner-m-flight",
+   "w": 520,
+   "h": 406,
+   "bytes": 42680,
+   "alpha": true
+  },
+  {
+   "file": "runner-m-landing-roll.webp",
+   "key": "runner-m-landing-roll",
+   "w": 492,
+   "h": 340,
+   "bytes": 42014,
+   "alpha": true
+  },
+  {
+   "file": "runner-m-ledge-climb.webp",
+   "key": "runner-m-ledge-climb",
+   "w": 408,
+   "h": 667,
+   "bytes": 41752,
+   "alpha": true
+  },
+  {
+   "file": "runner-m-ledge-grab.webp",
+   "key": "runner-m-ledge-grab",
+   "w": 268,
+   "h": 748,
+   "bytes": 38756,
+   "alpha": true
+  },
+  {
+   "file": "runner-m-takeoff.webp",
+   "key": "runner-m-takeoff",
+   "w": 518,
+   "h": 599,
+   "bytes": 47296,
+   "alpha": true
+  },
+  {
+   "file": "skyline-far.webp",
+   "key": "skyline-far",
+   "w": 1600,
+   "h": 393,
+   "bytes": 26636,
+   "alpha": false
+  },
+  {
+   "file": "skyline-mid.webp",
+   "key": "skyline-mid",
+   "w": 1600,
+   "h": 244,
+   "bytes": 21874,
+   "alpha": false
+  }
+ ]
+}

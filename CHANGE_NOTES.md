@@ -1764,3 +1764,8 @@ Phone verdict: roof read with enforcers only.
 - Replace HOLD-BELIEVE overlay control with in-world run-and-jump: roof edge, real gap, next building top, run-up speed carries in, big JUMP button, real gravity.
 - ONE test roof first, D.L. phone verdict before wiring all 5. Building-top sprite list included; code-drawn fallback, art must not block physics test.
 - Base: Bruno v184 b57b2af. Next: Bruno check/improve numbers, simulation proof, targeted tests, report checked/changed/left alone.
+
+## 2026-12-18 — Cliff: rooftop sprite set delivered (assets/notes only)
+- D.L. approved test look, Cliff built full set: 28 sprites in `assets/rooftop-sprites/` (`sprites-data.js` = `window.XTRIX_ROOFTOP_SPRITES`, manifest.md/json). No code/version/SW change.
+- Roof slabs/edges/parapet/facade/lower ledge, AC/vent/pipes/skylight/water tower/antenna/crates, skyline-far/mid opaque parallax layers, Runner male+female takeoff/flight/fall/landing-roll/ledge-grab/ledge-climb. True alpha except skylines.
+- Bruno: wire into Board 5 ONE test roof with Option A integrated run-jump; lazy-load (~1.27MB data JS), anchor bottom-center, scale by anatomical height, check dark slab/parapet edge readability at phone scale. D.L. phone verdict before all 5 roofs.
