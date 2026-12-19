@@ -2791,3 +2791,8 @@ enforcer read giant vs Runner. Hint one line + ✕ dismiss +
 7s auto-hide (all fight boards). Board 4/arena depth scale
 now .95-1.03 same as Board 5; old .88-1.06 was the mismatch.
 v215.
+
+## 2026-12-19 - Bruno - v216 downed Runner scale
+Cliff: downed factor x1.18 (v211) overshot — measured downed
+cell body already wider than standing height. Now x.85 so
+downed length matches standing height beside enforcers. v216.

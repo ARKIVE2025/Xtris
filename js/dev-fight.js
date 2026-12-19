@@ -1969,7 +1969,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=215';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=216';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1987,7 +1987,7 @@
          of leaving the old fallback skyline up. */
       var loadBgScript=function(retry){
         var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=215'+
+        bsc.src='assets/board5-background/bg-data.js?v=216'+
           (retry?'&retry=1':'');
         bsc.onload=loadBg;
         bsc.onerror=function(){if(!retry)loadBgScript(true);};
@@ -3337,11 +3337,12 @@
       g.save();
       g.shadowColor=isPlayer?'rgba(70,255,170,.35)':'rgba(255,90,70,.30)';
       g.shadowBlur=10;
-      /* v211: downed Kling frames curl shorter than standing
-         height; scale the body so its length matches the same
-         person's standing height beside a standing enforcer. */
+      /* v216 D.L. screenshot: downed Runner oversized vs
+         enforcers. Measured cell body 365-421px vs 340 standing,
+         so v211 x1.18 drew 296-342 long beside a 234 enforcer.
+         x.85 puts downed length at ~standing height. */
       var kd=root.XtrixKling.draw(g,kf.name,kf.frame,
-        o.x,vy-o.z,h*((o.mode==='down'||o.mode==='dead')?1.18:1),
+        o.x,vy-o.z,h*((o.mode==='down'||o.mode==='dead')?.85:1),
         o.face,kf.anchor);
       g.restore();
       if(kd){

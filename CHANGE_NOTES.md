@@ -2424,3 +2424,10 @@ made front-lane enforcers 20% larger than back-lane Runner);
 one human height 234, feet on floor unchanged. Version/SW/
 queries v215. Test tests/v215-board4-hint-scale.test.js.
 Phone verdict: hint read, enforcer vs Runner size.
+
+## 2026-12-19 - Bruno - v216 downed Runner scale
+D.L. second Board 4 screenshot: downed Runner oversized length
+vs enforcers. Measured Kling downed cell body 365-421px vs 340
+standing; v211 x1.18 drew 296-342 long beside 234 enforcer.
+Downed/dead factor now x.85 (~standing height length), all
+fight boards. Version/SW/queries v216. Test v216 35/35.
