@@ -3280,8 +3280,12 @@
       return {name:e+'-hurt-broken',anchor:.5,
         frame:e==='enforcer2'?5:4};
     if(o.mode==='hurt'||o.mode==='thrown'||o.mode==='air')
-      return {name:e+'-hurt-broken',anchor:.5,
-        frame:e==='enforcer2'?(o.mode==='air'?2:3):6};
+      /* v224: e1 hurt-broken 6 was shin-cropped giant close-up;
+         hurt/air = full-body guard 6 + hurt lean pose instead. */
+      return e==='enforcer2'
+        ?{name:'enforcer2-hurt-broken',anchor:.5,
+          frame:o.mode==='air'?2:3}
+        :{name:'enforcer1-punch-kick',anchor:.5,frame:6};
     if(o.mode==='windup'||o.mode==='attack'||o.mode==='recover'){
       /* v223 D.L. Google Flow test: enforcer1 punch clip is
          full head-to-boots every frame, so the real extended
@@ -3334,7 +3338,7 @@
     /* shadow stays on the floor while the body is in the air */
     g.fillStyle='rgba(0,0,0,'+clamp(.5-o.z/420,.14,.5)+')';
     g.beginPath();
-    g.ellipse(o.x,vy+5,(o.pose==='down'?74:38)*ds,
+    g.ellipse(o.x,vy+2,(o.pose==='down'?74:38)*ds,
       8*ds,0,0,7);
     g.fill();
     if(!isPlayer&&o.mode==='windup'){
@@ -3375,7 +3379,14 @@
          x.85 puts downed length at ~standing height. */
       var kp=(!kf.staged&&!kf.stagedPlayer&&!U.reduced)?
         animPose(S,o,isPlayer):{x:0,rot:0,scaleY:1};
-      g.translate(o.x+kp.x*o.face,vy-o.z);g.rotate(kp.rot*o.face);
+      /* v224 contact: rotating around the feet origin dipped
+         sprite corners below the floor line (hurt rot -.08 over
+         ~200px width = ~8-16px sink, D.L. 'foot still off').
+         Lift by |sin rot| x half-width so sole/knee contact
+         never goes below vy; shadow sits on the same line. */
+      g.translate(o.x+kp.x*o.face,
+        vy-o.z-Math.abs(Math.sin(kp.rot))*h*.38);
+      g.rotate(kp.rot*o.face);
       g.scale(1,kp.scaleY);
       var kd=root.XtrixKling.draw(g,kf.name,kf.frame,
         0,0,h*((isPlayer&&(o.mode==='down'||o.mode==='dead'))?.85:1),
@@ -3443,7 +3454,8 @@
     var img=art&&art.entry.src?
       cachedImg(art.who,art.pose,art.entry.src):null;
     var ap2=U.reduced?{x:0,rot:0,scaleY:1}:animPose(S,o,isPlayer);
-    g.translate(o.x+ap2.x*o.face,vy-o.z-bob);
+    g.translate(o.x+ap2.x*o.face,
+      vy-o.z-bob-Math.abs(Math.sin(ap2.rot))*h*.38);
     g.rotate(ap2.rot*o.face);g.scale(o.face,ap2.scaleY);
     if(img&&img.complete&&img.naturalWidth){
       var base=art.idle.ay||art.entry.ay||img.naturalHeight;
@@ -3489,7 +3501,7 @@
           /* ground ring at the feet (static under reduced motion) */
           var rp=U.reduced?46:46+Math.sin(S.time*9)*7;
           g.strokeStyle='rgba(255,210,74,.9)';g.lineWidth=3;
-          g.beginPath();g.ellipse(o.x,vy+6,rp,rp*.30,0,0,7);
+          g.beginPath();g.ellipse(o.x,vy+2,rp,rp*.30,0,0,7);
           g.stroke();
         }
       }

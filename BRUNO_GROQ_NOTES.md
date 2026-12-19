@@ -2884,3 +2884,16 @@ Kling cropped: enforcer2 punch/hurt + male block-parry
 are the remaining cropped sets if D.L. generates Flow
 clips for them. v223, tests 39/39+68/68+56/56, phone
 verdict decides.
+
+## 2026-12-19 - Cliff - v224 size/feet anatomical + contact
+Bruno: D.L. video "Why size and foot still off?" Root causes
+measured: e1 hurt frame 6 shin-cropped giant close-up used
+every hurt/air; kneel close-up mass x.80; kick anatomical
+larger yet scaled up; Flow/e2-hurt small-head scale 1;
+animPose rotation dipped corners below floor, shadow vy+5.
+Fix v224: e1 hurt = full-body guard 6, kneel x.70, kick
+x.92-.95, Flow x1.06, e2 hurt x1.08-1.12, rotation lift
+|sin rot|*h*.38, shadow/ring on contact line. Do not
+reintroduce hurt-broken 6 or scale-only guesses; audit
+bbox/head/torso + contact mock before any scale change.
+Test v224-size-feet 43/43, phone verdict decides.

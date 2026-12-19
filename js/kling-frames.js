@@ -1,4 +1,4 @@
-/* Kling character frames (v223 Flow enforcer1 punch; v221 full-body only): lazy per-action loader.
+/* Kling character frames (v224 anatomical scale/contact; v223 Flow punch): lazy loader.
    Sheets live in assets/kling-frames/*.webp.b64 (base64 WebP,
    5x2 row-major, cell height 360, standing ~340, feet anchor
    bottom-center). Nothing here is precached: a sheet is fetched
@@ -46,16 +46,31 @@
      Scales retuned so drawn height matches Runner standing
      (~340 cell): e1 guard 336x1.0, kick crouch x1.05-1.08,
      e1 kneel ~0.65 standing, e2 kneel ~0.64. */
+  /* v224 D.L. video: size/feet STILL off. Root causes measured
+     (alpha bbox, game-size contact mock vs Runner 234px):
+     e1 hurt frame 6 was shin-cropped close-up (bbox 287x320,
+     bottom-row 117px, giant head/torso) used for every hurt/air;
+     e1 kneel 2-5 close-up mass (bbox ~330 wide) at x.80;
+     e1 kick 7-9 anatomical LARGER than guard yet scaled UP
+     1.05-1.08; Flow punch slim/small-head at scale 1 vs walk;
+     e2 hurt 1-3,8 small-head at scale 1 vs guard 1.12.
+     Fix: hurt remaps to kneel 5 / guard (dev-fight), kneel x.70
+     (drawn ~124px = 0.53 Runner, head matches walk), kick
+     x.92-.95, Flow x1.06 (height still under Runner: 340x1.06
+     x.92=332<340 cell), e2 hurt x1.08-1.12. Contact: every
+     cell bbox bottom=360 sole/knee line; rotation dip fixed
+     in dev-fight drawFighter (lift by |sin rot|). */
   var REMAP={
     'enforcer1-punch-kick':[5,5,6,6,9,5,6,7,8,9],
     'enforcer2-punch-kick':[5,5,6,8,9,5,6,7,8,9],
-    'enforcer1-hurt-broken':[6,6,2,3,4,5,6,6,6,6],
+    'enforcer1-hurt-broken':[5,5,2,3,4,5,5,5,5,5],
     'male-block-parry':[6,6,7,7,6,6,6,7,8,9]};
   var SCALE={
-    'enforcer1-punch-kick':[1,1,1,1,1.08,1,1,1.08,1.05,1.08],
+    'enforcer1-punch-kick':[1,1,1,1,1,1,1,.92,.95,.95],
     'enforcer2-punch-kick':[1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12],
-    'enforcer1-hurt-broken':[.85,.85,.80,.80,.80,.80,.85,.85,.85,.85],
-    'enforcer2-hurt-broken':[1,1,1,1,1.18,1.18,1.15,1.18,1,1],
+    'enforcer1-hurt-broken':[.70,.70,.70,.70,.70,.70,.70,.70,.70,.70],
+    'enforcer2-hurt-broken':[1,1.08,1.08,1.12,1.18,1.18,1.15,1.18,1.08,1],
+    'enforcer1-flow-punch':[1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06],
     'male-block-parry':[1.05,1.05,1.05,1.05,1.05,1.05,1.05,1.05,1,1]};
   function safeFrame(name,frame){
     var f=clamp(Math.round(frame||0),0,9),t=REMAP[name];
@@ -79,7 +94,7 @@
     if(typeof root.fetch!=='function'||typeof root.Image!=='function'){
       entry.failed=true;return entry;
     }
-    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=223')
+    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=224')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
       .then(function(b64){
         var bin=root.atob(b64.replace(/\s+/g,''));

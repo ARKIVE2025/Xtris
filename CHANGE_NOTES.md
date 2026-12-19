@@ -2575,3 +2575,30 @@ legs/feet arena/Board 4/Board 5. Not fixed until D.L.
 confirms on phone. Flow route proven for full-body NPC
 clips: enforcer2 punch/hurt and male block are next
 candidates if D.L. generates them.
+
+## 2026-12-19 - Cliff - v224 size/feet anatomical + contact
+D.L. video Board 4: "Why size and foot still off?" Measured
+all enforcer/Runner action sheets (alpha bbox + game-size
+contact mock vs Runner 234px). Why still off: (1) e1 hurt/air
+used hurt-broken frame 6, a shin-cropped close-up (bbox
+287x320, bottom-row 117px, giant head/torso) v221 missed;
+(2) e1 kneel 2-5 close-up mass (~330 wide) at x.80;
+(3) e1 kick 7-9 anatomical larger than guard yet scaled UP
+1.05-1.08; (4) Flow punch slim/small-head at scale 1 vs walk,
+e2 hurt small-head at scale 1 vs guard 1.12; (5) animPose
+rotation around feet origin dipped sprite corners 8-16px
+below floor line, shadow/ring sat vy+5/+6 under the feet.
+Fix: e1 hurt/air/thrown = full-body guard 6 + hurt lean,
+hurt sheet remaps cropped frames to kneel 5; kneel x.70
+(drawn ~124px, 0.53 Runner); kick x.92-.95; Flow x1.06
+(height 332<340 cell, still under Runner); e2 hurt x1.08-1.12.
+Contact: cell bbox bottom=360 sole/knee line, rotation lift
+|sin rot|*h*.38 both draw paths, shadow/ring vy+2 on line,
+same depthScale Runner/enforcer. Mock inspected all actions
+side-by-side Runner, feet on floor line. Back-kick stays out,
+controls/music/bg preserved. Version/SW/queries v224.
+Test tests/v224-size-feet.test.js 43/43 (head/torso ratios +
+contact anchor); v221/v222 suites stale version/superseded
+scale asserts only. Phone verdict required: hurt/kneel/down
+size, feet on floor arena/Board 4/Board 5. Not fixed until
+D.L. confirms on phone.
