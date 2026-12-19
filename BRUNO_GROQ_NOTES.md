@@ -2389,3 +2389,10 @@ Phone verdict truth.
 Built on v195, preserved. Painted skyline matching D.L.
 demo image, mirrored parallax + mid towers. Check/improve;
 phone verdict truth.
+
+## v197 - 2026-12-19 - Baton removed (Cliff to Bruno)
+D.L. directed baton removal. Arena baton spawn/pickup/throw/
+durability/tutorial gone, context = BURST only. v194 combat
+otherwise kept, Bruno v195/v196 Board 5 preserved. Bruno
+check/improve, report checked/changed/left alone. Tests
+arena combat 30/30. D.L. phone verdict pending.

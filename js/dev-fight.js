@@ -79,7 +79,7 @@
    into our canvas engine. HIGH/LOW/GRAB tells, true dash
    avoid distinct from parry, directional/held combo routes
    with input buffer/cancels, blocker/grabber/rusher/armor
-   variants, baton prop pickup/throw, wall splat + ground
+   variants, wall splat + ground
    bounce, focus partial spend, Runner structure UI/recovery,
    tutorial steps, grab vs takedown split. Existing poses /
    procedural only - no new art. Buttons unchanged. */
@@ -139,8 +139,7 @@
       heavyPunch:52,heavyKick:56}};
   /* v194 arena-only combat layer. */
   var ARENA_COMBAT={avoidFocus:14,avoidStructure:20,buffer:.20,
-    focusSpend:50,weaponDmg:5,weaponRange:28,weaponStructure:12,
-    weaponDurability:6,wallDmg:8,groundBounceVz:300,
+    focusSpend:50,wallDmg:8,groundBounceVz:300,
     structureDecayDelay:.6,structureDecay:24,takedownDur:.72};
   /* MUGEN-style frame data: startup/active/recovery seconds +
      hitstop. Moves below are the source; this table is the
@@ -468,23 +467,17 @@
       autoStats:{taps:0,strikes:0,parries:0,approaches:0},
       flowLearned:opts.flowLearned===true||opts.flow===true,
       flowStats:{parries:0,breaks:0,takedowns:0,switches:0,
-        envThrows:0,guardBreaks:0,avoids:0,weaponHits:0,
-        weaponThrows:0,wallHits:0,groundHits:0,focusSpends:0,
+        envThrows:0,guardBreaks:0,avoids:0,wallHits:0,groundHits:0,focusSpends:0,
         routes:0,buffered:0},
       arenaCombat:!opts.board4&&!opts.rooftop,
       stateLog:[],tutorialStep:0,
-      props:(!opts.board4&&!opts.rooftop)?[
-        {id:'baton1',kind:'baton',x:430,y:464,state:'ground',
-         vx:0,vz:0,z:0,hitIds:{}},
-        {id:'baton2',kind:'baton',x:850,y:404,state:'ground',
-         vx:0,vz:0,z:0,hitIds:{}}]:[],
       player:{x:640,y:438,z:0,vx:0,vz:0,face:1,hp:100,maxHp:100,
         mode:'free',t:0,attack:null,buffer:null,combo:0,comboT:0,
         heldId:null,holdT:0,invuln:0,blocking:false,blockT:0,
         moving:false,pose:'idle',
         /* combat-pass state: focus meter, dash cooldown */
         focus:0,dashCd:0,parryT:0,structure:0,structureT:0,
-        weapon:null,bufferAction:null,bufferT:0,avoidT:0,
+        bufferAction:null,bufferT:0,avoidT:0,
         lastHitId:null}};
     S.mode='fight';S.board4=null;S.npcs=[];S.roof=null;
     if(opts.rooftop){
@@ -946,56 +939,7 @@
     else if(name==='kick'&&opts.dir===-1){m.name='sweep';
       m.pose='kick';m.dur=.46;m.hitAt=.14;m.hitEnd=.28;m.cancelAt=.46;
       m.dmg=12;m.range=104;m.knockdown=true;S.flowStats.routes++;}
-    if(p.weapon&&name==='punch'){
-      m.range+=ARENA_COMBAT.weaponRange;m.dmg+=ARENA_COMBAT.weaponDmg;
-      m.weapon=true;}
     return m;
-  }
-  function nearProp(S){
-    if(!arenaOnly(S))return null;var p=S.player,best=null;
-    (S.props||[]).forEach(function(pr){
-      if(pr.state!=='ground')return;
-      if(Math.abs(pr.x-p.x)<=70&&Math.abs(pr.y-p.y)<=42)best=pr;});
-    return best;
-  }
-  function pickupWeapon(S){
-    var pr=nearProp(S),p=S.player;
-    if(!pr)return flowBanner(S,'NO PROP IN REACH — GRAB AN ENFORCER');
-    pr.state='held';p.weapon={kind:pr.kind,id:pr.id,
-      durability:ARENA_COMBAT.weaponDurability};
-    S.banner='BATON — PUNCH REACHES FURTHER · GRAB THROWS IT';
-    S.bannerT=1.2;ev(S,'pickup',p.x,p.y-120);
-    updatePoses(S);return true;
-  }
-  function throwWeapon(S){
-    var p=S.player;if(!p.weapon)return false;
-    var pr=null;(S.props||[]).forEach(function(x){
-      if(x.id===p.weapon.id)pr=x;});
-    if(!pr){p.weapon=null;return false;}
-    pr.state='thrown';pr.x=p.x+p.face*40;pr.y=p.y;pr.z=90;
-    pr.vx=p.face*620;pr.vz=120;pr.hitIds={};
-    p.weapon=null;p.mode='throw';p.t=.30;
-    S.flowStats.weaponThrows++;
-    S.banner='BATON THROWN';S.bannerT=.8;
-    ev(S,'weaponThrow',pr.x,pr.y-100,{dir:p.face,heavy:true});
-    updatePoses(S);return true;
-  }
-  function updateProps(S,dt){
-    if(!arenaOnly(S))return;
-    (S.props||[]).forEach(function(pr){
-      if(pr.state!=='thrown')return;
-      pr.x+=pr.vx*dt;pr.z+=pr.vz*dt;pr.vz-=GRAV*dt;
-      S.enemies.forEach(function(e){
-        if(pr.hitIds[e.id]||!vulnerable(e))return;
-        if(Math.abs(e.x-pr.x)<46&&Math.abs(e.y-pr.y)<=36){
-          pr.hitIds[e.id]=true;
-          hurtEnemy(S,e,13,{dir:pr.vx<0?-1:1,knockback:320,
-            knockdown:true,byPlayer:true,heavy:true,structure:34,
-            attack:'kick'});}});
-      if(pr.z<=0||pr.x<=ARENA.minX||pr.x>=ARENA.maxX){
-        pr.state='ground';pr.z=0;pr.vx=0;
-        pr.x=clamp(pr.x,ARENA.minX+20,ARENA.maxX-20);}
-    });
   }
   function simAllowed(S){
     return canUse()||(S&&((S.rooftop&&rooftopUnlocked())||
@@ -1101,10 +1045,8 @@
         p.combo=0;p.comboT=0;
         return startAttack(S,routeMove(S,name,opts));}
       if(name==='kick'){p.combo=0;p.comboT=0;
-        return startAttack(S,arenaOnly(S)&&p.weapon?KICK:KICK);}
+        return startAttack(S,KICK);}
       var n=p.comboT>0&&p.combo>=1&&p.combo<3?p.combo+1:1;
-      if(arenaOnly(S)&&p.weapon&&n===1)
-        return startAttack(S,routeMove(S,'punch',{}));
       return startAttack(S,PUNCHES[n]);
     }
     if(name==='jump'){
@@ -1138,11 +1080,8 @@
         if(d<bestD){bestD=d;best=e;}
       });
       if(!best){
-        if(arenaOnly(S)&&nearProp(S)&&!p.weapon)
-          return pickupWeapon(S);
-        if(arenaOnly(S)&&p.weapon)return throwWeapon(S);
         if(arenaOnly(S))return flowBanner(S,
-          'GRAB NEEDS THEM CLOSE + SAME LANE — OR A PROP AT YOUR FEET');
+          'GRAB NEEDS THEM CLOSE + SAME LANE');
         return false;}
       p.mode='holding';p.heldId=best.id;p.holdT=2.6;
       if(arenaOnly(S)){S.banner='GRABBED — PUNCH/KICK THROWS HIM';
@@ -1188,16 +1127,6 @@
       var dx=(e.x-p.x)*p.face;
       if(dx<-14||dx>a.range||Math.abs(e.y-p.y)>a.lane)return;
       a.hitIds[e.id]=true;
-      if(arenaOnly(S)&&a.weapon&&p.weapon){
-        S.flowStats.weaponHits++;
-        if(--p.weapon.durability<=0){
-          (S.props||[]).forEach(function(pr){
-            if(pr.id===p.weapon.id){pr.state='ground';
-              pr.x=clamp(e.x+p.face*60,ARENA.minX,ARENA.maxX);
-              pr.y=e.y;}});
-          p.weapon=null;S.banner='BATON DOWN — GRAB IT AGAIN';
-          S.bannerT=.9;ev(S,'weaponDrop',e.x,e.y-100);
-        }}
       var isJuggle=!a.downPummel&&e.z>20;
       p.lastHitId=e.id;
       hurtEnemy(S,e,a.dmg,{dir:p.face,
@@ -1712,7 +1641,6 @@
     var kdBefore=S.knockdowns;
     input=autoControl(S,dt,input);
     updatePlayer(S,dt,input);
-    updateProps(S,dt);
     if(arenaOnly(S)){
       S.tutorialStep=S.flowStats.takedowns>0?5:
         S.flowStats.breaks>0?4:S.flowStats.avoids>0?3:
@@ -2047,7 +1975,7 @@
         'XTRIX ARTS unlocks after Board 4 — basic fight here'):
       'ARENA COMBAT: HIGH = tap BLOCK to parry · LOW/GRAB = flick dash to AVOID (GRAB is unblockable) · '+
       'hold PUNCH/KICK = heavy · push toward/away + PUNCH = palm/elbow · tap during a hit to buffer the next · '+
-      'GRAB a baton prop, PUNCH with it, GRAB throws it · FOCUS 50 = BURST · structure recovers when not blocking');
+      'FOCUS 50 = BURST · structure recovers when not blocking');
     wrap.appendChild(hint);
     var legend=el('div','df-legend',rooftop?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
@@ -2421,15 +2349,7 @@
           U.touch.hack=false;contextBtn.classList.remove('held');});});
     }
     else if(!rooftop)bindTap(contextBtn,function(){
-      var pp=U.S.player;
-      var near=(U.S.props||[]).some(function(pr){
-        return pr.state==='ground'&&Math.abs(pr.x-pp.x)<=70&&
-          Math.abs(pr.y-pp.y)<=42;});
-      if(near&&!pp.weapon)doAction('grab');
-      else if(pp.weapon&&pp.focus<ARENA_COMBAT.focusSpend)
-        doAction('grab');
-      else doAction('burst');
-      paintHud(U);});
+      doAction('burst');paintHud(U);});
     function flashBtn(b){
       b.classList.add('tap-flash');
       if(root.setTimeout)root.setTimeout(function(){
@@ -2593,7 +2513,7 @@
       launch:'deny',hack:'success',agent:'caught',phone:'warn',
       parry:'click',structureBreak:'warn',takedown:'hide',
       envThrow:'throwFx',guardBreak:'caught',flowSwitch:'click',
-      avoid:'click',pickup:'click',weaponThrow:'throwFx',
+      avoid:'click',
       wallHit:'hide',groundBounce:'hide',enemyBlock:'click',
       timebonus:'click'};
     U.S.events.splice(0).forEach(function(e){
@@ -2741,13 +2661,9 @@
         !near&&S.board4&&S.board4.decoys<=0);
     }
     if(U.arena&&U.contextBtn){
-      var nearProp=(S.props||[]).some(function(pr){
-        return pr.state==='ground'&&Math.abs(pr.x-p.x)<=70&&
-          Math.abs(pr.y-p.y)<=42;});
       var ctxReady=p.focus>=ARENA_COMBAT.focusSpend;
-      U.contextBtn.style.display=(ctxReady||nearProp||p.weapon)?'':'none';
-      U.contextBtn.textContent=nearProp&&!p.weapon?'PICK UP BATON':
-        p.weapon&&!ctxReady?'THROW BATON':'BURST! ('+
+      U.contextBtn.style.display=ctxReady?'':'none';
+      U.contextBtn.textContent='BURST! ('+
           Math.floor(p.focus)+')';
       U.contextBtn.classList.toggle('ready',true);
     }
@@ -2777,7 +2693,7 @@
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':
       U.arena?(['','1 PARRY A HIGH','2 DASH-AVOID LOW/GRAB',
-        '3 BREAK STRUCTURE','4 TAKEDOWN','5 BATON + FOCUS BURST']
+        '3 BREAK STRUCTURE','4 TAKEDOWN','5 FOCUS BURST']
         [S.tutorialStep||1]||''):'';
   }
   /* Board 1's resizeGame: full stage, DPR capped at 2, no letterbox */
@@ -3151,22 +3067,6 @@
           g.fillStyle='rgba(70,255,122,.06)';
           g.fillRect(px+fx+40,60,150,ARENA.horizon-60);}
         g.restore();}}
-    if(S.arenaCombat)(S.props||[]).forEach(function(pr){
-      if(pr.state==='held')return;
-      g.save();
-      g.fillStyle='rgba(0,0,0,.5)';
-      g.beginPath();g.ellipse(pr.x,pr.y+4,30,7,0,0,7);g.fill();
-      g.translate(pr.x,pr.y-(pr.z||0)-8);
-      g.rotate(pr.state==='thrown'?S.time*14:-.5);
-      g.strokeStyle='#ffd24a';g.lineWidth=7;g.lineCap='round';
-      g.beginPath();g.moveTo(-24,0);g.lineTo(24,0);g.stroke();
-      g.restore();
-      if(pr.state==='ground'&&Math.abs(pr.x-S.player.x)<=90){
-        g.font='700 14px Rajdhani,system-ui,sans-serif';
-        g.textAlign='center';g.fillStyle='#ffd24a';
-        g.fillText('BATON — GRAB',pr.x,pr.y-34);
-      }
-    });
     S.enemies.map(function(e){return {o:e,p:false};})
       .concat([{o:S.player,p:true}])
       .sort(function(a,b){return a.o.y-b.o.y;})

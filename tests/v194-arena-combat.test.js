@@ -20,9 +20,9 @@ T('frame data table',F.frameData('punch1').startup===.09&&
 let {S,p,e}=duel();
 T('arena combat on, variants assigned',S.arenaCombat&&e.role==='blocker');
 const S4=F.create({art:null,board4:true});
-T('board4 no arena combat/props',!S4.arenaCombat&&S4.props.length===0);
+T('board4 no arena combat/props',!S4.arenaCombat&&!S4.props);
 const S5=F.create({art:null,rooftop:true});
-T('board5 no arena combat/props',!S5.arenaCombat&&S5.props.length===0);
+T('board5 no arena combat/props',!S5.arenaCombat&&!S5.props);
 /* directional + held routes */
 ({S,p,e}=duel());F.action(S,'punch',{dir:1});
 T('forward punch = palm route',p.attack.name==='palm'&&p.attack.range>98);
@@ -54,13 +54,13 @@ T('blocker chips second light',afterFirst-e.hp<=1&&
 ({S,p,e}=duel());e.role='armor';e.structureMax=150;
 F.action(S,'kick');run(S,.6);
 T('armor soaks kick',200-e.hp<=8);
-/* weapon pickup/use/throw */
-({S,p,e}=duel());p.x=430;p.y=464;e.x=900;
-T('grab picks baton',F.action(S,'grab')&&p.weapon&&p.weapon.kind==='baton');
-e.x=560;e.y=464;p.face=1;F.action(S,'punch');run(S,.4);
-T('baton punch hits further',S.flowStats.weaponHits>=1&&e.hp<200);
-run(S,.4);T('grab throws baton',F.action(S,'grab')&&!p.weapon&&
-  S.flowStats.weaponThrows===1);
+/* v197: baton removed (D.L.) */
+({S,p,e}=duel());e.x=1100;
+T('no baton props spawn',!S.props&&!p.weapon);
+T('grab whiff = banner, no pickup',F.action(S,'grab')===false&&
+  /GRAB NEEDS THEM CLOSE/.test(S.banner)&&!p.weapon);
+const dfSrc=fs.readFileSync(path.join(R,'js/dev-fight.js'),'utf8');
+T('no baton code left',!/baton/i.test(dfSrc));
 /* focus partial spend */
 ({S,p,e}=duel());p.focus=60;e.x=700;
 T('burst at 50 spends 50',F.action(S,'burst')&&p.focus===10&&
@@ -93,9 +93,9 @@ T('grab whiff feedback',F.action(S,'grab')===false&&/GRAB NEEDS/.test(S.banner))
 const idx=fs.readFileSync(path.join(R,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(R,'sw.js'),'utf8');
 const df=fs.readFileSync(path.join(R,'js/dev-fight.js'),'utf8');
-T('v194 version/cache',idx.includes('VERSION v194')&&
-  sw.includes('jack-in-v194')&&idx.includes('?v=194'));
-T('structure UI + tells drawn',df.includes('df-structure')&&
-  df.includes("o.tell||'!'")&&df.includes('BATON — GRAB'));
+T('v197 version/cache',idx.includes('VERSION v197')&&
+  sw.includes('jack-in-v197')&&idx.includes('?v=197'));
+T('structure UI + tells drawn',df.includes('structure')&&
+  df.includes('e.tell')&&!df.includes('BATON'));
 console.log('v194 arena combat: '+pass+'/'+(pass+fail.length));
 if(fail.length){console.log('FAIL:',fail.join(' | '));process.exit(1);}

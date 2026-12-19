@@ -2036,3 +2036,12 @@ baked in. Old moon/board5-art wash removed; skyline
 sprites kept as load fallback. Roof deck/props/physics/
 controls unchanged. Tests v196 12/12. Phone verdict:
 background read vs reference, parallax feel.
+
+## v197 - 2026-12-19 - Baton removed from arena (Cliff)
+D.L.: "Remove baton" (lean reminded, Cliff anyway). Built on
+Bruno v196 Board 5 background, preserved. DEV arena: baton
+spawn/pickup/throw/durability/draw/tutorial/hint refs removed,
+context button BURST only again. Rest of v194 combat kept:
+tells/avoid/routes/variants/wall/ground/focus/structure.
+Tests: arena combat 30/30 (no-baton asserts added).
+Phone verdict: arena has no baton, BURST context only.
