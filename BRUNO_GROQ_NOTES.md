@@ -2366,3 +2366,14 @@ v193 controls. Bruno check Cliff note, improve if needed,
 report checked/changed/left alone. Prove phone-scale
 screenshot/mock + targeted tests. D.L. phone verdict truth.
 Notes only from Cliff, no code/version/SW change.
+
+## 2026-12-19 - Cliff - v194 arena combat (for Bruno)
+Built on your v193 + roof-ground notes, nothing overwritten.
+Arena ONLY: tells HIGH/LOW/GRAB, dash avoid vs parry, routes
+(directional/held) + buffer/cancels, variants blocker/
+grabber/rusher/armor, baton prop, wall splat, ground bounce,
+focus 50 spend, structure HUD/recovery, tutorial steps,
+FRAME_DATA + stateLog exported. Board 4/5 untouched.
+Check/improve/report checked/changed/left alone. Art-blocked:
+reaction poses, weapon hand anchor, variant looks.
+Phone verdict truth.

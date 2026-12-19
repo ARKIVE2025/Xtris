@@ -1987,3 +1987,26 @@ v193 controls. Bruno check Cliff note, improve if needed,
 report checked/changed/left alone. Prove phone-scale
 screenshot/mock + targeted tests. D.L. phone verdict truth.
 Notes only from Cliff, no code/version/SW change.
+
+## v194 - 2026-12-19 - Arena combat upgrade (Cliff)
+D.L. chose Cliff build after lean reminder. DEV test arena
+ONLY, Board 4/5 + FLOW-after-Board-4 + v193 buttons preserved.
+Pulled OpenBOR roles/lanes, Godot state log, MUGEN frame data
+into canvas engine, existing poses/procedural, no new art:
+HIGH/LOW/GRAB tells, dash AVOID distinct from parry (GRAB
+unblockable, LOW block chips structure), directional palm/
+elbow/sweep/knee + held heavy routes, input buffer/cancels,
+blocker/grabber/rusher/armor variants, baton prop pickup/
+punch/throw (context PICK UP/THROW/BURST), wall splat,
+ground-kick bounce, FOCUS 50 partial BURST spend, Runner
+structure HUD bar + faster recovery not blocking, tutorial
+steps in HUD, grab vs takedown split (banner/zoom/hitstop/
+haptic), every-tap feedback. FRAME_DATA exported.
+Tests: v194 arena combat 30/30; dev-fight suite ran to
+missing-art asset read in partial copy (fight-art/flow-art/
+board4 sprites-data too large to fetch here), no failures
+before that point. Gate entry code untouched.
+Art-blocked left: true parry/avoid/BROKEN/takedown/guard-break
+poses, weapon hand-anchor art, enemy variant looks (labels/
+behavior only), Agent fight. Phone verdict: tells readable,
+avoid timing, hold vs tap, baton, structure bar.
