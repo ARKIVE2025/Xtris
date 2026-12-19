@@ -2869,3 +2869,18 @@ Back-kick fallback variant deleted from dev-fight draw: enemy
 behind = normal front high-kick, knee/sweep kept, no
 back-kick frame ever selected. Do not reintroduce either.
 v222, tests 56/56 + v221 68/68, phone verdict decides.
+
+## 2026-12-19 - Cliff - v223 Flow enforcer1 punch
+Bruno: D.L. generated enforcer1 punch in Google Flow —
+full head-to-boots, no crop, so extended punch is back.
+Sheet assets/kling-frames/enforcer1-flow-punch.webp.b64
+(398x360, standing 340, feet bottom-center, lazy, skin
+recolored darker brown to match original). klingFor:
+enforcer1 punch windup 0-3 / attack 4-6 / recover 7-9;
+enforcer2 punch still v221 guard+lunge, kick 5-9, x.92
+size and back-kick removal kept. Do not reintroduce
+cropped Kling punch frames. Flow fixes framing where
+Kling cropped: enforcer2 punch/hurt + male block-parry
+are the remaining cropped sets if D.L. generates Flow
+clips for them. v223, tests 39/39+68/68+56/56, phone
+verdict decides.

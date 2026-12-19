@@ -1957,7 +1957,7 @@
       var klist=[kg+'-punch',kg+'-kick',kg+'-block-parry',
         kg+'-grab-throw',kg+'-takedown',kg+'-hurt-down-getup',
         kg+'-landing-roll','enforcer1-punch-kick','enforcer1-hurt-broken',
-        'enforcer1-walk','enforcer2-punch-kick','enforcer2-hurt-broken',
+        'enforcer1-walk','enforcer1-flow-punch','enforcer2-punch-kick','enforcer2-hurt-broken',
         'enforcer2-walk','agent-transform','agent-grab'];
       if(kg==='male')klist.push('male-hurt-reaction');
       root.XtrixKling.preload(klist);
@@ -3283,14 +3283,26 @@
       return {name:e+'-hurt-broken',anchor:.5,
         frame:e==='enforcer2'?(o.mode==='air'?2:3):6};
     if(o.mode==='windup'||o.mode==='attack'||o.mode==='recover'){
-      /* v221: punch halves are leg-cropped close-ups, dropped.
-         Punch = full-body guard frames 5,6,9 with lunge pose in
-         drawFighter; kick = full-body 7,8. Legs always visible. */
+      /* v223 D.L. Google Flow test: enforcer1 punch clip is
+         full head-to-boots every frame, so the real extended
+         punch is back (skin recolored to original darker brown,
+         magenta keyed, sheet enforcer1-flow-punch 398x360).
+         Frames: 0-3 guard/coil, 4 strike blur, 5-6 extended,
+         7 retract, 8-9 guard. Enforcer2 punch stays v221
+         guard+lunge (its Kling punch is leg-cropped); kick =
+         full-body punch-kick 5-9. Legs always visible. */
       var kick=o.attackName==='kick';
       var pr2=o.mode==='windup'?(o.modeDur?1-o.t/o.modeDur:0)*.4:
         o.mode==='attack'?.4+(o.modeDur?1-o.t/o.modeDur:0)*.4:.85;
       if(kick)return {name:e+'-punch-kick',anchor:.5,
         frame:ff(pr2,5,9)};
+      if(e==='enforcer1'){
+        var mp=o.modeDur?clamp(1-o.t/o.modeDur,0,1):0;
+        var fr=o.mode==='windup'?[0,1,2,3][Math.min(3,Math.floor(mp*4))]:
+          o.mode==='attack'?[4,5,5,6][Math.min(3,Math.floor(mp*4))]:
+          [7,8,9][Math.min(2,Math.floor(mp*3))];
+        return {name:'enforcer1-flow-punch',anchor:.5,frame:fr};
+      }
       return {name:e+'-punch-kick',anchor:.5,
         frame:[5,5,6,6,9][Math.min(4,Math.floor(pr2*5))]};
     }

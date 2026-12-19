@@ -2547,3 +2547,31 @@ queries/lazy v222. Tests tests/v222-enforcer-backkick.test.js
 56/56 + v221 68/68. Phone verdict required: enforcer size vs
 Runner, kick with enemy behind, legs/feet arena/Board 4/5.
 Not fixed until D.L. confirms on phone.
+
+## 2026-12-19 - Cliff - v223 Flow enforcer1 punch
+D.L. tested Google Flow for the NPC body cut-off issue and
+chose: "Cliff recolor + wire Flow enforcer punch anyway."
+Flow clip framing is clean: full head-to-boots every frame
+with margin, extended punch pose, outfit navy/grey/orange
+correct; skin was too light vs original Enforcer 1.
+Extracted 10 frames (guard/coil, strike blur, extended x2,
+retract, guard), magenta keyed true alpha + despill, skin
+only recolored to original darker brown (outfit/beard/
+shading preserved, contact sheet inspected), packed same
+sheet format 398x360 cells, standing 340, feet anchor
+bottom-center: assets/kling-frames/enforcer1-flow-punch.webp.b64
+(~175KB webp, lazy per-action, never precached). Wired as
+Enforcer 1 punch arena/Board 4/Board 5, replacing the v221
+guard+lunge workaround; windup frames 0-3, attack 4-6,
+recover 7-9. Enforcer2 punch stays guard+lunge (Kling
+punch still leg-cropped), kick unchanged full-body 5-9,
+enforcer x.92 under Runner kept, feet sole on floor,
+back-kick stays removed, cropped frames stay dropped.
+Version/SW/queries/lazy v223 (index kling query v220->v223).
+Tests tests/v223-flow-punch.test.js 39/39 + v221 68/68 +
+v222 56/56; v220 suite stale-failing pre-existing.
+Phone verdict required: enforcer1 punch extension/size/skin,
+legs/feet arena/Board 4/Board 5. Not fixed until D.L.
+confirms on phone. Flow route proven for full-body NPC
+clips: enforcer2 punch/hurt and male block are next
+candidates if D.L. generates them.

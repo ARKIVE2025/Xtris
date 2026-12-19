@@ -1,4 +1,4 @@
-/* Kling character frames (v221 size/legs: full-body frames only): lazy per-action loader.
+/* Kling character frames (v223 Flow enforcer1 punch; v221 full-body only): lazy per-action loader.
    Sheets live in assets/kling-frames/*.webp.b64 (base64 WebP,
    5x2 row-major, cell height 360, standing ~340, feet anchor
    bottom-center). Nothing here is precached: a sheet is fetched
@@ -16,7 +16,7 @@
     'enforcer1-hurt-broken':463,'enforcer2-punch-kick':356,
     'enforcer2-hurt-broken':392,'agent-transform':274,'agent-grab':440,
     'npc-walk':168,'female-grab-throw':621,'male-grab-throw':552,
-    'enforcer1-walk':225,'enforcer2-walk':185,'female-landing-roll':402,
+    'enforcer1-walk':225,'enforcer1-flow-punch':398,'enforcer2-walk':185,'female-landing-roll':402,
     'male-landing-roll':571,'illusion-reveal':552};
   /* v219/v220 D.L.: NPC size jumps on contact hits; gameplay
      video Board 4 enforcer hurt/juggle giant, kneeling small
@@ -79,7 +79,7 @@
     if(typeof root.fetch!=='function'||typeof root.Image!=='function'){
       entry.failed=true;return entry;
     }
-    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=222')
+    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=223')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
       .then(function(b64){
         var bin=root.atob(b64.replace(/\s+/g,''));

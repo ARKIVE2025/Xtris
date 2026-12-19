@@ -1,5 +1,5 @@
 "use strict";
-/* v222: D.L. v221 verdict — enforcer still slightly too big;
+/* v223: D.L. v221 verdict — enforcer still slightly too big;
    player back-kick sprite removed from action (never worked). */
 const fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..')+'/';
@@ -36,10 +36,10 @@ ok(df.includes("'sweep'"),'sweep kept');
 /* kick damage/range/timing untouched markers */
 ok(df.includes("m.name='knee'"),'knee route kept');
 ok(df.includes("m.name='sweep'"),'sweep route kept');
-ok(read('index.html').includes('VERSION v222'),'index v222');
-ok(read('sw.js').includes('jack-in-v222'),'sw v222');
-ok(read('js/kling-frames.js').includes('?v=222'),'kling lazy v222');
-ok(read('js/main.js').includes('dev-fight.js?v=222'),'main lazy v222');
-ok(read('js/devtools.js').includes('dev-fight.js?v=222'),'devtools lazy v222');
-console.log((n-f)+'/'+n+' v222-enforcer-backkick');
+ok(read('index.html').includes('VERSION v223'),'index v223');
+ok(read('sw.js').includes('jack-in-v223'),'sw v223');
+ok(read('js/kling-frames.js').includes('?v=223'),'kling lazy v223');
+ok(read('js/main.js').includes('dev-fight.js?v=223'),'main lazy v223');
+ok(read('js/devtools.js').includes('dev-fight.js?v=223'),'devtools lazy v223');
+console.log((n-f)+'/'+n+' v223-enforcer-backkick');
 process.exit(f?1:0);
