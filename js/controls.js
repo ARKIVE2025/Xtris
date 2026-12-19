@@ -8,7 +8,7 @@
     keys[e.code]=true;
     if(gameRunning){
       if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0)e.preventDefault();
-      /* Down/S is lane-down now (fight controller); H hides. */
+      /* Board 1 left/right only: Up/Down/W/S do not move; H hides. */
       if(e.code==='KeyH'&&!e.repeat)toggleHide();
       if(e.code==='KeyF'&&!e.repeat)throwDecoy();
       if((e.code==='KeyC'||e.code==='KeyV')&&!e.repeat)toggleCodeVision();
@@ -44,7 +44,7 @@
     if(z&&window.XtrixMove)window.__mcJoy=XtrixMove.attach(z,{
       onVector:function(x,y){touch.jx=x;touch.jy=y;},
       onDash:function(x,y){if(gameRunning&&P&&!P.hidden&&!transition)
-        withEngine(function(S){E.dashPlayer(S,x,y);});}});})();
+        if(x)withEngine(function(S){E.dashPlayer(S,x,0);});}});})();
   function bindTap(el,fn){
     if(!el)return;
     var lastDown=0;

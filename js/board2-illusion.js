@@ -677,7 +677,7 @@
     bindHold(tS,'s');bindHold(tSpr,'spr');
     if(root.XtrixMove)XtrixMove.attach(tJoy,{
       onVector:function(x,y){touch.jx=x;touch.jy=y;},
-      onDash:function(x,y){if(!paused&&S.phase==='run'&&E())E().dashPlayer(S,x,y);}});
+      onDash:function(x,y){if(x&&!paused&&S.phase==='run'&&E())E().dashPlayer(S,x,0);}});
     bindTap(tH,function(){if(!paused){toggleHide(S);drainEvents();paintHud();}});
     bindTap(tT,function(){if(!paused){throwDecoy(S);drainEvents();paintHud();}});
     bindTap(tC,function(){if(!paused){toggleCode(S);drainEvents();paintHud();}});
@@ -715,12 +715,11 @@
       root.addEventListener('blur',clearInput);
     }
     function readInput(){
+      /* Illusion plays as Board 1: left/right only (D.L.). */
       var mv=0,my=0;
       if(keys.ArrowLeft||keys.KeyA)mv-=1;
       if(keys.ArrowRight||keys.KeyD)mv+=1;
-      if(keys.ArrowUp||keys.KeyW)my-=1;
-      if(keys.ArrowDown||keys.KeyS)my+=1;
-      if(!mv&&!my){mv=touch.jx||0;my=touch.jy||0;}
+      if(!mv)mv=touch.jx||0;
       return {mv:mv,my:my,sprint:!!(keys.ShiftLeft||keys.ShiftRight||touch.spr),
         search:!!(keys.KeyE||touch.s)};
     }

@@ -2822,3 +2822,9 @@ downed length matches standing height beside enforcers. v216.
 - Bruno: check/improve, report checked/changed/left alone.
   D.L. phone verdict required: controller feel, lane dodge vs
   Agent, interact reach, Board 5 jump unchanged.
+
+## 2026-12-19 - Bruno - v218 Board 1 left/right only
+Cliff: reviewed your v217 controller. Good everywhere except
+D.L.: Board 1 is left/right only, no up/down walking. Locked
+Board 1 + illusion horizontal (stick, WASD/arrows, dash);
+Board 3/fight lanes kept. v218, test v218-board1-leftright.

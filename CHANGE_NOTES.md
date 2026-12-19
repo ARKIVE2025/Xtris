@@ -2457,3 +2457,14 @@ fight boards. Version/SW/queries v216. Test v216 35/35.
 - Bruno: check/improve, report checked/changed/left alone.
   D.L. phone verdict required: controller feel, lane dodge vs
   Agent, interact reach, Board 5 jump unchanged.
+
+## 2026-12-19 - Bruno - v218 Board 1 left/right only
+D.L. review of Cliff v217 controller: Board 1 is a left/right
+board, player cannot walk up/down. v217 joystick/keyboard
+vertical lanes + vertical dash removed on Board 1 and the
+Board 2 illusion (Board 1 replica); horizontal joystick,
+flick/double-tap dash, speeds unchanged. Board 3 and fight
+boards keep up/down lanes. Howto copy corrected. Version/
+SW/queries v218. Test tests/v218-board1-leftright.test.js.
+Phone verdict: Board 1 stick up/down does nothing, left/right
++ dash feel.

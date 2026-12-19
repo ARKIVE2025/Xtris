@@ -427,12 +427,13 @@
       }return;}
     updateCodeVision(dt);checkTraceMsgs();checkAdvice();
     if(termResultT>0){termResultT-=dt;if(termResultT<=0)paintTerminal(null);}
+    /* Board 1 is left/right only (D.L. Dec 19): joystick and
+       keyboard vertical input never moves the player up/down;
+       laneY stays on the player line. Dash is horizontal too. */
     var mv=0,my=0;
     if(keys.ArrowLeft||keys.KeyA)mv-=1;
     if(keys.ArrowRight||keys.KeyD)mv+=1;
-    if(keys.ArrowUp||keys.KeyW)my-=1;
-    if(keys.ArrowDown||keys.KeyS)my+=1;
-    if(!mv&&!my){mv=touch.jx||0;my=touch.jy||0;}
+    if(!mv)mv=touch.jx||0;
     if(P.hidden&&(mv!==0||my!==0))unhide();
     P.moving=((mv!==0||my!==0||(P.dashT||0)>0)&&!P.hidden);
     P.sprinting=P.moving&&(keys.ShiftLeft||keys.ShiftRight||touch.spr);
