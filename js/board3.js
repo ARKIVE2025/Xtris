@@ -89,11 +89,18 @@
     try{var de=doc.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
       if(rf&&!doc.fullscreenElement){var p=rf.call(de);if(p&&p.catch)p.catch(function(){});}}catch(e){}
   }
+  var act3Shown=false;
   function open(){
     /* v133: normal entry clears DEV protection */
     if(root.XtrixDevTest&&XtrixDevTest.clearProtection)XtrixDevTest.clearProtection();
     if(!unlocked())return;
-    showBox();hub();
+    showBox();
+    /* Act 3 start (D.L. Dec 19): story comic strip + XTRIX
+       LOADING once per session, no level hints; then the hub. */
+    if(!act3Shown&&root.XtrixComic&&XtrixComic.playAct3){
+      act3Shown=true;hub();
+      XtrixComic.playAct3(function(){});
+    }else hub();
   }
   function close(){
     stopTimer();if(typeof stopRun==='function')stopRun();state=null;root.XTRIX_BOARD=1;
@@ -182,16 +189,12 @@
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k','ACT 3 — THE SWITCHBOARD'));
     c.appendChild(el('h2','','The lines are damaged.'));
-    c.appendChild(el('p','b3-dim','The hotel lines are down. Behind every maintenance door, a switchboard. Patch each incoming call to the correct jack before it drops. Wrong jack: spark, time lost. Two of the people on every floor are Agents, closing from opposite sides — CODE VISION shows both hosts.'));
+    /* No level hints (D.L. Dec 19): story carries it. */
     var done=linesDone(),need=nextFloorNeeded();
-    c.appendChild(el('p','b3-dim','Line chain: '+FLOORS.map(function(f){
-      return (done.indexOf(f.id)>=0?'✓':'○')+' Floor '+f.id;}).join(' → ')+
-      (need===0?' — all lines match. The phone can ring.':
-       ' — connect Floor '+need+' next, in order. The end phone exits each patched floor; it rings to jack out once all match.')));
     FLOORS.forEach(function(f){
       var locked=f.id!==need&&done.indexOf(f.id)<0;
       var b=el('button','b3-floor',
-        (locked?'🔒 ':'')+f.name+'  ·  '+f.need+' calls  ·  '+f.time+'s'+
+        (locked?'🔒 ':'')+f.name+
         (done.indexOf(f.id)>=0?'  ✓ lines connected':''));
       b.disabled=locked;
       b.addEventListener('click',function(){door(f);});
@@ -235,7 +238,7 @@
         sprinting:run.sprinting,phase:run.step},
       agent:run.agent,agents:run.agents,agentCount:2,people:run.npcs,hides:run.grates,
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
-      throws:run.decoys,code:{on:run.codeOn,charge:run.codeCharge},
+      throws:run.decoys,scrambleT:run.scrambleT||0,code:{on:run.codeOn,charge:run.codeCharge},
       working:run.hacking,
       /* Test protection only, never Freed standing: the engine's
          freed flag is what makes him unable to touch you (it also
@@ -252,15 +255,17 @@
         else if(name==='agent'){run.msg=both?'⚠ AGENTS — BOTH SIDES':'⚠ AGENT';sfx('warn');}
         else if(name==='heard')run.msg='⚠ HEARD YOU — CHECK BACK';
         else if(name==='out')run.msg='AGENT OUT';
-        else if(name==='trapped'){run.msg='TRAPPED — 4.5s';sfx('success');}
-        else if(name==='bait')run.msg='BAIT TAKEN';
+        else if(name==='trapped'){run.msg='FEEDBACK LOOP — 4.5s';sfx('success');}
+        else if(name==='bait')run.msg='FALSE SIGNAL SPENT';
         else if(name==='lost')run.msg='LOST YOU';
         else if(name==='intercept'){run.msg='⚠ AGENT AHEAD';sfx('warn');}
         else if(name==='found')run.msg='⚠ FOUND — RUN / HIDE';
-        else if(name==='noise')run.msg='NOISE';
-        else if(name==='pulled')run.msg='THEY TURN TO THE NOISE';
-        else if(name==='tooClose')run.msg='TOO CLOSE — DECOY NEEDS 150';
-        else if(name==='noDecoys')run.msg='NO DECOYS';
+        else if(name==='scrambled')run.msg='TRACE SCRAMBLED';
+        else if(name==='scrambleWeak')run.msg='WEAK SCRAMBLE — TOO CLOSE';
+        else if(name==='noise')run.msg='FALSE SIGNAL LIVE';
+        else if(name==='pulled')run.msg='LOCK BROKEN — FALSE SIGNAL';
+        else if(name==='tooClose')run.msg='TOO CLOSE — SCRAMBLER NEEDS 150';
+        else if(name==='noDecoys')run.msg='NO SCRAMBLERS';
         else if(name==='codeOn')run.msg='CODE VISION';
         else if(name==='codeRecharging')run.msg='CODE VISION RECHARGING';
         else if(name==='caught'){
@@ -274,7 +279,7 @@
     run.x=S.player.x;run.face=S.player.dir;run.hidden=S.player.hidden;
     run.moving=S.player.moving;run.sprinting=S.player.sprinting;
     run.agent=S.agent;run.agents=S.agents;run.trace=S.trace;run.hunted=S.hunted;
-    run.decoy=S.noise;run.proj=S.proj;run.decoys=S.throws;
+    run.decoy=S.noise;run.proj=S.proj;run.decoys=S.throws;run.scrambleT=S.scrambleT||0;
     run.codeOn=S.code.on;run.codeCharge=S.code.charge;
     run.dash=S.dash;run.cooldown=S.cooldown;run.sprintT=S.sprintT||0;
   }
@@ -406,7 +411,7 @@
            Board 3 only; starting 2/floor and refill rules stand. */
         var earned=Math.random()<1/3&&run.decoys<4;
         if(earned)run.decoys++;
-        if(earned&&window.XtrixOpVoice)XtrixOpVoice.speak('b3hackDecoy');run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 DECOY (◉'+run.decoys+')'
+        if(earned&&window.XtrixOpVoice)XtrixOpVoice.speak('b3hackDecoy');run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
                       :'HACKED ✓ TRACE CUT ✓';
         run.hackDoneT=run.t+1.6;
         if(root.XtrixSfx)XtrixSfx.play('success');
@@ -514,7 +519,7 @@
             '<button id="b3Spr" class="pill" aria-label="Run — hold">RUN</button>'+
             '<button id="b3S" class="pill" aria-label="Enter or hack — hold at a terminal">ENTER</button>'+
             '<button id="b3H" class="pill" aria-label="Hide or come out">HIDE</button>'+
-            '<button id="b3T" class="pill upgraded" aria-label="Throw upgraded decoy — traps him for 4.5 seconds">THROW+</button>'+
+            '<button id="b3T" class="pill upgraded" aria-label="Throw THROW+ trace scrambler — bigger Trace cut, feedback loop traps him 4.5 seconds">THROW+</button>'+
           '</div>'+
         '</div>'+
         '<div class="pause-menu b3-pauseMenu hidden" role="dialog" aria-label="Paused"><div class="pause-box">'+
@@ -562,8 +567,7 @@
     var tb=q('#b3T');
     if(tb){var up=!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));
       tb.textContent=up?'THROW+':'THROW';tb.classList.toggle('upgraded',up);
-      tb.setAttribute('aria-label',up?'Throw upgraded decoy — traps him for 4.5 seconds':
-        'Throw basic decoy — noise only');}
+      tb.setAttribute('aria-label',up?'Throw THROW+ trace scrambler — feedback loop 4.5 seconds':'Throw trace scrambler — cuts Trace, breaks his lock');}
     runUi.phone.addEventListener('pointerdown',function(e){
       e.preventDefault();if(window.XtrixOpVoice)XtrixOpVoice.stop();if(run)run.phoneOff=run.phoneKey;runUi.phone.classList.add('hidden');});
     q('#b3ExitBtn').addEventListener('click',hub);

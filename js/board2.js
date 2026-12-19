@@ -117,7 +117,7 @@
      hide bypass >=4s / Trace -35 / exit grace 2.8s (game.js
      HIDE_BYPASS_MIN, startBypass, HIDE_EXIT_GRACE); CODE about 4s on
      a full charge, Trace +1.5/s, the item is never marked; THROW
-     THROW is basic noise from level 1, 2 decoys a floor, thrown the
+     THROW is the trace scrambler from level 1, 2 a floor, thrown the
      way you face. Completing Board 1 earns ONE new capability,
      chosen here: THROW+ (contact traps him for the full 4.5s, still
      needs 150px) or POINT-BLANK (any distance, basic decoy too,
@@ -136,19 +136,19 @@
    {id:'code',no:'CAPABILITY 02',name:'CODE VISION',status:'THE WORLD, UNDERNEATH',after:'NODES LIT',
     specs:['ABOUT 4s, FULL CHARGE','TRACE +1.5/s','THE ITEM IS NEVER MARKED'],
     line:'Code vision. The world underneath, for about four seconds. The item stays hidden.'},
-   {id:'throw',no:'CAPABILITY 03',name:'THROW',status:'BASIC — NOISE',after:'YOURS FROM LEVEL 1',
-    specs:['LEVEL 1 — FROM THE START','2 DECOYS A FLOOR','THROWS THE WAY YOU FACE'],
-    line:'Throw. Yours from level 1 — two pucks a floor, thrown the way you face.'},
-   {id:'noise',no:'CAPABILITY 03',name:'THROW',status:'NOISE IS A DIRECTION',after:'HE TURNS TO THE SOUND',
-    specs:['BASIC: THE PUCK MAKES THE NOISE','HE GOES TO IT, NOT TO YOU','WHILE HE IS ON IT, WALK BY'],
-    line:'Noise is a direction. He goes to the sound, and while he is on it you can walk straight by him.'},
-   {id:'trap',no:'CAPABILITY 03+',name:'THROW+',status:'NEW — THE TRAP',after:'TRAPPED — 4.5s',
-    specs:['CONTACT → TRAPPED','FULL 4.5 SECONDS','STILL NEEDS 150px TO THROW'],
-    line:'Throw plus. Contact traps him for four and a half seconds. Close in, he still sees it coming.'},
+   {id:'throw',no:'CAPABILITY 03',name:'THROW',status:'TRACE SCRAMBLER',after:'YOURS FROM LEVEL 1',
+    specs:['LEVEL 1 — FROM THE START','2 SCRAMBLERS A FLOOR','A TECHNICAL WEAPON, NOT A NOISE'],
+    line:'Throw. Yours from level 1 — two trace scramblers a floor. A technical weapon: it lies to the system about where you are.'},
+   {id:'noise',no:'CAPABILITY 03',name:'THROW',status:'FALSE SIGNAL',after:'LOCK BROKEN — TRACE CUT',
+    specs:['LANDS: TRACE −18, HIS LOCK BREAKS','3.5s SCRAMBLE: TRACE CANNOT RISE','HE HUNTS THE FALSE SIGNAL — WALK BY'],
+    line:'It broadcasts you, falsely. Trace drops, his lock breaks onto the signal, and while it scrambles your Trace cannot rise. Walk straight by him.'},
+   {id:'trap',no:'CAPABILITY 03+',name:'THROW+',status:'NEW — OVERCLOCKED SCRAMBLER',after:'FEEDBACK LOOP — 4.5s',
+    specs:['TRACE −28 · 4.5s SCRAMBLE','CONTACT → FEEDBACK LOOP 4.5s','STILL NEEDS 150px TO THROW'],
+    line:'Throw plus. Overclocked: bigger Trace cut, longer scramble, and contact locks him in a feedback loop for four and a half seconds. Close in, he still sees it coming.'},
    {id:'pointblank',no:'CAPABILITY 04',name:'POINT-BLANK',status:'NEW — HE IS ON YOU',after:'HE TURNS ANYWAY',
-    specs:['ANY DISTANCE, BASIC DECOY TOO','HE CHECKS IT · YOU WALK BY','NO TRAP'],
-    line:'Point-blank. He is staring at you and the decoy still takes him. No trap — he checks the noise while you walk by.'},
-   {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 4.5s. RUN.',
+    specs:['ANY DISTANCE, BASIC SCRAMBLER TOO','FULL TRACE CUT · LOCK BREAKS','NO FEEDBACK LOOP'],
+    line:'Point-blank. He is staring at you and the scrambler still breaks his lock at full strength. No feedback loop — he hunts the false signal while you walk by.'},
+   {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'FEEDBACK LOOP — 4.5s. RUN.',
     specs:['TAP A SIDE OF THE DARK','THROWS THE WAY YOU FACE']}
   ];
   /* XTRIX ARTS demonstration (D.L. Dec 18 2026): shown only after
@@ -173,13 +173,13 @@
      plays them. Each card says what it does AND what it does not. */
   var CAP_CHOICE={
     throwPlus:{id:'throwPlus',scene:'trap',no:'CAPABILITY 03+',name:'THROW+',
-      does:'Contact traps him for the full 4.5 seconds. He cannot touch you in there.',
+      does:'Overclocked scrambler: Trace −28, 4.5s scramble, and contact locks him in a feedback loop for 4.5 seconds. He cannot touch you in there.',
       not:'Does not work close in — the throw still needs 150px.',
       tryLine:'Your turn. Tap a side of the dark and watch the door take him.',
       yours:'Four and a half seconds is a head start. Use them.'},
     pointBlank:{id:'pointBlank',scene:'pointblank',no:'CAPABILITY 04',name:'POINT-BLANK',
-      does:'The decoy works at any distance, even with him on you. He checks the noise and you walk or run straight by.',
-      not:'No trap. He checks it, then he is hunting again.',
+      does:'The scrambler works at full strength at any distance, even with him on you. His lock breaks and you walk or run straight by.',
+      not:'No feedback loop. He hunts the false signal, then he is hunting you again.',
       tryLine:'Your turn. He is right on you. Tap a side of the dark anyway.',
       yours:'Close is not caught any more. Throw, then walk by.'}
   };
@@ -302,7 +302,7 @@
     if(root.XtrixBoard2Art)return Promise.resolve(true);
     if(artPromise)return artPromise;
     artPromise=new Promise(function(resolve){
-      var sc=doc.createElement('script');sc.src='js/board2-art.js?v=212';
+      var sc=doc.createElement('script');sc.src='js/board2-art.js?v=213';
       sc.onload=function(){resolve(true);};sc.onerror=function(){resolve(false);};
       doc.head.appendChild(sc);
     });return artPromise;
@@ -581,7 +581,7 @@
     if(root.XtrixFlowArt)return Promise.resolve(true);
     if(flowArtPromise)return flowArtPromise;
     flowArtPromise=new Promise(function(resolve){
-      var sc=doc.createElement('script');sc.src='js/flow-art.js?v=212';
+      var sc=doc.createElement('script');sc.src='js/flow-art.js?v=213';
       sc.onload=function(){resolve(true);};sc.onerror=function(){resolve(false);};
       doc.head.appendChild(sc);
     });return flowArtPromise;
@@ -694,7 +694,7 @@
         d.appendChild(capImg('cap-agent',capSrc('agent',
           sc.id==='hide'&&!after?'chase':sc.id==='code'?'idle':'walk')));
       if(sc.id==='throw'){
-        d.appendChild(el('div','cap-gate cap-gate-1','LEVEL 1 · BASIC'));
+        d.appendChild(el('div','cap-gate cap-gate-1','LEVEL 1 · TRACE SCRAMBLER'));
         d.appendChild(el('div','cap-gate cap-gate-2','BOARD 1 · CHOOSE ONE'));
       }
       if(sc.id==='throw'||sc.id==='noise'||sc.id==='trap'||sc.id==='pointblank'||sc.id==='live'){
@@ -707,7 +707,7 @@
         d.appendChild(el('div','cap-tap','TAP THE DARK TO THROW'));
     }
     if(mode==='choice'){
-      [['throwPlus','THROW+','4.5s TRAP'],['pointBlank','POINT-BLANK','ANY DISTANCE']]
+      [['throwPlus','THROW+','TRACE −28 · LOOP 4.5s'],['pointBlank','POINT-BLANK','ANY DISTANCE']]
       .forEach(function(h){
         var w=el('div','cap-choice-holo cap-choice-holo-'+h[0]);
         w.appendChild(el('b','',h[1]));w.appendChild(el('i','',h[2]));
@@ -1052,7 +1052,7 @@
       if(phase==='try'&&!session.capThrow){
         ls.classList.add('cap-tappable');
         ls.setAttribute('role','button');
-        ls.setAttribute('aria-label','Tap a side of the black room to throw the decoy that way.');
+        ls.setAttribute('aria-label','Tap a side of the black room to throw the trace scrambler that way.');
         ls.addEventListener('click',function(e){
           var r=ls.getBoundingClientRect();
           /* Board 1 throws the way you face, a fixed distance — the

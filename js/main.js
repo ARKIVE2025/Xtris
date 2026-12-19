@@ -179,7 +179,7 @@
       (window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed()));
     b.disabled=!done;b.classList.toggle('locked',!done);
     b.classList.toggle('hidden',!done);
-    b.innerHTML='BOARD 3 — THE SWITCHBOARD<small>Patch the hotel lines · stay unseen</small>';
+    b.innerHTML='BOARD 3 — THE SWITCHBOARD';
   }
   window.refreshBoard2Gate=refreshBoard2Gate;
   /* Board 4 real gate (v177, D.L. completed Board 3 and Board 4
@@ -200,11 +200,11 @@
     }catch(e){}
     return false;
   }
-  var BOARD4_ART=['js/fight-art.js?v=212',
-    'assets/board4-sprites/sprites-data.js?v=212',
-    'assets/board4-background/board4-server-floor-bg-data.js?v=212',
-    'assets/board4-story/story-images-data.js?v=212',
-    'js/cycle-fight.js?v=212','js/flow-art.js?v=212','js/dev-fight.js?v=212'];
+  var BOARD4_ART=['js/fight-art.js?v=213',
+    'assets/board4-sprites/sprites-data.js?v=213',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=213',
+    'assets/board4-story/story-images-data.js?v=213',
+    'js/cycle-fight.js?v=213','js/flow-art.js?v=213','js/dev-fight.js?v=213'];
   var board4Loading=null;
   function loadBoard4(){
     if(window.XtrixDevFight&&window.XtrixFightArt)return Promise.resolve(true);

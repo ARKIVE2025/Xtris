@@ -19,7 +19,7 @@
   var keys={},touch={l:false,r:false,s:false,spr:false};
   var spots=[],hides=[],terms=[],workers=[],objIdx=0,P=null,A=null;
   var hacks=0,totalHacks=0,camWarnT=-9,transition=null;
-  var noise=null,proj=null,throwsLeft=2,caughtT=-1,prevWantSearch=false;
+  var noise=null,proj=null,throwsLeft=2,scrambleT=0,caughtT=-1,prevWantSearch=false;
   var tSBtn=document.getElementById('tS'),tHBtn=document.getElementById('tH'),tTBtn=document.getElementById('tT');
   /* CODE VISION: see the system, briefly. 100 charge, drains 25/s
      (about 4 seconds), recharges 8/s while off, needs 25 to start,
@@ -58,7 +58,7 @@
   function engineState(){
     return {world:WORLD,floor:LV.id,player:P,agent:A,people:workers,
       hides:hides,trace:trace,hunted:hunted,noise:noise,proj:proj,
-      throws:throwsLeft,code:codeVision,working:!!(P&&P.searching),
+      throws:throwsLeft,scrambleT:scrambleT,code:codeVision,working:!!(P&&P.searching),
       freed:freedDev(),upgraded:throwUpgraded(),pointBlank:!!(window.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),fasterRun:!!(window.XtrixCapabilities&&XtrixCapabilities.has('faster')),trap:'door',margin:28,
       intercept:{finalX:LV.elevatorX||LV.finalPhoneX},
       dash:lobbyDash,cooldown:lobbyCooldown,sprintT:sprintT,caught:false,
@@ -67,15 +67,17 @@
         else if(name==='agent'){flash('⚠ AGENT','var(--red)');phone('agent');}
         else if(name==='heard')flash('⚠ HE HEARD YOU','var(--amber)');
         else if(name==='out')flash('HE\u2019S OUT','var(--amber)');
-        else if(name==='trapped'){flash('TRAPPED — 4.5s','var(--green)');phone('hacked');}
-        else if(name==='bait')flash('HE TOOK THE BAIT','var(--amber)');
+        else if(name==='trapped'){flash('FEEDBACK LOOP — 4.5s','var(--green)');phone('hacked');}
+        else if(name==='bait')flash('FALSE SIGNAL SPENT','var(--amber)');
         else if(name==='lost')flash('HE LOST YOU','var(--green)');
         else if(name==='intercept'){flash("⚠ HE'S AHEAD",'var(--red)');phone('glitch',true);}
         else if(name==='found')flash('⚠ FOUND — RUN / HIDE','var(--red)');
-        else if(name==='noise')flash('NOISE','var(--amber)');
-        else if(name==='pulled')flash('HE TURNS TO THE NOISE','var(--amber)');
-        else if(name==='tooClose')flash('TOO CLOSE \u2014 DECOY NEEDS 150','var(--red)');
-        else if(name==='noDecoys')flash('NO DECOYS','var(--amber)');
+        else if(name==='scrambled')flash('TRACE SCRAMBLED','var(--green)');
+        else if(name==='scrambleWeak')flash('WEAK SCRAMBLE — TOO CLOSE','var(--amber)');
+        else if(name==='noise')flash('FALSE SIGNAL LIVE','var(--amber)');
+        else if(name==='pulled')flash('LOCK BROKEN — HE TAKES THE FALSE SIGNAL','var(--amber)');
+        else if(name==='tooClose')flash('TOO CLOSE \u2014 SCRAMBLER NEEDS 150','var(--red)');
+        else if(name==='noDecoys')flash('NO SCRAMBLERS','var(--amber)');
         else if(name==='codeOn')flash(freedDev()?'CODE — THE SUGGESTIONS ARE THE CODE':'CODE VISION','var(--green)');
         else if(name==='codeRecharging')flash('CODE VISION RECHARGING','var(--amber)');
         else if(name==='codeLow'){phone('codeLow');
@@ -90,7 +92,7 @@
   }
   function syncEngine(S){
     A=S.agent;trace=S.trace;hunted=S.hunted;noise=S.noise;proj=S.proj;
-    throwsLeft=S.throws;lobbyDash=S.dash;lobbyCooldown=S.cooldown;sprintT=S.sprintT||0;
+    throwsLeft=S.throws;scrambleT=S.scrambleT||0;lobbyDash=S.dash;lobbyCooldown=S.cooldown;sprintT=S.sprintT||0;
   }
   function withEngine(fn){var S=engineState(),r=fn(S);syncEngine(S);return r;}
   function toggleCodeVision(){
@@ -218,7 +220,7 @@
     spots=LV.spots.map(function(s){return {x:s.x,label:s.label,kind:s.kind,searched:false,searchable:true};});
     hides=LV.hides.map(function(h){return {x:h.x};});
     terms=LV.terminals.map(function(t){return {x:t.x,hacked:false};});
-    hacks=0;lobbyDash=0;lobbyCooldown=0;sprintT=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;throwsLeft=E.RULES.decoysPerFloor; /* full decoys every floor load, capture included (D.L., Dec 14) */caughtT=-1;prevWantSearch=false;
+    hacks=0;lobbyDash=0;lobbyCooldown=0;sprintT=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;scrambleT=0;throwsLeft=E.RULES.decoysPerFloor; /* full decoys every floor load, capture included (D.L., Dec 14) */caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
     P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
     spawnWorkers();possess(pickHost(null));resetPlayerAnim();
@@ -285,7 +287,7 @@
       flash('HIDDEN','var(--green)');
     }
   }
-  /* THROW skill: level 1 from the start it is a basic noise
+  /* THROW skill: level 1 from the start it is the trace scrambler
      decoy. Completing Board 1 earns ONE capability, chosen in the
      Chair (D.L., Dec 14 2026): THROW+ (the full 4.5s trap, still
      needs 150px) or POINT-BLANK (any distance, no trap); Board 3
@@ -309,8 +311,8 @@
     tTBtn.textContent=up?'THROW+':'THROW';
     tTBtn.classList.toggle('upgraded',up);
     tTBtn.setAttribute('aria-label',up?
-      'Throw upgraded decoy — traps him for 4.5 seconds':
-      'Throw basic decoy — noise only');
+      'Throw THROW+ trace scrambler — bigger Trace cut, feedback loop traps him 4.5 seconds':
+      'Throw trace scrambler — cuts Trace, breaks his lock');
   }
   function throwDecoy(){
     if(!gameRunning||dead||transition)return;

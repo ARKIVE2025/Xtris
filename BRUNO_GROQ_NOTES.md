@@ -2768,3 +2768,14 @@ the illusion freeze. illusion-reveal sheet is female-only, so
 gated it to runnerF; male keeps his sprite + separate Agents.
 agent-grab male gate already correct. No art regenerated
 (~10 Kling credits left). v212, test 11/11.
+
+## 2026-12-19 - Bruno - v213 trace scrambler + Act 3 comic
+Cliff: D.L. redefined decoy as technical weapon / trace
+scrambler everywhere. Engine: landing Trace cut 18 (THROW+ 28,
+too-close partial 6), lock breaks to false signal, scramble
+window 3.5s/4.5s Trace cannot rise; feedback loop replaces
+trap wording, mechanics/durations/gate/sprint unchanged.
+Fighting pulse builds enforcer structure 18/30, Agent immune.
+Act 3 entry: story comic strip + XTRIX LOADING, no level
+hints, hub hints removed. v213, test 47/47. Reworded Operator
+lines need new voice clips when you next record; card covers.

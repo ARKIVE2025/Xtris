@@ -14,7 +14,7 @@ window.JackPhone=(function(){
     diveStart:function(c){return c.runner==='runnerF'?
       'Operator here. I watch the board, you run it. CODE vision is yours — C, or the CODE button.':
       'Operator here. I stay outside and read the code. CODE vision loaded — C, or the CODE button.';},
-    adviceDecoy:function(){return 'He is closing. Throw the decoy — send him to the noise, not to you.';},
+    adviceDecoy:function(){return 'He is closing. Throw the scrambler — it cuts your Trace and breaks his lock onto a false signal.';},
     adviceHide:function(){return 'Door, right there. Get behind it and let him walk past you.';},
     adviceHeat:function(){return 'Ease off the sprint. Heat is cooking your Trace — walk a breath.';},
     adviceTerminal:function(){return 'Terminal beside you. Hack it — it cuts your Trace and blinds security.';},
@@ -23,7 +23,7 @@ window.JackPhone=(function(){
     upload:function(c){return 'Hold still in the car. Uploading floor plan… done. Code vision topped up.';},
     trace50:function(){return 'Trace is climbing. They know a signal is in the building.';},
     trace75:function(){return 'Trace high. He can take anyone now. Break line of sight.';},
-    trace100:function(){return 'FOUND. Hide, decoy, or run. Do not stop to read this.';},
+    trace100:function(){return 'FOUND. Hide, scramble your Trace, or run. Do not stop to read this.';},
     camera:function(){return 'Camera has you. Move out of the cone.';},
     glitch:function(){return '— that one. He is coming through. MOVE.';},
     agent:function(){return 'Agent on the floor. Escape phone is far left if you need out.';},

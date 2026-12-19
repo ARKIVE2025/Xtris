@@ -16,7 +16,7 @@ window.XtrixComic=(function(){
     {art:'05-search-hack',runner:true,line:"At a glowing spot, hold. Don't tap. Let the bar fill.",
      hint:"HOLD SEARCH / HACK"},
     {art:'06-agent-host',line:"One of them isn't a person anymore. Watch who they're facing."},
-    {art:'07-hide-code',runner:true,line:"Hide. Throw a decoy. CODE shows the system \u2014 but Trace rises.",
+    {art:'07-hide-code',runner:true,line:"Hide. Throw the trace scrambler \u2014 it breaks his lock. CODE shows the system, but Trace rises.",
      hint:"HIDE \u00b7 THROW \u00b7 CODE"},
     {art:'08-phones',line:"Escape phone sends you back up. The ringing phone gets you out."},
     {art:'09-fully-in',runner:true,line:"Don't let him touch you. You're in. Find the keycard.",
@@ -32,7 +32,7 @@ window.XtrixComic=(function(){
     '#comicFrom{color:#46ff7a;font-size:.68rem;letter-spacing:.28em;margin-bottom:5px}'+
     '#comicLine{font-size:clamp(1rem,3.4vmin,1.35rem);line-height:1.35;max-width:56ch}'+
     '#comicHint{color:#ffb340;font-size:clamp(.7rem,2.2vmin,.85rem);letter-spacing:.18em;margin-top:7px;min-height:1em}'+
-    '#comicTap{position:absolute;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));color:#9db8a3;'+
+    '#comicLoad{display:none;height:6px;background:rgba(232,245,234,.18);margin-top:14px;max-width:420px}'+'#comicLoad i{display:block;height:100%;width:0;background:#46ff7a;transition:width 1.5s linear}'+'#comicTap{position:absolute;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));color:#9db8a3;'+
     'font-size:.65rem;letter-spacing:.22em}'+
     '#comicSkip{position:absolute;z-index:2;right:calc(118px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top));'+
     'font-family:inherit;font-size:.72rem;letter-spacing:.22em;color:#e8f5ea;background:rgba(0,0,0,.65);'+
@@ -42,7 +42,23 @@ window.XtrixComic=(function(){
     '#comicDots i.on{background:#46ff7a}'+
     '@media (prefers-reduced-motion:no-preference){#comicIntro img{animation:comicIn .35s ease}'+
     '@keyframes comicIn{from{opacity:.25}to{opacity:1}}}';
-  var box,img,lineEl,hintEl,dots,tapEl,idx=0,done=null,loading=null,active=false;
+  /* ACT 3 story strip (D.L. Dec 19 2026): Board 3 start is story,
+     not instructions - comic panels, then XTRIX LOADING, no level
+     hints anywhere in it. Art already on the page (story/board3). */
+  var ACT3=[
+    {src:function(){return window.XTRIX_STORY_ART&&XTRIX_STORY_ART.t23;},voice:'story23',
+     line:"You know the Chair now. You know the code."},
+    {src:function(){return window.XTRIX_BOARD3_ART&&XTRIX_BOARD3_ART.lobby;},
+     line:"The hotel lines are down. People inside are cut off \u2014 every call a person, waiting."},
+    {src:function(){return window.XTRIX_BOARD3_ART&&XTRIX_BOARD3_ART.run1;},
+     line:"Behind every maintenance door, a switchboard. The lines remember where they belong."},
+    {src:function(){return window.XTRIX_BOARD3_ART&&XTRIX_BOARD3_ART.board;},
+     line:"Patch them through, floor by floor, in order. Every line you fix frees someone."},
+    {src:function(){return window.XTRIX_BOARD3_ART&&XTRIX_BOARD3_ART.run4;},
+     line:"But the system knows you are coming. Two of them this time. Opposite sides."},
+    {loading:true,line:"XTRIX LOADING"}
+  ];
+  var box,img,lineEl,hintEl,dots,tapEl,loadEl,idx=0,done=null,loading=null,active=false,panels=PANELS,loadTimer=null;
   function runnerKey(){
     var id=window.XtrixCharacters&&XtrixCharacters.runnerId&&XtrixCharacters.runnerId();
     return id==='runnerF'?'female':'male';
@@ -52,7 +68,7 @@ window.XtrixComic=(function(){
     if(window.XtrixComicArt)return Promise.resolve(true);
     if(loading)return loading;
     loading=new Promise(function(res){
-      var s=document.createElement('script');s.src='js/comic-art.js?v=212';
+      var s=document.createElement('script');s.src='js/comic-art.js?v=213';
       s.onload=function(){res(!!window.XtrixComicArt);};
       s.onerror=function(){loading=null;res(false);};
       document.head.appendChild(s);
@@ -68,13 +84,13 @@ window.XtrixComic=(function(){
     box.innerHTML='<img alt="" /><div id="comicDots"></div>'+
       '<button type="button" id="comicSkip">SKIP \u25b8\u25b8</button>'+
       '<div id="comicBar"><div id="comicFrom">\u260e OPERATOR</div>'+
-      '<div id="comicLine"></div><div id="comicHint"></div></div>'+
+      '<div id="comicLine"></div><div id="comicHint"></div><div id="comicLoad"><i></i></div></div>'+
       '<div id="comicTap">TAP \u25b8</div>';
     document.body.appendChild(box);
     img=box.querySelector('img');lineEl=box.querySelector('#comicLine');
-    hintEl=box.querySelector('#comicHint');dots=box.querySelector('#comicDots');
+    hintEl=box.querySelector('#comicHint');dots=box.querySelector('#comicDots');loadEl=box.querySelector('#comicLoad');
     tapEl=box.querySelector('#comicTap');
-    PANELS.forEach(function(){dots.appendChild(document.createElement('i'));});
+    for(var k=0;k<9;k++)dots.appendChild(document.createElement('i'));
     box.addEventListener('click',function(){advance();});
     box.querySelector('#comicSkip').addEventListener('click',function(e){
       e.stopPropagation();finish();
@@ -85,24 +101,36 @@ window.XtrixComic=(function(){
       else if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();advance();}
     },true);
   }
+  function panelSrc(p){
+    if(p.src)return p.src()||'';
+    return (window.XtrixComicArt&&window.XtrixComicArt[artKey(p)])||'';}
   function show(i){
-    idx=i;var p=PANELS[i];
-    img.src=window.XtrixComicArt[artKey(p)]||'';
-    lineEl.textContent=p.line;if(window.XtrixOpVoice)XtrixOpVoice.speak('comic'+(i+1),{urgent:true});hintEl.textContent=p.hint||'';
-    tapEl.textContent=i===PANELS.length-1?'TAP \u2014 JACK IN \u25b8':'TAP \u25b8';
-    for(var d=0;d<dots.children.length;d++)
-      dots.children[d].className=d<=i?'on':'';
-    /* decode the next panel while this one is being read */
-    if(PANELS[i+1]){var n=new Image();n.src=window.XtrixComicArt[artKey(PANELS[i+1])]||'';}
+    idx=i;var p=panels[i];
+    img.src=p.loading?(window.XTRIX_BOARD3_ART&&XTRIX_BOARD3_ART.lobby)||'':panelSrc(p);
+    img.style.opacity=p.loading?'.35':'';
+    lineEl.textContent=p.line;
+    if(window.XtrixOpVoice&&panels===PANELS)XtrixOpVoice.speak('comic'+(i+1),{urgent:true});
+    else if(window.XtrixOpVoice&&p.voice)XtrixOpVoice.speak(p.voice,{urgent:true});
+    hintEl.textContent=p.hint||'';
+    loadEl.style.display=p.loading?'block':'none';
+    if(p.loading){var bar=loadEl.querySelector('i');bar.style.width='0';
+      requestAnimationFrame(function(){bar.style.width='100%';});
+      loadTimer=setTimeout(finish,1700);}
+    tapEl.textContent=p.loading?'ACT 3 \u2014 THE SWITCHBOARD':
+      i===panels.length-1?'TAP \u2014 JACK IN \u25b8':'TAP \u25b8';
+    for(var d=0;d<dots.children.length;d++){
+      dots.children[d].style.display=d<panels.length?'':'none';
+      dots.children[d].className=d<=i?'on':'';}
+    if(panels[i+1]&&!panels[i+1].loading){var n=new Image();n.src=panelSrc(panels[i+1]);}
   }
   function advance(){
     if(!active)return;
-    if(idx>=PANELS.length-1){finish();return;}
+    if(idx>=panels.length-1){finish();return;}
     show(idx+1);
   }
   function finish(){
     if(!active)return;
-    active=false;if(window.XtrixOpVoice)XtrixOpVoice.stop();box.classList.remove('open');
+    active=false;if(loadTimer){clearTimeout(loadTimer);loadTimer=null;}if(window.XtrixOpVoice)XtrixOpVoice.stop();box.classList.remove('open');
     var cb=done;done=null;if(cb)cb();
   }
   /* cb runs when the briefing ends (final tap, SKIP, Esc) or at once if the
@@ -110,10 +138,16 @@ window.XtrixComic=(function(){
   function play(cb){
     return loadArt().then(function(ok){
       if(!ok||!window.XtrixComicArt){if(cb)cb();return false;}
-      build();done=cb;active=true;box.classList.add('open');show(0);
+      build();panels=PANELS;done=cb;active=true;box.classList.add('open');show(0);
       return true;
     });
   }
-  return {play:play,panels:PANELS,artKey:artKey,
+  /* Act 3 strip: story panels + XTRIX LOADING, no hints. Art is
+     already loaded with the page; missing art still shows lines. */
+  function playAct3(cb){
+    build();panels=ACT3;done=cb;active=true;box.classList.add('open');show(0);
+    return Promise.resolve(true);
+  }
+  return {play:play,playAct3:playAct3,panels:PANELS,act3:ACT3,artKey:artKey,
     _state:function(){return {active:active,idx:idx};}};
 })();

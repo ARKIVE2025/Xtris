@@ -2383,3 +2383,27 @@ displays/queries/SW v212 together. Test
 tests/v212-illusion-runner.test.js 11/11; board2-illusion
 156/161 pre-existing. Cliff v211 preserved. Phone verdict:
 male illusion stays male, female reveal still plays.
+
+## 2026-12-19 - Bruno - v213 trace scrambler + Act 3 comic
+D.L.: decoy purpose fix — technical weapon, trace scrambler, all
+areas. Landing broadcasts false Runner signature: Trace cut
+basic 18 / THROW+ 28 / too-close partial 6, Agent lock breaks
+onto false signal (hunted clears under 100), scramble window
+3.5s / THROW+ 4.5s where Trace cannot rise (base/work/sprint
+heat/camera/CODE). THROW+ contact = feedback loop 4.5s;
+POINT-BLANK full strength any distance. Fighting boards:
+SCRAMBLE button, pulse jams targeting + builds enforcer
+structure 18/30, Agent structure untouched. Copy swept:
+Chair scenes/choice, howto, capability cards, Operator advice,
+comic, flashes Board 1/3/illusion. Balance kept: 2/floor,
+150px gate, sprint 296 never faster than Agent 297.
+Act 3 start: story comic strip (6 panels, existing story/board3
+art) ending XTRIX LOADING, once per session on Board 3 entry,
+no level hints; hub hint paragraphs + floor call/time hints +
+button sublabel removed. Voice clips for reworded lines fall
+back to text card until re-recorded. Version/SW/queries v213.
+Tests v213 47/47, capability 70/70, howto 24/24, board3
+84/84+36/36, comic 16/16, throw 17/17. Older suites fail only
+stale version asserts + pre-existing decoy-passby capture
+(verified failing on v212 engine too). Phone verdict: scramble
+feel/Trace read, Act 3 strip + loading, hub without hints.

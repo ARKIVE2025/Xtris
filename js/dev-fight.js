@@ -194,7 +194,7 @@
      not placeholder dot) and +1.5s on fighting boards going
      forward - basic check 1.2->2.7s, THROW+ hold 4.5->6.0s.
      Boards 1/3 decoy rules unchanged (runner-engine).
-     Active enforcers AND the Agent turn to the noise; down /
+     Active enforcers AND the Agent turn to the false signal; down /
      held / thrown / airborne / hurt enemies do not react. */
   var DECOY={count:2,dist:300,flight:.45,look:2.7,trap:6.0};
   var BOARD4={time:90,hackDur:6,knockdownBonus:1,bonusCap:12,worldW:2560,
@@ -783,7 +783,7 @@
   function throwDecoy(S){
     var p=S.player,b=S.board4;
     if(!b||p.mode!=='free'||p.blocking||b.decoyProj)return false;
-    if(b.decoys<=0){S.banner='NO DECOYS';S.bannerT=1.0;
+    if(b.decoys<=0){S.banner='NO SCRAMBLERS';S.bannerT=1.0;
       ev(S,'noDecoys',p.x,p.y-120);return false;}
     b.decoys--;
     /* v159 (D.L.): fighting boards - decoy pulls regardless of
@@ -802,10 +802,16 @@
         b.decoyNoise={x:pr.x1,y:pr.y,pull:pr.pull};
         b.decoyProj=null;
         ev(S,'noise',b.decoyNoise.x,b.decoyNoise.y-40);
-        if(b.decoyNoise.pull)S.enemies.forEach(function(e){
+        if(b.decoyNoise.pull){S.banner='TRACE SCRAMBLED';S.bannerT=1.0;
+          S.enemies.forEach(function(e){
           if(e.mode==='chase'||e.mode==='windup'||
               e.mode==='attack'||e.mode==='recover'){
-            e.mode='decoy';e.attackName=null;e.decoyT=null;}});
+            e.mode='decoy';e.attackName=null;e.decoyT=null;
+            /* Scramble pulse (D.L. Dec 19): technical weapon - it
+               jams their targeting and builds enforcer structure
+               (basic 18 / THROW+ 30). Agent lock breaks onto the
+               false signal but his structure is never touched. */
+            addStructure(S,e,b.throwPlus?30:18);}});}
       }
     }
     if(b.decoyNoise&&!S.enemies.some(function(e){
@@ -1547,7 +1553,7 @@
           e.x=clamp(e.x,bMin(S),bMax(S));
           e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
         }else{
-          /* at the noise: basic check 2.7s, THROW+ holds 6.0s (v154 +1.5s fighting boards) */
+          /* at the false signal: basic jam 2.7s, THROW+ feedback loop 6.0s (v154) */
           if(e.decoyT==null)e.decoyT=S.board4.throwPlus?
             DECOY.trap:DECOY.look;
           e.decoyT-=dt;
@@ -1963,7 +1969,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=212';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=213';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1981,7 +1987,7 @@
          of leaving the old fallback skyline up. */
       var loadBgScript=function(retry){
         var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=212'+
+        bsc.src='assets/board5-background/bg-data.js?v=213'+
           (retry?'&retry=1':'');
         bsc.onload=loadBg;
         bsc.onerror=function(){if(!retry)loadBgScript(true);};
@@ -2069,7 +2075,7 @@
       (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN.':'Basic fight — Xtrix Arts waits in the Chair.'):
       board4?
       'Drag left thumb to move · stand in the floor zone (green = aligned) and hold HACK · knockdowns add +1s (max +12s) · '+
-      'DECOY (×2) pulls them off you — throw it from 150+ away · '+
+      'SCRAMBLE (×2): trace scrambler breaks their lock, jams targeting, builds structure — any distance here · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
       (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
         'XTRIX ARTS unlocks after Board 4 — basic fight here'):
@@ -2080,7 +2086,7 @@
     var legend=el('div','df-legend',rooftop?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
       board4?
-      'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '+
+      'WASD/ARROWS MOVE · J PUNCH · K KICK · T SCRAMBLE · '+
       'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · '+
       'HOLD E HACK · P PAUSE · R RESTART':
       'WASD/ARROWS MOVE · DOUBLE-TAP/FLICK DASH · J PUNCH · K KICK · '+
@@ -2122,8 +2128,8 @@
     var grabBtn=btn('df-act','GRAB','Grab, or throw who you hold');
     var jumpBtn=btn('df-act','JUMP','Jump');
     var burstBtn=btn('df-act df-burst','BURST','Focus burst — when the meter is full');
-    var decoyBtn=btn('df-act','DECOY ×2',
-      'Throw decoy — pulls enforcers and the Agent to the noise');
+    var decoyBtn=btn('df-act','SCRAMBLE ×2',
+      'Throw trace scrambler — breaks their lock onto a false signal, jams targeting, builds structure');
     var hackBtn=btn('df-act df-main','HACK','Hack — hold at a terminal');
     var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
@@ -2737,8 +2743,8 @@
         b.phase==='escape'?'JACK OUT':
         '⏱ '+Math.floor(t/60)+':'+('0'+(t%60)).slice(-2))+
         ' · LINES '+b.hacked+'/'+b.lines.length+
-        ' · DECOY ×'+b.decoys;
-      if(U.decoyBtn){U.decoyBtn.textContent='DECOY ×'+b.decoys;
+        ' · SCRAMBLE ×'+b.decoys;
+      if(U.decoyBtn){U.decoyBtn.textContent='SCRAMBLE ×'+b.decoys;
         U.decoyBtn.disabled=b.decoys<=0;}
       U.waveEl.style.color=b.phase==='hack'&&b.timer<=15?
         '#ff6b60':'';
@@ -2767,7 +2773,7 @@
       var ha2=hackAlignment(S),near=!!(ha2&&ha2.near);
       U.contextBtn.style.display='';
       U.contextBtn.textContent=near?(ha2.aligned?'HACK!':'HACK'):
-        'DECOY ×'+(S.board4?S.board4.decoys:0);
+        'SCRAMBLE ×'+(S.board4?S.board4.decoys:0);
       U.contextBtn.classList.toggle('ready',near&&ha2.aligned);
       U.contextBtn.classList.toggle('unavailable',
         !near&&S.board4&&S.board4.decoys<=0);

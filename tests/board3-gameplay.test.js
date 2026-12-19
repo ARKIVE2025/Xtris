@@ -337,17 +337,17 @@ function hackOnce(g,roll){
 {const g=game([],1),r=g.run();r.decoys=2;
  hackOnce(g,0.1);
  T('successful hack roll <1/3 earns +1 decoy with feedback',
-   r.decoys===3&&/\+1 DECOY/.test(r.msg));
+   r.decoys===3&&/\+1 SCRAMBLER/.test(r.msg));
  const d=r.decoys;g.key('KeyE');g.step(60);g.key('KeyE',false);
  T('same completed terminal never re-rolls',r.decoys===d);}
 {const g=game([],1),r=g.run();r.decoys=2;
  hackOnce(g,0.9);
  T('failed roll: no decoy, no misleading feedback',
-   r.decoys===2&&!/\+1 DECOY/.test(r.msg)&&r.terms[0].hacked);}
+   r.decoys===2&&!/\+1 SCRAMBLER/.test(r.msg)&&r.terms[0].hacked);}
 {const g=game([],1),r=g.run();r.decoys=4;
  hackOnce(g,0.1);
  T('cap 4 held: winning roll at cap adds nothing, no +1 claim',
-   r.decoys===4&&!/\+1 DECOY/.test(r.msg));}
+   r.decoys===4&&!/\+1 SCRAMBLER/.test(r.msg));}
 
 /* --- hotel objective + art wiring untouched --- */
 ['xtrix-board3-lines','world:3900,doorX:2350,phoneX:3780','time:75,need:6',

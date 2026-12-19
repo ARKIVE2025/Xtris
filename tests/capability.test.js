@@ -102,27 +102,27 @@ T('CODE shown: nodes, item never marked',g.cls('cap-code').length===1&&
   g.text().includes('TRACE +1.5/s'));
 g.btn('NEXT ▶').click();
 T('THROW shown: basic level 1, choose-one gate',g.cls('cap-throw').length===1&&
-  g.text().includes('LEVEL 1 · BASIC')&&g.text().includes('BOARD 1 · CHOOSE ONE')&&
-  g.text().includes('2 DECOYS A FLOOR')&&g.cls('cap-puck')[0].src.endsWith('PUCK'));
+  g.text().includes('LEVEL 1 · TRACE SCRAMBLER')&&g.text().includes('BOARD 1 · CHOOSE ONE')&&
+  g.text().includes('2 SCRAMBLERS A FLOOR')&&g.cls('cap-puck')[0].src.endsWith('PUCK'));
 g.cls('cap-scene')[0].click(); /* tap the dark advances too */
 T('NOISE shown: he turns, walk by',g.cls('cap-noise').length===1&&
-  g.text().includes('HE TURNS TO THE SOUND')&&g.text().includes('walk straight by him'));
+  g.text().includes('FALSE SIGNAL')&&g.text().includes('TRACE −18'));
 g.btn('NEXT ▶').click();
 T('THROW+ shown: trap, 150px kept',g.cls('cap-trap').length===1&&
-  g.text().includes('FULL 4.5 SECONDS')&&g.text().includes('STILL NEEDS 150px')&&
+  g.text().includes('FEEDBACK LOOP 4.5s')&&g.text().includes('STILL NEEDS 150px')&&
   g.cls('cap-count')[0]._text==='4.5s');
 g.btn('NEXT ▶').click();
 T('POINT-BLANK shown: any distance, no trap',g.cls('cap-pointblank').length===1&&
-  g.text().includes('ANY DISTANCE, BASIC DECOY TOO')&&g.text().includes('NO TRAP')&&
+  g.text().includes('ANY DISTANCE, BASIC SCRAMBLER TOO')&&g.text().includes('NO FEEDBACK LOOP')&&
   g.text().includes('FASTER RUN')&&g.text().includes('LEARN IN CHAIR · AFTER BOARD 3'));
 g.btn('THE CHOICE ▶').click();
 T('two ability cards, faster run not a button',g.cls('cap-ability').length===4&&g.cls('cap-ability-locked').length===2&&
   g.cls('cap-locked')[0].tagName==='DIV'&&g.text().includes('One capability. You choose.')&&
   g.text().includes('The other waits after Board 3'));
 T('choice holograms stand in the room',g.cls('cap-choice-holo').length===2&&
-  g.text().includes('4.5s TRAP')&&g.text().includes('ANY DISTANCE'));
+  g.text().includes('LOOP 4.5s')&&g.text().includes('ANY DISTANCE'));
 T('each card says what it does not do',g.text().includes('Does not work close in')&&
-  g.text().includes('No trap. He checks it'));
+  g.text().includes('No feedback loop. He hunts the false signal'));
 g.cls('cap-ability-pointBlank')[0].click();
 T('confirm screen',!!g.btn('CONFIRM — POINT-BLANK')&&!!g.btn('BACK'));
 g.btn('BACK').click();

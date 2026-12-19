@@ -37,6 +37,16 @@
     hackTime:2.4,searchTime:2.1,workDecay:0.18,interactRange:72,
     codeMax:100,codeStart:25,codeDrain:25,codeRecharge:8,
     throwDist:300,throwFlight:0.45,noiseLife:10,trapTime:4.5,decoyGate:150,decoyLook:1.2,
+    /* TRACE SCRAMBLER (D.L. Dec 19 2026): the decoy is a technical
+       weapon, not a noise lure. On landing it broadcasts a false
+       Runner signature: Trace cut (basic 18 / THROW+ 28 / too-close
+       partial 6), Agent lock broken onto the false signal, and a
+       scramble window (3.5s / THROW+ 4.5s) where Trace cannot rise
+       from base, work, sprint heat, cameras or CODE. 2 a floor and
+       the 150px gate (POINT-BLANK removes it) keep it balanced;
+       sprint stays 296, never faster than his 297. */
+    scrambleCut:18,scrambleCutPlus:28,scrambleCutClose:6,
+    scrambleTime:3.5,scrambleTimePlus:4.5,scrambleTimeClose:1.0,
     decoyPassClear:90,decoyPassGrace:1.0,
     hideBypassDist:560,hideBypassMin:4.0,hideExitGrace:2.8,
     hideTraceCut:35,giveUpTraceCut:35,transformTrace:75,
@@ -227,13 +237,14 @@
     var heat=S.sprintT>grace?
       Math.min(RULES.sprintHeatMax,(S.sprintT-grace)*hRate):0;
     S.sprintHeat=heat;
-    if(!S.hunted&&!opts.frozen){
+    var scrambled=(S.scrambleT||0)>0;
+    if(!S.hunted&&!opts.frozen&&!scrambled){
       S.trace=Math.min(100,S.trace+dt*RULES.traceBase+
         (opts.working?dt*RULES.traceWorking:0)+
         (S.player.sprinting?dt*(RULES.traceSprint+heat):0));
       if(S.trace>=100){S.hunted=true;found=true;}
     }
-    if(opts.onCam&&!opts.frozen){
+    if(opts.onCam&&!opts.frozen&&!scrambled){
       S.trace=Math.min(100,S.trace+dt*RULES.traceCamera);
       if(S.trace>=100&&!S.hunted){S.hunted=true;found=true;}
     }
@@ -253,7 +264,7 @@
       S.code.charge=RULES.codeMax; /* Freed read it as long as they like */
     }else if(S.code.on){
       S.code.charge=Math.max(0,S.code.charge-RULES.codeDrain*dt);
-      if(!S.hunted)S.trace=Math.min(100,S.trace+RULES.traceCode*dt);
+      if(!S.hunted&&!(S.scrambleT>0))S.trace=Math.min(100,S.trace+RULES.traceCode*dt);
       if(S.code.charge<=0){S.code.on=false;emit(S,'codeLow');}
     }else S.code.charge=Math.min(RULES.codeMax,
       S.code.charge+RULES.codeRecharge*dt);
@@ -292,11 +303,27 @@
     return true;
   }
   function updateDecoy(S,dt){
+    if(S.scrambleT>0)S.scrambleT=Math.max(0,S.scrambleT-dt);
     if(S.proj){S.proj.t+=dt/RULES.throwFlight;
       if(S.proj.t>=1){S.noise={x:S.proj.x1,age:0,wait:0,pull:!!S.proj.pull};
-        S.proj=null;emit(S,'noise');}}
+        S.proj=null;
+        /* Scramble pulse: false signature takes his lock and cuts
+           Trace (hunted clears if the cut drops it under 100).
+           Too-close throw: partial cut only, no lock break. */
+        if(S.noise.pull){
+          cutTrace(S,S.upgraded?RULES.scrambleCutPlus:RULES.scrambleCut);
+          S.scrambleT=S.upgraded?RULES.scrambleTimePlus:RULES.scrambleTime;
+          agentsOf(S).forEach(function(A){A.lastSeen=S.noise.x;});
+          emit(S,'scrambled');
+        }else{
+          cutTrace(S,RULES.scrambleCutClose);
+          S.scrambleT=Math.max(S.scrambleT||0,RULES.scrambleTimeClose);
+          emit(S,'scrambleWeak');
+        }
+        emit(S,'noise');}}
     if(S.noise){S.noise.age+=dt;if(S.noise.age>RULES.noiseLife)S.noise=null;}
   }
+  function scrambled(S){return (S.scrambleT||0)>0;}
   /* Pass-by (D.L., Dec 14 2026: "Once decoy is thrown, and agent
      is distracted, player should be able to walk/run by agent").
      A latched ELIGIBLE decoy distracts from the throw itself -
@@ -672,7 +699,7 @@
     updatePeople:updatePeople,movePlayer:movePlayer,cameraX:cameraX,
     onCamera:onCamera,updateTrace:updateTrace,toggleCode:toggleCode,
     updateCode:updateCode,decoyPull:decoyPull,throwDecoy:throwDecoy,updateDecoy:updateDecoy,
-    decoyDistracted:decoyDistracted,
+    decoyDistracted:decoyDistracted,scrambled:scrambled,
     startBypass:startBypass,unhide:unhide,hideAt:hideAt,
     updateBypass:updateBypass,dashLimit:dashLimit,
     updateIntercept:updateIntercept,updateAgent:updateAgent,

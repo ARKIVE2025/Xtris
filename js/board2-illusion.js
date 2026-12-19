@@ -157,7 +157,7 @@
     var e=E();
     S.people.forEach(function(w){
       if(w===S.noiseBy&&S.noise){
-        /* the nearest ordinary person checks the noise, 82px/s and
+        /* the nearest ordinary person checks the false signal, 82px/s and
            a 1.3s look - the engine host's person pace, no tell */
         if(Math.abs(S.noise.x-w.x)>30)e.moveToward(w,S.noise.x,82,dt);
         else{w.moving=false;S.noise.wait=(S.noise.wait||0)+dt;
@@ -446,7 +446,7 @@
     var tSpr=btn('pill','RUN','Run — hold');
     var tS=btn('pill','SEARCH','Search or hack — hold');
     var tH=btn('pill','HIDE','Hide or come out');
-    var tT=btn('pill','THROW','Throw basic decoy — noise only');
+    var tT=btn('pill','THROW','Throw trace scrambler — cuts Trace, breaks his lock');
     clusterL.appendChild(tL);clusterL.appendChild(tR);clusterL.appendChild(tC);
     clusterR.appendChild(tSpr);clusterR.appendChild(tS);
     clusterR.appendChild(tH);clusterR.appendChild(tT);
@@ -496,7 +496,7 @@
          ['HOLD, DON’T TAP','At a glowing spot or terminal, hold SEARCH / HACK until the bar fills.','Hold E'],
          ['HIDE','Reach a door and HIDE. He cannot touch you there.','↓ / S'],
          ['CODE VISION','About 4s on a full charge: nodes lit, Trace +1.5/s.','C · recharges'],
-         ['THROW','Basic noise decoy — 2 a floor, thrown the way you face.','F'],
+         ['THROW','Trace scrambler — 2 a floor. Cuts Trace, breaks his lock onto a false signal.','F'],
          ['TRACE','Rises with time, searching, sprinting, cameras and CODE.','Esc/P = pause · R = retry']
         ].forEach(function(c){
           var a=el('article','');
@@ -558,7 +558,8 @@
         if(ev.flash!=null)flashUi(ev.flash,ev.color);
         else if(ev.phone)sendPhone(ev.phone,ev.urgent);
         else if(ev.engine==='noise')flashUi('NOISE','var(--amber)');
-        else if(ev.engine==='noDecoys')flashUi('NO DECOYS','var(--amber)');
+        else if(ev.engine==='noDecoys')flashUi('NO SCRAMBLERS','var(--amber)');
+    else if(ev.engine==='scrambled')flashUi('TRACE SCRAMBLED','var(--green)');
         else if(ev.engine==='codeOn')flashUi('CODE VISION','var(--green)');
         else if(ev.engine==='codeRecharging')flashUi('CODE VISION RECHARGING','var(--amber)');
         else if(ev.engine==='codeLow')sendPhone('codeLow');
