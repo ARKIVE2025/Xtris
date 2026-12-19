@@ -1942,3 +1942,18 @@ walk/run motion cycles + Cliff ground-anchor fix (deck = full lane band, facade 
 22/22, v188 18/18, gate-load 24/24, v181 10/10, v185 17/17.
 Phone verdict: Ship exit, Board 4->PG->lesson->select, Board 5
 direct roof, scroll after backing out each board.
+
+## v192 - 2026-12-19 - Board 5 commercial grade (Bruno)
+D.L. screenshot: Runner feet below roof line, props wrong size.
+One ground plane: deck 332..504, parapet 296..332 behind back
+lane, prop bases 360, facade below front lip + gap side-faces.
+Props human scale vs 180 Runner (AC 104, crates 92, vent 82,
+contact shadows); tower/antenna skyline behind parapet.
+Gap readable: open air, city below, gold takeoff/cyan landing
+caps, chevrons, landing pad. Lighting: moon, fog, skyline
+parallax, wet sheen, vignette. HUD objective pill, compact hint.
+Suggestions implemented: edge readability, contact shadows,
+depth fog, HUD pill. Held design calls: weather/rain, destructible
+props, enemy variants, camera zoom, new sound. Jump physics,
+gaps, scale, waves unchanged. Tests v192 8/8, v188 18/18,
+v191 12/12. Phone verdict: feet/props/gap read.

@@ -1,0 +1,11 @@
+const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const s=fs.readFileSync('js/dev-fight.js','utf8'),css=fs.readFileSync('css/main.css','utf8');
+ok(/deckTop:332,deckBot:504,parapetTop:296/.test(s),'one deck plane geometry');
+ok(/propBase:360,acH:104,ventH:82,cratesH:92/.test(s),'human-scale props');
+ok(s.includes('facadeFace(sx1-30,30,V.deckTop)'),'gap side facade');
+ok(s.includes('landing pad marker'),'landing marker');
+ok(s.includes('JUMP AT THE EDGE'),'jump prompt');
+ok(!s.includes("roofImg('roof-slab-mid'"),'no slab strip');
+ok(css.includes('.df-roof .df-wave'),'HUD pill');
+ok(fs.readFileSync('sw.js','utf8').includes('jack-in-v192'),'sw v192');
+console.log(`v192 ${n-f}/${n}`);process.exit(f?1:0);

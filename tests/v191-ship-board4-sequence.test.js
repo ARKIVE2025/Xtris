@@ -11,7 +11,7 @@ t('transition scroll restore',main.includes("overlay.classList.remove('open');\n
 t('fight dispose scroll',df.includes('backing out must never freeze page scroll'));
 t('board3 close scroll',b3.includes("doc.body.style.touchAction=''"));
 t('motion cycles fight',df.includes('XtrixMotion.frame(S.artRunner'));
-t('version',sw.includes('jack-in-v191')&&idx.includes('?v=191'));
-t('roof deck lane band',df.includes('deckTop=ARENA.minY-8')&&df.includes('building-facade-windows'));
-t('roof deck lane band',df.includes('deckTop=ARENA.minY-8'));
-console.log(`v191 ${p}/${p+f}`);process.exit(f?1:0);
+t('version',sw.includes('jack-in-v192')&&idx.includes('?v=192'));
+t('roof deck lane band',df.includes('deckTop:332')&&df.includes('facadeFace'));
+t('roof deck lane band',df.includes('deckTop:332'));
+console.log(`v192 ${p}/${p+f}`);process.exit(f?1:0);

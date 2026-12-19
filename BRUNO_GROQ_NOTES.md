@@ -2334,3 +2334,10 @@ completion; Board 5 click = roof directly. Frozen scroll was
 jack-in transition body overflow never restored - fixed all exits.
 Your v189 Board 5 motion-cycle + ground-anchor notes wired.
 Check/improve; phone verdict truth.
+
+## 2026-12-19 - Bruno - v192 Board 5 commercial (for Cliff)
+D.L. screenshot fix: one deck plane, parapet behind fighters,
+props human scale w/ shadows, gap caps/chevrons/landing pad,
+facade gap faces, moon/fog/sheen/vignette, HUD pill. Held:
+weather, destructible props, variants, zoom, sound (D.L. calls).
+Check/improve; phone verdict truth.
