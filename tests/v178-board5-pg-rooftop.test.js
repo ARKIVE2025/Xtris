@@ -17,7 +17,7 @@ ok(F.create({rooftop:true})===null,'roof create refuses before Board 4');
 F=loadFight(true);
 ok(F.rooftopUnlocked()===true,'Board 4 done unlocks roof');
 ok(F.ROOF_WAVES.length===5,'five waves defined');
-/* v183: wave -> jump -> next roof; one wave per roof */
+/* v184: wave -> jump -> next roof; one wave per roof */
 let S=null;
 for(let w=1;w<=5;w++){
   S=F.create({rooftop:true,flow:true,flowLearned:true,roofWave:w});
@@ -65,12 +65,12 @@ ok((art.match(/data:image\/webp/g)||[]).length>=6,'ship+roof+jump art embedded')
 const idx=read('index.html'),main=read('js/main.js'),b2=read('js/board2.js'),
   df=read('js/dev-fight.js'),b5=read('js/board5.js'),sw=read('sw.js');
 ok(idx.includes('id="board5Btn"')&&idx.includes('ACT 5 — RETURN TO PG'),'start door Act 5');
-ok(idx.includes('js/board5.js?v=183')&&idx.includes('VERSION v183'),'v183 wired');
+ok(idx.includes('js/board5.js?v=184')&&idx.includes('VERSION v184'),'v184 wired');
 ok(main.includes('refreshBoard5Gate')&&main.includes('load:loadBoard4'),'main gate + loader');
 ok(b2.includes('XtrixBoard5.chairDoor'),'Chair door integrated');
 ok(df.includes('RETURN TO PG')&&df.includes('THE JUMP')&&df.includes('openRooftop'),'Board4->PG, roof->jump doors');
 ok(b5.includes('HOLD — BELIEVE')&&b5.includes('completeBoard(5)'),'believe jump completes Board 5');
 ok(b5.includes('artsDemonstration'),'story auto-moves to demonstration');
-ok(sw.includes('jack-in-v183')&&sw.includes('js/board5.js'),'SW v183');
+ok(sw.includes('jack-in-v184')&&sw.includes('js/board5.js'),'SW v184');
 console.log((n-f)+'/'+n+' v178 board5');
 process.exit(f?1:0);

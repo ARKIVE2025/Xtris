@@ -30,14 +30,13 @@ ok(df.includes('S.auto'),'AUTO preserved');
 ok(df.includes('[hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn'),'board4 layout unchanged');
 /* scale */
 ok(df.includes('isPlayer?228:o.kind'), 'roof human scale');
-ok(df.includes('202*depthScale(npc.y)'),'npc scale up');
-ok(!df.includes('npc.y+34,npc.dir,150'),'old npc scale gone');
+ok(!df.includes('depthScale(npc.y)'),'v184 no witness npc draw');
 /* wave -> jump roofs */
 for(let w=1;w<=5;w++){
   const S=F.create({rooftop:true,flow:true,roofWave:w});
   ok(S.wave===w&&S.maxWave===w&&S.roofWave===w,'roof '+w+' single wave');
   ok(S.enemies.length===F.ROOF_WAVES[w-1].length,'roof '+w+' wave size');
-  ok(S.npcs.length===Math.min(10,w*2),'roof '+w+' witnesses');
+  ok(S.npcs.length===0,'roof '+w+' enforcers only, no witnesses');
   S.enemies.forEach(e=>e.mode='dead');F.step(S,1/60,{});
   ok(S.status==='won','roof '+w+' clear wins roof');
 }

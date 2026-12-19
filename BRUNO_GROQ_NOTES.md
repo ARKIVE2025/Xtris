@@ -2204,3 +2204,9 @@ kept. Board 4 untouched. D.L. Board 5: enforcer scale fixed to
 Runner/NPC human scale; structure now wave->jump->next roof x5,
 final jump phone. Cliff: review gesture guard + jump chain;
 phone verdict truth.
+
+## 2026-12-18 - Bruno - v184 Board 5 enforcers only (for Cliff)
+D.L. catch: wrong NPCs on Board 5. Witness/civilian NPCs
+removed from all roofs (spawn/update/draw/roster gone);
+waves are enforcer/enforcer2 only, trapped signal kept.
+Built on v183. Cliff: review; phone verdict truth.

@@ -14,20 +14,18 @@ sb.XtrixDevTest={active:()=>true,canUse:()=>true};
 vm.createContext(sb);vm.runInContext(df,sb);
 const F=sb.XtrixDevFight;
 ok(F.ROOF.worldW===2560,'roof world 2560');
-ok(F.roofNpcs(1).length===2&&F.roofNpcs(3).length===6&&
-  F.roofNpcs(5).length===10,'npcs scale 2/6/10 by wave');
+ok(!F.roofNpcs&&!F.ROOF.npcKeys,'v184 no witness npc roster');
 const S=F.create({rooftop:true,flow:true});
 ok(!!S,'rooftop creates');
 ok(S.player.x===420,'player starts left, room to fight');
-ok(S.npcs.length===2,'wave1 witnesses present');
+ok(S.npcs.length===0,'v184 wave1 enforcers only');
 ok(F.camera(S,900)>=0,'camera over wide roof');
 S.player.x=2400;ok(F.camera(S,900)>1200,'camera follows to far roof');
-/* npcs wander/flee in step */
-const x0=S.npcs[0].x;S.player.x=S.npcs[0].x+40;
+/* no witnesses appear while stepping */
 for(let i=0;i<60;i++)F.step(S,1/60,{});
-ok(S.npcs[0].x!==x0,'npc moves/scatters');
+ok(S.npcs.length===0&&S.enemies.every(e=>/^enforcer/.test(e.kind)),'only enforcers on roof');
 ok(df.includes("ROOF.trappedX"),'trapped signal far right');
-ok(df.includes('XtrixNpc.draw'),'npc sprites drawn');
+ok(!df.includes('XtrixNpc.draw'),'no witness sprites drawn on roof');
 ok(df.includes('0.45'),'roof bg parallax');
 
 /* jump: parallax layers + steer + ring + ledge retry */

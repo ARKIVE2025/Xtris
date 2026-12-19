@@ -1747,3 +1747,13 @@ Tests v183 42/42, v182 25/25, v178 46/46, v180 22/22, v181
 board-visibility 29/29, v177 20/20; dev-fight 227/234 (7 stale
 v141/v145 asserts pre-existing).
 Phone verdict: arena buttons/dash gesture, roof scale, jump chain.
+
+## v184 - 2026-12-18 - Board 5 enforcers only (Bruno)
+D.L.: wrong NPCs on Board 5 - it should only be enforcers.
+Removed witness/civilian NPCs from all 5 roofs: spawner,
+sprite roster, wander/scatter update and draw all deleted from
+dev-fight; rooftop state keeps npcs empty and every wave enemy
+is enforcer/enforcer2. Trapped-signal marker/story unchanged.
+Tests v184 20/20, v183 41/41, v182 25/25, v178 46/46,
+v180 22/22, v181 10/10, v177 20/20, gate-load 24/24.
+Phone verdict: roof read with enforcers only.
