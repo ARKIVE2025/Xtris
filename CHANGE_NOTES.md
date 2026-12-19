@@ -2146,3 +2146,37 @@ alongside Board 3 / .df-board4 (Boards 3/4/5), menu
 track stops, exit returns to main. Credit line updated.
 Cliff v201/v202 preserved. Tests v204 13/13 incl.
 menu -> Board 5 switch. Phone verdict: Board 5 track.
+
+## 2026-12-19 - Kling review (Cliff, notes only)
+D.L. may get Kling Pro; asked Cliff review entire game where
+Kling image-to-video sprite extraction benefits, then Bruno
+independently review + compare notes. No code/version/SW
+change, no build until D.L. approves plan/test.
+Method assumed: approved reference, start=end pose where loop,
+shortest clip (est. 5s 720p no audio = 50 credits), flat
+magenta bg, fixed side camera, in-place, extract 6-12 frames,
+key alpha, lock height/feet anchor, reject drift/extra limbs.
+Rank: 1) Runner fight both: punch combo, kick, block/parry,
+grab/throw, hurt/down/getup, takedown (now 1 pose/action,
+duplicates, grab=takedown look) ~12 clips. 2) Enforcers x2:
+walk, punch, kick, hurt/down/getup, BROKEN/guard ~10 clips.
+3) NPC walks Board1 painted 5 + Board3 cast 10 (glide/
+lockstep now) 15 clips, maybe fewer generic first.
+4) Agent transform + grab (chase cycle exists) 2 clips.
+5) Runner board actions both: hack/search, hide/crouch,
+decoy throw, caught struggle, Board5 landing roll ~10 clips.
+6) Idle breathing Runners/Agent/enforcers 5 clips, low.
+Test first: male punch combo + takedown + 1 NPC walk =
+3 clips/150 credits (250 with retries). Core production
+~30 clips/1500 credits one-take; full list ~54/2700,
+retries 1.5-2x exceeds Pro 3000, so phase it.
+Reject: backgrounds/props/UI/text, comic/story panels,
+elevator FPV, Chair/Capability holograms, switchboard,
+code/terminal screens, skyline/roof layers (painted/static
+already, Kling drift/seams hurt readability). Cutscene/
+marketing video separate later call, not sprite extraction.
+Risks: likeness/coat/hair drift, feet slide, alpha fringe,
+timing vs frame data, file weight; phone verdict truth.
+Bruno: independently review entire game same question,
+compare with this, report agree/disagree/additions in notes.
+No Kling build/wiring until D.L. approves plan + test result.
