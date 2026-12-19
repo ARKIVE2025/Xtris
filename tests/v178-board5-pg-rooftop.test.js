@@ -17,25 +17,20 @@ ok(F.create({rooftop:true})===null,'roof create refuses before Board 4');
 F=loadFight(true);
 ok(F.rooftopUnlocked()===true,'Board 4 done unlocks roof');
 ok(F.ROOF_WAVES.length===5,'five waves defined');
-const S=F.create({rooftop:true,flow:true,flowLearned:true});
-ok(!!S&&S.rooftop&&S.maxWave===5&&S.wave===1,'roof creates wave 1/5');
-ok(S.flow===true&&S.auto===false,'Xtrix Arts on, AUTO off on roof');
-ok(S.enemies.length===2,'wave 1 has 2 enforcers');
-/* clear waves 1-4 -> intermission -> next wave, heal applied */
-for(let w=1;w<=4;w++){
-  S.player.hp=50;
+/* v183: wave -> jump -> next roof; one wave per roof */
+let S=null;
+for(let w=1;w<=5;w++){
+  S=F.create({rooftop:true,flow:true,flowLearned:true,roofWave:w});
+  ok(!!S&&S.rooftop&&S.wave===w&&S.maxWave===w,'roof '+w+' creates');
+  if(w===1){ok(S.flow===true&&S.auto===false,'Xtrix Arts on, AUTO off on roof');
+    ok(S.enemies.length===2,'wave 1 has 2 enforcers');}
+  ok(S.player.hp===100,'heal between roofs (fresh roof)');
+  ok(S.enemies.some(e=>e.mode!=='dead'),'wave '+w+' enforcers alive');
   S.enemies.forEach(e=>{e.mode='dead';e.deadT=0;});
   F.step(S,0.05,{});
-  ok(S.intermission>0,'wave '+w+' clear starts intermission');
-  F.step(S,1.5,{});
-  ok(S.wave===w+1,'wave '+(w+1)+' spawns');
-  ok(S.player.hp>50,'heal between waves');
-  ok(S.enemies.some(e=>e.mode!=='dead'),'wave '+(w+1)+' enforcers alive');
+  ok(S.status==='won','wave '+w+' clear wins roof -> jump');
 }
 ok(S.enemies.length===4,'wave 5 has 4 enforcers');
-S.enemies.forEach(e=>{e.mode='dead';e.deadT=0;});
-F.step(S,0.05,{});
-ok(S.status==='won'&&S.banner==='ROOF CLEAR','wave 5 clear wins roof');
 /* basic fight when Xtrix Arts not learned; no AUTO minting */
 const S2=F.create({rooftop:true,flow:false,flowLearned:false});
 ok(S2.flow===false,'basic fight without Xtrix Arts');
@@ -70,12 +65,12 @@ ok((art.match(/data:image\/webp/g)||[]).length>=6,'ship+roof+jump art embedded')
 const idx=read('index.html'),main=read('js/main.js'),b2=read('js/board2.js'),
   df=read('js/dev-fight.js'),b5=read('js/board5.js'),sw=read('sw.js');
 ok(idx.includes('id="board5Btn"')&&idx.includes('ACT 5 — RETURN TO PG'),'start door Act 5');
-ok(idx.includes('js/board5.js?v=181')&&idx.includes('VERSION v181'),'v181 wired');
+ok(idx.includes('js/board5.js?v=183')&&idx.includes('VERSION v183'),'v183 wired');
 ok(main.includes('refreshBoard5Gate')&&main.includes('load:loadBoard4'),'main gate + loader');
 ok(b2.includes('XtrixBoard5.chairDoor'),'Chair door integrated');
 ok(df.includes('RETURN TO PG')&&df.includes('THE JUMP')&&df.includes('openRooftop'),'Board4->PG, roof->jump doors');
 ok(b5.includes('HOLD — BELIEVE')&&b5.includes('completeBoard(5)'),'believe jump completes Board 5');
 ok(b5.includes('artsDemonstration'),'story auto-moves to demonstration');
-ok(sw.includes('jack-in-v181')&&sw.includes('js/board5.js'),'SW v181');
+ok(sw.includes('jack-in-v183')&&sw.includes('js/board5.js'),'SW v183');
 console.log((n-f)+'/'+n+' v178 board5');
 process.exit(f?1:0);

@@ -17,6 +17,6 @@ ok(b2.includes('REPLAY XTRIX ARTS DEMO'),'manual Arts replay after Board 4');
 ok(b2.includes("localStorage.getItem('xtrix-arts-demo')==='seen'"),
   'Arts demo seen flag persisted');
 ok(b2.includes('session.capReplay'),'replay returns to summary');
-ok(idx.includes('VERSION v181')&&sw.includes('jack-in-v181'),'v181 wired');
+ok(idx.includes('VERSION v183')&&sw.includes('jack-in-v183'),'v181 wired');
 console.log((n-f)+'/'+n+' v181 demo-once');
 process.exit(f?1:0);

@@ -39,11 +39,11 @@ ok(idx.includes('id="board4Btn"')&&idx.includes('BOARD 4 — SERVER VAULT'),'sta
 ok(main.includes('XtrixBoard4={unlocked:board4Unlocked,open:openBoard4'),'gate exposed');
 ok(main.includes("classList.toggle('hidden',!done)")&&main.includes('refreshBoard4Gate();refreshBoard5Gate();},3000)'),'button hidden until unlocked, refreshed');
 ok(main.includes('JackSave.completeBoard(3)'),'lines proof records missing clear');
-ok(main.includes('dev-fight.js?v=178'),'lazy load current version');
+ok(main.includes('dev-fight.js?v=183'),'lazy load current version');
 ok(b3.includes('ACT 4 — SERVER VAULT')&&b3.includes('XtrixBoard4.open()'),'finish screen Act 4 door');
 ok(b3.includes('nextFloorNeeded()===0)completeBoard3()'),'completion on all lines, not floor 3');
 ok(!b3.includes('state.floor.id===3)completeBoard3'),'old floor-3 completion gone');
 ok(b2.includes('BOARD 4 — SERVER VAULT')&&b2.includes('XtrixBoard4.unlocked()'),'Chair hub Board 4 door');
 const sw=read('sw.js');
-ok(sw.includes('jack-in-v178')&&idx.includes('VERSION v178')&&idx.includes('board3.js?v=178'),'version v178');
+ok(sw.includes('jack-in-v183')&&idx.includes('VERSION v183')&&idx.includes('board3.js?v=183'),'version v183');
 console.log(`v177-board4-gate ${n-f}/${n}`);process.exit(f?1:0);

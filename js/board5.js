@@ -61,7 +61,7 @@
       sub:'Files, Terminal or Code — then straight to the roof.'};
     return {ready:true,
       label:'JACK IN — ROOFTOP RESCUE',
-      sub:'A trapped Runner. Five waves. Then the jump.'};
+      sub:'Five roofs: wave, jump, repeat. Final jump to the phone.'};
   }
   function el(tag,cls,text){var e=doc.createElement(tag);
     if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -120,17 +120,25 @@
     }
     show();return true;
   }
+  /* v183 D.L.: wave -> jump -> next roof, across 5 roofs.
+     Clear roof n's wave, jump the gap to roof n+1, repeat;
+     the final jump lands at the ringing phone. Fresh fight
+     each roof (heal between roofs by landing). */
+  function roof(n){
+    n=Math.max(1,Math.min(5,n||1));
+    var load=root.XtrixBoard4&&XtrixBoard4.load?
+      XtrixBoard4.load():Promise.resolve(!!root.XtrixDevFight);
+    load.then(function(ok){
+      if(ok&&root.XtrixDevFight&&XtrixDevFight.openRooftop)
+        XtrixDevFight.openRooftop({roofWave:n,
+          onWin:function(){jump(n);}});
+    });
+    return true;
+  }
   function rooftop(){
     var door=chairDoor();
     if(!door||!door.ready)return false;
-    var enter=function(){
-      var load=root.XtrixBoard4&&XtrixBoard4.load?
-        XtrixBoard4.load():Promise.resolve(!!root.XtrixDevFight);
-      load.then(function(ok){
-        if(ok&&root.XtrixDevFight&&XtrixDevFight.openRooftop)
-          XtrixDevFight.openRooftop({onWin:jump});
-      });
-    };
+    var enter=function(){roof(1);};
     if(root.XtrixJackInTransition)root.XtrixJackInTransition(enter,{fast:true});
     else enter();
     return true;
@@ -148,7 +156,9 @@
      green to launch, then steer (tap/hold left-right halves or
      arrow keys) against wind gusts onto the moving landing ring.
      Miss the ring = ledge grab, climb back, try again. No death. */
-  function jump(){
+  function jump(roofNo){
+    roofNo=Math.max(1,Math.min(5,roofNo||5));
+    var finalJump=roofNo>=5;
     var art=root.XTRIX_BOARD5_ART||{};
     var frames=jumpFrames();
     var o=overlay();o.style.justifyContent='flex-start';o.style.padding='0';
@@ -176,11 +186,13 @@
       'background:linear-gradient(180deg,rgba(6,32,20,.96),#020805);'+
       'border-top:3px solid rgba(70,255,122,.55);will-change:transform;pointer-events:none';
     stage.appendChild(fore);
-    var title=el('p','','THE JUMP');
+    var title=el('p','','THE JUMP '+roofNo+' / 5'+(finalJump?' — FINAL':''));
     title.style.cssText='position:absolute;top:18px;left:0;right:0;letter-spacing:.4em;'+
       'color:#d6ffe0;font:700 22px "Share Tech Mono",monospace;text-shadow:0 2px 12px #000;margin:0;z-index:5';
     stage.appendChild(title);
-    var line=el('p','','OPERATOR: No phone on this roof. The next one is across. Hold BELIEVE, release in the green — then steer onto the ring. Mind the wind.');
+    var line=el('p','',finalJump?
+      'OPERATOR: Last gap. The phone is ringing across it. Hold BELIEVE, release in the green — steer onto the ring. Mind the wind.':
+      'OPERATOR: Roof '+(roofNo+1)+' is across. Hold BELIEVE, release in the green — steer onto the ring. Mind the wind.');
     line.style.cssText='position:absolute;top:56px;left:8%;right:8%;font-size:18px;'+
       'text-shadow:0 2px 10px #000;margin:0;z-index:5';
     stage.appendChild(line);
@@ -288,6 +300,13 @@
     function land(){
       windEl.textContent='';
       steerL.style.display='none';steerR.style.display='none';
+      if(!finalJump){
+        line.textContent='OPERATOR: Landed. Roof '+(roofNo+1)+' — they know you are coming. Fight.';
+        var next=btn('ROOF '+(roofNo+1)+' — WAVE '+(roofNo+1)+' \u25b8',function(){
+          o.remove();roof(roofNo+1);});
+        next.style.cssText+=';position:absolute;left:50%;transform:translateX(-50%);bottom:4%;z-index:6';
+        stage.appendChild(next);return;
+      }
       line.textContent='OPERATOR: You made it. The phone is ringing. Bring them home to PG.';
       if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(5);
       if(root.XtrixStory&&XtrixStory.freePeople)XtrixStory.freePeople(1,5);
@@ -324,6 +343,6 @@
     raf=root.requestAnimationFrame(tick);
     return true;
   }
-  root.XtrixBoard5={unlocked:unlocked,start:start,rooftop:rooftop,
+  root.XtrixBoard5={unlocked:unlocked,start:start,rooftop:rooftop,roof:roof,
     chairDoor:chairDoor,lessonPending:lessonPending,jump:jump,jumpFrames:jumpFrames,PANELS:PANELS,DEMO:DEMO};
 })(typeof window!=="undefined"?window:globalThis);

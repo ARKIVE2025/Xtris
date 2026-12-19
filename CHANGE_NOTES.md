@@ -1725,3 +1725,25 @@ Phone verdict: roof space/NPCs, jump steer/wind feel, demo read.
 - Preserve movement feel, speeds, damage, FLOW-after-Board-4, structure/parry/takedown rules, every-tap feedback (no silent buttons).
 - Bruno: check strategy against current main, improve if needed, report checked/changed/left alone. Guard accidental double-taps while walking (timing window/cooldown, test it). Targeted tests; phone verdict required.
 - Files: CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md only. No code/version/service-worker change.
+
+## v183 - 2026-12-18 - Arena buttons, Board 5 scale, wave-jump roofs (Bruno)
+Cliff arena strategy built DEV arena only: double-tap/flick
+joystick = dash/dodge that way (up/down lane dodge), DASH and
+JUMP buttons removed, 4 big right buttons PUNCH KICK BLOCK GRAB,
+GRAB becomes glowing TAKEDOWN in same spot when BROKEN, context
+button only when relevant (BURST ready), mode toggle
+AUTO/XTRIX ARTS/BASIC in pause only. AUTO preserved (TAP +
+specials). Accidental guard: flick travel/speed/axis + tap
+timing + 650ms dash spacing. Board 4/Boards 1/3 layouts
+untouched until D.L. phone-tests arena.
+D.L. Board 5 screenshot scale: enforcers towered over Runner/
+NPCs - one human scale now (Runner 228, enforcer 216/heavy 222,
+witnesses 202 depth-scaled, feet on lane).
+D.L. structure: wave -> jump -> next roof across 5 roofs; clear
+roof n wave, jump gap (hold/release/steer, parallax, ring,
+progress n/5), land roof n+1 fight, final jump to phone.
+Tests v183 42/42, v182 25/25, v178 46/46, v180 22/22, v181
+10/10, board2 78/78, capability 70/70, gate-load 24/24,
+board-visibility 29/29, v177 20/20; dev-fight 227/234 (7 stale
+v141/v145 asserts pre-existing).
+Phone verdict: arena buttons/dash gesture, roof scale, jump chain.

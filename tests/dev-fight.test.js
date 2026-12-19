@@ -377,12 +377,12 @@ function walk(e,out=[]){if(!e)return out;out.push(e);
     U.state().runner==='runnerF'&&U.state().artFallback===true&&
     walk(box()).some(e=>e._cls.has('df-msg')&&/PENDING/.test(e._text)));
   T('UI: EXIT, RESTART, pause and every fight button',
-    ['EXIT','RESTART','❚❚','BLOCK','GRAB','JUMP','PUNCH','KICK','AUTO','TAP TO FIGHT','TAKEDOWN','BURST']
+    ['EXIT','RESTART','❚❚','BLOCK','GRAB','PUNCH','KICK','MODE: AUTO','TAP TO FIGHT','BURST!']
       .every(t=>!!btn(t))&&
     ['▲','◀','▶','▼'].every(t=>!!btn(t)));
   T('UI: controls documented on screen',
     walk(box()).some(e=>/J PUNCH/.test(e._text)&&/SHIFT TAP PARRY/.test(e._text))&&
-    walk(box()).some(e=>/BROKEN ring = Runner closes in/.test(e._text)));
+    walk(box()).some(e=>/GRAB becomes TAKEDOWN/.test(e._text)));
   { const cv=walk(box()).find(e=>e.tagName==='CANVAS');
     T('UI: full stage at DPR 2, like the boards',
       cv.width===1800&&cv.height===760); }
@@ -864,8 +864,8 @@ T('board4: button layout HACK BLOCK DASH GRAB DECOY PUNCH KICK',
   src.includes('[hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn]')&&
   src.includes("'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '")&&
   !/board4\?[^:]*SPACE JUMP/.test(src));
-T('test fight keeps JUMP and BURST',
-  src.includes('[autoBtn,tapBtn,grabBtn,burstBtn,takedownBtn,blockBtn,dashBtn,jumpBtn,punchBtn,kickBtn]'));
+T('v183 arena 4 big buttons, context burst, no dash/jump buttons',
+  src.includes('[contextBtn,tapBtn,blockBtn,grabBtn,punchBtn,kickBtn]'));
 
 
 T('parallax factors far/mid/foreground all boards (v141)',
@@ -948,7 +948,7 @@ T('v145 ready/unavailable/flash CSS + label fit + tutorial hints',
   css.includes('.df-act.tap-flash')&&css.includes('.df-act.df-takedown')&&
   src.includes("classList.toggle('unavailable'")&&
   src.includes('flashBtn(autoBtn)')&&src.includes('flashBtn(takedownBtn)')&&
-  src.includes('BROKEN ring = Runner closes in')&&src.includes('you tap TAKEDOWN')&&
+  src.includes('GRAB becomes TAKEDOWN when BROKEN')&&
   src.includes('XTRIX ARTS unlocks after Board 4 — basic fight here')&&
   src.includes("U.flowBtn.disabled=false"));
 

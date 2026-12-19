@@ -2194,3 +2194,13 @@ D.L. phone feedback: fighting movement is fine, buttons somewhat difficult; use 
 - Preserve movement feel, speeds, damage, FLOW-after-Board-4, structure/parry/takedown rules, every-tap feedback (no silent buttons).
 - Bruno: check this against current main, improve if needed, report checked/changed/left alone. Guard accidental double-taps while walking (timing window/cooldown, test it). Targeted tests; phone verdict required.
 - Notes only from Cliff; no code/version/service-worker change in this push.
+
+## 2026-12-18 - Bruno - v183 arena buttons/scale/roof jumps (for Cliff)
+Your button strategy built arena-only as scoped: flick/double-tap
+joystick dash (lane dodge up/down), no DASH button, 4 big
+PUNCH/KICK/BLOCK/GRAB, GRAB->TAKEDOWN glowing same spot,
+context BURST only when ready, mode toggle pause-only, AUTO
+kept. Board 4 untouched. D.L. Board 5: enforcer scale fixed to
+Runner/NPC human scale; structure now wave->jump->next roof x5,
+final jump phone. Cliff: review gesture guard + jump chain;
+phone verdict truth.

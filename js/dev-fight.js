@@ -191,6 +191,22 @@
      full tilt reaches exactly the old digital speed - never more.
      Diagonal magnitude clamps to 1, so lanes never speed up. */
   var JOY={radius:52,dead:.18};
+  /* v183 Cliff arena layout: double-tap / flick the joystick =
+     dash that way, no DASH button. Pure gesture read so the
+     accidental guard is testable: a flick must travel far, fast
+     and mostly one axis; a slow walk-drag never dashes. Samples
+     are {t(ms),x,y} from pointerdown. Returns {dir,dy} or null. */
+  function dashGesture(samples){
+    if(!samples||samples.length<2)return null;
+    var a=samples[0],b=samples[samples.length-1];
+    var dt=b.t-a.t,dx=b.x-a.x,dy=b.y-a.y;
+    if(dt<=0||dt>220)return null;
+    var ax=Math.abs(dx),ay=Math.abs(dy);
+    if(Math.max(ax,ay)<64)return null; /* deliberate travel */
+    if(ax>=ay*1.6)return {dir:dx>0?1:-1,dy:0};
+    if(ay>=ax*1.6)return {dir:0,dy:dy>0?1:-1};
+    return null; /* diagonal = movement, not a dash */
+  }
   function joyVector(dx,dy,radius){
     radius=radius||JOY.radius;
     var m=Math.sqrt(dx*dx+dy*dy)/radius;
@@ -284,7 +300,7 @@
         structure:0,structureMax:s.kind==='enforcer2'?
           FLOW.heavyStructureMax:FLOW.structureMax,structureT:0};
     });
-    S.wave=n;S.banner=S.rooftop?('WAVE '+n+' / 5'):'WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
+    S.wave=n;S.banner=S.rooftop?('ROOF '+n+' / 5 — WAVE '+n):'WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
     if(S.rooftop)S.npcs=roofNpcs(n); /* witnesses scale with the wave */
     ev(S,'wave',S.player.x,S.player.y);
   }
@@ -361,7 +377,12 @@
       /* FLOW (v147, D.L. approved): arena on unless
          opts.flow===false; Board 4 only when learned in the
          Chair (opts.flow===true passed by open()). */
-      flow:(opts.board4||opts.rooftop)?opts.flow===true:opts.flow!==false,rooftop:!!opts.rooftop,maxWave:opts.rooftop?5:2,
+      flow:(opts.board4||opts.rooftop)?opts.flow===true:opts.flow!==false,rooftop:!!opts.rooftop,
+      /* v183 D.L.: wave -> jump -> next roof. One wave per roof;
+         roofWave n spawns wave n and clearing it wins the roof,
+         Board 5 then runs the jump to roof n+1 (final: phone). */
+      roofWave:opts.rooftop?clamp(opts.roofWave||1,1,5):0,
+      maxWave:opts.rooftop?clamp(opts.roofWave||1,1,5):2,
       /* AUTO fighter test (v156, D.L.): arena only, default on.
          Tap engages; specials stay manual buttons. */
       auto:!opts.board4&&!opts.rooftop&&opts.auto!==false,autoEngage:0,
@@ -378,7 +399,7 @@
         lastHitId:null}};
     S.mode='fight';S.board4=null;S.npcs=[];
     if(opts.rooftop){S.player.x=420;S.player.y=438;}
-    if(opts.board4)setupBoard4(S,opts);else spawnWave(S,1);
+    if(opts.board4)setupBoard4(S,opts);else spawnWave(S,S.roofWave||1);
     updatePoses(S);
     return S;
   }
@@ -565,14 +586,17 @@
   }
   /* DASH: a committed forward slip with i-frames. Cannot dash while
      blocking, mid-attack, or on cooldown - it is a dodge, not a walk. */
-  function startDash(S,dir){
+  function startDash(S,dir,dy){
     var p=S.player;
     if(!canUse()||!S||S.status!=='fighting')return false;
     if(p.mode!=='free'||p.blocking||p.dashCd>0)return false;
-    dir=dir===-1?-1:1;
+    dir=dir===-1?-1:dir===1?1:p.face;
     p.mode='dash';p.t=DASH.dur;
     p.invuln=Math.max(p.invuln,DASH.invuln);
-    p.vx=dir*DASH.dist/DASH.dur;p.face=dir;p.dashCd=DASH.cd;
+    /* lane dodge (Cliff v183): up/down flick dashes a lane over */
+    if(dy)p.y=clamp(p.y+dy*46,ARENA.minY,ARENA.maxY);
+    p.vx=(dy&&dir===p.face&&arguments.length>2&&!arguments[3])?0:dir*DASH.dist/DASH.dur;
+    if(!dy)p.face=dir;p.dashCd=DASH.cd;
     p.combo=0;p.comboT=0;
     ev(S,'dash',p.x,p.y,{dir:dir});
     updatePoses(S);
@@ -788,7 +812,7 @@
       return true;
     }
     if(name==='takedown')return doTakedown(S);
-    if(name==='dash')return startDash(S,(opts&&opts.dir)||p.face);
+    if(name==='dash')return startDash(S,opts&&opts.dir,opts&&opts.dy,opts&&opts.dir);
     /* Board 4 (D.L. Dec 16): no BURST, no JUMP for now - the
        actions reject cleanly, not just the buttons. The DEV
        test fight keeps both. */
@@ -1429,7 +1453,7 @@
         S.intermission=1.3;S.banner='WAVE '+S.wave+' CLEAR';S.bannerT=1.3;
         ev(S,'clear',S.player.x,S.player.y);
       }else{
-        S.status='won';S.endT=0;S.banner=S.rooftop?'ROOF CLEAR':'SIMULATION CLEAR';
+        S.status='won';S.endT=0;S.banner=S.rooftop?('ROOF '+S.wave+' CLEAR'):'SIMULATION CLEAR';
         S.bannerT=2.2;ev(S,'win',S.player.x,S.player.y);
       }
     }
@@ -1464,7 +1488,7 @@
   }
 
   var api={canUse:canUse,board4Unlocked:board4Unlocked,rooftopUnlocked:rooftopUnlocked,ROOF_WAVES:ROOF_WAVES,create:create,step:step,action:action,
-    artPose:artPose,camera:cameraFor,joyVector:joyVector,JOY:JOY,
+    artPose:artPose,camera:cameraFor,joyVector:joyVector,JOY:JOY,dashGesture:dashGesture,
     hackAlignment:hackAlignment,
     ARENA:ARENA,BOARD4:BOARD4,ROOF:ROOF,roofNpcs:roofNpcs,FLOW:FLOW,
     open:function(){return false;},close:function(){return false;},
@@ -1519,8 +1543,10 @@
     var flowLearned=!!(root.XtrixCapabilities&&
       root.XtrixCapabilities.has&&root.XtrixCapabilities.has('flow'));
     var U={S:create({reduced:reduced,board4:board4,rooftop:rooftop,
+      roofWave:opts.roofWave,
       flow:(board4||rooftop)?flowLearned:opts.flow,flowLearned:flowLearned}),
-      board4:board4,rooftop:rooftop,onWin:opts.onWin||null,flowLearned:flowLearned,
+      board4:board4,rooftop:rooftop,roofWave:opts.roofWave||1,
+      onWin:opts.onWin||null,flowLearned:flowLearned,
       reduced:reduced,paused:false,
       keys:{},touch:{},pointers:{},sparks:[],cam:null,raf:0,last:0,
       joy:{id:null,cx:0,cy:0,x:0,y:0,mag:0},joyOn:true,
@@ -1538,7 +1564,7 @@
       });
     });
 
-    var box=el('div','dev-fight'+(board4?' df-board4':''));box.id='xtrixDevFight';
+    var box=el('div','dev-fight'+(board4?' df-board4':rooftop?' df-roof':' df-arena'));box.id='xtrixDevFight';
     box.setAttribute('role','dialog');
     box.setAttribute('aria-label',rooftop?'Board 5 — Rooftop Rescue':board4?(playerMode?'Board 4 — Server Vault':'Developer Board 4 Write Access test'):'Developer test fight');
     /* Inject styles only for the NEW combat-pass elements (focus
@@ -1590,7 +1616,8 @@
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
     var hint=el('div','df-hint',rooftop?
-      'RESCUE: clear 5 waves of enforcers. The trapped signal is on this roof — free them, then the only way out is across. '+
+      'RESCUE ROOF '+(U.roofWave||1)+'/5: clear this wave, then jump to the next roof. '+
+      (U.roofWave>=5?'The trapped signal and the phone are across the final gap. ':'')+
       (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN.':'Basic fight — Xtrix Arts waits in the Chair.'):
       board4?
       'Drag left thumb to move · stand in the floor zone (green = aligned) and hold HACK · knockdowns add +1s (max +12s) · '+
@@ -1598,8 +1625,8 @@
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
       (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
         'XTRIX ARTS unlocks after Board 4 — basic fight here'):
-      'AUTO: TAP TO FIGHT — Runner approaches, aligns, combos and parries · specials are buttons: TAKEDOWN / BURST / GRAB · joystick overrides · '+
-      'BROKEN ring = Runner closes in, you tap TAKEDOWN');
+      'AUTO: TAP TO FIGHT — specials are buttons · manual: PUNCH KICK BLOCK GRAB, GRAB becomes TAKEDOWN when BROKEN · '+
+      'double-tap or flick the joystick to dash/dodge · mode toggle is in pause');
     wrap.appendChild(hint);
     var legend=el('div','df-legend',rooftop?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
@@ -1607,9 +1634,9 @@
       'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '+
       'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · '+
       'HOLD E HACK · P PAUSE · R RESTART':
-      'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · '+
-      'L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · '+
-      'DOUBLE-TAP DASH · F BURST · V AUTO/XTRIX ARTS/BASIC · P PAUSE · R RESTART');
+      'WASD/ARROWS MOVE · DOUBLE-TAP/FLICK DASH · J PUNCH · K KICK · '+
+      'L GRAB/TAKEDOWN · SHIFT TAP PARRY / HOLD BLOCK · SPACE JUMP · '+
+      'F BURST WHEN READY · P PAUSE (MODE TOGGLE THERE) · R RESTART');
     legend.setAttribute('aria-hidden','true');
     wrap.appendChild(legend);
     var rotate=el('div','df-rotate');rotate.setAttribute('aria-hidden','true');
@@ -1654,7 +1681,13 @@
     var flowBtn=btn('df-act df-flow','XTRIX ARTS','Toggle Xtrix Arts fighting style / basic fight');
     var takedownBtn=btn('df-act df-takedown','TAKEDOWN','Takedown — finish a structure-broken enforcer');
     var tapBtn=btn('df-act df-main df-tap','TAP TO FIGHT','Tap — automated fighter engages');
-    var autoBtn=btn('df-act df-flow','AUTO','Cycle AUTO / XTRIX ARTS / BASIC');
+    /* v183 Cliff: mode toggle out of combat - lives in the HUD,
+       only shown while paused. Context button appears only when
+       relevant (arena: BURST ready; Board 4 keeps HACK/DECOY). */
+    var autoBtn=btn('df-btn df-mode','MODE: AUTO','Cycle AUTO / XTRIX ARTS / BASIC');
+    autoBtn.style.display='none';hud.appendChild(autoBtn);
+    var contextBtn=btn('df-act df-burst df-context','BURST','Context action — burst when ready');
+    contextBtn.style.display='none';
     /* Board 4 layout (D.L. Dec 16): HACK BLOCK DASH GRAB DECOY
        PUNCH KICK - no JUMP, no BURST. Test fight unchanged. */
     (rooftop?(U.flowLearned?
@@ -1663,7 +1696,10 @@
       board4?(U.flowLearned?
         [hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,takedownBtn,punchBtn,kickBtn]:
         [hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn])
-      :[autoBtn,tapBtn,grabBtn,burstBtn,takedownBtn,blockBtn,dashBtn,jumpBtn,punchBtn,kickBtn])
+      /* v183 arena: 4 big buttons only (BLOCK GRAB / PUNCH KICK),
+         GRAB becomes TAKEDOWN when BROKEN, context + TAP span top.
+         No DASH/JUMP buttons - flick/double-tap dash, SPACE jump. */
+      :[contextBtn,tapBtn,blockBtn,grabBtn,punchBtn,kickBtn])
       .forEach(function(b){acts.appendChild(b);});
     controls.appendChild(acts);
     wrap.appendChild(controls);
@@ -1690,10 +1726,11 @@
     U.healthBar=healthBar;U.health=health;U.focusBar=focusBar;
     U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;U.endNextBtn=endNextBtn;
-    U.burstBtn=(board4||rooftop)?null:burstBtn;
+    U.burstBtn=(board4||rooftop)?null:contextBtn;
     U.flowBtn=(board4||rooftop)?null:autoBtn;U.tapBtn=(board4||rooftop)?null:tapBtn;
-    U.manualBtns=board4?[]:[blockBtn,dashBtn,jumpBtn,punchBtn,kickBtn];
-    U.takedownBtn=((board4||rooftop)&&!U.flowLearned)?null:takedownBtn;
+    U.arena=!board4&&!rooftop;U.grabBtn=grabBtn;U.contextBtn=contextBtn;
+    U.manualBtns=board4||rooftop?[]:[blockBtn,punchBtn,kickBtn];
+    U.takedownBtn=(board4||rooftop)?(U.flowLearned?takedownBtn:null):null;
     U.decoyBtn=board4?decoyBtn:null;
     U.hackBtn=board4?hackBtn:null;
     if(board4||rooftop)focus.style.display='none'; /* no BURST, no dead meter */
@@ -1712,6 +1749,7 @@
     function doAction(name,opts){
       if(!canUse())return;
       if(U.paused){
+        if(name==='autoToggle'){action(U.S,name,opts);drain();paintHud(U);return;}
         if(name==='flowToggle'||name==='takedown'){
           U.S.banner='PAUSED — TAP ▶ TO RESUME';U.S.bannerT=1.25;
           drain();render(U);
@@ -1724,12 +1762,14 @@
     function setPaused(v){
       U.paused=!!v;clearInput();
       pauseBtn.textContent=U.paused?'▶':'❚❚';
+      if(U.arena)autoBtn.style.display=U.paused?'':'none';
       render(U);
     }
     U.setPaused=setPaused;
     function restart(){
       if(!canUse())return false;
       U.S=create({reduced:U.reduced,board4:U.board4,rooftop:U.rooftop,
+        roofWave:U.roofWave,
         flow:U.S?U.S.flow:undefined,flowLearned:U.flowLearned});U.sparks=[];U.cam=null;
       U.endShown=false;U.hintT=7;hint.classList.remove('hidden');
       end.classList.add('hidden');U.paused=false;
@@ -1794,8 +1834,10 @@
       joyKnob.style.transform='translate(calc(-50% + '+kx+'px),'+
         'calc(-50% + '+ky+'px))';
     }
+    var joySamples=[],joyTap={side:0,t:0},joyDashAt=0;
     joyZone.addEventListener('pointerdown',function(e){
       if(!U.joyOn||U.joy.id!=null)return;
+      joySamples=[{t:Date.now(),x:e.clientX,y:e.clientY}];
       if(e&&e.preventDefault)e.preventDefault();
       try{joyZone.setPointerCapture(e.pointerId);}catch(err){}
       var zr=joyZone.getBoundingClientRect();
@@ -1810,10 +1852,33 @@
     joyZone.addEventListener('pointermove',function(e){
       if(U.joy.id==null||e.pointerId!==U.joy.id)return;
       if(e&&e.preventDefault)e.preventDefault();
+      joySamples.push({t:Date.now(),x:e.clientX,y:e.clientY});
       joyPlace(U.joy.cx,U.joy.cy,e.clientX-U.joy.cx,e.clientY-U.joy.cy);
     });
     function joyOff(e){
       if(U.joy.id==null||(e&&e.pointerId!=null&&e.pointerId!==U.joy.id))return;
+      /* v183 dash gesture (arena + roof; Board 4 layout untouched
+         until D.L. approves): flick = dash that way. Quick small
+         taps on same side twice = double-tap dash. Guards: flick
+         travel/speed/axis in dashGesture, 650ms between dashes,
+         tap must be short and near-still so walking never dashes. */
+      if(!board4&&e&&e.clientX!=null){
+        var now=Date.now();
+        joySamples.push({t:now,x:e.clientX,y:e.clientY});
+        var g=dashGesture(joySamples),a=joySamples[0];
+        var moved=Math.hypot(e.clientX-a.x,e.clientY-a.y);
+        if(g&&now-joyDashAt>650){joyDashAt=now;joyTap={side:0,t:0};
+          doAction('dash',g.dy?{dy:g.dy}:{dir:g.dir});}
+        else if(now-a.t<200&&moved<26){
+          var zr=joyZone.getBoundingClientRect();
+          var side=e.clientX<zr.left+zr.width/2?-1:1;
+          if(joyTap.side===side&&now-joyTap.t>70&&now-joyTap.t<320&&
+             now-joyDashAt>650){joyDashAt=now;joyTap={side:0,t:0};
+            doAction('dash',{dir:side});}
+          else joyTap={side:side,t:now};
+        }
+      }
+      joySamples=[];
       U.joy={id:null,cx:0,cy:0,x:0,y:0,mag:0};
       joyBase.classList.remove('active');
       joyKnob.style.transform='translate(-50%,-50%)';
@@ -1879,7 +1944,7 @@
     if(!board4)bindTap(jumpBtn,function(){doAction('jump');});
     bindTap(dashBtn,function(){doAction('dash');});
     if(board4)bindTap(decoyBtn,function(){doAction('decoy');});
-    else bindTap(burstBtn,function(){doAction('burst');});
+    else if(!rooftop)bindTap(contextBtn,function(){doAction('burst');});
     function flashBtn(b){
       b.classList.add('tap-flash');
       if(root.setTimeout)root.setTimeout(function(){
@@ -1892,9 +1957,12 @@
     if(!board4||U.flowLearned)bindTap(takedownBtn,function(){
       flashBtn(takedownBtn);doAction('takedown');paintHud(U);});
     bindTap(grabBtn,function(){
-      /* grab button: tap grabs; if already holding, tap throws
-         forward (the common case). Keyboard L uses direction keys. */
-      if(U.S.player.mode==='holding')doAction('throw'); /* forward = facing */
+      /* v183 arena: same spot - BROKEN enemy turns GRAB into
+         TAKEDOWN (glowing, paintHud). Else grab / throw held. */
+      var broken=U.arena&&U.S.flow&&U.S.enemies.some(function(en){
+        return en.mode==='broken';});
+      if(broken){flashBtn(grabBtn);doAction('takedown');paintHud(U);}
+      else if(U.S.player.mode==='holding')doAction('throw');
       else doAction('grab');
     });
 
@@ -1945,7 +2013,9 @@
       }
       else if(e.code==='Space'&&!board4&&!autoArena)doAction('jump');
       else if(e.code==='KeyL'){
-        if(U.S.player.mode==='holding'){
+        if(!board4&&!rooftop&&U.S.flow&&U.S.enemies.some(function(en){
+          return en.mode==='broken';}))doAction('takedown');
+        else if(U.S.player.mode==='holding'){
           var d2=U.S.player.face;
           if(U.keys.ArrowUp||U.keys.KeyW)d2=0;
           else if(U.keys.ArrowLeft||U.keys.KeyA)d2=-1;
@@ -2140,15 +2210,27 @@
         U.hackBtn.classList.toggle('ready',aligned);
         U.hackBtn.classList.toggle('unavailable',!aligned);
       }
-    }else U.waveEl.textContent='WAVE '+S.wave+'/'+(S.maxWave||2)+' · '+left+' LEFT · '+
+    }else U.waveEl.textContent=(S.rooftop?'ROOF '+S.wave+'/5 · ':'WAVE '+S.wave+'/'+(S.maxWave||2)+' · ')+left+' LEFT · '+
       (S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC');
     if(U.manualBtns)U.manualBtns.forEach(function(b){
       b.style.display=S.auto?'none':'';});
     if(U.tapBtn)U.tapBtn.style.display=S.auto?'':'none';
     if(U.flowBtn){U.flowBtn.disabled=false;
-      U.flowBtn.textContent=S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC';
+      U.flowBtn.textContent='MODE: '+(S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC');
       U.flowBtn.classList.toggle('ready',!!(S.auto||S.flow));
       U.flowBtn.classList.toggle('unavailable',!(S.auto||S.flow));}
+    if(U.arena&&U.contextBtn){
+      var ctxReady=p.focus>=FOCUS.burstCost;
+      U.contextBtn.style.display=ctxReady?'':'none';
+      U.contextBtn.textContent='BURST!';
+      U.contextBtn.classList.toggle('ready',ctxReady);
+    }
+    if(U.arena&&U.grabBtn){
+      var anyBroken=S.flow&&S.enemies.some(function(e){return e.mode==='broken';});
+      U.grabBtn.textContent=anyBroken?'TAKEDOWN!':'GRAB';
+      U.grabBtn.classList.toggle('ready',!!anyBroken);
+      U.grabBtn.classList.toggle('df-takedown',!!anyBroken);
+    }
     if(U.takedownBtn){
       var ready=S.flow&&S.enemies.some(function(e){
         return e.mode==='broken'&&
@@ -2203,15 +2285,16 @@
     if(U.S.status!=='fighting'&&U.S.endT>.65&&!U.endShown){
       U.endShown=true;
       U.endTitle.textContent=U.S.rooftop?
-        (U.S.status==='won'?'ROOF CLEAR — SIGNAL FREE':'DOWN ON THE ROOF'):
+        (U.S.status==='won'?('ROOF '+(U.roofWave||1)+' CLEAR'):'DOWN ON THE ROOF'):
         U.S.board4?
         (U.S.status==='won'?
           (U.S.board4.hacked>=U.S.board4.lines.length?
             'LINES HACKED — JACKED OUT':'ESCAPED'):'CAUGHT'):
         (U.S.status==='won'?'SIMULATION CLEAR':'SIMULATION ENDED');
       U.endText.textContent=(U.S.rooftop?
-        (U.S.status==='won'?'Five waves down. The trapped Runner is free — now the gap. There is no phone on this roof. ':
-          'The enforcers hold the roof. The signal is still trapped. '):
+        (U.S.status==='won'?((U.roofWave>=5?'Last roof down. The trapped Runner is free — the phone is across the final gap. ':
+          'Wave down. The next roof is across the gap — jump. ')):
+          'The enforcers hold this roof. The signal is still trapped. '):
         U.S.board4?
         ('Lines hacked '+U.S.board4.hacked+'/'+
           U.S.board4.lines.length+' · time left '+
@@ -2243,7 +2326,9 @@
       }
       if(U.endNextBtn){
         var full4=U.S.board4&&U.S.status==='won'&&U.S.board4.hacked>=U.S.board4.lines.length;
-        U.endNextBtn.textContent=U.S.rooftop?'THE JUMP ▸':'RETURN TO PG ▸';
+        U.endNextBtn.textContent=U.S.rooftop?
+          (U.roofWave>=5?'FINAL JUMP — PHONE ▸':'THE JUMP — ROOF '+((U.roofWave||1)+1)+' ▸'):
+          'RETURN TO PG ▸';
         U.endNextBtn.classList.toggle('hidden',!(full4||(U.S.rooftop&&U.S.status==='won')));
       }
       U.end.classList.remove('hidden');
@@ -2556,7 +2641,12 @@
     return a;
   }
   function drawFighter(g,U,o,isPlayer){
-    var S=U.S,h=(isPlayer?234:228)*depthScale(o.y);
+    var S=U.S;
+    /* v183 scale (D.L. screenshot): enforcers towered over Runner/
+       NPCs on Board 5. One human scale: Runner 228, enforcer 216
+       (heavy 222), witnesses ~202, feet on the lane. */
+    var h=(S.rooftop?(isPlayer?228:o.kind==='enforcer2'?222:216):
+      (isPlayer?234:228))*depthScale(o.y);
     g.save();
     if(o.mode==='dead')g.globalAlpha=clamp(1.5-o.deadT,0,1);
     /* shadow stays on the floor while the body is in the air */
@@ -2708,7 +2798,7 @@
     g.beginPath();g.arc(tx,ty-112,15,0,7);g.fill();g.stroke();
     g.fillRect(tx-16,ty-98,32,72);g.strokeRect(tx-16,ty-98,32,72);
     g.fillStyle='rgba(55,224,255,.9)';g.font='700 13px "Share Tech Mono",monospace';
-    g.textAlign='center';g.fillText(S.status==='won'?'FREE':'TRAPPED SIGNAL',tx,ty-142);
+    g.textAlign='center';g.fillText(S.roofWave>=5?(S.status==='won'?'FREE':'TRAPPED SIGNAL'):'NEXT ROOF \u2192',tx,ty-142);
     g.restore();
   }
   function render(U){
@@ -2738,7 +2828,7 @@
         if(npc.x<U.cam-90||npc.x>U.cam+viewW+90)return;
         var drawn=root.XtrixNpc&&root.XtrixNpc.draw&&
           root.XtrixNpc.draw(g,npc.key,npc.moving?'walk':'idle',
-            npc.x,npc.y+34,npc.dir,150,.92,null,
+            npc.x,npc.y+6,npc.dir,202*depthScale(npc.y),.92,null,
             npc.moving?Math.sin(S.time*9+npc.phase)*2:0);
         if(!drawn){g.save();g.fillStyle='rgba(10,26,18,.9)';
           g.strokeStyle='rgba(157,255,190,.65)';g.lineWidth=2;
