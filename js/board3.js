@@ -716,6 +716,18 @@
       run.rings?'EXIT ☎':'ESCAPE ☎',true);
   }
   function drawRun(cv){
+    /* v200: one bad sprite/frame must never blank the hotel. */
+    try{drawRunFrame(cv);}catch(err){
+      try{var g2=cv.getContext('2d');
+        g2.fillStyle='#03150d';g2.fillRect(0,0,cv.width,cv.height);
+        g2.fillStyle='#46ff7a';g2.font='700 20px monospace';
+        g2.textAlign='center';
+        g2.fillText('SIGNAL RECOVERING…',cv.width/2,cv.height/2);
+      }catch(e){}
+      if(root.console&&console.warn)console.warn('board3 render',err);
+    }
+  }
+  function drawRunFrame(cv){
     var g=cv.getContext('2d'),W=cv.width,H=cv.height;
     var cam=Math.max(0,Math.min(run.world-W,run.x-W/2));
     g.clearRect(0,0,W,H);

@@ -1950,7 +1950,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=199';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=200';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1959,7 +1959,7 @@
         U.roofBgImg=bim;};
       if(root.XTRIX_BOARD5_BG)loadBg();
       else{var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=199';
+        bsc.src='assets/board5-background/bg-data.js?v=200';
         bsc.onload=loadBg;doc.head.appendChild(bsc);}
     }
     if(root.XtrixSfx&&root.XtrixSfx.preloadFight)
@@ -2551,8 +2551,12 @@
       var imgs=root.XTRIX_BOARD4_STORY_IMAGES;if(!imgs)return;
       var sex=U.S.artRunner==='runnerF'?'female':'male';
       var keys=kind==='intro'?
-        ['board4-v2-01-writing-code-'+sex,'board4-v2-03-fight-upload-'+sex]:
+        [(sex==='female'?'board4-v2-02-writing-code-female':
+          'board4-v2-01-writing-code-male'),
+         'board4-v2-03-fight-upload-'+sex]:
         ['board4-v2-04-developer-access-'+sex];
+      keys=keys.filter(function(k){return !!imgs[k];});
+      if(!keys.length)return; /* never a blank opaque overlay */
       var lines=kind==='intro'?
         ['OPERATOR: Reach the terminal. Write your first change. Upload it.',
          'OPERATOR: They will come while it uploads. Hold your ground.']:
@@ -3570,6 +3574,19 @@
     g.fillStyle=vg;g.fillRect(U.cam-70,0,U.viewW+140,ARENA.h);
   }
   function render(U){
+    /* v200: one bad sprite/frame must never blank a whole board. */
+    try{renderFrame(U);}catch(err){
+      try{var g2=U.cv.getContext('2d');
+        g2.setTransform(1,0,0,1,0,0);
+        g2.fillStyle='#04100a';g2.fillRect(0,0,U.cv.width,U.cv.height);
+        g2.fillStyle='#46ff7a';g2.font='700 20px monospace';
+        g2.textAlign='center';
+        g2.fillText('SIGNAL RECOVERING…',U.cv.width/2,U.cv.height/2);
+      }catch(e){}
+      if(root.console&&console.warn)console.warn('render',err);
+    }
+  }
+  function renderFrame(U){
     var g=U.cv.getContext&&U.cv.getContext('2d');
     if(!g)return;
     var S=U.S,scale=U.V.h/ARENA.h,viewW=U.V.w/scale;

@@ -2408,3 +2408,12 @@ v192 scene had deleted drawVault/Fighter/Rooftop + undefined
 V; render threw, D.L. stayed on cached build, no bg. Restored
 from v191, scene renamed drawRooftop, SW dev network-first,
 lazy ?v=199. Your v194/v197 preserved. Check/improve.
+
+## 2026-12-19 - Bruno - v200 Board 3/4 graphics (for Cliff)
+D.L. blank Board 3/4 after v199. Delivery mix, not draw
+code: stale ?v= queries, SW cache-first board art across
+all caches. All queries/displays/SW v200, board art
+network-first, current cache only, tolerant precache,
+update+reload once. Female story key 02 fixed, render
+guards. Real-frame test v200 24/24. Your v194/v197 kept.
+Check/improve; D.L. phone verdict truth.

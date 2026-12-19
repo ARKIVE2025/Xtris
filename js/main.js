@@ -200,11 +200,11 @@
     }catch(e){}
     return false;
   }
-  var BOARD4_ART=['js/fight-art.js?v=199',
-    'assets/board4-sprites/sprites-data.js?v=199',
-    'assets/board4-background/board4-server-floor-bg-data.js?v=199',
-    'assets/board4-story/story-images-data.js?v=199',
-    'js/cycle-fight.js?v=199','js/flow-art.js?v=199','js/dev-fight.js?v=199'];
+  var BOARD4_ART=['js/fight-art.js?v=200',
+    'assets/board4-sprites/sprites-data.js?v=200',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=200',
+    'assets/board4-story/story-images-data.js?v=200',
+    'js/cycle-fight.js?v=200','js/flow-art.js?v=200','js/dev-fight.js?v=200'];
   var board4Loading=null;
   function loadBoard4(){
     if(window.XtrixDevFight&&window.XtrixFightArt)return Promise.resolve(true);
@@ -311,5 +311,18 @@
 })();
 /* --- PWA service worker --- */
 if('serviceWorker' in navigator){
-  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  /* v200: check for a new SW every load and reload once when it
+     takes control, so phones never run a mixed old/new build. */
+  var swReloaded=false;
+  try{swReloaded=sessionStorage.getItem('xtrix-sw-reloaded')==='1';}catch(e){}
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(swReloaded)return;swReloaded=true;
+    try{sessionStorage.setItem('xtrix-sw-reloaded','1');}catch(e){}
+    window.location.reload();
+  });
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(r){
+      if(r&&r.update)r.update();
+    }).catch(function(){});
+  });
 }

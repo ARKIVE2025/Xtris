@@ -8,7 +8,7 @@ window.XtrixIntro=(function(){
       waited+=100;
       if(!document.getElementById('companySplash')||waited>=3600){
         clearInterval(iv);
-        var sc=document.createElement('script');sc.src='js/intro.js?v=168';
+        var sc=document.createElement('script');sc.src='js/intro.js?v=200';
         document.head.appendChild(sc);
       }
     },100);

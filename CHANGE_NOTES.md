@@ -2067,3 +2067,21 @@ Lazy loads bumped ?v=184/185/196 -> v199 everywhere;
 intro/title/SW v199 together. Cliff v197 preserved.
 Tests v199 13/13; dev-fight 217/234 (stale asserts).
 Phone verdict: reload, Board 5 background visible.
+
+## v200 - 2026-12-19 - Board 3/4 graphics blank repair (Bruno)
+D.L.: none of the graphics showing for Board 3 or 4 after
+v199. Code rendered headlessly, so the break was delivery:
+index/css still ?v=198, lazy art mixed v182-v199, SW asset
+cache-first with ignoreSearch across ALL caches served the
+previous build's board art against new render code, and a
+failed precache asset could block SW activation entirely.
+Fix: every asset query + intro/title/SW cache v200 together;
+SW current-cache only, board art network-first (icons/music
+cache-first), precache cache:reload and per-asset tolerant,
+register update + one controllerchange reload. Female Board
+4 story key fixed (02-writing-code-female; blank opaque
+overlay before), missing story keys skip overlay. Render
+guards Board 3 + fight boards paint fallback, never blank.
+Tests v200 24/24 real frames arena/Board3/Board4/Board5,
+board3-graphics 36/36, board3-gameplay 84/84. Cliff v197
+preserved. Phone verdict: reload, Board 3 + 4 graphics.

@@ -1,6 +1,6 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v199';
+var CACHE='jack-in-v200';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css','css/board2.css','css/board3.css','css/graphics.css',
@@ -9,7 +9,14 @@ var ASSETS=[
   'assets/icon.svg','assets/xtrix-logo.svg','assets/company-logo.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','assets/ship-bridge.svg','assets/operator-chair.svg','assets/cybermatrix.mp3.b64'
 ];
 self.addEventListener('install',function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
+  /* v200: precache bypassing HTTP cache, so a new SW never installs
+     a mix of new index with old board code/art. One failed asset
+     must not block activation (that left phones on the old SW). */
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return Promise.all(ASSETS.map(function(a){
+      return c.add(new Request(a,{cache:'reload'})).catch(function(){});
+    }));
+  }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(keys){
@@ -26,17 +33,23 @@ self.addEventListener('fetch',function(e){
      a deploy can mix new index.html with old js/ (seen live: new
      mission text, old "FIND DRIVE" HUD). Big assets stay cache-first. */
   var isAsset=reqUrl.pathname.indexOf('/assets/')>=0;
-  /* DEV-only fight/Board4 art+code: lazy-loaded on DEV open,
-     runtime-cached after first load, never precached. */
-  var isDev=/fight-art|cycle-fight|flow-art|dev-fight|board4-sprites|board4-background|board4-story|board5-art|rooftop-sprites|board5-background/.test(reqUrl.pathname);
+  /* Board art/data is code, not a static icon: network-first like
+     js/, or cache-first+ignoreSearch serves the previous build's
+     Board 4/5 art against new render code (blank boards, v200).
+     Only icons/music/logo stay cache-first. */
+  var isBoardArt=/board[0-9]|fight-art|cycle-fight|flow-art|dev-fight|rooftop-sprites/.test(reqUrl.pathname);
+  var cacheFirst=isAsset&&!isBoardArt;
   e.respondWith(
-    caches.match(e.request,{ignoreSearch:true}).then(function(hit){
-      if(isAsset&&hit)return hit; /* v199: dev code network-first, cache fallback only */
-      return fetch(e.request).then(function(res){
-        if((isDev||isAsset)&&res&&res.ok){var copy=res.clone();
-          caches.open(CACHE).then(function(c){c.put(e.request,copy);});}
-        return res;
-      }).catch(function(){return hit;});
+    /* Current cache only: the global match searches every cache, so
+       a not-yet-deleted old cache could answer for this build. */
+    caches.open(CACHE).then(function(c){
+      return c.match(e.request,{ignoreSearch:true}).then(function(hit){
+        if(cacheFirst&&hit)return hit;
+        return fetch(e.request).then(function(res){
+          if(res&&res.ok){var copy=res.clone();c.put(e.request,copy);}
+          return res;
+        }).catch(function(){return hit;});
+      });
     })
   );
 });
