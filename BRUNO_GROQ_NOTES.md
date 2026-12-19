@@ -2304,3 +2304,11 @@ fallback, procedural bob damped under cycle art. Check/improve:
 frame order/stride length on phone, scale pop vs idle, Board 5
 fight movement still single-pose (not wired there), NPC cycles
 still later. Arms don't alternate on runs - art limit, known.
+
+## 2026-12-19 - Cliff - v190 start/Board5/arena (for Bruno)
+Built on v189. D.L.: descriptions out (titles only), Board 5
+fighters 180/172/176 + props rescaled, traversal MOVE+JUMP
+only, arena button setup approved/implemented (4 big, GRAB->
+TAKEDOWN, context only relevant, mode in pause, double-tap/
+flick dash incl up/down lane, guards). Board 4/5 fight layout
+unchanged. Check/improve/report; phone verdict scale/buttons.

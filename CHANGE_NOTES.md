@@ -1882,3 +1882,28 @@ gate traverse fresh+remembered clears gate/rain/backdrop
 (gate-load full run needs full checkout, partial copy here).
 Phone verdict: feet plant vs slide, scale pop idle->walk/run,
 Agent chase read, both Runners Boards 1/3.
+
+## v190 - 2026-12-19 - Start titles, Board 5 scale, arena buttons (Cliff)
+D.L. screenshots: description words crossed out; Board 5 player
+still giant vs play area. "Clix fix both" + approved arena
+button setup implement.
+- Start: tagline under JACK IN removed; PLAY/Board 2/3/4/5
+  description sublines removed, titles only, buttons shrink.
+  XTRIX/JACK IN/Runners/scores/DEVELOPER kept.
+- Board 5: Runner 228->180, enforcer 216->172 (heavy 176),
+  Board 1/3 human height, feet/shadow on roof lane; crates
+  78->62, AC 84->68, vent 66->54, water tower 190->250,
+  antenna 210->260. Gaps/jump physics unchanged.
+- Board 5 traversal (run/phone phase): MOVE + JUMP only;
+  fight buttons return on landing into wave.
+- Arena button setup (approved, v183 base verified + gaps):
+  4 big PUNCH/KICK/BLOCK/GRAB, GRAB->TAKEDOWN glowing when
+  BROKEN same spot, context BURST only when ready (arena has
+  no HACK/DECOY), mode/FLOW toggle in pause only, no DASH
+  button - double-tap/flick movement dashes that way incl.
+  NEW up/down lane dodge (keyboard, pad, joystick quadrant),
+  accidental guards (flick travel/speed/axis, tap stillness,
+  650ms dash spacing). Board 4/5 fight layout unchanged.
+Tests v190 16/16; v188 gap sim passes to stale v188 version
+assert; dev-fight/gate partial-copy file limits. Phone verdict:
+start clean, Board 5 scale/feet, traversal buttons, arena dash.
