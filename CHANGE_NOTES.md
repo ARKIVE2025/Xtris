@@ -1714,3 +1714,14 @@ Tests v182 25/25, v178 44/44, v179 12/12, v180 22/22, v181
 10/10, dev-fight 234/234, board2 78/78, capability 70/70,
 gate-load 24/24, board-visibility 29/29.
 Phone verdict: roof space/NPCs, jump steer/wind feel, demo read.
+
+## 2026-12-18 22:29 CST - Cliff - Fighting button strategy to Bruno (notes only)
+- D.L. phone feedback: fighting movement is fine, buttons somewhat difficult; use movement button double-tap. D.L. delegated choice: "Choose best option. Then we will pass to Bruno for test arena."
+- Chosen: double-tap movement direction = dash/dodge that way (left/right dash/backstep, up/down lane dodge; toward enemy closes, away escapes). Remove DASH button.
+- Right thumb 4 big buttons only: PUNCH, KICK, BLOCK, GRAB. Bigger targets, more spacing, same spot every fight.
+- TAKEDOWN replaces GRAB in same spot when enemy BROKEN, glows; no separate TAKEDOWN button.
+- HACK/DECOY = one context button, only when relevant; FLOW toggle out of combat (Settings/pause only).
+- Scope: Bruno builds/tests in DEV test arena / FLOW arena first only. Do NOT change Board 4 real gameplay or Boards 1/3 until D.L. phone-tests arena and approves.
+- Preserve movement feel, speeds, damage, FLOW-after-Board-4, structure/parry/takedown rules, every-tap feedback (no silent buttons).
+- Bruno: check strategy against current main, improve if needed, report checked/changed/left alone. Guard accidental double-taps while walking (timing window/cooldown, test it). Targeted tests; phone verdict required.
+- Files: CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md only. No code/version/service-worker change.

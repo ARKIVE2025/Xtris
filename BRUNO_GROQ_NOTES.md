@@ -2183,3 +2183,14 @@ Xtrix Arts demo animated enforcer vs Runner parry/structure/
 takedown with meter; PG lesson completion clears visit choice so
 no forced repeat lesson. Built on v181. Cliff: review jump
 difficulty + demo timing; phone verdict truth.
+
+## 2026-12-18 22:29 CST - Cliff - Fighting button strategy (for Bruno, test arena first)
+D.L. phone feedback: fighting movement is fine, buttons somewhat difficult; use movement button double-tap. D.L. delegated choice: "Choose best option. Then we will pass to Bruno for test arena."
+- BEST: double-tap movement direction = dash/dodge that way. Left/right dash/backstep, up/down lane dodge. Toward enemy closes distance, away escapes. Remove DASH button.
+- Right thumb 4 big buttons only: PUNCH, KICK, BLOCK, GRAB. Bigger targets, more spacing, same spot every fight.
+- TAKEDOWN replaces GRAB in same spot when enemy BROKEN, glows; no separate TAKEDOWN button hunting.
+- HACK/DECOY = one context button, appears only when relevant (near terminal / decoy useful); FLOW toggle out of combat (Settings/pause only).
+- Scope: build/test in DEV test arena / FLOW arena first only. Do NOT change Board 4 real gameplay or Boards 1/3 until D.L. phone-tests arena and approves.
+- Preserve movement feel, speeds, damage, FLOW-after-Board-4, structure/parry/takedown rules, every-tap feedback (no silent buttons).
+- Bruno: check this against current main, improve if needed, report checked/changed/left alone. Guard accidental double-taps while walking (timing window/cooldown, test it). Targeted tests; phone verdict required.
+- Notes only from Cliff; no code/version/service-worker change in this push.
