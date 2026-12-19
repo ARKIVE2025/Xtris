@@ -2137,3 +2137,12 @@ Cliff v201 Board 5 + v202 music/credit preserved.
 Tests v203 11/11 with src-requiring mock.
 Phone verdict: music on first tap, Board 3/4 new track,
 exit back to main.
+
+## v204 - 2026-12-19 - Board 5 music (Bruno)
+D.L.: playing Board 5, original menu music continued
+through gameplay. New jsmaff track now starts when
+Board 5 loads too: music switch watches .df-roof
+alongside Board 3 / .df-board4 (Boards 3/4/5), menu
+track stops, exit returns to main. Credit line updated.
+Cliff v201/v202 preserved. Tests v204 13/13 incl.
+menu -> Board 5 switch. Phone verdict: Board 5 track.

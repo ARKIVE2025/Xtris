@@ -1,11 +1,11 @@
 /* Jack In — looping music (plug-in).
    Main track: assets/cybermatrix.mp3.b64.
-   Boards 3 + 4 track (credit: jsmaff):
+   Boards 3 + 4 + 5 track (credit: jsmaff):
    assets/xtrix-board34.mp3.b64.part1-4 (split text, so it
    pushes via snapshot; joined + decoded to a blob URL).
    Main track decodes at load (as before v202) so the first
    tap can play inside the gesture (iOS blocks async play);
-   Board 3+4 track lazy-loads on board entry. Decode once,
+   Board 3+4+5 track lazy-loads on board entry. Decode once,
    keep per-track position. v203: play() must assign the
    decoded blob to music.src - v202 loaded it but never set
    src on the first track, so play() hit an empty element.
@@ -30,13 +30,15 @@
   music.volume=0.65;
   music.loop=true;
 
-  function board34Active(){
+  function nextTrackActive(){
     if(window.XTRIX_BOARD===3)return true;
     var b3=document.getElementById('board3');
     if(b3&&!b3.classList.contains('hidden'))return true;
-    return !!document.querySelector('.df-board4');
+    /* Board 4 (.df-board4) and Board 5 rooftop (.df-roof)
+       both take the next track; menu/main stops there. */
+    return !!document.querySelector('.df-board4,.df-roof');
   }
-  function wantedTrack(){return board34Active()?'board34':'main';}
+  function wantedTrack(){return nextTrackActive()?'board34':'main';}
 
   function load(name){
     if(urls[name])return Promise.resolve(urls[name]);
@@ -132,7 +134,8 @@
   });
 
   /* Board entry/exit: Board 3 toggles #board3.hidden (and
-     XTRIX_BOARD), Board 4 adds/removes .df-board4. Watch the
+     XTRIX_BOARD), Board 4 adds/removes .df-board4, Board 5
+     adds/removes .df-roof. Watch the
      DOM, with a slow poll as backstop. No board code touched. */
   if(window.MutationObserver){
     new MutationObserver(checkBoard).observe(document.body,{

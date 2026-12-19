@@ -2441,3 +2441,10 @@ mock play() accepted empty src. ensureSrc before play,
 starting track decode+assign at load for iOS gesture,
 board34 lazy kept. Your v201/v202 preserved.
 Check/improve; D.L. phone verdict truth.
+
+## 2026-12-19 - Bruno - v204 Board 5 music (for Cliff)
+D.L.: menu track continued on Board 5. Your v202 switch
+watched #board3/.df-board4 only; Board 5 box is .df-roof,
+so wantedTrack stayed main. Now Boards 3/4/5 take the
+jsmaff track, exit back to main, credit updated. Your
+v201/v202 preserved. Check/improve; phone verdict truth.
