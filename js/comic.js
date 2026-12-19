@@ -52,7 +52,7 @@ window.XtrixComic=(function(){
     if(window.XtrixComicArt)return Promise.resolve(true);
     if(loading)return loading;
     loading=new Promise(function(res){
-      var s=document.createElement('script');s.src='js/comic-art.js?v=209';
+      var s=document.createElement('script');s.src='js/comic-art.js?v=210';
       s.onload=function(){res(!!window.XtrixComicArt);};
       s.onerror=function(){loading=null;res(false);};
       document.head.appendChild(s);

@@ -2729,3 +2729,17 @@ kept for all characters equally. Gameplay/speeds/saves
 unchanged. Version displays/queries/SW v209 together.
 Test tests/v209-npc-max-size.test.js 28/28. Cliff v208
 music preserved. Phone verdict: NPC read at game size.
+
+## 2026-12-19 - Bruno - v210 Board 5 background restore
+
+D.L.: Board 5 background reverted to old. Root cause:
+Cliff v201 painted sky/deck/facade layers + geometry
+(deck 320-452, lip, lane compression) were overwritten
+after v201 by the older v196 single-skyline asset/scene.
+Restored Cliff v201 bg-data + drawRooftop + loader +
+visual lane compression on v209 head, keeping Kling,
+max NPC/enforcer scale, controls, music. Lazy bg retry
+once cache-busted. Version displays/queries/SW v210.
+Test tests/v210-board5-bg-restore.test.js 27/27 incl.
+headless rooftop frame drawing sky+deck+facade.
+Phone verdict: Board 5 vs target, feet/lip/facade.

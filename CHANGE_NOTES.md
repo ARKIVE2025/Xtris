@@ -2350,3 +2350,12 @@ test clip. Detail in BRUNO_GROQ_NOTES.md.
 - Version/SW/queries v209. Test v209-npc-max-size 28/28;
   board3 84/84+36/36, capability 70/70, render frames pass
   (older suites fail only stale version asserts).
+
+## v210 - 2026-12-19 - Board 5 background restore (Bruno)
+- D.L.: background reverted old. Cliff v201 painted
+  sky/deck/facade asset + scene had been overwritten
+  post-v201 with v196 single skyline + deck 332-504.
+- Restored v201 layers/geometry/lane compression on
+  v209; Kling/max scale/controls/music preserved.
+- Lazy bg script retries once cache-busted.
+- Version/SW/queries v210. Test v210 27/27 real frames.
