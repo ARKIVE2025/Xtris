@@ -1963,7 +1963,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=211';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=212';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1981,7 +1981,7 @@
          of leaving the old fallback skyline up. */
       var loadBgScript=function(retry){
         var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=211'+
+        bsc.src='assets/board5-background/bg-data.js?v=212'+
           (retry?'&retry=1':'');
         bsc.onload=loadBg;
         bsc.onerror=function(){if(!retry)loadBgScript(true);};

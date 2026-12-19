@@ -2371,3 +2371,15 @@ test clip. Detail in BRUNO_GROQ_NOTES.md.
 - Feet lane/deck geometry, gameplay, controls, music unchanged.
 - Version/SW/queries v211. Test v211-board5-scale 44/44 real
   rooftop frame + trimmed prop destinations. Phone verdict needed.
+
+## 2026-12-19 - Bruno - v212 illusion Runner match
+D.L.: Board 1 completed, male player, illusion starts, female
+pops up. Cause: Kling illusion-reveal sheet's Runner is the
+female Runner only and v206 played it for either selection.
+Fix: reveal gated to runnerF; male keeps his own sprite and
+the separate Agents closing in. Female unchanged. Checked
+sibling staged sheet: agent-grab already male-gated. Version
+displays/queries/SW v212 together. Test
+tests/v212-illusion-runner.test.js 11/11; board2-illusion
+156/161 pre-existing. Cliff v211 preserved. Phone verdict:
+male illusion stays male, female reveal still plays.

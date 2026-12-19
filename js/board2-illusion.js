@@ -1210,9 +1210,13 @@
     var BACK=FLOOR+4,GROUND=FLOOR+14;
     /* v206 Kling illusion reveal: staged three-character sheet
        during freeze, Agents close in and stop before touch.
-       Suppresses separate Agent/player bodies while it draws. */
+       Suppresses separate Agent/player bodies while it draws.
+       v212: the sheet's Runner is the female Runner only, so it
+       plays only for her; a male player keeps his own sprite and
+       the separate Agents (D.L.: female popped up for male). */
     var klingReveal=false;
-    if(root.XtrixKling&&(S.phase==='freeze'||S.phase==='close')){
+    if(root.XtrixKling&&S.runner==='runnerF'&&
+       (S.phase==='freeze'||S.phase==='close')){
       root.XtrixKling.load('illusion-reveal');
       if(S.phase==='freeze')
         klingReveal=root.XtrixKling.ready('illusion-reveal');

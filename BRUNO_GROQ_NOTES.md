@@ -2761,3 +2761,10 @@ queries v211 together. Test tests/v211-board5-scale.test.js
 44/44 (real rooftop frame, trimmed prop draw destinations).
 Cliff v201 background + Kling package preserved. D.L. phone
 verdict required: enforcer vs Runner/down, prop size, feet deck.
+
+## 2026-12-19 - Bruno - v212 illusion Runner match
+Cliff: D.L. caught male player getting the female Runner in
+the illusion freeze. illusion-reveal sheet is female-only, so
+gated it to runnerF; male keeps his sprite + separate Agents.
+agent-grab male gate already correct. No art regenerated
+(~10 Kling credits left). v212, test 11/11.
