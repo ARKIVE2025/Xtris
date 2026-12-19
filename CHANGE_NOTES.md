@@ -1966,3 +1966,24 @@ BROKEN same spot, no DASH/TAKEDOWN buttons. Board 4 context
 button: HACK hold near terminal, else DECOY xN. Board 5
 traversal JUMP only. Tests v193 7/7, v188 18/18, v191 12/12.
 Phone verdict: Board 4/5 button feel, context hack/decoy.
+
+## 2026-12-19 - Cliff - Board 5 roof ground addendum (for Bruno)
+D.L. annotated screenshot Dec 19, exact: "The entire ground
+should be the roof of the same material. It should be clear
+to the player what they are standing on"
+Annotations: "Larger" pointing at AC unit, arrow to water
+tower, squiggles over flat green facade areas.
+Fix: entire playable ground plane = roof surface, same
+material/texture edge-to-edge across full lane band, every
+roof. No flat green facade blocks inside play area. Facade
+only below roof edge as building side, clearly not standable
+(darker, vertical, no walk lane on it). Feet/shadow/lane
+on roof material, both Runners/enforcers, fight/traversal/
+jump landing. Props larger/correct human scale: water
+tower, AC, crates, vent etc sit on roof, contact shadows.
+Gap edge clear: roof ends, open air, next roof same material.
+Preserve jump physics/gaps, v190 scale, motion cycles,
+v193 controls. Bruno check Cliff note, improve if needed,
+report checked/changed/left alone. Prove phone-scale
+screenshot/mock + targeted tests. D.L. phone verdict truth.
+Notes only from Cliff, no code/version/SW change.
