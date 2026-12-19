@@ -2288,3 +2288,28 @@ test clip. Detail in BRUNO_GROQ_NOTES.md.
   the test result.
 - Files: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only.
   No code/version/service-worker change.
+
+## 2026-12-19 13:05 CST - Cliff - Kling character package for Bruno (assets + notes only)
+
+- D.L. approved sending the Kling package to Bruno (lean mode: Bruno
+  builds/wires, Cliff packages/reviews). Characters first, as directed.
+- D.L. generated the clips in Kling (720p/5s/50 credits, prompts guided
+  in chat). ~10 credits remain; assume no more generation.
+- Added `assets/kling-frames/`: 25 sprite sheets (base64 WebP, 10 sampled
+  transparent frames each, 5x2, cell height 360, standing ~340px,
+  bottom-center feet anchor, height-normalized against Kling zoom),
+  `manifest.json`, `README.md` with wiring guidance. ~7.9 MB total;
+  lazy-load, do not precache all.
+- Coverage: both Runners punch/kick/block-parry/grab-throw/takedown/
+  hurt-down-getup/landing-roll (+ male hurt reaction, punch lands);
+  Enforcer 1+2 punch-kick/hurt-BROKEN/walk; Agent transform + grab;
+  NPC walk; illusion reveal (NPCs glitch into Agents, freeze before touch).
+- Excluded: male takedown vs invented generic opponent (motion only).
+  Flags in README: enforcer2 punch framing crops, small smoke in two
+  male clips, female hair wild mid-fall.
+- Bruno: check/improve, wire fight/arena/Board 4/5/Agent/NPC/illusion
+  preserving gameplay/controls/FLOW-after-Board-4; grab distinct from
+  takedown; BROKEN knee-drop = takedown window; report checked/changed/
+  left alone. D.L. phone verdict required before calling it done.
+- Base: main `75704b0` (game v205). Assets + notes only; no code,
+  version, or service-worker change from Cliff.

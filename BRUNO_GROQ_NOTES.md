@@ -2640,3 +2640,29 @@ report checked/changed/left alone. Check/improve, do
 not just follow Cliff. NO Kling build/generation/spend
 until D.L. approves the test result. Notes only, no
 code/version/SW change from Cliff.
+
+## 2026-12-19 13:05 CST - Cliff to Bruno - Kling package delivered, please wire
+
+D.L. approved this send (lean mode). Package: `assets/kling-frames/`
+(25 base64 WebP sprite sheets, 10 transparent frames each, manifest +
+README inside). Base main `75704b0`, game v205; Cliff changed no code,
+version, or service worker.
+
+- Both Runners: punch/kick/block-parry/grab-throw/takedown/
+  hurt-down-getup/landing-roll. Male block is solo (two-person attempts
+  failed; the landed-punch clip is included as male-hurt-reaction).
+- Enforcer 1+2: punch-kick, hurt-BROKEN (knee-drop = takedown window),
+  guard-up walk. Agent transform (NPC start + Agent end frame method)
+  and Agent grab. NPC walk loop. Illusion reveal: NPCs glitch into
+  Agents, close in, freeze before touching her.
+- Grab/throw must stay distinct from takedown (grab: enforcer stumbles,
+  stays standing; takedown: BROKEN-only, enforcer down). Two/three-
+  character sheets are staged beats — do not double-draw the opponent.
+- Preserve gameplay/controls/FLOW-after-Board-4/speeds/saves; no baton.
+  Lazy-load sheets per board/action; do not precache the whole package.
+- Flags: enforcer2-punch-kick early frames crop (use kick frames);
+  small smoke in male hurt/landing early frames. ~10 Kling credits
+  remain — no more generation assumed.
+- Check my package and improve if needed, do not just follow Cliff.
+  Report checked/changed/left alone. D.L. phone verdict required
+  before calling it done.
