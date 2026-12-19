@@ -98,7 +98,8 @@
   function close(){
     stopTimer();if(typeof stopRun==='function')stopRun();state=null;root.XTRIX_BOARD=1;
     if(box){box.classList.add('hidden');box.classList.remove('b3-running');box.innerHTML='';}
-    doc.body.style.overflow='';
+    doc.body.style.overflow='';doc.documentElement.style.overflow='';doc.body.style.touchAction='';
+    try{if(doc.fullscreenElement&&doc.exitFullscreen)doc.exitFullscreen();}catch(e){}
   }
   function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 

@@ -287,7 +287,7 @@
   function ensure(){
     if(box)return box;
     box=el('div','b2 hidden');box.id='board2';box.setAttribute('role','dialog');
-    box.setAttribute('aria-label','Board 2 — The Chair');
+    box.setAttribute('aria-label','The Ship — The Chair');
     doc.body.appendChild(box);return box;
   }
   function bg(key,cls){
@@ -307,6 +307,14 @@
       doc.head.appendChild(sc);
     });return artPromise;
   }
+  function backToGameplay(){
+    close();
+    if(root.refreshBoard5Gate)root.refreshBoard5Gate();
+    if(root.refreshBoard4Gate)root.refreshBoard4Gate();
+    try{root.scrollTo({top:0,behavior:'smooth'});}catch(e){try{root.scrollTo(0,0);}catch(e2){}}
+    var b=doc.getElementById('board5Btn');
+    if(b&&!b.classList.contains('hidden'))b.focus({preventScroll:true});
+  }
   function topBar(title,sub){
     var bar=el('div','b2-top');
     var left=el('div','b2-title');
@@ -318,6 +326,8 @@
       pause.addEventListener('click',showPause);tools.appendChild(pause);
       var chair=el('button','b2-tool','CHAIR');chair.addEventListener('click',hub);tools.appendChild(chair);
     }
+    var play=el('button','b2-tool','▶ GAMEPLAY');play.setAttribute('aria-label','Back to gameplay');
+    play.addEventListener('click',backToGameplay);tools.appendChild(play);
     var exit=el('button','b2-tool','EXIT');exit.addEventListener('click',close);tools.appendChild(exit);
     bar.appendChild(tools);return bar;
   }
@@ -345,7 +355,7 @@
     box.className='b2 b2-ship';
     box.appendChild(bg(runnerId()==='runnerF'?ART.shipF:ART.shipM));
     box.appendChild(el('div','b2-shade'));
-    box.appendChild(topBar('BOARD 2 — THE CHAIR','THE SHIP · BROADCAST DECK'));
+    box.appendChild(topBar('THE SHIP — THE CHAIR','BROADCAST DECK · NOT A BOARD'));
     var mid=el('div','b2-hub-mid');
     mid.appendChild(lightRow());
     var op=el('div','b2-operator');
@@ -364,11 +374,14 @@
       var b=el('button','b2-program'+(done?' done':'')+(next&&next.id===L.id?' next':''));
       b.style.setProperty('--a',L.accent);
       if(locked){b.disabled=true;b.style.opacity='.35';}
-      b.innerHTML='<small>PROGRAM 0'+L.no+(done?' · DONE ✓':locked?' · LOCKED THIS VISIT':L.id==='build'?' · ALWAYS OPEN':v.choice===L.id?' · YOUR CHOICE':next&&next.id===L.id?' · NEXT':'')+'</small><b>'+esc(L.name)+'</b><span>'+esc(locked?(L.id==='build'?'Xtrix Arts is loaded. Finish a lesson — Files, Terminal or Code — and we jack straight to the roof.':'One lesson per return. Finish a board, come back, choose again.'):L.intro)+'</span>';
+      b.innerHTML='<small>PROGRAM 0'+L.no+(done?' · DONE ✓':locked?' · LOCKED THIS VISIT':L.id==='build'?' · ALWAYS OPEN':v.choice===L.id?' · YOUR CHOICE':next&&next.id===L.id?' · NEXT':'')+'</small><b>'+esc(L.name)+'</b><span>'+esc(locked?(L.id==='build'?'Xtrix Arts is loaded. Finish a lesson — Files, Terminal or Code — then Board 5 is yours from gameplay.':'One lesson per return. Finish a board, come back, choose again.'):L.intro)+'</span>';
       b.addEventListener('click',function(){start(L.id);});
       grid.appendChild(b);
     });
     box.appendChild(grid);
+    var back=el('button','b2-program');
+    back.innerHTML='<small>LEAVE THE SHIP</small><b>▶ BACK TO GAMEPLAY</b><span>Return to the board select.</span>';
+    back.addEventListener('click',backToGameplay);box.appendChild(back);
     /* Board 4 door from the Chair (v177): after Board 3 the Chair
        cycle (Faster Run lives here) leads on to the Server Vault. */
     if(root.XtrixBoard4&&XtrixBoard4.unlocked&&XtrixBoard4.unlocked()){
@@ -398,7 +411,7 @@
   function start(id){
     var L=level(id);if(!L)return;
     if(id==='build'&&pgLessonPending()&&!devTest()){
-      hub('Xtrix Arts is loaded. One lesson first — Files, Terminal or Code. Then straight to the roof.');
+      hub('Xtrix Arts is loaded. One lesson first — Files, Terminal or Code. Then back to gameplay.');
       return;
     }
     var v=visit();
@@ -476,8 +489,10 @@
          The visit choice clears so the Chair loops back around
          free instead of locking onto the finished lesson. */
       setVisit({choice:null,from:5});
-      session=null;close();
-      if(root.XtrixBoard5&&XtrixBoard5.rooftop)XtrixBoard5.rooftop();
+      session=null;
+      /* v191: sequence was Board 4 completion. Now free: back
+         to gameplay select, Board 5 click starts the roof. */
+      backToGameplay();
       return;
     }
     var msg=L.done+(progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
@@ -1264,7 +1279,7 @@
     if(illusion&&illusion.stop)illusion.stop();illusion=null;
     capClearTimers();session=null;paused=false;root.XTRIX_BOARD=1;
     if(box){box.classList.add('hidden');box.innerHTML='';}
-    doc.body.style.overflow='';
+    doc.body.style.overflow='';doc.documentElement.style.overflow='';doc.body.style.touchAction='';
     try{if(doc.fullscreenElement&&doc.exitFullscreen)doc.exitFullscreen();}catch(e){}
   }
   api.open=open;api.close=close;api.hub=hub;api.start=start;

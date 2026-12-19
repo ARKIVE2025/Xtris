@@ -1926,3 +1926,19 @@ start clean, Board 5 scale/feet, traversal buttons, arena dash.
   needed, report checked/changed/left alone. Prove with
   phone-scale screenshot/mock + targeted tests. D.L. phone
   verdict is truth. Notes only, no code/version/SW change.
+
+## v191 - 2026-12-19 - Ship, Board 4 sequence, scroll fix (Bruno)
+D.L.: Board 2 is the Ship, not a board. Renamed player-facing to
+THE SHIP — THE CHAIR, BACK TO GAMEPLAY button in hub + top bar.
+PG story + Xtrix Arts demonstration + lesson now belong to Board 4
+completion (RETURN TO PG); finishing lesson returns to gameplay
+select. Board 5 click starts roof gameplay directly, lesson never
+gates it; legacy Board 4 saves load Xtrix Arts on roof entry.
+Frozen scroll root cause: jack-in transition locked body overflow
+and never restored it; Board 4/5 exit left page frozen. Transition,
+closeOverlay, Ship, Board 3 and fight dispose all restore scroll.
+Cliff v189 note implemented: fight/roof movement uses real
+walk/run motion cycles + Cliff ground-anchor fix (deck = full lane band, facade below, yellow markers out). Tests v191 10/10, board2 78/78, v180
+22/22, v188 18/18, gate-load 24/24, v181 10/10, v185 17/17.
+Phone verdict: Ship exit, Board 4->PG->lesson->select, Board 5
+direct roof, scroll after backing out each board.

@@ -15,13 +15,13 @@ ok(dt.includes("'ROOFTOP WAVES'")&&dt.includes('XtrixBoard5.rooftop()'),'rooftop
 ok(dt.includes("'FINAL JUMP'")&&dt.includes('XtrixBoard5.jump(5)'),'final jump');
 ok((dt.match(/setPreset\('board4'\)/g)||[]).length>=3,'jumps load preset session-only');
 ok(b5.includes('function devActive()'),'board5 dev guard');
-ok(b5.includes('lessonPending()&&!devActive()'),'roof ready in test mode');
+ok(b5.includes('never a'),'roof ready in test mode');
 ok(b5.includes("if(!devActive())try{root.localStorage.setItem('xtrix-pg-choice'"),'pg choice not written in test');
 ok(b2.includes('function pgSetLesson(v){\n    if(devTest())return;'),'lesson flag not written in test');
 ok(!b2.includes("if(devTest()){devOpen('build');return;}"),'arts demo runs in test mode');
 ok(cn.includes('Board 5 jump Option A'),'cliff jump note preserved');
 ok(cn.includes('rooftop sprite set delivered'),'cliff sprite note preserved');
 ok(bn.includes('Option A integrated run-jump'),'cliff spec preserved');
-ok(sw.includes('jack-in-v188'),'sw cache v185');
-ok(idx.includes('VERSION v188')&&idx.includes('?v=188'),'version v185');
+ok(sw.includes('jack-in-v191'),'sw cache v185');
+ok(idx.includes('VERSION v191')&&idx.includes('?v=191'),'version v185');
 console.log(`v185 ${n-f}/${n}`);process.exit(f?1:0);

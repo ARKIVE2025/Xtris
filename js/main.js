@@ -91,6 +91,7 @@
       clearTimers();stopRain();canvas.style.display='none';
       phaseSeat.classList.add('hidden');
       overlay.classList.remove('open');
+      document.body.style.overflow='';document.documentElement.style.overflow=''; /* v191 frozen-scroll fix: transition must not leave page locked; destination board re-locks itself */
       if(done)done();
     }
     function keySkip(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')finish();}
@@ -143,7 +144,7 @@
       startGame();
     },4300);
   }
-  function closeOverlay(){if(window.JackPause)JackPause.resume();if(window.JackLevels)JackLevels.refresh();try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}clearTimers();stopRain();stopGame();clearInput();document.querySelector('.overlay .inner').classList.remove('game-mode');overlay.classList.remove('open');document.body.style.overflow='';}
+  function closeOverlay(){if(window.JackPause)JackPause.resume();if(window.JackLevels)JackLevels.refresh();try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}clearTimers();stopRain();stopGame();clearInput();document.querySelector('.overlay .inner').classList.remove('game-mode');overlay.classList.remove('open');document.body.style.overflow='';document.documentElement.style.overflow='';document.body.style.touchAction='';}
   var jackBtns=document.querySelectorAll('[data-jackin]');
   for(var j=0;j<jackBtns.length;j++)jackBtns[j].addEventListener('click',openJackIn);
   document.getElementById('abortBtn').addEventListener('click',closeOverlay);
@@ -161,7 +162,7 @@
       (window.JackSave&&JackSave.best&&JackSave.best(4)));
     b.disabled=!done;b.classList.toggle('locked',!done);
     b.classList.toggle('hidden',!done); /* major-brand start: no locked levels listed */
-    b.innerHTML='BOARD 2 — THE CHAIR<small>Learn real skills · earn capabilities</small>';
+    b.innerHTML='THE SHIP — THE CHAIR';
   }
   function refreshBoard3Gate(){
     var b=document.getElementById('board3Btn');if(!b)return;
@@ -253,7 +254,7 @@
   window.refreshBoard5Gate=refreshBoard5Gate;
   var board5B=document.getElementById('board5Btn');
   if(board5B)board5B.addEventListener('click',function(){
-    if(window.XtrixBoard5)XtrixBoard5.start();});
+    if(window.XtrixBoard5)XtrixBoard5.rooftop();}); /* v191: Board 5 click = roof gameplay; PG story/demo/lesson belong to Board 4 completion */
   /* Start-screen records: highest score + fastest time across
      existing save bests. Guest-safe NONE YET, no boards listed. */
   function refreshRecords(){

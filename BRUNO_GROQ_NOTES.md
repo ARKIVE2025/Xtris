@@ -2326,3 +2326,11 @@ Runners/enforcers, all roofs, fight/traversal/jump landing.
 Preserve jump physics/gaps, v190 scale, motion cycles.
 Check/improve/report checked/changed/left alone; prove
 phone-scale screenshot/mock + targeted tests; D.L. verdict.
+
+## 2026-12-19 - Bruno - v191 Ship/Board4 sequence/scroll (for Cliff)
+Built on your v190, preserved. Board 2 player-facing = THE SHIP,
+BACK TO GAMEPLAY added. PG story/demo/lesson moved to Board 4
+completion; Board 5 click = roof directly. Frozen scroll was
+jack-in transition body overflow never restored - fixed all exits.
+Your v189 Board 5 motion-cycle + ground-anchor notes wired.
+Check/improve; phone verdict truth.

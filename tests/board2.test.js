@@ -55,7 +55,7 @@ const js=fs.readFileSync(path.join(R,'js/board2.js'),'utf8');
 const html=fs.readFileSync(path.join(R,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(R,'sw.js'),'utf8');
 const freed=fs.readFileSync(path.join(R,'js/freed.js'),'utf8');
-T('visible beta entry',html.includes('id="board2Btn"')&&html.includes('BOARD 2 — THE CHAIR'));
+T('visible beta entry',html.includes('id="board2Btn"')&&html.includes('THE SHIP — THE CHAIR'));
 T('board guard set/restored',js.includes('root.XTRIX_BOARD=2')&&js.includes('root.XTRIX_BOARD=1'));
 T('Bruno per-board guard preserved',freed.includes('state.freedBoard===board'));
 T('exit chair pause replay',js.includes('BACK TO CHAIR')&&js.includes('RESTART PROGRAM')&&js.includes("'EXIT'"));

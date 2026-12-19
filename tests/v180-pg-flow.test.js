@@ -34,8 +34,7 @@ function loadBoard5(lesson){
   return sb.XtrixBoard5;
 }
 let B=loadBoard5('pending');
-ok(B.lessonPending()===true&&B.chairDoor().ready===false&&
-  B.chairDoor().lesson===true,'lesson owed blocks rooftop door');
+ok(B.lessonPending()===true&&B.chairDoor().ready===true,'v191 lesson never gates Board 5 roof');
 B=loadBoard5(null);
 ok(B.chairDoor().ready===true,'lesson done = rooftop ready, no choice gate');
 ok(B.DEMO.length===1&&B.DEMO[0][0]==='XTRIX ARTS','only Xtrix Arts demo');
@@ -66,7 +65,7 @@ ok(b2.includes("sc.id.indexOf('arts-')===0))CAP_LOCKED"),
   'no Faster Run chip in Arts demo scene');
 
 /* version wired */
-ok(idx.includes('VERSION v188')&&idx.includes('js/board5.js?v=188'),'v185 wired');
-ok(sw.includes('jack-in-v188'),'SW v185');
+ok(idx.includes('VERSION v191')&&idx.includes('js/board5.js?v=191'),'v185 wired');
+ok(sw.includes('jack-in-v191'),'SW v185');
 console.log((n-f)+'/'+n+' v180 pg-flow');
 process.exit(f?1:0);

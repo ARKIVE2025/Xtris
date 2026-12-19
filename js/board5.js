@@ -59,9 +59,8 @@
     if(!unlocked())return null;
     var snap=null;
     try{snap=JSON.parse(root.localStorage.getItem('xtrix-pg-choice')||'null');}catch(e){}
-    if(lessonPending()&&!devActive())return {ready:false,lesson:true,
-      label:'FINISH A CHAIR LESSON FIRST',
-      sub:'Files, Terminal or Code — then straight to the roof.'};
+    /* v191: story/demo/lesson are Board 4 completion, never a
+       Board 5 gate. Clicking Board 5 starts roof gameplay. */
     return {ready:true,
       label:'JACK IN — ROOFTOP RESCUE',
       sub:'Five roofs: wave, jump, repeat. Final jump to the phone.'};
@@ -150,6 +149,10 @@
     return true;
   }
   function rooftop(){
+    /* Legacy save that cleared Board 4 before v191 sequence:
+       Xtrix Arts was earned there, load it, never gate the roof. */
+    if(!devActive()&&root.XtrixCapabilities&&XtrixCapabilities.claimFlow)
+      try{XtrixCapabilities.claimFlow();}catch(e){}
     var door=chairDoor();
     if(!door||!door.ready)return false;
     var enter=function(){roof(1);};

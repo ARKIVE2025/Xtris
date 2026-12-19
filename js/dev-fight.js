@@ -1643,7 +1643,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=190';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=191';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
     }
@@ -1882,6 +1882,7 @@
         root.removeEventListener('xtrix-joystick',onJoySetting);
       }
       if(box.remove)box.remove();
+      doc.body.style.overflow='';doc.documentElement.style.overflow='';doc.body.style.touchAction=''; /* v191 backing out must never freeze page scroll */
       if(live===U)live=null;
       playerMode=false;
     }
@@ -2454,7 +2455,7 @@
       }
       if(U.endNextBtn){
         var full4=U.S.board4&&U.S.status==='won'&&U.S.board4.hacked>=U.S.board4.lines.length;
-        U.endNextBtn.textContent='RETURN ▸';
+        U.endNextBtn.textContent=full4?'RETURN TO PG ▸':'RETURN ▸';
         U.endNextBtn.classList.toggle('hidden',!(full4||(U.S.rooftop&&U.S.status==='won')));
       }
       U.end.classList.remove('hidden');
@@ -2828,7 +2829,13 @@
         if(drew){g.restore();return;}
       }
     }
-    var art=o.kind==='agent'&&root.XtrixAgentSprites?
+    /* v191 (Cliff v189 note): Board 5/4 fight movement uses the
+       real walk/run cycles, phase from ground position. */
+    var mf=isPlayer&&o.moving&&o.pose==='walk'&&root.XtrixMotion?
+      root.XtrixMotion.frame(S.artRunner,
+        (S.roof&&S.roof.phase==='run')?'run':'walk',o.x):null;
+    var art=mf?{who:S.artRunner,pose:mf._key,entry:mf,idle:mf}:
+      o.kind==='agent'&&root.XtrixAgentSprites?
       artPose({agent:root.XtrixAgentSprites},'agent',
         o.mode==='attack'?'grab':o.moving?'chase':'idle'):
       artPose(root.XtrixFightArt,
@@ -2931,34 +2938,35 @@
       var sx0=ROOF.starts[si],
         sx1=si<5?sx0+ROOF.roofW:ROOF.worldW;
       if(sx1<U.cam-80||sx0>U.cam+U.viewW+80)continue;
-      g.fillStyle='rgba(4,26,18,.92)';
-      g.fillRect(sx0,ARENA.minY+34,sx1-sx0,ARENA.h-ARENA.minY-34);
-      g.fillStyle='rgba(70,255,122,.10)';
-      g.fillRect(sx0,ARENA.minY+34,sx1-sx0,ARENA.maxY-ARENA.minY+40);
-      g.strokeStyle='rgba(70,255,122,.4)';g.lineWidth=2;
-      g.beginPath();g.moveTo(sx0,ARENA.minY+34);
-      g.lineTo(sx1,ARENA.minY+34);g.stroke();
-      /* facade windows below the slab */
-      for(var wx=sx0+40;wx<sx1-30;wx+=86)
-        for(var wy=0;wy<2;wy++){
-          g.fillStyle=(wx+wy)%3?'rgba(55,224,255,.16)':
-            'rgba(255,210,74,.22)';
-          g.fillRect(wx,ARENA.maxY+34+wy*44,36,24);}
+      /* v191 ground anchor (Cliff/D.L. screenshot): roof deck is
+         the full lane band fighters stand in (minY..maxY), props
+         anchored on its back lane, facade only below the deck. */
+      var deckTop=ARENA.minY-8,deckBot=ARENA.maxY+16;
+      var dg=g.createLinearGradient(0,deckTop,0,deckBot);
+      dg.addColorStop(0,'rgba(10,38,26,.96)');
+      dg.addColorStop(1,'rgba(4,22,15,.98)');
+      g.fillStyle=dg;g.fillRect(sx0,deckTop,sx1-sx0,deckBot-deckTop);
+      g.strokeStyle='rgba(70,255,122,.16)';g.lineWidth=1;
+      for(var ly=ARENA.minY+36;ly<deckBot;ly+=36){
+        g.beginPath();g.moveTo(sx0,ly);g.lineTo(sx1,ly);g.stroke();}
+      g.strokeStyle='rgba(157,255,190,.55)';g.lineWidth=2;
+      g.beginPath();g.moveTo(sx0,deckTop);g.lineTo(sx1,deckTop);g.stroke();
+      g.beginPath();g.moveTo(sx0,deckBot);g.lineTo(sx1,deckBot);g.stroke();
       for(var fx2=sx0+210;fx2<sx1;fx2+=420)
-        roofImg('building-facade-windows',fx2,ARENA.h+30,150);
+        roofImg('building-facade-windows',fx2,ARENA.h+24,110);
       for(var sx2=sx0+110;sx2<sx1;sx2+=220)
-        roofImg('roof-slab-mid',sx2,ARENA.minY+72,92);
-      roofImg('roof-ac-unit',sx0+300,ARENA.minY+36,68);
-      roofImg('roof-vent',sx0+760,ARENA.minY+36,54);
-      roofImg('roof-crates',sx0+1180,ARENA.minY+36,62);
-      if(si%2===0)roofImg('roof-water-tower',sx0+1450,ARENA.minY+34,250);
-      else roofImg('roof-antenna',sx0+1450,ARENA.minY+34,260);
+        roofImg('roof-slab-mid',sx2,ARENA.minY+44,64);
+      roofImg('roof-ac-unit',sx0+300,ARENA.minY+12,68);
+      roofImg('roof-vent',sx0+760,ARENA.minY+12,54);
+      roofImg('roof-crates',sx0+1180,ARENA.minY+12,62);
+      if(si%2===0)roofImg('roof-water-tower',sx0+1450,ARENA.minY+10,250);
+      else roofImg('roof-antenna',sx0+1450,ARENA.minY+10,260);
       if(si<5){ /* highlighted takeoff / landing edges */
-        roofImg('roof-slab-right-edge',sx1-40,ARENA.minY+72,100);
-        roofImg('roof-slab-left-edge',ROOF.starts[si+1]+40,ARENA.minY+72,100);
-        g.fillStyle='#ffd24a';
-        g.fillRect(sx1-4,ARENA.minY+26,8,64);
-        g.fillRect(ROOF.starts[si+1]-4,ARENA.minY+26,8,64);
+        roofImg('roof-slab-right-edge',sx1-40,ARENA.maxY+16,100);
+        roofImg('roof-slab-left-edge',ROOF.starts[si+1]+40,ARENA.maxY+16,100);
+        g.fillStyle='rgba(255,210,74,.35)';
+        g.fillRect(sx1-2,ARENA.minY-8,3,ARENA.maxY-ARENA.minY+24);
+        g.fillRect(ROOF.starts[si+1]-1,ARENA.minY-8,3,ARENA.maxY-ARENA.minY+24);
         if(S.roof&&S.roof.phase==='run'&&S.roof.seg===si){
           g.font='700 17px "Share Tech Mono",monospace';
           g.textAlign='center';
