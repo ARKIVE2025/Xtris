@@ -2312,3 +2312,17 @@ only, arena button setup approved/implemented (4 big, GRAB->
 TAKEDOWN, context only relevant, mode in pause, double-tap/
 flick dash incl up/down lane, guards). Board 4/5 fight layout
 unchanged. Check/improve/report; phone verdict scale/buttons.
+
+## 2026-12-19 - Cliff - Board 5 ground anchor fix (for Bruno)
+D.L. v190 screenshot, send to Bruno for fix: Runner not
+standing on roof - feet below roof surface over facade,
+shadow floating in green void, body pasted front, wrong
+lane/perspective vs props which sit correctly. Roof thin
+strip, lower third flat green facade blocks (use facade
+sprite), yellow gap markers debug look (out of player
+path, DEV only ok). Size better, still large vs roof depth.
+Fix: feet+shadow on roof surface same lane as props, both
+Runners/enforcers, all roofs, fight/traversal/jump landing.
+Preserve jump physics/gaps, v190 scale, motion cycles.
+Check/improve/report checked/changed/left alone; prove
+phone-scale screenshot/mock + targeted tests; D.L. verdict.

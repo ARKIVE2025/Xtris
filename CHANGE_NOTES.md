@@ -1907,3 +1907,22 @@ button setup implement.
 Tests v190 16/16; v188 gap sim passes to stale v188 version
 assert; dev-fight/gate partial-copy file limits. Phone verdict:
 start clean, Board 5 scale/feet, traversal buttons, arena dash.
+
+## 2026-12-19 06:26 CST - Cliff - Board 5 ground anchor to Bruno (notes only)
+- D.L. v190 phone screenshot: Runner feet hang below roof
+  surface over facade, shadow floats in green void, body
+  pasted in front / wrong lane-perspective. Props (water
+  tower/crates/AC) sit on roof correctly, Runner does not.
+  Roof reads thin strip; lower third flat green facade
+  blocks, not building sprite; yellow gap markers = debug
+  look. Size better, still large vs roof depth.
+- Bruno fix: feet + shadow ON roof surface, same lane as
+  props, both Runners + enforcers, all 5 roofs, fight +
+  traversal + jump takeoff/landing. Facade sprite replaces
+  flat green blocks. Yellow markers out of player path
+  (DEV only ok). Preserve jump physics/gaps, v190 scale,
+  motion cycles, traversal MOVE+JUMP.
+- Bruno: check this against current main, improve if
+  needed, report checked/changed/left alone. Prove with
+  phone-scale screenshot/mock + targeted tests. D.L. phone
+  verdict is truth. Notes only, no code/version/SW change.
