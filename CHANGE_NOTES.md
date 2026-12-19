@@ -2228,3 +2228,15 @@ rejected-play retry. Phone verdict: Board 5 track.
   Cliff. NO Kling build/wiring/generation spend until
   D.L. approves the plan and a test clip result.
 - Files: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only.
+
+## 2026-12-19 - Kling storyline review (Bruno, notes only)
+Independent compare vs Cliff ranking: agree illusion first,
+silent skippable lazy clips, sprite test first. Disagree:
+selected-Runner versions double generated clips (20 beats =
+32-40 clips), Write Access developer-access wording breaks
+D.L. whole-game rule, PG already built so ranks above
+generic transitions, NPC walks x15 over-weighted. Bruno
+ranking/estimate in BRUNO_GROQ_NOTES.md: story phase 1
+~11-13 clips 550-650, full story 1,050-1,350 one-take at
+estimated 50/clip, phase within Pro 3,000. No code/version/
+SW change, no Kling generation or spend.

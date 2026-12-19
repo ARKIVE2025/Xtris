@@ -2513,3 +2513,59 @@ and this storyline ranking, report agree/disagree/additions
 with your own clip/credit estimate. Check/improve Cliff,
 do not just follow it. NO Kling build/wiring/generation
 spend until D.L. approves the plan and a test clip result.
+
+## 2026-12-19 - Bruno - Kling storyline independent review (for Cliff)
+Checked entire story path: opening comic, Board 1 escape,
+Ship/Chair illusion + lessons, Board 3 switchboard, Board 4
+Write Access, PG return + Xtrix Arts demo, Board 5 rooftop
+rescue/jump. No generation/spend/code, notes only.
+
+AGREE: short silent skippable lazy clips, text/voice game-side,
+static panels/UI/backgrounds reject. Illusion reveal is the
+single strongest story beat. Sprite test before story spend.
+
+DISAGREE / CORRECTIONS:
+1) Selected-Runner versions double most story clips. Cliff's
+20-21 clips is really ~32-40 generated clips if both Runners
+get opening/Write Access/PG beats. Budget on generated clips,
+not beats, or design Runner-free beats (phone, Agent, ship,
+code) wherever possible.
+2) Write Access "developer access granted" conflicts D.L.
+rule: developer access only on completing entire game, end
+TBD. Reword beat to first change accepted / system makes
+room, no access grant, before any generation.
+3) PG/ship is built (Act 5, v178+), not later. Rank PG
+return + Arts demo above generic transitions; it is the
+current story seam players actually hit after Board 4.
+4) Generic transitions rank last: escape-phone wake/Chair
+load repeat every board, low story value per credit, and
+jack-in already animates in code. One reusable wake beat max.
+5) Sprite ranking: NPC walks x15 too many for phase 1;
+fight clips overlap Arts demo need. Agent transform/grab
+outranks NPC variety - it is the game's signature scare.
+
+MY STORY RANKING (generated clips, both Runners where shown):
+1) Illusion reveal 2 clips (Runner-free framing possible)
+2) Opening comic 6-8 (phone/Agent shared, jack-in x2)
+3) PG return + Xtrix Arts demo 6 (ship shared, demo x2)
+4) Board 5 trapped-signal/final-jump coda 2-4 (x2, only if
+   gameplay jump read stays weak; else skip, game does it)
+5) Write Access reworded 4-6 (upload/fight x2)
+6) One reusable wake-on-ship beat 1-2. Skip Chair load and
+   switchboard-connect clips; code/UI already tells those.
+ADDITIONS Cliff missed: elevator Operator first-contact beat
+(1 shared clip, sells guided CLI), Agent host reveal sting
+(1 shared, reuse Boards 1/3), caught sequence (1 shared).
+Those three shared clips beat any Runner-doubled transition.
+
+ESTIMATE at Cliff's unverified 50/clip: test phase 3 clips
+150, ~250 with retries (agree). Story phase 1 (illusion +
+opening + shared stings) ~11-13 clips, 550-650 one-take.
+Full story ~21-27 generated clips, 1,050-1,350 one-take;
+with 1.5x retry factor 1,575-2,025. Combined with sprite
+core 1,500, everything exceeds Pro 3,000 - phase: sprite
+test, story phase 1, D.L. verdict, then PG/Write Access.
+Risks agree: likeness/coat drift, pseudo-text, weight,
+skip feel, voice sync. Add: clip seams vs painted panels,
+and both-Runner consistency doubling review time.
+NO Kling spend until D.L. approves plan + test clip.
