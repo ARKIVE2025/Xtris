@@ -1,0 +1,18 @@
+const fs=require('fs'),assert=require('assert');
+const b=fs.readFileSync(__dirname+'/../js/board2.js','utf8');
+const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
+const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');
+let n=0;const t=(c,m)=>{assert(c,m);n++};
+t(!b.includes("speak('teach'"),'no teach voice');
+t(!b.includes("speak('hint'"),'no hint voice');
+t(!b.includes("'-scene'"),'no scene voice');
+t(!b.includes("'-try'"),'no try voice');
+t(!b.includes("'-yours'"),'no yours voice');
+t(b.includes("speak('b2intro'"),'program purpose intro kept');
+t(b.includes('session.capIntro===0'),'cap intro first line only');
+t(b.includes('session.capIdx===0'),'arts demo first beat only');
+t(b.includes("speak('capChoose'"),'choice purpose kept');
+t(b.includes("el('p','b2-teach',st.teach)"),'teach UI text kept');
+t(b.includes('session.hint'),'hint UI text kept');
+t(idx.includes('VERSION v186')&&sw.includes('jack-in-v186'),'v186 bump');
+console.log('v186-board2-operator-purpose',n+'/'+n);

@@ -2255,3 +2255,9 @@ BOARD 5 — RETURN TO PG DEV group (PG flow / rooftop waves /
 final jump), BOARD 4 CLEARED session-only preset, demo runs in
 test mode, no real save/flags touched. Option A integrated
 run-jump on one test roof is the next build; phone verdict truth.
+
+## 2026-12-18 - Bruno - v186 Board 2 Operator purpose only (for Cliff)
+D.L.: Operator doesn't need to read everything on Board 2, just
+explains purpose. Removed teach/hint/scene/try/yours voice;
+kept hub + program intro + first black-room/Arts lines + choice.
+Teaching UI text unchanged. Your Option A jump build untouched.

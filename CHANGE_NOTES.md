@@ -1785,3 +1785,13 @@ v181 10/10, v180 22/22, v178 46/46, gate-load 24/24,
 board2 78/78, capability 70/70, board-visibility 29/29;
 devtools 193/197 (4 stale v133 asserts pre-existing).
 Phone verdict: DEV jumps land on PG flow / waves / final jump.
+
+## v186 - 2026-12-18 - Board 2 Operator purpose only (Bruno)
+D.L.: on Board 2 the Operator doesn't need to read everything,
+just explains purpose. Voice trimmed: hub purpose, program intro
+(Files/Terminal/Code/Capability), first black-room line, first
+Xtrix Arts demo beat, capability choice. Teach/hint/scene/try/
+yours lines no longer spoken; all teaching UI text stays on
+screen. Illusion purpose card unchanged (text only).
+Tests v186 12/12, board2 78/78.
+Phone verdict: Chair voice amount.
