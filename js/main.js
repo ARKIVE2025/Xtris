@@ -200,22 +200,27 @@
     }catch(e){}
     return false;
   }
-  var BOARD4_ART=['js/fight-art.js?v=206',
-    'assets/board4-sprites/sprites-data.js?v=206',
-    'assets/board4-background/board4-server-floor-bg-data.js?v=206',
-    'assets/board4-story/story-images-data.js?v=206',
-    'js/cycle-fight.js?v=206','js/flow-art.js?v=206','js/dev-fight.js?v=206'];
+  var BOARD4_ART=['js/fight-art.js?v=207',
+    'assets/board4-sprites/sprites-data.js?v=207',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=207',
+    'assets/board4-story/story-images-data.js?v=207',
+    'js/cycle-fight.js?v=207','js/flow-art.js?v=207','js/dev-fight.js?v=207'];
   var board4Loading=null;
   function loadBoard4(){
     if(window.XtrixDevFight&&window.XtrixFightArt)return Promise.resolve(true);
     if(board4Loading)return board4Loading;
     board4Loading=BOARD4_ART.reduce(function(p,src){
-      return p.then(function(){return new Promise(function(res,rej){
+      return p.then(function(){return new Promise(function(res){
         var sc=document.createElement('script');sc.src=src;
         sc.onload=function(){res(true);};
-        sc.onerror=function(){rej(new Error(src));};
+        /* Art packs are optional (fallback sprites paint); only
+           the fight engine itself is required to open a board. */
+        sc.onerror=function(){res(src.indexOf('dev-fight')<0);};
         document.head.appendChild(sc);});});
-    },Promise.resolve(true)).then(function(){return true;})
+    },Promise.resolve(true)).then(function(){
+      var ok=!!window.XtrixDevFight;
+      if(!ok)board4Loading=null;
+      return ok;})
       .catch(function(){board4Loading=null;return false;});
     return board4Loading;
   }

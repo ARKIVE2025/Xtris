@@ -2689,3 +2689,19 @@ capability 70/70, board3 84/84; older suites fail only stale
 version asserts; board2-illusion 156/161 pre-existing (same with
 reveal hook disabled). D.L. phone verdict required: likeness,
 feet/anchor, staged alignment, alpha at game size.
+
+## 2026-12-19 - Bruno - v207 Board 4/5 load fix
+
+D.L.: Board 4 and Board 5 "could not load — tap to retry" on
+v206. Root cause mine: Kling preload in dev-fight open() read
+undefined `S.artRunner` (state is `U.S`), threw before either
+board built; v200 render harness never loaded kling-frames.js
+so it passed. Fixed to U.S + preload try/catch (Kling art
+optional, fallback sprites paint). Loader hardened: art packs
+optional, only dev-fight engine required; Board 5 failure now
+surfaces tap-to-retry on its button like Board 4. Version
+displays/queries/SW v207 together. New test
+tests/v207-board45-load.test.js renders arena/Board 4/Board 5
+frames WITH kling-frames.js loaded: 18/18. Older suites fail
+only stale version asserts. Cliff v206 package preserved.
+Phone verdict required: Board 4 + Board 5 open, Kling likeness.

@@ -2325,3 +2325,10 @@ test clip. Detail in BRUNO_GROQ_NOTES.md.
   Xtrix Arts naming kept, grab distinct from takedown.
 - Version/SW/queries v206. Tests v206-kling 25/25. Phone verdict
   required before calling done.
+
+## 2026-12-19 - Bruno - v207 Board 4/5 load fix
+
+- Kling preload in open() read undefined S.artRunner; threw,
+  Board 4/5 could not load. Fixed U.S + try/catch, art packs
+  optional in loader, Board 5 retry text. Version/SW v207.
+- Test v207-board45-load 18/18 (frames with Kling loader).

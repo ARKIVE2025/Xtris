@@ -1946,8 +1946,8 @@
     U.roofImgs={};
     /* v206 Kling sheets: lazy per board/action, never precached.
        Only the selected Runner + enforcers (+Agent) for this board. */
-    if(root.XtrixKling){
-      var kg=S.artRunner==='runnerF'?'female':'male';
+    if(root.XtrixKling){try{
+      var kg=U.S.artRunner==='runnerF'?'female':'male';
       var klist=[kg+'-punch',kg+'-kick',kg+'-block-parry',
         kg+'-grab-throw',kg+'-takedown',kg+'-hurt-down-getup',
         kg+'-landing-roll','enforcer1-punch-kick','enforcer1-hurt-broken',
@@ -1955,7 +1955,7 @@
         'enforcer2-walk','agent-transform','agent-grab'];
       if(kg==='male')klist.push('male-hurt-reaction');
       root.XtrixKling.preload(klist);
-    }
+    }catch(e){/* Kling art is optional: fallback sprites paint */}}
     if(rooftop){
       var loadRoof=function(data){
         if(!data)return;
@@ -1963,7 +1963,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=206';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=207';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1972,7 +1972,7 @@
         U.roofBgImg=bim;};
       if(root.XTRIX_BOARD5_BG)loadBg();
       else{var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=206';
+        bsc.src='assets/board5-background/bg-data.js?v=207';
         bsc.onload=loadBg;doc.head.appendChild(bsc);}
     }
     if(root.XtrixSfx&&root.XtrixSfx.preloadFight)

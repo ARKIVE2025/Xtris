@@ -142,11 +142,16 @@
     var load=root.XtrixBoard4&&XtrixBoard4.load?
       XtrixBoard4.load():Promise.resolve(!!root.XtrixDevFight);
     load.then(function(ok){
-      if(ok&&root.XtrixDevFight&&XtrixDevFight.openRooftop){
+      var opened=false;
+      try{opened=!!(ok&&root.XtrixDevFight&&XtrixDevFight.openRooftop&&
         XtrixDevFight.openRooftop({roofWave:n,runPhase:!!runPhase,
-          onWin:complete});
+          onWin:complete}));}catch(e){opened=false;}
+      if(opened){
         /* v205: don't rely on DOM watch alone for music */
         if(root.XtrixMusic&&XtrixMusic.check)XtrixMusic.check();
+      }else if(root.document){
+        var b=root.document.getElementById('board5Btn');
+        if(b)b.innerHTML='BOARD 5 — ROOFTOP RESCUE<small>Could not load — tap to retry</small>';
       }
     });
     return true;
