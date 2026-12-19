@@ -12,7 +12,7 @@
 "use strict";
 (function(root){
   var RULES={
-    walk:182,sprint:296,decoysPerFloor:2,
+    walk:182,sprint:296,fasterSprint:302,decoysPerFloor:2,
     /* Agent speed (D.L., Dec 14 2026): transformed chase 297,
        1 faster than the player's 296 sprint - a straight sprint no
        longer opens distance. Hunted stays 216. Host and NPC speeds
@@ -25,6 +25,10 @@
        ramps 8.5/s to 38 cap - sustained sprint ~95 Trace by 6s,
        hunted ~6.2s (was ~7.1s). Speeds unchanged. */
     sprintGrace:1.5,sprintHeatRate:8.5,sprintHeatMax:38,sprintCoolRate:2.5,
+    /* FASTER RUN (D.L. Dec 18, Chair after Board 3): sprint 302,
+       just over the Agent's 297 chase, so distance opens slowly.
+       Heat, hearing, intercept and Trace are unchanged - he is
+       still the threat, sprinting still cooks your Trace. */
     traceCamera:5.5,cameraRange:72,cameraSweep:150,cameraRate:0.7,
     hackTime:2.4,searchTime:2.1,workDecay:0.18,interactRange:72,
     codeMax:100,codeStart:25,codeDrain:25,codeRecharge:8,
@@ -188,13 +192,14 @@
       if(a.yOff>4)a.yOff=4;else if(a.yOff<-4)a.yOff=-4;}
   }
   /* ---- player ---- */
+  function sprintSpeed(S){return S.fasterRun?RULES.fasterSprint:RULES.sprint;}
   function movePlayer(S,mv,sprinting,dt){
     var P=S.player;
     P.moving=mv!==0&&!P.hidden;
     P.sprinting=P.moving&&!!sprinting;
     if(P.moving){
       P.dir=mv;
-      P.x+=mv*(P.sprinting?RULES.sprint:RULES.walk)*dt;
+      P.x+=mv*(P.sprinting?sprintSpeed(S):RULES.walk)*dt;
       var m=S.margin==null?28:S.margin;
       P.x=Math.max(m,Math.min(S.world-m,P.x));
     }
@@ -392,7 +397,7 @@
       return A.x>P.x+60&&!(P.sprinting&&P.moving&&P.dir>0&&A.x>P.x+760);});
     if(ahead){S.dash=0;return;}
     if(P.hidden)return;
-    if(P.moving&&P.dir>0)S.dash+=(P.sprinting?RULES.sprint:RULES.walk)*dt;
+    if(P.moving&&P.dir>0)S.dash+=(P.sprinting?sprintSpeed(S):RULES.walk)*dt;
     else S.dash=Math.max(0,S.dash-120*dt);
     if(S.cooldown>0||S.dash<dashLimit(S))return;
     var A=agents.filter(function(X){

@@ -8,8 +8,9 @@
    150px) and POINT-BLANK (the basic decoy works at any distance,
    pass-by included, but no trap). Completing Board 1 earns ONE,
    chosen in the Chair; completing Board 3 earns the other. Both
-   together trap at any distance. FASTER RUN is not in this file:
-   locked until further notice, display only in the Chair.
+   together trap at any distance. FASTER RUN (D.L. Dec 18): plain
+   unlock - learn it in the Chair after Board 3, like XTRIX ARTS
+   after Board 4. Sprint 302 (Agent chase 297), heat unchanged.
 
    State is LOCAL to this device, on purpose. The cloud save
    (js/freed.js client merge and the deployed backend sanitizer)
@@ -22,7 +23,7 @@
 (function(root){
   var KEY='xtrix-capabilities-v1';
   var POOL=['throwPlus','pointBlank'];
-  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',flow:'XTRIX ARTS'};
+  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',faster:'FASTER RUN',flow:'XTRIX ARTS'};
   /* Every capability, always shown (D.L. Dec 18 2026): locked ones
      stay visible with their unlock condition so the player knows
      what is coming. Internal id 'flow' is kept for save compat;
@@ -31,13 +32,13 @@
     {id:'throw',no:'LVL 1',name:'THROW',unlock:'YOURS FROM LEVEL 1'},
     {id:'throwPlus',no:'LVL 2',name:'THROW+',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
     {id:'pointBlank',no:'LVL 3',name:'POINT-BLANK',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
-    {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'LOCKED UNTIL FURTHER NOTICE'},
+    {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'CHAIR · LEARN AFTER BOARD 3'},
     {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · LEARN AFTER BOARD 4'}];
   function storageOf(s){return s||root.localStorage;}
-  function fresh(){return {v:1,throwPlus:false,pointBlank:false,flow:false,claimed:{}};}
+  function fresh(){return {v:1,throwPlus:false,pointBlank:false,faster:false,flow:false,claimed:{}};}
   function clean(d){
     var p=fresh();if(!d||typeof d!=='object')return p;
-    POOL.forEach(function(id){p[id]=d[id]===true;});p.flow=d.flow===true;
+    POOL.forEach(function(id){p[id]=d[id]===true;});p.faster=d.faster===true;p.flow=d.flow===true;
     if(d.claimed&&typeof d.claimed==='object')[1,3].forEach(function(b){
       var id=d.claimed[b]||d.claimed[String(b)];
       if(POOL.indexOf(id)>=0&&p.claimed[1]!==id&&p.claimed[3]!==id){
@@ -105,7 +106,8 @@
     var d=devTest(storage),ov=d?d.capability():null;
     var p=ov?clean(Object.assign({v:1},ov)):load(storage),b=boardsOf(boards);
     var missing=POOL.filter(function(id){return !p[id];});
-    return {throwPlus:p.throwPlus,pointBlank:p.pointBlank,flow:p.flow,
+    return {throwPlus:p.throwPlus,pointBlank:p.pointBlank,faster:p.faster,flow:p.flow,
+      canClaimFaster:!!(b[3]&&!p.faster),
       canClaimFlow:!!(b[4]&&!p.flow),
       claimed:{1:p.claimed[1]||null,3:p.claimed[3]||null},
       boards:b,missing:missing,
@@ -140,11 +142,22 @@
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
+  /* FASTER RUN (D.L. Dec 18): earned after Board 3, learned in
+     the Chair. Separate from the Board1/3 decoy choice pool, so
+     claiming it never mints or blocks the other decoy. */
+  function claimFaster(boards,storage){
+    var st=status(boards,storage);
+    if(!st.canClaimFaster)return null;
+    var d=devTest(storage),ov=d?d.capability():null;
+    var p=ov?clean(Object.assign({v:1},ov)):load(storage);p.faster=true;
+    if(d)d.noteCapability(p);else persist(p,storage);
+    return status(boards,storage);
+  }
   function has(id,storage){
     var d=devTest(storage),ov=d?d.capability():null;
     return (ov?ov[id]:load(storage)[id])===true;}
   var api={KEY:KEY,POOL:POOL,NAMES:NAMES,ALL:ALL,fresh:fresh,clean:clean,load:load,
-    status:status,choose:choose,claimBoard3:claimBoard3,claimFlow:claimFlow,has:has};
+    status:status,choose:choose,claimBoard3:claimBoard3,claimFaster:claimFaster,claimFlow:claimFlow,has:has};
   root.XtrixCapabilities=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

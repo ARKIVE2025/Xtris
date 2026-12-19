@@ -2096,3 +2096,16 @@ No device TTS. Future backend human-voice for verbatim dynamic
 lines is Bruno/D.L. decision. Tests voice 25/25, board3 84/84,
 two-agents 18/18, door 15/15. Bruno check/improve/report.
 Phone verdict truth.
+
+## 2026-12-18 19:02 CST - Bruno - v173 Faster Run + Operator
+D.L.: Faster Run plain unlock (Chair after Board 3, sprint 302
+vs Agent 297, heat unchanged, claimFaster separate from decoy
+pool); Operator explains who he is cinematic (comic 1-2, phone
+diveStart, elevator CLI, backend prompt, original lines only);
+Operator advice in play (decoy/hide/heat/terminal/phone, 18s/
+45s cooldowns, urgent scripted jump, escape-phone line kept,
+Groq calm advice events + scripted fallback, words only).
+Built on Cliff v172 head f68c838, notes appended. New Operator
+lines have no voice clips yet - text card covers, clip batch is
+future. Deploy xtrixOperator-only for backend. Cliff:
+check/improve. Phone verdict truth.

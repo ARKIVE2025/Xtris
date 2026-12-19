@@ -11,7 +11,8 @@ window.XtrixOperatorLive=(function(){
   var OPERATOR_ENDPOINT='https://us-central1-modals-270fa.cloudfunctions.net/xtrixOperator';
   var URGENT={trace100:1,camera:1,glitch:1,agent:1,lobby:1,caught:1};
   var CALM={diveStart:1,floor:1,upload:1,trace50:1,trace75:1,
-    objective:1,hacked:1,escape:1,codeLow:1};
+    objective:1,hacked:1,escape:1,codeLow:1,
+    adviceDecoy:1,adviceHide:1,adviceHeat:1,adviceTerminal:1,advicePhone:1};
   var FLOORS={14:'OFFICE',9:'SECURITY',5:'SERVERS',1:'LOBBY'};
   var OBJECTIVES={search:1,hack:1,escape:1};
   var generation=0,urgentSeq=0,currentFloor=null;

@@ -33,7 +33,7 @@ T('unknown dynamic text no fake voice',V.keyFor('some groq line never seen')===n
  const hooks={'js/phone.js':'XtrixOpVoice','js/comic.js':'comic','js/board2-illusion.js':'illusion1','js/board3.js':'b3start1','js/game.js':'elev','js/board2.js':'teach','js/story.js':'story','js/dev-fight.js':'b4intro1','js/settings-sfx.js':'OPERATOR VOICE','css/main.css':'min(560px,86vw)','js/operator-live.js':'voiced scripted'};
  for(const [f,s] of Object.entries(hooks))T('hook '+f,read(f).includes(s));
  T('no device TTS',!read('js/op-voice.js').includes('speechSynthesis'));
- T('index v172 + voice script',read('index.html').includes('VERSION v172')&&read('index.html').includes('js/op-voice.js?v=172'));
- T('sw v172 precache voice module',read('sw.js').includes('jack-in-v172')&&read('sw.js').includes('js/op-voice.js'));
+ T('index v173 + voice script',read('index.html').includes('VERSION v173')&&read('index.html').includes('js/op-voice.js?v=172'));
+ T('sw v173 precache voice module',read('sw.js').includes('jack-in-v173')&&read('sw.js').includes('js/op-voice.js'));
  console.log(`operator-voice ${pass}/${pass+fail}`);process.exit(fail?1:0);
 })();

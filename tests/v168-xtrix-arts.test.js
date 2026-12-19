@@ -25,5 +25,5 @@ ok(!/>FLOW<|'FLOW ON|'FLOW OFF/.test(idx+b2+df),'no player-facing FLOW label lef
 const st={'xtrix-capabilities-v1':JSON.stringify({v:1,flow:true,claimed:{}})};
 const mem={getItem:k=>st[k]||null,setItem:(k,v)=>st[k]=String(v)};
 ok(C.has('flow',mem)&&C.status({4:true},mem).flow,'old save flow owned');
-ok(sw.includes('jack-in-v168')&&idx.includes('VERSION v168'),'version v168');
+ok(sw.includes('jack-in-v173')&&idx.includes('VERSION v173'),'version v173 (was v168)');
 console.log(`v168-xtrix-arts ${n-f}/${n}`);process.exit(f?1:0);

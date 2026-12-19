@@ -328,7 +328,8 @@ window.XtrixFreed=(function(){
     var cli=el('freedCli');if(!cli)return;
     var lines=[c.feedback?'> ELEVATOR UPLINK ESTABLISHED. LOBBY NEXT.'
                          :'> RED PILL TAKEN. ELEVATOR UPLINK ESTABLISHED',
-               '> OPERATOR ON THE LINE.'];
+               '> OPERATOR ON THE LINE. I WATCH THE BOARDS FROM OUTSIDE.',
+               '> I TALK RUNNERS OUT. NOW I NEED YOUR EYES ON THE GAME.'];
     cli.textContent='';
     var li=0;
     function typeLine(text,done){

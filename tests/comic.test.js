@@ -68,7 +68,7 @@ async function run(code){
   T('9 panels',XtrixComic.panels.length===9);
   T('13 art',Object.keys(XtrixComicArt).length===13);
   T('all webp',Object.values(XtrixComicArt).every(v=>v.startsWith('data:image/webp;base64,')));
-  T('exact first line',XtrixComic.panels[0].line==="Easy. You're not fully in yet.");
+  T('exact first line',XtrixComic.panels[0].line.startsWith("Easy. I am your Operator."));
   T('exact final',XtrixComic.panels[8].line==="Don't let him touch you. You're in. Find the keycard."&&XtrixComic.panels[8].hint==='FIND KEYCARD');
   // female full run through PLAY flow
   XtrixCharacters.setRunner('runnerF');

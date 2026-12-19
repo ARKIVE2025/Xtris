@@ -165,13 +165,11 @@
       tryLine:'Your turn. He is right on you. Tap a side of the dark anyway.',
       yours:'Close is not caught any more. Throw, then walk by.'}
   };
-  /* FASTER RUN (D.L., Dec 14 2026): a player skill to run faster,
-     added as a capability but LOCKED until further notice. It is
-     display only - no step, no lesson, no completion, no save field,
-     and nothing in the shared engine reads it, so player speed is
-     unchanged for everyone, Freed/developer included. */
+  /* FASTER RUN (D.L. Dec 18 2026): plain unlock like the others -
+     learn it in the Chair after Board 3. Sprint 302 vs Agent 297,
+     sprint heat unchanged (js/capabilities.js, runner-engine). */
   var CAP_LOCKED=[{id:'faster-run',no:'CAPABILITY 05',name:'FASTER RUN',
-    status:'LOCKED UNTIL FURTHER NOTICE',locked:true}];
+    status:'LEARN IN CHAIR · AFTER BOARD 3',locked:true}];
   function level(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];return null;}
   function sanitizeText(v,max){
     return String(v==null?'':v).replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,max||80);
@@ -620,19 +618,19 @@
      shows, asks for the pick, and lets the player try it. */
   function capStatus(){
     if(root.XtrixCapabilities)return root.XtrixCapabilities.status();
-    return {throwPlus:false,pointBlank:false,flow:false,canClaimFlow:false,
+    return {throwPlus:false,pointBlank:false,faster:false,canClaimFaster:false,flow:false,canClaimFlow:false,
       claimed:{1:null,3:null},
       boards:{1:false,3:false,4:false},missing:['throwPlus','pointBlank'],
       canChoose:false,canClaimBoard3:false,board3Ability:null};
   }
   function capAllRows(st){
     var owned={throw:true,throwPlus:!!st.throwPlus,
-      pointBlank:!!st.pointBlank,faster:false,flow:!!st.flow};
+      pointBlank:!!st.pointBlank,faster:!!st.faster,flow:!!st.flow};
     var all=(root.XtrixCapabilities&&root.XtrixCapabilities.ALL)||[
       {id:'throw',no:'LVL 1',name:'THROW',unlock:'YOURS FROM LEVEL 1'},
       {id:'throwPlus',no:'LVL 2',name:'THROW+',unlock:'CHAIR · BOARD 1 OR 3'},
       {id:'pointBlank',no:'LVL 3',name:'POINT-BLANK',unlock:'CHAIR · BOARD 1 OR 3'},
-      {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'LOCKED UNTIL FURTHER NOTICE'},
+      {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'CHAIR · LEARN AFTER BOARD 3'},
       {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · AFTER BOARD 4'}];
     return all.map(function(c){return {id:c.id,no:c.no,name:c.name,
       unlock:c.unlock,owned:!!owned[c.id]};});
@@ -802,7 +800,7 @@
       });
       /* Locked capabilities still show as options (D.L. Dec 18),
          dim and unpickable, with how they unlock. */
-      [['FASTER RUN','LOCKED UNTIL FURTHER NOTICE'],
+      [['FASTER RUN','Sprint past him. Learn it here after Board 3.'],
        ['XTRIX ARTS','The fighting style. Parry, break structure, takedown. Learn it here after Board 4.']]
       .forEach(function(lk){
         var lb=el('button','cap-ability cap-ability-locked');
@@ -890,7 +888,12 @@
     if(!s2.missing.length){
       sc2.appendChild(el('h2','','Both capabilities are yours.'));
       sc2.appendChild(el('p','b2-teach',
-        'THROW+ and POINT-BLANK together trap him at any distance. Faster Run stays locked.'));
+        'THROW+ and POINT-BLANK together trap him at any distance.'));
+      sc2.appendChild(el('p','b2-teach',s2.faster?
+        'FASTER RUN is yours — sprint opens distance now. Heat still cooks your Trace.':
+        s2.canClaimFaster?
+        'Board 3 is done. FASTER RUN is loaded: sprint 302, just past his 297. Heat unchanged.':
+        'FASTER RUN waits after Board 3 — patch the hotel lines, then learn it here.'));
     }else if(s2.claimed[1]){
       sc2.appendChild(el('h2','',CAP_CHOICE[s2.claimed[1]].name+' is yours.'));
       sc2.appendChild(el('p','b2-teach',
@@ -900,6 +903,11 @@
       sc2.appendChild(el('p','b2-teach',
         'Complete Board 1 — floor 1 through the ringing phone — and the Chair owes you one capability: THROW+ or POINT-BLANK.'));
     }
+    if(s2.missing.length)sc2.appendChild(el('p','b2-teach',s2.faster?
+      'FASTER RUN is yours — sprint opens distance now. Heat still cooks your Trace.':
+      s2.canClaimFaster?
+      'Board 3 is done. FASTER RUN is loaded: sprint 302, just past his 297. Heat unchanged.':
+      'FASTER RUN waits after Board 3 — patch the hotel lines, then learn it here.'));
     /* XTRIX ARTS (v147 FLOW, renamed D.L. Dec 18): earned after
        Board 4, learned here. Parry, break structure, takedown. */
     sc2.appendChild(el('p','b2-teach',s2.flow?
@@ -919,6 +927,9 @@
     });
     sc2.appendChild(allList);
     var sa=el('div','cap-actions');
+    if(s2.canClaimFaster)sa.appendChild(capBtn('LEARN FASTER RUN ▶','b2-primary',function(){
+      if(root.XtrixCapabilities&&root.XtrixCapabilities.claimFaster()){
+        capSfx('success');render();}}));
     if(s2.canClaimFlow)sa.appendChild(capBtn('LEARN XTRIX ARTS ▶','b2-primary',function(){
       if(root.XtrixCapabilities&&root.XtrixCapabilities.claimFlow()){
         capSfx('success');render();}}));
@@ -1026,8 +1037,7 @@
       (root.JackSave&&JackSave.data&&JackSave.data().boards)||{});};
     /* Seed the SESSION state the state being checked needs, so the
        room, its confirm and the capability check all agree. Real
-       capabilities, boards and Chair progress are never written;
-       FASTER RUN stays locked display only in every state. */
+       capabilities, boards and Chair progress are never written. */
     if(phase==='choice'){d.setCaps('none');note(1);}
     else if(phase==='claim'){d.setCaps(other);note(1);note(3);}
     else if(phase==='try'||phase==='unlock'){d.setCaps(pick);note(1);}

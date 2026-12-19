@@ -59,7 +59,7 @@
     return {world:WORLD,floor:LV.id,player:P,agent:A,people:workers,
       hides:hides,trace:trace,hunted:hunted,noise:noise,proj:proj,
       throws:throwsLeft,code:codeVision,working:!!(P&&P.searching),
-      freed:freedDev(),upgraded:throwUpgraded(),pointBlank:!!(window.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),trap:'door',margin:28,
+      freed:freedDev(),upgraded:throwUpgraded(),pointBlank:!!(window.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),fasterRun:!!(window.XtrixCapabilities&&XtrixCapabilities.has('faster')),trap:'door',margin:28,
       intercept:{finalX:LV.elevatorX||LV.finalPhoneX},
       dash:lobbyDash,cooldown:lobbyCooldown,sprintT:sprintT,caught:false,
       onEvent:function(name,S){syncEngine(S);
@@ -103,6 +103,32 @@
     withEngine(function(S){E.updateCode(S,dt);});
     var bar=document.getElementById('codeBar');
     if(bar)bar.style.width=codeVision.charge+'%';
+  }
+  /* Operator advice during play (D.L. Dec 18): feel on the phone
+     with the Operator. State-aware, words only, never spammy:
+     one advice line per 18s at most, same advice per 45s, urgent
+     scripted warnings always jump it. Live Groq words it when
+     voice is off (operator-live CALM advice events); scripted
+     line is the fallback and the voiced-card text. The escape-
+     phone line on a verified Agent ('agent' event) is unchanged. */
+  var adviceAt=-99,adviceSeen={};
+  function advice(event){
+    if(elapsed-adviceAt<18)return;
+    if(adviceSeen[event]!=null&&elapsed-adviceSeen[event]<45)return;
+    adviceAt=elapsed;adviceSeen[event]=elapsed;phone(event);
+  }
+  function checkAdvice(){
+    if(dead||transition||caughtT>=0||P.hidden||P.searching||floorFrozen())return;
+    if(elapsed<6)return; /* let the dive-start line land first */
+    var dist=A?Math.abs(A.x-P.x):9999;
+    if(P.sprinting&&sprintT>3.5){advice('adviceHeat');return;}
+    if(A&&A.transformed&&A.state==='chase'&&dist<520&&throwsLeft>0&&!noise){
+      advice('adviceDecoy');return;}
+    if(trace>=75&&inHideZone()){advice('adviceHide');return;}
+    if(LV.objective==='hack'&&!objectiveDone()&&trace>=55&&nearTerm()){
+      advice('adviceTerminal');return;}
+    if(LV.objective==='escape'&&A&&A.transformed){advice('advicePhone');return;}
+    if(trace>=60&&throwsLeft>0&&A&&A.transformed){advice('adviceDecoy');return;}
   }
   function checkTraceMsgs(){
     if(trace<40)traceMsg.t50=false;
@@ -202,7 +228,7 @@
     setObjectiveText();paintThrowBtn();
   }
   function resetGame(startId){
-    trace=0;hunted=false;elapsed=0;totalHacks=0;transition=null;
+    trace=0;hunted=false;elapsed=0;totalHacks=0;transition=null;adviceAt=-99;adviceSeen={};
     runInfo={startId:startId||1,visited:[]};
     if(window.XtrixFreed)XtrixFreed.closeElevator(false);
     codeVision={on:false,charge:100};traceMsg={t50:false,t75:false,t100:false,cam:false};termResultT=0;paintTerminal(null);
@@ -397,7 +423,7 @@
         caughtT=-1;dead=false;elapsed+=E.RULES.caughtClock;
         beginTransition('caught',Math.max(1,LV.id-1));
       }return;}
-    updateCodeVision(dt);checkTraceMsgs();
+    updateCodeVision(dt);checkTraceMsgs();checkAdvice();
     if(termResultT>0){termResultT-=dt;if(termResultT<=0)paintTerminal(null);}
     var mv=0;
     if(keys.ArrowLeft||keys.KeyA||touch.l)mv-=1;

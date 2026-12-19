@@ -61,7 +61,7 @@ T('ride timing unchanged',game.includes("kind==='elevator'?3.0:1.2")&&
   game.includes('transition.t>=0.65')&&game.includes('dur:devRide?86400'));
 T('Operator lines kept',game.includes('UPLOADING FLOOR PLAN'));
 
-/* FASTER RUN: visible, locked, no step/save/speed effect */
+/* FASTER RUN v173: visible, Chair after Board 3, sprint 302 */
 const B=require(path.join(R,'js/board2.js'));
 T('locked capability exported',Array.isArray(B.CAP_LOCKED)&&B.CAP_LOCKED.length===1&&
   B.CAP_LOCKED[0].name==='FASTER RUN'&&B.CAP_LOCKED[0].locked===true);
@@ -71,7 +71,7 @@ T('capability cinematic, no steps',B.level('build').steps.length===0&&B.CAP_SCEN
  T('completion writes no faster-run unlock',!JSON.stringify(p).includes('faster'));}
 const b2=read('js/board2.js'),eng=read('js/runner-engine.js');
 T('locked chip rendered, not a button',b2.includes("el('div','cap-locked')"));
-T('engine never reads faster run',!/faster-run|FASTER RUN/.test(eng));
+T('engine faster sprint 302, base 296 kept',eng.includes('fasterSprint:302')&&eng.includes('sprint:296'));
 T('v121 version/cache',idx.includes('VERSION v158')&&sw.includes("jack-in-v158"));
 
 console.log('fpv-speed '+(n-f)+'/'+n);

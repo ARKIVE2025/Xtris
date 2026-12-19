@@ -12,8 +12,13 @@ window.JackPhone=(function(){
   var queue=[],showing=null,timer=null,lastKey='',lastAt=0;
   var LINES={
     diveStart:function(c){return c.runner==='runnerF'?
-      'Link is clean. Floor plan uploading — CODE vision is yours. C, or the CODE button.':
-      'You are in. Uploading the floor plan. CODE vision loaded — C, or the CODE button.';},
+      'Operator here. I watch the board, you run it. CODE vision is yours — C, or the CODE button.':
+      'Operator here. I stay outside and read the code. CODE vision loaded — C, or the CODE button.';},
+    adviceDecoy:function(){return 'He is closing. Throw the decoy — send him to the noise, not to you.';},
+    adviceHide:function(){return 'Door, right there. Get behind it and let him walk past you.';},
+    adviceHeat:function(){return 'Ease off the sprint. Heat is cooking your Trace — walk a breath.';},
+    adviceTerminal:function(){return 'Terminal beside you. Hack it — it cuts your Trace and blinds security.';},
+    advicePhone:function(){return 'Stay with my voice. Ringing phone is the only real door. Run to it.';},
     floor:function(c){return 'Floor '+c.floorNo+'. '+c.floorName+'. Watch the people, not the walls.';},
     upload:function(c){return 'Hold still in the car. Uploading floor plan… done. Code vision topped up.';},
     trace50:function(){return 'Trace is climbing. They know a signal is in the building.';},

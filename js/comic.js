@@ -8,8 +8,8 @@
 "use strict";
 window.XtrixComic=(function(){
   var PANELS=[
-    {art:'01-operator',line:"Easy. You're not fully in yet."},
-    {art:'02-chair',runner:true,line:"Signal's locking in. Listen to me before it does."},
+    {art:'01-operator',line:"Easy. I am your Operator. I stay outside — and I watch every board you enter."},
+    {art:'02-chair',runner:true,line:"I read the code around you and talk you out. When my phone rings, listen."},
     {art:'03-manifest',line:"Meridian has the manifest. Names. Locations. People we already freed."},
     {art:'04-four-floors',line:"Four floors down. Keycard. Security. Drive. Then run.",
      hint:"KEYCARD \u2192 HACK 3 TERMINALS \u2192 TAKE THE DRIVE \u2192 RINGING PHONE"},

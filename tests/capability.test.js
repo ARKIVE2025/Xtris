@@ -114,7 +114,7 @@ T('THROW+ shown: trap, 150px kept',g.cls('cap-trap').length===1&&
 g.btn('NEXT ▶').click();
 T('POINT-BLANK shown: any distance, no trap',g.cls('cap-pointblank').length===1&&
   g.text().includes('ANY DISTANCE, BASIC DECOY TOO')&&g.text().includes('NO TRAP')&&
-  g.text().includes('FASTER RUN')&&g.text().includes('LOCKED UNTIL FURTHER NOTICE'));
+  g.text().includes('FASTER RUN')&&g.text().includes('LEARN IN CHAIR · AFTER BOARD 3'));
 g.btn('THE CHOICE ▶').click();
 T('two ability cards, faster run not a button',g.cls('cap-ability').length===4&&g.cls('cap-ability-locked').length===2&&
   g.cls('cap-locked')[0].tagName==='DIV'&&g.text().includes('One capability. You choose.')&&
@@ -273,11 +273,9 @@ function run(S,sec,move){
 T('numbers D.L. set stay put',E.RULES.agentChase===297&&E.RULES.agentHunted===216&&
   E.RULES.walk===182&&E.RULES.sprint===296&&E.RULES.decoyGate===150&&
   E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0);
-T('faster run locked, engine never reads it',g.B.CAP_LOCKED[0].locked===true&&
-  !/faster-run|FASTER RUN/.test(fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8'))&&
-  !/faster/i.test(fs.readFileSync(path.join(R,'js/capabilities.js'),'utf8')
-    .replace(/FASTER RUN is not in this file:[^]*?display only in the Chair\./,'')
-    .replace(/\{id:'faster'[^}]*\},/,''))); /* v168 catalog display only */
+T('faster run plain unlock after Board 3 (v173)',g.B.CAP_LOCKED[0].locked===true&&
+  g.B.CAP_LOCKED[0].status.includes('AFTER BOARD 3')&&
+  fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8').includes('fasterSprint:302'));
 
 /* An older local signal is never deleted by the new room. */
 const old={'xtrix-board2-v1':JSON.stringify({v:1,done:['files'],

@@ -380,9 +380,9 @@ T('overlay groups',eq(all(g.dev()).filter(e=>e.tagName==='H3').map(e=>e._text),
     diag.includes('Screen 900×400')&&diag.includes('DPR 2')&&
     diag.includes('landscape')&&diag.includes('controlling this page')&&
     diag.includes('Cache: jack-in-v168'));
-  T('diagnostics: real flags, FASTER RUN locked',
+  T('diagnostics: real flags, FASTER RUN Chair after Board 3',
     diag.includes('Board 1 not complete')&&diag.includes('Chair done: files')&&
-    diag.includes('THROW+')&&diag.includes('FASTER RUN locked')&&
+    diag.includes('THROW+')&&diag.includes('FASTER RUN Chair after Board 3')&&
     diag.includes('Illusion seen')&&diag.includes('Board 3 lines: [1]'));
   g.sb.innerWidth=400;g.sb.innerHeight=900;
   click(g.exact(g.dev(),'REFRESH'));await flush();
@@ -561,7 +561,7 @@ T('lesson completion is test-only',eq(D.chairDone(),['files'])&&
 T('teaching state',B2.devCapability('teach',null)&&
   B2._state().session.capPhase==='teach'&&B2._state().session.capIntro===null&&
   deep(g.box2()).includes('FASTER RUN')&&
-  deep(g.box2()).includes('LOCKED UNTIL FURTHER NOTICE'));
+  deep(g.box2()).includes('AFTER BOARD 3'));
 D.setChairDone(['files','terminal','code']);
 T('choice state',B2.devCapability('choice',null)===true&&
   B2._state().session.capPhase==='choice'&&
@@ -729,15 +729,15 @@ for(const [label,tp,pb,claimed] of [
     eq(s.claimed,claimed)&&g.sb.XtrixCapabilities.has('throwPlus')===tp&&
     g.unchanged());
 }
-T('FASTER RUN is in no capability state',
+T('FASTER RUN own state, decoy pool unchanged (v173)',
   eq(g.sb.XtrixCapabilities.POOL,['throwPlus','pointBlank'])&&
-  !('faster' in g.sb.XtrixCapabilities.status())&&
+  g.sb.XtrixCapabilities.status().faster===false&&
   B2.CAP_LOCKED[0].name==='FASTER RUN'&&B2.CAP_LOCKED[0].locked===true);
 { const E=g.sb.XtrixRunner;
   const run=sprint=>{const s={world:4000,margin:28,floor:1,
       player:{x:200,dir:1,hidden:false,phase:0}};
     E.movePlayer(s,1,sprint,1);return s.player.x-200};
-  T('FASTER RUN has zero effect: walk 182, sprint 296, both caps on',
+  T('base speeds without Faster Run: walk 182, sprint 296',
     run(false)===182&&run(true)===296&&E.RULES.agentChase===297); }
 /* Runner, session only */
 click(devBtn('FEMALE RUNNER'));

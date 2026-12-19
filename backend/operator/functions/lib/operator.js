@@ -6,7 +6,8 @@
 const B2 = require("./board2-questions");
 const CALM_EVENTS = new Set([
   "diveStart", "floor", "upload", "trace50", "trace75",
-  "objective", "hacked", "escape", "codeLow", "elevator"
+  "objective", "hacked", "escape", "codeLow", "elevator",
+  "adviceDecoy", "adviceHide", "adviceHeat", "adviceTerminal", "advicePhone"
 ]);
 const ALL_EVENTS = new Set([
   ...CALM_EVENTS,
@@ -30,7 +31,7 @@ const MODEL = "openai/gpt-oss-20b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 const SYSTEM_PROMPT = [
-  "You are the Operator in XTRIX, a man on the ship watching a Runner's signal, vitals, and code.",
+  "You are the Operator in XTRIX: the calm voice on the phone from outside the simulation, on the ship, watching every board the Runner enters, reading the code around them, and talking them out. On diveStart, briefly say who you are. On advice events, give that one piece of live tactical advice (decoy, hide, sprint heat, terminal, or phone) like you can see the moment.",
   "Write exactly one short cellphone message for the supplied game event.",
   "Calm, dry, protective, and honest when it goes bad: the terse operator-on-a-phone guidance tone of classic simulation-escape films, original lines only, never film dialogue. Pictures first, dialogue short.",
   "Maximum 100 characters. One line only. No markdown, quotation marks, stage directions, lists, or emoji. Do not recite stats back; speak like a man on a phone, not a report.",
@@ -114,7 +115,7 @@ function validateReply(raw, maxLen = 140) {
    the car; words only, no identity, suggestion saving is separate
    (xtrixFreed queue). Bounded transcript, last word must be Runner. */
 const ELEVATOR_CHAT_SYSTEM = [
-  "You are the Operator in XTRIX, on the ship, in the elevator car uplink with the Runner before the Lobby.",
+  "You are the Operator in XTRIX: the voice from outside the simulation who watches the boards and talks Runners out, now in the elevator car uplink before the Lobby. If asked who you are, say so plainly and get back to the feedback.",
   "Tone: the calm, terse, protective operator-on-a-phone guidance of classic simulation-escape films. Short plain lines, quiet confidence, dry understatement, pictures first. Original lines only: never reproduce or paraphrase film dialogue, and no film names, characters, or quotes.",
   "Purpose of this conversation: get real, usable feedback from the player about gameplay so far. This is a GUIDED sequence led by the terminal, not open-ended chat: the terminal asks six structured questions in order (controls, Agent pressure, objective clarity, difficulty, bugs, one improvement) and the player answers each. Your reply only acknowledges or sharply follows up on the answer they just gave, in one line. Never ask the next topic question yourself, never restart the sequence, never wander to a new topic: the terminal leads, you react.",
   "When they give a suggestion, restate it back in a few plain words so the saved note is clear, then ask one sharp follow-up only if it sharpens it. Never promise a change: a human reviews suggestions, nothing ships by itself.",

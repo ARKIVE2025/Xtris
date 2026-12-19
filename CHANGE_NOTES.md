@@ -1526,3 +1526,29 @@ Tests operator-voice 25/25, board3-gameplay 84/84, two-agents
 18/18, board3-door 15/15; gate-load needs full checkout.
 Bruno: check/improve/report. Phone verdict required: voice
 volume vs music, card readability while moving, Board 3 start.
+
+## v173 - 2026-12-18 - Faster Run unlock + Operator identity/advice (Bruno)
+D.L.: Faster Run plain unlock; Operator explains who he is,
+cinematic; Operator advice during play on the phone.
+Faster Run: LEARN IN CHAIR AFTER BOARD 3 everywhere (ladder,
+Chair choice/summary, catalog). claimFaster in capabilities.js,
+separate from decoy pool. Sprint 302 vs Agent chase 297, walk
+182, sprint heat/hearing/intercept unchanged - distance opens
+slowly, he is still the threat. Boards 1+3 read has('faster').
+Operator identity (original lines, no film dialogue/names):
+comic panels 1-2, phone diveStart, elevator CLI opening, and
+backend prompt (diveStart says who he is; elevator chat too).
+Advice during play (Board 1): state-aware phone lines - decoy
+when he closes, hide at a door on high Trace, ease sprint when
+heat builds, terminal beside you on hack floor, phone on escape
+run. Cooldowns 18s global / 45s per advice, urgent scripted
+warnings jump it, escape-phone line on verified Agent kept.
+Live Groq advice events (calm) client+backend; scripted fallback
+and card text when voice on (new lines have no voice clips yet -
+future clip batch, Cliff/D.L.). Words only, no Agent control.
+Deploy: xtrixOperator-only Cloud Shell for backend prompt/advice
+events, never bare. Tests v173 24/24, capability 68/68, board2
+78/78, gate-load 24/24, board-visibility 29/29, comic 16/16,
+board3 84/84 + two-agents 18/18, freed-terminal 35/35, freed
+63/63. Pre-existing stale: devtools v133 x4, fpv v158, runner-
+engine 2. Phone verdict required.

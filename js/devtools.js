@@ -231,7 +231,7 @@
       out.push('Chair done: '+((c.done||[]).join(', ')||'none'));
       var p=JSON.parse(localStorage.getItem('xtrix-capabilities-v1')||'{}');
       out.push('Capabilities: '+([p.throwPlus?'THROW+':null,p.pointBlank?'POINT-BLANK':null]
-        .filter(Boolean).join(' + ')||'none')+' · FASTER RUN locked');
+        .filter(Boolean).join(' + ')||'none')+' · FASTER RUN '+(p.faster?'yours':'Chair after Board 3'));
       out.push('Illusion '+(localStorage.getItem('xtrix-board2-illusion-v1')?'seen':'not seen'));
       out.push('Board 3 lines: '+(localStorage.getItem('xtrix-board3-lines')||'[]'));
     }catch(e){}
@@ -354,7 +354,7 @@
         try{if(root.XtrixDevBoard1&&XtrixDevBoard1.repaint)XtrixDevBoard1.repaint();}catch(e){}
         try{var tb=doc.getElementById('b3T');
           if(tb)tb.textContent=test.capability()&&test.capability().throwPlus?'THROW+':'THROW';}catch(e){}
-        say('Capabilities: '+p[0]+'. FASTER RUN stays locked, zero effect.');});
+        say('Capabilities: '+p[0]+'.');});
     });
 
     g=group('RUNNER · TRACE · PROTECTION');body.appendChild(g);

@@ -224,7 +224,7 @@
       /* Earned choice, same source as Board 1 (js/capabilities.js):
          the Capability program being done is not THROW+ ownership. */
       upgraded:!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus')),
-      pointBlank:!!(root.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),trap:'place',
+      pointBlank:!!(root.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),fasterRun:!!(root.XtrixCapabilities&&XtrixCapabilities.has('faster')),trap:'place',
       margin:40,peopleOnFloor:true,intercept:{finalX:run.phoneX},dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0,caught:false,
       onEvent:function(name,S,A){syncEngine(S);
         var both=(run.agents||[]).filter(function(X){return X.transformed;}).length>=2;
