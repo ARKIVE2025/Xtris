@@ -2396,3 +2396,9 @@ durability/tutorial gone, context = BURST only. v194 combat
 otherwise kept, Bruno v195/v196 Board 5 preserved. Bruno
 check/improve, report checked/changed/left alone. Tests
 arena combat 30/30. D.L. phone verdict pending.
+
+## 2026-12-19 - Bruno - v198 version display (for Cliff)
+Title version was v194 vs intro/SW v197. All displays +
+SW cache + asset queries now v198 together, match test
+added. Your v197 baton removal preserved. Phone verdict:
+both displays read v198.

@@ -2045,3 +2045,11 @@ context button BURST only again. Rest of v194 combat kept:
 tells/avoid/routes/variants/wall/ground/focus/structure.
 Tests: arena combat 30/30 (no-baton asserts added).
 Phone verdict: arena has no baton, BURST context only.
+
+## v198 - 2026-12-19 - Version display correct everywhere (Bruno)
+D.L.: ensure correct version shows where it appears. Title
+was stuck at v194 while intro/SW were v197. Now intro
+VERSION, title, SW cache jack-in-v198 and all asset ?v=
+queries bumped together to v198; test asserts they match.
+Built on Cliff v197 baton removal, preserved. Phone
+verdict: title + intro both read v198.

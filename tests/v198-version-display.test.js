@@ -1,0 +1,11 @@
+const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+const intro=(idx.match(/id="introVersion">VERSION (v\d+)</)||[])[1];
+const title=(idx.match(/id="titleVersion">(v\d+)</)||[])[1];
+const cache=(sw.match(/jack-in-(v\d+)/)||[])[1];
+const queries=[...idx.matchAll(/\?v=(\d+)/g)].map(m=>'v'+m[1]);
+ok(intro&&intro===title,'intro=title '+intro+'/'+title);
+ok(intro===cache,'display=sw cache '+intro+'/'+cache);
+ok(queries.length>20&&queries.every(q=>q===intro),'all asset queries '+intro+' ('+queries.length+')');
+ok(!/VERSION v(?!198\b)\d+/.test(idx),'no stale VERSION display');
+console.log(`v198 ${n-f}/${n}`);process.exit(f?1:0);
