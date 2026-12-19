@@ -312,6 +312,8 @@
       return root.XtrixBoard5&&XtrixBoard5.start();},'Act 5 PG flow');});
     btn(g._row,'ROOFTOP WAVES',function(){setPreset('board4');go(function(){
       return root.XtrixBoard5&&XtrixBoard5.rooftop();},'Rooftop waves');});
+    btn(g._row,'TEST ROOF RUN-JUMP',function(){setPreset('board4');go(function(){
+      return root.XtrixBoard5&&XtrixBoard5.jump(1);},'Test roof run-jump');});
     btn(g._row,'FINAL JUMP',function(){setPreset('board4');go(function(){
       return root.XtrixBoard5&&XtrixBoard5.jump(5);},'Final jump');});
     g.appendChild(el('p','dev-note','Admin-only Board 5 test: loads the Board 4 cleared preset for this session, then the PG story, rooftop waves (wave, jump, repeat across 5 roofs) or the final jump. Session only — nothing is saved, rewarded or synced.'));

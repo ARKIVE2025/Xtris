@@ -22,6 +22,6 @@ ok(!b2.includes("if(devTest()){devOpen('build');return;}"),'arts demo runs in te
 ok(cn.includes('Board 5 jump Option A'),'cliff jump note preserved');
 ok(cn.includes('rooftop sprite set delivered'),'cliff sprite note preserved');
 ok(bn.includes('Option A integrated run-jump'),'cliff spec preserved');
-ok(sw.includes('jack-in-v185'),'sw cache v185');
-ok(idx.includes('VERSION v185')&&idx.includes('?v=185'),'version v185');
+ok(sw.includes('jack-in-v187'),'sw cache v185');
+ok(idx.includes('VERSION v187')&&idx.includes('?v=187'),'version v185');
 console.log(`v185 ${n-f}/${n}`);process.exit(f?1:0);

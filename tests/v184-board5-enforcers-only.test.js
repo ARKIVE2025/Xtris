@@ -20,6 +20,6 @@ for(let w=1;w<=5;w++){
   for(let i=0;i<30;i++)F.step(S,1/60,{});
   ok(S.npcs.length===0,'roof '+w+' stays enforcers only');
 }
-ok(sw.includes('jack-in-v185'),'sw cache v185');
-ok(idx.includes('VERSION v185')&&idx.includes('?v=185'),'version v185');
+ok(sw.includes('jack-in-v187'),'sw cache v185');
+ok(idx.includes('VERSION v187')&&idx.includes('?v=187'),'version v185');
 console.log(`v184 ${n-f}/${n}`);process.exit(f?1:0);

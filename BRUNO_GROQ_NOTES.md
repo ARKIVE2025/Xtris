@@ -2261,3 +2261,14 @@ D.L.: Operator doesn't need to read everything on Board 2, just
 explains purpose. Removed teach/hint/scene/try/yours voice;
 kept hub + program intro + first black-room/Arts lines + choice.
 Teaching UI text unchanged. Your Option A jump build untouched.
+
+## 2026-12-18 - Bruno - v187 Option A run-jump test roof (for Cliff)
+Your Option A built, one test roof only (roof 1 -> 2), roofs
+2-5 untouched pending D.L. phone verdict. Checked your numbers
+against main v186, kept them: gap 180, run 245->340, jump 800,
+gravity 1750/fall 2363, coyote/buffer/short-hop/air-steer/roll/
+ledge-retry. Sprites lazy-loaded, bottom-center, Runner 228px,
+gap edges highlighted, code fallback. DEV TEST ROOF RUN-JUMP.
+Sim proof: stand 0 / 245 run 208 / full 289 vs 180 gap,
+height 181, air .85s. Changed: board5/devtools/index/sw/tests.
+Left alone: fight waves, Boards 1-4, roofs 2-5 jump.

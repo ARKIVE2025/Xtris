@@ -1795,3 +1795,21 @@ yours lines no longer spoken; all teaching UI text stays on
 screen. Illusion purpose card unchanged (text only).
 Tests v186 12/12, board2 78/78.
 Phone verdict: Chair voice amount.
+
+## v187 - 2026-12-18 - Option A run-jump ONE test roof (Bruno)
+D.L.: Bruno did not fix what Cliff gave concerning jump. Built
+Cliff Option A on ONE test roof only (roof 1 -> roof 2):
+in-world run-and-jump replaces HOLD-BELIEVE there; run-up speed
+245 -> 340 carries in, real 180px gap/buildings, big JUMP,
+gravity 1750 / fall 2363, jump vel 800, coyote .12, buffer .15,
+short hop, capped air steer, landing roll, ledge grab retry at
+run-up checkpoint, no death/wave repeat. Cliff rooftop sprites
+lazy-loaded (skyline/slabs/edges/parapet/props, Runner takeoff/
+flight/fall/landing-roll/ledge-grab both sexes), code fallback,
+gap edges highlighted. DEV: TEST ROOF RUN-JUMP entry.
+Roofs 2-5 unchanged until D.L. phone verdict.
+Sim: standing range 0, 245 run 208, full 340 run 289 vs gap 180;
+height 181, airtime .85s.
+Tests v187 17/17, v178 46/46, v182 25/25, v183 41/41,
+v184 20/20, v185 17/17, v186 12/12.
+Phone verdict: speed/distance/feel + sprite readability.

@@ -14,5 +14,5 @@ t(b.includes('session.capIdx===0'),'arts demo first beat only');
 t(b.includes("speak('capChoose'"),'choice purpose kept');
 t(b.includes("el('p','b2-teach',st.teach)"),'teach UI text kept');
 t(b.includes('session.hint'),'hint UI text kept');
-t(idx.includes('VERSION v186')&&sw.includes('jack-in-v186'),'v186 bump');
+t(idx.includes('VERSION v187')&&sw.includes('jack-in-v187'),'v186 bump');
 console.log('v186-board2-operator-purpose',n+'/'+n);
