@@ -2210,3 +2210,34 @@ D.L. catch: wrong NPCs on Board 5. Witness/civilian NPCs
 removed from all roofs (spawn/update/draw/roster gone);
 waves are enforcer/enforcer2 only, trapped signal kept.
 Built on v183. Cliff: review; phone verdict truth.
+
+## 2026-12-18 22:55 CST - Cliff to Bruno - Board 5 jump: Option A integrated run-jump (D.L. approved)
+
+D.L.: Bruno is not getting the jump right. That board must have a jump the player can RUN and make. May need building-top sprites. D.L. approved Option A. Notes only from Cliff; Bruno builds.
+
+### Why current jump is wrong (Cliff review, v184)
+- HOLD-BELIEVE overlay: stand still, hold, release, steer. Run-up speed never carries into jump — opposite of D.L.'s ask.
+- Meter overshoots: even minimum green charge travels past landing ring unless player counter-steers hard.
+- Wind + drifting ring = timing luck, not reading a gap. Scripted floaty arc, no gravity/takeoff/fall/landing momentum.
+- No real gap/buildings: stretched roof painting, floating LAND ring, no edge/drop/next top. Thumb hunt: hold center, then hunt steer corners.
+
+### Build Option A — integrated rooftop run-jump
+- Remove/replace BELIEVE overlay as the control. BELIEVE line/voice may stay as flavor during final run only, never the mechanic.
+- Stay in fight engine/world after wave: roof edge, real gap, next building top visible. Camera lookahead shows both edges before takeoff.
+- Run with existing movement; speed builds 245 -> ~340 on straight run-up. Big JUMP context button in traversal phase. Double-tap dash stays fight-only, no conflict.
+- Physics starting point (check/improve): jump velocity ~800, gravity ~1750, fall gravity 1.35x, airtime ~0.9s, height ~180px, full-run range ~300px.
+- Coyote 0.12s, jump buffer 0.15s, release-early short hop, proportional capped air steer, landing roll keeps momentum.
+- Gaps grow by roof: 180 / 220 / 260 / 300 / 340px, each 500px+ run-up. Final gap needs full run; early gaps forgiving.
+- Miss = ledge grab or lower roof, climb back to edge checkpoint, instant retry. No death, no wave repeat.
+- ONE test roof first. D.L. phone verdict on speed/distance/feel before wiring all 5 roofs.
+- Preserve fight waves, movement feel, damage, FLOW rules. No Boards 1-4 change.
+
+### Building-top sprites needed
+Cliff brief held locally as XTRIX_ROOFTOP_SPRITES.md. List: roof slab left edge / mid / right edge, parapet, facade side with windows, lower roof/ledge, AC unit, vent, pipes, skylight, water tower, antenna, crates, far skyline layer, mid skyline layer; Runner male+female takeoff / flight / fall / landing-roll / ledge-grab / ledge-climb; final roof ringing phone booth/escape phone.
+Style: one item/image, side view, premium painted, dark green night, true transparent, no text/logo/watermark. Code-drawn fallback until sprites land — do not block physics test on art.
+
+### Proof required
+- Check Cliff numbers against current main, improve if needed.
+- Simulation numbers: standing jump range, half-run range, full-run range vs each gap width.
+- Targeted tests including: normal full-run jump lands without counter-steer tricks.
+- Report checked / changed / left alone. Phone verdict is truth.

@@ -1757,3 +1757,10 @@ is enforcer/enforcer2. Trapped-signal marker/story unchanged.
 Tests v184 20/20, v183 41/41, v182 25/25, v178 46/46,
 v180 22/22, v181 10/10, v177 20/20, gate-load 24/24.
 Phone verdict: roof read with enforcers only.
+
+## 2026-12-18 22:55 CST - Cliff - Board 5 jump Option A to Bruno (notes only)
+
+- D.L. approved: "A: integrated run-jump — send to Bruno." No code/version/SW change in this commit; full spec in BRUNO_GROQ_NOTES.md.
+- Replace HOLD-BELIEVE overlay control with in-world run-and-jump: roof edge, real gap, next building top, run-up speed carries in, big JUMP button, real gravity.
+- ONE test roof first, D.L. phone verdict before wiring all 5. Building-top sprite list included; code-drawn fallback, art must not block physics test.
+- Base: Bruno v184 b57b2af. Next: Bruno check/improve numbers, simulation proof, targeted tests, report checked/changed/left alone.
