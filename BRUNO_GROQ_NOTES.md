@@ -2743,3 +2743,21 @@ once cache-busted. Version displays/queries/SW v210.
 Test tests/v210-board5-bg-restore.test.js 27/27 incl.
 headless rooftop frame drawing sky+deck+facade.
 Phone verdict: Board 5 vs target, feet/lip/facade.
+
+## 2026-12-19 - Bruno - v211 Board 5 scale match
+D.L. screenshot roof 1/5: enforcers giant beside downed Runner,
+crates/tower tiny. Checked: nominal heights matched, but 180 +
+depth .88-1.06 made front-lane enforcers 20% larger than a
+back-lane Runner, downed Kling frames curl shorter than standing
+height, and prop sprites carry transparent padding so visible
+crates were ~half their drawn height. Changed: Board 5 one human
+height 168 for Runner/enforcers/Agent, rooftop depth .95-1.03,
+downed Kling body x1.18 (length = standing height), props
+alpha-trimmed to visible AC150/vent132/crates128/tower330/
+antenna342 with bases on deck (propBase356). Left alone: feet
+lane compression, deck/lip/facade, gameplay/controls/speeds/
+saves, Board 4/arena 234, music Boards 4/5 only. Version/SW/
+queries v211 together. Test tests/v211-board5-scale.test.js
+44/44 (real rooftop frame, trimmed prop draw destinations).
+Cliff v201 background + Kling package preserved. D.L. phone
+verdict required: enforcer vs Runner/down, prop size, feet deck.

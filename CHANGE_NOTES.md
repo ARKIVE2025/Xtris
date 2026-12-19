@@ -2359,3 +2359,15 @@ test clip. Detail in BRUNO_GROQ_NOTES.md.
   v209; Kling/max scale/controls/music preserved.
 - Lazy bg script retries once cache-busted.
 - Version/SW/queries v210. Test v210 27/27 real frames.
+
+## v211 - 2026-12-19 - Board 5 scale match (Bruno)
+- D.L. screenshot: enforcers giant vs downed Runner, props tiny.
+- One human height Board 5: Runner/enforcers/Agent 168 (was 180);
+  rooftop depth scale .95-1.03 (was .88-1.06, front enforcer +20%).
+- Downed Kling body scaled 1.18 so length matches standing height.
+- Props alpha-trimmed: visible heights AC150/vent132/crates128/
+  tower330/antenna342 vs 168 human, bases on deck propBase356.
+  Padding in prop sprites had halved visible crates.
+- Feet lane/deck geometry, gameplay, controls, music unchanged.
+- Version/SW/queries v211. Test v211-board5-scale 44/44 real
+  rooftop frame + trimmed prop destinations. Phone verdict needed.

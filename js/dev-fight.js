@@ -1963,7 +1963,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=210';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=211';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1976,12 +1976,12 @@
           var im=new root.Image();im.src=root.XTRIX_BOARD5_BG[k];
           U.roofBg[k]=im;});
         U.roofBgImg=U.roofBg.sky;};
-      /* v210: Cliff v201 painted layers restored. If a stale SW
+      /* v211: Cliff v201 painted layers restored. If a stale SW
          answers the lazy script, retry once cache-busted instead
          of leaving the old fallback skyline up. */
       var loadBgScript=function(retry){
         var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=210'+
+        bsc.src='assets/board5-background/bg-data.js?v=211'+
           (retry?'&retry=1':'');
         bsc.onload=loadBg;
         bsc.onerror=function(){if(!retry)loadBgScript(true);};
@@ -3142,8 +3142,12 @@
       g.restore();
     }
   }
-  function depthScale(y){
-    return .88+(y-ARENA.minY)/(ARENA.maxY-ARENA.minY)*.18;
+  function depthScale(y,rooftop){
+    var t=(y-ARENA.minY)/(ARENA.maxY-ARENA.minY);
+    /* v211: Board 5 lane depth is visually compressed (.62), so
+       scale depth compresses too — a front-lane enforcer was 20%
+       larger than a back-lane Runner and read as a giant. */
+    return rooftop?.95+t*.08:.88+t*.18;
   }
   function drawHologram(g,o,h,accent){
     /* no art yet: a plain code hologram, never a broken image */
@@ -3275,21 +3279,23 @@
   }
   function drawFighter(g,U,o,isPlayer){
     var S=U.S;
-    /* v209 max NPC scale (D.L.): enforcers/Agent at the Runner's
-       full human height on every fighting board — Board 5 180,
-       arena/Board 4 234 — depth lane scaling applies to all. */
+    /* v211 match-player scale (D.L. screenshot): ONE human height
+       for Runner/enforcers/Agent — Board 5 168, arena/Board 4 234.
+       180 + full depth spread made front enforcers giant beside
+       the downed Runner; props were tiny by comparison. */
     /* v201 visual lane compression restored: gameplay lane
        348-492 draws at 348-437 so deck lip + facade show below
        the feet like D.L. target. Hits/lane rules unchanged. */
     var vy=S.rooftop?348+(o.y-348)*.62:o.y;
-    var h=(S.rooftop?180:234)*depthScale(o.y);
+    var ds=depthScale(o.y,S.rooftop);
+    var h=(S.rooftop?168:234)*ds;
     g.save();
     if(o.mode==='dead')g.globalAlpha=clamp(1.5-o.deadT,0,1);
     /* shadow stays on the floor while the body is in the air */
     g.fillStyle='rgba(0,0,0,'+clamp(.5-o.z/420,.14,.5)+')';
     g.beginPath();
-    g.ellipse(o.x,vy+5,(o.pose==='down'?74:38)*depthScale(o.y),
-      8*depthScale(o.y),0,0,7);
+    g.ellipse(o.x,vy+5,(o.pose==='down'?74:38)*ds,
+      8*ds,0,0,7);
     g.fill();
     if(!isPlayer&&o.mode==='windup'){
       var left=o.modeDur?o.t/o.modeDur:0;
@@ -3323,12 +3329,16 @@
       g.save();
       g.shadowColor=isPlayer?'rgba(70,255,170,.35)':'rgba(255,90,70,.30)';
       g.shadowBlur=10;
+      /* v211: downed Kling frames curl shorter than standing
+         height; scale the body so its length matches the same
+         person's standing height beside a standing enforcer. */
       var kd=root.XtrixKling.draw(g,kf.name,kf.frame,
-        o.x,vy-o.z,h,o.face,kf.anchor);
+        o.x,vy-o.z,h*((o.mode==='down'||o.mode==='dead')?1.18:1),
+        o.face,kf.anchor);
       g.restore();
       if(kd){
         if(!isPlayer&&o.mode!=='dead'){
-          var kw=66*depthScale(o.y),ktop=vy-o.z-h-16;
+          var kw=66*ds,ktop=vy-o.z-h-16;
           g.save();
           g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-kw/2-1,ktop-1,kw+2,9);
           g.fillStyle=o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
@@ -3411,7 +3421,7 @@
     }
     g.restore();
     if(!isPlayer&&o.mode!=='dead'){
-      var w=66*depthScale(o.y),top=vy-o.z-h-16;
+      var w=66*ds,top=vy-o.z-h-16;
       g.save();
       g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-w/2-1,top-1,w+2,9);
       g.fillStyle=o.kind==='agent'?'#ff3b30':
@@ -3450,8 +3460,11 @@
     /* v199 repair: v192 scene replaced drawArena/Vault/Fighter and
        used undefined V, so render threw and players stayed on the
        cached old build (no new background). Geometry per Cliff v201. */
+    /* v211 prop heights are VISIBLE heights vs the 168 human:
+       AC .89, vent .79, crates .76, tower 1.96, antenna 2.04.
+       Bases sit on the back-lane deck (propBase 356). */
     var V={deckTop:320,deckBot:452,parapetTop:288,propBase:356,
-      acH:140,ventH:124,cratesH:120,towerH:318,antennaH:330};
+      acH:150,ventH:132,cratesH:128,towerH:330,antennaH:342};
     /* v201 background: painted skyline/deck/facade layers matching D.L. demo image
        (dense green towers, teal fog, red beacons, bridge) as a
        mirrored parallax backdrop; procedural mid towers add a
@@ -3464,9 +3477,36 @@
     function roofImg(key,x,yBottom,h,alpha){
       var im=RI[key];
       if(!im||!im.complete||!im.naturalWidth)return false;
-      var w=h*im.naturalWidth/im.naturalHeight;
+      /* v211: prop sprites carry transparent padding, so drawing
+         the full image at h made the visible prop far smaller
+         (crates ~half). Trim to the alpha bbox once, then draw
+         the visible content at exactly h, base on the deck. */
+      if(im._trim===undefined){
+        im._trim=null;
+        try{
+          var tc=doc.createElement('canvas');
+          tc.width=im.naturalWidth;tc.height=im.naturalHeight;
+          var tg=tc.getContext('2d');tg.drawImage(im,0,0);
+          var px=tg.getImageData(0,0,tc.width,tc.height).data;
+          var x0=tc.width,y0=tc.height,x1=-1,y1=-1;
+          for(var yy=0;yy<tc.height;yy+=2)
+            for(var xx=0;xx<tc.width;xx+=2)
+              if(px[(yy*tc.width+xx)*4+3]>12){
+                if(xx<x0)x0=xx;if(xx>x1)x1=xx;
+                if(yy<y0)y0=yy;if(yy>y1)y1=yy;}
+          if(x1>=x0&&y1>=y0)
+            im._trim={x:x0,y:y0,w:x1-x0+2,h:y1-y0+2};
+        }catch(e){im._trim=null;}
+      }
       if(alpha!=null){g.save();g.globalAlpha=alpha;}
-      g.drawImage(im,x-w/2,yBottom-h,w,h);
+      if(im._trim){
+        var tw=h*im._trim.w/im._trim.h;
+        g.drawImage(im,im._trim.x,im._trim.y,im._trim.w,im._trim.h,
+          x-tw/2,yBottom-h,tw,h);
+      }else{
+        var w=h*im.naturalWidth/im.naturalHeight;
+        g.drawImage(im,x-w/2,yBottom-h,w,h);
+      }
       if(alpha!=null)g.restore();
       return true;}
     var bim=U.roofBgImg;
@@ -3651,12 +3691,12 @@
       g.fillStyle='rgba(170,255,205,.55)';
       g.fillRect(sx0,V.deckBot-6,sx1-sx0,2);
       /* tower/antenna stand ON the roof, larger (Cliff/D.L.) */
-      propShadow(sx0+1450,86);
+      propShadow(sx0+1450,104);
       if(si%2===0)roofImg('roof-water-tower',sx0+1450,V.propBase,V.towerH);
       else roofImg('roof-antenna',sx0+1450,V.propBase,V.antennaH);
       /* props at human scale, bases on the deck back lane */
-      propShadow(sx0+300,88);propShadow(sx0+760,58);
-      propShadow(sx0+1180,76);
+      propShadow(sx0+300,108);propShadow(sx0+760,68);
+      propShadow(sx0+1180,96);
       if(!roofImg('roof-ac-unit',sx0+300,V.propBase,V.acH)){
         g.fillStyle='#1b4a34';g.fillRect(sx0+238,V.propBase-V.acH,124,V.acH);}
       if(!roofImg('roof-vent',sx0+760,V.propBase,V.ventH)){
