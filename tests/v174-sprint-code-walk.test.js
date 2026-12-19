@@ -16,7 +16,7 @@ const heat=faster=>{const s={fasterRun:faster,sprintT:0,trace:0,hunted:false,
 ok(Math.abs(heat(false)-Math.min(38,(6-1.5)*8.5))<0.01,'base heat 6s capped formula');
 ok(Math.abs(heat(true)-(6-3.0)*5.5)<0.01&&heat(true)<heat(false),'Faster Run heat grace 3s rate 5.5');
 const idx=read('index.html'),b2=read('js/board2.js'),cap=read('js/capabilities.js');
-ok(!/302|Outrun him|sprint opens distance/.test(idx+b2+cap),'no 302/outrun copy anywhere player-facing');
+ok(!/302|Outrun him|Sprint past him|sprint opens distance/.test(idx+b2+cap),'no 302/outrun copy anywhere player-facing');
 ok(idx.includes('Never faster than him'),'ladder says never faster');
 const b3=read('js/board3.js'),game=read('js/game.js');
 ok(b3.includes('drawCodeField3')&&b3.includes("g.fillStyle='#000402'"),'Board 3 code field replaces world');
@@ -32,5 +32,5 @@ ok(b3.includes('run.dt||1/60'),'anim update uses real dt');
 ok(b3.includes('XtrixCycles.phase'),'NPC cycle frame phase-locked');
 const cyc=read('js/cycle-sprites.js');
 ok(cyc.includes("ph!=null&&pose==='walk'"),'cycle pick honours phase');
-ok(read('sw.js').includes('jack-in-v174')&&idx.includes('VERSION v174'),'version v174');
+ok(read('sw.js').includes('jack-in-v175')&&idx.includes('VERSION v175'),'version v175');
 console.log(`v174-sprint-code-walk ${n-f}/${n}`);process.exit(f?1:0);

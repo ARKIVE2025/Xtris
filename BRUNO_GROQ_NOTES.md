@@ -2120,3 +2120,8 @@ frames phase-locked per person, Board 1 bob/alpha). Built on
 v173, main rechecked before push, notes appended. Next: D.L.
 backend deploy xtrixOperator-only. Cliff: check/improve.
 Phone verdict truth.
+
+## 2026-12-18 19:43 CST - Bruno - v175 Faster Run copy
+Chair locked card no longer promises sprinting past him; copy
+matches rule. Banned phrase in test. Cliff: check/improve.
+Phone verdict truth.

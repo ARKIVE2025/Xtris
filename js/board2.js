@@ -800,7 +800,7 @@
       });
       /* Locked capabilities still show as options (D.L. Dec 18),
          dim and unpickable, with how they unlock. */
-      [['FASTER RUN','Sprint past him. Learn it here after Board 3.'],
+      [['FASTER RUN','Never faster than him. Faster walk, sprint heat builds slower. Learn it here after Board 3.'],
        ['XTRIX ARTS','The fighting style. Parry, break structure, takedown. Learn it here after Board 4.']]
       .forEach(function(lk){
         var lb=el('button','cap-ability cap-ability-locked');

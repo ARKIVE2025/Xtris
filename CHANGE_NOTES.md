@@ -1583,3 +1583,11 @@ board-visibility 29/29, v168 12/12. Pre-existing stale: fpv
 v121, board3-npcs host-count/v131, sprint-intercept v133,
 runner-engine 2. Ready for xtrixOperator backend deploy (v173
 identity/advice prompt). Phone verdict required.
+
+## v175 - 2026-12-18 - Faster Run Chair card copy (Bruno)
+D.L. push now: Chair capability-choice locked card said
+"Sprint past him" contradicting sprint rule (296 vs Agent 297).
+Now: "Never faster than him. Faster walk, sprint heat builds
+slower. Learn it here after Board 3." Banned-copy test added
+(Sprint past him). Mechanic unchanged. Tests v174 suite 20/20,
+capability 68/68, board2 78/78.
