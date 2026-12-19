@@ -2294,3 +2294,13 @@ continuous board: wave clear -> run phase same board, gaps
 phone. Separate jump screens deleted, sprites lazy-loaded
 in-board (skyline/facade/slabs/props), Runner 228 scale.
 Sim per gap + ledge retry in v188 test. Phone verdict truth.
+
+## 2026-12-18 - Cliff - v189 real motion cycles (for Bruno)
+Built on your v188, nothing overwritten. D.L. sheets -> male/
+female walk 6 + run 8, Agent chase 7 in js/motion-sprites.js
+(window.XtrixMotion.frame(id,pose,phase)). Phase-locked to
+stride/ground speed, Boards 1/3/illusion wired, old pose
+fallback, procedural bob damped under cycle art. Check/improve:
+frame order/stride length on phone, scale pop vs idle, Board 5
+fight movement still single-pose (not wired there), NPC cycles
+still later. Arms don't alternate on runs - art limit, known.

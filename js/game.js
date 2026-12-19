@@ -617,11 +617,14 @@
     o.bob=0;o.sway=0;o.sx=1;o.sy=1;o.shadow=1;
     if(pose==='walk'||pose==='run'){
       var run=pose==='run';
-      o.bob=run?(-5.5-lift*3.6):(-lift*2.4);
-      o.sway=s*(run?2.0:1.3);
+      /* v189: cycle frames carry their own lift/stride; keep only a
+         whisper of procedural motion so feet stay planted. */
+      var cycArt=!!window.XtrixMotion;
+      o.bob=cycArt?(-lift*0.8):(run?(-5.5-lift*3.6):(-lift*2.4));
+      o.sway=s*(cycArt?0.4:(run?2.0:1.3));
       var cyc=(lift-0.5)*2; /* -1 contact .. +1 passing */
-      o.sy=1+cyc*(run?0.035:0.022);
-      o.sx=1-cyc*(run?0.02:0.013);
+      o.sy=1+cyc*(cycArt?0.008:(run?0.035:0.022));
+      o.sx=1-cyc*(cycArt?0.005:(run?0.02:0.013));
       o.shadow=1-lift*(run?0.34:0.16);
     }else if(pose==='idle'){
       o.bob=Math.sin(a.breath*1.7)*0.8;
@@ -666,7 +669,10 @@
   function spriteImage(id,pose){
     var key=id+':'+pose;
     if(spriteImgs[key])return spriteImgs[key];
-    var d=id==='agent'?(window.XtrixAgentSprites&&XtrixAgentSprites[pose]):(window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose]);
+    var d=null;
+    if(window.XtrixMotion){var mp=pose.split(':');
+      if(mp.length===3)d=XtrixMotion.data[mp[0]]&&XtrixMotion.data[mp[0]][mp[1]]&&XtrixMotion.data[mp[0]][mp[1]][+mp[2]];}
+    if(!d)d=id==='agent'?(window.XtrixAgentSprites&&XtrixAgentSprites[pose]):(window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose]);
     if(!d||typeof Image==='undefined')return null;
     var img=new Image();img._failed=false;
     img.onerror=function(){img._failed=true;};img.src=d.src;
@@ -680,15 +686,22 @@
     spriteTints[key]=c;return c;
   }
   function drawRunnerPose(id,pose,tr,alpha){
-    var d=window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose];
-    var img=spriteImage(id,pose);
+    /* v189 real cycle frame for walk/run, phase-locked to ground
+       speed; old single pose stays the fallback. */
+    var mf=(pose==='walk'||pose==='run')&&window.XtrixMotion?
+      XtrixMotion.frame(id,pose,P.phase):null;
+    var d=mf||(window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose]);
+    var img=mf?spriteImage(id,mf._key):spriteImage(id,pose);
+    if(mf&&(!img||img._failed||!img.complete||!img.naturalWidth)){
+      d=window.XtrixRunnerSprites&&XtrixRunnerSprites[id]&&XtrixRunnerSprites[id][pose];
+      img=spriteImage(id,pose);mf=null;}
     if(!d||!img||img._failed||!img.complete||!img.naturalWidth)return false;
     gx.save();
     gx.globalAlpha=alpha;
     gx.translate(tr.sway,tr.bob);
     gx.scale(playerAnim.visDir*tr.sx,tr.sy);
     gx.rotate(tr.lean);
-    var src=codeVision.on?tintedSprite(id+':'+pose,img):img;
+    var src=codeVision.on?tintedSprite(id+':'+(mf?mf._key:pose),img):img;
     gx.drawImage(src,-d.ax/2,-d.ay/2,img.naturalWidth/2,img.naturalHeight/2);
     gx.restore();return true;
   }
@@ -731,16 +744,21 @@
   }
   function drawAgentSprite(x,feet){
     var pose=agentPose();
-    var d=window.XtrixAgentSprites&&XtrixAgentSprites[pose];
-    var img=spriteImage('agent',pose);
+    var mf=pose==='chase'&&window.XtrixMotion?
+      XtrixMotion.frame('agent','chase',A.phase):null;
+    var d=mf||(window.XtrixAgentSprites&&XtrixAgentSprites[pose]);
+    var img=mf?spriteImage('agent',mf._key):spriteImage('agent',pose);
+    if(mf&&(!img||img._failed||!img.complete||!img.naturalWidth)){
+      d=window.XtrixAgentSprites&&XtrixAgentSprites[pose];
+      img=spriteImage('agent',pose);mf=null;}
     if(!d||!img||img._failed||!img.complete||!img.naturalWidth)return false;
     var bob=pose==='walk'?-Math.abs(Math.sin(A.phase))*2:
-      pose==='chase'?-5-Math.abs(Math.sin(A.phase))*3:0;
+      pose==='chase'?(mf?-Math.abs(Math.sin(A.phase))*0.8:-5-Math.abs(Math.sin(A.phase))*3):0;
     gx.save();gx.translate(x,feet);
     gx.fillStyle='rgba(0,0,0,.2)';gx.beginPath();gx.ellipse(0,6,29,7,0,0,7);gx.fill();gx.fillStyle='rgba(0,0,0,.5)';gx.beginPath();gx.ellipse(0,5,22,5,0,0,7);gx.fill();
     gx.scale(A.dir<0?-1:1,1);
     if(pose==='chase')gx.rotate(0.025);
-    var src=codeVision.on?tintedSprite('agent:'+pose,img,'rgba(255,70,50,.92)'):img;
+    var src=codeVision.on?tintedSprite('agent:'+(mf?mf._key:pose),img,'rgba(255,70,50,.92)'):img;
     gx.drawImage(src,-d.ax/2,-d.ay/2+bob,img.naturalWidth/2,img.naturalHeight/2);
     gx.restore();return true;
   }

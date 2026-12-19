@@ -1216,10 +1216,12 @@
         if(x<-90||x>GW+90)return;
         if(w.agent){
           var pose=S.phase==='glitch'?'transform':(w.moving?'chase':'idle');
-          var d=root.XtrixAgentSprites&&
-            (root.XtrixAgentSprites[pose]||root.XtrixAgentSprites.idle);
+          var mf=pose==='chase'&&root.XtrixMotion?
+            root.XtrixMotion.frame('agent','chase',w.phase):null;
+          var d=mf||(root.XtrixAgentSprites&&
+            (root.XtrixAgentSprites[pose]||root.XtrixAgentSprites.idle));
           var jit=S.phase==='glitch'&&!S.reduced?(Math.random()-0.5)*10:0;
-          var bob=pose==='chase'?-5-Math.abs(Math.sin(w.phase))*3:0;
+          var bob=pose==='chase'?(mf?-Math.abs(Math.sin(w.phase))*0.8:-5-Math.abs(Math.sin(w.phase))*3):0;
           if(!drawAnchored(gx,d,x+jit,GROUND,w.dir,bob))
             drawFigure(gx,x+jit,GROUND,w.dir,w.phase,
               {coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
@@ -1277,11 +1279,14 @@
       var pose=P.searching?(P.term?'hack':'search'):
         P.sprinting?'run':P.moving?'walk':'idle';
       var set=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[S.runner];
-      var bob=pose==='run'?-5.5-Math.abs(Math.sin(P.phase))*3.6:
+      var mf=(pose==='walk'||pose==='run')&&root.XtrixMotion?
+        root.XtrixMotion.frame(S.runner,pose,P.phase):null;
+      var bob=mf?-Math.abs(Math.sin(P.phase))*0.8:
+        pose==='run'?-5.5-Math.abs(Math.sin(P.phase))*3.6:
         pose==='walk'?-Math.abs(Math.sin(P.phase))*2.4:0;
       if(S.reduced)bob*=0.35;
-      var drawn=drawAnchored(gx,set&&(set[pose]||set.idle),P.x-cam,GROUND,
-        P.dir,bob,S.code.on?S.runner+':'+pose:null,'rgba(55,224,255,.88)');
+      var drawn=drawAnchored(gx,mf||(set&&(set[pose]||set.idle)),P.x-cam,GROUND,
+        P.dir,bob,S.code.on?S.runner+':'+(mf?mf._key:pose):null,'rgba(55,224,255,.88)');
       if(!drawn){
         var rl=(root.XtrixCharacters&&root.XtrixCharacters.runner&&
           root.XtrixCharacters.runner().look)||

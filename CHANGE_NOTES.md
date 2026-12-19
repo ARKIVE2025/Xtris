@@ -1862,3 +1862,23 @@ v183 41/41, v184 20/20, v185 17/17, v186 12/12, board2
 78/78, capability 70/70, gate-load 24/24, board-visibility
 29/29; dev-fight 227/234 stale pre-existing.
 Phone verdict: continuous feel, gap difficulty, sprite read.
+
+## v189 - 2026-12-18 - Real motion cycles (Cliff)
+D.L.: add real running animation, supplied sheets, likeness audit
+(Agent fixed to original, Runners matched), "Cliff add anyway"
+after lean reminder. Built on Bruno v188 continuous Board 5.
+Male/female Runner walk 6 + run 8, Agent chase 7 true-alpha
+frames (js/motion-sprites.js, 228px canvas = existing pose scale,
+~296KB WebP). Frame picked from stride phase (advances with
+ground speed: walk cycle ~109px, run ~124px) so feet plant.
+Wired Board 1, Board 3, Board 2 illusion; procedural bob damped
+when cycle art draws; old single pose fallback on load/fail;
+idle/search/hack/hide/caught, speeds 182/296/297/216, hitboxes,
+Trace/decoy/save unchanged. CODE tint per frame, flip kept.
+Flags: run arms pump, do not fully alternate (generator limit);
+Agent pocket square faint f1/f7; female-run toe may clip f4/f8.
+Tests motion-cycles 81/81, runner-anim 12/12, syntax clean,
+gate traverse fresh+remembered clears gate/rain/backdrop
+(gate-load full run needs full checkout, partial copy here).
+Phone verdict: feet plant vs slide, scale pop idle->walk/run,
+Agent chase read, both Runners Boards 1/3.

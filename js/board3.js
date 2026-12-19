@@ -924,14 +924,22 @@
       hacking:run.hacking,sprinting:run.sprinting,moving:moving},run.dt||1/60):
       (run.caughtT>=0?'caught':moving?'walk':'idle');
     var off=run.anim?run.anim.offsets(run.step):{bob:bob,sway:0,rot:0,scaleY:1};
-    var spr=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
-      root.XtrixRunnerSprites[rid][pose];
-    var sprImg=spr&&cachedImg('runner:'+rid+':'+pose,spr.src);
+    /* v189 real cycle frame walk/run, phase = run.step (ground
+       speed); old pose fallback while art loads/fails. */
+    var mf=(pose==='walk'||pose==='run')&&root.XtrixMotion?
+      root.XtrixMotion.frame(rid,pose,run.step):null;
+    var spr=mf||(root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
+      root.XtrixRunnerSprites[rid][pose]);
+    var sprKey=mf?('motion:'+mf._key):('runner:'+rid+':'+pose);
+    var sprImg=spr&&cachedImg(sprKey,spr.src);
+    if(mf&&!sprImg){spr=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
+      root.XtrixRunnerSprites[rid][pose];sprKey='runner:'+rid+':'+pose;
+      sprImg=spr&&cachedImg(sprKey,spr.src);mf=null;}
     if(sprImg){
-      var sc=.82;g.save();g.translate(rx+off.sway,ry-off.bob);
-      g.rotate(off.rot*run.face);g.scale(run.face,off.scaleY);
+      var sc=.82;g.save();g.translate(rx+(mf?off.sway*0.2:off.sway),ry-(mf?off.bob*0.2:off.bob));
+      g.rotate(off.rot*run.face);g.scale(run.face,mf?1:off.scaleY);
       g.shadowColor='rgba(70,255,170,.45)';g.shadowBlur=14;
-      g.drawImage(run.codeOn?tintedImg('runner:'+rid+':'+pose,sprImg,'rgba(55,224,255,.88)'):sprImg,-spr.ax*sc,-spr.ay*sc,
+      g.drawImage(run.codeOn?tintedImg(sprKey,sprImg,'rgba(55,224,255,.88)'):sprImg,-spr.ax*sc,-spr.ay*sc,
         sprImg.naturalWidth*sc,sprImg.naturalHeight*sc);g.restore();
     }else{
       g.save();g.translate(rx,ry-bob);g.scale(run.face,1);
@@ -997,8 +1005,13 @@
       var ax=agent.x-cam,aSt=agent.state;
       var aKey=run.caughtT>=0?'grab':aSt==='glitch'?'transform':
         !agent.moving?'idle':aSt==='chase'?'chase':'walk'; /* Board 1 poses */
-      var aSpr=root.XtrixAgentSprites&&root.XtrixAgentSprites[aKey];
-      var aImg=aSpr&&cachedImg('agent:'+aKey,aSpr.src);
+      var aMf=aKey==='chase'&&root.XtrixMotion?
+        root.XtrixMotion.frame('agent','chase',agent.phase||0):null;
+      var aSpr=aMf||(root.XtrixAgentSprites&&root.XtrixAgentSprites[aKey]);
+      var aImgKey=aMf?('motion:'+aMf._key):('agent:'+aKey);
+      var aImg=aSpr&&cachedImg(aImgKey,aSpr.src);
+      if(aMf&&!aImg){aSpr=root.XtrixAgentSprites&&root.XtrixAgentSprites[aKey];
+        aImgKey='agent:'+aKey;aImg=aSpr&&cachedImg(aImgKey,aSpr.src);}
       /* Level 1 glitch effect around the Agent */
       if(aSt==='glitch'||Math.random()<0.35){
         for(var gi=0;gi<5;gi++){
@@ -1010,7 +1023,7 @@
         var asc=0.78;
         g.save();g.translate(ax,ry);g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.75)';g.shadowBlur=18;
-        g.drawImage(run.codeOn?tintedImg('agent:'+aKey,aImg,'rgba(255,70,50,.92)'):aImg,-aSpr.ax*asc,-aSpr.ay*asc,
+        g.drawImage(run.codeOn?tintedImg(aImgKey,aImg,'rgba(255,70,50,.92)'):aImg,-aSpr.ax*asc,-aSpr.ay*asc,
           aImg.naturalWidth*asc,aImg.naturalHeight*asc);
         g.restore();
       }else{
