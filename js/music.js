@@ -1,11 +1,11 @@
 /* Jack In — looping music (plug-in).
    Main track: assets/cybermatrix.mp3.b64.
-   Boards 3 + 4 + 5 track (credit: jsmaff):
+   Boards 4 + 5 track (credit: jsmaff):
    assets/xtrix-board34.mp3.b64.part1-4 (split text, so it
    pushes via snapshot; joined + decoded to a blob URL).
    Main track decodes at load (as before v202) so the first
    tap can play inside the gesture (iOS blocks async play);
-   Board 3+4+5 track lazy-loads on board entry. Decode once,
+   Board 4+5 track lazy-loads on board entry. Decode once,
    keep per-track position. v203: play() must assign the
    decoded blob to music.src - v202 loaded it but never set
    src on the first track, so play() hit an empty element.
@@ -31,11 +31,9 @@
   music.loop=true;
 
   function nextTrackActive(){
-    if(window.XTRIX_BOARD===3)return true;
-    var b3=document.getElementById('board3');
-    if(b3&&!b3.classList.contains('hidden'))return true;
-    /* Board 4 (.df-board4) and Board 5 rooftop (.df-roof)
-       both take the next track; menu/main stops there. */
+    /* New track: Board 4 (.df-board4) and Board 5 rooftop
+       (.df-roof) only (D.L. 19 Dec). Board 3 keeps the
+       main track, same as menu/Boards 1-2. */
     return !!document.querySelector('.df-board4,.df-roof');
   }
   function wantedTrack(){return nextTrackActive()?'board34':'main';}
@@ -140,10 +138,9 @@
     else if(wasPlaying){wasPlaying=false;play();}
   });
 
-  /* Board entry/exit: Board 3 toggles #board3.hidden (and
-     XTRIX_BOARD), Board 4 adds/removes .df-board4, Board 5
-     adds/removes .df-roof. Watch the
-     DOM, with a slow poll as backstop. No board code touched. */
+  /* Board entry/exit: Board 4 adds/removes .df-board4,
+     Board 5 adds/removes .df-roof; Board 3 stays on main.
+     Watch the DOM, slow poll backstop. No board code touched. */
   if(window.MutationObserver){
     new MutationObserver(checkBoard).observe(document.body,{
       childList:true,subtree:true,attributes:true,attributeFilter:['class']
@@ -154,7 +151,7 @@
   /* Decode + assign the starting track now (no autoplay):
      first tap then plays synchronously in the gesture. */
   load(current).then(function(){ensureSrc(current);render();});
-  /* v205: decode the Boards 3/4/5 track up front too, so
+  /* v205: decode the Boards 4/5 track up front too, so
      entering Board 5 switches src synchronously instead of
      fetch-then-play outside the gesture. */
   load(current==='board34'?'main':'board34');

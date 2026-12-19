@@ -1963,7 +1963,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=207';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=208';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1972,7 +1972,7 @@
         U.roofBgImg=bim;};
       if(root.XTRIX_BOARD5_BG)loadBg();
       else{var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=207';
+        bsc.src='assets/board5-background/bg-data.js?v=208';
         bsc.onload=loadBg;doc.head.appendChild(bsc);}
     }
     if(root.XtrixSfx&&root.XtrixSfx.preloadFight)

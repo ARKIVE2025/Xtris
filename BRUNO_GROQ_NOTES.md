@@ -2705,3 +2705,13 @@ tests/v207-board45-load.test.js renders arena/Board 4/Board 5
 frames WITH kling-frames.js loaded: 18/18. Older suites fail
 only stale version asserts. Cliff v206 package preserved.
 Phone verdict required: Board 4 + Board 5 open, Kling likeness.
+
+## 2026-12-19 - Bruno - v208 music Boards 4/5 only
+
+D.L.: new track only Board 4 and Board 5; Board 3 keeps main
+track. Removed Board 3 trigger (XTRIX_BOARD/#board3) from
+nextTrackActive in js/music.js; .df-board4/.df-roof only.
+Credit line now Board 4 / Board 5 music: jsmaff. Version
+displays/queries/SW v208 together. Test
+tests/v208-music-boards45.test.js 16/16 (Board 3 main,
+Board 4/5 new track, exit main, rejected-play retry).

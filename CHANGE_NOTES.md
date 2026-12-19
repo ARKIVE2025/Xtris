@@ -2332,3 +2332,8 @@ test clip. Detail in BRUNO_GROQ_NOTES.md.
   Board 4/5 could not load. Fixed U.S + try/catch, art packs
   optional in loader, Board 5 retry text. Version/SW v207.
 - Test v207-board45-load 18/18 (frames with Kling loader).
+
+## 2026-12-19 - Bruno - v208 music Boards 4/5 only
+
+- New track Board 4/5 only; Board 3 main track. Credit updated.
+- Version/SW/queries v208. Test v208-music-boards45 16/16.
