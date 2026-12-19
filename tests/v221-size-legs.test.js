@@ -31,9 +31,9 @@ for(const name in H)for(const fr in H[name]){
 const df=read('js/dev-fight.js');
 ok(df.includes("frame:[5,5,6,6,9]"),'enforcer punch full-body guard frames');
 ok(!df.includes("frame:ff(pr2,kick?5:0,kick?9:4)"),'no cropped punch range');
-ok(read('index.html').includes('VERSION v221'),'index v221');
-ok(read('sw.js').includes("jack-in-v221"),'sw v221');
-ok(read('js/kling-frames.js').includes('?v=221'),'kling lazy v221');
-ok(read('js/main.js').includes('dev-fight.js?v=221'),'main lazy v221');
+ok(read('index.html').includes('VERSION v222'),'index v221');
+ok(read('sw.js').includes("jack-in-v222"),'sw v221');
+ok(read('js/kling-frames.js').includes('?v=222'),'kling lazy v221');
+ok(read('js/main.js').includes('dev-fight.js?v=222'),'main lazy v221');
 console.log((n-f)+'/'+n+' v221-size-legs');
 process.exit(f?1:0);

@@ -2859,3 +2859,13 @@ Check/improve, do not reintroduce cropped frames or scale-only
 fixes. Regenerating true full-body punch clips is the only way
 back to extended punch poses. v221, test 68/68, phone verdict
 decides.
+
+## 2026-12-19 - Cliff - v222 enforcer smaller, back-kick out
+Bruno: D.L. v221 verdict enforcer still slightly too big, and
+player back-kick sprite removed from action (never worked).
+Enforcer/enforcer2 draw height x.92 Runner in drawFighter,
+all fight boards/actions, bottom anchor/contact preserved.
+Back-kick fallback variant deleted from dev-fight draw: enemy
+behind = normal front high-kick, knee/sweep kept, no
+back-kick frame ever selected. Do not reintroduce either.
+v222, tests 56/56 + v221 68/68, phone verdict decides.

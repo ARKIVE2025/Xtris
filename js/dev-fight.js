@@ -3310,7 +3310,13 @@
        the feet like D.L. target. Hits/lane rules unchanged. */
     var vy=S.rooftop?348+(o.y-348)*.62:o.y;
     var ds=depthScale(o.y,S.rooftop);
-    var h=(S.rooftop?168:234)*ds;
+    /* v222 D.L. v221 verdict: enforcer still slightly too big.
+       Enforcers draw at 0.92 of Runner height (bulk stays,
+       height a clear step under) every action/board; feet sole
+       and kneel/down contact stay on the floor line because
+       every draw anchors at the bottom. Agent/Runner unchanged. */
+    var h=(S.rooftop?168:234)*ds*
+      ((o.kind==='enforcer'||o.kind==='enforcer2')?.92:1);
     g.save();
     if(o.mode==='dead')g.globalAlpha=clamp(1.5-o.deadT,0,1);
     /* shadow stays on the floor while the body is in the air */
@@ -3386,20 +3392,21 @@
       }
     }
     /* Board 4: D.L. kick/hack/idle sprites; variants in code -
-       down-pummel=sweep, kick with enemy behind=back-kick,
-       close kick=knee. Female crouch-rack missing -> hologram. */
+       down-pummel=sweep, close kick=knee, else high-kick.
+       v222 D.L.: player back-kick sprite removed from action -
+       it never worked correctly in gameplay. Enemy behind gets
+       the normal front high-kick; existing turn/facing logic
+       owns direction. No back-kick frame is ever selected. */
     if(isPlayer){
       var bk=null,pre=S.artRunner==='runnerF'?'runner-f-':'runner-m-';
       if(o.pose==='hack')bk=pre+'hologram';
       else if(o.pose==='idle')bk=pre+'idle';
       else if(o.pose==='jumpKick')bk=pre+'jump-kick';
       else if(o.pose==='kick'){
-        var behind=S.enemies.some(function(e){return e.mode!=='dead'&&
-          (e.x-o.x)*o.face<-20&&Math.abs(e.x-o.x)<150;});
         var close=S.enemies.some(function(e){return e.mode!=='dead'&&
           (e.x-o.x)*o.face>0&&Math.abs(e.x-o.x)<70;});
         bk=pre+((o.attack&&o.attack.downPummel)?'sweep':
-          behind?'back-kick':close?'knee':'high-kick');
+          close?'knee':'high-kick');
       }
       if(bk){var ba=U.reduced?{x:0,rot:0,scaleY:1}:animPose(S,o,true);
         g.save();g.translate(o.x+ba.x*o.face,vy-o.z-bob);

@@ -2526,3 +2526,24 @@ queries/lazy v221. Test tests/v221-size-legs.test.js 68/68.
 Phone verdict required: enforcer size vs Runner, legs/feet
 visible punch/kick/hurt/kneel/down arena/Board 4/Board 5.
 Not fixed until D.L. confirms on phone.
+
+## 2026-12-19 - Cliff - v222 enforcer smaller, back-kick removed
+D.L. v221 phone verdict: "The enforcer is still slightly too
+big. Also, the player back kick sprite should be removed from
+action if it is still included. It never worked correctly in
+gameplay." Enforcer: drawFighter height x.92 of Runner for
+enforcer/enforcer2, all actions arena/Board 4/Board 5 (bulk
+stays, height a clear step under; e1 guard ~0.91, e2 ~0.91 of
+Runner standing). Bottom anchor unchanged, feet sole and
+kneel/down contact stay on floor line, shadow under contact,
+no cropped frames reintroduced. Back-kick: it WAS still
+included as Board 4 fallback sprite variant (enemy behind
+within 150px selected runner-*-back-kick when Kling kick not
+decoded). Removed entirely: enemy behind gets normal front
+high-kick (close knee, down-pummel sweep kept), existing
+turn/facing logic owns direction, kick damage/range/timing
+untouched. Contact mock inspected at game size. Version/SW/
+queries/lazy v222. Tests tests/v222-enforcer-backkick.test.js
+56/56 + v221 68/68. Phone verdict required: enforcer size vs
+Runner, kick with enemy behind, legs/feet arena/Board 4/5.
+Not fixed until D.L. confirms on phone.
