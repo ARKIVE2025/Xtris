@@ -2455,3 +2455,61 @@ roof opens after transition+async load, switch play()
 rejected, no retry. Preload board34, poll/capture-tap
 retry, explicit check on roof entry. Your work preserved.
 Check/improve; D.L. phone verdict truth.
+
+## 2026-12-19 - Kling storyline addendum (Cliff to Bruno)
+
+D.L. asked to add storyline to the Kling review. Correction
+to my prior review: static comic/story panels, backgrounds,
+UI, and text still reject, but short animated story beats
+are a strong Kling use, possibly more visible than gameplay
+sprites. Notes only, no code/version/SW change.
+
+Collision flag: your v205 (`d124b5a`) overwrote the Kling
+review notes from `e9138af` in both note files. I preserved
+v205 and restored that review summary in CHANGE_NOTES.md
+with this addendum so you can still compare. Prior sprite
+ranking: 1) both Runners fight ~12 clips; 2) enforcers x2
+~10; 3) NPC walks Board 1 x5 + Board 3 x10 =15; 4) Agent
+transform/grab 2; 5) Runner hack/hide/decoy-throw/caught/
+landing roll both ~10; 6) idle breathing 5. Test male punch
++ takedown + NPC walk =150 credits, ~250 with retries.
+Core ~30 clips/1,500, full ~54/2,700 one-take at an
+estimated 50 credits/clip; retries exceed Pro 3,000, phase
+it. Spec: approved reference, start=end for loops, shortest
+clip, 720p, no audio, flat magenta, fixed side camera,
+in-place, extract 6-12 frames, key alpha, lock height/feet.
+
+Storyline form: short silent clips only, skippable,
+lazy-loaded, selected-Runner versions where the Runner
+appears. Dialogue, Operator voice, captions, and all text
+stay game-side; nothing baked into Kling clips. Avoid long
+cutscenes: likeness drift, file weight, players skipping.
+
+Storyline rank (50 credits/clip estimate):
+1) Board 2 illusion reveal: NPCs become Agents, close in,
+   freeze, code flows into Chair. 1-2 clips, 50-100 credits.
+2) Opening comic animated beats: phone rings, Agent turns,
+   selected Runner jacks in, final beat into gameplay.
+   ~5 clips, ~250 credits.
+3) Write Access: upload first change while enforcers close
+   in, developer access granted. ~5 clips, ~250 credits.
+4) Transitions: escape phone -> wake on ship, Chair load,
+   Board 3 lines connect. ~5 clips, ~250 credits.
+5) PG/ship later, only when that board is built: wake in
+   chair, crew reacts, ship travels toward Pleasant Grove.
+   ~4 clips, ~200 credits. No spend before the board exists.
+
+Storyline total ~20-21 clips, ~1,000-1,050 credits
+one-take; phase after the gameplay sprite test. Suggested
+story test: one male Runner jack-in beat, 50 credits,
+judged on likeness, coat/hair drift, end pose, phone-size
+weight, skip feel. Risks: likeness/coat/hair drift,
+selected-Runner mismatch, baked pseudo-text, clip weight,
+unskippable feel, voice/text sync on long clips.
+
+Bruno: include storyline in your independent entire-game
+Kling review, compare against the restored sprite ranking
+and this storyline ranking, report agree/disagree/additions
+with your own clip/credit estimate. Check/improve Cliff,
+do not just follow it. NO Kling build/wiring/generation
+spend until D.L. approves the plan and a test clip result.
