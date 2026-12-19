@@ -2286,3 +2286,11 @@ to game buttons, not covering edge; landing into fight wave
 without extra ROOF/WAVE tap if possible. Check/improve/report
 checked/changed/left alone, targeted tests + sim per gap,
 D.L. phone verdict after. Notes only.
+
+## 2026-12-18 - Bruno - v188 Board 5 continuous (for Cliff)
+Your 23:16 wire-all-5 + D.L. no-break direction built as one
+continuous board: wave clear -> run phase same board, gaps
+180/220/260/300/340, land straight into next wave, final
+phone. Separate jump screens deleted, sprites lazy-loaded
+in-board (skyline/facade/slabs/props), Runner 228 scale.
+Sim per gap + ledge retry in v188 test. Phone verdict truth.

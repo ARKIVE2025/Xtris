@@ -21,14 +21,14 @@ ok(F.ROOF_WAVES.length===5,'five waves defined');
 let S=null;
 for(let w=1;w<=5;w++){
   S=F.create({rooftop:true,flow:true,flowLearned:true,roofWave:w});
-  ok(!!S&&S.rooftop&&S.wave===w&&S.maxWave===w,'roof '+w+' creates');
+  ok(!!S&&S.rooftop&&S.wave===w&&S.maxWave===5,'roof '+w+' creates');
   if(w===1){ok(S.flow===true&&S.auto===false,'Xtrix Arts on, AUTO off on roof');
     ok(S.enemies.length===2,'wave 1 has 2 enforcers');}
   ok(S.player.hp===100,'heal between roofs (fresh roof)');
   ok(S.enemies.some(e=>e.mode!=='dead'),'wave '+w+' enforcers alive');
   S.enemies.forEach(e=>{e.mode='dead';e.deadT=0;});
   F.step(S,0.05,{});
-  ok(S.status==='won','wave '+w+' clear wins roof -> jump');
+  ok(S.status==='fighting'&&S.roof.phase==='run','wave '+w+' clear -> run, same board');
 }
 ok(S.enemies.length===4,'wave 5 has 4 enforcers');
 /* basic fight when Xtrix Arts not learned; no AUTO minting */
@@ -65,12 +65,12 @@ ok((art.match(/data:image\/webp/g)||[]).length>=6,'ship+roof+jump art embedded')
 const idx=read('index.html'),main=read('js/main.js'),b2=read('js/board2.js'),
   df=read('js/dev-fight.js'),b5=read('js/board5.js'),sw=read('sw.js');
 ok(idx.includes('id="board5Btn"')&&idx.includes('ACT 5 — RETURN TO PG'),'start door Act 5');
-ok(idx.includes('js/board5.js?v=187')&&idx.includes('VERSION v187'),'v185 wired');
+ok(idx.includes('js/board5.js?v=188')&&idx.includes('VERSION v188'),'v185 wired');
 ok(main.includes('refreshBoard5Gate')&&main.includes('load:loadBoard4'),'main gate + loader');
 ok(b2.includes('XtrixBoard5.chairDoor'),'Chair door integrated');
-ok(df.includes('RETURN TO PG')&&df.includes('THE JUMP')&&df.includes('openRooftop'),'Board4->PG, roof->jump doors');
-ok(b5.includes('HOLD — BELIEVE')&&b5.includes('completeBoard(5)'),'believe jump completes Board 5');
+ok(df.includes('RETURN TO PG')&&df.includes('JUMP THE GAP')&&df.includes('openRooftop'),'Board4->PG, continuous roof board');
+ok(!b5.includes('HOLD — BELIEVE')&&b5.includes('completeBoard(5)'),'continuous board completes Board 5 at phone');
 ok(b5.includes('artsDemonstration'),'story auto-moves to demonstration');
-ok(sw.includes('jack-in-v187')&&sw.includes('js/board5.js'),'SW v185');
+ok(sw.includes('jack-in-v188')&&sw.includes('js/board5.js'),'SW v185');
 console.log((n-f)+'/'+n+' v178 board5');
 process.exit(f?1:0);

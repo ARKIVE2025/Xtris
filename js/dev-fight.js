@@ -153,7 +153,24 @@
      full 2560 world like Board 4, camera follows, trapped signal
      far right. v184 (D.L.): enforcers only on Board 5 - no
      witness/civilian NPCs on any roof. */
-  var ROOF={worldW:2560,trappedX:2380};
+  /* v188 (D.L.): Board 5 is ONE continuous board - no break
+     after a wave to move to a jump screen. Five fight roofs in
+     one world with real gaps between them (Cliff Option A gaps
+     180/220/260/300/340, D.L. verdict: wire all 5); clear a
+     wave, keep running in the same board, jump the gap, land
+     straight into the next wave. Final gap lands on the phone
+     roof. Run speed builds 245->340, jump 800, gravity
+     1750/fall 2363, coyote .12 - the v187 test-roof feel. */
+  var ROOF={roofW:1700,gaps:[180,220,260,300,340],starts:[],
+    runStart:245,runMax:340,runBuild:95,jumpVel:800,
+    gravity:1750,fallGravity:2363,coyote:.12,ledgeTol:36};
+  (function(){var x=0;for(var i=0;i<5;i++){ROOF.starts.push(x);
+    x+=ROOF.roofW+ROOF.gaps[i];}
+    ROOF.starts.push(x);ROOF.worldW=x+1000;
+    ROOF.trappedX=x+430;ROOF.phoneX=x+660;})();
+  function roofSeg(S){return S&&S.roof?S.roof.seg:0;}
+  function roofEdge(S){return ROOF.starts[roofSeg(S)]+ROOF.roofW;}
+  function roofNext(S){return ROOF.starts[roofSeg(S)+1];}
   function worldW(S){return S&&S.board4?BOARD4.worldW:
     S&&S.rooftop?ROOF.worldW:ARENA.w;}
   /* Board 4 hack alignment (D.L. Dec 17): one source of truth for
@@ -175,8 +192,13 @@
     });
     return best;
   }
-  function bMin(S){return ARENA.minX;}
-  function bMax(S){return worldW(S)-70;}
+  function bMin(S){return S&&S.rooftop?
+    ROOF.starts[roofSeg(S)]+70:ARENA.minX;}
+  function bMax(S){
+    if(S&&S.rooftop){
+      if(S.roof&&S.roof.phase==='fight')return roofEdge(S)-70;
+      return worldW(S)-70;}
+    return worldW(S)-70;}
 
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
   /* Floating joystick (v150, D.L.): drag vector -> analog move.
@@ -375,7 +397,7 @@
          roofWave n spawns wave n and clearing it wins the roof,
          Board 5 then runs the jump to roof n+1 (final: phone). */
       roofWave:opts.rooftop?clamp(opts.roofWave||1,1,5):0,
-      maxWave:opts.rooftop?clamp(opts.roofWave||1,1,5):2,
+      maxWave:opts.rooftop?5:2,
       /* AUTO fighter test (v156, D.L.): arena only, default on.
          Tap engages; specials stay manual buttons. */
       auto:!opts.board4&&!opts.rooftop&&opts.auto!==false,autoEngage:0,
@@ -390,9 +412,19 @@
         /* combat-pass state: focus meter, dash cooldown */
         focus:0,dashCd:0,parryT:0,structure:0,structureT:0,
         lastHitId:null}};
-    S.mode='fight';S.board4=null;S.npcs=[];
-    if(opts.rooftop){S.player.x=420;S.player.y=438;}
-    if(opts.board4)setupBoard4(S,opts);else spawnWave(S,S.roofWave||1);
+    S.mode='fight';S.board4=null;S.npcs=[];S.roof=null;
+    if(opts.rooftop){
+      var seg=(S.roofWave||1)-1;
+      S.roof={phase:opts.runPhase?'run':'fight',seg:seg,
+        attempts:1,runSpeed:ROOF.runStart,coyote:0,buffer:0};
+      S.player.x=ROOF.starts[seg]+(opts.runPhase?ROOF.roofW-620:420);
+      S.player.y=438;
+      if(opts.runPhase){S.wave=seg+1;S.enemies=[];
+        S.banner='ROOF '+(seg+1)+' CLEAR \u2014 RUN. JUMP THE GAP';
+        S.bannerT=2.2;}
+    }
+    if(opts.board4)setupBoard4(S,opts);
+    else if(!(opts.rooftop&&opts.runPhase))spawnWave(S,S.roofWave||1);
     updatePoses(S);
     return S;
   }
@@ -857,7 +889,18 @@
       return startAttack(S,PUNCHES[n]);
     }
     if(name==='jump'){
-      if(p.mode!=='free'||p.blocking)return false;
+      if(p.blocking)return false;
+      if(S.rooftop&&S.roof&&S.roof.phase!=='fight'){
+        if(p.mode==='air'&&S.roof.coyote>0){
+          p.vz=ROOF.jumpVel;p.vx=Math.max(p.vx,S.roof.runSpeed);
+          S.roof.coyote=0;ev(S,'jump',p.x,p.y);return true;}
+        if(p.mode!=='free'){S.roof.buffer=.15;return true;}
+        p.mode='air';p.z=1;p.vz=ROOF.jumpVel;
+        p.vx=p.face>0?S.roof.runSpeed:-245;
+        p.combo=0;p.comboT=0;
+        ev(S,'jump',p.x,p.y);updatePoses(S);return true;
+      }
+      if(p.mode!=='free')return false;
       p.mode='air';p.z=1;p.vz=645;p.combo=0;p.comboT=0;
       ev(S,'jump',p.x,p.y);updatePoses(S);
       return true;
@@ -991,7 +1034,18 @@
       p.blocking=!!input.block;
       if(p.blocking||p.blockT>0){slide(S,p,dt,8);return;}
       if(mx){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;
-        p.x=clamp(p.x+mx*245*dt,bMin(S),bMax(S));p.moving=true;}
+        var spd=245;
+        if(S.rooftop&&S.roof&&S.roof.phase!=='fight'){
+          if(mx>0)S.roof.runSpeed=Math.min(ROOF.runMax,
+            S.roof.runSpeed+ROOF.runBuild*dt);
+          else S.roof.runSpeed=Math.max(ROOF.runStart,
+            S.roof.runSpeed-260*dt);
+          spd=S.roof.runSpeed;}
+        p.x=clamp(p.x+mx*spd*dt,bMin(S),bMax(S));p.moving=true;
+        if(S.rooftop&&S.roof&&S.roof.phase==='run'&&
+           p.x>roofEdge(S)&&p.x<roofNext(S)-ROOF.ledgeTol){
+          p.mode='air';p.z=0;p.vz=0;p.vx=S.roof.runSpeed;
+          S.roof.coyote=ROOF.coyote;}}
       if(my){p.y=clamp(p.y+my*155*dt,ARENA.minY,ARENA.maxY);
         p.moving=true;}
       slide(S,p,dt,8);
@@ -1017,12 +1071,37 @@
       if(p.attack){
         p.attack.t+=dt;playerHits(S);
         if(p.attack.t>=p.attack.dur)p.attack=null;
-      }else if(mx){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;p.vx=mx*245;}
+      }else if(mx&&S.rooftop&&S.roof&&S.roof.phase!=='fight'){
+        /* capped air steer */ p.vx=clamp(p.vx+mx*300*dt,-ROOF.runMax,ROOF.runMax);
+        if(Math.abs(mx)>.25)p.face=mx>0?1:-1;}
+      else if(mx){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;p.vx=mx*245;}
       p.x=clamp(p.x+p.vx*dt,bMin(S),bMax(S));
-      p.z+=p.vz*dt;p.vz-=GRAV*dt;
-      if(p.z<=0){
-        p.z=0;p.vz=0;p.vx=0;p.attack=null;p.mode='free';
+      var grav=(S.rooftop&&S.roof&&S.roof.phase!=='fight')?
+        (p.vz>0?ROOF.gravity:ROOF.fallGravity):GRAV;
+      p.z+=p.vz*dt;p.vz-=grav*dt;
+      if(S.rooftop&&S.roof&&S.roof.phase==='run'&&p.z<=0&&
+         p.x>roofEdge(S)&&p.x<roofNext(S)-ROOF.ledgeTol){
+        if(p.z<-170){
+          S.roof.attempts++;p.x=roofEdge(S)-620;p.z=0;p.vz=0;p.vx=0;
+          p.mode='free';p.attack=null;S.roof.runSpeed=ROOF.runStart;
+          S.banner='LEDGE \u2014 RUN IT AGAIN. MORE SPEED';
+          S.bannerT=1.8;ev(S,'ledge',p.x,p.y);}
+      }else if(p.z<=0){
+        var wasRun=S.rooftop&&S.roof&&S.roof.phase==='run';
+        p.z=0;p.vz=0;p.attack=null;p.mode='free';
         ev(S,'land',p.x,p.y);
+        if(wasRun&&p.x>=roofNext(S)-ROOF.ledgeTol){
+          if(p.x<roofNext(S))p.x=roofNext(S)+24;
+          S.roof.seg++;S.roof.runSpeed=ROOF.runStart;
+          if(S.roof.seg>=5){S.roof.phase='phone';
+            S.banner='THE PHONE IS RINGING \u2014 GO';
+            S.bannerT=2.4;ev(S,'phone',ROOF.phoneX,p.y);}
+          else{S.roof.phase='fight';
+            spawnWave(S,S.roof.seg+1);}
+        }
+        p.vx=0;
+        if(S.rooftop&&S.roof&&S.roof.buffer>0){
+          S.roof.buffer=0;action(S,'jump');}
       }
     }else if(p.mode==='holding'){
       p.blocking=false;p.holdT-=dt;
@@ -1328,10 +1407,15 @@
       updatePoses(S);return;
     }
     S.attackGap=Math.max(0,S.attackGap-dt);
+    if(S.roof){S.roof.coyote=Math.max(0,S.roof.coyote-dt);
+      S.roof.buffer=Math.max(0,S.roof.buffer-dt);}
     S.enemies.forEach(function(e){e.flowPoseT=Math.max(0,(e.flowPoseT||0)-dt);});
     var kdBefore=S.knockdowns;
     input=autoControl(S,dt,input);
     updatePlayer(S,dt,input);
+    if(S.rooftop&&S.roof&&S.roof.phase!=='fight')
+      S.enemies=S.enemies.filter(function(e){
+        return !(e.mode==='dead'&&(e.deadT+=dt)>2.5);});
     if(S.board4)updateDecoy(S,dt);
     if(S.board4){
       var b=S.board4;
@@ -1429,9 +1513,21 @@
           'JACKED OUT':'ESCAPED';
         S.bannerT=2.2;ev(S,'win',ph.x,ph.y);
       }
+    }else if(S.rooftop&&S.roof&&S.roof.phase==='phone'&&
+      Math.abs(p.x-ROOF.phoneX)<=58&&Math.abs(p.y-438)<=60){
+      S.status='won';S.endT=0;S.banner='BOARD 5 COMPLETE';
+      S.bannerT=2.4;ev(S,'win',ROOF.phoneX,p.y);
     }else if(S.enemies.length&&S.enemies.every(function(e){
       return e.mode==='dead';})){
-      if(S.wave<(S.maxWave||2)){
+      if(S.rooftop&&S.roof&&S.roof.phase==='fight'){
+        S.roof.phase='run';S.roof.runSpeed=ROOF.runStart;
+        S.player.hp=Math.min(S.player.maxHp,S.player.hp+18);
+        S.banner=S.wave>=5?'LAST WAVE DOWN \u2014 FINAL JUMP':
+          'ROOF '+S.wave+' CLEAR \u2014 RUN. JUMP THE GAP';
+        S.bannerT=2.4;ev(S,'clear',S.player.x,S.player.y);
+      }else if(S.rooftop){
+        /* run/phone phase: dead wave behind you, keep playing */
+      }else if(S.wave<(S.maxWave||2)){
         S.intermission=1.3;S.banner='WAVE '+S.wave+' CLEAR';S.bannerT=1.3;
         ev(S,'clear',S.player.x,S.player.y);
       }else{
@@ -1466,6 +1562,8 @@
       var safe=Math.min(380,viewW*.30);
       return clamp(S.player.x-viewW*.42,-safe*.35,w-viewW+safe);
     }
+    if(S.rooftop)return clamp(S.player.x-viewW*.42,0,
+      Math.max(0,w-viewW));
     return clamp(S.player.x-viewW/2,0,w-viewW);
   }
 
@@ -1525,10 +1623,11 @@
     var flowLearned=!!(root.XtrixCapabilities&&
       root.XtrixCapabilities.has&&root.XtrixCapabilities.has('flow'));
     var U={S:create({reduced:reduced,board4:board4,rooftop:rooftop,
-      roofWave:opts.roofWave,
+      roofWave:opts.roofWave,runPhase:opts.runPhase,
       flow:(board4||rooftop)?flowLearned:opts.flow,flowLearned:flowLearned}),
       board4:board4,rooftop:rooftop,roofWave:opts.roofWave||1,
-      onWin:opts.onWin||null,flowLearned:flowLearned,
+      onWin:opts.onWin||null,runPhase:!!opts.runPhase,
+      flowLearned:flowLearned,
       reduced:reduced,paused:false,
       keys:{},touch:{},pointers:{},sparks:[],cam:null,raf:0,last:0,
       joy:{id:null,cx:0,cy:0,x:0,y:0,mag:0},joyOn:true,
@@ -1536,6 +1635,18 @@
       endShown:false,hintT:7,V:{w:960,h:420},
       lastTap:{left:0,right:0}};
     if(!U.S){playerMode=false;return false;}
+    U.roofImgs={};
+    if(rooftop){
+      var loadRoof=function(data){
+        if(!data)return;
+        Object.keys(data).forEach(function(k){
+          var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
+      if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
+      else{var sc=doc.createElement('script');
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=188';
+        sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
+        doc.head.appendChild(sc);}
+    }
     if(root.XtrixSfx&&root.XtrixSfx.preloadFight)
       try{root.XtrixSfx.preloadFight();}catch(e){}
     /* decode every pose now so a move never flashes a hologram */
@@ -1598,8 +1709,7 @@
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
     var hint=el('div','df-hint',rooftop?
-      'RESCUE ROOF '+(U.roofWave||1)+'/5: clear this wave, then jump to the next roof. '+
-      (U.roofWave>=5?'The trapped signal and the phone are across the final gap. ':'')+
+      'ONE BOARD, FIVE ROOFS: clear the wave, keep running, JUMP the gap, land in the next fight. Final gap: the phone. '+
       (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN.':'Basic fight — Xtrix Arts waits in the Chair.'):
       board4?
       'Drag left thumb to move · stand in the floor zone (green = aligned) and hold HACK · knockdowns add +1s (max +12s) · '+
@@ -2192,7 +2302,13 @@
         U.hackBtn.classList.toggle('ready',aligned);
         U.hackBtn.classList.toggle('unavailable',!aligned);
       }
-    }else U.waveEl.textContent=(S.rooftop?'ROOF '+S.wave+'/5 · ':'WAVE '+S.wave+'/'+(S.maxWave||2)+' · ')+left+' LEFT · '+
+    }else U.waveEl.textContent=S.rooftop?
+      (S.roof&&S.roof.phase==='run'?
+        'ROOF '+S.wave+'/5 CLEAR · RUN — JUMP THE GAP':
+       S.roof&&S.roof.phase==='phone'?'PHONE RINGING — GO':
+        'ROOF '+S.wave+'/5 · '+left+' LEFT · '+
+        (S.flow?'XTRIX ARTS':'BASIC')):
+      'WAVE '+S.wave+'/'+(S.maxWave||2)+' · '+left+' LEFT · '+
       (S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC');
     if(U.manualBtns)U.manualBtns.forEach(function(b){
       b.style.display=S.auto?'none':'';});
@@ -2264,18 +2380,18 @@
     var scale=U.V.h/ARENA.h,viewW=U.V.w/scale;
     var target=cameraFor(U.S,viewW);
     U.cam=U.cam==null?target:U.cam+(target-U.cam)*Math.min(1,dt*5);
+    if(U.S.rooftop&&U.S.status==='lost')U.roofWave=U.S.wave;
     if(U.S.status!=='fighting'&&U.S.endT>.65&&!U.endShown){
       U.endShown=true;
       U.endTitle.textContent=U.S.rooftop?
-        (U.S.status==='won'?('ROOF '+(U.roofWave||1)+' CLEAR'):'DOWN ON THE ROOF'):
+        (U.S.status==='won'?'BOARD 5 COMPLETE':'DOWN ON THE ROOF'):
         U.S.board4?
         (U.S.status==='won'?
           (U.S.board4.hacked>=U.S.board4.lines.length?
             'LINES HACKED — JACKED OUT':'ESCAPED'):'CAUGHT'):
         (U.S.status==='won'?'SIMULATION CLEAR':'SIMULATION ENDED');
       U.endText.textContent=(U.S.rooftop?
-        (U.S.status==='won'?((U.roofWave>=5?'Last roof down. The trapped Runner is free — the phone is across the final gap. ':
-          'Wave down. The next roof is across the gap — jump. ')):
+        (U.S.status==='won'?('Five roofs, five waves, five jumps. The trapped Runner is free. '):
           'The enforcers hold this roof. The signal is still trapped. '):
         U.S.board4?
         ('Lines hacked '+U.S.board4.hacked+'/'+
@@ -2288,7 +2404,7 @@
         (U.S.flow?(' · parries '+U.S.flowStats.parries+
           ' · takedowns '+U.S.flowStats.takedowns):'')+
         ' · health '+Math.ceil(U.S.player.hp)+
-        (U.S.rooftop?(U.S.status==='won'?'. The jump is next.':'. Retry the roof.'):
+        (U.S.rooftop?(U.S.status==='won'?'. Bring them home to PG.':'. Retry this roof.'):
           U.S.board4&&U.S.status==='won'&&
           U.S.board4.hacked>=U.S.board4.lines.length?
           '. The ship is waiting. PG is home.':
@@ -2308,9 +2424,7 @@
       }
       if(U.endNextBtn){
         var full4=U.S.board4&&U.S.status==='won'&&U.S.board4.hacked>=U.S.board4.lines.length;
-        U.endNextBtn.textContent=U.S.rooftop?
-          (U.roofWave>=5?'FINAL JUMP — PHONE ▸':'THE JUMP — ROOF '+((U.roofWave||1)+1)+' ▸'):
-          'RETURN TO PG ▸';
+        U.endNextBtn.textContent='RETURN ▸';
         U.endNextBtn.classList.toggle('hidden',!(full4||(U.S.rooftop&&U.S.status==='won')));
       }
       U.end.classList.remove('hidden');
@@ -2765,11 +2879,69 @@
         g.fillStyle='rgba(2,10,6,.18)';g.fillRect(U.cam-70,0,U.viewW+140,ARENA.h);
       }
     }
-    /* lane floor sheen so fighters ground on the roof */
-    g.fillStyle='rgba(70,255,122,.08)';
-    g.fillRect(0,ARENA.minY+34,ROOF.worldW,ARENA.maxY-ARENA.minY+40);
-    g.strokeStyle='rgba(70,255,122,.35)';g.lineWidth=2;
-    g.beginPath();g.moveTo(0,ARENA.minY+34);g.lineTo(ROOF.worldW,ARENA.minY+34);g.stroke();
+    var RI=U.roofImgs||{};
+    function roofImg(key,x,yBottom,h){
+      var im=RI[key];
+      if(!im||!im.complete||!im.naturalWidth)return false;
+      var w=h*im.naturalWidth/im.naturalHeight;
+      g.drawImage(im,x-w/2,yBottom-h,w,h);return true;}
+    /* Cliff skyline parallax layers over the photo board */
+    if(RI['skyline-far']&&RI['skyline-far'].complete){
+      var fx=U.cam-(U.cam*.18)%1600;
+      g.drawImage(RI['skyline-far'],fx,30,1600,393);
+      g.drawImage(RI['skyline-far'],fx+1600,30,1600,393);}
+    if(RI['skyline-mid']&&RI['skyline-mid'].complete){
+      var mx2=U.cam-(U.cam*.42)%1600;
+      g.drawImage(RI['skyline-mid'],mx2,190,1600,244);
+      g.drawImage(RI['skyline-mid'],mx2+1600,190,1600,244);}
+    /* one continuous board: roof slabs with real gaps between.
+       Fight lanes sit on each slab; the gap is open air. */
+    for(var si=0;si<6;si++){
+      var sx0=ROOF.starts[si],
+        sx1=si<5?sx0+ROOF.roofW:ROOF.worldW;
+      if(sx1<U.cam-80||sx0>U.cam+U.viewW+80)continue;
+      g.fillStyle='rgba(4,26,18,.92)';
+      g.fillRect(sx0,ARENA.minY+34,sx1-sx0,ARENA.h-ARENA.minY-34);
+      g.fillStyle='rgba(70,255,122,.10)';
+      g.fillRect(sx0,ARENA.minY+34,sx1-sx0,ARENA.maxY-ARENA.minY+40);
+      g.strokeStyle='rgba(70,255,122,.4)';g.lineWidth=2;
+      g.beginPath();g.moveTo(sx0,ARENA.minY+34);
+      g.lineTo(sx1,ARENA.minY+34);g.stroke();
+      /* facade windows below the slab */
+      for(var wx=sx0+40;wx<sx1-30;wx+=86)
+        for(var wy=0;wy<2;wy++){
+          g.fillStyle=(wx+wy)%3?'rgba(55,224,255,.16)':
+            'rgba(255,210,74,.22)';
+          g.fillRect(wx,ARENA.maxY+34+wy*44,36,24);}
+      for(var fx2=sx0+210;fx2<sx1;fx2+=420)
+        roofImg('building-facade-windows',fx2,ARENA.h+30,150);
+      for(var sx2=sx0+110;sx2<sx1;sx2+=220)
+        roofImg('roof-slab-mid',sx2,ARENA.minY+72,92);
+      roofImg('roof-ac-unit',sx0+300,ARENA.minY+36,84);
+      roofImg('roof-vent',sx0+760,ARENA.minY+36,66);
+      roofImg('roof-crates',sx0+1180,ARENA.minY+36,78);
+      if(si%2===0)roofImg('roof-water-tower',sx0+1450,ARENA.minY+34,190);
+      else roofImg('roof-antenna',sx0+1450,ARENA.minY+34,210);
+      if(si<5){ /* highlighted takeoff / landing edges */
+        roofImg('roof-slab-right-edge',sx1-40,ARENA.minY+72,100);
+        roofImg('roof-slab-left-edge',ROOF.starts[si+1]+40,ARENA.minY+72,100);
+        g.fillStyle='#ffd24a';
+        g.fillRect(sx1-4,ARENA.minY+26,8,64);
+        g.fillRect(ROOF.starts[si+1]-4,ARENA.minY+26,8,64);
+        if(S.roof&&S.roof.phase==='run'&&S.roof.seg===si){
+          g.font='700 17px "Share Tech Mono",monospace';
+          g.textAlign='center';
+          g.fillText('JUMP AT THE EDGE',sx1-130,ARENA.minY-118);}}
+    }
+    /* ringing phone on the final roof */
+    if(ROOF.phoneX>U.cam-80&&ROOF.phoneX<U.cam+U.viewW+80){
+      var pp=.6+.4*Math.sin(S.time*6);
+      g.save();g.strokeStyle='rgba(255,210,74,'+(.4+.5*pp)+')';
+      g.lineWidth=3;g.beginPath();
+      g.ellipse(ROOF.phoneX,452,44+pp*10,16+pp*4,0,0,7);g.stroke();
+      g.fillStyle='#ffd24a';g.font='700 15px "Share Tech Mono",monospace';
+      g.textAlign='center';g.fillText('PHONE',ROOF.phoneX,452-150);
+      g.restore();}
     /* trapped Runner signal, far right, code chains */
     var tx=ROOF.trappedX,ty=452,pulse=.6+.4*Math.sin(S.time*4);
     g.save();
@@ -2780,7 +2952,7 @@
     g.beginPath();g.arc(tx,ty-112,15,0,7);g.fill();g.stroke();
     g.fillRect(tx-16,ty-98,32,72);g.strokeRect(tx-16,ty-98,32,72);
     g.fillStyle='rgba(55,224,255,.9)';g.font='700 13px "Share Tech Mono",monospace';
-    g.textAlign='center';g.fillText(S.roofWave>=5?(S.status==='won'?'FREE':'TRAPPED SIGNAL'):'NEXT ROOF \u2192',tx,ty-142);
+    g.textAlign='center';g.fillText(S.status==='won'?'FREE':'TRAPPED SIGNAL',tx,ty-142);
     g.restore();
   }
   function render(U){

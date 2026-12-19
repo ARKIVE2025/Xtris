@@ -34,14 +34,14 @@ ok(!df.includes('depthScale(npc.y)'),'v184 no witness npc draw');
 /* wave -> jump roofs */
 for(let w=1;w<=5;w++){
   const S=F.create({rooftop:true,flow:true,roofWave:w});
-  ok(S.wave===w&&S.maxWave===w&&S.roofWave===w,'roof '+w+' single wave');
+  ok(S.wave===w&&S.maxWave===5&&S.roofWave===w,'roof '+w+' in continuous board');
   ok(S.enemies.length===F.ROOF_WAVES[w-1].length,'roof '+w+' wave size');
   ok(S.npcs.length===0,'roof '+w+' enforcers only, no witnesses');
   S.enemies.forEach(e=>e.mode='dead');F.step(S,1/60,{});
-  ok(S.status==='won','roof '+w+' clear wins roof');
+  ok(S.status==='fighting'&&S.roof.phase==='run','roof '+w+' clear -> run');
 }
-ok(b5.includes('onWin:function(){jump(n);}'),'wave clear -> jump');
-ok(b5.includes('roof(roofNo+1)'),'land -> next roof');
-ok(b5.includes('THE JUMP')&&b5.includes('finalJump'),'jump progress/final');
+ok(df.includes("S.roof.phase='run'"),'wave clear -> run, no break');
+ok(df.includes('spawnWave(S,S.roof.seg+1)'),'land -> next roof wave');
+ok(df.includes('FINAL JUMP')&&df.includes('phoneX'),'jump progress/final');
 ok(b5.includes('completeBoard(5)'),'final jump completes board5');
 console.log(`v183 ${n-f}/${n}`);process.exit(f?1:0);

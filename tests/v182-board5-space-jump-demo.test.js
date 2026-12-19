@@ -13,7 +13,7 @@ const sb={console,Math};sb.window=sb;sb.globalThis=sb;
 sb.XtrixDevTest={active:()=>true,canUse:()=>true};
 vm.createContext(sb);vm.runInContext(df,sb);
 const F=sb.XtrixDevFight;
-ok(F.ROOF.worldW===2560,'roof world 2560');
+ok(F.ROOF.worldW>10000&&F.ROOF.starts.length===6,'one continuous world');
 ok(!F.roofNpcs&&!F.ROOF.npcKeys,'v184 no witness npc roster');
 const S=F.create({rooftop:true,flow:true});
 ok(!!S,'rooftop creates');
@@ -29,12 +29,12 @@ ok(!df.includes('XtrixNpc.draw'),'no witness sprites drawn on roof');
 ok(df.includes('0.45'),'roof bg parallax');
 
 /* jump: parallax layers + steer + ring + ledge retry */
-ok(b5.includes('parallax'),'jump parallax');
-ok(b5.includes('STEER')&&b5.includes('ArrowLeft'),'steer input');
-ok(b5.includes('LAND')&&b5.includes('ringX'),'landing ring');
-ok(b5.includes('WIND'),'wind gusts');
+ok(df.includes('skyline-far'),'jump parallax');
+ok(df.includes('air steer')||df.includes('capped air steer'),'air steer input');
+ok(df.includes('roofNext')&&df.includes('ledgeTol'),'landing edge/ledge tolerance');
+ok(df.includes('skyline-far')&&df.includes('skyline-mid'),'parallax skyline layers');
 ok(b5.includes('ledge'),'miss = ledge retry, no death');
-ok(b5.includes('release in the green'),'release timing challenge');
+ok(df.includes('JUMP AT THE EDGE'),'run-jump challenge');
 
 /* demo demonstrates */
 ok(b2.includes('cap-arts-enforcer'),'demo enforcer actor');

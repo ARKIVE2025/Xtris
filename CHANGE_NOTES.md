@@ -1834,3 +1834,31 @@ Fixes while wiring (Cliff screenshot review, D.L. saw it):
 Bruno: check/improve, report checked/changed/left alone, targeted
 tests incl. sim proof per gap, D.L. phone verdict after.
 Notes only, no code/version/SW change by Cliff.
+
+## v188 - 2026-12-18 - Board 5 ONE continuous board (Bruno)
+D.L.: there should not be a break after the wave to move to
+jump - it should be all one gaming board to play. Cliff
+23:16 verdict aligned: jump felt good, wire all 5.
+Board 5 rebuilt as one continuous world in the fight board:
+five fight roofs (1700 each) with real gaps 180/220/260/300/
+340 between them, phone roof after the final gap. Clear a
+wave -> phase run in the SAME board (no win screen, no jump
+overlay, no button tap): keep running, speed builds
+245->340, JUMP at the edge (800/gravity 1750/fall 2363,
+coyote .12, buffer, capped air steer), land straight into
+the next roof's enforcer wave. Final gap -> ringing phone
+-> Board 5 complete. Miss = ledge grab back to run-up, no
+death, no wave repeat. HOLD-BELIEVE and the v187 separate
+test-roof screen deleted; DEV TEST ROOF/FINAL JUMP now enter
+the same continuous board in run phase. Cliff rooftop
+sprites lazy-loaded into the board (skyline parallax,
+facade-windows, slabs/edges, props; code fallback), Runner
+stays fight-board human scale 228. Retry restarts current
+roof. Checked: Cliff numbers kept; final 340 gap clears at
+full run + coyote/ledge tolerance (sim per gap in v188
+test). Left alone: Boards 1-4, arena, fight numbers.
+Tests v188 18/18, v187 17/17, v178 46/46, v182 25/25,
+v183 41/41, v184 20/20, v185 17/17, v186 12/12, board2
+78/78, capability 70/70, gate-load 24/24, board-visibility
+29/29; dev-fight 227/234 stale pre-existing.
+Phone verdict: continuous feel, gap difficulty, sprite read.
