@@ -397,7 +397,15 @@
     }
     run.moving=mv!==0&&!run.hidden&&!run.hacking;
     run.sprinting=run.moving&&inShift();
-    if(run.moving){withEngine(function(S){E.movePlayer(S,mv,run.sprinting,dt);});run.step+=dt*9;}
+    run.dt=dt;
+    /* Board 1 stride standard: rate eases walk 10.5 <-> sprint 15,
+       phase never resets (was fixed dt*9 for both speeds - the feet
+       churned walking and glided sprinting, D.L. Dec 18). */
+    var targetRate=run.moving?(run.sprinting?15:10.5):0;
+    run.stepRate=(run.stepRate||0)+(targetRate-(run.stepRate||0))*
+      Math.min(1,dt*(run.moving?7:11));
+    if(run.stepRate>0.01)run.step+=dt*run.stepRate;
+    if(run.moving){withEngine(function(S){E.movePlayer(S,mv,run.sprinting,dt);});}
     if(runKeys.hide){runKeys.hide=false;toggleHide3();}
     if(runKeys.code){runKeys.code=false;toggleCode3();}
     if(runKeys.throw){runKeys.throw=false;throwDecoy3();}
@@ -619,6 +627,66 @@
         if(window.XtrixOpVoice)XtrixOpVoice.speak(key==='start'?(run.floor.id===1?'b3start1':'b3start'):key==='ring'?'b3ring':'b3patched',{urgent:key==='ring'});}
     }
   }
+
+  /* CODE VISION - identical to Board 1 (D.L. Dec 18: "not the same
+     as board 1... how it should be on every board that uses it").
+     Same field: black, glyph rain (same glyphs/speed/alpha/hash),
+     ground line, diamond nodes with stems/rings/labels, camera
+     cones. The hotel art and props do NOT show through - Board 1
+     replaces the world, so Board 3 does too. Timing/reveal numbers
+     were already the shared engine's (100 charge, 25/s drain,
+     8/s recharge, 25 to start, +1.5 Trace/s). Grates stay
+     unmarked by design (detection work, as before); both hosts
+     burn red, ordinary people green, Runner cyan, Agent red. */
+  function b3ph(a,b){var x=Math.sin(a*127.1+b*311.7)*43758.5453;
+    return x-Math.floor(x);}
+  var B3_CODE_GLYPHS='01アイウエオカキクケコサシスセソZ*+=<>';
+  var tintCache={};
+  function tintedImg(key,img,color){
+    if(tintCache[key])return tintCache[key];
+    var c=doc.createElement('canvas');
+    c.width=img.naturalWidth;c.height=img.naturalHeight;
+    var x=c.getContext('2d');x.drawImage(img,0,0);
+    x.globalCompositeOperation='source-in';x.fillStyle=color;
+    x.fillRect(0,0,c.width,c.height);tintCache[key]=c;return c;}
+  function drawCodeField3(g,W,H,cam,ground){
+    var t=run.t;
+    g.fillStyle='#000402';g.fillRect(0,0,W,H);
+    g.font='13px monospace';g.textAlign='center';
+    var cols=Math.ceil(W/26)+1,rows=Math.ceil(H/22)+1;
+    for(var c=0;c<cols;c++){
+      var wx=c+Math.floor(cam/26),speed=30+b3ph(wx,7)*70;
+      for(var r=0;r<rows;r++){
+        var y=((r*22+t*speed)%(H+22))-11;
+        var a=.08+.30*b3ph(wx,r+Math.floor(t*2));
+        g.fillStyle='rgba(70,255,122,'+a+')';
+        g.fillText(B3_CODE_GLYPHS[Math.floor(b3ph(wx*3,r*7+Math.floor(t*3))*B3_CODE_GLYPHS.length)%B3_CODE_GLYPHS.length],c*26-(cam%26)+10,y);
+      }
+    }
+    g.strokeStyle='rgba(70,255,122,.65)';g.lineWidth=1;
+    g.beginPath();g.moveTo(0,ground);g.lineTo(W,ground);g.stroke();
+    function node(x,y,col,label,ring){
+      var sx=x-cam;if(sx<-60||sx>W+60)return;
+      g.strokeStyle=col;g.fillStyle=col;
+      if(ring){g.beginPath();g.arc(sx,y,15+3*Math.sin(t*5),0,7);g.stroke();}
+      g.save();g.translate(sx,y);g.rotate(Math.PI/4);g.fillRect(-5,-5,10,10);g.restore();
+      g.beginPath();g.moveTo(sx,y+8);g.lineTo(sx,ground);g.stroke();
+      g.font='9px monospace';g.fillText(label,sx,y-22);g.font='13px monospace';
+    }
+    run.terms.forEach(function(tm){node(tm.x,ground-78,
+      tm.hacked?'rgba(120,150,130,.5)':'#37e0ff',
+      tm.hacked?'BURNED':'TERMINAL',!tm.hacked);});
+    run.cams.forEach(function(c2){
+      var ctr=camCentre(c2,t);
+      g.fillStyle='rgba(255,59,48,.10)';
+      g.beginPath();g.moveTo(c2.x-cam,26);g.lineTo(ctr-cam-78,ground);
+      g.lineTo(ctr-cam+78,ground);g.closePath();g.fill();
+      node(c2.x,30,'#ff3b30','CAM');});
+    node(run.doorX,ground-124,run.patched?'#46ff7a':'rgba(255,179,64,.7)',
+      'MAINTENANCE',!run.patched);
+    node(run.phoneX,ground-94,'#ffb340',
+      run.rings?'EXIT ☎':'ESCAPE ☎',true);
+  }
   function drawRun(cv){
     var g=cv.getContext('2d'),W=cv.width,H=cv.height;
     var cam=Math.max(0,Math.min(run.world-W,run.x-W/2));
@@ -626,6 +694,8 @@
     var grad=g.createLinearGradient(0,0,0,H);
     grad.addColorStop(0,'#06231a');grad.addColorStop(.75,'#03150d');grad.addColorStop(1,'#010805');
     g.fillStyle=grad;g.fillRect(0,0,W,H);
+    if(run.codeOn)drawCodeField3(g,W,H,cam,H-90);
+    else{
     /* Cinematic side-on floor painting, mirrored tiles (no seams),
        scrolling 1:1 with the camera. Flat corridor stays as the
        fallback until the embedded WebP decodes. */
@@ -776,6 +846,7 @@
       g.strokeStyle='rgba(70,255,122,.8)';g.lineWidth=2;
       g.beginPath();g.arc(px,190,pulse+14,0,7);g.stroke();
     }
+    } /* end hotel art/props - CODE replaces the world, Board 1 style */
     /* runner — hidden in a grate: no body once it closes; the
        0.35s enter/exit sinks or raises the body clipped at the floor */
     var rx=run.x-cam,ry=H-90,bob=Math.abs(Math.sin(run.step))*5;
@@ -791,7 +862,7 @@
     /* Shared Runner pose/animation standard (js/runner-anim.js) */
     if(!run.anim&&root.XtrixRunnerAnim)run.anim=XtrixRunnerAnim.create();
     var pose=run.anim?run.anim.update({caught:run.caughtT>=0,hidden:run.hidden,
-      hacking:run.hacking,sprinting:run.sprinting,moving:moving},1/60):
+      hacking:run.hacking,sprinting:run.sprinting,moving:moving},run.dt||1/60):
       (run.caughtT>=0?'caught':moving?'walk':'idle');
     var off=run.anim?run.anim.offsets(run.step):{bob:bob,sway:0,rot:0,scaleY:1};
     var spr=root.XtrixRunnerSprites&&root.XtrixRunnerSprites[rid]&&
@@ -801,7 +872,7 @@
       var sc=.82;g.save();g.translate(rx+off.sway,ry-off.bob);
       g.rotate(off.rot*run.face);g.scale(run.face,off.scaleY);
       g.shadowColor='rgba(70,255,170,.45)';g.shadowBlur=14;
-      g.drawImage(sprImg,-spr.ax*sc,-spr.ay*sc,
+      g.drawImage(run.codeOn?tintedImg('runner:'+rid+':'+pose,sprImg,'rgba(55,224,255,.88)'):sprImg,-spr.ax*sc,-spr.ay*sc,
         sprImg.naturalWidth*sc,sprImg.naturalHeight*sc);g.restore();
     }else{
       g.save();g.translate(rx,ry-bob);g.scale(run.face,1);
@@ -834,10 +905,17 @@
          loading art still falls back flat. */
       var spr=root.XtrixNpcSprites&&root.XtrixNpcSprites[n.art];
       var hotelArt=[n.art,(spr&&spr.h)||n.h||180];
+      /* Walking (D.L. Dec 18 glitch): cycle frames were picked by
+         wall clock, so every person stepped in sync and the frame
+         fought the stride bob. Lock the frame to this person's own
+         phase; bob/alpha are Board 1's (-2, 0.92). */
+      if(root.XtrixCycles)root.XtrixCycles.phase=
+        n.moving===false?null:(n.phase||0);
       var painted=root.XtrixNpc&&
-        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry+(n.yOff||0),n.dir,hotelArt[1],1,
+        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry+(n.yOff||0),n.dir,hotelArt[1],0.92,
           run.codeOn?(n.host?'host':'green'):null,
-          -Math.abs(Math.sin(n.phase||0))*3);
+          n.moving?-Math.abs(Math.sin(n.phase||0))*2:0);
+      if(root.XtrixCycles)root.XtrixCycles.phase=null;
       if(!painted){
         g.save();g.translate(nx,ry+(n.yOff||0));g.scale(n.dir,1);
         g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':'#333a45';
@@ -873,7 +951,7 @@
         var asc=0.78;
         g.save();g.translate(ax,ry);g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.75)';g.shadowBlur=18;
-        g.drawImage(aImg,-aSpr.ax*asc,-aSpr.ay*asc,
+        g.drawImage(run.codeOn?tintedImg('agent:'+aKey,aImg,'rgba(255,70,50,.92)'):aImg,-aSpr.ax*asc,-aSpr.ay*asc,
           aImg.naturalWidth*asc,aImg.naturalHeight*asc);
         g.restore();
       }else{
@@ -904,27 +982,15 @@
         g.arc(ddx,ry-8,7+Math.sin(performance.now()/120)*2,0,7);g.fill();}
     }
     if(run.hidden){
+      if(run.codeOn){
+        g.strokeStyle='#37e0ff';g.fillStyle='#37e0ff';g.lineWidth=1;
+        g.save();g.translate(rx,ry-70);g.rotate(Math.PI/4);
+        g.fillRect(-5,-5,10,10);g.restore();
+        g.beginPath();g.arc(rx,ry-70,14+3*Math.sin(run.t*5),0,7);g.stroke();}
       g.fillStyle='#46ff7a';g.font='11px monospace';g.textAlign='center';
       g.fillText('HIDDEN',rx,ry-230);
     }
-    if(run.codeOn){
-      g.fillStyle='rgba(55,224,255,.08)';g.fillRect(0,0,W,H);
-      /* code-drawn system nodes, Board 1 labels and colours */
-      var node=function(x,y,col,label,ring){
-        var sx=x-cam;if(sx<-70||sx>W+70)return;
-        g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1.5;
-        if(ring){g.beginPath();g.arc(sx,y,16+3*Math.sin(run.t*5),0,7);g.stroke();}
-        g.save();g.translate(sx,y);g.rotate(Math.PI/4);g.fillRect(-5,-5,10,10);g.restore();
-        g.beginPath();g.moveTo(sx,y+8);g.lineTo(sx,ry);g.stroke();
-        g.font='10px monospace';g.textAlign='center';g.fillText(label,sx,y-24);
-      };
-      run.terms.forEach(function(tm){node(tm.x,ry-80,
-        tm.hacked?'rgba(120,150,130,.6)':'#37e0ff',tm.hacked?'BURNED':'TERMINAL',!tm.hacked);});
-      run.cams.forEach(function(c){node(c.x,84,'#ff3b30','CAM');});
-      node(run.doorX,ry-110,'rgba(255,179,64,.85)','MAINTENANCE',!run.patched);
-      node(run.phoneX,ry-100,'#ffb340','ESCAPE',true);
-    }
-    if(!reduced){
+    if(!reduced&&!run.codeOn){
       /* Foreground parallax 1.22: sparse pillar edges at the
          screen edges only, fading before they can cover people,
          prompts or controls. Canvas only — never blocks taps. */

@@ -166,8 +166,8 @@
       yours:'Close is not caught any more. Throw, then walk by.'}
   };
   /* FASTER RUN (D.L. Dec 18 2026): plain unlock like the others -
-     learn it in the Chair after Board 3. Sprint 302 vs Agent 297,
-     sprint heat unchanged (js/capabilities.js, runner-engine). */
+     learn it in the Chair after Board 3. Sprint stays 296, never
+     past his 297: walk 198, heat grace 3.0s, rate 5.5 (engine). */
   var CAP_LOCKED=[{id:'faster-run',no:'CAPABILITY 05',name:'FASTER RUN',
     status:'LEARN IN CHAIR · AFTER BOARD 3',locked:true}];
   function level(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];return null;}
@@ -890,9 +890,9 @@
       sc2.appendChild(el('p','b2-teach',
         'THROW+ and POINT-BLANK together trap him at any distance.'));
       sc2.appendChild(el('p','b2-teach',s2.faster?
-        'FASTER RUN is yours — sprint opens distance now. Heat still cooks your Trace.':
+        'FASTER RUN is yours — faster walk, sprint heat builds slower. He is still faster than your sprint.':
         s2.canClaimFaster?
-        'Board 3 is done. FASTER RUN is loaded: sprint 302, just past his 297. Heat unchanged.':
+        'Board 3 is done. FASTER RUN is loaded: walk faster, sprint heat builds slower. Your sprint never beats him.':
         'FASTER RUN waits after Board 3 — patch the hotel lines, then learn it here.'));
     }else if(s2.claimed[1]){
       sc2.appendChild(el('h2','',CAP_CHOICE[s2.claimed[1]].name+' is yours.'));
@@ -904,9 +904,9 @@
         'Complete Board 1 — floor 1 through the ringing phone — and the Chair owes you one capability: THROW+ or POINT-BLANK.'));
     }
     if(s2.missing.length)sc2.appendChild(el('p','b2-teach',s2.faster?
-      'FASTER RUN is yours — sprint opens distance now. Heat still cooks your Trace.':
+      'FASTER RUN is yours — faster walk, sprint heat builds slower. He is still faster than your sprint.':
       s2.canClaimFaster?
-      'Board 3 is done. FASTER RUN is loaded: sprint 302, just past his 297. Heat unchanged.':
+      'Board 3 is done. FASTER RUN is loaded: walk faster, sprint heat builds slower. Your sprint never beats him.':
       'FASTER RUN waits after Board 3 — patch the hotel lines, then learn it here.'));
     /* XTRIX ARTS (v147 FLOW, renamed D.L. Dec 18): earned after
        Board 4, learned here. Parry, break structure, takedown. */

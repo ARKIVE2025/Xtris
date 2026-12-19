@@ -1552,3 +1552,34 @@ events, never bare. Tests v173 24/24, capability 68/68, board2
 board3 84/84 + two-agents 18/18, freed-terminal 35/35, freed
 63/63. Pre-existing stale: devtools v133 x4, fpv v158, runner-
 engine 2. Phone verdict required.
+
+## v174 - 2026-12-18 - Sprint cap, Board 3 CODE parity, walking (Bruno)
+D.L.: player sprint should never be faster than the Agent; code
+vision is not the same as Board 1 and should be on every board
+that uses it; fix Board 3 walking glitches. Then backend deploy.
+Faster Run reworked: sprint stays 296 vs Agent chase 297, owned
+or not (fasterSprint 302 removed). Benefit is endurance/pace
+below sprint: walk 198 (was 182), sprint heat grace 3.0s (was
+1.5s), heat rate 5.5 (was 8.5), cap unchanged. Ladder/Chair copy
+updated ("Never faster than him").
+Board 3 CODE VISION now identical to Board 1: black glyph-rain
+field replaces the hotel art/props (was a cyan wash over the
+hotel), same glyphs/speed/alpha/hash, ground line, diamond
+nodes/stems/rings/labels, camera cones, Runner cyan, Agent red,
+hosts red / people green, hidden cyan node, no foreground
+parallax in CODE. Timing was already shared engine (100, 25/s
+drain, 8/s recharge, 25 start, +1.5 Trace/s). Grates stay
+unmarked by design (detection work). Illusion already Board 1
+style; Board 4 has no CODE vision.
+Board 3 walking: stride rate eases walk 10.5 / sprint 15 like
+Board 1 (was fixed dt*9 both speeds), Runner anim update uses
+real dt (was fixed 1/60, double-speed on 120Hz), NPC cycle
+frames phase-locked to each person's own stride (was wall-clock,
+everyone stepping in sync against the bob), NPC bob/alpha Board
+1 (-2, 0.92).
+Tests v174 20/20, v173 24/24, capability 68/68, board2 78/78,
+board3-gameplay 84/84, two-agents 18/18, gate-load 24/24,
+board-visibility 29/29, v168 12/12. Pre-existing stale: fpv
+v121, board3-npcs host-count/v131, sprint-intercept v133,
+runner-engine 2. Ready for xtrixOperator backend deploy (v173
+identity/advice prompt). Phone verdict required.

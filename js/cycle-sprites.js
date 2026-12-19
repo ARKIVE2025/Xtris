@@ -11,6 +11,15 @@ var reduced=root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)")
 function pick(frames,pose){
   if(!frames||!frames.length)return null;
   if(reduced||frames.length===1)return frames[0];
+  /* Phase-locked pick (v174, Board 3 walking glitch): when a board
+     sets XtrixCycles.phase to a person's own stride phase before
+     drawing them, the frame follows their feet - one full cycle
+     per 2PI of phase - instead of the wall clock, which stepped
+     every person in sync and fought the bob. Unset = old timing. */
+  var ph=root.XtrixCycles&&root.XtrixCycles.phase;
+  if(ph!=null&&pose==='walk'){
+    var k=Math.floor(((ph%(Math.PI*2))+Math.PI*2)/(Math.PI*2)*frames.length);
+    return frames[Math.min(frames.length-1,k)];}
   var t=(root.performance?root.performance.now():Date.now())/1000;
   return frames[Math.floor(t*(RATES[pose]||6))%frames.length];
 }
@@ -22,7 +31,7 @@ function install(obj,map){
       get:function(){return pick(map[pose],pose);}});}catch(e){}
   });
 }
-root.XtrixCycles={data:DATA,pick:pick,install:install};
+root.XtrixCycles={data:DATA,pick:pick,install:install,phase:null};
 /* v130 alpha guard (Cliff): the v128 Runner/Agent/office/concierge/
    maintenance/guest/security01 cycle frames carry their dark sheet
    background (near-zero transparency = black/grey box on the board,

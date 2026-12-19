@@ -275,7 +275,7 @@ T('numbers D.L. set stay put',E.RULES.agentChase===297&&E.RULES.agentHunted===21
   E.RULES.decoyPassClear===90&&E.RULES.decoyPassGrace===1.0);
 T('faster run plain unlock after Board 3 (v173)',g.B.CAP_LOCKED[0].locked===true&&
   g.B.CAP_LOCKED[0].status.includes('AFTER BOARD 3')&&
-  fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8').includes('fasterSprint:302'));
+  fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8').includes('fasterWalk:198'));
 
 /* An older local signal is never deleted by the new room. */
 const old={'xtrix-board2-v1':JSON.stringify({v:1,done:['files'],

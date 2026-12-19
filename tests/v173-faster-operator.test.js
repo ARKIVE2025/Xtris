@@ -15,7 +15,7 @@ const vm=require('vm');const sb={console,Math};sb.window=sb;sb.globalThis=sb;vm.
 vm.runInContext(fs.readFileSync(path.join(R,'js/runner-engine.js'),'utf8'),sb);const E=sb.XtrixRunner;
 const run=(faster,sprint)=>{const s={world:4000,margin:28,floor:1,fasterRun:faster,
   player:{x:200,dir:1,hidden:false,phase:0}};E.movePlayer(s,1,sprint,1);return s.player.x-200;};
-ok(run(false,true)===296&&run(true,true)===302&&run(true,false)===182,'sprint 296 -> 302, walk unchanged');
+ok(run(false,true)===296&&run(true,true)===296&&run(true,false)===198&&run(false,false)===182,'v174: sprint never past Agent, walk 182->198');
 ok(E.RULES.agentChase===297&&E.RULES.sprintHeatRate===8.5&&E.RULES.sprintGrace===1.5,'Agent/heat unchanged, still threat');
 const idx=read('index.html'),b2=read('js/board2.js'),game=read('js/game.js'),b3=read('js/board3.js');
 ok(idx.includes('LEARN IN CHAIR · AFTER BOARD 3')&&!idx.includes('LOCKED UNTIL FURTHER NOTICE'),'ladder plain condition');
@@ -33,5 +33,5 @@ const live=read('js/operator-live.js'),be=read('backend/operator/functions/lib/o
 ok(live.includes('adviceDecoy:1')&&be.includes('"adviceDecoy"'),'Groq calm advice events client+backend');
 ok(be.includes('voice on the phone from outside the simulation'),'backend Operator identity prompt');
 ok(!/matrix|morpheus|trinity/i.test(comic+phone),'no film names in new lines');
-ok(read('sw.js').includes('jack-in-v173')&&idx.includes('VERSION v173'),'version v173');
+ok(/jack-in-v17[34]/.test(read('sw.js')),'version v173+');
 console.log(`v173-faster-operator ${n-f}/${n}`);process.exit(f?1:0);

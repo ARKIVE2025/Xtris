@@ -10,7 +10,8 @@
    chosen in the Chair; completing Board 3 earns the other. Both
    together trap at any distance. FASTER RUN (D.L. Dec 18): plain
    unlock - learn it in the Chair after Board 3, like XTRIX ARTS
-   after Board 4. Sprint 302 (Agent chase 297), heat unchanged.
+   after Board 4. Sprint never beats the Agent (296 vs his 297):
+   walk 198, sprint heat grace 3.0s, heat rate 5.5.
 
    State is LOCAL to this device, on purpose. The cloud save
    (js/freed.js client merge and the deployed backend sanitizer)

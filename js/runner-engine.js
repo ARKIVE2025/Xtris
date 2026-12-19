@@ -12,7 +12,7 @@
 "use strict";
 (function(root){
   var RULES={
-    walk:182,sprint:296,fasterSprint:302,decoysPerFloor:2,
+    walk:182,sprint:296,fasterWalk:198,decoysPerFloor:2,
     /* Agent speed (D.L., Dec 14 2026): transformed chase 297,
        1 faster than the player's 296 sprint - a straight sprint no
        longer opens distance. Hunted stays 216. Host and NPC speeds
@@ -25,10 +25,14 @@
        ramps 8.5/s to 38 cap - sustained sprint ~95 Trace by 6s,
        hunted ~6.2s (was ~7.1s). Speeds unchanged. */
     sprintGrace:1.5,sprintHeatRate:8.5,sprintHeatMax:38,sprintCoolRate:2.5,
-    /* FASTER RUN (D.L. Dec 18, Chair after Board 3): sprint 302,
-       just over the Agent's 297 chase, so distance opens slowly.
-       Heat, hearing, intercept and Trace are unchanged - he is
-       still the threat, sprinting still cooks your Trace. */
+    fasterSprintGrace:3.0,fasterHeatRate:5.5,
+    /* FASTER RUN (D.L. Dec 18, Chair after Board 3; reworked same
+       day): the player sprint is NEVER faster than the Agent -
+       sprint stays 296 against his 297 chase, owned or not. The
+       benefit is endurance and pace below sprint: walk 198 (was
+       182), sprint heat grace 3.0s (was 1.5s) and heat rate 5.5
+       (was 8.5), heat cap unchanged. He still closes on a straight
+       sprint; you just cook slower and cover ground faster walking. */
     traceCamera:5.5,cameraRange:72,cameraSweep:150,cameraRate:0.7,
     hackTime:2.4,searchTime:2.1,workDecay:0.18,interactRange:72,
     codeMax:100,codeStart:25,codeDrain:25,codeRecharge:8,
@@ -192,14 +196,16 @@
       if(a.yOff>4)a.yOff=4;else if(a.yOff<-4)a.yOff=-4;}
   }
   /* ---- player ---- */
-  function sprintSpeed(S){return S.fasterRun?RULES.fasterSprint:RULES.sprint;}
+  /* Sprint cap is absolute: 296, always under the Agent's 297. */
+  function sprintSpeed(S){return RULES.sprint;}
+  function walkSpeed(S){return S.fasterRun?RULES.fasterWalk:RULES.walk;}
   function movePlayer(S,mv,sprinting,dt){
     var P=S.player;
     P.moving=mv!==0&&!P.hidden;
     P.sprinting=P.moving&&!!sprinting;
     if(P.moving){
       P.dir=mv;
-      P.x+=mv*(P.sprinting?sprintSpeed(S):RULES.walk)*dt;
+      P.x+=mv*(P.sprinting?sprintSpeed(S):walkSpeed(S))*dt;
       var m=S.margin==null?28:S.margin;
       P.x=Math.max(m,Math.min(S.world-m,P.x));
     }
@@ -216,8 +222,10 @@
     opts=opts||{};var found=false;
     if(S.player.sprinting)S.sprintT=(S.sprintT||0)+dt;
     else S.sprintT=Math.max(0,(S.sprintT||0)-dt*RULES.sprintCoolRate);
-    var heat=S.sprintT>RULES.sprintGrace?
-      Math.min(RULES.sprintHeatMax,(S.sprintT-RULES.sprintGrace)*RULES.sprintHeatRate):0;
+    var grace=S.fasterRun?RULES.fasterSprintGrace:RULES.sprintGrace,
+        hRate=S.fasterRun?RULES.fasterHeatRate:RULES.sprintHeatRate;
+    var heat=S.sprintT>grace?
+      Math.min(RULES.sprintHeatMax,(S.sprintT-grace)*hRate):0;
     S.sprintHeat=heat;
     if(!S.hunted&&!opts.frozen){
       S.trace=Math.min(100,S.trace+dt*RULES.traceBase+

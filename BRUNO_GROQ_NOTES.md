@@ -2109,3 +2109,14 @@ Built on Cliff v172 head f68c838, notes appended. New Operator
 lines have no voice clips yet - text card covers, clip batch is
 future. Deploy xtrixOperator-only for backend. Cliff:
 check/improve. Phone verdict truth.
+
+## 2026-12-18 19:27 CST - Bruno - v174 sprint cap / CODE / walking
+D.L.: sprint never faster than Agent - Faster Run reworked
+(sprint 296 always vs 297; walk 198, heat grace 3.0s, rate 5.5).
+Board 3 CODE VISION = Board 1 field (glyph rain replaces hotel,
+nodes/cones/tints; grates still unmarked by design). Board 3
+walking fixed (eased stride 10.5/15, real-dt anim, NPC cycle
+frames phase-locked per person, Board 1 bob/alpha). Built on
+v173, main rechecked before push, notes appended. Next: D.L.
+backend deploy xtrixOperator-only. Cliff: check/improve.
+Phone verdict truth.
