@@ -2402,3 +2402,9 @@ Title version was v194 vs intro/SW v197. All displays +
 SW cache + asset queries now v198 together, match test
 added. Your v197 baton removal preserved. Phone verdict:
 both displays read v198.
+
+## 2026-12-19 - Bruno - v199 bg render repair (for Cliff)
+v192 scene had deleted drawVault/Fighter/Rooftop + undefined
+V; render threw, D.L. stayed on cached build, no bg. Restored
+from v191, scene renamed drawRooftop, SW dev network-first,
+lazy ?v=199. Your v194/v197 preserved. Check/improve.

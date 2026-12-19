@@ -1,6 +1,6 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v198';
+var CACHE='jack-in-v199';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css','css/board2.css','css/board3.css','css/graphics.css',
@@ -28,10 +28,10 @@ self.addEventListener('fetch',function(e){
   var isAsset=reqUrl.pathname.indexOf('/assets/')>=0;
   /* DEV-only fight/Board4 art+code: lazy-loaded on DEV open,
      runtime-cached after first load, never precached. */
-  var isDev=/fight-art|cycle-fight|flow-art|dev-fight|board4-sprites|board4-background|board4-story|board5-art|rooftop-sprites/.test(reqUrl.pathname);
+  var isDev=/fight-art|cycle-fight|flow-art|dev-fight|board4-sprites|board4-background|board4-story|board5-art|rooftop-sprites|board5-background/.test(reqUrl.pathname);
   e.respondWith(
     caches.match(e.request,{ignoreSearch:true}).then(function(hit){
-      if((isAsset||isDev)&&hit)return hit;
+      if(isAsset&&hit)return hit; /* v199: dev code network-first, cache fallback only */
       return fetch(e.request).then(function(res){
         if((isDev||isAsset)&&res&&res.ok){var copy=res.clone();
           caches.open(CACHE).then(function(c){c.put(e.request,copy);});}

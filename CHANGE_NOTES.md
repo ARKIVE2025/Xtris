@@ -2053,3 +2053,17 @@ VERSION, title, SW cache jack-in-v198 and all asset ?v=
 queries bumped together to v198; test asserts they match.
 Built on Cliff v197 baton removal, preserved. Phone
 verdict: title + intro both read v198.
+
+## v199 - 2026-12-19 - Board 5 background render repair (Bruno)
+D.L. still saw no updated background. Root cause: v192
+rooftop scene had replaced drawArena and deleted
+drawVault/drawFighter/drawRooftop, using undefined V -
+render threw, so phones stayed on cached old build.
+Restored arena/vault/fighter from v191, renamed scene
+drawRooftop with V geometry (deck 332-504, parapet 296,
+props AC140/vent124/crates120/tower318). SW: dev code
+network-first (cache fallback), board5-background known.
+Lazy loads bumped ?v=184/185/196 -> v199 everywhere;
+intro/title/SW v199 together. Cliff v197 preserved.
+Tests v199 13/13; dev-fight 217/234 (stale asserts).
+Phone verdict: reload, Board 5 background visible.
