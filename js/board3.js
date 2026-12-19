@@ -644,13 +644,17 @@
     if(run.phoneOff===key)u.phone.classList.add('hidden');
     else{
       u.phoneFrom.textContent='☎ OPERATOR · TRACE '+Math.floor(run.trace)+'%';
+      /* Operator two-signals statement, rewritten whole (D.L.
+         Dec 19): story from Act 3 start through the roof, no
+         level hints. Old b3start voice clips say the old words,
+         so start lines are text-card only until re-recorded. */
       u.phoneBody.textContent=key==='start'?
-        (run.floor.id===1?'Two signals in this hotel — two of these people are Agents, closing from opposite sides. Maintenance door, patch in order. Floor grates hide you; CODE VISION shows both hosts.':run.floor.id===4?'Roof exchange. No cameras up here — drone detectors patrol instead. Time your pass under them, or use a roof grate. Two Agents, opposite sides.':'Two signals again, opposite sides. Maintenance door, patch in order. CODE VISION shows both hosts.'): 
+        (run.floor.id===1?'Runner. Stop. Listen to the line. Two signals \u2014 not echoes. Two of them, wearing people in this hotel, closing from opposite sides. Whatever you came here to reconnect, reconnect it knowing both ends of this floor are hunting you. I will keep the line open. Move.':run.floor.id===4?'Roof exchange. Open sky, nowhere the system cannot see \u2014 so it sent eyes that fly. And the two signals followed you up. Finish it up here, Runner. I will hold the line until the phone rings.':'Two signals again. They learned the shape of you on the last floor \u2014 now they come from both ends at once. Stay between them, never between their hands. I am still on the line.'): 
         key==='ring'?'All lines match. That phone is ringing — RUN.':
         'Floor lines connected. Run to the end phone and ENTER to exit — Floor '+nextFloorNeeded()+' next, in order.';
       u.phone.classList.remove('hidden');
       if(run.voiceKey!==key+'-'+run.floor.id){run.voiceKey=key+'-'+run.floor.id;
-        if(window.XtrixOpVoice)XtrixOpVoice.speak(key==='start'?(run.floor.id===1?'b3start1':'b3start'):key==='ring'?'b3ring':'b3patched',{urgent:key==='ring'});}
+        if(window.XtrixOpVoice&&key!=='start')XtrixOpVoice.speak(key==='ring'?'b3ring':'b3patched',{urgent:key==='ring'});}
     }
   }
 

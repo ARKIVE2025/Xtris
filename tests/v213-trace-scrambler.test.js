@@ -69,9 +69,9 @@ ok(read('js/game.js').includes('scrambleT=S.scrambleT'),'board1 sync scrambleT')
 ok(read('js/board3.js').includes('run.scrambleT=S.scrambleT'),'board3 sync scrambleT');
 /* version sync */
 const idx=read('index.html'),sw=read('sw.js');
-ok(idx.includes('VERSION v213')&&idx.includes('>v213<'),'displays v213');
-ok(sw.includes('jack-in-v213'),'SW cache v213');
-ok(!idx.includes('?v=212'),'no stale ?v=212');
+ok(idx.includes('VERSION v214')&&idx.includes('>v214<'),'displays v214');
+ok(sw.includes('jack-in-v214'),'SW cache v214');
+ok(!idx.includes('?v=213'),'no stale ?v=213');
 /* Act 3 start: story comic + XTRIX LOADING, no level hints */
 const comic=read('js/comic.js'),b3=read('js/board3.js');
 ok(comic.includes('playAct3')&&comic.includes('XTRIX LOADING'),'act3 comic + loading');
@@ -81,5 +81,10 @@ ok((act3.match(/line:/g)||[]).length>=6,'act3 story panels >=6');
 ok(b3.includes('playAct3'),'board3 entry plays act3 strip');
 ok(!b3.includes('Two of the people on every floor are Agents, closing'),'hub level hints removed');
 ok(!b3.includes('connect Floor'),'hub chain hint removed');
+ok(b3.includes('Two signals')&&b3.includes('both ends of this floor are hunting you'),'operator two-signals start rewritten');
+ok(b3.includes('They learned the shape of you'),'operator two-signals through floors');
+ok(b3.includes('two signals followed you up'),'operator two-signals roof');
+ok(!b3.includes('Two signals in this hotel — two of these people are Agents'),'old statement gone');
+ok(comic.includes('Two signals, Runner'),'comic two-signals line');
 console.log(`v213-trace-scrambler ${n-f}/${n}`);
 process.exit(f?1:0);

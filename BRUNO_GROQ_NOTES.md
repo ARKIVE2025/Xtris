@@ -2779,3 +2779,8 @@ Fighting pulse builds enforcer structure 18/30, Agent immune.
 Act 3 entry: story comic strip + XTRIX LOADING, no level
 hints, hub hints removed. v213, test 47/47. Reworded Operator
 lines need new voice clips when you next record; card covers.
+
+## 2026-12-19 - Bruno - v214 Operator two-signals rewrite
+Cliff: whole two-signals statement rewritten Act 3 start
+through roof, story only. b3start/b3start1 clips need
+re-recording with new lines; text card covers until then.

@@ -172,11 +172,11 @@
   /* Lazy-load DEV-only fight/Board4 art+code (~3.2MiB) on first
      DEV fight open instead of every player downloading it.
      Sequential so art globals exist before dev-fight reads them. */
-  var DEV_ART=['js/fight-art.js?v=212',
-    'assets/board4-sprites/sprites-data.js?v=212',
-    'assets/board4-background/board4-server-floor-bg-data.js?v=212',
-    'assets/board4-story/story-images-data.js?v=212',
-    'js/cycle-fight.js?v=212','js/flow-art.js?v=212','js/dev-fight.js?v=212'];
+  var DEV_ART=['js/fight-art.js?v=214',
+    'assets/board4-sprites/sprites-data.js?v=214',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=214',
+    'assets/board4-story/story-images-data.js?v=214',
+    'js/cycle-fight.js?v=214','js/flow-art.js?v=214','js/dev-fight.js?v=214'];
   var devArtLoading=null;
   function loadDevArt(){
     if(root.XtrixDevFight&&root.XtrixFightArt)return Promise.resolve(true);

@@ -55,7 +55,7 @@ window.XtrixComic=(function(){
     {src:function(){return window.XTRIX_BOARD3_ART&&XTRIX_BOARD3_ART.board;},
      line:"Patch them through, floor by floor, in order. Every line you fix frees someone."},
     {src:function(){return window.XTRIX_BOARD3_ART&&XTRIX_BOARD3_ART.run4;},
-     line:"But the system knows you are coming. Two of them this time. Opposite sides."},
+     line:"Two signals, Runner. Two of them in this hotel, closing from opposite sides. I will keep the line open."},
     {loading:true,line:"XTRIX LOADING"}
   ];
   var box,img,lineEl,hintEl,dots,tapEl,loadEl,idx=0,done=null,loading=null,active=false,panels=PANELS,loadTimer=null;
@@ -68,7 +68,7 @@ window.XtrixComic=(function(){
     if(window.XtrixComicArt)return Promise.resolve(true);
     if(loading)return loading;
     loading=new Promise(function(res){
-      var s=document.createElement('script');s.src='js/comic-art.js?v=213';
+      var s=document.createElement('script');s.src='js/comic-art.js?v=214';
       s.onload=function(){res(!!window.XtrixComicArt);};
       s.onerror=function(){loading=null;res(false);};
       document.head.appendChild(s);

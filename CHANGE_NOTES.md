@@ -2407,3 +2407,10 @@ Tests v213 47/47, capability 70/70, howto 24/24, board3
 stale version asserts + pre-existing decoy-passby capture
 (verified failing on v212 engine too). Phone verdict: scramble
 feel/Trace read, Act 3 strip + loading, hub without hints.
+
+## 2026-12-19 - Bruno - v214 Operator two-signals rewrite
+D.L.: rewrite entire Act 3 two-signals statement start/through.
+Comic panel, Floor 1 start, middle floors, roof: story only,
+no level hints. Old b3start voice clips silenced for start
+lines (text card) until re-recorded; ring/patched voice kept.
+Version/SW/queries v214. Test v213 suite 52/52.
