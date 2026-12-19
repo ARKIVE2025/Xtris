@@ -1629,3 +1629,27 @@ Board 4 -> Xtrix Arts in Chair. Art/code lazy-loads on entry.
 Tests v177-board4-gate 20/20, dev-fight 234/234, board2 78/78,
 board-visibility 29/29, board3 gameplay/props, v176 30/30,
 gate-load 24/24. Phone verdict: D.L. Board 4 entry from start.
+
+## v178 - 2026-12-18 - Act 5: Return to PG + Rooftop Rescue (Bruno)
+D.L.: after Board 4, travel back to PG (Pleasant Grove) in story
+format; back on the Ship, Xtrix Arts demonstrated like the other
+skills while traveling (no new-style reveal); player chooses next
+unlock back at Board 2 Chair; then jacks in believing rescue
+mission - rooftop fight, 5 waves of enforcers; waves done, the
+impossible jump is the getaway, sprite + board to match.
+Built: PG ship story panels (generated panel), skill demonstration
+cards (THROW / FASTER RUN / XTRIX ARTS loaded same way), return to
+Chair with one-choice gate (snapshot owned count; rooftop door in
+Chair hub opens after choosing, or when nothing left to claim),
+Board 5 rooftop in fight engine (5 waves 2/3/3/4/4, heal between,
+Xtrix Arts if learned else basic, AUTO cannot mint, trapped signal
+on roof, generated rooftop board art), THE JUMP ending (hold
+BELIEVE to steady, release/full charge leaps; 4-frame true-alpha
+jump sprite coil/launch/flight/landing across the gap, phone
+rings, Board 5 complete, 1 freed). Doors: Board 4 full-clear
+RETURN TO PG, start-screen ACT 5 (hidden until Board 4 done),
+Chair hub rooftop door. Original lines/art only.
+Tests v178-board5 45/45, dev-fight 234/234, board2 78/78,
+capability 68/68, gate-load 24/24, v177 20/20, v176 30/30.
+Phone verdict: PG story feel, Chair choice flow, wave difficulty,
+jump hold/feel.

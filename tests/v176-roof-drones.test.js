@@ -46,5 +46,5 @@ const b3=read('js/board3.js');
  .forEach(t=>ok(b3.includes(t),'wired: '+t));
 ok(b3.includes("g.scale(dir,1)"),'sprite flips with patrol direction');
 const idx=read('index.html'),sw=read('sw.js');
-ok(sw.includes('jack-in-v177')&&idx.includes('VERSION v177')&&idx.includes('board3.js?v=177'),'version v177');
+ok(sw.includes('jack-in-v178')&&idx.includes('VERSION v178')&&idx.includes('board3.js?v=178'),'version v178');
 console.log(`v176-roof-drones ${n-f}/${n}`);process.exit(f?1:0);

@@ -346,6 +346,20 @@
       b4.addEventListener('click',function(){close();XtrixBoard4.open();});
       box.appendChild(b4);
     }
+    /* ACT 5 door (v178): PG story done -> choose one unlock here,
+       then jack in to the rooftop rescue. */
+    if(root.XtrixBoard5&&XtrixBoard5.chairDoor){
+      var door=XtrixBoard5.chairDoor();
+      if(door){
+        var b5=el('button','b2-program');
+        if(!door.ready){b5.disabled=true;b5.style.opacity='.45';}
+        b5.innerHTML='<small>ACT 5 · ROOFTOP RESCUE</small><b></b><span></span>';
+        b5.querySelector('b').textContent=door.label;
+        b5.querySelector('span').textContent=door.sub;
+        b5.addEventListener('click',function(){close();XtrixBoard5.rooftop();});
+        box.appendChild(b5);
+      }
+    }
     /* Returning to a chosen lesson: ask for fresh mission wording
        now, in the background. The Chair never waits on it. */
     if(v.choice&&root.XtrixBoard2Live)XtrixBoard2Live.prefetch(v.choice);

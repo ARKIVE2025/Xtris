@@ -2140,3 +2140,13 @@ D.L. finished Board 3, Board 4 never loaded: it had no player
 door (DEV-only). Now Board 3 complete (save or line chain)
 unlocks Board 4 guest+signed: start button, B3 finish ACT 4,
 Chair hub door. Arena stays admin-only. Built on v176.
+
+## 2026-12-18 - Bruno - v178 Act 5 PG + rooftop (for Cliff)
+D.L. design built whole: Board 4 clear -> RETURN TO PG story on
+Ship (Pleasant Grove), skills demonstrated incl. Xtrix Arts loaded
+like any skill, choose next unlock at Board 2 Chair (door gated on
+one new claim), jack in rescue: rooftop 5 waves enforcers (Xtrix
+Arts if learned), trapped signal, then hold-BELIEVE impossible
+jump sprite across gap, Board 5 complete. Generated ship/rooftop/
+jump art embedded js/board5-art.js (jump true alpha 4 frames).
+Cliff: review wave balance/jump feel; phone verdict truth.

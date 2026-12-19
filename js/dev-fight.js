@@ -236,8 +236,23 @@
   }
 
   /* ---------- simulation (pure, in memory only) ---------- */
+  /* BOARD 5 ROOFTOP (v178, D.L.): rescue mission, 5 waves of
+     enforcers on the roof, Xtrix Arts fight system. Waves grow;
+     heal between waves in substep. */
+  var ROOF_WAVES=[
+    [{kind:'enforcer',side:-1,dx:-340,y:418,hp:42},{kind:'enforcer',side:1,dx:340,y:458,hp:42}],
+    [{kind:'enforcer',side:-1,dx:-360,y:405,hp:48},{kind:'enforcer',side:1,dx:330,y:442,hp:48},{kind:'enforcer',side:1,dx:500,y:472,hp:42}],
+    [{kind:'enforcer2',side:-1,dx:-370,y:418,hp:72},{kind:'enforcer',side:1,dx:340,y:458,hp:50},{kind:'enforcer',side:-1,dx:-520,y:472,hp:46}],
+    [{kind:'enforcer',side:-1,dx:-350,y:405,hp:54},{kind:'enforcer2',side:1,dx:350,y:442,hp:78},{kind:'enforcer',side:1,dx:520,y:472,hp:50},{kind:'enforcer',side:-1,dx:-530,y:458,hp:46}],
+    [{kind:'enforcer2',side:-1,dx:-370,y:418,hp:86},{kind:'enforcer2',side:1,dx:370,y:458,hp:86},{kind:'enforcer',side:1,dx:540,y:405,hp:54},{kind:'enforcer',side:-1,dx:-540,y:472,hp:54}]];
+  function rooftopUnlocked(){
+    if(adminUse())return true;
+    var dev=root.XtrixDevTest&&root.XtrixDevTest.active&&root.XtrixDevTest.active()?root.XtrixDevTest:null;
+    if(dev&&dev.boardDone&&dev.boardDone(4)!=null)return !!dev.boardDone(4);
+    return !!(root.JackSave&&JackSave.boardDone&&JackSave.boardDone(4));
+  }
   function spawnWave(S,n){
-    var specs=n===1?
+    var specs=S.rooftop?ROOF_WAVES[Math.min(n,5)-1]:n===1?
       [{kind:'enforcer',side:-1,dx:-350,y:418,hp:42},
        {kind:'enforcer',side:1,dx:350,y:458,hp:42}]:
       [{kind:'enforcer',side:-1,dx:-370,y:405,hp:50},
@@ -256,7 +271,7 @@
         structure:0,structureMax:s.kind==='enforcer2'?
           FLOW.heavyStructureMax:FLOW.structureMax,structureT:0};
     });
-    S.wave=n;S.banner='WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
+    S.wave=n;S.banner=S.rooftop?('WAVE '+n+' / 5'):'WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
     ev(S,'wave',S.player.x,S.player.y);
   }
   function spawnFighter(S,kind,x,y,hp){
@@ -313,7 +328,7 @@
   }
   function create(opts){
     opts=opts||{};
-    if(!canUse()&&!(opts.board4&&board4Unlocked()))return null;
+    if(!canUse()&&!(opts.board4&&board4Unlocked())&&!(opts.rooftop&&rooftopUnlocked()))return null;
     var runner=(opts.runner==='runnerF'||opts.runner==='runnerM')?opts.runner:
       (root.XtrixCharacters&&root.XtrixCharacters.runnerId?
         root.XtrixCharacters.runnerId():'runnerM');
@@ -332,10 +347,10 @@
       /* FLOW (v147, D.L. approved): arena on unless
          opts.flow===false; Board 4 only when learned in the
          Chair (opts.flow===true passed by open()). */
-      flow:opts.board4?opts.flow===true:opts.flow!==false,
+      flow:(opts.board4||opts.rooftop)?opts.flow===true:opts.flow!==false,rooftop:!!opts.rooftop,maxWave:opts.rooftop?5:2,
       /* AUTO fighter test (v156, D.L.): arena only, default on.
          Tap engages; specials stay manual buttons. */
-      auto:!opts.board4&&opts.auto!==false,autoEngage:0,
+      auto:!opts.board4&&!opts.rooftop&&opts.auto!==false,autoEngage:0,
       autoStats:{taps:0,strikes:0,parries:0,approaches:0},
       flowLearned:opts.flowLearned===true||opts.flow===true,
       flowStats:{parries:0,breaks:0,takedowns:0,switches:0,
@@ -716,8 +731,12 @@
     ev(S,'flowSwitch',p.x,p.y-120,{dir:dir});
     return true;
   }
+  function simAllowed(S){
+    return canUse()||(S&&((S.rooftop&&rooftopUnlocked())||
+      (S.board4&&board4Unlocked())));
+  }
   function action(S,name,opts){
-    if(!canUse()||!S)return false;
+    if(!simAllowed(S)||!S)return false;
     var p=S.player;
     if(S.status!=='fighting'||S.intermission>0){
       if(name==='flowToggle'||name==='takedown'||name==='tap')
@@ -728,7 +747,7 @@
     }
     if(S.board4)S.board4.hacking=false;
     if(name==='autoToggle'){
-      if(S.board4)return flowBanner(S,'AUTO IS ARENA TEST ONLY');
+      if(S.board4||S.rooftop)return flowBanner(S,'AUTO IS ARENA TEST ONLY');
       /* cycle AUTO -> FLOW -> BASIC -> AUTO for comparison */
       if(S.auto){S.auto=false;S.flow=true;S.autoEngage=0;
         S.banner='XTRIX ARTS — MANUAL FIGHT';}
@@ -738,14 +757,14 @@
       S.bannerT=1.4;ev(S,'flowToggle',p.x,p.y-140);return true;
     }
     if(name==='tap'){
-      if(S.board4)return false;
+      if(S.board4||S.rooftop)return false;
       S.auto=true;S.flow=true;S.autoEngage=3;
       S.autoStats.taps++;
       S.banner='AUTO FIGHT';S.bannerT=.7;
       ev(S,'flowToggle',p.x,p.y-140);return true;
     }
     if(name==='flowToggle'){
-      if(S.board4&&!S.flow&&!S.flowLearned)return flowBanner(S,
+      if((S.board4||S.rooftop)&&!S.flow&&!S.flowLearned)return flowBanner(S,
         'XTRIX ARTS UNLOCKS AFTER BOARD 4 — BASIC FIGHT HERE');
       S.auto=false;S.autoEngage=0;S.flow=!S.flow;
       S.banner=S.flow?'XTRIX ARTS ON — BREAK STRUCTURE, THEN TAKEDOWN':
@@ -1306,8 +1325,8 @@
       S.intermission-=dt;
       S.enemies.forEach(function(e){e.deadT+=dt;});
       if(S.intermission<=0){
-        S.player.hp=Math.min(S.player.maxHp,S.player.hp+20);
-        spawnWave(S,2);
+        S.player.hp=Math.min(S.player.maxHp,S.player.hp+(S.rooftop?18:20));
+        spawnWave(S,S.wave+1);
       }
       updatePoses(S);return;
     }
@@ -1380,18 +1399,18 @@
       }
     }else if(S.enemies.length&&S.enemies.every(function(e){
       return e.mode==='dead';})){
-      if(S.wave===1){
-        S.intermission=1.3;S.banner='WAVE 1 CLEAR';S.bannerT=1.3;
+      if(S.wave<(S.maxWave||2)){
+        S.intermission=1.3;S.banner='WAVE '+S.wave+' CLEAR';S.bannerT=1.3;
         ev(S,'clear',S.player.x,S.player.y);
       }else{
-        S.status='won';S.endT=0;S.banner='SIMULATION CLEAR';
+        S.status='won';S.endT=0;S.banner=S.rooftop?'ROOF CLEAR':'SIMULATION CLEAR';
         S.bannerT=2.2;ev(S,'win',S.player.x,S.player.y);
       }
     }
     updatePoses(S);
   }
   function step(S,dt,input){
-    if(!canUse()||!S)return null;
+    if(!simAllowed(S)||!S)return null;
     input=input||{};
     var left=clamp(+dt||0,0,2);
     while(left>0){
@@ -1418,7 +1437,7 @@
     return clamp(S.player.x-viewW/2,0,w-viewW);
   }
 
-  var api={canUse:canUse,board4Unlocked:board4Unlocked,create:create,step:step,action:action,
+  var api={canUse:canUse,board4Unlocked:board4Unlocked,rooftopUnlocked:rooftopUnlocked,ROOF_WAVES:ROOF_WAVES,create:create,step:step,action:action,
     artPose:artPose,camera:cameraFor,joyVector:joyVector,JOY:JOY,
     hackAlignment:hackAlignment,
     ARENA:ARENA,BOARD4:BOARD4,FLOW:FLOW,
@@ -1462,19 +1481,20 @@
   }
 
   function open(opts){
-    opts=opts||{};var board4=!!opts.board4;
-    if(board4&&!adminUse()){
-      if(!board4Unlocked())return false;
-      playerMode=true; /* real player Board 4, not the DEV arena */
+    opts=opts||{};var board4=!!opts.board4;var rooftop=!!opts.rooftop;
+    if((board4||rooftop)&&!adminUse()){
+      if(board4&&!board4Unlocked())return false;
+      if(rooftop&&!rooftopUnlocked())return false;
+      playerMode=true; /* real player board, not the DEV arena */
     }else if(!canUse())return false;
     if(live)return true;
     var reduced=!!(root.matchMedia&&
       root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var flowLearned=!!(root.XtrixCapabilities&&
       root.XtrixCapabilities.has&&root.XtrixCapabilities.has('flow'));
-    var U={S:create({reduced:reduced,board4:board4,
-      flow:board4?flowLearned:opts.flow,flowLearned:flowLearned}),
-      board4:board4,flowLearned:flowLearned,
+    var U={S:create({reduced:reduced,board4:board4,rooftop:rooftop,
+      flow:(board4||rooftop)?flowLearned:opts.flow,flowLearned:flowLearned}),
+      board4:board4,rooftop:rooftop,onWin:opts.onWin||null,flowLearned:flowLearned,
       reduced:reduced,paused:false,
       keys:{},touch:{},pointers:{},sparks:[],cam:null,raf:0,last:0,
       joy:{id:null,cx:0,cy:0,x:0,y:0,mag:0},joyOn:true,
@@ -1494,7 +1514,7 @@
 
     var box=el('div','dev-fight'+(board4?' df-board4':''));box.id='xtrixDevFight';
     box.setAttribute('role','dialog');
-    box.setAttribute('aria-label',board4?(playerMode?'Board 4 — Server Vault':'Developer Board 4 Write Access test'):'Developer test fight');
+    box.setAttribute('aria-label',rooftop?'Board 5 — Rooftop Rescue':board4?(playerMode?'Board 4 — Server Vault':'Developer Board 4 Write Access test'):'Developer test fight');
     /* Inject styles only for the NEW combat-pass elements (focus
        bar, burst/dash button states, combo flash). The original
        df-* classes stay styled by the page stylesheet; anything
@@ -1525,7 +1545,7 @@
     var pauseBtn=btn('df-btn df-pause','❚❚','Pause');
     hud.appendChild(exitBtn);hud.appendChild(restartBtn);
     hud.appendChild(pauseBtn);
-    hud.appendChild(el('span','df-title',board4?'DEV · BOARD 4 — WRITE ACCESS':'DEV · TEST FIGHT'));
+    hud.appendChild(el('span','df-title',rooftop?'BOARD 5 — ROOFTOP RESCUE':board4?(playerMode?'BOARD 4 — WRITE ACCESS':'DEV · BOARD 4 — WRITE ACCESS'):'DEV · TEST FIGHT'));
     var health=el('div','df-health');
     health.setAttribute('aria-label','Runner health');
     var healthBar=el('i','');health.appendChild(healthBar);
@@ -1543,7 +1563,10 @@
     cv.width=960;cv.height=420;
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
-    var hint=el('div','df-hint',board4?
+    var hint=el('div','df-hint',rooftop?
+      'RESCUE: clear 5 waves of enforcers. The trapped signal is on this roof — free them, then the only way out is across. '+
+      (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN.':'Basic fight — Xtrix Arts waits in the Chair.'):
+      board4?
       'Drag left thumb to move · stand in the floor zone (green = aligned) and hold HACK · knockdowns add +1s (max +12s) · '+
       'DECOY (×2) pulls them off you — throw it from 150+ away · '+
       'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
@@ -1552,7 +1575,9 @@
       'AUTO: TAP TO FIGHT — Runner approaches, aligns, combos and parries · specials are buttons: TAKEDOWN / BURST / GRAB · joystick overrides · '+
       'BROKEN ring = Runner closes in, you tap TAKEDOWN');
     wrap.appendChild(hint);
-    var legend=el('div','df-legend',board4?
+    var legend=el('div','df-legend',rooftop?
+      'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
+      board4?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · T DECOY · '+
       'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · '+
       'HOLD E HACK · P PAUSE · R RESTART':
@@ -1606,7 +1631,10 @@
     var autoBtn=btn('df-act df-flow','AUTO','Cycle AUTO / XTRIX ARTS / BASIC');
     /* Board 4 layout (D.L. Dec 16): HACK BLOCK DASH GRAB DECOY
        PUNCH KICK - no JUMP, no BURST. Test fight unchanged. */
-    (board4?(U.flowLearned?
+    (rooftop?(U.flowLearned?
+        [blockBtn,dashBtn,grabBtn,jumpBtn,takedownBtn,punchBtn,kickBtn]:
+        [blockBtn,dashBtn,grabBtn,jumpBtn,punchBtn,kickBtn]):
+      board4?(U.flowLearned?
         [hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,takedownBtn,punchBtn,kickBtn]:
         [hackBtn,blockBtn,dashBtn,grabBtn,decoyBtn,punchBtn,kickBtn])
       :[autoBtn,tapBtn,grabBtn,burstBtn,takedownBtn,blockBtn,dashBtn,jumpBtn,punchBtn,kickBtn])
@@ -1620,21 +1648,29 @@
     var endText=el('p','','');end.appendChild(endText);
     var endRow=el('div','df-end-row');
     var retryBtn=btn('df-btn df-main-btn','RETRY');
-    var endExitBtn=btn('df-btn','EXIT TO DEV');
+    var endExitBtn=btn('df-btn','EXIT');
+    var endNextBtn=btn('df-btn df-main-btn','RETURN TO PG ▸');
+    endNextBtn.classList.add('hidden');
+    endNextBtn.addEventListener('click',function(){
+      var cb=U.rooftop?U.onWin:null;dispose();
+      if(cb)cb();
+      else if(root.XtrixBoard5&&XtrixBoard5.start)XtrixBoard5.start();
+    });
+    endRow.appendChild(endNextBtn);
     endRow.appendChild(retryBtn);endRow.appendChild(endExitBtn);
     end.appendChild(endRow);wrap.appendChild(end);
 
     U.box=box;U.wrap=wrap;U.cv=cv;U.rotate=rotate;U.hint=hint;
     U.healthBar=healthBar;U.health=health;U.focusBar=focusBar;
     U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
-    U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;
-    U.burstBtn=board4?null:burstBtn;
-    U.flowBtn=board4?null:autoBtn;U.tapBtn=board4?null:tapBtn;
+    U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;U.endNextBtn=endNextBtn;
+    U.burstBtn=(board4||rooftop)?null:burstBtn;
+    U.flowBtn=(board4||rooftop)?null:autoBtn;U.tapBtn=(board4||rooftop)?null:tapBtn;
     U.manualBtns=board4?[]:[blockBtn,dashBtn,jumpBtn,punchBtn,kickBtn];
-    U.takedownBtn=(board4&&!U.flowLearned)?null:takedownBtn;
+    U.takedownBtn=((board4||rooftop)&&!U.flowLearned)?null:takedownBtn;
     U.decoyBtn=board4?decoyBtn:null;
     U.hackBtn=board4?hackBtn:null;
-    if(board4)focus.style.display='none'; /* no BURST, no dead meter */
+    if(board4||rooftop)focus.style.display='none'; /* no BURST, no dead meter */
     doc.body.appendChild(box);
     live=U;
 
@@ -1667,7 +1703,7 @@
     U.setPaused=setPaused;
     function restart(){
       if(!canUse())return false;
-      U.S=create({reduced:U.reduced,board4:U.board4,
+      U.S=create({reduced:U.reduced,board4:U.board4,rooftop:U.rooftop,
         flow:U.S?U.S.flow:undefined,flowLearned:U.flowLearned});U.sparks=[];U.cam=null;
       U.endShown=false;U.hintT=7;hint.classList.remove('hidden');
       end.classList.add('hidden');U.paused=false;
@@ -1693,6 +1729,7 @@
     function exitToDev(){
       var wasPlayer=playerMode;
       dispose();
+      if(opts.onExit)try{opts.onExit();}catch(e){}
       if(!wasPlayer&&canUse()&&root.XtrixDevTools)root.XtrixDevTools.open();
       if(root.refreshBoard4Gate)root.refreshBoard4Gate();
     }
@@ -1860,8 +1897,8 @@
           U.lastTap.right=now;
         }
       }
-      if(e.code==='KeyF'&&!e.repeat&&!board4){doAction('burst');return;}
-      if(e.code==='KeyV'&&!e.repeat&&!board4){doAction('autoToggle');paintHud(U);return;}
+      if(e.code==='KeyF'&&!e.repeat&&!board4&&!rooftop){doAction('burst');return;}
+      if(e.code==='KeyV'&&!e.repeat&&!board4&&!rooftop){doAction('autoToggle');paintHud(U);return;}
       if(e.code==='KeyJ'&&!e.repeat&&!board4&&U.S.auto){doAction('tap');return;}
       if(e.code==='KeyE'&&!e.repeat&&!board4){doAction('takedown');return;}
       if(e.code==='KeyT'&&!e.repeat&&board4){doAction('decoy');return;}
@@ -2077,7 +2114,7 @@
         U.hackBtn.classList.toggle('ready',aligned);
         U.hackBtn.classList.toggle('unavailable',!aligned);
       }
-    }else U.waveEl.textContent='WAVE '+S.wave+'/2 · '+left+' LEFT · '+
+    }else U.waveEl.textContent='WAVE '+S.wave+'/'+(S.maxWave||2)+' · '+left+' LEFT · '+
       (S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC');
     if(U.manualBtns)U.manualBtns.forEach(function(b){
       b.style.display=S.auto?'none':'';});
@@ -2139,12 +2176,17 @@
     U.cam=U.cam==null?target:U.cam+(target-U.cam)*Math.min(1,dt*5);
     if(U.S.status!=='fighting'&&U.S.endT>.65&&!U.endShown){
       U.endShown=true;
-      U.endTitle.textContent=U.S.board4?
+      U.endTitle.textContent=U.S.rooftop?
+        (U.S.status==='won'?'ROOF CLEAR — SIGNAL FREE':'DOWN ON THE ROOF'):
+        U.S.board4?
         (U.S.status==='won'?
           (U.S.board4.hacked>=U.S.board4.lines.length?
             'LINES HACKED — JACKED OUT':'ESCAPED'):'CAUGHT'):
         (U.S.status==='won'?'SIMULATION CLEAR':'SIMULATION ENDED');
-      U.endText.textContent=(U.S.board4?
+      U.endText.textContent=(U.S.rooftop?
+        (U.S.status==='won'?'Five waves down. The trapped Runner is free — now the gap. There is no phone on this roof. ':
+          'The enforcers hold the roof. The signal is still trapped. '):
+        U.S.board4?
         ('Lines hacked '+U.S.board4.hacked+'/'+
           U.S.board4.lines.length+' · time left '+
           Math.max(0,Math.ceil(U.S.board4.timer))+'s. '):
@@ -2155,9 +2197,10 @@
         (U.S.flow?(' · parries '+U.S.flowStats.parries+
           ' · takedowns '+U.S.flowStats.takedowns):'')+
         ' · health '+Math.ceil(U.S.player.hp)+
-        (U.S.board4&&U.S.status==='won'&&
+        (U.S.rooftop?(U.S.status==='won'?'. The jump is next.':'. Retry the roof.'):
+          U.S.board4&&U.S.status==='won'&&
           U.S.board4.hacked>=U.S.board4.lines.length?
-          '. Board 4 complete — XTRIX ARTS waits in the Chair (CAPABILITY).':
+          '. The ship is waiting. PG is home.':
           playerMode?'. Board 4 not complete — hack every line and jack out.':
           '. Test only — nothing was saved.');
       if(U.S.board4&&U.S.status==='won'){
@@ -2171,6 +2214,11 @@
           JackSave.completeBoard(4,!preset);
         }
         U.showStory(U,'outro');
+      }
+      if(U.endNextBtn){
+        var full4=U.S.board4&&U.S.status==='won'&&U.S.board4.hacked>=U.S.board4.lines.length;
+        U.endNextBtn.textContent=U.S.rooftop?'THE JUMP ▸':'RETURN TO PG ▸';
+        U.endNextBtn.classList.toggle('hidden',!(full4||(U.S.rooftop&&U.S.status==='won')));
       }
       U.end.classList.remove('hidden');
     }
@@ -2603,6 +2651,37 @@
       g.restore();
     }
   }
+  function drawRooftop(g,U){
+    var S=U.S,art=root.XTRIX_BOARD5_ART;
+    var bg=g.createLinearGradient(0,0,0,ARENA.h);
+    bg.addColorStop(0,'#0a2e2a');bg.addColorStop(.6,'#071510');bg.addColorStop(1,'#030805');
+    g.fillStyle=bg;g.fillRect(U.cam-70,0,U.viewW+140,ARENA.h);
+    if(art&&art.roof){
+      var im=cachedImg('board5','roof',art.roof);
+      if(im.complete&&im.naturalWidth){
+        /* rooftop photo board: roof floor band sits at lane level */
+        g.drawImage(im,U.cam-70,-40,U.viewW+140,ARENA.h+90);
+        g.fillStyle='rgba(2,10,6,.18)';g.fillRect(U.cam-70,0,U.viewW+140,ARENA.h);
+      }
+    }
+    /* lane floor sheen so fighters ground on the roof */
+    g.fillStyle='rgba(70,255,122,.08)';
+    g.fillRect(0,ARENA.minY+34,ARENA.w,ARENA.maxY-ARENA.minY+40);
+    g.strokeStyle='rgba(70,255,122,.35)';g.lineWidth=2;
+    g.beginPath();g.moveTo(0,ARENA.minY+34);g.lineTo(ARENA.w,ARENA.minY+34);g.stroke();
+    /* trapped Runner signal, far right, code chains */
+    var tx=1120,ty=452,pulse=.6+.4*Math.sin(S.time*4);
+    g.save();
+    g.strokeStyle='rgba(55,224,255,'+(.5*pulse+.3)+')';g.lineWidth=2;
+    for(var i=0;i<3;i++){g.beginPath();
+      g.ellipse(tx,ty-58,34+i*12,(34+i*12)*1.5,0,0,7);g.stroke();}
+    g.fillStyle='#0b1a12';g.strokeStyle='rgba(157,255,190,.9)';
+    g.beginPath();g.arc(tx,ty-112,15,0,7);g.fill();g.stroke();
+    g.fillRect(tx-16,ty-98,32,72);g.strokeRect(tx-16,ty-98,32,72);
+    g.fillStyle='rgba(55,224,255,.9)';g.font='700 13px "Share Tech Mono",monospace';
+    g.textAlign='center';g.fillText(S.status==='won'?'FREE':'TRAPPED SIGNAL',tx,ty-142);
+    g.restore();
+  }
   function render(U){
     var g=U.cv.getContext&&U.cv.getContext('2d');
     if(!g)return;
@@ -2614,7 +2693,7 @@
     var sy=U.shake?Math.cos(S.time*83)*U.shake*.55:0;
     g.translate(-U.cam+sx,sy);
     U.viewW=viewW;
-    if(S.board4){drawVault(g,U);}else{drawArena(g,U,U.cam-70,U.cam+viewW+70);
+    if(S.board4){drawVault(g,U);}else if(S.rooftop){drawRooftop(g,U);}else{drawArena(g,U,U.cam-70,U.cam+viewW+70);
       /* v142: arena parallax far layer (0.32) + grade, matching
          Boards 1/3/4 latest look; gameplay stays exact 1.0 */
       if(!U.reduced){g.save();g.globalAlpha=.5;
@@ -2744,6 +2823,7 @@
 
   api.open=open;
   api.openBoard4=function(){return open({board4:true});};
+  api.openRooftop=function(opts){opts=opts||{};opts.rooftop=true;return open(opts);};
   api.close=function(){
     if(!canUse()||!live)return false;
     live.dispose();return true;

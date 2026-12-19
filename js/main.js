@@ -199,11 +199,11 @@
     }catch(e){}
     return false;
   }
-  var BOARD4_ART=['js/fight-art.js?v=177',
-    'assets/board4-sprites/sprites-data.js?v=177',
-    'assets/board4-background/board4-server-floor-bg-data.js?v=177',
-    'assets/board4-story/story-images-data.js?v=177',
-    'js/cycle-fight.js?v=177','js/flow-art.js?v=177','js/dev-fight.js?v=177'];
+  var BOARD4_ART=['js/fight-art.js?v=178',
+    'assets/board4-sprites/sprites-data.js?v=178',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=178',
+    'assets/board4-story/story-images-data.js?v=178',
+    'js/cycle-fight.js?v=178','js/flow-art.js?v=178','js/dev-fight.js?v=178'];
   var board4Loading=null;
   function loadBoard4(){
     if(window.XtrixDevFight&&window.XtrixFightArt)return Promise.resolve(true);
@@ -240,9 +240,20 @@
     b.disabled=!done;b.classList.toggle('hidden',!done);
   }
   window.refreshBoard4Gate=refreshBoard4Gate;
-  window.XtrixBoard4={unlocked:board4Unlocked,open:openBoard4};
+  window.XtrixBoard4={unlocked:board4Unlocked,open:openBoard4,load:loadBoard4};
   var board4B=document.getElementById('board4Btn');
   if(board4B)board4B.addEventListener('click',openBoard4);
+  /* ACT 5 (v178): Board 4 complete -> return to PG story, Chair
+     choice, rooftop rescue. Door hidden until earned. */
+  function refreshBoard5Gate(){
+    var b=document.getElementById('board5Btn');if(!b)return;
+    var done=!!(window.XtrixBoard5&&XtrixBoard5.unlocked());
+    b.disabled=!done;b.classList.toggle('hidden',!done);
+  }
+  window.refreshBoard5Gate=refreshBoard5Gate;
+  var board5B=document.getElementById('board5Btn');
+  if(board5B)board5B.addEventListener('click',function(){
+    if(window.XtrixBoard5)XtrixBoard5.start();});
   /* Start-screen records: highest score + fastest time across
      existing save bests. Guest-safe NONE YET, no boards listed. */
   function refreshRecords(){
@@ -260,7 +271,7 @@
   window.refreshRecords=refreshRecords;refreshRecords();
   window.addEventListener('xtrix-save',refreshRecords);
   setInterval(refreshRecords,3000);
-  refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();
+  refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();
   /* Floor select is developer-only (D.L.): Freed players only */
   function refreshDevSelect(){
     var d=document.getElementById('devFloorSelect');if(!d)return;
@@ -268,7 +279,7 @@
     d.classList.toggle('hidden',!dev);
   }
   refreshDevSelect();setInterval(refreshDevSelect,3000);
-  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();},3000);
+  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();},3000);
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){
