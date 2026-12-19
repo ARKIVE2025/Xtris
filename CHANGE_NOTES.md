@@ -2468,3 +2468,18 @@ boards keep up/down lanes. Howto copy corrected. Version/
 SW/queries v218. Test tests/v218-board1-leftright.test.js.
 Phone verdict: Board 1 stick up/down does nothing, left/right
 + dash feel.
+
+## 2026-12-19 - Bruno - v219 contact-hit NPC scale
+D.L.: NPC size problem on contact hits; check all sizes match
+player every board/action. Measured all 25 Kling sheets:
+standing/staged sheets ~340 true, but enforcer punch halves +
+male block-parry are close-up crops (~1.35x body scale, knees
+at cell bottom) and kick halves full-body ~0.88x, so NPC grew
+on punch contact and shrank on kick; enforcer1 hurt rise
+close-up vs kneel true. Per-frame scaleFor correction in
+kling-frames draw (punch/block x.72-.78, kick x1.12, hurt
+adjusted), head/torso now match player. Board audit: Board 1
+114, Board 3 184, Board 4/arena 234, Board 5 168, one human
+height each. Version/SW/queries v219. Test
+tests/v219-contact-scale.test.js 56/56. Phone verdict:
+contact size read, cropped-leg punch frames at game size.

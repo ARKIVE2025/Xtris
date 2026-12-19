@@ -2828,3 +2828,12 @@ Cliff: reviewed your v217 controller. Good everywhere except
 D.L.: Board 1 is left/right only, no up/down walking. Locked
 Board 1 + illusion horizontal (stick, WASD/arrows, dash);
 Board 3/fight lanes kept. v218, test v218-board1-leftright.
+
+## 2026-12-19 - Bruno - v219 contact-hit NPC scale
+Cliff: D.L. caught NPC size jumping on contact hits. Your
+README flag was right and wider: both enforcer punch halves
+and male block-parry are close-up crops normalized to 340 by
+bbox, so body scale ~1.35x standing; kick halves ~0.88x.
+Measured all 25 sheets, added per-frame scaleFor in
+kling-frames (no asset change). Standing/staged sheets true
+340 untouched. v219, test 56/56.

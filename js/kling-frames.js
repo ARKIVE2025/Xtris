@@ -1,4 +1,4 @@
-/* Kling character frames (v206): lazy per-action loader.
+/* Kling character frames (v219 contact scale): lazy per-action loader.
    Sheets live in assets/kling-frames/*.webp.b64 (base64 WebP,
    5x2 row-major, cell height 360, standing ~340, feet anchor
    bottom-center). Nothing here is precached: a sheet is fetched
@@ -18,6 +18,22 @@
     'npc-walk':168,'female-grab-throw':621,'male-grab-throw':552,
     'enforcer1-walk':225,'enforcer2-walk':185,'female-landing-roll':402,
     'male-landing-roll':571,'illusion-reveal':552};
+  /* v219 D.L.: NPC size jumps on contact hits. Measured sheets:
+     punch/block halves are close-up crops (knees at cell bottom,
+     body ~1.35x standing scale) while kick halves are full-body
+     ~0.88x; enforcer1 hurt rise frames close-up, kneel frames true.
+     Per-frame correction so head/torso match the player in every
+     action; standing sheets (walk/punch player/staged) already
+     ~340 and stay 1. Audit all 25 sheets 2026-12-19. */
+  var SCALE={
+    'enforcer1-punch-kick':[.72,.72,.72,.72,.72,1.12,1.12,1.12,1.12,1.12],
+    'enforcer2-punch-kick':[.78,.78,.78,.78,.78,1.12,1.12,1.12,1.12,1.12],
+    'enforcer1-hurt-broken':[.74,.74,1,1,1,1,.92,.74,.74,.74],
+    'enforcer2-hurt-broken':[1,1.08,1.08,1.1,1.05,1.05,1.05,1.05,1.05,1],
+    'male-block-parry':[.75,.75,.75,.75,.75,.75,1.05,1.05,1,1]};
+  function scaleFor(name,frame){
+    var t=SCALE[name];return t?t[clamp(Math.round(frame||0),0,9)]:1;
+  }
   var cache={};
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
   /* progress 0..1 across frame range [from,to] inclusive */
@@ -33,7 +49,7 @@
     if(typeof root.fetch!=='function'||typeof root.Image!=='function'){
       entry.failed=true;return entry;
     }
-    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=216')
+    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=219')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
       .then(function(b64){
         var bin=root.atob(b64.replace(/\s+/g,''));
@@ -62,7 +78,7 @@
     var e=load(name);
     if(!e||!e.img||!e.img.naturalWidth)return false;
     var cw=WIDTHS[name],f=clamp(Math.round(frame||0),0,9);
-    var sc=h/STAND;
+    var sc=h/STAND*scaleFor(name,f);
     g.save();
     g.translate(x,y);
     g.scale((dir<0?-1:1)*sc,sc);
@@ -72,7 +88,7 @@
     return true;
   }
   root.XtrixKling={load:load,ready:ready,preload:preload,draw:draw,
-    frameFor:frameFor,widths:WIDTHS};
+    frameFor:frameFor,widths:WIDTHS,scaleFor:scaleFor};
   if(typeof module!=='undefined'&&module.exports)
     module.exports=root.XtrixKling;
 })(typeof window!=='undefined'?window:globalThis);
