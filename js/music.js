@@ -3,8 +3,12 @@
    Boards 3 + 4 track (credit: jsmaff):
    assets/xtrix-board34.mp3.b64.part1-4 (split text, so it
    pushes via snapshot; joined + decoded to a blob URL).
-   Both tracks lazy-load on first gesture / board entry only,
-   decode once, and keep their own playback position.
+   Main track decodes at load (as before v202) so the first
+   tap can play inside the gesture (iOS blocks async play);
+   Board 3+4 track lazy-loads on board entry. Decode once,
+   keep per-track position. v203: play() must assign the
+   decoded blob to music.src - v202 loaded it but never set
+   src on the first track, so play() hit an empty element.
    Mute (localStorage), Settings toggle, Operator voice duck
    (op-voice sets #bgMusic volume directly) and hidden-tab
    pause/resume are preserved across track switches. */
@@ -57,13 +61,27 @@
     btn.classList.toggle('off',muted||!on);
     btn.setAttribute('aria-pressed',on?'true':'false');
   }
+  function ensureSrc(name){
+    var u=urls[name];
+    if(u&&music.src!==u){
+      music.src=u;
+      try{music.currentTime=positions[name]||0;}catch(e){}
+    }
+    return !!u;
+  }
   function play(){
     if(muted||document.hidden)return;
     var name=wantedTrack();
     if(current!==name){switchTo(name);return;}
-    if(!urls[name]){load(name).then(function(u){if(u&&current===name)play();});return;}
+    if(!ensureSrc(name)){
+      load(name).then(function(u){
+        if(u&&current===name&&gestured&&!muted&&!document.hidden)play();
+      });
+      return;
+    }
     var p=music.play();
-    if(p&&p.catch)p.catch(function(){});
+    if(p&&p.catch)p.catch(function(){render();});
+    render();
   }
   function switchTo(name){
     var wasOn=!music.paused||(gestured&&!muted);
@@ -72,8 +90,7 @@
     if(!wasOn)return; /* muted/paused: load lazily on play */
     load(name).then(function(u){
       if(!u||current!==name)return;
-      if(music.src!==u)music.src=u;
-      try{music.currentTime=positions[name]||0;}catch(e){}
+      ensureSrc(name);
       if(wasOn&&!muted&&!document.hidden)play();
       render();
     });
@@ -124,11 +141,16 @@
   }
   setInterval(checkBoard,700);
   current=wantedTrack();
+  /* Decode + assign the starting track now (no autoplay):
+     first tap then plays synchronously in the gesture. */
+  load(current).then(function(){ensureSrc(current);render();});
   render();
 
   window.XtrixMusic={
     current:function(){return current;},
     check:checkBoard,
+    play:play,
+    _state:function(){return{current:current,src:music.src||'',paused:music.paused,muted:muted,gestured:gestured,loaded:Object.keys(urls)};},
     _tracks:TRACKS
   };
 })();

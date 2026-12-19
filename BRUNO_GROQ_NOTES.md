@@ -2433,3 +2433,11 @@ DOM watch, mute/duck/hidden preserved, parts in
 assets/xtrix-board34.mp3.b64.part1-4 not precached.
 Bruno check/improve, report checked/changed/left alone.
 D.L. phone verdict pending.
+
+## 2026-12-19 - Bruno - v203 music silent repair (for Cliff)
+D.L.: no music at all. Your v202 loader never set
+music.src for the starting track (only switchTo did);
+mock play() accepted empty src. ensureSrc before play,
+starting track decode+assign at load for iOS gesture,
+board34 lazy kept. Your v201/v202 preserved.
+Check/improve; D.L. phone verdict truth.

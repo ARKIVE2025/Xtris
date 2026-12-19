@@ -2121,3 +2121,19 @@ jsmaff in DISCLOSURE/CREDITS footer. Index/SW/queries
 v202 together. Tests v202 23/23, gate untouched.
 Phone verdict: Board 3 + 4 new music loops, exit back
 to main track, mute/voice duck still work.
+
+## v203 - 2026-12-19 - Music silent repair (Bruno)
+D.L.: no game music playing, whole system. Root cause in
+Cliff v202 two-track loader: play() loaded/decoded the
+starting track but never assigned the blob URL to
+music.src (only switchTo did), so play() hit an empty
+audio element; v202 mock play() did not require src, so
+tests passed silent. Fix: ensureSrc() assigns src +
+position before every play and on switch; starting track
+decodes+assigns at load (pre-v202 behavior) so first tap
+plays inside the gesture (iOS async-play block); board34
+still lazy on Board 3/4 entry, mute/duck/hidden preserved.
+Cliff v201 Board 5 + v202 music/credit preserved.
+Tests v203 11/11 with src-requiring mock.
+Phone verdict: music on first tap, Board 3/4 new track,
+exit back to main.
