@@ -2024,3 +2024,15 @@ Real-art faults: gap caps/landing pad redrawn after all
 roofs, skyline alpha-blended. Physics/gaps/scale/cycles/
 v193 controls preserved. Tests v195 10/10, v188 18/18,
 v193 7/7, v191 12/12. Phone verdict: roof read vs ref.
+
+## v196 - 2026-12-19 - Board 5 background match (Bruno)
+D.L.: update background graphics to match demonstration
+image. New painted skyline backdrop (dense green towers,
+teal fog, red beacons, bridge, flying vehicle, diamond
+sign) lazy-loaded assets/board5-background/bg-data.js,
+mirrored parallax 0.22, procedural mid towers 0.48 with
+lit windows/pulsing beacons, teal wash. No UI/runner/roof
+baked in. Old moon/board5-art wash removed; skyline
+sprites kept as load fallback. Roof deck/props/physics/
+controls unchanged. Tests v196 12/12. Phone verdict:
+background read vs reference, parallax feel.

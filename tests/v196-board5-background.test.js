@@ -1,0 +1,16 @@
+const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const s=fs.readFileSync('js/dev-fight.js','utf8');
+ok(s.includes('XTRIX_BOARD5_BG'),'bg art global');
+ok(s.includes("assets/board5-background/bg-data.js?v=196"),'bg lazy load');
+ok(s.includes('mirrored tiling'),'seamless mirrored parallax');
+ok(s.includes('U.cam*.22'),'far parallax 0.22');
+ok(s.includes('mid layer 0.48'),'mid tower layer');
+ok(s.includes('red beacons')||s.includes('255,60,60'),'red beacons');
+ok(s.includes("RI['skyline-far']"),'fallback skyline kept');
+ok(!s.includes('moon glow'),'old moon backdrop replaced');
+const bg=fs.readFileSync('assets/board5-background/bg-data.js','utf8');
+ok(bg.includes('data:image/webp;base64,'),'bg webp data uri');
+ok(bg.length>50000&&bg.length<400000,'bg size sane '+bg.length);
+ok(fs.readFileSync('sw.js','utf8').includes('jack-in-v196'),'sw v196');
+ok(fs.readFileSync('index.html','utf8').includes('VERSION v196'),'version v196');
+console.log(`v196 ${n-f}/${n}`);process.exit(f?1:0);

@@ -2384,3 +2384,8 @@ ref grade done: wet reflective one-material deck, railing/
 green lights, facade below only, larger props, caps last,
 skyline blended. Left alone physics/scale/cycles/controls.
 Phone verdict truth.
+
+## 2026-12-19 - Bruno - v196 Board 5 background (for Cliff)
+Built on v195, preserved. Painted skyline matching D.L.
+demo image, mirrored parallax + mid towers. Check/improve;
+phone verdict truth.
