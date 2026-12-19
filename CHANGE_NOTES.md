@@ -1666,3 +1666,21 @@ the selected Runner's frames (XtrixCharacters.runnerId, male
 fallback). Tests v179-jump-runners 12/12, v178-board5 45/45,
 dev-fight 234/234, board2 78/78, gate-load 24/24.
 Phone verdict: jump look for both Runners.
+
+## v180 - 2026-12-18 - PG flow corrections (Bruno)
+D.L.: back at Board 2 after Board 4, no decoy holograms - the new
+fighting skill Xtrix Arts is demonstrated. Act 5 "Developer
+access held" removed (also Board 4 outro grant line): developer
+access comes only on completion of the entire game, not yet
+determined. Throw not demonstrated, Faster Run needs no
+demonstration; Xtrix Arts demonstrated only after Board 4. No
+button to the Chair: PG story auto-moves to the demonstration
+phase (3 cinematic beats parry/structure/takedown, Arts loaded/
+claimed there). After demonstration player must do another skill
+lesson (Files, Terminal or Code; CAPABILITY locked meanwhile);
+finishing the lesson jacks straight into Board 5 rooftop - no
+extra button or unlock-choice gate.
+Tests v180-pg-flow 22/22, v178 44/44, v179 12/12, board2 78/78,
+capability 68/68, gate-load 24/24, dev-fight 234/234,
+board-visibility 29/29.
+Phone verdict: demo feel, lesson-to-rooftop flow.

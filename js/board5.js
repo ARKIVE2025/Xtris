@@ -1,30 +1,31 @@
 /* BOARD 5 — RETURN TO PG + ROOFTOP RESCUE (v178, D.L. Dec 18;
-   v179 jump frames match the selected coat Runner).
-   After Board 4: story travel back to PG (Pleasant Grove) on the
-   Ship. Skills are demonstrated like any other skill while the
-   ship travels - Xtrix Arts is loaded, not revealed. The player
-   chooses the next unlock back at Board 2 (the Chair), then jacks
-   back in on a rescue mission: rooftop, 5 waves of enforcers,
-   then the impossible jump is the getaway.
+   v180 jump frames match the selected coat Runner; v180 flow
+   corrections). After Board 4: story travel back to PG (Pleasant
+   Grove) on the Ship. No developer access is granted here or on
+   Board 4 - that comes only at the end of the whole game, not yet
+   determined. No button to the Chair: the system moves on by
+   itself to the demonstration phase in Board 2, where XTRIX ARTS
+   - and only Xtrix Arts - is demonstrated (no decoy holograms,
+   no Throw, no Faster Run demo) and loaded. After the
+   demonstration the player must do another Chair lesson (Files,
+   Terminal or Code); finishing it jacks them straight into the
+   rescue - rooftop, 5 waves of enforcers, then the impossible
+   jump - with no extra button or gate.
    Original lines/art only. */
 "use strict";
 (function(root){
   var doc=root.document;
   var PANELS=[
     {k:'ACT 5 — RETURN TO PG',img:'ship',
-     lines:['OPERATOR: Developer access held. Now we go home.',
+     lines:['OPERATOR: The change is uploaded. Now we go home.',
             'The ship turns for PG — Pleasant Grove. The place the freed built, deep under the noise.',
             'OPERATOR: Rest while we travel. The Chair still has work for you.']},
-    {k:'ON THE SHIP — SKILLS LOADED',img:'ship',demo:true,
-     lines:['OPERATOR: Same as always. I load a skill, you watch it work, then you choose.',
-            'No ceremony. A tool is a tool — what matters is the hand that uses it.']},
-    {k:'BOARD 2 — THE CHAIR',img:'ship',
-     lines:['OPERATOR: Choose your next unlock. One choice, like every return.',
-            'Then we jack back in. Somebody is trapped on a roof, and the signal is fading.']}];
-  var DEMO=[
-    ['THROW','Noise pulls them away.'],
-    ['FASTER RUN','Faster walk. Heat builds slower. Never faster than him.'],
-    ['XTRIX ARTS','Parry. Break structure. Takedown.']];
+    {k:'ON THE SHIP',img:'ship',
+     lines:['OPERATOR: When we dock, sit in the Chair. I will load the fighting style — Xtrix Arts — and you will watch it work.',
+            'Then a lesson. Then we jack straight back in — somebody is trapped on a roof, and the signal is fading.']}];
+  /* Only Xtrix Arts is demonstrated, and only after Board 4.
+     Throw is not demonstrated; Faster Run needs no demonstration. */
+  var DEMO=[['XTRIX ARTS','Parry. Break structure. Takedown.']];
   function unlocked(){
     var dev=root.XtrixDevTest&&root.XtrixDevTest.active&&
       root.XtrixDevTest.active()?root.XtrixDevTest:null;
@@ -47,16 +48,20 @@
      chosen in the Chair before the rooftop jack-in. Snapshot taken
      when the story ends; door opens when the count grows, or when
      nothing is left to claim. */
+  function lessonPending(){
+    try{return root.localStorage.getItem('xtrix-pg-lesson')==='pending';}
+    catch(e){return false;}
+  }
   function chairDoor(){
     if(!unlocked())return null;
     var snap=null;
     try{snap=JSON.parse(root.localStorage.getItem('xtrix-pg-choice')||'null');}catch(e){}
-    var ready=!claimable()||(snap!=null&&ownedCount()>snap);
-    return {ready:ready,
-      label:ready?'JACK IN — ROOFTOP RESCUE':
-        'CHOOSE YOUR NEXT UNLOCK FIRST',
-      sub:ready?'A trapped Runner. Five waves. Then the jump.':
-        'Open CAPABILITY, learn one skill, then jack in.'};
+    if(lessonPending())return {ready:false,lesson:true,
+      label:'FINISH A CHAIR LESSON FIRST',
+      sub:'Files, Terminal or Code — then straight to the roof.'};
+    return {ready:true,
+      label:'JACK IN — ROOFTOP RESCUE',
+      sub:'A trapped Runner. Five waves. Then the jump.'};
   }
   function el(tag,cls,text){var e=doc.createElement(tag);
     if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -89,35 +94,29 @@
       p.lines.forEach(function(l){var t=el('p','',l);
         t.style.cssText='margin:0;max-width:720px;font-size:18px;line-height:1.45';
         o.appendChild(t);});
-      if(p.demo){
-        var row=el('div','');
-        row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
-        DEMO.forEach(function(d,di){
-          var c=el('div','');
-          c.style.cssText='border:1px solid rgba(70,255,122,.5);background:rgba(0,24,12,.85);'+
-            'padding:12px 16px;min-width:170px;opacity:.25;transition:opacity .5s';
-          c.innerHTML='<b style="letter-spacing:.14em;color:#9dffbe"></b>'+
-            '<p style="margin:6px 0 0;font-size:14px"></p>'+
-            '<small style="color:#46ff7a">DEMONSTRATED ✓</small>';
-          c.querySelector('b').textContent=d[0];
-          c.querySelector('p').textContent=d[1];
-          row.appendChild(c);
-          setTimeout(function(){c.style.opacity='1';},350*(di+1));
-        });
-        o.appendChild(row);
-      }
-      o.appendChild(btn(i<PANELS.length-1?'CONTINUE ▸':'TO THE CHAIR ▸',
-        function(){
-          i++;
-          if(i<PANELS.length){show();return;}
+      if(i<PANELS.length-1){
+        o.appendChild(btn('CONTINUE ▸',function(){i++;show();}));
+      }else{
+        /* No button to the Chair (D.L. Dec 18): the system moves
+           to the next phase - the Xtrix Arts demonstration in
+           Board 2 - by itself. */
+        var wait=el('p','','THE CHAIR IS LOADING THE DEMONSTRATION…');
+        wait.style.cssText='letter-spacing:.24em;color:#46ff7a;'+
+          'font:700 13px "Share Tech Mono",monospace;margin:0';
+        o.appendChild(wait);
+        var reduced=false;
+        try{reduced=!!(root.matchMedia&&
+          root.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
+        setTimeout(function(){
           o.remove();
           try{root.localStorage.setItem('xtrix-pg-choice',
             JSON.stringify(ownedCount()));}catch(e){}
-          if(root.XtrixBoard2&&XtrixBoard2.returnToChair)
+          if(root.XtrixBoard2&&XtrixBoard2.artsDemonstration)
+            XtrixBoard2.artsDemonstration();
+          else if(root.XtrixBoard2&&XtrixBoard2.returnToChair)
             XtrixBoard2.returnToChair(4);
-          else if(root.XtrixBoard2&&XtrixBoard2.open)
-            XtrixBoard2.open('Choose your next unlock. Then the roof.',true);
-        }));
+        },reduced?700:2800);
+      }
     }
     show();return true;
   }
@@ -215,7 +214,8 @@
       line.textContent='OPERATOR: You made it. The phone is ringing. Bring them home to PG.';
       if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(5);
       if(root.XtrixStory&&XtrixStory.freePeople)XtrixStory.freePeople(1,5);
-      try{root.localStorage.removeItem('xtrix-pg-choice');}catch(e){}
+      try{root.localStorage.removeItem('xtrix-pg-choice');
+        root.localStorage.removeItem('xtrix-pg-lesson');}catch(e){}
       var end=btn('BOARD 5 COMPLETE — RETURN ▸',function(){
         o.remove();
         if(root.refreshBoard5Gate)root.refreshBoard5Gate();
@@ -235,5 +235,5 @@
     return true;
   }
   root.XtrixBoard5={unlocked:unlocked,start:start,rooftop:rooftop,
-    chairDoor:chairDoor,jump:jump,jumpFrames:jumpFrames,PANELS:PANELS,DEMO:DEMO};
+    chairDoor:chairDoor,lessonPending:lessonPending,jump:jump,jumpFrames:jumpFrames,PANELS:PANELS,DEMO:DEMO};
 })(typeof window!=="undefined"?window:globalThis);

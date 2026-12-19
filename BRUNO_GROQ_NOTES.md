@@ -2159,3 +2159,13 @@ flight/landing each, true alpha in js/board5-art.js as
 jump:{runnerM,runnerF}. board5 jumpFrames() picks by selected
 Runner. Built on v178 head 6de62df, rechecked before push.
 Cliff: review both Runners' jump read; phone verdict truth.
+
+## 2026-12-18 - Bruno - v180 PG flow corrections (for Cliff)
+D.L. corrections built on v179: Board 2 return after Board 4
+shows Xtrix Arts demonstration only (no decoy holograms, no
+Throw/Faster demo); developer-access grant copy removed from
+Act 5 + Board 4 outro (end-of-game only, TBD); no Chair button,
+story auto-moves to demo, Arts claimed there; then a Files/
+Terminal/Code lesson is owed (CAPABILITY locked), finishing it
+auto-jacks to rooftop, no extra button/gate. Cliff: review demo
+beats + lesson gate; phone verdict truth.

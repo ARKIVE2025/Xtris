@@ -1967,10 +1967,10 @@
       var lines=kind==='intro'?
         ['OPERATOR: Reach the terminal. Write your first change. Upload it.',
          'OPERATOR: They will come while it uploads. Hold your ground.']:
-        ['OPERATOR: Developer access granted. Not given. Earned.'];
+        ['OPERATOR: The change is in. The system felt that.'];
       var ov=el('div','df-story');ov.setAttribute('role','dialog');
       ov.style.cssText='position:absolute;inset:0;z-index:9;background:rgba(2,8,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center';
-      var img=doc.createElement('img');img.alt='Write Access story panel';
+      var img=doc.createElement('img');img.alt='Board 4 story panel';
       img.style.cssText='max-width:min(92vw,760px);max-height:62vh;object-fit:contain;border:1px solid rgba(70,255,122,.4)';
       var cap=el('p','',lines[0]);
       cap.style.cssText='color:#d6ffe0;font:600 16px Rajdhani,system-ui,sans-serif;margin:0';

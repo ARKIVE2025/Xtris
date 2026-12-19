@@ -151,6 +151,24 @@
    {id:'live',no:'CAPABILITY 03',name:'THROW',status:'YOUR TURN',after:'TRAPPED — 4.5s. RUN.',
     specs:['TAP A SIDE OF THE DARK','THROWS THE WAY YOU FACE']}
   ];
+  /* XTRIX ARTS demonstration (D.L. Dec 18 2026): shown only after
+     Board 4, on the return to Board 2 - no decoy holograms, Throw
+     is not demonstrated, Faster Run needs no demonstration. The
+     fighting style is demonstrated, then loaded. */
+  var ARTS_SCENES=[
+   {id:'arts-parry',no:'XTRIX ARTS 01',name:'PARRY',status:'THE STRIKE LANDS',
+    after:'DEFLECTED',
+    specs:['TAP BLOCK AS IT LANDS','DEFLECT · THEY STAGGER','NEVER ON THE AGENT'],
+    line:'Xtrix Arts. Watch the strike come in — tap BLOCK as it lands and the blow turns aside.'},
+   {id:'arts-structure',no:'XTRIX ARTS 02',name:'BREAK STRUCTURE',status:'STRUCTURE RISING',
+    after:'BROKEN',
+    specs:['EVERY HIT FILLS IT','FULL = BROKEN','THEN THEY CANNOT STAND'],
+    line:'Every hit fills their structure. Fill it, and they break — open, helpless, yours.'},
+   {id:'arts-takedown',no:'XTRIX ARTS 03',name:'TAKEDOWN',status:'BROKEN — NOW',
+    after:'DOWN',
+    specs:['TAKEDOWN WHEN BROKEN','ONE MOVE, FINISHED','THEN THE NEXT ONE'],
+    line:'Broken means takedown. One move. Then turn — the style never stops moving.'}
+  ];
   /* The two earned capabilities, exactly as the shared engine
      plays them. Each card says what it does AND what it does not. */
   var CAP_CHOICE={
@@ -239,7 +257,7 @@
   var api={KEY:KEY,ART:ART,LEVELS:LEVELS,level:level,fresh:fresh,clean:clean,load:load,
     save:save,validate:validate,complete:complete,lights:lights,
     sanitizeText:sanitizeText,board2Powers:board2Powers,
-    CAP_INTRO:CAP_INTRO,CAP_SCENES:CAP_SCENES,CAP_LOCKED:CAP_LOCKED,
+    CAP_INTRO:CAP_INTRO,CAP_SCENES:CAP_SCENES,ARTS_SCENES:ARTS_SCENES,CAP_LOCKED:CAP_LOCKED,
     CAP_CHOICE:CAP_CHOICE};
   root.XtrixBoard2=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
@@ -310,6 +328,17 @@
       d.appendChild(el('i',''));d.appendChild(el('small','',L.name));row.appendChild(d);
     });return row;
   }
+  /* PG flow (v180): after the Xtrix Arts demonstration a Chair
+     lesson (Files/Terminal/Code) is owed; finishing it jacks
+     straight into the rooftop rescue, no extra button or gate. */
+  function pgLessonPending(){
+    try{return localStorage.getItem('xtrix-pg-lesson')==='pending';}
+    catch(e){return false;}
+  }
+  function pgSetLesson(v){
+    try{if(v)localStorage.setItem('xtrix-pg-lesson',v);
+      else localStorage.removeItem('xtrix-pg-lesson');}catch(e){}
+  }
   function hub(message){
     capClearTimers();session=null;paused=false;progress=load();ensure();box.innerHTML='';
     box.className='b2 b2-ship';
@@ -329,11 +358,12 @@
     var v=visit();
     LEVELS.forEach(function(L){
       var done=progress.done.indexOf(L.id)>=0;
-      var locked=!devTest()&&L.id!=='build'&&v.choice&&v.choice!==L.id;
+      var locked=!devTest()&&((L.id!=='build'&&v.choice&&v.choice!==L.id)||
+        (L.id==='build'&&pgLessonPending()));
       var b=el('button','b2-program'+(done?' done':'')+(next&&next.id===L.id?' next':''));
       b.style.setProperty('--a',L.accent);
       if(locked){b.disabled=true;b.style.opacity='.35';}
-      b.innerHTML='<small>PROGRAM 0'+L.no+(done?' · DONE ✓':locked?' · LOCKED THIS VISIT':L.id==='build'?' · ALWAYS OPEN':v.choice===L.id?' · YOUR CHOICE':next&&next.id===L.id?' · NEXT':'')+'</small><b>'+esc(L.name)+'</b><span>'+esc(locked?'One lesson per return. Finish a board, come back, choose again.':L.intro)+'</span>';
+      b.innerHTML='<small>PROGRAM 0'+L.no+(done?' · DONE ✓':locked?' · LOCKED THIS VISIT':L.id==='build'?' · ALWAYS OPEN':v.choice===L.id?' · YOUR CHOICE':next&&next.id===L.id?' · NEXT':'')+'</small><b>'+esc(L.name)+'</b><span>'+esc(locked?(L.id==='build'?'Xtrix Arts is loaded. Finish a lesson — Files, Terminal or Code — and we jack straight to the roof.':'One lesson per return. Finish a board, come back, choose again.'):L.intro)+'</span>';
       b.addEventListener('click',function(){start(L.id);});
       grid.appendChild(b);
     });
@@ -366,6 +396,10 @@
   }
   function start(id){
     var L=level(id);if(!L)return;
+    if(id==='build'&&pgLessonPending()&&!devTest()){
+      hub('Xtrix Arts is loaded. One lesson first — Files, Terminal or Code. Then straight to the roof.');
+      return;
+    }
     var v=visit();
     if(id!=='build'){
       if(devTest()){v.choice=id;setVisit(v);} /* a developer is never locked out */
@@ -433,6 +467,13 @@
     if(session.idx<L.steps.length){render();return;}
     progress=save(complete(progress,L.id,session.choices,runnerName()));
     if(progress.cleared)completeBoard2();
+    if(pgLessonPending()&&['files','terminal','code'].indexOf(L.id)>=0){
+      /* Demonstration + lesson done: straight into Board 5
+         rooftop, no extra button or gate (D.L. Dec 18). */
+      pgSetLesson(null);session=null;close();
+      if(root.XtrixBoard5&&XtrixBoard5.rooftop)XtrixBoard5.rooftop();
+      return;
+    }
     var msg=L.done+(progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
     hub(msg);
   }
@@ -579,7 +620,7 @@
     d.appendChild(el('div','cap-horizon'));
     d.appendChild(el('div','cap-ring'));
     d.appendChild(el('div','cap-scan'));
-    CAP_LOCKED.forEach(function(lk){
+    if(!(sc&&sc.id.indexOf('arts-')===0))CAP_LOCKED.forEach(function(lk){
       var chip=el('div','cap-locked');
       chip.appendChild(el('small','',lk.no));
       chip.appendChild(el('b','','🔒 '+lk.name));
@@ -596,7 +637,8 @@
         d.appendChild(capImg('cap-door',capSrc('hideDoorOffice')));
       if(sc.id!=='throw')
         d.appendChild(capImg('cap-agent',capSrc('agent',
-          sc.id==='hide'&&!after?'chase':sc.id==='code'?'idle':'walk')));
+          sc.id==='hide'&&!after?'chase':sc.id==='code'?'idle':
+          sc.id.indexOf('arts-')===0?'chase':'walk')));
       if(sc.id==='throw'){
         d.appendChild(el('div','cap-gate cap-gate-1','LEVEL 1 · BASIC'));
         d.appendChild(el('div','cap-gate cap-gate-2','BOARD 1 · CHOOSE ONE'));
@@ -667,12 +709,43 @@
       if(progress.cleared)completeBoard2();
     }
   }
+  function artsDemoSeen(){
+    try{return localStorage.getItem('xtrix-arts-demo')==='seen';}
+    catch(e){return false;}
+  }
   function capBegin(){
     var st=capStatus();
     if(st.claimed[1])capMarkDone();
     session.capReward=st.canChoose?'board1':st.canClaimBoard3?'board3':null;
     session.capPick=session.capReward==='board3'?st.board3Ability:null;
-    session.capPhase='teach';session.capIdx=0;session.capThrow=null;
+    session.capIdx=0;session.capThrow=null;
+    if(st.boards&&st.boards[4]){
+      /* Back at Board 2 after Board 4: no decoy holograms. The
+         Xtrix Arts demonstration is the phase; once seen, straight
+         to the summary/choice. */
+      session.capIntro=null;
+      session.capPhase=artsDemoSeen()?
+        (session.capReward==='board1'?'choice':
+         session.capReward==='board3'?'claim':'summary'):'artsDemo';
+    }else session.capPhase='teach';
+  }
+  /* Demonstration finished: Xtrix Arts loads (claimed here, in the
+     Chair, after Board 4), a lesson is owed, hub shows the choice
+     of Files/Terminal/Code. Finishing the lesson auto-jacks to
+     the rooftop (nextStep). */
+  function artsDemoDone(){
+    capClearTimers();
+    try{localStorage.setItem('xtrix-arts-demo','seen');}catch(e){}
+    var st=capStatus();
+    if(st.canClaimFlow&&root.XtrixCapabilities)root.XtrixCapabilities.claimFlow();
+    capMarkDone();capSfx('success');
+    if(session&&session.pgFlow){
+      pgSetLesson('pending');
+      setVisit({choice:null,from:4});
+      hub('Xtrix Arts is loaded. One lesson — Files, Terminal or Code — then we jack straight to the roof.');
+    }else{
+      session.capPhase='summary';render();
+    }
   }
   function capSceneById(id){
     for(var i=0;i<CAP_SCENES.length;i++)if(CAP_SCENES[i].id===id)return CAP_SCENES[i];
@@ -764,6 +837,35 @@
       return;
     }
     var teach=CAP_SCENES.slice(0,6),phase=session.capPhase;
+    if(phase==='artsDemo'){
+      box.appendChild(topBar('04 · XTRIX ARTS',
+        'THE BLACK ROOM · DEMONSTRATION '+(session.capIdx+1)+' / '+ARTS_SCENES.length));
+      var amain=el('div','cap-main');box.appendChild(amain);
+      var asc=ARTS_SCENES[session.capIdx];
+      var ascn=capScene(asc,true);
+      ascn.classList.add('cap-tappable');
+      ascn.setAttribute('role','button');
+      ascn.setAttribute('aria-label','Operator is demonstrating '+asc.name+'. Tap to continue.');
+      var aAdvance=function(){
+        capClearTimers();
+        if(session.capIdx+1<ARTS_SCENES.length){session.capIdx++;render();}
+        else artsDemoDone();
+      };
+      ascn.addEventListener('click',aAdvance);
+      amain.appendChild(ascn);
+      var acard=capCard('cap-teach-card');
+      acard.appendChild(el('span','b2-kicker','☎ OPERATOR · XTRIX ARTS '+(session.capIdx+1)+' / '+ARTS_SCENES.length));
+      acard.appendChild(el('p','b2-teach',asc.line));
+      if(root.XtrixOpVoice)root.XtrixOpVoice.speakText(asc.line,
+        {once:session.voiceId+'-arts'+session.capIdx});
+      var arow=el('div','cap-actions');
+      arow.appendChild(capBtn(session.capIdx+1<ARTS_SCENES.length?'NEXT ▶':'LOAD XTRIX ARTS ▶',
+        'b2-primary',aAdvance));
+      acard.appendChild(arow);amain.appendChild(acard);
+      /* Cinematic: beats advance by themselves; tap/NEXT skips ahead. */
+      if(!capReduced())capLater(3400,aAdvance);
+      return;
+    }
     var sub=phase==='teach'?'THE BLACK ROOM · WATCH '+(session.capIdx+1)+' / '+teach.length:
       phase==='choice'?'THE BLACK ROOM · BOARD 1 COMPLETE':
       phase==='claim'?'THE BLACK ROOM · BOARD 3 COMPLETE':
@@ -1088,6 +1190,20 @@
   }
   api.open=open;api.close=close;api.hub=hub;api.start=start;
   api.devOpen=devOpen;api.devIllusion=devIllusion;api.devCapability=devCapability;
+  /* PG story hands straight here (no Chair button): Board 2 opens
+     on the Xtrix Arts demonstration phase. */
+  api.artsDemonstration=function(){
+    setVisit({choice:null,from:4});
+    if(devTest()){devOpen('build');return;}
+    showBox();
+    session={id:'build',idx:0,log:[],choices:{},mistakes:0,seq:[],
+      feedback:null,capIntro:null,capThrow:null,capTimers:[],
+      capIdx:0,capPhase:'artsDemo',capPick:null,capReward:null,live:null,pgFlow:true};
+    paused=false;session.voiceId=Date.now()+'-arts';
+    render();loadArt().then(function(){
+      if(box&&!box.classList.contains('hidden')&&session&&
+        session.capPhase==='artsDemo')render();});
+  };
   api.returnToChair=function(fromBoard){
     setVisit({choice:null,from:fromBoard||null});
     var msg='Welcome back. One thing to learn this visit — choose carefully, there is no re-choosing.';

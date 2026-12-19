@@ -57,14 +57,12 @@ const capsPending={throwPlus:true,pointBlank:true,faster:true,flow:false,
   canClaimFlow:true,canClaimFaster:false,canChoose:false,canClaimBoard3:false};
 let B=loadBoard5(capsPending,3);
 ok(B.unlocked()===true,'PG unlocked after Board 4');
-ok(B.PANELS.length===3&&/PLEASANT GROVE|Pleasant Grove/.test(JSON.stringify(B.PANELS)),'PG story panels');
-ok(B.DEMO.some(d=>d[0]==='XTRIX ARTS'),'Xtrix Arts demonstrated like other skills');
-ok(B.chairDoor().ready===false,'chair door waits for choice');
+ok(B.PANELS.length===2&&/PLEASANT GROVE|Pleasant Grove/.test(JSON.stringify(B.PANELS)),'PG story panels');
+ok(B.DEMO.length===1&&B.DEMO[0][0]==='XTRIX ARTS','only Xtrix Arts demonstrated');
+ok(B.chairDoor().ready===true,'no unlock-choice gate after demo+lesson');
 const capsChosen=Object.assign({},capsPending,{flow:true,canClaimFlow:false});
 B=loadBoard5(capsChosen,3);
-ok(B.chairDoor().ready===true,'chair door opens after choosing unlock');
-B=loadBoard5(capsPending,null);
-ok(B.chairDoor().ready===false,'no snapshot + claimable = choose first');
+ok(B.chairDoor().ready===true,'chair door opens, Arts loaded');
 /* art + wiring */
 const art=read('js/board5-art.js');
 ok(/"jump": \{"runnerM": \["data:image\/webp/.test(art),'jump sprite frames per Runner embedded');
@@ -72,12 +70,12 @@ ok((art.match(/data:image\/webp/g)||[]).length>=6,'ship+roof+jump art embedded')
 const idx=read('index.html'),main=read('js/main.js'),b2=read('js/board2.js'),
   df=read('js/dev-fight.js'),b5=read('js/board5.js'),sw=read('sw.js');
 ok(idx.includes('id="board5Btn"')&&idx.includes('ACT 5 — RETURN TO PG'),'start door Act 5');
-ok(idx.includes('js/board5.js?v=179')&&idx.includes('VERSION v179'),'v179 wired');
+ok(idx.includes('js/board5.js?v=180')&&idx.includes('VERSION v180'),'v180 wired');
 ok(main.includes('refreshBoard5Gate')&&main.includes('load:loadBoard4'),'main gate + loader');
 ok(b2.includes('XtrixBoard5.chairDoor'),'Chair door integrated');
 ok(df.includes('RETURN TO PG')&&df.includes('THE JUMP')&&df.includes('openRooftop'),'Board4->PG, roof->jump doors');
 ok(b5.includes('HOLD — BELIEVE')&&b5.includes('completeBoard(5)'),'believe jump completes Board 5');
-ok(b5.includes('returnToChair(4)'),'story returns to Board 2 Chair');
-ok(sw.includes('jack-in-v179')&&sw.includes('js/board5.js'),'SW v179');
+ok(b5.includes('artsDemonstration'),'story auto-moves to demonstration');
+ok(sw.includes('jack-in-v180')&&sw.includes('js/board5.js'),'SW v180');
 console.log((n-f)+'/'+n+' v178 board5');
 process.exit(f?1:0);

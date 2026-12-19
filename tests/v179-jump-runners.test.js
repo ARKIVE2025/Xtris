@@ -28,8 +28,8 @@ ok(sb.XtrixBoard5.jumpFrames()[0]===sb.XTRIX_BOARD5_ART.jump.runnerF[0],'female 
 sb=load('bogus');
 ok(sb.XtrixBoard5.jumpFrames()[0]===sb.XTRIX_BOARD5_ART.jump.runnerM[0],'unknown runner falls back male');
 const idx=read('index.html'),sw=read('sw.js'),b5=read('js/board5.js');
-ok(idx.includes('VERSION v179')&&idx.includes('js/board5.js?v=179'),'v179 wired');
-ok(sw.includes('jack-in-v179'),'SW v179');
+ok(idx.includes('VERSION v180')&&idx.includes('js/board5.js?v=180'),'v179 wired');
+ok(sw.includes('jack-in-v180'),'SW v179');
 ok(b5.includes('XtrixCharacters.runnerId'),'jump reads selected Runner');
 console.log((n-f)+'/'+n+' v179 jump runners');
 process.exit(f?1:0);
