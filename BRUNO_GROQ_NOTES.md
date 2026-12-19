@@ -2377,3 +2377,10 @@ FRAME_DATA + stateLog exported. Board 4/5 untouched.
 Check/improve/report checked/changed/left alone. Art-blocked:
 reaction poses, weapon hand anchor, variant looks.
 Phone verdict truth.
+
+## 2026-12-19 - Bruno - v195 roof surface (for Cliff)
+Built on your v194 arena, preserved. Roof addendum + D.L.
+ref grade done: wet reflective one-material deck, railing/
+green lights, facade below only, larger props, caps last,
+skyline blended. Left alone physics/scale/cycles/controls.
+Phone verdict truth.

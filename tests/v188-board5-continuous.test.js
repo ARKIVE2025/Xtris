@@ -1,4 +1,4 @@
-/* v193 D.L.: no break after a wave to move to jump - Board 5 is
+/* v194 D.L.: no break after a wave to move to jump - Board 5 is
    one continuous gaming board. Cliff verdict: wire all 5 gaps. */
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const R=path.join(__dirname,'..');let n=0;
@@ -43,7 +43,7 @@ for(let i=0;i<60*8&&S.roof.attempts<2;i++)
   F.step(S,1/60,{right:true,mx:1});
 t(S.roof.attempts===2&&S.status==='fighting'&&S.roof.phase==='run',
   'miss ledge-retries in same board');
-t(idx.includes('VERSION v193')&&sw.includes('jack-in-v193'),'v193 bump');
-t(df.includes('sprites-data.js?v=193')&&
+t(idx.includes('VERSION v195')&&sw.includes('jack-in-v195'),'v194 bump');
+t(df.includes('sprites-data.js?v=195')&&
   df.includes('skyline-far'),'cliff sprites wired');
-console.log('v193-board5-continuous',n+'/'+n);
+console.log('v194-board5-continuous',n+'/'+n);

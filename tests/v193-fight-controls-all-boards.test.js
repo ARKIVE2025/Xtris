@@ -6,5 +6,5 @@ ok(s.includes("near?(ha2.aligned?'HACK!':'HACK')"),'context hack');
 ok(s.includes("'DECOY ×'"),'context decoy');
 ok(s.includes('v193 flick dash all boards'),'flick all');
 ok(s.includes('var broken=U.S.flow'),'grab takedown all');
-ok(fs.readFileSync('sw.js','utf8').includes('jack-in-v193'),'sw');
-console.log(`v193 ${n-f}/${n}`);process.exit(f?1:0);
+ok(fs.readFileSync('sw.js','utf8').includes('jack-in-v195'),'sw');
+console.log(`v194 ${n-f}/${n}`);process.exit(f?1:0);

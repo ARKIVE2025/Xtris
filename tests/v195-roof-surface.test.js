@@ -1,0 +1,13 @@
+const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const s=fs.readFileSync('js/dev-fight.js','utf8');
+ok(s.includes('ONE roof material edge-to-edge'),'roof material');
+ok(s.includes("roof-slab-mid"),'slab material tiled');
+ok(s.includes('gravel speckle'),'texture speckle');
+ok(!s.includes("dg.addColorStop(0,'#17452f')"),'no flat green deck');
+ok(/acH:140,ventH:124,cratesH:120,towerH:318/.test(s),'larger props');
+ok(s.includes('gapMarks.forEach'),'landing cap redrawn last');
+ok(s.includes('facadeFace(sx0,sx1-sx0,V.deckBot)'),'facade below deck only');
+ok(s.includes("roof-parapet"),'parapet sprite');
+ok(fs.readFileSync('sw.js','utf8').includes('jack-in-v195'),'sw v195');
+ok(fs.readFileSync('index.html','utf8').includes('VERSION v195'),'version v195');
+console.log(`v195 ${n-f}/${n}`);process.exit(f?1:0);

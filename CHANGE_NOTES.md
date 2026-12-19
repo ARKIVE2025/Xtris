@@ -2010,3 +2010,17 @@ Art-blocked left: true parry/avoid/BROKEN/takedown/guard-break
 poses, weapon hand-anchor art, enemy variant looks (labels/
 behavior only), Agent fight. Phone verdict: tells readable,
 avoid timing, hold vs tap, baton, structure bar.
+
+## v195 - 2026-12-19 - Board 5 roof surface (Bruno)
+Built on Cliff v194 arena combat, preserved. Cliff roof
+addendum + D.L. reference: entire playable ground = one
+wet reflective roof material edge-to-edge (asphalt/tar +
+slab sprite tiled in + gravel + tar seams + light streaks),
+railing + green lights behind Runner, parapet sprite,
+facade only below deck lip/gap faces, no green facade
+bands in play area. Props larger on roof: AC 140, vent
+124, crates 120, tower 318/antenna 330, contact shadows.
+Real-art faults: gap caps/landing pad redrawn after all
+roofs, skyline alpha-blended. Physics/gaps/scale/cycles/
+v193 controls preserved. Tests v195 10/10, v188 18/18,
+v193 7/7, v191 12/12. Phone verdict: roof read vs ref.
