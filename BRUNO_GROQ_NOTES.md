@@ -2837,3 +2837,13 @@ bbox, so body scale ~1.35x standing; kick halves ~0.88x.
 Measured all 25 sheets, added per-frame scaleFor in
 kling-frames (no asset change). Standing/staged sheets true
 340 untouched. v219, test 56/56.
+
+## 2026-12-19 - Bruno - v220 hurt/juggle/kneel scale
+Cliff: D.L. gameplay video — e1 kneel frames are close-up
+crops too (v219 called them true); hurt/air used kneel f3 =
+giant hunched juggle, down was standing f9 x.85, e2 kneel
+true-scale read small. Now e1 kneel x.80, e2 kneel x1.15-1.18
+(both ~0.65 standing height), hurt/air recoil, broken kneel
+hold, down kneel-collapse, x.85 player only. All fight
+boards arena/4/5. Lazy queries were stuck v216, now v220.
+Test 41/41. v220.

@@ -1969,7 +1969,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=216';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=220';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1987,7 +1987,7 @@
          of leaving the old fallback skyline up. */
       var loadBgScript=function(retry){
         var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=216'+
+        bsc.src='assets/board5-background/bg-data.js?v=220'+
           (retry?'&retry=1':'');
         bsc.onload=loadBg;
         bsc.onerror=function(){if(!retry)loadBgScript(true);};
@@ -3265,13 +3265,23 @@
       return null;
     }
     var e=o.kind==='enforcer2'?'enforcer2':'enforcer1';
+    /* v220 D.L. gameplay video: hurt/juggle used kneel frame 3
+       (e1 giant hunched close-up), broken played through to
+       standing recovery, down/dead was standing frame 9 shrunk
+       x.85. Now: hurt/air = recoil pose, broken = kneel hold
+       (e1 2-5 / e2 4-7, scale-corrected in kling-frames to
+       ~0.65 standing height), down/dead = kneel-collapse. */
     if(o.mode==='broken')
       return {name:e+'-hurt-broken',anchor:.5,
-        frame:ff(clamp(1-o.t/2.2,0,1),0,9)};
+        frame:e==='enforcer2'
+          ?ff(clamp(1-o.t/2.2,0,1),4,7)
+          :ff(clamp(1-o.t/2.2,0,1),2,5)};
     if(o.mode==='down'||o.mode==='dead')
-      return {name:e+'-hurt-broken',anchor:.5,frame:9};
+      return {name:e+'-hurt-broken',anchor:.5,
+        frame:e==='enforcer2'?5:4};
     if(o.mode==='hurt'||o.mode==='thrown'||o.mode==='air')
-      return {name:e+'-hurt-broken',anchor:.5,frame:3};
+      return {name:e+'-hurt-broken',anchor:.5,
+        frame:e==='enforcer2'?(o.mode==='air'?2:3):1};
     if(o.mode==='windup'||o.mode==='attack'||o.mode==='recover'){
       /* enforcer2 early punch frames crop: kick frames only */
       var kick=o.attackName==='kick'||e==='enforcer2';
@@ -3342,7 +3352,7 @@
          so v211 x1.18 drew 296-342 long beside a 234 enforcer.
          x.85 puts downed length at ~standing height. */
       var kd=root.XtrixKling.draw(g,kf.name,kf.frame,
-        o.x,vy-o.z,h*((o.mode==='down'||o.mode==='dead')?.85:1),
+        o.x,vy-o.z,h*((isPlayer&&(o.mode==='down'||o.mode==='dead'))?.85:1),
         o.face,kf.anchor);
       g.restore();
       if(kd){

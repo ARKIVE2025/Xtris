@@ -2483,3 +2483,20 @@ adjusted), head/torso now match player. Board audit: Board 1
 height each. Version/SW/queries v219. Test
 tests/v219-contact-scale.test.js 56/56. Phone verdict:
 contact size read, cropped-leg punch frames at game size.
+
+## 2026-12-19 - Bruno - v220 hurt/juggle/kneel scale (all fight boards)
+D.L. gameplay video Board 4: enforcer hurt/juggle giant,
+kneeling small vs female Runner. Frame audit: e1 hurt-broken
+kneel f2-5 are close-up crops (kneel 267-292 cell height,
+head/torso ~1.25x) left scale 1 in v219, and hurt/air/thrown
+used kneel f3; broken played 0-9 through standing recovery;
+down/dead was standing f9 shrunk x.85. e2 kneel f4-7 true
+scale 178-193 read small. Fix arena/Board 4/Board 5 (shared
+drawFighter): e1 kneel x.80 (~0.67 standing height), e2 kneel
+x1.15-1.18 (~0.64), hurt/air recoil pose (e1 f1, e2 f3/air
+f2), broken kneel hold (e1 2-5, e2 4-7), down/dead kneel-
+collapse, x.85 down factor player only. Lazy-load queries
+stuck v216 bumped v220 with displays/SW/queries. Test
+tests/v220-hurt-kneel-scale.test.js 41/41; v206/v207 render
+suites fail only stale version asserts. Phone verdict: hurt/
+juggle/kneel/down size vs Runner on arena/Board 4/Board 5.

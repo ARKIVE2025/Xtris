@@ -1,4 +1,4 @@
-/* Kling character frames (v219 contact scale): lazy per-action loader.
+/* Kling character frames (v220 hurt/kneel scale): lazy per-action loader.
    Sheets live in assets/kling-frames/*.webp.b64 (base64 WebP,
    5x2 row-major, cell height 360, standing ~340, feet anchor
    bottom-center). Nothing here is precached: a sheet is fetched
@@ -18,7 +18,13 @@
     'npc-walk':168,'female-grab-throw':621,'male-grab-throw':552,
     'enforcer1-walk':225,'enforcer2-walk':185,'female-landing-roll':402,
     'male-landing-roll':571,'illusion-reveal':552};
-  /* v219 D.L.: NPC size jumps on contact hits. Measured sheets:
+  /* v219/v220 D.L.: NPC size jumps on contact hits; gameplay
+     video Board 4 enforcer hurt/juggle giant, kneeling small
+     vs female Runner. e1 kneel frames 2-5 are close-up crops
+     too (kneel height 267-292 in cell, head/torso ~1.25x) so
+     x.80 -> kneel ~0.67 of standing height; e2 kneel 4-7 true
+     scale but only 178-193 tall, x1.15-1.18 -> same ~0.64.
+     Measured sheets:
      punch/block halves are close-up crops (knees at cell bottom,
      body ~1.35x standing scale) while kick halves are full-body
      ~0.88x; enforcer1 hurt rise frames close-up, kneel frames true.
@@ -28,8 +34,8 @@
   var SCALE={
     'enforcer1-punch-kick':[.72,.72,.72,.72,.72,1.12,1.12,1.12,1.12,1.12],
     'enforcer2-punch-kick':[.78,.78,.78,.78,.78,1.12,1.12,1.12,1.12,1.12],
-    'enforcer1-hurt-broken':[.74,.74,1,1,1,1,.92,.74,.74,.74],
-    'enforcer2-hurt-broken':[1,1.08,1.08,1.1,1.05,1.05,1.05,1.05,1.05,1],
+    'enforcer1-hurt-broken':[.74,.74,.80,.80,.80,.80,.92,.76,.76,.76],
+    'enforcer2-hurt-broken':[1,1,1,1,1.18,1.18,1.15,1.18,1,1],
     'male-block-parry':[.75,.75,.75,.75,.75,.75,1.05,1.05,1,1]};
   function scaleFor(name,frame){
     var t=SCALE[name];return t?t[clamp(Math.round(frame||0),0,9)]:1;
@@ -49,7 +55,7 @@
     if(typeof root.fetch!=='function'||typeof root.Image!=='function'){
       entry.failed=true;return entry;
     }
-    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=219')
+    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=220')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
       .then(function(b64){
         var bin=root.atob(b64.replace(/\s+/g,''));
