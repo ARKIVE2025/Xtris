@@ -338,6 +338,14 @@
       grid.appendChild(b);
     });
     box.appendChild(grid);
+    /* Board 4 door from the Chair (v177): after Board 3 the Chair
+       cycle (Faster Run lives here) leads on to the Server Vault. */
+    if(root.XtrixBoard4&&XtrixBoard4.unlocked&&XtrixBoard4.unlocked()){
+      var b4=el('button','b2-program');
+      b4.innerHTML='<small>NEXT BOARD</small><b>BOARD 4 — SERVER VAULT</b><span>Write Access. Hack every line, fight for time, escape the Agent.</span>';
+      b4.addEventListener('click',function(){close();XtrixBoard4.open();});
+      box.appendChild(b4);
+    }
     /* Returning to a chosen lesson: ask for fresh mission wording
        now, in the background. The Chair never waits on it. */
     if(v.choice&&root.XtrixBoard2Live)XtrixBoard2Live.prefetch(v.choice);

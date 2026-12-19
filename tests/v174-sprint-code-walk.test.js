@@ -32,5 +32,5 @@ ok(b3.includes('run.dt||1/60'),'anim update uses real dt');
 ok(b3.includes('XtrixCycles.phase'),'NPC cycle frame phase-locked');
 const cyc=read('js/cycle-sprites.js');
 ok(cyc.includes("ph!=null&&pose==='walk'"),'cycle pick honours phase');
-ok(read('sw.js').includes('jack-in-v176')&&idx.includes('VERSION v176'),'version v175');
+ok(read('sw.js').includes('jack-in-v177')&&idx.includes('VERSION v177'),'version v175');
 console.log(`v174-sprint-code-walk ${n-f}/${n}`);process.exit(f?1:0);

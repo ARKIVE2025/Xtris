@@ -186,10 +186,30 @@
     var ux=dx/(m*radius),uy=dy/(m*radius);
     return {x:ux*mag,y:uy*mag,mag:mag};
   }
-  function canUse(){
+  /* Board 4 real gate (v177, D.L. completed Board 3 and Board 4
+     never loaded - it was DEV-only with no player door): the
+     arena stays admin-only, but Board 4 opens for any player,
+     guest or signed-in, whose Board 3 is complete. Proof is the
+     save (cloud-merged when signed in) or the finished line
+     chain itself, so a clear whose board record went missing
+     still earns the door. */
+  var playerMode=false;
+  function adminUse(){
     return !!(root.XtrixDevTest&&root.XtrixDevTest.canUse&&
       root.XtrixDevTest.canUse());
   }
+  function board4Unlocked(){
+    if(adminUse())return true;
+    var dev=root.XtrixDevTest&&root.XtrixDevTest.active&&
+      root.XtrixDevTest.active()?root.XtrixDevTest:null;
+    if(dev&&dev.boardDone&&dev.boardDone(3)!=null)return !!dev.boardDone(3);
+    if(root.JackSave&&JackSave.boardDone&&JackSave.boardDone(3))return true;
+    try{var lines=JSON.parse((root.localStorage&&
+      root.localStorage.getItem('xtrix-board3-lines'))||'[]');
+      return [1,2,3,4].every(function(n){return lines.indexOf(n)>=0;});
+    }catch(e){return false;}
+  }
+  function canUse(){return adminUse()||playerMode;}
   /* ev now carries an optional extra bag (heavy/dir/kind) so the
      juice layer can scale hitstop/shake/sparks to the blow that
      caused it - a heavy kick and a jab should not feel the same. */
@@ -292,8 +312,8 @@
     ev(S,'agent',x,S.player.y);
   }
   function create(opts){
-    if(!canUse())return null;
     opts=opts||{};
+    if(!canUse()&&!(opts.board4&&board4Unlocked()))return null;
     var runner=(opts.runner==='runnerF'||opts.runner==='runnerM')?opts.runner:
       (root.XtrixCharacters&&root.XtrixCharacters.runnerId?
         root.XtrixCharacters.runnerId():'runnerM');
@@ -1398,7 +1418,7 @@
     return clamp(S.player.x-viewW/2,0,w-viewW);
   }
 
-  var api={canUse:canUse,create:create,step:step,action:action,
+  var api={canUse:canUse,board4Unlocked:board4Unlocked,create:create,step:step,action:action,
     artPose:artPose,camera:cameraFor,joyVector:joyVector,JOY:JOY,
     hackAlignment:hackAlignment,
     ARENA:ARENA,BOARD4:BOARD4,FLOW:FLOW,
@@ -1443,7 +1463,10 @@
 
   function open(opts){
     opts=opts||{};var board4=!!opts.board4;
-    if(!canUse())return false;
+    if(board4&&!adminUse()){
+      if(!board4Unlocked())return false;
+      playerMode=true; /* real player Board 4, not the DEV arena */
+    }else if(!canUse())return false;
     if(live)return true;
     var reduced=!!(root.matchMedia&&
       root.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1458,7 +1481,7 @@
       shake:0,hitstop:0,flash:0,flashColor:'#9dffbe',
       endShown:false,hintT:7,V:{w:960,h:420},
       lastTap:{left:0,right:0}};
-    if(!U.S)return false;
+    if(!U.S){playerMode=false;return false;}
     if(root.XtrixSfx&&root.XtrixSfx.preloadFight)
       try{root.XtrixSfx.preloadFight();}catch(e){}
     /* decode every pose now so a move never flashes a hologram */
@@ -1471,7 +1494,7 @@
 
     var box=el('div','dev-fight'+(board4?' df-board4':''));box.id='xtrixDevFight';
     box.setAttribute('role','dialog');
-    box.setAttribute('aria-label',board4?'Developer Board 4 Write Access test':'Developer test fight');
+    box.setAttribute('aria-label',board4?(playerMode?'Board 4 — Server Vault':'Developer Board 4 Write Access test'):'Developer test fight');
     /* Inject styles only for the NEW combat-pass elements (focus
        bar, burst/dash button states, combo flash). The original
        df-* classes stay styled by the page stylesheet; anything
@@ -1664,11 +1687,14 @@
       }
       if(box.remove)box.remove();
       if(live===U)live=null;
+      playerMode=false;
     }
     U.dispose=dispose;
     function exitToDev(){
+      var wasPlayer=playerMode;
       dispose();
-      if(canUse()&&root.XtrixDevTools)root.XtrixDevTools.open();
+      if(!wasPlayer&&canUse()&&root.XtrixDevTools)root.XtrixDevTools.open();
+      if(root.refreshBoard4Gate)root.refreshBoard4Gate();
     }
     exitBtn.addEventListener('click',exitToDev);
     endExitBtn.addEventListener('click',exitToDev);
@@ -1914,10 +1940,10 @@
       var nx=btn('df-btn df-main-btn','CONTINUE');
       var i=0;img.src=imgs[keys[0]]||'';
       nx.addEventListener('click',function(){
-        i++;if(i<keys.length){img.src=imgs[keys[i]]||'';cap.textContent=lines[i]||'';if(root.XtrixOpVoice)root.XtrixOpVoice.speak('b4intro2',{urgent:true});}
+        i++;if(i<keys.length){img.src=imgs[keys[i]]||'';cap.textContent=lines[i]||'';}
         else{U.paused=false;ov.remove();}});
       ov.appendChild(img);ov.appendChild(cap);ov.appendChild(nx);
-      U.wrap.appendChild(ov);U.paused=true;U.storyOv=ov;if(root.XtrixOpVoice)root.XtrixOpVoice.speak(kind==='intro'?'b4intro1':'b4outro',{urgent:true});
+      U.wrap.appendChild(ov);U.paused=true;U.storyOv=ov;
     }
     U.showStory=showStory;
 
@@ -2132,6 +2158,7 @@
         (U.S.board4&&U.S.status==='won'&&
           U.S.board4.hacked>=U.S.board4.lines.length?
           '. Board 4 complete — XTRIX ARTS waits in the Chair (CAPABILITY).':
+          playerMode?'. Board 4 not complete — hack every line and jack out.':
           '. Test only — nothing was saved.');
       if(U.S.board4&&U.S.status==='won'){
         /* Earn path (v147): full clear (all lines + jack out)

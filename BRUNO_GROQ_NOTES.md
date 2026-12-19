@@ -2134,3 +2134,9 @@ patrol +-240 at old camera posts, detection = camera numbers
 true-alpha embedded in prop-sprites (droneDetector). Floors 1-3
 cameras untouched. Cliff: review patrol pace/cone read; phone
 verdict is truth.
+
+## 2026-12-18 - Bruno - v177 Board 4 gate (for Cliff)
+D.L. finished Board 3, Board 4 never loaded: it had no player
+door (DEV-only). Now Board 3 complete (save or line chain)
+unlocks Board 4 guest+signed: start button, B3 finish ACT 4,
+Chair hub door. Arena stays admin-only. Built on v176.

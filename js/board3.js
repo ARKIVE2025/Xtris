@@ -1091,7 +1091,7 @@
     c.appendChild(el('p','b3-k',f.name));
     c.appendChild(el('h2','','Out. Lines restored.'));
     c.appendChild(el('p','b3-dim','Score '+state.score+'.'+
-      (f.id===FLOORS.length?' ACT 3 COMPLETE — the hotel can hear itself again.':'')));
+      (f.id===FLOORS.length?' ACT 3 COMPLETE — the hotel can hear itself again. BOARD 4 — SERVER VAULT is unlocked.':'')));
     var next=FLOORS[f.id];
     var b=el('button','b3-primary',next?'NEXT FLOOR':'RETURN TO THE CHAIR');
     b.addEventListener('click',function(){
@@ -1099,6 +1099,12 @@
       else{close();if(root.XtrixBoard2&&XtrixBoard2.returnToChair)XtrixBoard2.returnToChair(3);}
     });
     c.appendChild(b);
+    if(!next){ /* Board 4 door straight off the clear (v177) */
+      var b4=el('button','b3-primary','ACT 4 — SERVER VAULT ▸');
+      b4.addEventListener('click',function(){close();
+        if(root.XtrixBoard4&&XtrixBoard4.open)XtrixBoard4.open();});
+      c.appendChild(b4);
+    }
     var back=el('button','b3-exit','BACK TO FLOORS');
     back.addEventListener('click',hub);c.appendChild(back);
     box.appendChild(c);
@@ -1236,14 +1242,14 @@
   function finish(won){
     if(!state||state.done)return;
     state.done=true;stopTimer();
-    if(won&&state.floor.id===3)completeBoard3();
+    if(won&&nextFloorNeeded()===0)completeBoard3(); /* all lines, not floor 3 */
     box.innerHTML='';
     var c=el('div','b3-card');
     c.appendChild(el('p','b3-k',state.floor.name));
     c.appendChild(el('h2','',won?'Lines restored.':'The board went dark.'));
     c.appendChild(el('p','b3-dim',won?
       'Every call patched. Score '+state.score+'.'+
-      (state.floor.id===3?' ACT 3 COMPLETE — the hotel can hear itself again.':''):
+      (nextFloorNeeded()===0?' ACT 3 COMPLETE — BOARD 4 — SERVER VAULT is unlocked.':''):
       'Calls dropped. Score '+state.score+'. The Operator believes in you. Again.'));
     var again=el('button','b3-primary',won?'NEXT FLOOR':'RETRY');
     again.addEventListener('click',function(){

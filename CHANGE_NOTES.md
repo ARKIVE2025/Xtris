@@ -1611,3 +1611,21 @@ graphics 36/36, two-agents 18/18, v174 20/20, v173 24/24,
 gate-load 24/24, capability 68/68. Pre-existing stale:
 board3-npcs 123/129. Phone verdict required: drone size/patrol
 pace/cone read on roof.
+
+## v177 - 2026-12-18 - Board 4 real gate (Bruno)
+D.L. completed Board 3 all levels, Board 4 didn't load. Cause:
+Board 4 was DEV-only - admin-gated dev-fight, lazy-loaded only
+from the DEV sheet, no player door anywhere; also switchboard
+finish marked Board 3 complete on floor 3, not all lines.
+Fix: Board 3 complete unlocks Board 4 for guest and signed-in -
+proof is boards[3] (local or cloud-merged save) or the finished
+line chain [1,2,3,4], which records the missing clear. Doors:
+start screen BOARD 4 button (hidden until unlocked, no locked
+board listed), ACT 4 button on Board 3 finish screen, Board 4
+door in Chair hub after the lesson cycle. Player mode in
+dev-fight: arena stays admin-only, Board 4 opens for unlocked
+players, exit returns to start (not DEV), full clear completes
+Board 4 -> Xtrix Arts in Chair. Art/code lazy-loads on entry.
+Tests v177-board4-gate 20/20, dev-fight 234/234, board2 78/78,
+board-visibility 29/29, board3 gameplay/props, v176 30/30,
+gate-load 24/24. Phone verdict: D.L. Board 4 entry from start.

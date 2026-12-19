@@ -181,6 +181,68 @@
     b.innerHTML='BOARD 3 — THE SWITCHBOARD<small>Patch the hotel lines · stay unseen</small>';
   }
   window.refreshBoard2Gate=refreshBoard2Gate;
+  /* Board 4 real gate (v177, D.L. completed Board 3 and Board 4
+     never loaded): Board 3 complete - guest local save or signed-in
+     cloud-merged save, or the finished line chain as proof -
+     unlocks the Server Vault door on the start screen, in the
+     Chair and on the Board 3 finish screen. No locked board is
+     listed before then. Art/code lazy-loads on first entry. */
+  function board4Unlocked(){
+    var dev=window.XtrixDevTest&&XtrixDevTest.active()?window.XtrixDevTest:null;
+    if(dev&&dev.boardDone&&dev.boardDone(3)!=null)return !!dev.boardDone(3);
+    if(window.JackSave&&JackSave.boardDone&&JackSave.boardDone(3))return true;
+    try{var lines=JSON.parse(localStorage.getItem('xtrix-board3-lines')||'[]');
+      if([1,2,3,4].every(function(n){return lines.indexOf(n)>=0;})){
+        /* trusted proof: record the clear the save missed */
+        if(!dev&&window.JackSave&&JackSave.completeBoard)JackSave.completeBoard(3);
+        return true;}
+    }catch(e){}
+    return false;
+  }
+  var BOARD4_ART=['js/fight-art.js?v=177',
+    'assets/board4-sprites/sprites-data.js?v=177',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=177',
+    'assets/board4-story/story-images-data.js?v=177',
+    'js/cycle-fight.js?v=177','js/flow-art.js?v=177','js/dev-fight.js?v=177'];
+  var board4Loading=null;
+  function loadBoard4(){
+    if(window.XtrixDevFight&&window.XtrixFightArt)return Promise.resolve(true);
+    if(board4Loading)return board4Loading;
+    board4Loading=BOARD4_ART.reduce(function(p,src){
+      return p.then(function(){return new Promise(function(res,rej){
+        var sc=document.createElement('script');sc.src=src;
+        sc.onload=function(){res(true);};
+        sc.onerror=function(){rej(new Error(src));};
+        document.head.appendChild(sc);});});
+    },Promise.resolve(true)).then(function(){return true;})
+      .catch(function(){board4Loading=null;return false;});
+    return board4Loading;
+  }
+  function openBoard4(){
+    if(!board4Unlocked())return false;
+    if(window.XtrixDevTest&&XtrixDevTest.clearProtection&&
+      !(window.XtrixDevTest.active&&XtrixDevTest.active()))
+      XtrixDevTest.clearProtection();
+    var enter=function(){loadBoard4().then(function(ok){
+      var opened=false;
+      try{opened=ok&&!!(window.XtrixDevFight&&XtrixDevFight.openBoard4());}
+      catch(e){opened=false;}
+      if(!opened){var b=document.getElementById('board4Btn');
+        if(b)b.innerHTML='BOARD 4 — SERVER VAULT<small>Could not load — tap to retry</small>';}
+    });};
+    if(window.XtrixJackInTransition)window.XtrixJackInTransition(enter,{fast:true});
+    else enter();
+    return true;
+  }
+  function refreshBoard4Gate(){
+    var b=document.getElementById('board4Btn');if(!b)return;
+    var done=board4Unlocked();
+    b.disabled=!done;b.classList.toggle('hidden',!done);
+  }
+  window.refreshBoard4Gate=refreshBoard4Gate;
+  window.XtrixBoard4={unlocked:board4Unlocked,open:openBoard4};
+  var board4B=document.getElementById('board4Btn');
+  if(board4B)board4B.addEventListener('click',openBoard4);
   /* Start-screen records: highest score + fastest time across
      existing save bests. Guest-safe NONE YET, no boards listed. */
   function refreshRecords(){
@@ -198,7 +260,7 @@
   window.refreshRecords=refreshRecords;refreshRecords();
   window.addEventListener('xtrix-save',refreshRecords);
   setInterval(refreshRecords,3000);
-  refreshBoard2Gate();refreshBoard3Gate();
+  refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();
   /* Floor select is developer-only (D.L.): Freed players only */
   function refreshDevSelect(){
     var d=document.getElementById('devFloorSelect');if(!d)return;
@@ -206,7 +268,7 @@
     d.classList.toggle('hidden',!dev);
   }
   refreshDevSelect();setInterval(refreshDevSelect,3000);
-  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();},3000);
+  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();},3000);
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){
