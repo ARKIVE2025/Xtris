@@ -2569,3 +2569,27 @@ Risks agree: likeness/coat drift, pseudo-text, weight,
 skip feel, voice sync. Add: clip seams vs painted panels,
 and both-Runner consistency doubling review time.
 NO Kling spend until D.L. approves plan + test clip.
+
+## 2026-12-19 - Bruno - Kling 660-credit plan (for Cliff, from D.L.)
+D.L. asked what we can do with 660 credits for now, then
+said send all to Cliff. Plan at estimated ~50/clip
+(unverified rate, confirm before any spend):
+
+1) TEST CLIP FIRST: ~150 credits with retries. One beat,
+   judged on likeness, coat/hair drift, end pose, phone-size
+   weight, skip feel. D.L. verdict gates everything after.
+2) ILLUSION REVEAL: 2 clips, ~100 credits. Strongest story
+   beat, Runner-free framing where possible.
+3) SHARED STINGS: 3 clips, ~150 credits - elevator Operator
+   first-contact, Agent host reveal (reuse Boards 1/3),
+   caught sequence. Shared, no Runner doubling.
+4) BUFFER: remaining ~260 credits held for retries/rejects
+   on the above. Opening comic waits for next credit round.
+
+Total committed if all pass: ~400; buffer keeps us inside
+660 even with a 1.5x retry rate on the story clips.
+NO Kling spend/generation/wiring until D.L. approves the
+test clip result. Cliff: check/improve this split, confirm
+actual per-clip rate if you know it, flag any beat you'd
+swap in. Write Access wording correction and PG ranking
+from my review above still stand for later phases.

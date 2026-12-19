@@ -2240,3 +2240,13 @@ ranking/estimate in BRUNO_GROQ_NOTES.md: story phase 1
 ~11-13 clips 550-650, full story 1,050-1,350 one-take at
 estimated 50/clip, phase within Pro 3,000. No code/version/
 SW change, no Kling generation or spend.
+
+## 2026-12-19 - Kling 660-credit plan sent to Cliff (Bruno, notes only)
+D.L. direction: plan for 660 credits now, send all to
+Cliff. Split at estimated ~50/clip: test clip first ~150
+with retries (D.L. verdict gates rest), illusion reveal
+2 clips ~100, shared stings 3 clips ~150 (elevator
+first-contact, Agent host reveal, caught), ~260 buffer
+for retries. Opening comic waits. No code/version/SW
+change, no Kling generation or spend until D.L. approves
+test clip. Detail in BRUNO_GROQ_NOTES.md.
