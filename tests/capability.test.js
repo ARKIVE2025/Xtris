@@ -143,11 +143,16 @@ T('unlock: pass-by, no trap door',g.cls('cap-throw-passby').length===1&&
   g.text().includes('UPLOAD COMPLETE')&&g.cls('cap-beam').length===1&&g.cls('cap-surge').length===1);
 g.btn('BACK TO THE CHAIR').click();
 T('back at the Chair hub',g.box()._cls.has('b2-ship'));
-/* Repeat visit: teaching always open, no re-choosing, no farm. */
-g.B.start('build');g.btn('SKIP').click();teachThrough(g);
-T('repeat visit summary, no second choice',g.cls('cap-ability').length===0&&
+/* Repeat visit (v181): demonstration does not auto-start again -
+   straight to summary, no re-choosing, no farm. Manual replay. */
+g.B.start('build');
+T('repeat visit summary, demo not auto-started',g.cls('cap-ability').length===0&&
   g.text().includes('POINT-BLANK is yours')&&g.text().includes('THROW+ waits after Board 3')&&
-  caps(g).throwPlus===false);
+  caps(g).throwPlus===false&&!!g.btn('↺ REPLAY DEMONSTRATION'));
+g.btn('↺ REPLAY DEMONSTRATION').click();
+T('manual replay shows teaching',g.cls('cap-hide').length===1);
+teachThrough(g);
+T('replay returns to summary',g.text().includes('POINT-BLANK is yours'));
 
 /* Female Runner, reduced motion, SKIP lands on the choice, THROW+. */
 g=make('runnerF',true);
@@ -177,13 +182,13 @@ g=make('runnerM',true,
   {'xtrix-capabilities-v1':JSON.stringify({v:1,throwPlus:false,pointBlank:true,claimed:{1:'pointBlank'}}),
    'xtrix-board2-v1':JSON.stringify({v:1,done:['build'],signal:null})},
   {1:true,3:true});
-g.B.open();g.B.start('build');g.btn('SKIP').click();
+g.B.open();g.B.start('build'); /* demo seen: straight to reward */
 T('board 3 claim is the one that waited',g.text().includes('the one that waited')&&
   !!g.btn('TAKE THROW+ ▶'));
 g.btn('TAKE THROW+ ▶').click();g.btn('CONFIRM — THROW+').click();g.btn('THROW').click();
 T('both yours after board 3',caps(g).throwPlus===true&&caps(g).pointBlank===true&&
   caps(g).claimed[3]==='throwPlus'&&g.text().includes('THROW+ — YOURS'));
-g.btn('BACK TO THE CHAIR').click();g.B.start('build');g.btn('SKIP').click();teachThrough(g);
+g.btn('BACK TO THE CHAIR').click();g.B.start('build');
 T('no third reward',g.text().includes('Both capabilities are yours')&&g.cls('cap-ability').length===0);
 
 /* Boards 1+3 already done on a fresh device: one choice, then the

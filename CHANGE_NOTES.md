@@ -1684,3 +1684,13 @@ Tests v180-pg-flow 22/22, v178 44/44, v179 12/12, board2 78/78,
 capability 68/68, gate-load 24/24, dev-fight 234/234,
 board-visibility 29/29.
 Phone verdict: demo feel, lesson-to-rooftop flow.
+
+## v181 - 2026-12-18 - Demonstrations show once (Bruno)
+D.L.: capability demonstrations should not auto-start every
+visit, only show once. Persisted seen flag (xtrix-cap-demo;
+a claimed capability counts as seen from older builds), visits
+land straight on choice/reward/summary. Manual replay in the
+summary: REPLAY DEMONSTRATION, plus REPLAY XTRIX ARTS DEMO
+after Board 4 (Arts demo already once-only via xtrix-arts-demo).
+Tests v181-demo-once 10/10, capability 70/70, v180 22/22,
+board2 78/78, gate-load 24/24, dev-fight 234/234.

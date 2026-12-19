@@ -2169,3 +2169,9 @@ story auto-moves to demo, Arts claimed there; then a Files/
 Terminal/Code lesson is owed (CAPABILITY locked), finishing it
 auto-jacks to rooftop, no extra button/gate. Cliff: review demo
 beats + lesson gate; phone verdict truth.
+
+## 2026-12-18 - Bruno - v181 demonstrations once (for Cliff)
+Capability hologram demo auto-starts first visit only, seen flag
+persisted, claimed counts as seen; summary has manual REPLAY
+DEMONSTRATION (+ REPLAY XTRIX ARTS DEMO after Board 4). Built on
+v180. Cliff: review; phone verdict truth.

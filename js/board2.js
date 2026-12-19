@@ -713,6 +713,22 @@
     try{return localStorage.getItem('xtrix-arts-demo')==='seen';}
     catch(e){return false;}
   }
+  /* Demonstrations show once (D.L. Dec 18 2026): the capability
+     hologram teaching auto-starts only on the first visit, then
+     the seen flag persists and visits land straight on the
+     choice/reward/summary. Manual replay stays available in the
+     summary. Same rule the Xtrix Arts demo already follows. */
+  function capDemoSeen(st){
+    try{if(localStorage.getItem('xtrix-cap-demo')==='seen')return true;}
+    catch(e){}
+    /* A claimed capability means the demonstration was already
+       watched on an older build - never force it again. */
+    if(st&&st.claimed&&st.claimed[1]){capDemoMarkSeen();return true;}
+    return false;
+  }
+  function capDemoMarkSeen(){
+    try{localStorage.setItem('xtrix-cap-demo','seen');}catch(e){}
+  }
   function capBegin(){
     var st=capStatus();
     if(st.claimed[1])capMarkDone();
@@ -727,6 +743,10 @@
       session.capPhase=artsDemoSeen()?
         (session.capReward==='board1'?'choice':
          session.capReward==='board3'?'claim':'summary'):'artsDemo';
+    }else if(capDemoSeen(st)){
+      session.capIntro=null;
+      session.capPhase=session.capReward==='board1'?'choice':
+        session.capReward==='board3'?'claim':'summary';
     }else session.capPhase='teach';
   }
   /* Demonstration finished: Xtrix Arts loads (claimed here, in the
@@ -760,6 +780,9 @@
     c.style.setProperty('--a',level('build').accent);return c;
   }
   function capAfterTeaching(){
+    capDemoMarkSeen(); /* watched or skipped: never auto-start again */
+    if(session.capReplay){session.capReplay=false;
+      session.capPhase='summary';render();return;}
     session.capPhase=session.capReward==='board1'?'choice':
       session.capReward==='board3'?'claim':'summary';
     render();
@@ -897,9 +920,9 @@
       row.appendChild(capBtn(session.capIdx+1<teach.length?'NEXT ▶':
         session.capReward==='board1'?'THE CHOICE ▶':
         session.capReward==='board3'?'YOUR REWARD ▶':'FINISH ▶','b2-primary',advance));
-      if(session.capReward)
-        row.appendChild(capBtn(session.capReward==='board1'?'SKIP TO CHOICE':'SKIP TO REWARD',
-          'b2-hintbtn',capAfterTeaching));
+      row.appendChild(capBtn(session.capReward?
+        (session.capReward==='board1'?'SKIP TO CHOICE':'SKIP TO REWARD'):
+        'SKIP DEMO','b2-hintbtn',capAfterTeaching));
       card.appendChild(row);main.appendChild(card);
       return;
     }
@@ -1057,6 +1080,13 @@
     if(s2.canClaimFlow)sa.appendChild(capBtn('LEARN XTRIX ARTS ▶','b2-primary',function(){
       if(root.XtrixCapabilities&&root.XtrixCapabilities.claimFlow()){
         capSfx('success');render();}}));
+    sa.appendChild(capBtn('↺ REPLAY DEMONSTRATION','b2-hintbtn',function(){
+      session.capReplay=true;session.capIntro=null;
+      session.capIdx=0;session.capPhase='teach';render();}));
+    if(s2.boards&&s2.boards[4])
+      sa.appendChild(capBtn('↺ REPLAY XTRIX ARTS DEMO','b2-hintbtn',function(){
+        session.pgFlow=false;session.capIntro=null;
+        session.capIdx=0;session.capPhase='artsDemo';render();}));
     sa.appendChild(capBtn('BACK TO THE CHAIR','b2-primary',function(){hub();}));
     sc2.appendChild(sa);main.appendChild(sc2);
   }
