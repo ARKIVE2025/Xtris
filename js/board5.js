@@ -1,4 +1,5 @@
-/* BOARD 5 — RETURN TO PG + ROOFTOP RESCUE (v178, D.L. Dec 18).
+/* BOARD 5 — RETURN TO PG + ROOFTOP RESCUE (v178, D.L. Dec 18;
+   v179 jump frames match the selected coat Runner).
    After Board 4: story travel back to PG (Pleasant Grove) on the
    Ship. Skills are demonstrated like any other skill while the
    ship travels - Xtrix Arts is loaded, not revealed. The player
@@ -139,8 +140,17 @@
      Hold BELIEVE to steady, release to jump the gap. Sprite frames
      coil -> launch -> flight -> landing roll across to the next
      roof, where the phone rings. */
+  function jumpFrames(){
+    var art=root.XTRIX_BOARD5_ART||{};
+    var id=root.XtrixCharacters&&XtrixCharacters.runnerId?
+      XtrixCharacters.runnerId():'runnerM';
+    if(art.jump&&!Array.isArray(art.jump))
+      return art.jump[id]||art.jump.runnerM||[];
+    return art.jump||[];
+  }
   function jump(){
     var art=root.XTRIX_BOARD5_ART||{};
+    var frames=jumpFrames();
     var o=overlay();o.style.justifyContent='flex-start';o.style.padding='0';
     var stage=el('div','');
     stage.style.cssText='position:relative;width:100%;height:100%;overflow:hidden;background:#04140c';
@@ -157,7 +167,7 @@
       'text-shadow:0 2px 10px #000;margin:0';
     stage.appendChild(line);
     var spr=doc.createElement('img');spr.alt='Runner jump';
-    if(art.jump&&art.jump[0])spr.src=art.jump[0];
+    if(frames[0])spr.src=frames[0];
     spr.style.cssText='position:absolute;left:12%;bottom:16%;height:34vh;'+
       'filter:drop-shadow(0 10px 18px rgba(0,0,0,.7))';
     stage.appendChild(spr);
@@ -192,9 +202,9 @@
         var x=12+t*62, y=16+Math.sin(t*Math.PI)*34;
         spr.style.left=x+'%';spr.style.bottom=y+'%';
         spr.style.height=(34-Math.sin(t*Math.PI)*6)+'vh';
-        if(art.jump){
+        if(frames.length){
           var f=t<.18?1:t<.82?2:3;
-          if(spr.src!==art.jump[f])spr.src=art.jump[f];
+          if(frames[f]&&spr.src!==frames[f])spr.src=frames[f];
         }
         if(t<1){root.requestAnimationFrame(anim);return;}
         land();
@@ -225,5 +235,5 @@
     return true;
   }
   root.XtrixBoard5={unlocked:unlocked,start:start,rooftop:rooftop,
-    chairDoor:chairDoor,jump:jump,PANELS:PANELS,DEMO:DEMO};
+    chairDoor:chairDoor,jump:jump,jumpFrames:jumpFrames,PANELS:PANELS,DEMO:DEMO};
 })(typeof window!=="undefined"?window:globalThis);

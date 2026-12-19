@@ -1653,3 +1653,16 @@ Tests v178-board5 45/45, dev-fight 234/234, board2 78/78,
 capability 68/68, gate-load 24/24, v177 20/20, v176 30/30.
 Phone verdict: PG story feel, Chair choice flow, wave difficulty,
 jump hold/feel.
+
+## v179 - 2026-12-18 - Jump sprite matches the Runners (Bruno)
+D.L.: v178 jump sprite was great but did not match the players
+already created. Redone from the existing Runner sprites as
+reference: male coat Runner (short hair, beard, black leather long
+coat, red lining, armored pants/boots) and female coat Runner
+(curly ponytail, same coat/outfit), same painted style/proportions.
+4 frames each coil/launch/flight/landing, magenta-keyed true alpha,
+common canvas so scale holds through the leap. Act 5 jump now uses
+the selected Runner's frames (XtrixCharacters.runnerId, male
+fallback). Tests v179-jump-runners 12/12, v178-board5 45/45,
+dev-fight 234/234, board2 78/78, gate-load 24/24.
+Phone verdict: jump look for both Runners.

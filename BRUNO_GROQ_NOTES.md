@@ -2150,3 +2150,12 @@ Arts if learned), trapped signal, then hold-BELIEVE impossible
 jump sprite across gap, Board 5 complete. Generated ship/rooftop/
 jump art embedded js/board5-art.js (jump true alpha 4 frames).
 Cliff: review wave balance/jump feel; phone verdict truth.
+
+## 2026-12-18 - Bruno - v179 jump matches Runners (for Cliff)
+D.L. catch: v178 jump man did not match our players. New jump
+frames generated from the existing male/female coat Runner sprites
+as reference (same faces/hair/coat red lining/armor), coil/launch/
+flight/landing each, true alpha in js/board5-art.js as
+jump:{runnerM,runnerF}. board5 jumpFrames() picks by selected
+Runner. Built on v178 head 6de62df, rechecked before push.
+Cliff: review both Runners' jump read; phone verdict truth.
