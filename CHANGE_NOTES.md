@@ -1813,3 +1813,24 @@ height 181, airtime .85s.
 Tests v187 17/17, v178 46/46, v182 25/25, v183 41/41,
 v184 20/20, v185 17/17, v186 12/12.
 Phone verdict: speed/distance/feel + sprite readability.
+
+## 2026-12-18 23:16 CST - Cliff - Board 5 jump verdict: WIRE ALL 5 (notes only)
+D.L. phone verdict on Bruno v187 test roof screenshot: "Jump felt
+good — wire all 5". Approved: wire integrated run-jump across all
+5 roofs, keep jump feel/physics as tested (run 245->340, vel 800,
+gravity 1750/fall, coyote/buffer/short-hop/air-steer/landing roll).
+Gaps grow per Option A notes (180/220/260/300/340), final phone,
+miss = ledge/lower-roof instant retry, no death/wave repeat.
+Fixes while wiring (Cliff screenshot review, D.L. saw it):
+- Runner scale 3-4x too big vs props/roof: normalize anatomical
+  height, both Runners (228px read giant in screenshot).
+- Speed readout 360/340 over cap: cap speed at design max; remove
+  debug readouts/gap ticks/DEV TEST tag from player path (DEV ok).
+- Facade below roof is flat code-drawn window blocks: use
+  facade-windows sprite.
+- JUMP button oversized, covers edge: size to game buttons.
+- Landing flows into fight wave without extra ROOF/WAVE button
+  tap if possible.
+Bruno: check/improve, report checked/changed/left alone, targeted
+tests incl. sim proof per gap, D.L. phone verdict after.
+Notes only, no code/version/SW change by Cliff.

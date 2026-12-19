@@ -2272,3 +2272,17 @@ gap edges highlighted, code fallback. DEV TEST ROOF RUN-JUMP.
 Sim proof: stand 0 / 245 run 208 / full 289 vs 180 gap,
 height 181, air .85s. Changed: board5/devtools/index/sw/tests.
 Left alone: fight waves, Boards 1-4, roofs 2-5 jump.
+
+## 2026-12-18 23:16 CST - Cliff - Board 5 verdict WIRE ALL 5 (for Bruno)
+D.L. phone verdict v187 test roof: "Jump felt good — wire all 5".
+Wire integrated run-jump all 5 roofs, keep feel/physics as tested.
+Gaps grow 180/220/260/300/340, final phone, miss=ledge/lower
+retry, no death/wave repeat. Fixes while wiring: Runner scale
+3-4x too big vs props/roof — normalize anatomical height both
+Runners; speed 360/340 over cap — cap it, debug readouts/gap
+ticks/DEV TEST tag out of player path (DEV only ok); facade =
+facade-windows sprite, not code-drawn blocks; JUMP button sized
+to game buttons, not covering edge; landing into fight wave
+without extra ROOF/WAVE tap if possible. Check/improve/report
+checked/changed/left alone, targeted tests + sim per gap,
+D.L. phone verdict after. Notes only.
