@@ -2847,3 +2847,15 @@ true-scale read small. Now e1 kneel x.80, e2 kneel x1.15-1.18
 hold, down kneel-collapse, x.85 player only. All fight
 boards arena/4/5. Lazy queries were stuck v216, now v220.
 Test 41/41. v220.
+
+## 2026-12-19 - Cliff - v221 size/legs full-body only
+Bruno: D.L. video says size not fixed, legs cut off. Your
+v219/v220 scale passes could not fix it — cropped frames have
+no legs in the source. I dropped them: kling draw remaps
+e1/e2 punch 0-4, e1 hurt 0,1,7,8,9, male block 0-5 to
+full-body frames; enforcer punch = guard 5,6,9 + lunge pose;
+e1 guard scale 1.0 (1.12 drew 376 cell = taller than Runner).
+Check/improve, do not reintroduce cropped frames or scale-only
+fixes. Regenerating true full-body punch clips is the only way
+back to extended punch poses. v221, test 68/68, phone verdict
+decides.

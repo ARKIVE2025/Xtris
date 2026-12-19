@@ -2500,3 +2500,29 @@ stuck v216 bumped v220 with displays/SW/queries. Test
 tests/v220-hurt-kneel-scale.test.js 41/41; v206/v207 render
 suites fail only stale version asserts. Phone verdict: hurt/
 juggle/kneel/down size vs Runner on arena/Board 4/Board 5.
+
+## 2026-12-19 - Cliff - v221 size/legs full-body frames only
+D.L. phone video Board 4: "size issue that hasn't been fixed.
+Legs are also cut off in sprites." Chose Cliff fix after lean
+reminder. Audit all 25 Kling sheets (alpha bbox + bottom-row
+width): close-up crops have knees/shins at cell bottom
+(bottom-row alpha 117-224px vs 25-90 real shoes); legs were
+never in frame, scale passes cannot restore them, wide torso
+reads giant. Leg-splice composite tested and rejected (double
+body). Fix: cropped frames DROPPED, kling-frames draw remaps
+to nearest full-body frame same sheet — enforcer1 punch 0-4,
+enforcer2 punch 0-4, enforcer1 hurt 0,1,7,8,9, male
+block-parry 0-5. Enforcer punch = full-body guard 5,6,9 +
+lunge/coil pose around feet (animPose now applied to
+non-staged Kling frames); kick 5-9; e1 hurt/air frame 6 bent
+full-body; kneel/down contact frames kept (e1 2-5 x.80,
+e2 4-7 x1.15-1.18, ~0.65 standing). Scales retuned drawn
+height = Runner standing (e1 guard x1.0 not 1.12). Feet sole
+on cell bottom = floor line, shadow under contact, arena/
+Board 4 234 / Board 5 168 one human height. Preserved v218
+Board 1 horizontal, lanes, music, Board 5 bg, grab/takedown/
+BROKEN. Contact mock inspected at game size. Version/SW/
+queries/lazy v221. Test tests/v221-size-legs.test.js 68/68.
+Phone verdict required: enforcer size vs Runner, legs/feet
+visible punch/kick/hurt/kneel/down arena/Board 4/Board 5.
+Not fixed until D.L. confirms on phone.

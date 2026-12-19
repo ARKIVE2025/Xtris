@@ -1,4 +1,4 @@
-/* Kling character frames (v220 hurt/kneel scale): lazy per-action loader.
+/* Kling character frames (v221 size/legs: full-body frames only): lazy per-action loader.
    Sheets live in assets/kling-frames/*.webp.b64 (base64 WebP,
    5x2 row-major, cell height 360, standing ~340, feet anchor
    bottom-center). Nothing here is precached: a sheet is fetched
@@ -31,14 +31,38 @@
      Per-frame correction so head/torso match the player in every
      action; standing sheets (walk/punch player/staged) already
      ~340 and stay 1. Audit all 25 sheets 2026-12-19. */
+  /* v221 D.L. phone video: size issue not fixed, legs cut off.
+     Audit all 25 sheets (alpha bbox + bottom-row width): the
+     close-up crops have knees/shins at cell bottom (bottom-row
+     alpha 117-224px wide vs 25-90 for real shoes), so no scale
+     pass can restore legs that were never in the frame, and the
+     wide torso reads giant beside the Runner. Cropped frames are
+     DROPPED: draw() remaps them to the nearest full-body frame
+     of the same sheet (legs/feet visible, sole on cell bottom).
+     Dropped: enforcer1 punch 0-4, enforcer2 punch 0-4,
+     enforcer1 hurt 0,1,7,8,9, male block-parry 0-5.
+     Kept full-body: enforcer guard/kick halves, e1 kneel 2-6,
+     e2 hurt/kneel all, male parry 6-9, all Runner sheets.
+     Scales retuned so drawn height matches Runner standing
+     (~340 cell): e1 guard 336x1.0, kick crouch x1.05-1.08,
+     e1 kneel ~0.65 standing, e2 kneel ~0.64. */
+  var REMAP={
+    'enforcer1-punch-kick':[5,5,6,6,9,5,6,7,8,9],
+    'enforcer2-punch-kick':[5,5,6,8,9,5,6,7,8,9],
+    'enforcer1-hurt-broken':[6,6,2,3,4,5,6,6,6,6],
+    'male-block-parry':[6,6,7,7,6,6,6,7,8,9]};
   var SCALE={
-    'enforcer1-punch-kick':[.72,.72,.72,.72,.72,1.12,1.12,1.12,1.12,1.12],
-    'enforcer2-punch-kick':[.78,.78,.78,.78,.78,1.12,1.12,1.12,1.12,1.12],
-    'enforcer1-hurt-broken':[.74,.74,.80,.80,.80,.80,.92,.76,.76,.76],
+    'enforcer1-punch-kick':[1,1,1,1,1.08,1,1,1.08,1.05,1.08],
+    'enforcer2-punch-kick':[1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12,1.12],
+    'enforcer1-hurt-broken':[.85,.85,.80,.80,.80,.80,.85,.85,.85,.85],
     'enforcer2-hurt-broken':[1,1,1,1,1.18,1.18,1.15,1.18,1,1],
-    'male-block-parry':[.75,.75,.75,.75,.75,.75,1.05,1.05,1,1]};
+    'male-block-parry':[1.05,1.05,1.05,1.05,1.05,1.05,1.05,1.05,1,1]};
+  function safeFrame(name,frame){
+    var f=clamp(Math.round(frame||0),0,9),t=REMAP[name];
+    return t?t[f]:f;
+  }
   function scaleFor(name,frame){
-    var t=SCALE[name];return t?t[clamp(Math.round(frame||0),0,9)]:1;
+    var t=SCALE[name];return t?t[safeFrame(name,frame)]:1;
   }
   var cache={};
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -55,7 +79,7 @@
     if(typeof root.fetch!=='function'||typeof root.Image!=='function'){
       entry.failed=true;return entry;
     }
-    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=220')
+    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=221')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
       .then(function(b64){
         var bin=root.atob(b64.replace(/\s+/g,''));
@@ -83,7 +107,7 @@
   function draw(g,name,frame,x,y,h,dir,anchorFrac){
     var e=load(name);
     if(!e||!e.img||!e.img.naturalWidth)return false;
-    var cw=WIDTHS[name],f=clamp(Math.round(frame||0),0,9);
+    var cw=WIDTHS[name],f=safeFrame(name,frame);
     var sc=h/STAND*scaleFor(name,f);
     g.save();
     g.translate(x,y);
@@ -94,7 +118,7 @@
     return true;
   }
   root.XtrixKling={load:load,ready:ready,preload:preload,draw:draw,
-    frameFor:frameFor,widths:WIDTHS,scaleFor:scaleFor};
+    frameFor:frameFor,widths:WIDTHS,scaleFor:scaleFor,safeFrame:safeFrame,remap:REMAP};
   if(typeof module!=='undefined'&&module.exports)
     module.exports=root.XtrixKling;
 })(typeof window!=='undefined'?window:globalThis);

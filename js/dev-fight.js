@@ -1969,7 +1969,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=220';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=221';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1987,7 +1987,7 @@
          of leaving the old fallback skyline up. */
       var loadBgScript=function(retry){
         var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=220'+
+        bsc.src='assets/board5-background/bg-data.js?v=221'+
           (retry?'&retry=1':'');
         bsc.onload=loadBg;
         bsc.onerror=function(){if(!retry)loadBgScript(true);};
@@ -3281,14 +3281,18 @@
         frame:e==='enforcer2'?5:4};
     if(o.mode==='hurt'||o.mode==='thrown'||o.mode==='air')
       return {name:e+'-hurt-broken',anchor:.5,
-        frame:e==='enforcer2'?(o.mode==='air'?2:3):1};
+        frame:e==='enforcer2'?(o.mode==='air'?2:3):6};
     if(o.mode==='windup'||o.mode==='attack'||o.mode==='recover'){
-      /* enforcer2 early punch frames crop: kick frames only */
-      var kick=o.attackName==='kick'||e==='enforcer2';
+      /* v221: punch halves are leg-cropped close-ups, dropped.
+         Punch = full-body guard frames 5,6,9 with lunge pose in
+         drawFighter; kick = full-body 7,8. Legs always visible. */
+      var kick=o.attackName==='kick';
       var pr2=o.mode==='windup'?(o.modeDur?1-o.t/o.modeDur:0)*.4:
         o.mode==='attack'?.4+(o.modeDur?1-o.t/o.modeDur:0)*.4:.85;
+      if(kick)return {name:e+'-punch-kick',anchor:.5,
+        frame:ff(pr2,5,9)};
       return {name:e+'-punch-kick',anchor:.5,
-        frame:ff(pr2,kick?5:0,kick?9:4)};
+        frame:[5,5,6,6,9][Math.min(4,Math.floor(pr2*5))]};
     }
     if(o.moving)
       return {name:e+'-walk',anchor:.5,
@@ -3351,8 +3355,12 @@
          enforcers. Measured cell body 365-421px vs 340 standing,
          so v211 x1.18 drew 296-342 long beside a 234 enforcer.
          x.85 puts downed length at ~standing height. */
+      var kp=(!kf.staged&&!kf.stagedPlayer&&!U.reduced)?
+        animPose(S,o,isPlayer):{x:0,rot:0,scaleY:1};
+      g.translate(o.x+kp.x*o.face,vy-o.z);g.rotate(kp.rot*o.face);
+      g.scale(1,kp.scaleY);
       var kd=root.XtrixKling.draw(g,kf.name,kf.frame,
-        o.x,vy-o.z,h*((isPlayer&&(o.mode==='down'||o.mode==='dead'))?.85:1),
+        0,0,h*((isPlayer&&(o.mode==='down'||o.mode==='dead'))?.85:1),
         o.face,kf.anchor);
       g.restore();
       if(kd){
