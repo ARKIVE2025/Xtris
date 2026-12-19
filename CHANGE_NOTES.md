@@ -2104,3 +2104,20 @@ edge caps thinned. Mock inspected before push.
 Tests v201 11/11, syntax clean, gate unlock untouched.
 Phone verdict: Board 5 all roofs vs target, feet/lip/
 facade, gap landing read, fight readability.
+
+## v202 - 2026-12-19 - Board 3/4 music (Cliff)
+D.L. supplied track, credit jsmaff, Cliff add after lean
+reminder. Built on Bruno v201, preserved. New looping
+track Boards 3+4 only; main CYBERMATRIX elsewhere.
+js/music.js two-track: lazy-load on first gesture/board
+entry, decode once, per-track position kept, switch on
+#board3 visibility / .df-board4 (MutationObserver+poll,
+no board code touched), exit switches back. Mute key,
+Settings toggle, Operator voice duck, hidden pause,
+first-gesture preserved. Track trimmed 0.65s head
+silence, 96kbps stereo 2.41MB, split b64 part1-4 in
+assets/ (not precached; SW runtime-caches). Credit
+jsmaff in DISCLOSURE/CREDITS footer. Index/SW/queries
+v202 together. Tests v202 23/23, gate untouched.
+Phone verdict: Board 3 + 4 new music loops, exit back
+to main track, mute/voice duck still work.

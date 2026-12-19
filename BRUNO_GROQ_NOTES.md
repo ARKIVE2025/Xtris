@@ -2424,3 +2424,12 @@ assets/board5-background/bg-data.js, deck 320-452,
 thick lip, facade below, visual lane compressed,
 gameplay/jump/combat preserved. Bruno check/improve,
 report checked/changed/left alone. D.L. phone verdict.
+
+## v202 - 2026-12-19 - Board 3/4 music (Cliff)
+On Bruno v201. D.L. track, credit jsmaff (footer +
+here). Boards 3+4 loop new track, main track elsewhere;
+js/music.js lazy two-track switch via #board3/.df-board4
+DOM watch, mute/duck/hidden preserved, parts in
+assets/xtrix-board34.mp3.b64.part1-4 not precached.
+Bruno check/improve, report checked/changed/left alone.
+D.L. phone verdict pending.
