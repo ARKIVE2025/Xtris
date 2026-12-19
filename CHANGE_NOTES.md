@@ -1957,3 +1957,12 @@ depth fog, HUD pill. Held design calls: weather/rain, destructible
 props, enemy variants, camera zoom, new sound. Jump physics,
 gaps, scale, waves unchanged. Tests v192 8/8, v188 18/18,
 v191 12/12. Phone verdict: feet/props/gap read.
+
+## v193 - 2026-12-19 - Fight controls all boards (Bruno)
+D.L.: new controls supposed all fighting boards. Arena layout
+rolled to Board 4 + Board 5: flick/double-tap dash (incl lane),
+4 big BLOCK/GRAB/PUNCH/KICK, GRAB->TAKEDOWN glowing when
+BROKEN same spot, no DASH/TAKEDOWN buttons. Board 4 context
+button: HACK hold near terminal, else DECOY xN. Board 5
+traversal JUMP only. Tests v193 7/7, v188 18/18, v191 12/12.
+Phone verdict: Board 4/5 button feel, context hack/decoy.

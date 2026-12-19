@@ -1,0 +1,10 @@
+const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const s=fs.readFileSync('js/dev-fight.js','utf8');
+ok(s.includes('rooftop?[blockBtn,grabBtn,jumpBtn,punchBtn,kickBtn]'),'roof 4+jump');
+ok(s.includes('board4?[contextBtn,blockBtn,grabBtn,punchBtn,kickBtn]'),'board4 4+context');
+ok(s.includes("near?(ha2.aligned?'HACK!':'HACK')"),'context hack');
+ok(s.includes("'DECOY ×'"),'context decoy');
+ok(s.includes('v193 flick dash all boards'),'flick all');
+ok(s.includes('var broken=U.S.flow'),'grab takedown all');
+ok(fs.readFileSync('sw.js','utf8').includes('jack-in-v193'),'sw');
+console.log(`v193 ${n-f}/${n}`);process.exit(f?1:0);

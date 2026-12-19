@@ -2341,3 +2341,7 @@ props human scale w/ shadows, gap caps/chevrons/landing pad,
 facade gap faces, moon/fog/sheen/vignette, HUD pill. Held:
 weather, destructible props, variants, zoom, sound (D.L. calls).
 Check/improve; phone verdict truth.
+
+## 2026-12-19 - Bruno - v193 controls all boards (for Cliff)
+Arena layout now Board 4/5 too. Context=HACK/DECOY Board 4.
+Check/improve; phone verdict truth.
