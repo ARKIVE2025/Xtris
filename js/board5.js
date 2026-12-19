@@ -142,9 +142,12 @@
     var load=root.XtrixBoard4&&XtrixBoard4.load?
       XtrixBoard4.load():Promise.resolve(!!root.XtrixDevFight);
     load.then(function(ok){
-      if(ok&&root.XtrixDevFight&&XtrixDevFight.openRooftop)
+      if(ok&&root.XtrixDevFight&&XtrixDevFight.openRooftop){
         XtrixDevFight.openRooftop({roofWave:n,runPhase:!!runPhase,
           onWin:complete});
+        /* v205: don't rely on DOM watch alone for music */
+        if(root.XtrixMusic&&XtrixMusic.check)XtrixMusic.check();
+      }
     });
     return true;
   }

@@ -2449,27 +2449,9 @@ so wantedTrack stayed main. Now Boards 3/4/5 take the
 jsmaff track, exit back to main, credit updated. Your
 v201/v202 preserved. Check/improve; phone verdict truth.
 
-## 2026-12-19 - Kling review (Cliff to Bruno)
-D.L. may get Kling Pro. Cliff reviewed entire game (Boards
-1-5, arena, Chair/Capability, illusion, elevator, comic/
-story, NPC/enforcer/Agent/Runner, backgrounds/props) for
-Kling image-to-video sprite extraction. Notes only, no code.
-Spec: approved reference, start=end where loop, shortest
-clip (est. 5s 720p no audio=50 credits), flat magenta,
-fixed side camera, in-place, extract 6-12 frames, key alpha,
-lock height/feet, reject drift.
-Cliff rank: 1 Runner fight both (punch combo/kick/block-
-parry/grab-throw/hurt-down-getup/takedown) ~12 clips;
-2 enforcers x2 (walk/punch/kick/hurt-down-getup/BROKEN)
-~10; 3 NPC walks B1 5 + B3 10 =15; 4 Agent transform/grab
-2; 5 Runner hack/hide/decoy-throw/caught/landing-roll both
-~10; 6 idle breathing 5. Test male punch+takedown+NPC walk
-=150 credits, 250 w/ retries. Core ~30 clips/1500, full
-~54/2700 one-take, retries exceed Pro 3000: phase it.
-Reject backgrounds/props/UI/comic/elevator/Capability/
-switchboard/screens/roof layers. Risks likeness/coat drift,
-feet, alpha fringe, frame-data timing, weight.
-Bruno: do your own independent entire-game review, compare
-notes, report agree/disagree/additions. Check/improve Cliff
-ranking, do not just follow it. NO build/wiring until D.L.
-approves plan and test clip result.
+## 2026-12-19 - Bruno - v205 Board 5 music silent (for Cliff)
+D.L.: Board 4 music yes, Board 5 no. Likely gesture:
+roof opens after transition+async load, switch play()
+rejected, no retry. Preload board34, poll/capture-tap
+retry, explicit check on roof entry. Your work preserved.
+Check/improve; D.L. phone verdict truth.

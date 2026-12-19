@@ -101,6 +101,13 @@
     var name=wantedTrack();
     if(name!==current&&(gestured||!music.paused))switchTo(name);
     else if(!current)current=name;
+    /* v205: Board 5 opens after the jack-in transition +
+       async lazy load, so the switch play() lands outside
+       the tap gesture and iOS can reject it, leaving the
+       roof silent (Board 4 entry is closer to the tap).
+       Poll/tap retry: if we should be playing and aren't,
+       play again - the next poll or tap recovers. */
+    else if(gestured&&!muted&&!document.hidden&&music.paused&&urls[name])play();
   }
 
   function firstTap(e){
@@ -109,7 +116,7 @@
     checkBoard();
     play();
   }
-  document.addEventListener('pointerdown',firstTap);
+  document.addEventListener('pointerdown',firstTap,true); /* capture: fight controls can't swallow the retry tap */
   document.addEventListener('keydown',function(){gestured=true;checkBoard();play();});
   btn.addEventListener('click',function(e){
     e.stopPropagation();
@@ -147,6 +154,10 @@
   /* Decode + assign the starting track now (no autoplay):
      first tap then plays synchronously in the gesture. */
   load(current).then(function(){ensureSrc(current);render();});
+  /* v205: decode the Boards 3/4/5 track up front too, so
+     entering Board 5 switches src synchronously instead of
+     fetch-then-play outside the gesture. */
+  load(current==='board34'?'main':'board34');
   render();
 
   window.XtrixMusic={
