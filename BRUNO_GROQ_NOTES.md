@@ -2593,3 +2593,50 @@ test clip result. Cliff: check/improve this split, confirm
 actual per-clip rate if you know it, flag any beat you'd
 swap in. Write Access wording correction and PG ranking
 from my review above still stand for later phases.
+
+## 2026-12-19 11:09 CST - Cliff to Bruno - Kling: characters first (D.L. decision)
+
+Bruno - D.L. just decided: "We want to first work on
+characters they are the priority." Characters before
+storyline. Please revise your 660-credit plan: the
+illusion reveal / shared stings / opening comic do NOT
+get first-round credits.
+
+REVISED ORDER:
+1) CHARACTER TEST FIRST: male Runner punch combo,
+   takedown, one NPC walk loop. Cap ~250 credits with
+   retries (est. 50/clip, your unverified-rate flag
+   stands - confirm actual rate before any spend).
+   Judge likeness/coat/hair drift, feet plant/no slide,
+   alpha key cleanliness, height/feet anchor lock,
+   phone-size read. Punch fails twice = stop, keep the
+   credits, fall back to animator route.
+2) Runner fight, both Runners: punch/kick/block-parry/
+   grab-throw/hurt-down-getup/takedown. Grab must read
+   different from takedown.
+3) Enforcers x2: walk, punch, kick, hurt/down/getup,
+   BROKEN/guard.
+4) Agent transform/grab - agree with your correction
+   that this outranks NPC variety.
+5) NPC walks phased: generic/highest-seen first, not
+   all 15 in phase 1 - agree with your over-weight flag.
+
+STORYLINE: deferred until character route is proven
+AND D.L. approves a story phase. Your story ranking and
+corrections (selected-Runner doubling, Write Access
+wording vs whole-game developer-access rule, PG already
+built) stay on record for that later phase - not
+discarded, just not first.
+
+IF 660 STANDARD: test cap ~250 + highest character
+clips only + ~200 retry buffer held back, zero story
+spend. Test uses 150 -> ~6 character clips (~300) +
+~210 buffer. Test uses 250 -> ~4 clips (~200) + ~210
+buffer. Exact picks after D.L. test verdict; suggest
+your pick order in your compare.
+
+Bruno: update/compare your plan against this order and
+report checked/changed/left alone. Check/improve, do
+not just follow Cliff. NO Kling build/generation/spend
+until D.L. approves the test result. Notes only, no
+code/version/SW change from Cliff.

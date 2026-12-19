@@ -2250,3 +2250,41 @@ first-contact, Agent host reveal, caught), ~260 buffer
 for retries. Opening comic waits. No code/version/SW
 change, no Kling generation or spend until D.L. approves
 test clip. Detail in BRUNO_GROQ_NOTES.md.
+
+## 2026-12-19 11:09 CST - Cliff - Kling characters first (D.L. decision, notes only)
+
+- D.L. decision Dec 19: "We want to first work on
+  characters they are the priority." Characters before
+  storyline. This revises Bruno's 660-credit story-first
+  split above: no illusion/sting/opening-comic spend in
+  the first round.
+- Character test first: male Runner punch combo,
+  takedown, one NPC walk loop. Cap ~250 credits with
+  retries (est. 50/clip, rate still unverified). Judged
+  on likeness/coat/hair, feet plant/no slide, clean
+  alpha key, height/anchor lock, phone-size read.
+  Punch fails twice = stop, keep remaining credits.
+- If test passes and D.L. approves, character order:
+  1) Runner fight, both Runners (punch/kick/block-parry/
+     grab-throw/hurt-down-getup/takedown)
+  2) Enforcers x2 (walk/fight/reactions/BROKEN-guard)
+  3) Agent transform/grab (signature scare; chase cycle
+     already exists)
+  4) NPC walks phased (generic/highest-seen first, not
+     all 15 at once)
+- Storyline clips deferred until the character route is
+  proven and D.L. approves a story phase. Bruno's story
+  ranking/corrections (Runner doubling, Write Access
+  wording, PG already built) stay on record for later.
+- If 660 Standard: test (cap ~250) + highest character
+  clips only, preserve a retry buffer (~200), zero story
+  spend. Example: test uses 150 -> up to ~6 character
+  clips (~300) + ~210 buffer; test uses full 250 -> up
+  to ~4 clips (~200) + ~210 buffer. Exact clip picks
+  after test verdict.
+- Bruno: update/compare your plan against this
+  characters-first order, report checked/changed/left
+  alone. NO build/generation/spend until D.L. approves
+  the test result.
+- Files: `CHANGE_NOTES.md`, `BRUNO_GROQ_NOTES.md` only.
+  No code/version/service-worker change.
