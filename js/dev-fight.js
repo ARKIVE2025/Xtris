@@ -1224,6 +1224,7 @@
     p.blockT=Math.max(0,p.blockT-dt);
     p.dashCd=Math.max(0,p.dashCd-dt);
     p.parryT=Math.max(0,(p.parryT||0)-dt);
+    p.landT=Math.max(0,(p.landT||0)-dt);
     p.flowPoseT=Math.max(0,(p.flowPoseT||0)-dt);
     if(S.flow&&p.structure>0){
       p.structureT+=dt;
@@ -1340,7 +1341,7 @@
       }else if(p.z<=0){
         var wasRun=S.rooftop&&S.roof&&S.roof.phase==='run';
         p.z=0;p.vz=0;p.attack=null;p.mode='free';
-        ev(S,'land',p.x,p.y);
+        ev(S,'land',p.x,p.y);p.landT=.45; /* v206 landing-roll visual */
         if(wasRun&&p.x>=roofNext(S)-ROOF.ledgeTol){
           if(p.x<roofNext(S))p.x=roofNext(S)+24;
           S.roof.seg++;S.roof.runSpeed=ROOF.runStart;
@@ -1943,6 +1944,18 @@
       lastTap:{left:0,right:0,up:0,down:0}};
     if(!U.S){playerMode=false;return false;}
     U.roofImgs={};
+    /* v206 Kling sheets: lazy per board/action, never precached.
+       Only the selected Runner + enforcers (+Agent) for this board. */
+    if(root.XtrixKling){
+      var kg=S.artRunner==='runnerF'?'female':'male';
+      var klist=[kg+'-punch',kg+'-kick',kg+'-block-parry',
+        kg+'-grab-throw',kg+'-takedown',kg+'-hurt-down-getup',
+        kg+'-landing-roll','enforcer1-punch-kick','enforcer1-hurt-broken',
+        'enforcer1-walk','enforcer2-punch-kick','enforcer2-hurt-broken',
+        'enforcer2-walk','agent-transform','agent-grab'];
+      if(kg==='male')klist.push('male-hurt-reaction');
+      root.XtrixKling.preload(klist);
+    }
     if(rooftop){
       var loadRoof=function(data){
         if(!data)return;
@@ -1950,22 +1963,16 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=201';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=206';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
         if(!root.XTRIX_BOARD5_BG)return;
-        U.roofBg={};
-        if(typeof root.XTRIX_BOARD5_BG==='string'){
-          var bim=new root.Image();bim.src=root.XTRIX_BOARD5_BG;
-          U.roofBg.sky=bim;U.roofBgImg=bim;return;}
-        Object.keys(root.XTRIX_BOARD5_BG).forEach(function(k){
-          var im=new root.Image();im.src=root.XTRIX_BOARD5_BG[k];
-          U.roofBg[k]=im;});
-        U.roofBgImg=U.roofBg.sky;};
+        var bim=new root.Image();bim.src=root.XTRIX_BOARD5_BG;
+        U.roofBgImg=bim;};
       if(root.XTRIX_BOARD5_BG)loadBg();
       else{var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=201';
+        bsc.src='assets/board5-background/bg-data.js?v=206';
         bsc.onload=loadBg;doc.head.appendChild(bsc);}
     }
     if(root.XtrixSfx&&root.XtrixSfx.preloadFight)
@@ -3185,12 +3192,74 @@
       a.rot=Math.sin(S.time*1.2+o.x)*0.008;}
     return a;
   }
+  /* v206 Kling frame selection. Returns {name,frame,anchor,staged}
+     or null to keep existing art. staged = sheet contains the
+     opponent too, so renderFrame suppresses that enemy's body. */
+  function klingFor(S,o,isPlayer){
+    if(!root.XtrixKling)return null;
+    var K=root.XtrixKling,ff=K.frameFor;
+    if(isPlayer){
+      var g=S.artRunner==='runnerF'?'female':'male';
+      if(o.mode==='takedown')
+        return {name:g+'-takedown',frame:ff(1-o.t/.72),anchor:.34,staged:true};
+      if(o.mode==='holding'||o.mode==='throw')
+        return {name:g+'-grab-throw',anchor:.34,staged:true,
+          frame:ff(o.mode==='throw'?1-o.t/.36:.45)};
+      if(o.mode==='attack'&&o.attack){
+        var pr=o.attack.dur?(o.attack.t||0)/o.attack.dur:0;
+        if(o.pose==='kick'||o.pose==='sweep'||o.pose==='jumpKick')
+          return {name:g+'-kick',frame:ff(pr),anchor:.5};
+        return {name:g+'-punch',frame:ff(pr),anchor:.5};
+      }
+      if(o.flowPose==='parry'&&o.flowPoseT>0)
+        return g==='female'
+          ?{name:'female-block-parry',frame:ff(1-o.flowPoseT/.35),anchor:.62,staged:true}
+          :{name:'male-block-parry',frame:ff(1-o.flowPoseT/.35),anchor:.5};
+      if(o.blocking)
+        return {name:g+'-block-parry',frame:2,anchor:g==='female'?.62:.5,
+          staged:g==='female'};
+      if(o.mode==='down')
+        return {name:g+'-hurt-down-getup',anchor:.5,
+          frame:ff(clamp(1-o.t/.85,0,1),g==='male'?2:0,5)};
+      if(o.mode==='getup')
+        return {name:g+'-hurt-down-getup',anchor:.5,
+          frame:ff(clamp(1-o.t/.38,0,1),5,9)};
+      if(o.mode==='hurt'&&g==='male')
+        return {name:'male-hurt-reaction',frame:ff(1-o.t/.30,2,9),anchor:.5};
+      if(o.landT>0&&o.mode==='free')
+        return {name:g+'-landing-roll',anchor:.5,
+          frame:ff(1-o.landT/.45,g==='male'?2:0,9)};
+      return null;
+    }
+    if(o.kind==='agent'){
+      if(o.mode==='attack'&&S.artRunner!=='runnerF')
+        return {name:'agent-grab',anchor:.36,stagedPlayer:true,
+          frame:ff(o.modeDur?1-o.t/o.modeDur:0)};
+      return null;
+    }
+    var e=o.kind==='enforcer2'?'enforcer2':'enforcer1';
+    if(o.mode==='broken')
+      return {name:e+'-hurt-broken',anchor:.5,
+        frame:ff(clamp(1-o.t/2.2,0,1),0,9)};
+    if(o.mode==='down'||o.mode==='dead')
+      return {name:e+'-hurt-broken',anchor:.5,frame:9};
+    if(o.mode==='hurt'||o.mode==='thrown'||o.mode==='air')
+      return {name:e+'-hurt-broken',anchor:.5,frame:3};
+    if(o.mode==='windup'||o.mode==='attack'||o.mode==='recover'){
+      /* enforcer2 early punch frames crop: kick frames only */
+      var kick=o.attackName==='kick'||e==='enforcer2';
+      var pr2=o.mode==='windup'?(o.modeDur?1-o.t/o.modeDur:0)*.4:
+        o.mode==='attack'?.4+(o.modeDur?1-o.t/o.modeDur:0)*.4:.85;
+      return {name:e+'-punch-kick',anchor:.5,
+        frame:ff(pr2,kick?5:0,kick?9:4)};
+    }
+    if(o.moving)
+      return {name:e+'-walk',anchor:.5,
+        frame:Math.floor(Math.abs(o.x)/26)%10};
+    return null;
+  }
   function drawFighter(g,U,o,isPlayer){
     var S=U.S;
-    /* v201 visual lane compression on rooftop: gameplay lane
-       348-492 draws at 348-437 so deck lip + facade show below
-       the feet like D.L. target. Hits/lane rules unchanged. */
-    var vy=S.rooftop?348+(o.y-348)*.62:o.y;
     /* v190 scale (D.L. screenshot): Board 5 fighters at Board 1/3
        human height ~180 stage px (Runner 180, enforcer 172,
        heavy 176), feet/shadow on the roof lane. Arena/Board 4
@@ -3202,7 +3271,7 @@
     /* shadow stays on the floor while the body is in the air */
     g.fillStyle='rgba(0,0,0,'+clamp(.5-o.z/420,.14,.5)+')';
     g.beginPath();
-    g.ellipse(o.x,vy+5,(o.pose==='down'?74:38)*depthScale(o.y),
+    g.ellipse(o.x,o.y+5,(o.pose==='down'?74:38)*depthScale(o.y),
       8*depthScale(o.y),0,0,7);
     g.fill();
     if(!isPlayer&&o.mode==='windup'){
@@ -3214,18 +3283,54 @@
       g.strokeStyle=commit?'rgba(255,90,70,.95)':'rgba(255,179,64,.9)';
       g.lineWidth=2.5+left*2;
       g.beginPath();
-      g.ellipse(o.x,vy+5,26+left*30,7+left*6,0,0,7);g.stroke();
+      g.ellipse(o.x,o.y+5,26+left*30,7+left*6,0,0,7);g.stroke();
       if(commit){ /* body halo sells the same beat in the air */
         g.fillStyle='rgba(255,90,70,.18)';
         g.beginPath();
-        g.ellipse(o.x,vy-h*.5,42,h*.5,0,0,7);g.fill();
+        g.ellipse(o.x,o.y-h*.5,42,h*.5,0,0,7);g.fill();
       }
+    }
+    if(U.stagedSkip&&U.stagedSkip.indexOf(o)>=0){
+      /* opponent is inside the staged Kling sheet; shadow only */
+      g.restore();return;
     }
     var bob=0;
     if(!U.reduced&&o.moving)bob=Math.abs(Math.sin(o.x*.055+o.y*.01))*5;
     else if(!U.reduced&&o.pose==='idle')bob=Math.sin(S.time*2.4+o.x)*1.6;
     if(isPlayer&&o.invuln>0&&o.mode!=='down'&&!U.reduced&&
       Math.floor(S.time*13)%2)g.globalAlpha*=.55;
+    /* v206 Kling action frames take precedence when decoded;
+       until then (or on failure) existing art below is untouched. */
+    var kf=klingFor(S,o,isPlayer);
+    if(kf&&root.XtrixKling.ready(kf.name)){
+      g.save();
+      g.shadowColor=isPlayer?'rgba(70,255,170,.35)':'rgba(255,90,70,.30)';
+      g.shadowBlur=10;
+      var kd=root.XtrixKling.draw(g,kf.name,kf.frame,
+        o.x,o.y-o.z,h,o.face,kf.anchor);
+      g.restore();
+      if(kd){
+        if(!isPlayer&&o.mode!=='dead'){
+          var kw=66*depthScale(o.y),ktop=o.y-o.z-h-16;
+          g.save();
+          g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-kw/2-1,ktop-1,kw+2,9);
+          g.fillStyle=o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
+          g.fillRect(o.x-kw/2,ktop,kw*clamp(o.hp/o.maxHp,0,1),7);
+          if(S.flow&&o.kind!=='agent'){
+            g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-kw/2-1,ktop+8,kw+2,7);
+            g.fillStyle=o.mode==='broken'?'#ffd24a':'#37e0ff';
+            g.fillRect(o.x-kw/2,ktop+9,kw*clamp((o.structure||0)/(o.structureMax||100),0,1),5);
+            if(o.mode==='broken'){
+              g.font='700 17px Rajdhani,system-ui,sans-serif';
+              g.textAlign='center';g.fillStyle='#ffd24a';
+              g.fillText('BROKEN \u2014 TAKEDOWN',o.x,ktop-10);
+            }
+          }
+          g.restore();
+        }
+        g.restore();return;
+      }
+    }
     /* Board 4: D.L. kick/hack/idle sprites; variants in code -
        down-pummel=sweep, kick with enemy behind=back-kick,
        close kick=knee. Female crouch-rack missing -> hologram. */
@@ -3243,7 +3348,7 @@
           behind?'back-kick':close?'knee':'high-kick');
       }
       if(bk){var ba=U.reduced?{x:0,rot:0,scaleY:1}:animPose(S,o,true);
-        g.save();g.translate(o.x+ba.x*o.face,vy-o.z-bob);
+        g.save();g.translate(o.x+ba.x*o.face,o.y-o.z-bob);
         g.rotate(ba.rot*o.face);g.scale(1,ba.scaleY);
         var drew=drawB4(g,bk,0,0,
           o.pose==='kick'&&bk.indexOf('sweep')>=0?h*.55:h,o.face<0);
@@ -3265,7 +3370,7 @@
     var img=art&&art.entry.src?
       cachedImg(art.who,art.pose,art.entry.src):null;
     var ap2=U.reduced?{x:0,rot:0,scaleY:1}:animPose(S,o,isPlayer);
-    g.translate(o.x+ap2.x*o.face,vy-o.z-bob);
+    g.translate(o.x+ap2.x*o.face,o.y-o.z-bob);
     g.rotate(ap2.rot*o.face);g.scale(o.face,ap2.scaleY);
     if(img&&img.complete&&img.naturalWidth){
       var base=art.idle.ay||art.entry.ay||img.naturalHeight;
@@ -3289,7 +3394,7 @@
     }
     g.restore();
     if(!isPlayer&&o.mode!=='dead'){
-      var w=66*depthScale(o.y),top=vy-o.z-h-16;
+      var w=66*depthScale(o.y),top=o.y-o.z-h-16;
       g.save();
       g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-w/2-1,top-1,w+2,9);
       g.fillStyle=o.kind==='agent'?'#ff3b30':
@@ -3311,7 +3416,7 @@
           /* ground ring at the feet (static under reduced motion) */
           var rp=U.reduced?46:46+Math.sin(S.time*9)*7;
           g.strokeStyle='rgba(255,210,74,.9)';g.lineWidth=3;
-          g.beginPath();g.ellipse(o.x,vy+6,rp,rp*.30,0,0,7);
+          g.beginPath();g.ellipse(o.x,o.y+6,rp,rp*.30,0,0,7);
           g.stroke();
         }
       }
@@ -3328,7 +3433,7 @@
     /* v199 repair: v192 scene replaced drawArena/Vault/Fighter and
        used undefined V, so render threw and players stayed on the
        cached old build (no new background). Geometry per v192/195. */
-    var V={deckTop:320,deckBot:452,parapetTop:288,propBase:356,
+    var V={deckTop:332,deckBot:504,parapetTop:296,propBase:360,
       acH:140,ventH:124,cratesH:120,towerH:318,antennaH:330};
     /* v196 background: painted skyline matching D.L. demo image
        (dense green towers, teal fog, red beacons, bridge) as a
@@ -3383,7 +3488,7 @@
     }
     /* mid layer 0.48: dark tower silhouettes + lit windows +
        red beacons, deterministic, bases behind the parapet */
-    (function(){if(bim&&bim.complete&&bim.naturalWidth)return;
+    (function(){
       var par=.48,span=2600;
       var base=Math.floor((U.cam*par)/span)*span;
       for(var rep=-1;rep<3;rep++){
@@ -3421,17 +3526,7 @@
       g.fillStyle='rgba(0,0,0,.5)';g.beginPath();
       g.ellipse(x,V.propBase+4,w,9,0,0,7);g.fill();}
     function facadeFace(x,w,top){
-      /* v201 painted facade below lip/gap faces, mirrored tile */
-      var fim=U.roofBg&&U.roofBg.facade;
-      if(fim&&fim.complete&&fim.naturalWidth&&w>40){
-        g.save();g.beginPath();g.rect(x,top,w,ARENA.h-top);g.clip();
-        for(var fx=x,fi=0;fx<x+w;fx+=850,fi++){
-          if(fi%2){g.save();g.translate(fx+850,0);g.scale(-1,1);
-            g.drawImage(fim,0,top-160,850,474);g.restore();}
-          else g.drawImage(fim,fx,top-160,850,474);}
-        g.restore();
-        g.fillStyle='rgba(2,10,7,.25)';g.fillRect(x,top,w,ARENA.h-top);
-        return;}
+      /* building side below a roof edge: dark mass + lit windows */
       g.fillStyle='#04120c';g.fillRect(x,top,w,ARENA.h-top);
       g.fillStyle='rgba(255,210,120,.75)';
       for(var wy=top+18;wy<ARENA.h-10;wy+=26)
@@ -3475,23 +3570,7 @@
       dg.addColorStop(0,'#2b3a35');dg.addColorStop(.45,'#1d2b26');
       dg.addColorStop(1,'#111b17');
       g.fillStyle=dg;g.fillRect(sx0,V.deckTop,sx1-sx0,V.deckBot-V.deckTop);
-      var dim=U.roofBg&&U.roofBg.deck;
-      if(dim&&dim.complete&&dim.naturalWidth){
-        /* v201 wet painted roof, entire ground, mirrored tile */
-        g.save();g.beginPath();
-        g.rect(sx0,V.deckTop,sx1-sx0,V.deckBot-V.deckTop);g.clip();
-        for(var stx=sx0,di=0;stx<sx1;stx+=850,di++){
-          if(di%2){g.save();g.translate(stx+850,0);g.scale(-1,1);
-            g.drawImage(dim,0,V.deckTop,850,V.deckBot-V.deckTop);g.restore();}
-          else g.drawImage(dim,stx,V.deckTop,850,V.deckBot-V.deckTop);}
-        g.restore();
-        var dshade=g.createLinearGradient(0,V.deckTop,0,V.deckBot);
-        dshade.addColorStop(0,'rgba(2,12,8,.38)');
-        dshade.addColorStop(.5,'rgba(2,12,8,0)');
-        dshade.addColorStop(1,'rgba(2,12,8,.30)');
-        g.fillStyle=dshade;
-        g.fillRect(sx0,V.deckTop,sx1-sx0,V.deckBot-V.deckTop);
-      }else if(RI['roof-slab-mid']&&RI['roof-slab-mid'].complete){
+      if(RI['roof-slab-mid']&&RI['roof-slab-mid'].complete){
         g.save();g.globalAlpha=.5;
         for(var stx=sx0;stx<sx1;stx+=560)
           g.drawImage(RI['roof-slab-mid'],0,18,900,150,
@@ -3504,7 +3583,7 @@
         g.fillStyle=gi%3?'rgba(200,230,210,.10)':'rgba(0,0,0,.30)';
         g.fillRect(gx2,gy2,2.4,1.6);}
       g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;
-      [356,388,420,452].forEach(function(ly){
+      [368,404,446,504].forEach(function(ly){
         g.beginPath();g.moveTo(sx0,ly);g.lineTo(sx1,ly);g.stroke();});
       g.strokeStyle='rgba(0,0,0,.35)';
       for(var vx=sx0+160;vx<sx1;vx+=320){
@@ -3523,11 +3602,10 @@
         g.fillStyle=wg;g.fillRect(wx2,V.deckTop+26,7,V.deckBot-V.deckTop-26);}
       g.fillStyle='rgba(190,255,225,.10)';
       g.fillRect(sx0,V.deckBot-46,sx1-sx0,3);
-      /* thick front lip + painted facade below it (target) */
+      /* front lip + facade below it */
+      g.fillStyle='rgba(170,255,205,.5)';
+      g.fillRect(sx0,V.deckBot-3,sx1-sx0,3);
       facadeFace(sx0,sx1-sx0,V.deckBot);
-      g.fillStyle='#0a1712';g.fillRect(sx0,V.deckBot-6,sx1-sx0,10);
-      g.fillStyle='rgba(170,255,205,.55)';
-      g.fillRect(sx0,V.deckBot-6,sx1-sx0,2);
       /* tower/antenna stand ON the roof, larger (Cliff/D.L.) */
       propShadow(sx0+1450,86);
       if(si%2===0)roofImg('roof-water-tower',sx0+1450,V.propBase,V.towerH);
@@ -3558,9 +3636,9 @@
         var run=S.roof&&S.roof.phase==='run'&&S.roof.seg===si;
         var pulse=run?.65+.35*Math.sin(S.time*7):.8;
         g.fillStyle='rgba(255,210,74,'+pulse+')';
-        g.fillRect(sx1-4,V.deckTop-2,4,V.deckBot-V.deckTop+2);
+        g.fillRect(sx1-6,V.deckTop-4,6,V.deckBot-V.deckTop+4);
         g.fillStyle='rgba(55,224,255,'+pulse+')';
-        g.fillRect(nx,V.deckTop-2,4,V.deckBot-V.deckTop+2);
+        g.fillRect(nx,V.deckTop-4,6,V.deckBot-V.deckTop+4);
         g.fillStyle='rgba(255,210,74,.9)';
         for(var ch=0;ch<3;ch++){
           var cx=sx1-58+ch*20,cy=V.deckBot-26;
@@ -3568,7 +3646,7 @@
           g.lineTo(cx,cy+18);g.lineTo(cx+5,cy+9);g.closePath();g.fill();}
         /* landing pad marker on the next roof */
         g.strokeStyle='rgba(55,224,255,'+pulse+')';g.lineWidth=3;
-        g.beginPath();g.ellipse(nx+92,438,58,13,0,0,7);g.stroke();
+        g.beginPath();g.ellipse(nx+92,452,58,15,0,0,7);g.stroke();
         gapMarks.push({sx1:sx1,nx:nx,pulse:pulse});
         if(run){
           g.font='700 17px "Share Tech Mono",monospace';
@@ -3580,20 +3658,20 @@
     /* gap caps/pad redrawn last so next roof deck cannot paint over */
     gapMarks.forEach(function(m){
       g.fillStyle='rgba(255,210,74,'+m.pulse+')';
-      g.fillRect(m.sx1-4,V.deckTop-2,4,V.deckBot-V.deckTop+2);
+      g.fillRect(m.sx1-6,V.deckTop-4,6,V.deckBot-V.deckTop+4);
       g.fillStyle='rgba(55,224,255,'+m.pulse+')';
-      g.fillRect(m.nx,V.deckTop-2,4,V.deckBot-V.deckTop+2);
+      g.fillRect(m.nx,V.deckTop-4,6,V.deckBot-V.deckTop+4);
       g.strokeStyle='rgba(55,224,255,'+m.pulse+')';g.lineWidth=3;
-      g.beginPath();g.ellipse(m.nx+92,438,58,13,0,0,7);g.stroke();});
+      g.beginPath();g.ellipse(m.nx+92,452,58,15,0,0,7);g.stroke();});
     if(ROOF.phoneX>U.cam-80&&ROOF.phoneX<U.cam+U.viewW+80){
       var pp=.6+.4*Math.sin(S.time*6);
       g.save();g.strokeStyle='rgba(255,210,74,'+(.4+.5*pp)+')';
       g.lineWidth=3;g.beginPath();
-      g.ellipse(ROOF.phoneX,438,44+pp*10,16+pp*4,0,0,7);g.stroke();
+      g.ellipse(ROOF.phoneX,452,44+pp*10,16+pp*4,0,0,7);g.stroke();
       g.fillStyle='#ffd24a';g.font='700 15px "Share Tech Mono",monospace';
       g.textAlign='center';g.fillText('PHONE',ROOF.phoneX,300);
       g.restore();}
-    var tx=ROOF.trappedX,ty=438,pulse2=.6+.4*Math.sin(S.time*4);
+    var tx=ROOF.trappedX,ty=452,pulse2=.6+.4*Math.sin(S.time*4);
     g.save();
     g.strokeStyle='rgba(55,224,255,'+(.5*pulse2+.3)+')';g.lineWidth=2;
     for(var i=0;i<3;i++){g.beginPath();
@@ -3662,6 +3740,29 @@
         g.textAlign='center';g.fillStyle='#ffd24a';
         g.fillText('BATON — GRAB',pr.x,pr.y-34);
       }
+    });
+    /* v206 staged Kling sheets contain the opponent: suppress
+       that enemy's own body (and the player for Agent grab). */
+    U.stagedSkip=[];
+    var pkf=klingFor(S,S.player,true);
+    if(pkf&&pkf.staged&&root.XtrixKling&&root.XtrixKling.ready(pkf.name)){
+      var tgt=null,bd=1e9;
+      S.enemies.forEach(function(e){
+        if(e.mode==='dead')return;
+        var want=S.player.mode==='takedown'?e.mode==='broken':
+          S.player.mode==='holding'||S.player.mode==='throw'?
+            (e.mode==='held'||Math.abs(e.x-S.player.x)<170):
+            (e.mode==='windup'||e.mode==='attack');
+        if(!want)return;
+        var d=Math.abs(e.x-S.player.x);
+        if(d<bd){bd=d;tgt=e;}
+      });
+      if(tgt)U.stagedSkip.push(tgt);
+    }
+    S.enemies.forEach(function(e){
+      var ekf=klingFor(S,e,false);
+      if(ekf&&ekf.stagedPlayer&&root.XtrixKling&&
+         root.XtrixKling.ready(ekf.name))U.stagedSkip.push(S.player);
     });
     S.enemies.map(function(e){return {o:e,p:false};})
       .concat([{o:S.player,p:true}])

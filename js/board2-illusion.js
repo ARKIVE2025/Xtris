@@ -1208,13 +1208,22 @@
     var cam=Math.max(0,Math.min(S.world-GW,P.x-GW/2));
     if(S.code.on)drawCodeField(gx,S,V,cam,t);else drawOffice(gx,S,V,cam,t);
     var BACK=FLOOR+4,GROUND=FLOOR+14;
+    /* v206 Kling illusion reveal: staged three-character sheet
+       during freeze, Agents close in and stop before touch.
+       Suppresses separate Agent/player bodies while it draws. */
+    var klingReveal=false;
+    if(root.XtrixKling&&(S.phase==='freeze'||S.phase==='close')){
+      root.XtrixKling.load('illusion-reveal');
+      if(S.phase==='freeze')
+        klingReveal=root.XtrixKling.ready('illusion-reveal');
+    }
     [0,1].forEach(function(lane){
       S.people.forEach(function(w,i){
         if(S.phase==='run'&&w.lane!==lane)return;
         if(S.phase!=='run'&&lane===0)return; /* Agents share the player's line */
         var x=w.x-cam;
         if(x<-90||x>GW+90)return;
-        if(w.agent){
+        if(w.agent){if(klingReveal)return;
           var pose=S.phase==='glitch'?'transform':(w.moving?'chase':'idle');
           var mf=pose==='chase'&&root.XtrixMotion?
             root.XtrixMotion.frame('agent','chase',w.phase):null;
@@ -1285,7 +1294,7 @@
         pose==='run'?-5.5-Math.abs(Math.sin(P.phase))*3.6:
         pose==='walk'?-Math.abs(Math.sin(P.phase))*2.4:0;
       if(S.reduced)bob*=0.35;
-      var drawn=drawAnchored(gx,mf||(set&&(set[pose]||set.idle)),P.x-cam,GROUND,
+      var drawn=klingReveal?true:drawAnchored(gx,mf||(set&&(set[pose]||set.idle)),P.x-cam,GROUND,
         P.dir,bob,S.code.on?S.runner+':'+(mf?mf._key:pose):null,'rgba(55,224,255,.88)');
       if(!drawn){
         var rl=(root.XtrixCharacters&&root.XtrixCharacters.runner&&
@@ -1299,6 +1308,11 @@
           o2.pants='rgba(20,110,140,.85)';o2.skin='#eaffff';}
         drawFigure(gx,P.x-cam,GROUND,P.dir,P.phase,o2);
       }
+    }
+    if(klingReveal){
+      root.XtrixKling.draw(gx,'illusion-reveal',
+        root.XtrixKling.frameFor(Math.min(1,S.phaseT/1.4)),
+        P.x-cam,GROUND,150,P.dir,0.5);
     }
     if(!S.code.on){
       gx.fillStyle='rgba(2,6,4,.34)';

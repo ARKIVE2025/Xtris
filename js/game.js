@@ -744,6 +744,25 @@
   }
   function drawAgentSprite(x,feet){
     var pose=agentPose();
+    /* v206 Kling Agent transform/grab (lazy, fallback below).
+       Grab sheet is staged (Agent + male Runner): flag suppresses
+       the separate player draw this frame. */
+    if(window.XtrixKling&&(pose==='transform'||pose==='grab')){
+      var male=!window.XtrixCharacters||!XtrixCharacters.runnerId||
+        XtrixCharacters.runnerId()!=='runnerF';
+      if(pose==='transform'){
+        XtrixKling.load('agent-transform');
+        var gp2=1-Math.max(0,Math.min(1,
+          A.glitchT/E.tune({floor:LV.id}).transformTime));
+        if(XtrixKling.draw(gx,'agent-transform',
+            XtrixKling.frameFor(gp2),x,feet,118,A.dir,0.5))return true;
+      }else if(male){
+        XtrixKling.load('agent-grab');
+        if(XtrixKling.draw(gx,'agent-grab',
+            XtrixKling.frameFor(Math.min(1,caughtT/1.2)),
+            x,feet,118,A.dir,0.36)){window.__klingStaged=true;return true;}
+      }
+    }
     var mf=pose==='chase'&&window.XtrixMotion?
       XtrixMotion.frame('agent','chase',A.phase):null;
     var d=mf||(window.XtrixAgentSprites&&XtrixAgentSprites[pose]);
@@ -1375,6 +1394,13 @@
           w.lane===0?0.78:0.92,
           codeVision.on?((A&&w===A.host)?'host':'green'):null,
           w.moving?-Math.abs(Math.sin(w.phase))*2:0);
+        if(!painted&&w.moving&&window.XtrixKling&&!codeVision.on){
+          XtrixKling.load('npc-walk');
+          painted=XtrixKling.draw(gx,'npc-walk',
+            Math.floor(Math.abs(w.phase)*1.6)%8,w.x-cam,
+            (w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),
+            104*(w.lane===0?0.95:1),w.dir,0.5);
+        }
         if(!painted)drawFigure(w.x-cam,(w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),w.dir,w.phase,
           codeLook({coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
            agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.90:0.95,alpha:w.lane===0?0.78:0.92},
@@ -1424,7 +1450,8 @@
       }
       gx.fillStyle='#46ff7a';gx.font='11px monospace';gx.textAlign='center';
       gx.fillText('HIDDEN',P.x-cam,GROUND-168);
-    }else if(!drawRunnerSprite(P.x-cam,GROUND))drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
+    }else if(window.__klingStaged){window.__klingStaged=false;}
+    else if(!drawRunnerSprite(P.x-cam,GROUND))drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
     /* foreground parallax 1.22: sparse pillar/desk edges at the
        screen edges only, fading out before they can cover people
        or prompts (prompt is drawn after this, on top) */

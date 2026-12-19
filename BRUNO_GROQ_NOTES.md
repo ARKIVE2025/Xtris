@@ -2666,3 +2666,26 @@ version, or service worker.
 - Check my package and improve if needed, do not just follow Cliff.
   Report checked/changed/left alone. D.L. phone verdict required
   before calling it done.
+
+## 2026-12-19 - Bruno - v206 Kling character package wired
+
+Checked: manifest/README + all 25 sheets listed; cell widths in
+loader match manifest. Changed: js/kling-frames.js lazy per-action
+loader (fetch .b64, decode WebP, session cache, fallback art until
+decoded; sheets never precached, SW network-first for them).
+Fight/arena/Board 4/Board 5: selected Runner punch/kick/block-
+parry/grab-throw/takedown/hurt-down-getup/landing-roll (male
+hurt-reaction for hurt), enforcer1/2 punch-kick/hurt-BROKEN/walk.
+Staged two-character sheets (takedown, grab-throw, female
+block-parry, Agent grab) suppress the opponent/player body so
+nobody double-draws. Enforcer2 uses kick frames only (early punch
+crops); male hurt/landing skip smoke frames. Agent transform +
+grab in Board 1, npc-walk for unpainted moving workers, illusion
+reveal staged sheet during freeze (Agents/player suppressed,
+freeze before touch). Left alone: gameplay/controls/speeds/saves,
+Xtrix Arts name/rules, grab vs takedown split, no baton.
+Version displays/queries/SW v206 together. Tests v206 25/25,
+capability 70/70, board3 84/84; older suites fail only stale
+version asserts; board2-illusion 156/161 pre-existing (same with
+reveal hook disabled). D.L. phone verdict required: likeness,
+feet/anchor, staged alignment, alpha at game size.

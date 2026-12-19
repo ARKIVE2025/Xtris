@@ -1,11 +1,11 @@
 /* Jack In service worker — offline after first load */
 "use strict";
-var CACHE='jack-in-v205';
+var CACHE='jack-in-v206';
 var ASSETS=[
   './','index.html','manifest.webmanifest',
   'css/main.css','css/board2.css','css/board3.css','css/graphics.css',
   'levels/level1.js','levels/level2.js','levels/level3.js','levels/level4.js',
-  'js/save.js','js/capabilities.js','js/firebase-config.js','js/freed.js','js/devtools.js','js/runner-art.js','js/characters.js','js/runner-sprites.js','js/agent-sprites.js','js/motion-sprites.js','js/op-voice.js','js/phone.js','js/operator-live.js','js/ship.js','js/overlay.js','js/runner-engine.js','js/elevator-art.js','js/game.js','js/controls.js','js/pause.js','js/levelselect.js','js/intro.js','js/comic.js','js/comic-art.js','js/prop-sprites.js','js/npc-sprites.js','js/cycle-sprites.js','js/main.js','js/board2-live.js','js/capability-art.js','js/board2-illusion.js','js/board2.js','js/board2-art.js','js/board3-grates.js','js/board3-door.js','js/board3.js','js/runner-anim.js','js/story.js','js/story-art.js','js/board5.js','js/board3-art.js','js/music.js','js/settings-sfx.js','js/graphics-fx.js',
+  'js/save.js','js/capabilities.js','js/firebase-config.js','js/freed.js','js/devtools.js','js/kling-frames.js','js/runner-art.js','js/characters.js','js/runner-sprites.js','js/agent-sprites.js','js/motion-sprites.js','js/op-voice.js','js/phone.js','js/operator-live.js','js/ship.js','js/overlay.js','js/runner-engine.js','js/elevator-art.js','js/game.js','js/controls.js','js/pause.js','js/levelselect.js','js/intro.js','js/comic.js','js/comic-art.js','js/prop-sprites.js','js/npc-sprites.js','js/cycle-sprites.js','js/main.js','js/board2-live.js','js/capability-art.js','js/board2-illusion.js','js/board2.js','js/board2-art.js','js/board3-grates.js','js/board3-door.js','js/board3.js','js/runner-anim.js','js/story.js','js/story-art.js','js/board5.js','js/board3-art.js','js/music.js','js/settings-sfx.js','js/graphics-fx.js',
   'assets/icon.svg','assets/xtrix-logo.svg','assets/company-logo.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','assets/ship-bridge.svg','assets/operator-chair.svg','assets/cybermatrix.mp3.b64'
 ];
 self.addEventListener('install',function(e){
@@ -37,7 +37,7 @@ self.addEventListener('fetch',function(e){
      js/, or cache-first+ignoreSearch serves the previous build's
      Board 4/5 art against new render code (blank boards, v200).
      Only icons/music/logo stay cache-first. */
-  var isBoardArt=/board[0-9]|fight-art|cycle-fight|flow-art|dev-fight|rooftop-sprites/.test(reqUrl.pathname);
+  var isBoardArt=/board[0-9]|fight-art|cycle-fight|flow-art|dev-fight|rooftop-sprites|kling-frames/.test(reqUrl.pathname);
   var cacheFirst=isAsset&&!isBoardArt;
   e.respondWith(
     /* Current cache only: the global match searches every cache, so

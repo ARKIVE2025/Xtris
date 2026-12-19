@@ -2313,3 +2313,15 @@ test clip. Detail in BRUNO_GROQ_NOTES.md.
   left alone. D.L. phone verdict required before calling it done.
 - Base: main `75704b0` (game v205). Assets + notes only; no code,
   version, or service-worker change from Cliff.
+
+## 2026-12-19 - Bruno - v206 Kling character frames wired
+
+- Lazy loader js/kling-frames.js; sheets fetched per board/action,
+  never precached. Fight/arena/Board 4/5 Runner + enforcer action
+  frames, staged sheets suppress opponent body, enforcer2 kick
+  frames only, male smoke frames skipped.
+- Agent transform/grab (Board 1), npc-walk fallback, illusion
+  reveal during freeze. Gameplay/controls/speeds/saves unchanged,
+  Xtrix Arts naming kept, grab distinct from takedown.
+- Version/SW/queries v206. Tests v206-kling 25/25. Phone verdict
+  required before calling done.

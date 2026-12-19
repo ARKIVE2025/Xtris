@@ -200,11 +200,11 @@
     }catch(e){}
     return false;
   }
-  var BOARD4_ART=['js/fight-art.js?v=200',
-    'assets/board4-sprites/sprites-data.js?v=200',
-    'assets/board4-background/board4-server-floor-bg-data.js?v=200',
-    'assets/board4-story/story-images-data.js?v=200',
-    'js/cycle-fight.js?v=200','js/flow-art.js?v=200','js/dev-fight.js?v=200'];
+  var BOARD4_ART=['js/fight-art.js?v=206',
+    'assets/board4-sprites/sprites-data.js?v=206',
+    'assets/board4-background/board4-server-floor-bg-data.js?v=206',
+    'assets/board4-story/story-images-data.js?v=206',
+    'js/cycle-fight.js?v=206','js/flow-art.js?v=206','js/dev-fight.js?v=206'];
   var board4Loading=null;
   function loadBoard4(){
     if(window.XtrixDevFight&&window.XtrixFightArt)return Promise.resolve(true);
