@@ -82,7 +82,7 @@ T('7 capability images',uris.length===7);
 T('capability images are WebP',uris.every(u=>
   Buffer.from(u,'base64').slice(0,4).toString()==='RIFF'));
 T('network-first code/pages',/return fetch\(e\.request\)\.then/.test(sw)&&/\.catch\(function\(\)\{return hit;\}\)/.test(sw));
-T('v184 version/cache',idx.includes('VERSION v184')&&sw.includes('jack-in-v184'));
+T('v185 version/cache',idx.includes('VERSION v185')&&sw.includes('jack-in-v185'));
 
 console.log('gate-load '+pass+'/'+(pass+fail.length)+(fail.length?' FAIL '+fail.join('; '):''));
 process.exit(fail.length?1:0);

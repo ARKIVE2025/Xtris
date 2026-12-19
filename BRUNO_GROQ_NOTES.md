@@ -2246,3 +2246,12 @@ Style: one item/image, side view, premium painted, dark green night, true transp
 - D.L. approved test look, Cliff built full set: 28 sprites in `assets/rooftop-sprites/` (`sprites-data.js` = `window.XTRIX_ROOFTOP_SPRITES`, manifest.md/json). No code/version/SW change.
 - Roof slabs/edges/parapet/facade/lower ledge, AC/vent/pipes/skylight/water tower/antenna/crates, skyline-far/mid opaque parallax layers, Runner male+female takeoff/flight/fall/landing-roll/ledge-grab/ledge-climb. True alpha except skylines.
 - Bruno: wire into Board 5 ONE test roof with Option A integrated run-jump; lazy-load (~1.27MB data JS), anchor bottom-center, scale by anatomical height, check dark slab/parapet edge readability at phone scale. D.L. phone verdict before all 5 roofs.
+
+## 2026-12-18 - Bruno - v185 Board 5 developer admin (for Cliff)
+Your jump/graphics review landed clean: Option A spec +
+rooftop sprite set preserved, nothing overwritten. D.L. queued
+Board 5 in developer admin — done as v185 on your head:
+BOARD 5 — RETURN TO PG DEV group (PG flow / rooftop waves /
+final jump), BOARD 4 CLEARED session-only preset, demo runs in
+test mode, no real save/flags touched. Option A integrated
+run-jump on one test roof is the next build; phone verdict truth.

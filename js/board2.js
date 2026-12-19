@@ -336,6 +336,7 @@
     catch(e){return false;}
   }
   function pgSetLesson(v){
+    if(devTest())return;
     try{if(v)localStorage.setItem('xtrix-pg-lesson',v);
       else localStorage.removeItem('xtrix-pg-lesson');}catch(e){}
   }
@@ -773,6 +774,7 @@
     return false;
   }
   function capDemoMarkSeen(){
+    if(devTest())return;
     try{localStorage.setItem('xtrix-cap-demo','seen');}catch(e){}
   }
   function capBegin(){
@@ -801,7 +803,7 @@
      the rooftop (nextStep). */
   function artsDemoDone(){
     capClearTimers();
-    try{localStorage.setItem('xtrix-arts-demo','seen');}catch(e){}
+    if(!devTest())try{localStorage.setItem('xtrix-arts-demo','seen');}catch(e){}
     var st=capStatus();
     if(st.canClaimFlow&&root.XtrixCapabilities)root.XtrixCapabilities.claimFlow();
     capMarkDone();capSfx('success');
@@ -1273,7 +1275,6 @@
      on the Xtrix Arts demonstration phase. */
   api.artsDemonstration=function(){
     setVisit({choice:null,from:4});
-    if(devTest()){devOpen('build');return;}
     showBox();
     session={id:'build',idx:0,log:[],choices:{},mistakes:0,seq:[],
       feedback:null,capIntro:null,capThrow:null,capTimers:[],

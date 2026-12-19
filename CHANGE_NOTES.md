@@ -1769,3 +1769,19 @@ Phone verdict: roof read with enforcers only.
 - D.L. approved test look, Cliff built full set: 28 sprites in `assets/rooftop-sprites/` (`sprites-data.js` = `window.XTRIX_ROOFTOP_SPRITES`, manifest.md/json). No code/version/SW change.
 - Roof slabs/edges/parapet/facade/lower ledge, AC/vent/pipes/skylight/water tower/antenna/crates, skyline-far/mid opaque parallax layers, Runner male+female takeoff/flight/fall/landing-roll/ledge-grab/ledge-climb. True alpha except skylines.
 - Bruno: wire into Board 5 ONE test roof with Option A integrated run-jump; lazy-load (~1.27MB data JS), anchor bottom-center, scale by anatomical height, check dark slab/parapet edge readability at phone scale. D.L. phone verdict before all 5 roofs.
+
+## v185 - 2026-12-18 - Board 5 in developer admin (Bruno)
+D.L.: board 5 needs to be added to developer admin. Built on
+Cliff's head 5a7c970 (Option A jump notes + rooftop sprite set
+preserved untouched; that build is next, one test roof first).
+DEV sheet: BOARD 5 — RETURN TO PG group (ACT 5 PG FLOW /
+ROOFTOP WAVES / FINAL JUMP), each loads the new BOARD 4
+CLEARED preset session-only first. Test mode: rooftop door
+ready with a lesson pending, Xtrix Arts demonstration runs
+instead of skipping, PG choice/lesson/demo seen flags not
+written. Player flow unchanged; admin-only.
+Tests v185 17/17, v184 20/20, v183 41/41, v182 25/25,
+v181 10/10, v180 22/22, v178 46/46, gate-load 24/24,
+board2 78/78, capability 70/70, board-visibility 29/29;
+devtools 193/197 (4 stale v133 asserts pre-existing).
+Phone verdict: DEV jumps land on PG flow / waves / final jump.

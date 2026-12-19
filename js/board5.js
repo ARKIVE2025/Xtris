@@ -26,6 +26,9 @@
   /* Only Xtrix Arts is demonstrated, and only after Board 4.
      Throw is not demonstrated; Faster Run needs no demonstration. */
   var DEMO=[['XTRIX ARTS','Parry. Break structure. Takedown.']];
+  function devActive(){
+    return !!(root.XtrixDevTest&&root.XtrixDevTest.active&&
+      root.XtrixDevTest.active());}
   function unlocked(){
     var dev=root.XtrixDevTest&&root.XtrixDevTest.active&&
       root.XtrixDevTest.active()?root.XtrixDevTest:null;
@@ -56,7 +59,7 @@
     if(!unlocked())return null;
     var snap=null;
     try{snap=JSON.parse(root.localStorage.getItem('xtrix-pg-choice')||'null');}catch(e){}
-    if(lessonPending())return {ready:false,lesson:true,
+    if(lessonPending()&&!devActive())return {ready:false,lesson:true,
       label:'FINISH A CHAIR LESSON FIRST',
       sub:'Files, Terminal or Code — then straight to the roof.'};
     return {ready:true,
@@ -109,7 +112,7 @@
           root.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
         setTimeout(function(){
           o.remove();
-          try{root.localStorage.setItem('xtrix-pg-choice',
+          if(!devActive())try{root.localStorage.setItem('xtrix-pg-choice',
             JSON.stringify(ownedCount()));}catch(e){}
           if(root.XtrixBoard2&&XtrixBoard2.artsDemonstration)
             XtrixBoard2.artsDemonstration();
@@ -310,7 +313,7 @@
       line.textContent='OPERATOR: You made it. The phone is ringing. Bring them home to PG.';
       if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(5);
       if(root.XtrixStory&&XtrixStory.freePeople)XtrixStory.freePeople(1,5);
-      try{root.localStorage.removeItem('xtrix-pg-choice');
+      if(!devActive())try{root.localStorage.removeItem('xtrix-pg-choice');
         root.localStorage.removeItem('xtrix-pg-lesson');}catch(e){}
       var end=btn('BOARD 5 COMPLETE — RETURN ▸',function(){
         o.remove();

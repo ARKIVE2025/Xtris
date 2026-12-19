@@ -348,7 +348,7 @@ T('overlay opens, test mode still off until a jump',
   !!g.dev()&&!g.dev()._cls.has('hidden')&&!D.active()&&
   deep(g.dev()).includes('TEST MODE OFF'));
 T('overlay groups',eq(all(g.dev()).filter(e=>e.tagName==='H3').map(e=>e._text),
-  ['BOARD 1 — MERIDIAN','BOARD 2 — THE CHAIR','BOARD 3 — THE SWITCHBOARD','FIGHTING TEST','BOARD 4 — WRITE ACCESS','SCENES',
+  ['BOARD 1 — MERIDIAN','BOARD 2 — THE CHAIR','BOARD 3 — THE SWITCHBOARD','FIGHTING TEST','BOARD 4 — WRITE ACCESS','BOARD 5 — RETURN TO PG','SCENES',
    'CAPABILITY STATES','TEST PROGRESSION (SESSION ONLY)','TEST CAPABILITIES',
    'RUNNER · TRACE · PROTECTION','DIAGNOSTICS','REAL LOCAL SAVE — BACKUP / RESET']));
 { const labels=all(g.dev()).filter(e=>e.tagName==='BUTTON').map(e=>e._text);

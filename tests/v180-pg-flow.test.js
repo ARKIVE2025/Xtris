@@ -66,7 +66,7 @@ ok(b2.includes("sc.id.indexOf('arts-')===0))CAP_LOCKED"),
   'no Faster Run chip in Arts demo scene');
 
 /* version wired */
-ok(idx.includes('VERSION v184')&&idx.includes('js/board5.js?v=184'),'v184 wired');
-ok(sw.includes('jack-in-v184'),'SW v184');
+ok(idx.includes('VERSION v185')&&idx.includes('js/board5.js?v=185'),'v185 wired');
+ok(sw.includes('jack-in-v185'),'SW v185');
 console.log((n-f)+'/'+n+' v180 pg-flow');
 process.exit(f?1:0);

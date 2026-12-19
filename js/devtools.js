@@ -37,7 +37,8 @@
     fresh:{boards:{},chair:[],lines:[]},
     board1:{boards:{1:true},chair:[],lines:[]},
     lesson:{boards:{1:true},chair:['files'],lines:[]},
-    board3:{boards:{1:true,3:true},chair:['files'],lines:[1,2,3,4]}
+    board3:{boards:{1:true,3:true},chair:['files'],lines:[1,2,3,4]},
+    board4:{boards:{1:true,3:true,4:true},chair:['files'],lines:[1,2,3,4]}
   };
   var CAPS={
     none:{throwPlus:false,pointBlank:false,claimed:{}},
@@ -306,6 +307,15 @@
     btn(g._row,'BOARD 4 — WRITE ACCESS TEST',function(){goFight(true,'Board 4 test');});
     g.appendChild(el('p','dev-note','Admin-only Board 4 test: hold HACK at four terminals against the clock, knockdowns add +1s (max +12s total), timer out brings the Agent — get to the ringing phone. Session only — nothing is saved, rewarded or synced. EXIT comes back here.'));
 
+    g=group('BOARD 5 — RETURN TO PG');body.appendChild(g);
+    btn(g._row,'ACT 5 PG FLOW',function(){setPreset('board4');go(function(){
+      return root.XtrixBoard5&&XtrixBoard5.start();},'Act 5 PG flow');});
+    btn(g._row,'ROOFTOP WAVES',function(){setPreset('board4');go(function(){
+      return root.XtrixBoard5&&XtrixBoard5.rooftop();},'Rooftop waves');});
+    btn(g._row,'FINAL JUMP',function(){setPreset('board4');go(function(){
+      return root.XtrixBoard5&&XtrixBoard5.jump(5);},'Final jump');});
+    g.appendChild(el('p','dev-note','Admin-only Board 5 test: loads the Board 4 cleared preset for this session, then the PG story, rooftop waves (wave, jump, repeat across 5 roofs) or the final jump. Session only — nothing is saved, rewarded or synced.'));
+
     g=group('SCENES');body.appendChild(g);
     btn(g._row,'BOARD 2 ILLUSION',function(){go(function(){
       return XtrixBoard2.devIllusion();},'Illusion');});
@@ -341,7 +351,8 @@
 
     g=group('TEST PROGRESSION (SESSION ONLY)');body.appendChild(g);
     [['FRESH PLAYER','fresh'],['BOARD 1 CLEARED','board1'],
-     ['FIRST CHAIR LESSON DONE','lesson'],['BOARD 3 CLEARED','board3']]
+     ['FIRST CHAIR LESSON DONE','lesson'],['BOARD 3 CLEARED','board3'],
+     ['BOARD 4 CLEARED','board4']]
     .forEach(function(p){
       btn(g._row,p[0],function(){setPreset(p[1]);
         say(p[0]+' loaded for this session. Real save untouched.');});
