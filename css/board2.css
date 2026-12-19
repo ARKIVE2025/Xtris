@@ -565,3 +565,31 @@
 .cap-all-row.is-locked{opacity:.55;border-style:dashed}
 .cap-all-row.is-owned{border-color:rgba(70,255,122,.8)}
 .cap-ability-locked{opacity:.5;cursor:not-allowed;border-style:dashed}
+
+/* v182 Xtrix Arts demonstration: animated actors + structure meter */
+.cap-arts-enforcer{position:absolute;left:72%;bottom:8%;height:82%;z-index:3;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 0 18px rgba(255,90,70,.45))}
+.cap-arts-parry .cap-arts-enforcer{animation:capArtsStrike 1.6s ease-in-out both}
+.cap-arts-parry .cap-arts-runner{animation:capArtsParry 1.6s ease-in-out both}
+.cap-arts-structure .cap-arts-enforcer{animation:capArtsStagger 1.8s ease-in-out both}
+.cap-arts-structure .cap-arts-runner{animation:capArtsPalm 1.8s ease-in-out both}
+.cap-arts-takedown .cap-arts-enforcer{animation:capArtsDown 1.8s ease-in-out both}
+.cap-arts-takedown .cap-arts-runner{animation:capArtsTakedown 1.8s ease-in-out both}
+@keyframes capArtsStrike{0%{left:84%}45%{left:63%}60%{left:66%}100%{left:74%;opacity:.85}}
+@keyframes capArtsParry{0%,35%{transform:translateX(-50%)}50%{transform:translateX(-42%) scale(1.04)}100%{transform:translateX(-50%)}}
+@keyframes capArtsStagger{0%{left:66%}30%{left:74%;transform:translateX(-50%) scaleX(-1) rotate(4deg)}60%{left:70%;transform:translateX(-50%) scaleX(-1) rotate(-3deg)}100%{left:76%;transform:translateX(-50%) scaleX(-1) rotate(5deg)}}
+@keyframes capArtsPalm{0%{transform:translateX(-50%)}35%{transform:translateX(-30%) scale(1.05)}70%{transform:translateX(-38%)}100%{transform:translateX(-50%)}}
+@keyframes capArtsDown{0%{left:68%;opacity:1}55%{left:78%;bottom:4%}100%{left:80%;bottom:2%;opacity:.55;transform:translateX(-50%) scaleX(-1) rotate(8deg)}}
+@keyframes capArtsTakedown{0%{transform:translateX(-50%)}40%{transform:translateX(-18%) scale(1.06)}100%{transform:translateX(-34%)}}
+.cap-arts-meter{position:absolute;left:72%;top:12%;transform:translateX(-50%);z-index:5;width:min(220px,34vw);text-align:center;color:#bffcff;font-family:"Share Tech Mono",monospace}
+.cap-arts-meter small{letter-spacing:.28em;font-size:11px}
+.cap-arts-meter b{display:block;margin-top:4px;color:#ffd24a;letter-spacing:.18em}
+.cap-arts-track{height:12px;border:1px solid rgba(55,224,255,.8);background:rgba(0,0,0,.6);margin-top:4px}
+.cap-arts-fill{display:block;height:100%;background:linear-gradient(90deg,#37e0ff,#ffd24a)}
+.cap-arts-fill-parry{animation:capArtsFillP 1.6s ease-out both}
+.cap-arts-fill-structure{animation:capArtsFillS 1.8s ease-out both}
+.cap-arts-fill-takedown{width:100%}
+@keyframes capArtsFillP{from{width:8%}to{width:46%}}
+@keyframes capArtsFillS{from{width:46%}to{width:96%}}
+.cap-arts-flash{position:absolute;left:58%;top:30%;z-index:6;color:#ffd24a;font:700 clamp(18px,4vw,34px) Rajdhani,system-ui,sans-serif;letter-spacing:.22em;text-shadow:0 0 18px rgba(255,210,74,.8);animation:capArtsFlash 1.8s ease-out both}
+@keyframes capArtsFlash{0%,40%{opacity:0;transform:scale(.8)}55%{opacity:1;transform:scale(1.08)}100%{opacity:.95;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cap-arts-enforcer,.cap-arts-runner,.cap-arts-fill,.cap-arts-flash{animation:none!important}}

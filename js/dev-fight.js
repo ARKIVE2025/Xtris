@@ -149,7 +149,20 @@
     hackRangeX:88,hackRangeY:54,
     phoneX:2440,phoneY:438,agentHp:300,agentRegen:30,
     lines:[{x:430,y:400},{x:1060,y:462},{x:1690,y:400},{x:2260,y:462}]};
-  function worldW(S){return S&&S.board4?BOARD4.worldW:ARENA.w;}
+  /* BOARD 5 ROOF (v182, D.L.): the roof needs more space - a
+     full 2560 world like Board 4, camera follows, trapped signal
+     far right. Witness NPCs gather as waves rise (2 per wave). */
+  var ROOF={worldW:2560,trappedX:2380,npcKeys:['guest','office01','guest02','office03','guest03','office02','guest04','office05','guest05','maintenance']};
+  function worldW(S){return S&&S.board4?BOARD4.worldW:
+    S&&S.rooftop?ROOF.worldW:ARENA.w;}
+  function roofNpcs(wave){
+    var out=[],count=Math.min(10,wave*2);
+    for(var i=0;i<count;i++)
+      out.push({key:ROOF.npcKeys[i%ROOF.npcKeys.length],
+        x:260+i*225+(i%3)*40,y:i%2?466:404,dir:i%2?1:-1,
+        home:260+i*225+(i%3)*40,phase:i*1.7});
+    return out;
+  }
   /* Board 4 hack alignment (D.L. Dec 17): one source of truth for
      sim, floor marker, terminal highlight and HACK button, so what
      the player sees is exactly what the hack accepts. Assist range
@@ -272,6 +285,7 @@
           FLOW.heavyStructureMax:FLOW.structureMax,structureT:0};
     });
     S.wave=n;S.banner=S.rooftop?('WAVE '+n+' / 5'):'WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
+    if(S.rooftop)S.npcs=roofNpcs(n); /* witnesses scale with the wave */
     ev(S,'wave',S.player.x,S.player.y);
   }
   function spawnFighter(S,kind,x,y,hp){
@@ -362,7 +376,8 @@
         /* combat-pass state: focus meter, dash cooldown */
         focus:0,dashCd:0,parryT:0,structure:0,structureT:0,
         lastHitId:null}};
-    S.mode='fight';S.board4=null;
+    S.mode='fight';S.board4=null;S.npcs=[];
+    if(opts.rooftop){S.player.x=420;S.player.y=438;}
     if(opts.board4)setupBoard4(S,opts);else spawnWave(S,1);
     updatePoses(S);
     return S;
@@ -1330,6 +1345,17 @@
       }
       updatePoses(S);return;
     }
+    if(S.rooftop&&S.npcs){ /* witnesses drift, and scatter from a fight */
+      S.npcs.forEach(function(npc){
+        var near=Math.abs(npc.x-S.player.x)<190;
+        var tx=near?npc.home+(npc.x<S.player.x?-260:260):
+          npc.home+Math.sin(S.time*.35+npc.phase)*70;
+        var dx=tx-npc.x;
+        if(Math.abs(dx)>4){npc.x+=clamp(dx,-1,1)*(near?150:42)*dt;
+          npc.dir=dx<0?-1:1;npc.moving=true;}else npc.moving=false;
+        npc.x=clamp(npc.x,90,ROOF.worldW-90);
+      });
+    }
     /* ranks per side: the closest lines up to fight, the rest
        hover off-lane instead of stacking into one body */
     [-1,1].forEach(function(side){
@@ -1440,7 +1466,7 @@
   var api={canUse:canUse,board4Unlocked:board4Unlocked,rooftopUnlocked:rooftopUnlocked,ROOF_WAVES:ROOF_WAVES,create:create,step:step,action:action,
     artPose:artPose,camera:cameraFor,joyVector:joyVector,JOY:JOY,
     hackAlignment:hackAlignment,
-    ARENA:ARENA,BOARD4:BOARD4,FLOW:FLOW,
+    ARENA:ARENA,BOARD4:BOARD4,ROOF:ROOF,roofNpcs:roofNpcs,FLOW:FLOW,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
   root.XtrixDevFight=api;
@@ -2659,18 +2685,21 @@
     if(art&&art.roof){
       var im=cachedImg('board5','roof',art.roof);
       if(im.complete&&im.naturalWidth){
-        /* rooftop photo board: roof floor band sits at lane level */
-        g.drawImage(im,U.cam-70,-40,U.viewW+140,ARENA.h+90);
+        /* rooftop photo board, parallax (v182): far layer drifts
+           at 0.45 of camera over the wide roof */
+        var pw=U.viewW+560,px=U.cam-280-(U.cam*.45)%560;
+        g.drawImage(im,px,-40,pw,ARENA.h+90);
+        g.drawImage(im,px+pw-2,-40,pw,ARENA.h+90);
         g.fillStyle='rgba(2,10,6,.18)';g.fillRect(U.cam-70,0,U.viewW+140,ARENA.h);
       }
     }
     /* lane floor sheen so fighters ground on the roof */
     g.fillStyle='rgba(70,255,122,.08)';
-    g.fillRect(0,ARENA.minY+34,ARENA.w,ARENA.maxY-ARENA.minY+40);
+    g.fillRect(0,ARENA.minY+34,ROOF.worldW,ARENA.maxY-ARENA.minY+40);
     g.strokeStyle='rgba(70,255,122,.35)';g.lineWidth=2;
-    g.beginPath();g.moveTo(0,ARENA.minY+34);g.lineTo(ARENA.w,ARENA.minY+34);g.stroke();
+    g.beginPath();g.moveTo(0,ARENA.minY+34);g.lineTo(ROOF.worldW,ARENA.minY+34);g.stroke();
     /* trapped Runner signal, far right, code chains */
-    var tx=1120,ty=452,pulse=.6+.4*Math.sin(S.time*4);
+    var tx=ROOF.trappedX,ty=452,pulse=.6+.4*Math.sin(S.time*4);
     g.save();
     g.strokeStyle='rgba(55,224,255,'+(.5*pulse+.3)+')';g.lineWidth=2;
     for(var i=0;i<3;i++){g.beginPath();
@@ -2704,6 +2733,19 @@
           g.fillStyle='rgba(70,255,122,.06)';
           g.fillRect(px+fx+40,60,150,ARENA.horizon-60);}
         g.restore();}}
+    if(S.rooftop&&S.npcs)S.npcs.slice().sort(function(a,b){return a.y-b.y;})
+      .forEach(function(npc){
+        if(npc.x<U.cam-90||npc.x>U.cam+viewW+90)return;
+        var drawn=root.XtrixNpc&&root.XtrixNpc.draw&&
+          root.XtrixNpc.draw(g,npc.key,npc.moving?'walk':'idle',
+            npc.x,npc.y+34,npc.dir,150,.92,null,
+            npc.moving?Math.sin(S.time*9+npc.phase)*2:0);
+        if(!drawn){g.save();g.fillStyle='rgba(10,26,18,.9)';
+          g.strokeStyle='rgba(157,255,190,.65)';g.lineWidth=2;
+          g.beginPath();g.arc(npc.x,npc.y-78,13,0,7);g.fill();g.stroke();
+          g.fillRect(npc.x-14,npc.y-66,28,66);g.strokeRect(npc.x-14,npc.y-66,28,66);
+          g.restore();}
+      });
     S.enemies.map(function(e){return {o:e,p:false};})
       .concat([{o:S.player,p:true}])
       .sort(function(a,b){return a.o.y-b.o.y;})

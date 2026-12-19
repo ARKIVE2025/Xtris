@@ -470,7 +470,12 @@
     if(pgLessonPending()&&['files','terminal','code'].indexOf(L.id)>=0){
       /* Demonstration + lesson done: straight into Board 5
          rooftop, no extra button or gate (D.L. Dec 18). */
-      pgSetLesson(null);session=null;close();
+      pgSetLesson(null);
+      /* v182 (D.L.): second task done - not forced into another.
+         The visit choice clears so the Chair loops back around
+         free instead of locking onto the finished lesson. */
+      setVisit({choice:null,from:5});
+      session=null;close();
       if(root.XtrixBoard5&&XtrixBoard5.rooftop)XtrixBoard5.rooftop();
       return;
     }
@@ -556,6 +561,20 @@
     },ms);
     session.capTimers.push(t);
   }
+  var flowArtPromise=null;
+  function loadFlowArt(){
+    if(root.XtrixFlowArt)return Promise.resolve(true);
+    if(flowArtPromise)return flowArtPromise;
+    flowArtPromise=new Promise(function(resolve){
+      var sc=doc.createElement('script');sc.src='js/flow-art.js?v=182';
+      sc.onload=function(){resolve(true);};sc.onerror=function(){resolve(false);};
+      doc.head.appendChild(sc);
+    });return flowArtPromise;
+  }
+  function flowSrc(who,pose){
+    var art=root.XtrixFlowArt,d=art&&art[who]&&art[who][pose];
+    return d&&d.src?d.src:null;
+  }
   function capSrc(kind,pose){
     var d=null,art=root.XtrixCapabilityArt;
     if(kind==='runner'){
@@ -635,10 +654,30 @@
       if(sc.id==='live'&&th)d.appendChild(capArc(th.dir<0?'':'cap-arc-flip'));
       if(sc.id==='hide'||sc.id==='trap'||(sc.id==='live'&&th&&th.phase==='trapped'))
         d.appendChild(capImg('cap-door',capSrc('hideDoorOffice')));
-      if(sc.id!=='throw')
+      if(sc.id.indexOf('arts-')===0){
+        /* v182 (D.L.): the demonstration must DEMONSTRATE -
+           enforcer attacks, Runner parries / breaks / takedowns,
+           animated in the scene, structure meter filling. */
+        var ePose=sc.id==='arts-parry'?'strike':
+          sc.id==='arts-structure'?'stagger':'kneel';
+        d.appendChild(capImg('cap-arts-enforcer',
+          flowSrc('enforcer',ePose)||capSrc('agent','chase')));
+        var meter=el('div','cap-arts-meter');
+        meter.appendChild(el('small','','STRUCTURE'));
+        var track=el('div','cap-arts-track');
+        track.appendChild(el('i','cap-arts-fill cap-arts-fill-'+
+          sc.id.slice(5)));
+        meter.appendChild(track);
+        meter.appendChild(el('b','',sc.id==='arts-takedown'?'BROKEN':
+          sc.id==='arts-structure'?'BREAKING…':'STAGGERED'));
+        d.appendChild(meter);
+        if(sc.id==='arts-parry')
+          d.appendChild(el('div','cap-arts-flash','DEFLECTED'));
+        if(sc.id==='arts-takedown')
+          d.appendChild(el('div','cap-arts-flash','TAKEDOWN'));
+      }else if(sc.id!=='throw')
         d.appendChild(capImg('cap-agent',capSrc('agent',
-          sc.id==='hide'&&!after?'chase':sc.id==='code'?'idle':
-          sc.id.indexOf('arts-')===0?'chase':'walk')));
+          sc.id==='hide'&&!after?'chase':sc.id==='code'?'idle':'walk')));
       if(sc.id==='throw'){
         d.appendChild(el('div','cap-gate cap-gate-1','LEVEL 1 · BASIC'));
         d.appendChild(el('div','cap-gate cap-gate-2','BOARD 1 · CHOOSE ONE'));
@@ -664,12 +703,19 @@
     /* The player stays in the middle of the dark in every scene. */
     d.appendChild(el('div','cap-shadow'));
     var pose=sc&&sc.id==='hide'&&after?'crouch':'idle';
-    var runner=capImg('cap-runner',capSrc('runner',pose));
+    var artsPose=sc&&sc.id==='arts-parry'?'parry':
+      sc&&sc.id==='arts-structure'?'palm':
+      sc&&sc.id==='arts-takedown'?'takedown':null;
+    var runner=capImg('cap-runner'+(artsPose?' cap-arts-runner':''),
+      artsPose?(flowSrc(runnerId(),artsPose)||capSrc('runner',pose)):
+      capSrc('runner',pose));
     if(th&&th.dir<0)runner.classList.add('cap-face-left');
     d.appendChild(runner);
     /* Faint floor reflection under the horizon (black room only):
        same selected Runner, mirrored, clipped by the scene. */
-    var reflection=capImg('cap-reflection',capSrc('runner',pose));
+    var reflection=capImg('cap-reflection',
+      artsPose?(flowSrc(runnerId(),artsPose)||capSrc('runner',pose)):
+      capSrc('runner',pose));
     reflection.setAttribute('aria-hidden','true');
     if(th&&th.dir<0)reflection.classList.add('cap-face-left');
     d.appendChild(reflection);
@@ -885,8 +931,11 @@
       arow.appendChild(capBtn(session.capIdx+1<ARTS_SCENES.length?'NEXT ▶':'LOAD XTRIX ARTS ▶',
         'b2-primary',aAdvance));
       acard.appendChild(arow);amain.appendChild(acard);
+      if(!root.XtrixFlowArt)loadFlowArt().then(function(){
+        if(box&&!box.classList.contains('hidden')&&session&&
+          session.capPhase==='artsDemo')render();});
       /* Cinematic: beats advance by themselves; tap/NEXT skips ahead. */
-      if(!capReduced())capLater(3400,aAdvance);
+      if(!capReduced())capLater(4200,aAdvance);
       return;
     }
     var sub=phase==='teach'?'THE BLACK ROOM · WATCH '+(session.capIdx+1)+' / '+teach.length:

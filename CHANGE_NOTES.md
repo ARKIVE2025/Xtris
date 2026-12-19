@@ -1694,3 +1694,23 @@ summary: REPLAY DEMONSTRATION, plus REPLAY XTRIX ARTS DEMO
 after Board 4 (Arts demo already once-only via xtrix-arts-demo).
 Tests v181-demo-once 10/10, capability 70/70, v180 22/22,
 board2 78/78, gate-load 24/24, dev-fight 234/234.
+
+## v182 - 2026-12-18 - Board 5 space/NPCs, jump challenge, Arts demo (Bruno)
+D.L.: Board 5 needs more space and NPCs as waves increase - roof
+is now a 2560 world, camera follows, trapped signal far right,
+witness NPCs scale 2/4/6/8/10 by wave (wander, scatter from the
+fight, real NPC sprites). Jump: parallax layers (far 0.35 / mid
+skyline 0.65 / foreground parapet) move under him; player
+involved - hold BELIEVE, release in the green for distance, steer
+(tap halves / arrow keys) against wind gusts onto a drifting
+landing ring; miss = ledge grab and retry, no death. Xtrix Arts
+demonstration actually demonstrates: enforcer strike -> Runner
+parry, palm hits with structure meter filling -> stagger, broken
+-> takedown, animated flow poses (lazy-loaded flow-art). After
+the second task (Files/Terminal/Code) the visit choice clears -
+not forced into another lesson, Chair loops back free; finishing
+still jacks straight into Board 5.
+Tests v182 25/25, v178 44/44, v179 12/12, v180 22/22, v181
+10/10, dev-fight 234/234, board2 78/78, capability 70/70,
+gate-load 24/24, board-visibility 29/29.
+Phone verdict: roof space/NPCs, jump steer/wind feel, demo read.

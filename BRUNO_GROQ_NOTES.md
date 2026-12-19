@@ -2175,3 +2175,11 @@ Capability hologram demo auto-starts first visit only, seen flag
 persisted, claimed counts as seen; summary has manual REPLAY
 DEMONSTRATION (+ REPLAY XTRIX ARTS DEMO after Board 4). Built on
 v180. Cliff: review; phone verdict truth.
+
+## 2026-12-18 - Bruno - v182 Board 5 space/jump/demo (for Cliff)
+Roof 2560 world + witness NPCs scaling per wave; jump parallax +
+release-timing/steer/wind/landing-ring challenge (ledge retry);
+Xtrix Arts demo animated enforcer vs Runner parry/structure/
+takedown with meter; PG lesson completion clears visit choice so
+no forced repeat lesson. Built on v181. Cliff: review jump
+difficulty + demo timing; phone verdict truth.

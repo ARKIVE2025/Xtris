@@ -135,10 +135,6 @@
     else enter();
     return true;
   }
-  /* THE JUMP: waves done, signal free, no phone on this roof.
-     Hold BELIEVE to steady, release to jump the gap. Sprite frames
-     coil -> launch -> flight -> landing roll across to the next
-     roof, where the phone rings. */
   function jumpFrames(){
     var art=root.XTRIX_BOARD5_ART||{};
     var id=root.XtrixCharacters&&XtrixCharacters.runnerId?
@@ -147,70 +143,151 @@
       return art.jump[id]||art.jump.runnerM||[];
     return art.jump||[];
   }
+  /* THE JUMP (v182, D.L.): parallax city moves under him and the
+     player is involved - hold BELIEVE to charge, release in the
+     green to launch, then steer (tap/hold left-right halves or
+     arrow keys) against wind gusts onto the moving landing ring.
+     Miss the ring = ledge grab, climb back, try again. No death. */
   function jump(){
     var art=root.XTRIX_BOARD5_ART||{};
     var frames=jumpFrames();
     var o=overlay();o.style.justifyContent='flex-start';o.style.padding='0';
     var stage=el('div','');
     stage.style.cssText='position:relative;width:100%;height:100%;overflow:hidden;background:#04140c';
-    if(art.roof){var bg=doc.createElement('img');bg.alt='';
-      bg.src=art.roof;
-      bg.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92';
-      stage.appendChild(bg);}
+    /* parallax layers: far roof art 0.35, mid skyline 0.65,
+       foreground parapet 1.25 - all slide as he jumps over */
+    var far=null,mid=null,fore=null;
+    if(art.roof){far=doc.createElement('img');far.alt='';
+      far.src=art.roof;
+      far.style.cssText='position:absolute;top:0;left:-30%;width:170%;height:100%;object-fit:cover;opacity:.85;will-change:transform';
+      stage.appendChild(far);}
+    mid=el('div','');
+    mid.style.cssText='position:absolute;left:-40%;bottom:18%;width:190%;height:46%;will-change:transform;pointer-events:none';
+    for(var bi=0;bi<14;bi++){var bld=el('div','');
+      var bh=26+((bi*37)%52);
+      bld.style.cssText='position:absolute;bottom:0;left:'+(bi*7.4)+
+        '%;width:5.6%;height:'+bh+'%;background:rgba(3,18,12,.88);'+
+        'border-top:2px solid rgba(70,255,122,.35);'+
+        'box-shadow:inset 0 0 0 1px rgba(55,224,255,.12)';
+      mid.appendChild(bld);}
+    stage.appendChild(mid);
+    fore=el('div','');
+    fore.style.cssText='position:absolute;left:-50%;bottom:0;width:210%;height:15%;'+
+      'background:linear-gradient(180deg,rgba(6,32,20,.96),#020805);'+
+      'border-top:3px solid rgba(70,255,122,.55);will-change:transform;pointer-events:none';
+    stage.appendChild(fore);
     var title=el('p','','THE JUMP');
     title.style.cssText='position:absolute;top:18px;left:0;right:0;letter-spacing:.4em;'+
-      'color:#d6ffe0;font:700 22px "Share Tech Mono",monospace;text-shadow:0 2px 12px #000;margin:0';
+      'color:#d6ffe0;font:700 22px "Share Tech Mono",monospace;text-shadow:0 2px 12px #000;margin:0;z-index:5';
     stage.appendChild(title);
-    var line=el('p','','OPERATOR: No phone on this roof. The next one is across. Do not think about the distance.');
+    var line=el('p','','OPERATOR: No phone on this roof. The next one is across. Hold BELIEVE, release in the green — then steer onto the ring. Mind the wind.');
     line.style.cssText='position:absolute;top:56px;left:8%;right:8%;font-size:18px;'+
-      'text-shadow:0 2px 10px #000;margin:0';
+      'text-shadow:0 2px 10px #000;margin:0;z-index:5';
     stage.appendChild(line);
+    var ring=el('div','');
+    ring.style.cssText='position:absolute;bottom:13.5%;width:110px;height:30px;'+
+      'border:3px solid #ffd24a;border-radius:50%;transform:translateX(-50%);'+
+      'box-shadow:0 0 22px rgba(255,210,74,.75),inset 0 0 18px rgba(255,210,74,.35);z-index:3';
+    ring.appendChild(el('span','','LAND'));
+    ring.firstChild.style.cssText='position:absolute;top:-24px;left:0;right:0;'+
+      'text-align:center;color:#ffd24a;font:700 13px "Share Tech Mono",monospace;letter-spacing:.3em';
+    stage.appendChild(ring);
+    var windEl=el('p','','');
+    windEl.style.cssText='position:absolute;top:104px;left:0;right:0;text-align:center;'+
+      'color:#37e0ff;font:700 15px "Share Tech Mono",monospace;letter-spacing:.24em;'+
+      'text-shadow:0 2px 10px #000;margin:0;z-index:5';
+    stage.appendChild(windEl);
     var spr=doc.createElement('img');spr.alt='Runner jump';
     if(frames[0])spr.src=frames[0];
-    spr.style.cssText='position:absolute;left:12%;bottom:16%;height:34vh;'+
+    spr.style.cssText='position:absolute;left:12%;bottom:16%;height:34vh;z-index:4;'+
       'filter:drop-shadow(0 10px 18px rgba(0,0,0,.7))';
     stage.appendChild(spr);
     var meter=el('div','');
     meter.style.cssText='position:absolute;left:50%;transform:translateX(-50%);'+
-      'bottom:13%;width:min(420px,70vw);height:12px;border:1px solid rgba(70,255,122,.7);'+
-      'background:rgba(0,0,0,.55)';
-    var fill=el('i','');fill.style.cssText='display:block;height:100%;width:0;background:#46ff7a';
+      'bottom:13%;width:min(420px,70vw);height:14px;border:1px solid rgba(70,255,122,.7);'+
+      'background:linear-gradient(90deg,rgba(255,90,70,.55) 0 45%,rgba(70,255,122,.75) 45% 88%,rgba(255,210,74,.8) 88% 100%);z-index:5';
+    var fill=el('i','');fill.style.cssText='display:block;height:100%;width:0;background:rgba(0,0,0,.62);border-right:3px solid #fff';
     meter.appendChild(fill);stage.appendChild(meter);
     var hold=btn('HOLD — BELIEVE',function(){});
-    hold.style.cssText+=';position:absolute;left:50%;transform:translateX(-50%);bottom:4%';
+    hold.style.cssText+=';position:absolute;left:50%;transform:translateX(-50%);bottom:4%;z-index:6';
     stage.appendChild(hold);
+    var steerL=btn('◀ STEER',function(){}),steerR=btn('STEER ▶',function(){});
+    steerL.style.cssText+=';position:absolute;left:4%;bottom:4%;z-index:6;display:none';
+    steerR.style.cssText+=';position:absolute;right:4%;bottom:4%;z-index:6;display:none';
+    stage.appendChild(steerL);stage.appendChild(steerR);
     o.appendChild(stage);
-    var charge=0,holding=false,done=false,raf=0,last=0;
+    var charge=0,holding=false,done=false,raf=0,last=0,attempts=0;
+    var ringX=74,wind=0,steer=0,keys={};
+    function placeRing(t){
+      ringX=74+Math.sin(t*.9)*9; /* the ring drifts - aim, don't memorise */
+      ring.style.left=ringX+'%';
+    }
+    function parallax(t){
+      if(far)far.style.transform='translateX('+(-t*9)+'%)';
+      mid.style.transform='translateX('+(-t*17)+'%)';
+      fore.style.transform='translateX('+(-t*30)+'%)';
+    }
+    placeRing(0);parallax(0);
     function tick(ts){
       if(done)return;
       var dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
-      if(holding)charge=Math.min(1,charge+dt/1.1);
+      if(holding)charge=Math.min(1,charge+dt/1.15);
       fill.style.width=(charge*100)+'%';
+      placeRing(ts/1000);
       if(charge>=1){leap();return;}
       raf=root.requestAnimationFrame(tick);
     }
     function leap(){
       if(done)return;done=true;
       if(raf)root.cancelAnimationFrame(raf);
-      hold.remove();meter.remove();
-      line.textContent='OPERATOR: There it is. Go.';
-      var t0=null;
+      hold.style.display='none';meter.style.display='none';
+      steerL.style.display='';steerR.style.display='';
+      attempts++;
+      wind=(attempts%2?1:-1)*(0.55+attempts*.12); /* gusts alternate, grow */
+      windEl.textContent=wind>0?'WIND ▶▶ PUSHING RIGHT':'◀◀ WIND PUSHING LEFT';
+      line.textContent='OPERATOR: There it is. Steer — land on the ring.';
+      var power=charge; /* release timing = distance */
+      var x=12,vx=26+power*30,vy=52,t0=null,prev=0;
       function anim(ts){
-        if(!t0)t0=ts;
-        var t=Math.min(1,(ts-t0)/1900);
-        var x=12+t*62, y=16+Math.sin(t*Math.PI)*34;
+        if(!t0){t0=ts;prev=ts;}
+        var dt=Math.min(.04,(ts-prev)/1000||.016);prev=ts;
+        var t=(ts-t0)/1000;
+        var dir=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+steer;
+        vx+= (wind*7+dir*30)*dt;
+        x+=vx*dt;
+        var air=Math.min(1,t/1.9);
+        var y=16+Math.sin(air*Math.PI)*34;
         spr.style.left=x+'%';spr.style.bottom=y+'%';
-        spr.style.height=(34-Math.sin(t*Math.PI)*6)+'vh';
+        spr.style.height=(34-Math.sin(air*Math.PI)*6)+'vh';
+        parallax(air);
+        placeRing(ts/1000);
         if(frames.length){
-          var f=t<.18?1:t<.82?2:3;
+          var f=air<.18?1:air<.82?2:3;
           if(frames[f]&&spr.src!==frames[f])spr.src=frames[f];
         }
-        if(t<1){root.requestAnimationFrame(anim);return;}
-        land();
+        if(air<1){root.requestAnimationFrame(anim);return;}
+        if(Math.abs(x-ringX)<=6.5)land();
+        else ledge(x);
       }
       root.requestAnimationFrame(anim);
     }
+    function ledge(x){
+      windEl.textContent='';
+      line.textContent='OPERATOR: Ledge. I have you — climb back. '+
+        (x<ringX?'More power, or steer right.':'Ease off, or steer left.');
+      steerL.style.display='none';steerR.style.display='none';
+      setTimeout(function(){
+        done=false;charge=0;fill.style.width='0';
+        spr.style.left='12%';spr.style.bottom='16%';spr.style.height='34vh';
+        if(frames[0])spr.src=frames[0];
+        parallax(0);placeRing(performance.now()/1000);
+        hold.style.display='';meter.style.display='';
+        last=0;raf=root.requestAnimationFrame(tick);
+      },1400);
+    }
     function land(){
+      windEl.textContent='';
+      steerL.style.display='none';steerR.style.display='none';
       line.textContent='OPERATOR: You made it. The phone is ringing. Bring them home to PG.';
       if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(5);
       if(root.XtrixStory&&XtrixStory.freePeople)XtrixStory.freePeople(1,5);
@@ -220,18 +297,31 @@
         o.remove();
         if(root.refreshBoard5Gate)root.refreshBoard5Gate();
       });
-      end.style.cssText+=';position:absolute;left:50%;transform:translateX(-50%);bottom:4%';
+      end.style.cssText+=';position:absolute;left:50%;transform:translateX(-50%);bottom:4%;z-index:6';
       stage.appendChild(end);
     }
+    function onKey(e){
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        keys[e.key]=e.type==='keydown';e.preventDefault();}
+    }
+    doc.addEventListener('keydown',onKey);
+    doc.addEventListener('keyup',onKey);
+    [[steerL,-1],[steerR,1]].forEach(function(pair){
+      pair[0].addEventListener('pointerdown',function(e){
+        e.preventDefault();steer=pair[1];});
+      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+        pair[0].addEventListener(ev,function(){if(steer===pair[1])steer=0;});});
+    });
     hold.addEventListener('pointerdown',function(e){
       e.preventDefault();holding=true;last=0;
       raf=root.requestAnimationFrame(tick);});
     hold.addEventListener('pointerup',function(){
       holding=false;
-      if(charge>=.55)leap();
-      else line.textContent='OPERATOR: Not yet. Steady. Hold it, and mean it.';
+      if(charge>=.45)leap();
+      else line.textContent='OPERATOR: Not yet. Steady. Hold it, and mean it — release in the green.';
     });
     hold.addEventListener('pointerleave',function(){holding=false;});
+    raf=root.requestAnimationFrame(tick);
     return true;
   }
   root.XtrixBoard5={unlocked:unlocked,start:start,rooftop:rooftop,
