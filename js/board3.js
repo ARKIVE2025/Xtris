@@ -235,7 +235,8 @@
   function engineState(){
     return {world:run.world,floor:run.floor.id,
       player:{x:run.x,dir:run.face,hidden:run.hidden,moving:run.moving,
-        sprinting:run.sprinting,phase:run.step},
+        sprinting:run.sprinting,phase:run.step,laneY:run.laneY==null?13:run.laneY,
+        dashT:run.dashT||0,dashCd:run.dashCd||0,dashVx:run.dashVx||0,dashVy:run.dashVy||0},
       agent:run.agent,agents:run.agents,agentCount:2,people:run.npcs,hides:run.grates,
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
       throws:run.decoys,scrambleT:run.scrambleT||0,code:{on:run.codeOn,charge:run.codeCharge},
@@ -277,6 +278,8 @@
   }
   function syncEngine(S){
     run.x=S.player.x;run.face=S.player.dir;run.hidden=S.player.hidden;
+    run.laneY=S.player.laneY;run.dashT=S.player.dashT;run.dashCd=S.player.dashCd;
+    run.dashVx=S.player.dashVx;run.dashVy=S.player.dashVy;
     run.moving=S.player.moving;run.sprinting=S.player.sprinting;
     run.agent=S.agent;run.agents=S.agents;run.trace=S.trace;run.hunted=S.hunted;
     run.decoy=S.noise;run.proj=S.proj;run.decoys=S.throws;run.scrambleT=S.scrambleT||0;
@@ -393,8 +396,10 @@
     }
     updateCode3(dt);updateGrateAnim(dt);
     var mv=(inRight()?1:0)-(inLeft()?1:0);
-    if(run.hidden&&mv!==0)startGrateExit(); /* movement climbs out, protected */
-    if(run.grateAnim){mv=0;runKeys.hide=false;runKeys.throw=false;}
+    var my=((kb.ArrowDown||kb.KeyS)?1:0)-((kb.ArrowUp||kb.KeyW)?1:0);
+    if(!mv&&!my){mv=runKeys.jx||0;my=runKeys.jy||0;}
+    if(run.hidden&&(mv!==0||my!==0))startGrateExit();
+    if(run.grateAnim){mv=0;my=0;runKeys.hide=false;runKeys.throw=false;}
     /* ENTER is contextual: hold-to-HACK near a terminal (2.4s, feet
        planted, Trace -22, once per terminal), door/phone otherwise.
        Optional relief only; patching never requires it. */
@@ -420,7 +425,7 @@
       run.hackP=Math.max(0,run.hackP-dt*E.RULES.workDecay);
       if(!run.hackP||!term||term!==run.hackTarget){run.hackP=0;run.hackTarget=null;}
     }
-    run.moving=mv!==0&&!run.hidden&&!run.hacking;
+    run.moving=((mv!==0||my!==0||(run.dashT||0)>0)&&!run.hidden&&!run.hacking);
     run.sprinting=run.moving&&inShift();
     run.dt=dt;
     /* Board 1 stride standard: rate eases walk 10.5 <-> sprint 15,
@@ -430,7 +435,7 @@
     run.stepRate=(run.stepRate||0)+(targetRate-(run.stepRate||0))*
       Math.min(1,dt*(run.moving?7:11));
     if(run.stepRate>0.01)run.step+=dt*run.stepRate;
-    if(run.moving){withEngine(function(S){E.movePlayer(S,mv,run.sprinting,dt);});}
+    if(run.moving){withEngine(function(S){E.movePlayer(S,mv,run.sprinting,dt,my);});}
     if(runKeys.hide){runKeys.hide=false;toggleHide3();}
     if(runKeys.code){runKeys.code=false;toggleCode3();}
     if(runKeys.throw){runKeys.throw=false;throwDecoy3();}
@@ -511,8 +516,7 @@
         '<div class="b3-termHud hidden" aria-hidden="true"><div class="term-head">HOTEL.SYS // TERMINAL</div><pre class="b3-termLog"></pre><div class="searchbar"><i class="b3-termBar"></i></div></div>'+
         '<div class="touch-controls">'+
           '<div class="tc-cluster">'+
-            '<button id="b3L" aria-label="Move left">◀</button>'+
-            '<button id="b3R" aria-label="Move right">▶</button>'+
+            '<div id="b3Joy"></div>'+
             '<button id="b3C" class="pill" aria-label="Code vision — see the system">CODE</button>'+
           '</div>'+
           '<div class="tc-cluster">'+
@@ -560,7 +564,9 @@
       b.addEventListener('pointerdown',function(e){e.preventDefault();lastDown=Date.now();runKeys[prop]=true;});
       b.addEventListener('click',function(){if(Date.now()-lastDown<600)return;runKeys[prop]=true;});
     }
-    bindHold('b3L','left');bindHold('b3R','right');
+    if(root.XtrixMove){var jz=q('#b3Joy');if(jz)root.__b3Joy=XtrixMove.attach(jz,{
+      onVector:function(x,y){runKeys.jx=x;runKeys.jy=y;},
+      onDash:function(x,y){if(run&&!run.hidden)withEngine(function(S){E.dashPlayer(S,x,y);});}});}
     bindHold('b3Spr','shift');bindHold('b3S','enter');
     bindTap('b3H','hide');bindTap('b3T','throw');bindTap('b3C','code');
     /* The button tells the truth about the chosen capability. */
@@ -929,7 +935,7 @@
     } /* end hotel art/props - CODE replaces the world, Board 1 style */
     /* runner — hidden in a grate: no body once it closes; the
        0.35s enter/exit sinks or raises the body clipped at the floor */
-    var rx=run.x-cam,ry=H-90,bob=Math.abs(Math.sin(run.step))*5;
+    var rx=run.x-cam,ry=H-90+((run.laneY==null?13:run.laneY)-13),bob=Math.abs(Math.sin(run.step))*5;
     var grateSink=0;
     if(run.grateAnim){var gp=Math.min(1,run.grateAnim.t/0.35);
       grateSink=(run.grateAnim.kind==='enter'?gp:1-gp)*195;}
@@ -1000,12 +1006,12 @@
       if(root.XtrixCycles)root.XtrixCycles.phase=
         n.moving===false?null:(n.phase||0);
       var painted=root.XtrixNpc&&
-        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,ry+(n.yOff||0),n.dir,hotelArt[1],0.92,
+        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,H-90+(n.laneY!=null?n.laneY-13:(n.yOff||0)),n.dir,hotelArt[1],0.92,
           run.codeOn?(n.host?'host':'green'):null,
           n.moving?-Math.abs(Math.sin(n.phase||0))*2:0);
       if(root.XtrixCycles)root.XtrixCycles.phase=null;
       if(!painted){
-        g.save();g.translate(nx,ry+(n.yOff||0));g.scale(n.dir*1.44,1.44); /* fallback at max NPC height */
+        g.save();g.translate(nx,H-90+(n.laneY!=null?n.laneY-13:(n.yOff||0)));g.scale(n.dir*1.44,1.44); /* fallback at max NPC height */
         g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':'#333a45';
         g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
         g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();
@@ -1042,13 +1048,13 @@
       }
       if(aImg){
         var asc=0.78;
-        g.save();g.translate(ax,ry);g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
+        g.save();g.translate(ax,H-90+((agent.laneY==null?13:agent.laneY)-13));g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.75)';g.shadowBlur=18;
         g.drawImage(run.codeOn?tintedImg(aImgKey,aImg,'rgba(255,70,50,.92)'):aImg,-aSpr.ax*asc,-aSpr.ay*asc,
           aImg.naturalWidth*asc,aImg.naturalHeight*asc);
         g.restore();
       }else{
-        g.save();g.translate(ax,ry);g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
+        g.save();g.translate(ax,H-90+((agent.laneY==null?13:agent.laneY)-13));g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.8)';g.shadowBlur=18;
         g.fillStyle='#050507';
         g.beginPath();g.moveTo(-14,-112);g.lineTo(14,-112);g.lineTo(20,-6);g.lineTo(-20,-6);g.closePath();g.fill();
@@ -1104,7 +1110,7 @@
     if(run.hackP>0)promptTxt='…';
     else if(pTerm)promptTxt='HOLD HACK';
     else if(!run.patched&&Math.abs(run.x-run.doorX)<70)promptTxt='ENTER — PATCH LINES';
-    else if(!run.hidden&&nearestGrate())promptTxt='↓ HIDE';
+    else if(!run.hidden&&nearestGrate())promptTxt='HIDE';
     else if(!run.hidden&&run.patched&&run.rings)promptTxt='☎ ▶▶';
     else if(Math.abs(run.x-run.phoneX)<130)promptTxt=!run.patched?'☎ SILENT — PATCH LINES FIRST':
       run.rings?'ENTER — JACK OUT':'ENTER — EXIT TO FLOOR '+nextFloorNeeded();
@@ -1374,7 +1380,7 @@
     if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0&&e.preventDefault)e.preventDefault();
     if(e.repeat)return;
     if(e.code==='KeyR'){door(run.floor);return;}
-    if(e.code==='ArrowDown'||e.code==='KeyS'||e.code==='KeyH')runKeys.hide=true;
+    if(e.code==='KeyH')runKeys.hide=true; /* Down/S = lane-down now */
     if(e.code==='KeyC'||e.code==='KeyV')runKeys.code=true;
     if(e.code==='KeyF')runKeys.throw=true;
   });

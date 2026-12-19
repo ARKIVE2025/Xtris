@@ -16,7 +16,7 @@
   var objText=document.getElementById('objText'),gameMsg=document.getElementById('gameMsg');
   var searchWrap=document.getElementById('searchWrap'),searchBar=document.getElementById('searchBar'),searchLabel=document.getElementById('searchLabel');
   var gameRunning=false,gameRaf=null,lastT=0,trace=0,hunted=false,dead=false,elapsed=0,msgTimer=null;
-  var keys={},touch={l:false,r:false,s:false,spr:false};
+  var keys={},touch={l:false,r:false,s:false,spr:false,jx:0,jy:0};
   var spots=[],hides=[],terms=[],workers=[],objIdx=0,P=null,A=null;
   var hacks=0,totalHacks=0,camWarnT=-9,transition=null;
   var noise=null,proj=null,throwsLeft=2,scrambleT=0,caughtT=-1,prevWantSearch=false;
@@ -222,7 +222,7 @@
     terms=LV.terminals.map(function(t){return {x:t.x,hacked:false};});
     hacks=0;lobbyDash=0;lobbyCooldown=0;sprintT=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;scrambleT=0;throwsLeft=E.RULES.decoysPerFloor; /* full decoys every floor load, capture included (D.L., Dec 14) */caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
-    P={x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
+    P={x:LV.startX,dir:1,phase:0,laneY:13,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
     spawnWorkers();possess(pickHost(null));resetPlayerAnim();
     dead=false;hunted=trace>=100;
     if(runInfo.visited.indexOf(LV.id)<0)runInfo.visited.push(LV.id);
@@ -427,11 +427,14 @@
       }return;}
     updateCodeVision(dt);checkTraceMsgs();checkAdvice();
     if(termResultT>0){termResultT-=dt;if(termResultT<=0)paintTerminal(null);}
-    var mv=0;
-    if(keys.ArrowLeft||keys.KeyA||touch.l)mv-=1;
-    if(keys.ArrowRight||keys.KeyD||touch.r)mv+=1;
-    if(P.hidden&&mv!==0)unhide();
-    P.moving=(mv!==0&&!P.hidden);
+    var mv=0,my=0;
+    if(keys.ArrowLeft||keys.KeyA)mv-=1;
+    if(keys.ArrowRight||keys.KeyD)mv+=1;
+    if(keys.ArrowUp||keys.KeyW)my-=1;
+    if(keys.ArrowDown||keys.KeyS)my+=1;
+    if(!mv&&!my){mv=touch.jx||0;my=touch.jy||0;}
+    if(P.hidden&&(mv!==0||my!==0))unhide();
+    P.moving=((mv!==0||my!==0||(P.dashT||0)>0)&&!P.hidden);
     P.sprinting=P.moving&&(keys.ShiftLeft||keys.ShiftRight||touch.spr);
     var wantSearch=(keys.KeyE||touch.s)&&!P.hidden;
     var interact=nearInteract(),spot=interact.spot,term=interact.term;
@@ -480,7 +483,7 @@
           else{P.searchTarget=null;searchWrap.classList.add('hidden');}
         }
       }else searchWrap.classList.add('hidden');
-      if(P.moving)withEngine(function(S){E.movePlayer(S,mv,P.sprinting,dt);});
+      if(P.moving)withEngine(function(S){E.movePlayer(S,mv,P.sprinting,dt,my);});
     }
     updatePlayerAnim(dt);
     /* exits are checked before the Agent moves: reaching the phone
@@ -1375,7 +1378,7 @@
        People stand IN the 64px floor strip below it — back lane just
        inside it, front lane / player / Agent on one shared line.
        (Workers used to draw at FLOOR-24/FLOOR-8, up on the wall.) */
-    var BACK_GROUND=FLOOR+4,GROUND=FLOOR+14;
+    var BACK_GROUND=FLOOR+5,GROUND=FLOOR+18;var pGround=GROUND+((P.laneY==null?13:P.laneY)-13);var aGround=GROUND+(((A&&A.laneY)!=null?A.laneY:13)-13);
     /* office workers, two depth lanes — one of them is not a worker */
     var laneOrder=[0,1];
     for(var li2=0;li2<2;li2++){
@@ -1415,16 +1418,16 @@
       var gp=1-Math.max(0,Math.min(1,A.glitchT/E.tune({floor:LV.id}).transformTime));
       var hostY=(A.host&&A.host.lane===0)?BACK_GROUND:GROUND;
       var hostS=(A.host&&A.host.lane===0)?0.90:0.95;
-      if(!drawAgentSprite(A.x-cam+(Math.random()-0.5)*8,hostY+(GROUND-hostY)*gp))for(var g2=0;g2<3;g2++){
-        drawFigure(A.x-cam+(Math.random()-0.5)*14,hostY+(GROUND-hostY)*gp,A.dir,A.phase,
+      if(!drawAgentSprite(A.x-cam+(Math.random()-0.5)*8,hostY+(aGround-hostY)*gp))for(var g2=0;g2<3;g2++){
+        drawFigure(A.x-cam+(Math.random()-0.5)*14,hostY+(aGround-hostY)*gp,A.dir,A.phase,
           {coat:g2?'#123d22':'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
            agent:!!g2,moving:false,crouch:false,scale:hostS+(1-hostS)*gp,alpha:g2?0.45:0.9});
       }
       gx.fillStyle='#46ff7a';gx.font='13px monospace';gx.textAlign='center';
       for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],A.x-cam+((gc*37)%60)-30,GROUND-((gc*29)%120));
     }else if(A&&A.transformed){
-      if(!drawAgentSprite(A.x-cam,GROUND))drawFigure(A.x-cam,GROUND,A.dir,A.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false},true));
-      if(A.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',A.x-cam,GROUND-128+Math.sin(t*8)*3);}
+      if(!drawAgentSprite(A.x-cam,aGround))drawFigure(A.x-cam,aGround,A.dir,A.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false},true));
+      if(A.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',A.x-cam,aGround-128+Math.sin(t*8)*3);}
     }
     /* player */
     if(noise){var nx=noise.x-cam,pr=(t*40)%50;gx.strokeStyle='rgba(255,179,64,'+(1-pr/50)+')';gx.lineWidth=2;gx.beginPath();gx.arc(nx,GROUND-4,8+pr,0,7);gx.stroke();if(!drawPropSprite('decoy',nx,GROUND+2,14,24)){gx.fillStyle='#ffb340';gx.fillRect(nx-4,GROUND-8,8,8);}}
@@ -1436,9 +1439,9 @@
     if(freedDev()&&!P.hidden){
       /* visible phase: the system can see you, it just cannot touch you */
       gx.strokeStyle='rgba(55,224,255,'+(0.55+0.3*Math.sin(t*4))+')';gx.lineWidth=2;
-      gx.beginPath();gx.ellipse(P.x-cam,GROUND-46,30,52,0,0,7);gx.stroke();
+      gx.beginPath();gx.ellipse(P.x-cam,pGround-46,30,52,0,0,7);gx.stroke();
       gx.fillStyle='#37e0ff';gx.font='10px monospace';gx.textAlign='center';
-      gx.fillText('FREED',P.x-cam,GROUND-106);
+      gx.fillText('FREED',P.x-cam,pGround-106);
     }
     if(P.hidden){
       /* Behind the closed door: no sprite, no body, no shadow.
@@ -1446,14 +1449,14 @@
          CODE vision a cyan node where the door is. */
       if(codeVision.on){
         gx.strokeStyle='#37e0ff';gx.fillStyle='#37e0ff';gx.lineWidth=1;
-        gx.save();gx.translate(P.x-cam,GROUND-70);gx.rotate(Math.PI/4);
+        gx.save();gx.translate(P.x-cam,pGround-70);gx.rotate(Math.PI/4);
         gx.fillRect(-5,-5,10,10);gx.restore();
         gx.beginPath();gx.arc(P.x-cam,GROUND-70,14+3*Math.sin(t*5),0,7);gx.stroke();
       }
       gx.fillStyle='#46ff7a';gx.font='11px monospace';gx.textAlign='center';
-      gx.fillText('HIDDEN',P.x-cam,GROUND-168);
+      gx.fillText('HIDDEN',P.x-cam,pGround-168);
     }else if(window.__klingStaged){window.__klingStaged=false;}
-    else if(!drawRunnerSprite(P.x-cam,GROUND))drawFigure(P.x-cam,GROUND,P.dir,P.phase,pLook);
+    else if(!drawRunnerSprite(P.x-cam,pGround))drawFigure(P.x-cam,pGround,P.dir,P.phase,pLook);
     /* foreground parallax 1.22: sparse pillar/desk edges at the
        screen edges only, fading out before they can cover people
        or prompts (prompt is drawn after this, on top) */

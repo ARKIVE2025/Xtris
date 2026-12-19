@@ -51,6 +51,13 @@
     hideBypassDist:560,hideBypassMin:4.0,hideExitGrace:2.8,
     hideTraceCut:35,giveUpTraceCut:35,transformTrace:75,
     pointBlank:72,hostSpawnDist:520,touchDist:30,caughtFreeze:1.7,
+    /* Fight-controller lanes everywhere (D.L. Dec 19 2026):
+       player/Agent laneY -laneRange..+laneRange (depth), lane
+       pace is a fraction of ground speed, dash is the arena
+       flick (committed, cooldown, no i-frames vs capture -
+       stealth stays fair: Agent tracks your lane). */
+    laneRange:26,lanePace:0.62,dashDist:150,dashTime:0.22,dashCd:0.55,
+    laneTouch:20,
     caughtTrace:85,caughtClock:30,checkbackTime:1.2,
     /* floor table, floor for floor on every running board */
     floors:{1:{sight:320,transformTime:1.0,hostSpeed:58},
@@ -88,10 +95,24 @@
       if(Math.abs(x-S.player.x)>=380)return x;}
     return S.player.x<S.world/2?S.world-160:160;
   }
+  function laneOf(o){return o&&o.laneY||0;}
+  function laneGap(S,A){return Math.abs(laneOf(S.player)-laneOf(A));}
   function canSee(S,range,A){
     A=A||S.agent;if(!A||S.player.hidden)return false;
     var d=S.player.x-A.x;
-    return Math.abs(d)<RULES.pointBlank||(d*A.dir>0&&Math.abs(d)<range);
+    /* cross-lane sight is shorter, never blind: lane-dodging
+       buys a moment, not invisibility */
+    var eff=range-Math.min(90,laneGap(S,A)*2.2);
+    return Math.abs(d)<RULES.pointBlank||(d*A.dir>0&&Math.abs(d)<eff);
+  }
+  /* Agent/host lane tracking: chase aligns fast, host drifts
+     slow (no tell), distracted/trapped holds lane. */
+  function trackLane(S,A,dt){
+    if(A.laneY==null)A.laneY=A.host&&A.host.lane===0?-13:13;
+    var rate=A.state==='chase'?95:A.transformed?55:26;
+    var d=laneOf(S.player)-A.laneY;
+    A.laneY+=Math.max(-rate*dt,Math.min(rate*dt,d));
+    if(A.host)A.host.laneY=A.laneY;
   }
   /* peopleOnFloor (Board 3 only, D.L. Dec 15 2026: more NPCs,
      and they stay): ordinary patrol, the host and the transformed
@@ -154,6 +175,7 @@
     var A={host:w,x:w.x,dir:w.dir,phase:w.phase||0,state:'host',slot:slot,
       side:slot===1?1:-1,
       transformed:false,glitchT:0,lastSeen:S.player.x,lostT:0,cycle:0,
+      laneY:w.lane===0?-13:13,
       target:w.x,bypass:null,seekPhase:'go',seekT:0,seekDir:1,
       checkX:null,checkbackT:0,trapT:0,hostLookT:0,decoyPass:false,passGraceT:0,moving:false,noiseWait:0};
     if(!S.agents)S.agents=S.agent?[S.agent]:[];
@@ -209,13 +231,37 @@
   /* Sprint cap is absolute: 296, always under the Agent's 297. */
   function sprintSpeed(S){return RULES.sprint;}
   function walkSpeed(S){return S.fasterRun?RULES.fasterWalk:RULES.walk;}
-  function movePlayer(S,mv,sprinting,dt){
+  /* Analog fight-controller movement: mv/my -1..1, diagonal
+     magnitude clamped so lanes never speed you up. Dash velocity
+     (flick/double-tap) rides on top for dashTime. */
+  function dashPlayer(S,dx,dy){
     var P=S.player;
-    P.moving=mv!==0&&!P.hidden;
-    P.sprinting=P.moving&&!!sprinting;
+    if(P.hidden||(P.dashCd||0)>0||(!dx&&!dy))return false;
+    var m=Math.hypot(dx,dy);dx/=m;dy/=m;
+    P.dashT=RULES.dashTime;P.dashCd=RULES.dashCd;
+    P.dashVx=dx*RULES.dashDist/RULES.dashTime;
+    P.dashVy=dy*RULES.dashDist*0.45/RULES.dashTime;
+    if(dx)P.dir=dx>0?1:-1;
+    emit(S,'dash');return true;
+  }
+  function movePlayer(S,mv,sprinting,dt,my){
+    var P=S.player;my=my||0;
+    if(P.laneY==null)P.laneY=13;
+    P.dashCd=Math.max(0,(P.dashCd||0)-dt);
+    var dashing=(P.dashT||0)>0&&!P.hidden;
+    P.moving=((mv!==0||my!==0)||dashing)&&!P.hidden;
+    P.sprinting=P.moving&&!!sprinting&&!dashing;
     if(P.moving){
-      P.dir=mv;
-      P.x+=mv*(P.sprinting?sprintSpeed(S):walkSpeed(S))*dt;
+      var mag=Math.hypot(mv,my);
+      if(mag>1){mv/=mag;my/=mag;}
+      if(mv)P.dir=mv>0?1:-1;
+      var sp=P.sprinting?sprintSpeed(S):walkSpeed(S);
+      P.x+=mv*sp*dt;
+      P.laneY+=my*sp*RULES.lanePace*dt;
+      if(dashing){
+        P.dashT-=dt;P.x+=P.dashVx*dt;P.laneY+=P.dashVy*dt;
+      }
+      P.laneY=Math.max(-RULES.laneRange,Math.min(RULES.laneRange,P.laneY));
       var m=S.margin==null?28:S.margin;
       P.x=Math.max(m,Math.min(S.world-m,P.x));
     }
@@ -466,6 +512,7 @@
   }
   function updateOneAgent(S,dt,A){
     var P=S.player;
+    if(!decoyDistracted(S)&&A.state!=='trapped')trackLane(S,A,dt);
     if(S.freed){
       /* Freed: he cannot touch you AND does not stick to you —
          the host just patrols like a worker, unaware. */
@@ -514,7 +561,7 @@
        bypass grace. */
     if(!distracted&&!(A.passGraceT>0)&&!P.hidden&&
         !(A.bypass&&A.bypass.graceT>0)&&
-        Math.abs(A.x-P.x)<RULES.touchDist){
+        Math.abs(A.x-P.x)<RULES.touchDist&&laneGap(S,A)<=RULES.laneTouch){
       if(!S.caught){S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
         emit(S,'caught',A);}syncHost(S,A);return;
     }
@@ -673,7 +720,7 @@
     }
     syncHost(S,A);
     if(!distracted&&!decoyDistracted(S)&&!(A.passGraceT>0)&&
-        Math.abs(A.x-P.x)<RULES.touchDist&&!P.hidden){
+        Math.abs(A.x-P.x)<RULES.touchDist&&laneGap(S,A)<=RULES.laneTouch&&!P.hidden){
       if(!S.caught){S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
         emit(S,'caught',A);}
     }
@@ -696,7 +743,8 @@
     moveToward:moveToward,randomPatrolX:randomPatrolX,farPatrolX:farPatrolX,
     canSee:canSee,syncHost:syncHost,syncHosts:syncHosts,agentsOf:agentsOf,
     pickHost:pickHost,pickHosts:pickHosts,possess:possess,spawnAgents:spawnAgents,
-    updatePeople:updatePeople,movePlayer:movePlayer,cameraX:cameraX,
+    updatePeople:updatePeople,movePlayer:movePlayer,dashPlayer:dashPlayer,
+    laneGap:laneGap,trackLane:trackLane,cameraX:cameraX,
     onCamera:onCamera,updateTrace:updateTrace,toggleCode:toggleCode,
     updateCode:updateCode,decoyPull:decoyPull,throwDecoy:throwDecoy,updateDecoy:updateDecoy,
     decoyDistracted:decoyDistracted,scrambled:scrambled,

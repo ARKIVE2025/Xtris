@@ -76,7 +76,7 @@
     var rng=opts.rng||Math.random,LV=opts.level||level1();
     var S={level:LV,world:LV.world,floor:LV.id,margin:28,t:0,
       phase:'run',phaseT:0,anchorX:null,
-      player:{x:LV.startX,dir:1,phase:0,moving:false,sprinting:false,
+      player:{x:LV.startX,dir:1,phase:0,laneY:13,moving:false,sprinting:false,
         hidden:false,hasObj:false,searching:false,searchP:0,
         searchTarget:null,spot:null,term:null},
       people:[],agent:null,trace:0,hunted:false,sprintT:0,sprintHeat:0,
@@ -179,9 +179,9 @@
     var e=E(),P=S.player,LV=S.level;
     e.updateCode(S,dt);checkTraceMsgs(S);
     if(S.termResultT>0){S.termResultT-=dt;if(S.termResultT<=0)S.termResult=null;}
-    var mv=input.mv||0;
-    if(P.hidden&&mv!==0)e.unhide(S);
-    P.moving=(mv!==0&&!P.hidden);
+    var mv=input.mv||0,my=input.my||0;
+    if(P.hidden&&(mv!==0||my!==0))e.unhide(S);
+    P.moving=((mv!==0||my!==0||(P.dashT||0)>0)&&!P.hidden);
     P.sprinting=P.moving&&!!input.sprint;
     var wantSearch=!!input.search&&!P.hidden;
     var interact=nearInteract(S),spot=interact.spot,term=interact.term;
@@ -224,7 +224,7 @@
           if(P.searchP<=0)P.searchTarget=null;
         }
       }
-      if(P.moving)e.movePlayer(S,mv,P.sprinting,dt);
+      if(P.moving)e.movePlayer(S,mv,P.sprinting,dt,my);
     }
     if(P.moving)P.phase+=dt*(P.sprinting?15:10.5);
     S.working=P.searching;
@@ -441,13 +441,13 @@
     wrap.appendChild(termHud);
     var controls=el('div','touch-controls');
     var clusterL=el('div','tc-cluster'),clusterR=el('div','tc-cluster');
-    var tL=btn('','◀','Move left'),tR=btn('','▶','Move right');
+    var tJoy=el('div','');
     var tC=btn('pill','CODE','Code vision — see the system');
     var tSpr=btn('pill','RUN','Run — hold');
     var tS=btn('pill','SEARCH','Search or hack — hold');
     var tH=btn('pill','HIDE','Hide or come out');
     var tT=btn('pill','THROW','Throw trace scrambler — cuts Trace, breaks his lock');
-    clusterL.appendChild(tL);clusterL.appendChild(tR);clusterL.appendChild(tC);
+    clusterL.appendChild(tJoy);clusterL.appendChild(tC);
     clusterR.appendChild(tSpr);clusterR.appendChild(tS);
     clusterR.appendChild(tH);clusterR.appendChild(tT);
     controls.appendChild(clusterL);controls.appendChild(clusterR);
@@ -511,14 +511,14 @@
       game.appendChild(brief);
     })();
 
-    var keys={},touch={l:false,r:false,s:false,spr:false},holdPointers={};
+    var keys={},touch={l:false,r:false,s:false,spr:false,jx:0,jy:0},holdPointers={};
     var paused=false,howtoOpen=false,howtoWasPaused=false;
     var stopped=false,raf=null,last=0,explained=false,heard={};
     var msgT=0,phoneT=0,phoneQueue=[],sized=false;
 
     function clearInput(){
-      keys={};touch.l=touch.r=touch.s=touch.spr=false;holdPointers={};
-      [tL,tR,tSpr,tS].forEach(function(b){b.classList.remove('held');});
+      keys={};touch.l=touch.r=touch.s=touch.spr=false;touch.jx=touch.jy=0;holdPointers={};
+      [tSpr,tS].forEach(function(b){b.classList.remove('held');});
     }
     /* Board 1's resizeGame, number for number */
     function resize(){
@@ -674,7 +674,10 @@
       b.addEventListener('click',function(){
         if(Date.now()-lastDown<600)return;fn();});
     }
-    bindHold(tL,'l');bindHold(tR,'r');bindHold(tS,'s');bindHold(tSpr,'spr');
+    bindHold(tS,'s');bindHold(tSpr,'spr');
+    if(root.XtrixMove)XtrixMove.attach(tJoy,{
+      onVector:function(x,y){touch.jx=x;touch.jy=y;},
+      onDash:function(x,y){if(!paused&&S.phase==='run'&&E())E().dashPlayer(S,x,y);}});
     bindTap(tH,function(){if(!paused){toggleHide(S);drainEvents();paintHud();}});
     bindTap(tT,function(){if(!paused){throwDecoy(S);drainEvents();paintHud();}});
     bindTap(tC,function(){if(!paused){toggleCode(S);drainEvents();paintHud();}});
@@ -697,7 +700,7 @@
       keys[e.code]=true;
       if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0&&
         e.preventDefault)e.preventDefault();
-      if((e.code==='ArrowDown'||e.code==='KeyS')&&!e.repeat)toggleHide(S);
+      if(e.code==='KeyH'&&!e.repeat)toggleHide(S);
       if(e.code==='KeyF'&&!e.repeat)throwDecoy(S);
       if((e.code==='KeyC'||e.code==='KeyV')&&!e.repeat)toggleCode(S);
       drainEvents();paintHud();
@@ -712,10 +715,13 @@
       root.addEventListener('blur',clearInput);
     }
     function readInput(){
-      var mv=0;
-      if(keys.ArrowLeft||keys.KeyA||touch.l)mv-=1;
-      if(keys.ArrowRight||keys.KeyD||touch.r)mv+=1;
-      return {mv:mv,sprint:!!(keys.ShiftLeft||keys.ShiftRight||touch.spr),
+      var mv=0,my=0;
+      if(keys.ArrowLeft||keys.KeyA)mv-=1;
+      if(keys.ArrowRight||keys.KeyD)mv+=1;
+      if(keys.ArrowUp||keys.KeyW)my-=1;
+      if(keys.ArrowDown||keys.KeyS)my+=1;
+      if(!mv&&!my){mv=touch.jx||0;my=touch.jy||0;}
+      return {mv:mv,my:my,sprint:!!(keys.ShiftLeft||keys.ShiftRight||touch.spr),
         search:!!(keys.KeyE||touch.s)};
     }
     function rotateBlocking(){
@@ -1208,7 +1214,7 @@
     var t=S.t,P=S.player,GW=V.w,GH=V.h,FLOOR=V.floor;
     var cam=Math.max(0,Math.min(S.world-GW,P.x-GW/2));
     if(S.code.on)drawCodeField(gx,S,V,cam,t);else drawOffice(gx,S,V,cam,t);
-    var BACK=FLOOR+4,GROUND=FLOOR+14;
+    var BACK=FLOOR+5,GROUND=FLOOR+18;var pGround=GROUND+((P.laneY==null?13:P.laneY)-13);
     /* v206 Kling illusion reveal: staged three-character sheet
        during freeze, Agents close in and stop before touch.
        Suppresses separate Agent/player bodies while it draws.
@@ -1236,8 +1242,8 @@
             (root.XtrixAgentSprites[pose]||root.XtrixAgentSprites.idle));
           var jit=S.phase==='glitch'&&!S.reduced?(Math.random()-0.5)*10:0;
           var bob=pose==='chase'?(mf?-Math.abs(Math.sin(w.phase))*0.8:-5-Math.abs(Math.sin(w.phase))*3):0;
-          if(!drawAnchored(gx,d,x+jit,GROUND,w.dir,bob))
-            drawFigure(gx,x+jit,GROUND,w.dir,w.phase,
+          if(!drawAnchored(gx,d,x+jit,GROUND+((w.laneY==null?13:w.laneY)-13),w.dir,bob))
+            drawFigure(gx,x+jit,GROUND+((w.laneY==null?13:w.laneY)-13),w.dir,w.phase,
               {coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
                agent:true,moving:w.moving,crouch:false});
           if(S.phase==='glitch'){
@@ -1299,7 +1305,7 @@
         pose==='run'?-5.5-Math.abs(Math.sin(P.phase))*3.6:
         pose==='walk'?-Math.abs(Math.sin(P.phase))*2.4:0;
       if(S.reduced)bob*=0.35;
-      var drawn=klingReveal?true:drawAnchored(gx,mf||(set&&(set[pose]||set.idle)),P.x-cam,GROUND,
+      var drawn=klingReveal?true:drawAnchored(gx,mf||(set&&(set[pose]||set.idle)),P.x-cam,pGround,
         P.dir,bob,S.code.on?S.runner+':'+(mf?mf._key:pose):null,'rgba(55,224,255,.88)');
       if(!drawn){
         var rl=(root.XtrixCharacters&&root.XtrixCharacters.runner&&
@@ -1311,7 +1317,7 @@
           moving:P.moving,crouch:false};
         if(S.code.on){o2.coat='rgba(30,160,190,.85)';
           o2.pants='rgba(20,110,140,.85)';o2.skin='#eaffff';}
-        drawFigure(gx,P.x-cam,GROUND,P.dir,P.phase,o2);
+        drawFigure(gx,P.x-cam,pGround,P.dir,P.phase,o2);
       }
     }
     if(klingReveal){

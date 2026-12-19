@@ -8,7 +8,8 @@
     keys[e.code]=true;
     if(gameRunning){
       if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0)e.preventDefault();
-      if((e.code==='ArrowDown'||e.code==='KeyS')&&!e.repeat)toggleHide();
+      /* Down/S is lane-down now (fight controller); H hides. */
+      if(e.code==='KeyH'&&!e.repeat)toggleHide();
       if(e.code==='KeyF'&&!e.repeat)throwDecoy();
       if((e.code==='KeyC'||e.code==='KeyV')&&!e.repeat)toggleCodeVision();
     }
@@ -18,7 +19,7 @@
   overlay.addEventListener('selectstart',function(e){e.preventDefault();});
   var holdPointers={};
   function clearInput(){
-    keys={};touch.l=touch.r=touch.s=touch.spr=false;holdPointers={};
+    keys={};touch.l=touch.r=touch.s=touch.spr=false;touch.jx=touch.jy=0;if(window.__mcJoy)window.__mcJoy.clear();holdPointers={};
     var held=document.querySelectorAll('.touch-controls button.held');
     for(var i=0;i<held.length;i++)held[i].classList.remove('held');
   }
@@ -37,7 +38,13 @@
     el.addEventListener('pointercancel',off);
     el.addEventListener('lostpointercapture',off);
   }
-  bindHold('tL','l');bindHold('tR','r');bindHold('tS','s');bindHold('tSpr','spr');
+  bindHold('tS','s');bindHold('tSpr','spr');
+  /* Shared fight joystick (js/move-controller.js) replaces ◀ ▶ */
+  (function(){var z=document.getElementById('moveJoy');
+    if(z&&window.XtrixMove)window.__mcJoy=XtrixMove.attach(z,{
+      onVector:function(x,y){touch.jx=x;touch.jy=y;},
+      onDash:function(x,y){if(gameRunning&&P&&!P.hidden&&!transition)
+        withEngine(function(S){E.dashPlayer(S,x,y);});}});})();
   function bindTap(el,fn){
     if(!el)return;
     var lastDown=0;

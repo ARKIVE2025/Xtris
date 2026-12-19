@@ -2431,3 +2431,29 @@ vs enforcers. Measured Kling downed cell body 365-421px vs 340
 standing; v211 x1.18 drew 296-342 long beside 234 enforcer.
 Downed/dead factor now x.85 (~standing height length), all
 fight boards. Version/SW/queries v216. Test v216 35/35.
+
+## v217 - 2026-12-19 - Same fight move controller entire game (Cliff, reconciled on Bruno v216)
+- D.L.: same fight movement controller everywhere; Board 1 was
+  left/right only. Cliff build approved after lean reminder.
+- New js/move-controller.js: floating MOVE joystick (analog drag,
+  up/down lanes, flick/double-tap dash, accidental guards) on
+  Board 1, Board 3, Board 2 illusion, replacing ◀ ▶. Board 4/5/
+  arena keep built-in fight controller; Chair tap lessons,
+  Capability, elevator FPV untouched.
+- Engine laneY depth (-26..26): analog movePlayer, diagonal
+  clamp, dashPlayer (150px/0.22s, cd .55, no capture i-frames),
+  Agent tracks player lane (chase fast/host slow), capture needs
+  lane gap <=20, cross-lane sight shorter never blind. Speeds
+  walk182/sprint296/Agent297/hunted216 unchanged; interact/
+  hide/phone/door x-ranges unchanged so lanes never block them.
+- Keyboard WASD/arrows incl up/down; H hides (Down/S lane-down).
+- Render: player/Agent/NPC feet follow laneY Boards 1/3/illusion.
+- Version/SW/queries v217 (built as v212 on v211, push
+  approval timed out; reconciled onto Bruno v212-v216,
+  preserving illusion gate/scrambler/Act3/hint/scale; added
+  missing move-controller script tag). Test v217-controller (lane up/
+  down, speeds, diagonal, dash+cooldown, cross-lane capture
+  fairness + Agent lane track capture, vision, gestures).
+- Bruno: check/improve, report checked/changed/left alone.
+  D.L. phone verdict required: controller feel, lane dodge vs
+  Agent, interact reach, Board 5 jump unchanged.
