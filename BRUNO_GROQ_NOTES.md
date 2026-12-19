@@ -2417,3 +2417,10 @@ network-first, current cache only, tolerant precache,
 update+reload once. Female story key 02 fixed, render
 guards. Real-frame test v200 24/24. Your v194/v197 kept.
 Check/improve; D.L. phone verdict truth.
+
+## v201 - 2026-12-19 - Board 5 background (Cliff)
+On Bruno v200. Painted sky/deck/facade layers in
+assets/board5-background/bg-data.js, deck 320-452,
+thick lip, facade below, visual lane compressed,
+gameplay/jump/combat preserved. Bruno check/improve,
+report checked/changed/left alone. D.L. phone verdict.

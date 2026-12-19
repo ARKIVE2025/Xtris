@@ -2085,3 +2085,22 @@ guards Board 3 + fight boards paint fallback, never blank.
 Tests v200 24/24 real frames arena/Board3/Board4/Board5,
 board3-graphics 36/36, board3-gameplay 84/84. Cliff v197
 preserved. Phone verdict: reload, Board 3 + 4 graphics.
+
+## v201 - 2026-12-19 - Board 5 background target look (Cliff)
+D.L. target image, Cliff build after lean reminder. Built
+on Bruno v200, preserved. New painted layers lazy-loaded
+assets/board5-background/bg-data.js (~393KB): skyline
+(dense towers/bridge/beacons/diamond, pseudo-sign cleaned),
+wet roof deck texture (entire ground edge-to-edge,
+reflections/seams/drain, mirrored tile), facade texture
+(pipes/windows/vents below lip + gap faces). Geometry:
+deck 320-452, thick lip, facade 452-520 visible (was
+16px), parapet/railing/green lights behind lane, large
+props grounded. Visual lane compression 348-492 ->
+348-437 so feet/shadow on deck above lip; gameplay lane,
+hits, jump/gaps 180-340, controls, combat unchanged.
+Procedural mid towers skipped when painted sky loads;
+edge caps thinned. Mock inspected before push.
+Tests v201 11/11, syntax clean, gate unlock untouched.
+Phone verdict: Board 5 all roofs vs target, feet/lip/
+facade, gap landing read, fight readability.
