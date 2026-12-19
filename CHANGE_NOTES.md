@@ -2414,3 +2414,13 @@ Comic panel, Floor 1 start, middle floors, roof: story only,
 no level hints. Old b3start voice clips silenced for start
 lines (text card) until re-recorded; ring/patched voice kept.
 Version/SW/queries v214. Test v213 suite 52/52.
+
+## 2026-12-19 - Bruno - v215 Board 4 hint + scale
+D.L. screenshot: instruction text wall covering Board 4 play,
+Runner/enforcer scale mismatch. Hint now one concise line all
+fight boards, tap ✕ dismiss, auto-hides 7s. Depth scale
+compressed .95-1.03 on Board 4/arena like Board 5 (.88-1.06
+made front-lane enforcers 20% larger than back-lane Runner);
+one human height 234, feet on floor unchanged. Version/SW/
+queries v215. Test tests/v215-board4-hint-scale.test.js.
+Phone verdict: hint read, enforcer vs Runner size.

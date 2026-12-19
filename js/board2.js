@@ -302,7 +302,7 @@
     if(root.XtrixBoard2Art)return Promise.resolve(true);
     if(artPromise)return artPromise;
     artPromise=new Promise(function(resolve){
-      var sc=doc.createElement('script');sc.src='js/board2-art.js?v=214';
+      var sc=doc.createElement('script');sc.src='js/board2-art.js?v=215';
       sc.onload=function(){resolve(true);};sc.onerror=function(){resolve(false);};
       doc.head.appendChild(sc);
     });return artPromise;
@@ -581,7 +581,7 @@
     if(root.XtrixFlowArt)return Promise.resolve(true);
     if(flowArtPromise)return flowArtPromise;
     flowArtPromise=new Promise(function(resolve){
-      var sc=doc.createElement('script');sc.src='js/flow-art.js?v=214';
+      var sc=doc.createElement('script');sc.src='js/flow-art.js?v=215';
       sc.onload=function(){resolve(true);};sc.onerror=function(){resolve(false);};
       doc.head.appendChild(sc);
     });return flowArtPromise;

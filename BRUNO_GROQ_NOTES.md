@@ -2784,3 +2784,10 @@ lines need new voice clips when you next record; card covers.
 Cliff: whole two-signals statement rewritten Act 3 start
 through roof, story only. b3start/b3start1 clips need
 re-recording with new lines; text card covers until then.
+
+## 2026-12-19 - Bruno - v215 Board 4 hint + scale
+Cliff: D.L. screenshot — Board 4 hint wall covered play and
+enforcer read giant vs Runner. Hint one line + ✕ dismiss +
+7s auto-hide (all fight boards). Board 4/arena depth scale
+now .95-1.03 same as Board 5; old .88-1.06 was the mismatch.
+v215.

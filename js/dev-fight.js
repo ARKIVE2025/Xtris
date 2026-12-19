@@ -1969,7 +1969,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=214';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=215';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1987,7 +1987,7 @@
          of leaving the old fallback skyline up. */
       var loadBgScript=function(retry){
         var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=214'+
+        bsc.src='assets/board5-background/bg-data.js?v=215'+
           (retry?'&retry=1':'');
         bsc.onload=loadBg;
         bsc.onerror=function(){if(!retry)loadBgScript(true);};
@@ -2070,18 +2070,18 @@
     cv.width=960;cv.height=420;
     cv.setAttribute('aria-label','Training simulation arena');
     wrap.appendChild(cv);
-    var hint=el('div','df-hint',rooftop?
-      'ONE BOARD, FIVE ROOFS: clear the wave, keep running, JUMP the gap, land in the next fight. Final gap: the phone. '+
-      (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN.':'Basic fight — Xtrix Arts waits in the Chair.'):
+    /* v215 D.L. screenshot: instruction wall covered play.
+       One concise line, tap ✕ to dismiss, auto-hides. */
+    var hint=el('div','df-hint');
+    var hintText=el('span','',rooftop?
+      'Clear the wave \u2192 run \u2192 JUMP the gap. Final gap: the phone.':
       board4?
-      'Drag left thumb to move · stand in the floor zone (green = aligned) and hold HACK · knockdowns add +1s (max +12s) · '+
-      'SCRAMBLE (×2): trace scrambler breaks their lock, jams targeting, builds structure — any distance here · '+
-      'timer out = the Agent comes and cannot be beaten — get to the ringing phone · '+
-      (U.flowLearned?'XTRIX ARTS ON: parry, break structure, TAKEDOWN — racks and desk are throw fixtures':
-        'XTRIX ARTS unlocks after Board 4 — basic fight here'):
-      'ARENA COMBAT: HIGH = tap BLOCK to parry · LOW/GRAB = flick dash to AVOID (GRAB is unblockable) · '+
-      'hold PUNCH/KICK = heavy · push toward/away + PUNCH = palm/elbow · tap during a hit to buffer the next · '+
-      'GRAB a baton prop, PUNCH with it, GRAB throws it · FOCUS 50 = BURST · structure recovers when not blocking');
+      'Hold HACK in the green zone \u00b7 knockdowns +1s \u00b7 SCRAMBLE breaks their lock \u00b7 timer out: reach the phone':
+      'Tap BLOCK to parry \u00b7 flick dash avoids grabs \u00b7 hold PUNCH/KICK for heavy');
+    var hintX=btn('df-hint-x','\u2715','Dismiss instructions');
+    hintX.addEventListener('click',function(){hint.classList.add('hidden');});
+    hint.appendChild(hintText);hint.appendChild(hintX);
+    setTimeout(function(){hint.classList.add('hidden');},7000);
     wrap.appendChild(hint);
     var legend=el('div','df-legend',rooftop?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
@@ -3153,7 +3153,9 @@
     /* v211: Board 5 lane depth is visually compressed (.62), so
        scale depth compresses too — a front-lane enforcer was 20%
        larger than a back-lane Runner and read as a giant. */
-    return rooftop?.95+t*.08:.88+t*.18;
+    /* v215: Board 4/arena depth compressed like Board 5 —
+       .88-1.06 made front enforcers 20% larger than Runner. */
+    return .95+t*.08;
   }
   function drawHologram(g,o,h,accent){
     /* no art yet: a plain code hologram, never a broken image */
