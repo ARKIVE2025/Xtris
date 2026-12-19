@@ -1253,7 +1253,7 @@
         if(!painted){
           var look=WORKER_LOOKS[i%WORKER_LOOKS.length],o={coat:look.coat,
             pants:look.pants,skin:look.skin,hair:look.hair,agent:false,
-            moving:w.moving,crouch:false,scale:w.lane===0?0.90:0.95,
+            moving:w.moving,crouch:false,scale:w.lane===0?1.07:1.13,
             alpha:w.lane===0?0.78:0.92};
           if(S.code.on){o.coat='rgba(20,120,55,.75)';
             o.pants='rgba(12,80,38,.75)';o.skin='rgba(140,255,180,.9)';

@@ -2715,3 +2715,17 @@ Credit line now Board 4 / Board 5 music: jsmaff. Version
 displays/queries/SW v208 together. Test
 tests/v208-music-boards45.test.js 16/16 (Board 3 main,
 Board 4/5 new track, exit main, rejected-play retry).
+
+## 2026-12-19 - Bruno - v209 NPC max size
+
+D.L. directed NPC sizes max. Audit found undersized: office
+108-113 vs Runner 114, Kling NPC 104, code fallbacks ~96
+(Board 1) / ~128 (Board 3), hotel 178-184 vs Runner 184,
+enforcers 172/176 vs 180 (Board 5) and 228 vs 234
+(arena/Board 4), Ship Agent 86%/Arts enforcer 82% vs
+Runner 88%. All raised to Runner max height per board;
+depth-lane scaling (back lane 95%, fight depthScale)
+kept for all characters equally. Gameplay/speeds/saves
+unchanged. Version displays/queries/SW v209 together.
+Test tests/v209-npc-max-size.test.js 28/28. Cliff v208
+music preserved. Phone verdict: NPC read at game size.

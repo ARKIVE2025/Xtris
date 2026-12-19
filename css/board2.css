@@ -165,7 +165,7 @@
   clip-path:polygon(38% 0,62% 0,72% 22%,66% 100%,34% 100%,28% 22%)}
 .cap-agent,.cap-door{position:absolute;bottom:8%;z-index:3;transform:translateX(-50%);
   object-fit:contain;pointer-events:none;animation:capHolo .9s ease both}
-.cap-agent{height:86%;opacity:.9;
+.cap-agent{height:88%;opacity:.9;
   filter:brightness(1.18) saturate(.55) contrast(1.05)
     drop-shadow(0 0 6px rgba(160,240,255,.8)) drop-shadow(0 0 20px rgba(0,200,255,.65))}
 .cap-door{height:94%;z-index:2;opacity:.84;
@@ -314,7 +314,7 @@
   .cap-card .b2-options{grid-template-columns:1fr 1fr}
   .cap-card-live .b2-options{grid-template-columns:1fr}
   .cap-panel{max-width:210px}.cap-tag{display:none}
-  .cap-agent{height:76%}.cap-door{height:84%}
+  .cap-agent{height:88%}.cap-door{height:84%}
 }
 @media (max-height:480px){
   .cap-scene{min-height:145px}
@@ -567,7 +567,7 @@
 .cap-ability-locked{opacity:.5;cursor:not-allowed;border-style:dashed}
 
 /* v182 Xtrix Arts demonstration: animated actors + structure meter */
-.cap-arts-enforcer{position:absolute;left:72%;bottom:8%;height:82%;z-index:3;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 0 18px rgba(255,90,70,.45))}
+.cap-arts-enforcer{position:absolute;left:72%;bottom:8%;height:88%;z-index:3;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 0 18px rgba(255,90,70,.45))}
 .cap-arts-parry .cap-arts-enforcer{animation:capArtsStrike 1.6s ease-in-out both}
 .cap-arts-parry .cap-arts-runner{animation:capArtsParry 1.6s ease-in-out both}
 .cap-arts-structure .cap-arts-enforcer{animation:capArtsStagger 1.8s ease-in-out both}

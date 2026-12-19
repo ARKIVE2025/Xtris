@@ -1963,7 +1963,7 @@
           var im=new root.Image();im.src=data[k];U.roofImgs[k]=im;});};
       if(root.XTRIX_ROOFTOP_SPRITES)loadRoof(root.XTRIX_ROOFTOP_SPRITES);
       else{var sc=doc.createElement('script');
-        sc.src='assets/rooftop-sprites/sprites-data.js?v=208';
+        sc.src='assets/rooftop-sprites/sprites-data.js?v=209';
         sc.onload=function(){loadRoof(root.XTRIX_ROOFTOP_SPRITES);};
         doc.head.appendChild(sc);}
       var loadBg=function(){
@@ -1972,7 +1972,7 @@
         U.roofBgImg=bim;};
       if(root.XTRIX_BOARD5_BG)loadBg();
       else{var bsc=doc.createElement('script');
-        bsc.src='assets/board5-background/bg-data.js?v=208';
+        bsc.src='assets/board5-background/bg-data.js?v=209';
         bsc.onload=loadBg;doc.head.appendChild(bsc);}
     }
     if(root.XtrixSfx&&root.XtrixSfx.preloadFight)
@@ -3260,12 +3260,10 @@
   }
   function drawFighter(g,U,o,isPlayer){
     var S=U.S;
-    /* v190 scale (D.L. screenshot): Board 5 fighters at Board 1/3
-       human height ~180 stage px (Runner 180, enforcer 172,
-       heavy 176), feet/shadow on the roof lane. Arena/Board 4
-       scale unchanged. */
-    var h=(S.rooftop?(isPlayer?180:o.kind==='enforcer2'?176:172):
-      (isPlayer?234:228))*depthScale(o.y);
+    /* v209 max NPC scale (D.L.): enforcers/Agent at the Runner's
+       full human height on every fighting board — Board 5 180,
+       arena/Board 4 234 — depth lane scaling applies to all. */
+    var h=(S.rooftop?180:234)*depthScale(o.y);
     g.save();
     if(o.mode==='dead')g.globalAlpha=clamp(1.5-o.deadT,0,1);
     /* shadow stays on the floor while the body is in the air */

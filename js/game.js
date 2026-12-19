@@ -1399,11 +1399,11 @@
           painted=XtrixKling.draw(gx,'npc-walk',
             Math.floor(Math.abs(w.phase)*1.6)%8,w.x-cam,
             (w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),
-            104*(w.lane===0?0.95:1),w.dir,0.5);
+            114*(w.lane===0?0.95:1),w.dir,0.5);
         }
         if(!painted)drawFigure(w.x-cam,(w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),w.dir,w.phase,
           codeLook({coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
-           agent:false,moving:w.moving,crouch:false,scale:w.lane===0?0.90:0.95,alpha:w.lane===0?0.78:0.92},
+           agent:false,moving:w.moving,crouch:false,scale:w.lane===0?1.07:1.13,alpha:w.lane===0?0.78:0.92},
            !!(A&&w===A.host)));
       }
     }

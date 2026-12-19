@@ -307,15 +307,15 @@
      decoys and the switchboard are untouched. */
   var B3_CAST=[
     {id:'concierge',role:'CONCIERGE',art:'concierge',h:184},
-    {id:'bellhop',role:'BELLHOP',art:'bellhop',h:182},
-    {id:'guest01',role:'GUEST',art:'guest',h:180},
-    {id:'guest02',role:'GUEST',art:'guest02',h:180},
-    {id:'guest03',role:'GUEST',art:'guest03',h:180},
-    {id:'guest04',role:'GUEST',art:'guest04',h:179},
-    {id:'guest05',role:'GUEST',art:'guest05',h:181},
-    {id:'housekeeping01',role:'HOUSEKEEPING',art:'housekeeping',h:178},
-    {id:'housekeeping02',role:'HOUSEKEEPING',art:'housekeeping02',h:178},
-    {id:'maintenance01',role:'MAINTENANCE',art:'maintenance',h:180}];
+    {id:'bellhop',role:'BELLHOP',art:'bellhop',h:184},
+    {id:'guest01',role:'GUEST',art:'guest',h:184},
+    {id:'guest02',role:'GUEST',art:'guest02',h:184},
+    {id:'guest03',role:'GUEST',art:'guest03',h:184},
+    {id:'guest04',role:'GUEST',art:'guest04',h:184},
+    {id:'guest05',role:'GUEST',art:'guest05',h:184},
+    {id:'housekeeping01',role:'HOUSEKEEPING',art:'housekeeping',h:184},
+    {id:'housekeeping02',role:'HOUSEKEEPING',art:'housekeeping02',h:184},
+    {id:'maintenance01',role:'MAINTENANCE',art:'maintenance',h:184}];
   function spawnHotel(startX){
     var slots=shuffle(b3Layout(run.floor.id).slots.slice());
     run.npcs=B3_CAST.map(function(c,i){
@@ -997,7 +997,7 @@
           n.moving?-Math.abs(Math.sin(n.phase||0))*2:0);
       if(root.XtrixCycles)root.XtrixCycles.phase=null;
       if(!painted){
-        g.save();g.translate(nx,ry+(n.yOff||0));g.scale(n.dir,1);
+        g.save();g.translate(nx,ry+(n.yOff||0));g.scale(n.dir*1.44,1.44); /* fallback at max NPC height */
         g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':'#333a45';
         g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
         g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();

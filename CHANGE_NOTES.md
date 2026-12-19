@@ -2337,3 +2337,16 @@ test clip. Detail in BRUNO_GROQ_NOTES.md.
 
 - New track Board 4/5 only; Board 3 main track. Credit updated.
 - Version/SW/queries v208. Test v208-music-boards45 16/16.
+
+## 2026-12-19 - Bruno - v209 NPC max size
+
+- D.L.: review NPC sizes, all max for the game. Board 1/illusion
+  office+security NPCs 114 (Runner height), Kling NPC 114,
+  code fallback scaled to match; back lane keeps 95% depth.
+- Board 3 hotel NPCs all 184 (Runner height), fallback scaled.
+- Fight boards: enforcers/Agent equal Runner — Board 5 180,
+  arena/Board 4 234, depth scaling for all.
+- Ship holograms: Agent + Xtrix Arts enforcer 88% = Runner.
+- Version/SW/queries v209. Test v209-npc-max-size 28/28;
+  board3 84/84+36/36, capability 70/70, render frames pass
+  (older suites fail only stale version asserts).
