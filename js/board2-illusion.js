@@ -174,6 +174,11 @@
       var target=clamp(S,S.player.x+w.home+w.wander);
       if(!e.moveToward(w,target,w.speed,dt))w.pauseT=1+S.rng()*2.5;
     });
+    /* v253: illusion people had no separation at all — wander
+       targets around the player merged them into each other.
+       Same engine separation/sidestep as Boards 1/3 (Lock #1
+       reactions; reveal close-in is a later phase, untouched). */
+    if(e.separatePeople)e.separatePeople(S,dt);
   }
   function stepRun(S,input,dt){
     var e=E(),P=S.player,LV=S.level;

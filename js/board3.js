@@ -1006,12 +1006,12 @@
       if(root.XtrixCycles)root.XtrixCycles.phase=
         n.moving===false?null:(n.phase||0);
       var painted=root.XtrixNpc&&
-        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,H-90+(n.laneY!=null?n.laneY-13:(n.yOff||0)),n.dir,hotelArt[1],0.92,
+        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,H-90+(n.laneY!=null?n.laneY-13+(n.yOff||0):(n.yOff||0)),n.dir,hotelArt[1],0.92,
           run.codeOn?(n.host?'host':'green'):null,
           n.moving?-Math.abs(Math.sin(n.phase||0))*2:0);
       if(root.XtrixCycles)root.XtrixCycles.phase=null;
       if(!painted){
-        g.save();g.translate(nx,H-90+(n.laneY!=null?n.laneY-13:(n.yOff||0)));g.scale(n.dir*1.44,1.44); /* fallback at max NPC height */
+        g.save();g.translate(nx,H-90+(n.laneY!=null?n.laneY-13+(n.yOff||0):(n.yOff||0)));g.scale(n.dir*1.44,1.44); /* fallback at max NPC height */
         g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':'#333a45';
         g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
         g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();

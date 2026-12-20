@@ -2,8 +2,8 @@ const fs=require('fs');let p=0,f=0;const ok=(c,n)=>{c?p++:(f++,console.log('FAIL
 const e=fs.readFileSync('js/runner-engine.js','utf8'),
 idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
 ok(e.includes('v245 Agent scatter'),'scatter in engine');
-ok(idx.includes('VERSION v245')&&sw.includes('jack-in-v245'),'version v245');
-ok(idx.includes('js/runner-engine.js?v=245'),'engine query v245');
+ok(idx.includes('VERSION v253')&&sw.includes('jack-in-v253'),'version v245');
+ok(idx.includes('js/runner-engine.js?v=253'),'engine query v245');
 require('../js/runner-engine.js');const E=globalThis.XtrixRunner;
 ok(E.RULES.agentChase===297&&E.RULES.agentHunted===216,'speeds 297/216 kept');
 // Agent chases through a crowd, both directions: never sticks,

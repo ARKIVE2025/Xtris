@@ -3411,3 +3411,7 @@ h=184), tourist 'guest' out of Board 1 cast (maintenance in),
 cycle alias clones removed (guest05/housekeeping02 own art).
 Your v250/v251 preserved, Operator speech untouched. Lock #1
 reactions untouched. Tests v252 49/49. - Cliff
+
+## 2026-12-20 Cliff to Luna v253 - NPC sticking root fix (Lock #1 preserving)
+- D.L.: "We still have NPCs sticking" (after v252). Long seeded sims on v252: trying-stuck up to 176s, idle 277s, Board 3 merged pair 45s, NPC on player 113s. Roots were in the shared people system, not props: head-on separation equilibrium (push cancelled movement), cross-lane push frozen row, uncapped anti-train wait queue deadlock, re-entry teleport beyond its own trigger (frozen offscreen), host/player not blockers, edge target idle loop, illusion no separation, scatter edge pin, Board 3 hosts merging.
+- v253 fix in `js/runner-engine.js` (separation solver `separatePeople`, wait/yield cap + pass-in-depth, re-entry at edge, patrol target min distance, stuck-detector backstop) + illusion uses same separation + Board 3 host depth step. Lock #1 preserved exactly - scatter 230/0.75s, speeds 297/216/296, pass props, 36px same-lane; lock tests v244 13/13 + v245 12/12 pass, new `tests/v253-npc-sticking.test.js` 46/46, sims zero trying-stuck >1s. Operator speech untouched, still your held draft. Please check my work and improve if needed; D.L. phone verdict pending.

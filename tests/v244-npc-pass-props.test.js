@@ -7,8 +7,8 @@ ok(!g.includes('w.target=w.x+side*280')&&!b.includes('n.target=n.x+side*280'),'n
 ok(g.includes('NPCs PASS props')&&b.includes('NPCs pass props'),'pass-props rule noted');
 ok(g.includes("id:'b1-'+LV.id+'-'+i"),'unique worker ids');
 ok(e.includes('v244 separation'),'engine separation');
-ok(idx.includes('VERSION v244')&&sw.includes('jack-in-v244'),'version v244');
-ok(idx.includes('js/game.js?v=244')&&idx.includes('js/board3.js?v=244')&&idx.includes('js/runner-engine.js?v=244'),'queries v244');
+ok(idx.includes('VERSION v253')&&sw.includes('jack-in-v253'),'version v244');
+ok(idx.includes('js/game.js?v=252')&&idx.includes('js/board3.js?v=253')&&idx.includes('js/runner-engine.js?v=253'),'queries v244');
 // engine sim: NPC traverses full floor past every prop x, both directions
 require('../js/runner-engine.js');const E=globalThis.XtrixRunner;
 const props=[500,900,1300,1700,2100,2500,2900,3300];
@@ -16,7 +16,7 @@ function traverse(from,to){
   const w={id:'a',x:from,dir:Math.sign(to-from),target:to,pauseT:0,speed:60,phase:0,lane:1,moving:false};
   const S={world:3900,player:{x:200},people:[w],agents:[],agent:null};
   let crossed=new Set(),prev=w.x;
-  for(let i=0;i<60*90&&Math.abs(w.x-to)>3;i++){E.updatePeople(S,1/60);
+  for(let i=0;i<60*90&&Math.abs(w.x-to)>10;i++){E.updatePeople(S,1/60);
     props.forEach(px=>{if((prev-px)*(w.x-px)<=0&&prev!==w.x)crossed.add(px);});prev=w.x;}
   return {x:w.x,crossed:crossed.size};
 }

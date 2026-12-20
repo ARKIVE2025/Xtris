@@ -100,21 +100,33 @@
      picked near-identical far targets and marched there as a
      group. Pick the candidate farthest from everyone else's
      target + position. Scatter/speeds/pass-props untouched. */
-  function patrolTargetFor(S,w){
-    var best=null,bestScore=-1;
+  function patrolTargetFor(S,w,avoidDir){
+    var best=null,bestScore=-1,away=null,awayScore=-1,far=null,farScore=-1;
     if(w.homeX==null)w.homeX=w.x;
-    for(var k=0;k<10;k++){
+    for(var k=0;k<14;k++){
       /* home-zone bias: patrol around your own stretch of floor
          instead of crossing everyone else's */
       var x=w.homeX+(Math.random()*2-1)*Math.min(720,S.world*0.2);
       x=Math.max(180,Math.min(S.world-180,x));
       var score=1e9;
+      /* never pick a stand-still target merged with the player */
+      if(S.player&&Math.abs(x-S.player.x)<52)score=1;
       (S.people||[]).forEach(function(o){
         if(o===w)return;
         score=Math.min(score,Math.abs(x-(o.target!=null?o.target:o.x)),
           Math.abs(x-o.x)+160);});
-      if(score>bestScore){bestScore=score;best=x;}}
-    return best;}
+      if(score>bestScore){bestScore=score;best=x;}
+      /* v253: a target on top of where you already stand is an
+         idle loop — arrival pause, re-pick the same spot, pause
+         again (simmed standing at a floor edge for 30s+).
+         Prefer a real walk of 260px+. */
+      if(Math.abs(x-w.x)>=260&&score>farScore){farScore=score;far=x;}
+      /* v253 stuck re-target: prefer a target back the way you
+         came, clear of whatever blocked you, over re-queueing
+         behind the same person. */
+      if(avoidDir&&(x-w.x)*avoidDir<=-240&&score>awayScore){
+        awayScore=score;away=x;}}
+    return away!=null?away:(far!=null?far:best);}
   function farPatrolX(S){
     for(var i=0;i<12;i++){var x=randomPatrolX(S);
       if(Math.abs(x-S.player.x)>=380)return x;}
@@ -217,6 +229,7 @@
     return S.agents;
   }
   function updatePeople(S,dt){
+    S.people.forEach(function(w){w._px=w.x;});
     S.people.forEach(function(w,i){
       if(w.strideMul==null)w.strideMul=0.9+((i*37)%10)*0.022; /* 0.90-1.10 cadence */
       if(w.yOff==null)w.yOff=0;
@@ -235,9 +248,14 @@
           if(ahead>-34&&ahead<124){
             w.scatterT=0.75;
             w.scatterDir=adx>=0?1:-1;
+            /* v253: never flee pinned into a floor edge — flip
+               past him in depth instead (same 230 / 0.75s). */
+            if((w.x<140&&w.scatterDir<0)||
+               (w.x>S.world-140&&w.scatterDir>0))
+              w.scatterDir=-w.scatterDir;
             var depth=w.lane===0?-13:13;
             w.scatterY=depth<=(A.laneY||0)?-12:12;
-            w.pauseT=0;break;}}
+            w.pauseT=0;w._passT=0;break;}}
       }
       if(w.scatterT>0){
         w.scatterT-=dt;w.moving=true;w.dir=w.scatterDir||w.dir;
@@ -250,81 +268,187 @@
       }
       if(S.peopleOnFloor){w.x=onFloorX(S,w.x);
         w.target=Math.max(180,Math.min(S.world-180,w.target));}
+      /* v253: never stand merged with a transformed Agent who
+         is not moving (trapped/patrol pause) — scatter only
+         fires on a moving Agent. Step away in depth instead. */
+      if(!(w.scatterT>0)){
+        var ags2=agentsOf(S);
+        for(var aj=0;aj<ags2.length;aj++){var A2=ags2[aj];
+          if(A2.transformed&&!A2.moving&&Math.abs(w.x-A2.x)<44){
+            w.pauseT=0;w._passT=Math.max(w._passT||0,1.0);
+            if(w.target==null||Math.abs(w.target-A2.x)<120)
+              w.target=patrolTargetFor(S,w,w.x>=A2.x?-1:1);
+            break;}}}
+      if(w._passT>0)w._passT-=dt;
+      /* v253: a slower leader with someone merged right behind
+         them (host drift catching a worker read as one stuck
+         pair travelling together) hurries ahead in depth —
+         anyone close behind triggers it, no host tell. */
+      if(w.moving&&!(w.scatterT>0)){
+        for(var hi=0;hi<S.people.length;hi++){var ho=S.people[hi];
+          if(ho===w||!ho.moving||ho.dir!==w.dir)continue;
+          if(w.lane!=null&&ho.lane!=null&&w.lane!==ho.lane)continue;
+          var behind=(w.x-ho.x)*w.dir;
+          if(behind>0&&behind<44){w._passT=Math.max(w._passT||0,0.7);break;}}}
       if(w.pauseT>0){w.pauseT-=dt;w.moving=false;return;}
       /* v248 anti-train: separation's positional push let a faster
          follower shove a slower leader frame after frame — a bunched
          group marching in near-lockstep (D.L. video Dec 20). A
          same-direction follower close behind now waits a varied
          beat (by slot) instead of pushing; the group strings out.
-         Opposite-direction passing + Agent scatter unchanged. */
-      if(w.target!=null&&Math.abs(w.target-w.x)>60){
-        var fdir=w.target>w.x?1:-1,blocked=false;
+         Opposite-direction passing + Agent scatter unchanged.
+         v253 sticking root fixes (Lock #1 preserved): the wait
+         had no cap, so a follower queued forever behind a person
+         who was themselves pinned (wait-chain deadlock, simmed
+         idle 60s+); cross-lane people blocked too, chaining the
+         queue across lanes; the host was exempt as a blocker, so
+         followers walked into him and separation held them there;
+         and the player was no blocker at all. Now: same lane
+         only, host + player count as people to wait for, waits
+         are shorter, and after ~0.9s total waiting the NPC
+         passes in depth instead of sticking. */
+      if(w.target!=null&&Math.abs(w.target-w.x)>24&&!(w._passT>0)){
+        var fdir=w.target>w.x?1:-1,blocked=false,tdist=Math.abs(w.target-w.x);
         for(var fi=0;fi<S.people.length;fi++){var fo=S.people[fi];
-          if(fo===w||isHostPerson(S,fo))continue;
+          if(fo===w)continue;
           var fdx=(fo.x-w.x)*fdir;
           var sameLane=(w.lane==null||fo.lane==null||w.lane===fo.lane);
-          if(fdx>0&&fdx<(sameLane?86:58)&&(!fo.moving||fo.dir===fdir)){blocked=true;break;}}
-        if(blocked){w.pauseT=0.7+((i*53)%10)*0.22;w.moving=false;return;}}
-      if(w.x<-60||w.x>S.world+60){ /* walked off: re-enter far from player */
-        /* v248: spread re-entry by slot — everyone re-entering at
-           the same edge point rebuilt the bunch at the door */
+          /* 48px, not 86: at 86 a whole lane spaced ~86 apart
+             blocked each other in both directions and the queue
+             never drained (simmed wait/re-target loop, idle 20s+).
+             Walk up behind them, wait a beat, then pass. */
+          if(sameLane&&fdx>0&&fdx<48&&fdx<tdist-10&&
+             (!fo.moving||fo.dir===fdir)){blocked=true;break;}}
+        if(!blocked&&S.player&&!S.player.hidden){
+          var pdx=(S.player.x-w.x)*fdir;
+          var npcDepth=w.lane===0?-13:13;
+          if(pdx>0&&pdx<52&&pdx<tdist-10&&
+             Math.abs((S.player.laneY==null?13:S.player.laneY)-npcDepth)<20&&
+             (!S.player.moving||S.player.dir!==fdir))blocked=true;}
+        if(blocked){
+          var waitBeat=0.3+((i*53)%10)*0.06;
+          w._waitT=(w._waitT||0)+waitBeat;
+          w.moving=false;
+          if(w._waitT>0.9){w._waitT=0;w._stuckT=0;
+            /* pass in depth around whoever is in the way —
+               re-targeting just queued behind the next person */
+            w._passT=1.6;w.pauseT=0;}
+          else w.pauseT=waitBeat;
+          return;}
+        w._waitT=0;}
+      if((w.x<-60||w.x>S.world+60)&&
+         (w.target==null||w.target<-60||w.target>S.world+60)){
+        /* walked off: re-enter far from player. v253: re-entry
+           used to place people at edge+slotSpread (up to 720px
+           past the edge), beyond this same trigger — so they
+           re-teleported every frame and never came back (simmed
+           frozen offscreen for minutes, floor thinning out).
+           Enter at the edge, stagger by pause + home instead.
+           A person already re-entering (target on the floor)
+           simply walks in, scatter clamp included. */
         var slotSpread=((i*137)%9)*90;
-        w.x=S.player.x<S.world/2?S.world+40+slotSpread:-40-slotSpread;
+        w.x=S.player.x<S.world/2?S.world+40:-40;
         w.homeX=S.player.x<S.world/2?S.world-360-slotSpread:360+slotSpread;
-        w.target=patrolTargetFor(S,w);return;
+        w.target=patrolTargetFor(S,w);
+        w.pauseT=((i*137)%9)*0.4;w.moving=false;return;
       }
-      if(!moveToward(w,w.target,w.speed,dt)){
+      /* passing in depth: hurry around them, do not merge and
+         travel together at matched speed */
+      if(!moveToward(w,w.target,w.speed*(w._passT>0?1.55+((i*37)%10)*0.05:1),dt)){
         w.pauseT=1+Math.random()*3;
         w.target=!S.peopleOnFloor&&Math.random()<0.45?(Math.random()<0.5?-120:S.world+120)
           :patrolTargetFor(S,w); /* often walk off-screen, unless on-floor */
       }
     });
-    /* v244 separation + desync: same-lane people never occupy
-       the same spot or walk as clones. Push pairs apart to
-       36px (non-hosts move; host keeps his path, no tell),
-       and break identical phase/speed lockstep by slot. */
+    separatePeople(S,dt);
+    /* v253 stuck detector (Lock #1 preserving bugfix): anyone
+       trying to walk somewhere but not actually displacing —
+       separation equilibrium, a queue the wait-cap missed, a
+       target behind a stationary person — re-targets back the
+       other way after ~0.9s instead of sticking in place.
+       Intentional pauses and Agent scatter are exempt. */
+    S.people.forEach(function(w,i){
+      if(isHostPerson(S,w)||w._px==null)return;
+      var trying=w.pauseT<=0&&!(w.scatterT>0)&&
+        w.target!=null&&Math.abs(w.target-w.x)>20;
+      if(trying&&Math.abs(w.x-w._px)<6*dt){
+        w._stuckT=(w._stuckT||0)+dt;
+        if(w._stuckT>0.9){w._stuckT=0;w._waitT=0;
+          w.target=patrolTargetFor(S,w,w.target>w.x?1:-1);
+          w.pauseT=0.25+((i*29)%10)*0.05;w.moving=false;}
+      }else w._stuckT=0;});
+  }
+  /* v244 separation + desync, v253 sticking root fix: the old
+     positional push cancelled movement exactly — head-on pairs
+     reached an equilibrium where each frame's walk step was
+     pushed straight back, so two people stuck face to face
+     (simmed overlap up to 20s on Board 3, 65% of frames with a
+     pair merged), a mover shoved a stationary person ahead of
+     them at walking speed (surfing pair), and cross-lane push
+     chained three people into a frozen row. People now PASS
+     each other in depth (the v140 sidestep below): no x-push
+     head-on, none mover-vs-stationary, none cross-lane.
+     Separation still resolves what it was for (v244): clone /
+     spawn overlap (both stationary split apart) and same-
+     direction trains (rear person gives ground, leader never
+     pushed forward). Same-lane 36px, phase/speed desync,
+     transformed-Agent exemption and scatter are Lock #1,
+     unchanged. Exported so the illusion (own people update)
+     separates the same way instead of merging. */
+  function separatePeople(S,dt){
+    for(var pass=0;pass<6;pass++)
     for(var si=0;si<S.people.length;si++){var sa=S.people[si];
       if(sa.id==null)sa.id='npc-'+si;
       for(var sj=si+1;sj<S.people.length;sj++){var sb=S.people[sj];
-        var crossLane=sa.lane!=null&&sb.lane!=null&&sa.lane!==sb.lane;
+        if(sa.lane!=null&&sb.lane!=null&&sa.lane!==sb.lane)continue;
         /* v245: never separation-shove an NPC ahead of a
-           transformed Agent — scatter (above) clears his path */
+           transformed Agent — scatter clears his path.
+           v253: that exemption merged the two Board 3 hosts
+           when one transformed beside the other (ordinary NPC
+           scatter never runs for a host). Host-vs-host still
+           separates: the untransformed host steps aside. */
         if(agentsOf(S).some(function(A){return A.transformed&&
             (A.host===sa||A.host===sb);}))continue;
-        var sdx=sb.x-sa.x,minSep=crossLane?52:36;
+        var sdx=sb.x-sa.x,minSep=36;
         if(Math.abs(sdx)<minSep){
-          var push=(minSep-Math.abs(sdx))/2,sgn=sdx<0?-1:1;
-          /* v248: if both move the same way, only the REAR person
-             gives ground — pushing the leader forward built the
-             marching train. Otherwise split as before (v244). */
-          var rear=sgn>0?sa:sb,front=sgn>0?sb:sa;
-          if(sa.moving&&sb.moving&&sa.dir===sb.dir){
-            if(!isHostPerson(S,rear))rear.x-=sgn*push*2;
-          }else{
-            if(!isHostPerson(S,sa))sa.x-=sgn*push;
-            if(!isHostPerson(S,sb))sb.x+=sgn*push;}
           if(Math.abs((sa.phase||0)-(sb.phase||0))<0.05)sb.phase=(sb.phase||0)+1.7;
           if(sa.speed===sb.speed)sb.speed*=1.07;
+          var push=(minSep-Math.abs(sdx))/2,sgn=sdx<0?-1:1;
+          var rear=sgn>0?sa:sb;
+          if(sa.moving&&sb.moving){
+            if(sa.dir!==sb.dir)continue; /* head-on: pass in depth */
+            if(!isHostPerson(S,rear))rear.x-=sgn*push*2;
+          }else if(!sa.moving&&!sb.moving){
+            if(!isHostPerson(S,sa))sa.x-=sgn*push;
+            if(!isHostPerson(S,sb))sb.x+=sgn*push;
+          }
+          /* one moving, one stationary: pass in depth, never
+             shove the stationary person ahead of the mover */
         }}}
     /* depth sidestep (v140, fixed v155): people passing each other
        offset in depth instead of walking through; visual yOff only,
-       x/speeds/host logic untouched. Host included so no tell.
-       v140 bug (D.L. Dec 17 NPC alignment): want was index parity
-       +-9, and Board 1 lane is also i%2 with lanes only 10px apart,
-       so crowded back-lane feet rose above the wall seam (FLOOR-5)
-       and front-lane feet sank 9px below the player line. Now +-4
-       by relative position vs the nearest neighbour, only while
-       someone is actually moving, so feet stay on their lane line. */
+       x/speeds/host logic untouched. Host included so no tell. */
     for(var i=0;i<S.people.length;i++){var a=S.people[i],want=0,near=44;
       for(var j=0;j<S.people.length;j++){if(i===j)continue;var b=S.people[j];
         var dx=Math.abs(a.x-b.x);
         if(dx<near&&(a.moving||b.moving)&&
            (a.lane==null||b.lane==null||a.lane===b.lane)){
-          near=dx;want=a.x<=b.x?-4:4;}}
+          near=dx;want=a.x<=b.x?-6:6;}}
+      /* v253: the untransformed Board 3 host beside the
+         transformed one steps deeper (x-push pinned them
+         together travelling; scatter never runs for a host) */
+      var hostStep=agentsOf(S).some(function(A){
+        return A.transformed&&A.host!==a&&isHostPerson(S,a)&&
+          Math.abs(a.x-A.host.x)<64;});
+      if(hostStep)want=a.x<=agentsOf(S).filter(function(A){
+        return A.transformed;})[0].host.x?-12:12;
       if(a.scatterT>0)want=a.scatterY||want;
       a.yOff+=(want-a.yOff)*Math.min(1,dt*(a.scatterT>0?10:5));
-      var yCap=a.scatterT>0?14:4;
-      if(a.yOff>yCap)a.yOff=yCap;else if(a.yOff<-yCap)a.yOff=-yCap;}
+      var yCap=(a.scatterT>0||hostStep)?14:6;
+      if(a.yOff>yCap)a.yOff=yCap;else if(a.yOff<-yCap)a.yOff=-yCap;
+      /* edge clamp after separation, or a pair at the wall is
+         pushed out, clamped back, and stays merged (v253) */
+      if(S.peopleOnFloor)a.x=onFloorX(S,a.x);}
   }
   /* ---- player ---- */
   /* Sprint cap is absolute: 296, always under the Agent's 297. */
@@ -842,7 +966,7 @@
     moveToward:moveToward,randomPatrolX:randomPatrolX,farPatrolX:farPatrolX,
     canSee:canSee,syncHost:syncHost,syncHosts:syncHosts,agentsOf:agentsOf,
     pickHost:pickHost,pickHosts:pickHosts,possess:possess,spawnAgents:spawnAgents,
-    updatePeople:updatePeople,movePlayer:movePlayer,dashPlayer:dashPlayer,
+    updatePeople:updatePeople,separatePeople:separatePeople,movePlayer:movePlayer,dashPlayer:dashPlayer,
     laneGap:laneGap,trackLane:trackLane,cameraX:cameraX,
     onCamera:onCamera,updateTrace:updateTrace,toggleCode:toggleCode,
     updateCode:updateCode,decoyPull:decoyPull,throwDecoy:throwDecoy,updateDecoy:updateDecoy,
