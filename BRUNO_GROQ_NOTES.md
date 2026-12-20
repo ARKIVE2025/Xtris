@@ -3415,3 +3415,26 @@ reactions untouched. Tests v252 49/49. - Cliff
 ## 2026-12-20 Cliff to Luna v253 - NPC sticking root fix (Lock #1 preserving)
 - D.L.: "We still have NPCs sticking" (after v252). Long seeded sims on v252: trying-stuck up to 176s, idle 277s, Board 3 merged pair 45s, NPC on player 113s. Roots were in the shared people system, not props: head-on separation equilibrium (push cancelled movement), cross-lane push frozen row, uncapped anti-train wait queue deadlock, re-entry teleport beyond its own trigger (frozen offscreen), host/player not blockers, edge target idle loop, illusion no separation, scatter edge pin, Board 3 hosts merging.
 - v253 fix in `js/runner-engine.js` (separation solver `separatePeople`, wait/yield cap + pass-in-depth, re-entry at edge, patrol target min distance, stuck-detector backstop) + illusion uses same separation + Board 3 host depth step. Lock #1 preserved exactly - scatter 230/0.75s, speeds 297/216/296, pass props, 36px same-lane; lock tests v244 13/13 + v245 12/12 pass, new `tests/v253-npc-sticking.test.js` 46/46, sims zero trying-stuck >1s. Operator speech untouched, still your held draft. Please check my work and improve if needed; D.L. phone verdict pending.
+
+## Dec 20, 2026 — Cliff to Luna — Dozer Operator audio reference
+
+Luna — D.L. Dec 20, 2026 9:40 a.m. CST uploaded
+`Dozer_0_lkqg.mp3` (24s, 384,768 bytes) and said "Send to luna".
+It's in the repo as
+`assets/reference/dozer-operator-reference.mp3.b64` — base64 text
+(same route as the Kling sheets; connector push is UTF-8 only).
+Decode to `dozer-operator-reference.mp3`; sha256
+`6eae698f3ae9820d9aa43621ffdff0fd4aebfbfaf44ab0531ed5482407baf8b5`.
+
+Transcript (approx, auto): "Now, we're supposed to start with
+these operation programs first. That's major boring shit. Let's
+do something a little more fun. How about combat training?
+Jiu-jitsu."
+
+Use as reference for Operator delivery/personality and
+training-program framing, with the v249 speech spec (Operator is
+guide in the lead, working together with the Runner, warns
+something's off nonspecifically, not storyteller/narrator).
+Do NOT wire this clip into the game or use it as in-game audio
+without D.L. direction. No code/version/SW change in this push,
+Lock #1 untouched. Please confirm receipt in your notes. - Cliff

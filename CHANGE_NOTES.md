@@ -3285,3 +3285,22 @@ Not fixed until D.L. confirms.
 - Roots, all in the shared people system: (1) head-on separation push exactly cancelled each frame's walk step - two NPCs stuck face to face forever, and a mover shoved a stationary person ahead at walking speed (merged pair travelling); (2) cross-lane 52px push chained three people into a frozen row, a fourth queued behind forever; (3) v248 anti-train wait had no cap and an 86px threshold - queue deadlock, followers waited forever behind a pinned person; (4) re-entry teleported walked-off NPCs up to ~720px past the edge, beyond the walk-off trigger - re-teleported every frame, frozen offscreen for minutes; (5) host exempt as blocker, player no blocker - followers merged into both; (6) patrol target could re-pick the spot they stood on (edge idle loop, 20-38s traced); (7) illusion people had no separation at all; (8) scatter could pin into a floor edge, and the two Board 3 hosts merged when one transformed beside the other.
 - Fix (`js/runner-engine.js`, exported `separatePeople`): separation solver - no x-push head-on/cross-lane/mover-vs-stationary (pass in depth, sidestep +-6), same-direction rear person gives ground (leader never shoved, 36px kept), both-stationary split apart, 6 solver passes, edge clamp after separation. Wait/yield: same-lane only, 48px threshold, host and player count as blockers, wait beat 0.3-0.84s then pass in depth with slot-varied boost, leader hurries when someone is merged behind. Re-entry at the edge staggered by pause, never re-teleports a person already walking in. Patrol targets at least 260px away, never on the player. Scatter flips at floor edges, clears stale pass state; untransformed host steps deeper beside transformed host (Board 3 draw adds yOff). Stuck-detector backstop: trying to walk but displacing <6px/s for ~0.9s re-targets away from the block. Illusion calls the same separation. Lock #1 preserved exactly: scatter 230/0.75s + sidestep + resume, speeds 297/216/296, pass props, unique NPCs, 36px same-lane. Operator speech untouched.
 - Proof: `tests/v253-npc-sticking.test.js` 46/46 (unit scenarios + seeded long sims all Board 1 floors + Board 3 x2: trying-stuck max 0.03-0.05s, zero events >1s; idle max 4.5-5.6s = intentional pause; merged-still pair max 0.02s; Agent merged contact max 0.45s; passing overlap max 0.9s Board 1 / 1.8s Board 3 while both displace). Lock tests: v244 13/13, v245 12/12 (version asserts updated to v253; v244 traverse arrival threshold fixed, was flaky). Full sim sweep: pair overlap max 1.30s, trying-stuck 0 events >1s every floor. Phone check: Board 1/3/illusion NPCs pass each other/host/player/props without freezing or merging, no queue trains, Agent scatter feels the same.
+
+## Dec 20, 2026 — Cliff — Dozer Operator audio reference to Luna (asset + notes only)
+
+- D.L. Dec 20, 2026 9:40 a.m. CST uploaded `Dozer_0_lkqg.mp3`
+  (24s, 384,768 bytes) and said "Send to luna". Sent as
+  `assets/reference/dozer-operator-reference.mp3.b64` (base64 text,
+  same route as the Kling sheets — connector push is UTF-8 only;
+  decode to `dozer-operator-reference.mp3`, sha256
+  `6eae698f3ae9820d9aa43621ffdff0fd4aebfbfaf44ab0531ed5482407baf8b5`).
+- Transcript (approx, auto): "Now, we're supposed to start with
+  these operation programs first. That's major boring shit.
+  Let's do something a little more fun. How about combat
+  training? Jiu-jitsu."
+- Reference for Operator delivery/personality and training-program
+  framing (v249 speech spec: guide in the lead, working together,
+  not storyteller). Do NOT wire this clip into the game or use it
+  as in-game audio without D.L. direction.
+- No code/version/SW change. Lock #1 untouched. Luna: please
+  confirm receipt in notes.
