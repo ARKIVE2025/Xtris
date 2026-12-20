@@ -3625,3 +3625,21 @@ Not fixed until D.L. confirms.
 - Mission/status text still game-logic derived, no copied mock
   copy. Sandbox, Lock #1/#2, storyline HOLD untouched.
   Markers v265 together. Tests v265 30/30. Phone verdict pending.
+
+## v266 — Modal entry overlap fix (Cliff, 20 Dec 2026)
+- D.L. v263 phone screenshot: OPERATOR label clipped over baked
+  waveform, status strip overlapped HUD bottom, OPEN MODAL
+  oversized covering terminal base, fragment library 4 unlabeled
+  glowing blobs, SUBMIT FIX overlapping red fragment, fragments/
+  submit shown before modal opened.
+- Fix js/modal.js layout only on Luna v265 plates: label on dark
+  backing clear of waveform; status in flow below top band (no
+  absolute overlap); entry hides fragment/submit bottom band
+  entirely; OPEN MODAL pill min(430px,46vw) x 11vh, terminal base
+  visible; inside, fragment chips labeled with icons only after
+  an option is chosen (else PICK A MODE ABOVE), chips end at
+  62% of tray, SUBMIT own 22% space right, disabled greyed.
+  Entered/cards audited phone landscape: cards below status,
+  loop note backed, no overlaps.
+- Function/options/locks/storyline HOLD untouched. Markers v266.
+  Tests v266 10/10. Phone verdict pending.

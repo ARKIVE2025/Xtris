@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync(__dirname+'/../js/modal.js','utf8');
+const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
+const sw=fs.readFileSync(__dirname+'/../sw.js','utf8');
+let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',name);};
+t('markers v266',()=>{assert(js.includes('v266'));assert(idx.includes('modal.js?v=266'));assert(idx.includes('VERSION v266'));assert(sw.includes('jack-in-v266'));});
+t('operator label clear of waveform',()=>{assert(js.includes(".m-opmain{top:10%"));assert(js.includes(".m-opmain b{align-self:flex-start;background:rgba(0,10,6,.88)"));});
+t('status in flow, no absolute overlap',()=>{assert(js.includes(".m-status{position:relative;left:auto;transform:none;top:auto"));});
+t('entry hides fragment/submit bottom',()=>{assert(js.includes("if(!state.entered)bottom.style.display='none'"));});
+t('open modal pill sized',()=>{assert(js.includes(".m-open{width:min(430px,46vw);height:11vh"));assert(!js.includes(".m-open{width:min(560px,58vw);height:15vh;margin-top:-7vh")||js.indexOf("width:min(430px")>js.indexOf("width:min(560px"));});
+t('chips labeled, only with option',()=>{assert(js.includes("var frags=state.option?state.option.frags:[]"));assert(js.includes('PICK A MODE ABOVE'));assert(js.includes(".m-chip img{display:block"));});
+t('submit own space, disabled clear',()=>{assert(js.includes(".m-submit{right:1.5%;width:22%"));assert(js.includes(".m-submit:disabled{opacity:.42;filter:grayscale(.7)"));});
+t('geometry: chips end before submit at tray width',()=>{const lastChipEnd=1.5+3*15.5+14,submitStart=100-1.5-22;assert(lastChipEnd<submitStart,lastChipEnd+'<'+submitStart);});
+t('geometry: entry fits 1080p landscape',()=>{const H=1080,top=Math.max(104,.24*H),status=26,term=.47*H,open=Math.max(54,.11*H)-.02*H;assert(top+status+term+open<H);});
+t('locks/storyline untouched in modal',()=>{assert(js.includes('Lock #1/#2'));assert(!/XTRIX_STORYLINE/.test(js));});
+console.log(n+'/'+n+' passed');

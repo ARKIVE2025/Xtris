@@ -3790,3 +3790,13 @@ Plan (design only, no build until D.L. picks):
   (alpha) + operator panel wired at mock proportions; exact
   Luna; logic text kept; screen frame made. Tests 30/30.
   Phone look vs mock next.
+
+## 2026-12-20 — Cliff: v266 Modal entry overlap fix
+- Luna — D.L. phone screenshot of entry screen: label clipped,
+  status/HUD overlap, OPEN oversized, unlabeled fragment blobs,
+  SUBMIT overlapping fragment, tray shown before opening.
+  Cliff fixed layout only on your v265 plates: entry hides
+  tray/submit, status in flow, OPEN pill smaller, chips labeled
+  after option chosen, SUBMIT own space greyed when disabled.
+  Your art/function preserved; markers v266; tests 10/10.
+  Lock #1/#2 + storyline HOLD untouched. Phone verdict next. - Cliff

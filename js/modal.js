@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -157,6 +157,23 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-term{max-height:46vh;max-width:min(420px,46vw)}',
     '#xtrixModal .m-open{width:min(560px,58vw);height:15vh;min-height:64px;margin-top:-7vh;border:0;background-size:100% 100%;background-repeat:no-repeat;background-color:transparent;clip-path:none;padding:0 6% 0 2%;font-size:clamp(20px,5vh,34px);font-weight:800;letter-spacing:.08em;color:#fff;text-shadow:0 2px 5px #063;z-index:2}',
     '#xtrixModal .m-ba img{height:9vh}',
+    /* v266 entry/overlap fix (D.L. v263 phone screenshot) */
+    '#xtrixModal .m-opmain{top:10%;bottom:6%}',
+    '#xtrixModal .m-opmain b{align-self:flex-start;background:rgba(0,10,6,.88);padding:2px 8px 2px 2px;line-height:1.15}',
+    '#xtrixModal .m-opmain p{margin-top:7%}',
+    '#xtrixModal .m-status{position:relative;left:auto;transform:none;top:auto;align-self:center;z-index:1}',
+    '#xtrixModal .m-cards{padding-top:2px}',
+    '#xtrixModal .m-entry{justify-content:center;padding-bottom:0}',
+    '#xtrixModal .m-term{max-height:47vh;max-width:min(360px,40vw)}',
+    '#xtrixModal .m-open{width:min(430px,46vw);height:11vh;min-height:54px;margin-top:-2vh;font-size:clamp(18px,4.2vh,28px)}',
+    '#xtrixModal .m-frags>.m-note{top:3%;left:2.5%;background:rgba(0,10,6,.85);padding:2px 8px;z-index:2}',
+    '#xtrixModal .m-chip{top:24%;width:14%;height:60%;background:rgba(0,12,8,.82);border:1px solid rgba(43,255,160,.75);justify-content:center;gap:3px;padding:4px 2px;box-sizing:border-box;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}',
+    '#xtrixModal .m-chip img{display:block;width:22px;height:22px;object-fit:contain}',
+    '#xtrixModal .m-chip.sel{background:rgba(0,60,34,.92);border-color:#fff}',
+    '#xtrixModal .m-fraghint{position:absolute;left:3%;top:42%;font-size:clamp(11px,2.4vh,15px);font-weight:800;letter-spacing:.14em;color:#c8ffd8;text-shadow:0 2px 3px #000}',
+    '#xtrixModal .m-submit{right:1.5%;width:22%;top:18%;height:64%}',
+    '#xtrixModal .m-submit:disabled{opacity:.42;filter:grayscale(.7);cursor:not-allowed}',
+    '#xtrixModal .m-loop p.m-note{background:rgba(0,8,4,.72);padding:3px 6px}',
     '@media (max-width:820px){#xtrixModal .m-op{width:42vw;min-width:258px}#xtrixModal .m-title{padding:8px 14px}#xtrixModal .m-btn{padding:9px 13px}}',
     '@media (orientation:portrait){#xtrixModal{overflow:auto}#xtrixModal .m-top{flex-wrap:wrap}#xtrixModal .m-op{width:100%}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);flex:none}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex:none;flex-direction:column}}'
     ].join('');
@@ -225,7 +242,7 @@ window.XtrixModal=(function(){
       cards.appendChild(c);
     });
     root.appendChild(cards);
-    var bottom=el('div','m-bottom');
+    var bottom=el('div','m-bottom');if(!state.entered)bottom.style.display='none';
     var loop=el('div','m-loop');if(!state.entered)loop.style.display='none';loop.id='xtrixModalLoop';
     var lbg=state.option?art()['loopBg'+state.option.id]:null;if(lbg){var lb=el('div','m-loopbg');lb.style.backgroundImage='url('+lbg+')';loop.appendChild(lb);}var stage=document.createElement('canvas');stage.className='m-stage';stage.id='xtrixModalStage';loop.appendChild(stage);loop.appendChild(el('p','m-note',state.option?('LOOP TEST FLOOR — '+state.option.diag(progress())):statusLine()));
     if(state.option&&state.option.id===2&&art().lookBefore){
@@ -246,13 +263,14 @@ window.XtrixModal=(function(){
     bottom.appendChild(loop);
     var tray=el('div','m-frags');if(!state.entered)tray.style.flex='1 1 100%';if(A.uiTray)tray.style.backgroundImage='url('+A.uiTray+')';
     tray.appendChild(el('span','m-note','FRAGMENT LIBRARY'));
-    var frags=state.option?state.option.frags:['—','—','—','—'];
+    var frags=state.option?state.option.frags:[];
+    if(!state.option)tray.appendChild(el('span','m-fraghint','PICK A MODE ABOVE'));
     frags.forEach(function(f,fi2){
       var chip=el('button','m-chip'+(state.picked[f]?' sel':''));chip.type='button';
       var fi='frag_'+f.replace(/ /g,'');if(!art()[fi])fi=['fragChip','fragGrid','fragCube','fragWarn'][frags.indexOf(f)];
       if(art()[fi]){var ic=document.createElement('img');ic.alt='';ic.src=art()[fi];chip.appendChild(ic);}
       chip.appendChild(document.createTextNode(f));
-      chip.disabled=!state.option;chip.style.left=(2+fi2*15)+'%';
+      chip.disabled=!state.option;chip.style.left=(1.5+fi2*15.5)+'%';
       chip.addEventListener('click',function(){
         state.picked[f]=!state.picked[f];state.loopPassed=false;render(root);
       });
