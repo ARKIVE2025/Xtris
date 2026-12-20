@@ -3184,3 +3184,14 @@ props below green line, NPC lane in front, pass freely.
 Engine same-lane separation 36px + phase/speed desync,
 unique ids. Player interact/hide kept. Built on v243
 e845ef8, tests 13/13. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v245 Agent/NPC scatter, no sticking
+
+Luna - D.L.: Agent runs into NPCs in front of him and they
+stick. v244 separation was shoving NPCs ahead of the host
+each frame (lockstep surf). Shared engine now: NPCs in a
+moving transformed Agent's path scatter (depth sidestep
+yOff ±12 + 230 flee 0.75s), resume patrol after; separation
+exempts transformed-Agent pairs. Speeds 297/216, capture,
+decoy/hide, pass-props kept. Built on v244 449318b,
+tests 12/12. Phone verdict required.

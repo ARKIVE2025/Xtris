@@ -3075,3 +3075,19 @@ Not fixed until D.L. confirms.
   incl. full-floor traversal past every prop both ways,
   duplicate-pair separation, crowd min separation.
   Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v245 Agent/NPC scatter, no sticking
+
+- D.L.: "When agent appears, if other NPCs are in front of
+  him, he runs into them and they stick." Root: v244
+  separation shoved NPCs ahead of the host every frame =
+  surfing in lockstep at Agent speed.
+- Fix (shared engine, Board 1/3/illusion): NPCs in a moving
+  transformed Agent's path scatter — depth sidestep (yOff
+  ±12) + flee burst 230 for 0.75s, then resume patrol target.
+  Separation no longer pushes NPCs ahead of a transformed
+  Agent; he passes beside them. Chase 297/hunted 216,
+  capture, decoy/hide, NPC pass-props (v244) preserved.
+- Built on v244 449318b. Tests v245-agent-scatter 12/12
+  incl. crowd chase both directions, no stuck >0.5s,
+  NPC resume. Phone verdict required.

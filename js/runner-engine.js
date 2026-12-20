@@ -196,6 +196,33 @@
       if(w.strideMul==null)w.strideMul=0.9+((i*37)%10)*0.022; /* 0.90-1.10 cadence */
       if(w.yOff==null)w.yOff=0;
       if(isHostPerson(S,w))return; /* hosts are driven by updateAgent */
+      /* v245 Agent scatter (D.L. Dec 20): a transformed Agent
+         running into NPCs stuck to them — the v244 separation
+         shoved the NPC ahead of the host frame after frame
+         (surfing in lockstep). Now NPCs in his path step aside
+         in depth + flee clear briefly, then resume patrol.
+         Agent speed/capture untouched; he passes beside them. */
+      if(!(w.scatterT>0)){
+        var ags=agentsOf(S);
+        for(var ai=0;ai<ags.length;ai++){var A=ags[ai];
+          if(!A.transformed||!A.moving||A.state==='trapped')continue;
+          var adx=w.x-A.x,ahead=adx*(A.dir||1);
+          if(ahead>-34&&ahead<124){
+            w.scatterT=0.75;
+            w.scatterDir=adx>=0?1:-1;
+            var depth=w.lane===0?-13:13;
+            w.scatterY=depth<=(A.laneY||0)?-12:12;
+            w.pauseT=0;break;}}
+      }
+      if(w.scatterT>0){
+        w.scatterT-=dt;w.moving=true;w.dir=w.scatterDir||w.dir;
+        w.x+=w.dir*230*dt;
+        w.x=S.peopleOnFloor?onFloorX(S,w.x)
+          :Math.max(-80,Math.min(S.world+80,w.x));
+        w.phase=(w.phase||0)+dt*(230/17.3)*(w.strideMul||1);
+        w.yOff+=((w.scatterY||0)-w.yOff)*Math.min(1,dt*10);
+        return;
+      }
       if(S.peopleOnFloor){w.x=onFloorX(S,w.x);
         w.target=Math.max(180,Math.min(S.world-180,w.target));}
       if(w.pauseT>0){w.pauseT-=dt;w.moving=false;return;}
@@ -217,6 +244,10 @@
       if(sa.id==null)sa.id='npc-'+si;
       for(var sj=si+1;sj<S.people.length;sj++){var sb=S.people[sj];
         if(sa.lane!=null&&sb.lane!=null&&sa.lane!==sb.lane)continue;
+        /* v245: never separation-shove an NPC ahead of a
+           transformed Agent — scatter (above) clears his path */
+        if(agentsOf(S).some(function(A){return A.transformed&&
+            (A.host===sa||A.host===sb);}))continue;
         var sdx=sb.x-sa.x;
         if(Math.abs(sdx)<36){
           var push=(36-Math.abs(sdx))/2,sgn=sdx<0?-1:1;
@@ -240,8 +271,10 @@
         if(dx<near&&(a.moving||b.moving)&&
            (a.lane==null||b.lane==null||a.lane===b.lane)){
           near=dx;want=a.x<=b.x?-4:4;}}
-      a.yOff+=(want-a.yOff)*Math.min(1,dt*5);
-      if(a.yOff>4)a.yOff=4;else if(a.yOff<-4)a.yOff=-4;}
+      if(a.scatterT>0)want=a.scatterY||want;
+      a.yOff+=(want-a.yOff)*Math.min(1,dt*(a.scatterT>0?10:5));
+      var yCap=a.scatterT>0?14:4;
+      if(a.yOff>yCap)a.yOff=yCap;else if(a.yOff<-yCap)a.yOff=-yCap;}
   }
   /* ---- player ---- */
   /* Sprint cap is absolute: 296, always under the Agent's 297. */
