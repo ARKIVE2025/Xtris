@@ -2813,3 +2813,19 @@ Not fixed until D.L. confirms.
   hack/jump, enforcers, Agent, NPC sets remaining, props/
   servers, background layers. Test-first 3 sheets, pass/fail.
 - Docs only, no code/version/SW change (game stays v231).
+
+## 2026-12-19 23:54 CST - Cliff - server sprite MD correction (docs only)
+
+- D.L. correction: the MD is to generate the SERVERS ONLY for
+  the board. New docs/XTRIX_SERVER_SPRITES.md: Board 4 racks/
+  terminals only, image generator, no players/NPCs/video.
+- Spec: 4 states (normal dim cyan / core bright cyan hacking /
+  green hacked / damaged red-amber), tall rack ~1.35x person,
+  front slight-3/4, flat magenta or true alpha (never
+  checkerboard), no people/text/numbers/logos/floor/shadow,
+  variants A-D so 4 terminals are not clones, 1x4 grid sheets
+  equal cells/same scale/baseline, filenames, copy-paste
+  prompt, test-first server-test.png (1 rack, 4 states),
+  pass/fail checklist.
+- docs/XTRIX_BEST_SPRITES.md replaced with pointer to the
+  server brief. Docs only, no code/version/SW change (v231).

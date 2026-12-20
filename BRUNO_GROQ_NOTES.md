@@ -3003,3 +3003,13 @@ reference + prompt, grid/equal cells/same scale/baseline,
 magenta or true alpha, head-to-boots, cast/sheet specs,
 filenames, test-first 3, pass/fail. Docs only, game v231.
 Bruno: use this version; check/improve, report back.
+
+## 2026-12-19 23:54 CST - Cliff to Bruno - server sprite MD correction
+
+D.L. correction: MD generates SERVERS ONLY for Board 4.
+Use docs/XTRIX_SERVER_SPRITES.md; XTRIX_BEST_SPRITES.md is
+now just a pointer. Racks only, image generator: 4 states
+normal/core/hacked/damaged by color, variants A-D, magenta
+or true alpha, no people/text/shadow, 1x4 sheets, test-first
+server-test.png. Docs only, game v231. Bruno: check/improve,
+report checked/changed/left alone.
