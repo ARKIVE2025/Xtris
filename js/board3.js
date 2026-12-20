@@ -847,7 +847,7 @@
         else{g.fillRect(tx-15,H-184,30,4);g.fillRect(tx-15,H-174,20,4);g.fillRect(tx-15,H-164,25,4);}
       }
       if(!tm.hacked){g.fillStyle='rgba(157,184,163,.9)';g.font='12px monospace';
-        g.textAlign='center';g.fillText('\u26a1',tx,H-288);}
+        g.textAlign='center';g.fillText('\u26a1',tx,H-290) /* v238 marker tied above terminal top */;}
     });
     run.cams.forEach(function(c){
       var cx=c.x-cam;if(cx<-260||cx>W+260)return;
@@ -901,7 +901,7 @@
        and the HUD/prompt carry the objective read. */
     var dx=run.doorX-cam;
     var doorImg=cachedImg('b3:maintDoor',root.XTRIX_BOARD3_DOOR);
-    var doorH=224,doorW=108,doorY=H-90-doorH;
+    var doorH=200,doorW=96 /* v238 1.18x human ~170 */,doorY=H-90-doorH;
     g.fillStyle='rgba(0,0,0,.4)';g.beginPath();
     g.ellipse(dx,H-86,52,7,0,0,7);g.fill();
     g.save();

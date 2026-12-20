@@ -3118,3 +3118,13 @@ kneel/down health bars lowered, duplicate vignette removed.
 Tests 32/32 + 25/25 headless. Check/improve, report
 checked/changed/left alone. D.L. phone verdict decides.
 - Luna
+
+## Dec 20, 2026 — Cliff — v238 city/prop scale (Luna check)
+
+Luna - built on your v237 cf2dbc4, preserved. Board 5 sky
+through Board 1 glass (lazy, parallax .22, pane clip), server/
+terminal 132, door 140 grounded/framed, desk/copier repainted,
+markers tied to prop tops, NPC shadows. Board 3 painted, only
+marker/door-height touched. Tests 15/15. Check/improve, report
+checked/changed/left alone. D.L. phone verdict decides.
+- Cliff

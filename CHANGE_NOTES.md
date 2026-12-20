@@ -2964,3 +2964,21 @@ Not fixed until D.L. confirms.
 - Built on v236 head 4fe015c, preserved. Tests
   v237-prop-layout 32/32 + v236 25/25 headless arena/Board4/5.
 - Phone verdict required; not fixed until D.L. confirms.
+
+## Dec 20, 2026 — Cliff — v238 city through glass + prop scale
+
+- D.L.: Board 5 painted city through Board 1 office glass.
+  Windows (city/atrium/slit) clip Board 5 sky layer, parallax
+  0.22, glass tint/haze/mullions over it; lazy-loaded
+  bg-data.js, never precached; code city = loading fallback.
+  Board 3 is painted corridor art, no flat windows — left.
+- Prop ratios vs human ~118: server/terminal 132 (1.12x, was
+  152/184), hide door 140 (1.19x) base on ground line with
+  wall frame + contact shadow, desk 72 / copier 62 repainted
+  detailed (no flat grey), markers small + tied above each
+  prop's own top, NPC contact shadows, flat mid-parallax
+  desk silhouettes removed. Board 3: terminal 192 kept
+  (1.13x human ~170), marker tied, maintenance door 200.
+- Built on Luna v237 cf2dbc4, preserved v229-v237.
+  Gameplay/search/hide/decoy/speeds untouched.
+- Tests v238-props-city 15/15. Phone verdict required.
