@@ -236,6 +236,10 @@
   var ROOF={roofW:1700,gaps:[180,220,260,300,340],starts:[],
     runStart:245,runMax:340,runBuild:95,jumpVel:800,
     gravity:1750,fallGravity:2363,coyote:.12,ledgeTol:36};
+  /* v236 final-gap dip: jumpVel 800 crossed the 340 gap ~43px
+     below deck then snapped up. 875 lands above deck at runMax
+     (range ~308px to ledgeTol) — belief jump reads clean. */
+  ROOF.jumpVel=875;
   (function(){var x=0;for(var i=0;i<5;i++){ROOF.starts.push(x);
     x+=ROOF.roofW+ROOF.gaps[i];}
     ROOF.starts.push(x);ROOF.worldW=x+1000;
@@ -375,7 +379,13 @@
        {kind:'enforcer2',side:1,dx:330,y:442,hp:72},
        {kind:'enforcer',side:1,dx:510,y:472,hp:50}];
     S.enemies=specs.map(function(s,i){
-      var x=clamp(S.player.x+s.dx,bMin(S),bMax(S));
+      /* v236 spawn cluster: roofs 2-5 player lands at roof start,
+         left specs clamped then flipped onto right specs (~20px
+         apart, materialising in camera). Rooftop waves now spawn
+         from spread roof-relative slots ahead of the landing. */
+      var x=S.rooftop?clamp(ROOF.starts[Math.min(n,5)-1]+
+        [780,1140,1440,980][i%4],bMin(S),bMax(S)-70):
+        clamp(S.player.x+s.dx,bMin(S),bMax(S));
       /* never materialise on the Runner, even camped at a wall */
       if(Math.abs(x-S.player.x)<240)
         x=clamp(S.player.x-(s.dx<0?-1:1)*(310+i*50),
@@ -3484,6 +3494,13 @@
           frame:ff(clamp(1-o.t/.38,0,1),5,9)};
       if(o.mode==='hurt'&&g==='male')
         return {name:'male-hurt-reaction',frame:ff(1-o.t/.30,2,9),anchor:.5};
+      if(o.mode==='hurt'&&g==='female')
+        /* v236 female hurt fallback: no female hurt sheet exists;
+           early hurt-down-getup frames are her recoil at player
+           scale instead of popping to fallback art. Missing clip
+           still named for Flow generation. */
+        return {name:'female-hurt-down-getup',anchor:.5,
+          frame:ff(clamp(1-o.t/.30,0,1),0,2)};
       if(o.landT>0&&o.mode==='free')
         return {name:g+'-landing-roll',anchor:.5,
           frame:ff(1-o.landT/.45,g==='male'?2:0,9)};
@@ -3510,6 +3527,14 @@
     if(o.mode==='down'||o.mode==='dead')
       return {name:e+'-hurt-broken',anchor:.5,
         frame:e==='enforcer2'?5:4};
+    if(o.mode==='getup')
+      /* v236 getup pop: was kneel sheet -> fallback full height.
+         Rise through full-body frames at matched scale. */
+      return e==='enforcer2'
+        ?{name:'enforcer2-hurt-broken',anchor:.5,
+          frame:ff(clamp(1-o.t/.38,0,1),8,9)}
+        :(o.t>.19?{name:'enforcer1-hurt-broken',anchor:.5,frame:5}
+                 :{name:'enforcer1-punch-kick',anchor:.5,frame:6});
     if(o.mode==='hurt'||o.mode==='thrown'||o.mode==='air')
       /* v224: e1 hurt-broken 6 was shin-cropped giant close-up;
          hurt/air = full-body guard 6 + hurt lean pose instead. */
@@ -3544,7 +3569,8 @@
     if(o.moving)
       return {name:e+'-walk',anchor:.5,
         frame:Math.floor(Math.abs(o.x)/26)%10};
-    return null;
+    /* v236 stationary enforcer: walk guard frame, no fallback pop */
+    return {name:e+'-walk',anchor:.5,frame:0};
   }
   function drawFighter(g,U,o,isPlayer){
     var S=U.S;
@@ -3737,7 +3763,7 @@
         g.fillStyle='rgba(0,0,0,.72)';
         g.fillRect(o.x-w/2-1,top+11,w+2,7);
         g.fillStyle=o.mode==='broken'?'#ffd24a':'#37e0ff';
-        g.fillRect(o.x-w/2,top+9,
+        g.fillRect(o.x-w/2,top+12,
           w*clamp((o.structure||0)/(o.structureMax||100),0,1),5);
         /* structure ticks: meter reads by segments, not color alone */
         g.fillStyle='rgba(0,0,0,.85)';
@@ -3806,6 +3832,9 @@
             im._trim={x:x0,y:y0,w:x1-x0+2,h:y1-y0+2};
         }catch(e){im._trim=null;}
       }
+      /* v236 contact shadow: props grounded on deck, real look */
+      g.save();g.fillStyle='rgba(0,0,0,.38)';g.beginPath();
+      g.ellipse(x,yBottom+3,h*.42,7,0,0,7);g.fill();g.restore();
       if(alpha!=null){g.save();g.globalAlpha=alpha;}
       if(im._trim){
         var tw=h*im._trim.w/im._trim.h;
@@ -4000,16 +4029,16 @@
       g.fillRect(sx0,V.deckBot-6,sx1-sx0,2);
       /* tower/antenna stand ON the roof, larger (Cliff/D.L.) */
       propShadow(sx0+1450,104);
-      if(si%2===0)roofImg('roof-water-tower',sx0+1450,V.propBase,V.towerH);
-      else roofImg('roof-antenna',sx0+1450,V.propBase,V.antennaH);
+      if(si%2===0)roofImg('roof-water-tower',sx0+1520,V.propBase,V.towerH);
+      else roofImg('roof-antenna',sx0+1520,V.propBase,V.antennaH);
       /* props at human scale, bases on the deck back lane */
       propShadow(sx0+300,108);propShadow(sx0+760,68);
       propShadow(sx0+1180,96);
-      if(!roofImg('roof-ac-unit',sx0+300,V.propBase,V.acH)){
+      if(!roofImg('roof-ac-unit',sx0+280,V.propBase,V.acH)){
         g.fillStyle='#1b4a34';g.fillRect(sx0+238,V.propBase-V.acH,124,V.acH);}
-      if(!roofImg('roof-vent',sx0+760,V.propBase,V.ventH)){
+      if(!roofImg('roof-vent',sx0+720,V.propBase,V.ventH)){
         g.fillStyle='#1b4a34';g.fillRect(sx0+722,V.propBase-V.ventH,76,V.ventH);}
-      if(!roofImg('roof-crates',sx0+1180,V.propBase,V.cratesH)){
+      if(!roofImg('roof-crates',sx0+1140,V.propBase,V.cratesH)){
         g.fillStyle='#245c3e';g.fillRect(sx0+1124,V.propBase-V.cratesH,112,V.cratesH);}
       if(si<5){
         var nx=ROOF.starts[si+1];

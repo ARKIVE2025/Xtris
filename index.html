@@ -169,7 +169,7 @@ el.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefau
 window.addEventListener('keydown',function(e){if(!done&&document.getElementById('companySplash')){e.stopPropagation();finish();}},true);
 var img=el.querySelector('img');if(img)img.addEventListener('error',finish);
 setTimeout(finish,reduced?900:2500);setTimeout(finish,3400);})();</script>
-<script>/* v235 entry guard (D.L.): skip tap must land on selection
+<script>/* v236 entry guard (D.L.): skip tap must land on selection
 only. Board-start buttons ignore clicks while entry overlays are
 up and for 900ms after the last one leaves, so a skip/gate tap
 can never fall through to PLAY/Board 2/3/4/5 underneath. */
@@ -223,7 +223,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
     <div class="intro-jack">JACK IN</div>
     <div class="intro-rule"></div>
     <div class="intro-tagline">HE KNOWS YOU ARE INSIDE</div>
-    <div class="intro-version" id="introVersion">VERSION v235</div>
+    <div class="intro-version" id="introVersion">VERSION v236</div>
     <div class="intro-progress"><i id="bootBar"></i></div>
   </div>
   <div class="intro-skip">TAP TO SKIP</div>
@@ -250,7 +250,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
   <div class="title-screen">
     <div class="game-title">
       <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
-      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v235</span></p>
+      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v236</span></p>
       <h1>XTRIX</h1>
       <p class="subtitle">JACK IN</p>
       <p class="developer">DEVELOPER — <a href="https://arkive2025.github.io/HomeyStark/" target="_blank" rel="noopener">HOMEY STARK</a></p>

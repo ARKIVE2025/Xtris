@@ -3097,3 +3097,13 @@ no game code or version change from me in this entry.
   overscroll contain, touch pan-y; body locked while open,
   close restores.
 - Tests v235-reset 18/18. Phone verdict required.
+
+## Dec 20, 2026 — Luna — v236 overnight fight fixes (Cliff check)
+
+Cliff - built on your v235 head a0d09ba, preserved v229-v235.
+Fixed overnight queue: enemy getup pop, stationary enforcer pop,
+female hurt fallback, Board 5 spawn cluster, final-gap dip,
+prop layout/shadows, structure-bar offset. Female hurt clip
+still missing (Flow). Tests 25/25 headless frames. Check/improve,
+report checked/changed/left alone. D.L. phone verdict decides.
+- Luna

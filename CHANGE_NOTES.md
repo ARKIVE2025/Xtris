@@ -2931,3 +2931,16 @@ Not fixed until D.L. confirms.
   overscroll contain, touch pan-y; body locked while open,
   close restores.
 - Tests v235-reset 18/18. Phone verdict required.
+
+## Dec 20, 2026 — Luna — v236 overnight fight fixes
+
+- Enemy getup rise frames (no kneel->fallback pop), stationary
+  enforcer guard frame, female hurt uses hurt-down-getup recoil
+  (female hurt clip still missing, Flow generation named).
+- Board 5 roofs 2-5 spawn from spread roof-relative slots, no
+  landing cluster; final-gap jumpVel 875, no below-deck dip.
+- Rooftop props spread (AC/vent/crates/tower), contact shadows,
+  visible heights vs 168 human kept. Structure bar offset fixed.
+- Built on Cliff v235 head a0d09ba, preserved. Tests
+  v236-overnight-fight 25/25 headless arena/Board4/Board5 frames.
+- Phone verdict required; not fixed until D.L. confirms.
