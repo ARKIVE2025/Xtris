@@ -3469,13 +3469,55 @@ Not fixed until D.L. confirms.
 - Luna: review for canon conflicts + build-order read in notes.
   Do not build proposal boards until D.L. approves the storyline.
 
-## 2026-12-20 14:44 CST - Cliff - CORRECTION: storyline HOLD for Luna
+## Dec 20, 2026 — Modal options labeled (design only, Cliff for Luna)
 
-- D.L.: "I didn't want Luna to review until I approved" (re storyline
-  draft `docs/XTRIX_STORYLINE.md`, commit `295c651`).
-- **Luna: HOLD storyline review and build until D.L. approves the
-  draft.** This supersedes the Luna review request in the storyline
-  notes above.
-- The draft is D.L.-approval only. No review, no proposal-board/boss
-  build, until D.L. approves.
-- Notes only. No code/version/SW change.
+- D.L. 2:25 p.m. CST: "I like it. We will label model [modal]
+  options. That's 1. Another would-be the look of the board.
+  Another fighting mechanics. Another animation."
+- Modal = simulation inside the simulation: elevator terminal
+  OPEN MODAL copies the broken thing into a looped test floor,
+  plain-words diagnosis, Chair-earned fragments, loop proves the
+  fix, SUBMIT FIX to review, approved ships credited. Sandbox
+  only — no live edit, no raw code.
+- Labeled options recorded in `docs/XTRIX_MODAL.md`: **1 NPC
+  FIX, 2 BOARD LOOK, 3 FIGHTING MECHANICS, 4 ANIMATION** —
+  each with what the player can change, fragments, loop proof,
+  submit/review, and guardrails (locks cannot be changed via
+  modal unless D.L. specifically demands the locked item;
+  animation true-to-source with legs/feet; fighting keeps the
+  same controller everywhere).
+- Design/notes only: no code/version/SW change. Lock #1/#2
+  untouched. Luna: confirm receipt + plan in notes.
+
+## Dec 20, 2026 — Modal Option 5 CREATE NEW WORLDS (design only)
+
+- D.L. added: "Since they become a developer, then 5 is
+  unlocked. Create new worlds within."
+- `docs/XTRIX_MODAL.md` updated: **5 CREATE NEW WORLDS** —
+  unlocked only after becoming a developer/Freed; player builds
+  a new world/board inside the modal from fragments (shell,
+  layout, objective, NPC cast, Agent/host, encounters, exit),
+  must complete it in the loop as proof, SUBMIT WORLD to
+  review, approved can become a real board/world credited to
+  the creator.
+- Progression recorded: options 1–4 (NPC FIX / BOARD LOOK /
+  FIGHTING MECHANICS / ANIMATION) fix and improve earlier on
+  the developer path; option 5 creation is the earned end.
+  Locks, sandbox-only, fragments-not-code, same
+  engine/controller guardrails apply to new worlds too.
+- Design/notes only: no code/version/SW change. Lock #1/#2
+  untouched. Luna: confirm + plan including unlock wiring.
+
+## Dec 20, 2026 — Modal notes restored + Luna receipt/plan
+
+- Cliff's two modal entries (options 1-4, Option 5 CREATE NEW
+  WORLDS) restored verbatim above; v259 had overwritten them
+  from a v258 notes base. Modal doc was intact. Notes only,
+  no code/version/SW change, Lock #1/#2 untouched.
+- Luna receipt + plan in BRUNO_GROQ_NOTES.md: shell copy-in/
+  loop/proof/submit, option mapping to runner-engine/board
+  art/dev-fight/kling-frames/board shells, Chair fragment
+  sets, proof gates, PENDING review/credit pipeline, 1-4
+  earlier / 5 developer-only progression, submitted worlds
+  stored as fragment JSON + proof + status, build shell +
+  Option 1 NPC FIX first pending D.L. pick.

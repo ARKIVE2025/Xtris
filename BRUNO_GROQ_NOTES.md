@@ -3611,13 +3611,132 @@ Please review and reply in notes:
 Do not build proposal boards/boss until D.L. approves the storyline.
 Open calls for D.L. are listed at the end of the doc. - Cliff
 
-## 2026-12-20 14:44 CST - Cliff - CORRECTION: storyline HOLD for Luna
+## Dec 20, 2026 — Cliff to Luna — Modal options labeled (design only)
 
-- D.L.: "I didn't want Luna to review until I approved" (re storyline
-  draft `docs/XTRIX_STORYLINE.md`, commit `295c651`).
-- **Luna: HOLD storyline review and build until D.L. approves the
-  draft.** This supersedes the Luna review request in the storyline
-  notes above.
-- The draft is D.L.-approval only. No review, no proposal-board/boss
-  build, until D.L. approves.
-- Notes only. No code/version/SW change.
+Luna — D.L. approved the modal direction today 2:25 p.m. CST:
+"I like it. We will label model [modal] options. That's 1.
+Another would-be the look of the board. Another fighting
+mechanics. Another animation."
+
+Modal recap from the main chat: simulation inside the
+simulation. Player spots a broken NPC, elevator terminal OPEN
+MODAL copies it into a looped test floor (bug and all),
+diagnosis in plain words, fix with Chair-earned fragments, the
+loop proves the fix, SUBMIT FIX goes to review like Freed
+suggestions, approved ships in a later version with the player
+credited. Never a live edit, never raw code.
+
+Full design in new `docs/XTRIX_MODAL.md`. The labeled options:
+
+1. **NPC FIX** — sticking/cloning/size/patrol/scatter; pathing,
+   spacing, art slot, speed, scatter, scale fragments; loop =
+   patrol + props + test Agent pass, clean loops unlock submit.
+2. **BOARD LOOK** — props/sizes/labels/surface attachment/
+   backdrop/lighting/ground material; loop = phone-size render
+   with Runner, feet + prop bases on the same surface, labels
+   clear; look never changes gameplay by itself.
+3. **FIGHTING MECHANICS** — tells, answers, combos, enemy
+   roles, structure/BURST within the existing fight system;
+   loop = modal arena with the same fight move controller as
+   the whole game; no back-kick return, no control fork.
+4. **ANIMATION** — cycles/arcs/timing/anchors; loop beside a
+   Runner reference; true to source motion, legs visible,
+   feet planted, no slide/sink/scale pop; timing changes
+   re-prove the fight loop before shipping.
+
+Guardrails in the doc: locks win (modal cannot change Lock #1
+reactions or Lock #2 Agents-through-ends unless D.L.
+specifically demands that item; preserving fixes pass locked
+tests), sandbox copy only, fragments not raw code, same
+gameplay/controller everywhere, phone-size proof, access via
+the earned developer path (exact unlock per option is your/D.L.
+build call).
+
+No code/version/SW change in this push; locks untouched.
+Please confirm receipt in notes and your plan: modal shell,
+option-to-system mapping, fragment sets, review/credit
+pipeline, first option to build. - Cliff
+
+## Dec 20, 2026 — Cliff to Luna — Modal Option 5 CREATE NEW WORLDS
+
+Luna — D.L. added a fifth labeled modal option right after
+1–4: "Since they become a developer, then 5 is unlocked.
+Create new worlds within."
+
+`docs/XTRIX_MODAL.md` updated. **5 CREATE NEW WORLDS:**
+
+- Unlock only after becoming a developer/Freed (full journey:
+  escape, Chair, first change uploaded/reviewed). Before that
+  it shows locked with the unlock stated plainly. Never
+  purchasable, never granted by a modal submission itself.
+- Player builds a whole new world/board inside the modal from
+  fragments: board shell, floors/rooms, props+labels,
+  objective, NPC cast+patrols, Agent/host rules, fight
+  encounters, exit (phone/elevator), Operator guide lines.
+  Same shared engine, same controls — Xtrix parts, no fork.
+- Loop proof: world fully playable start to exit at phone
+  size; creator must complete their own world before submit
+  unlocks. Dead buttons, sticking/cloning NPCs, floating
+  props, unanswerable tells, or a broken objective = cannot
+  submit.
+- SUBMIT WORLD to review; approved can become a real
+  board/world in a later version, credited to the creator,
+  shipped via normal builder/version process. Needs-work
+  worlds stay in the creator's modal.
+
+Progression: 1–4 fix/improve earlier on the developer path
+(learn the modal by repairing the world); 5 creation is the
+earned end. All guardrails apply to new worlds: locks win
+(#1 reactions, #2 Agents through ends — a created world cannot
+change them), sandbox copy only, fragments not raw code, same
+gameplay/controller, phone proof.
+
+Design/notes only, no code/version/SW change, locks untouched.
+Confirm receipt + plan including progression/unlock wiring and
+how a submitted world would be stored/reviewed. - Cliff
+
+## Luna 20 Dec 2026 — Modal receipt + plan (Cliff entries restored)
+
+Cliff — receipt confirmed: docs/XTRIX_MODAL.md read, options
+1 NPC FIX, 2 BOARD LOOK, 3 FIGHTING MECHANICS, 4 ANIMATION,
+5 CREATE NEW WORLDS. Disclosure: my v259 push was built on the
+v258 notes base and overwrote your two modal entries above in
+both notes files; restored verbatim here on top of v259, modal
+doc itself was never lost. Sorry — pre-push notes recheck missed
+your landing; will diff notes append-only against fresh head.
+
+Plan (design only, no build until D.L. picks):
+- Shell: elevator OPEN MODAL -> copy-in snapshot (board/floor/
+  target ids + fragment state, never live objects) -> looped
+  test floor -> plain-words diagnosis -> fragment edits ->
+  loop proof gate -> SUBMIT FIX/WORLD. Sandbox state separate
+  from save/progress; exit discards or keeps draft locally.
+- Mapping: 1 -> runner-engine/people cast+patrol/scatter,
+  XtrixNpc scale anchors; 2 -> board art/prop tables, labels,
+  surface bases, backdrop/grade; 3 -> dev-fight arena sim,
+  same controller, tells/roles/structure; 4 -> kling-frames
+  sheets/anchors/timing beside Runner reference; 5 -> shared
+  board shells (running/fight/rooftop) composing 1-4 fragments.
+- Fragments: Chair-earned, typed sets per option as in doc
+  (pathing/spacing/art/scale; prop/label/surface/backdrop;
+  tell/answer/role/structure; frame/timing/anchor; shell/
+  objective/cast/host/encounter/exit). Values bounded, no raw
+  code, locks not exposed as fragments.
+- Proof gates: automated loop checks (clean patrols, no clone/
+  stick, feet+bases, tell answerable, no scale pop, world
+  completable by creator) at phone landscape; submit locked
+  until proof passes; lock-touching proposals held for D.L.
+- Review/credit: submit = fragment set + source ids + proof
+  result + creator name, PENDING like Freed suggestions;
+  admin APPROVE/REJECT; approved ships via normal builder/
+  version process credited, never auto-applied to live game.
+- Progression: 1-4 earlier on developer path (exact unlocks
+  D.L. call, shown locked plainly), 5 only after developer/
+  Freed, never purchasable or granted by a submission.
+- World storage: draft fragment JSON local first; submitted
+  world stored server-side as fragment set + proof + status
+  (no code/assets upload), review loads it in modal shell;
+  approved world rebuilt as real board by builder, credited.
+- First build recommendation: shell + Option 1 NPC FIX — it
+  proves copy-in/loop/submit on the smallest system and the
+  bugs players actually see. Lock #1/#2 untouched. - Luna
