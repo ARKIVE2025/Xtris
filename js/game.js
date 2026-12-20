@@ -203,7 +203,7 @@
     var n=LV.workers||10; /* D.L. Dec 17 lever 2: denser floors, 10 like Board 3 */
     for(var i=0;i<n;i++){
       var x=420+(WORLD-700)*(n===1?0.5:i/(n-1))+(Math.random()*120-60);
-      workers.push({x:Math.max(360,Math.min(WORLD-140,x)),dir:Math.random()<0.5?-1:1,
+      workers.push({id:'b1-'+LV.id+'-'+i,x:Math.max(360,Math.min(WORLD-140,x)),dir:Math.random()<0.5?-1:1,
         phase:Math.random()*6,lane:i%2,target:x,pauseT:Math.random()*2,
         speed:42+Math.random()*26,moving:false,look:WORKER_LOOKS[i%WORKER_LOOKS.length]});
     }
@@ -323,34 +323,12 @@
   function farPatrolX(){return withEngine(function(S){return E.farPatrolX(S);});}
   function canSee(range){return withEngine(function(S){return E.canSee(S,range);});}
   function updateWorkers(dt){withEngine(function(S){E.updatePeople(S,dt);});
-    /* v242: NPCs turn BEFORE props, never pin against them.
-       v239 pushed workers out of server/copier but left dir/
-       target pointing in, so the engine walked them back into
-       the printer every frame (stuck). Every blocker now
-       reverses dir+target; desk/terminals/phone/elevator added.
-       Player search/hack reach untouched; transformed Agent
-       exempt (chase path preserved). */
-    var blockers=[];
-    hides.forEach(function(h){blockers.push({x:h.x,hw:46});});
-    spots.forEach(function(sp){blockers.push({x:sp.x,
-      hw:sp.kind==='desk'?54:sp.kind==='copier'?46:sp.kind==='server'?40:42});});
-    terms.forEach(function(tm){blockers.push({x:tm.x,hw:40});});
-    if(LV.escapeX)blockers.push({x:LV.escapeX,hw:44});
-    if(LV.finalPhoneX)blockers.push({x:LV.finalPhoneX,hw:44});
-    if(LV.elevatorX)blockers.push({x:LV.elevatorX,hw:74});
-    workers.forEach(function(w){if(A&&w===A.host&&A.transformed)return;
-      for(var bi=0;bi<blockers.length;bi++){var b=blockers[bi];
-        if(Math.abs(w.x-b.x)<b.hw){var side=w.x<b.x?-1:1;
-          w.x=b.x+side*b.hw;w.dir=side;w.target=w.x+side*280;
-          w.pauseT=0;w._stuckT=0;}}
-      /* stuck detector: wants to move but x is not changing
-         (prop equilibrium) -> reverse and walk away */
-      if(w._px!=null&&Math.abs(w.target-w.x)>30&&Math.abs(w.x-w._px)<0.4){
-        w._stuckT=(w._stuckT||0)+dt;
-        if(w._stuckT>0.6){w.dir=w.dir<0?1:-1;w.target=w.x+w.dir*280;
-          w.x+=w.dir*6;w.pauseT=0;w._stuckT=0;}
-      }else w._stuckT=0;
-      w._px=w.x;});}
+    /* v244 (D.L. Dec 20): NPCs PASS props. Props sit pushed
+       back below the long green line (v243); the NPC lane is
+       in front, depth-separated, so no prop collision, turn,
+       snap or stuck logic. v242 blockers snapped workers to
+       identical prop-edge x/target/pause = duplicated NPCs
+       walking in lockstep. Player interact/hide untouched. */ }
   function syncHost(){withEngine(function(S){E.syncHost(S);});}
   function updateBypass(dt){withEngine(function(S){E.updateBypass(S,dt);});}
   /* Sprint intercept lives in the shared engine; Board 1 opts in

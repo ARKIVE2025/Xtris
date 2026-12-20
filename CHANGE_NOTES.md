@@ -3055,3 +3055,23 @@ Not fixed until D.L. confirms.
   floor+4 (H-86 vs H-90) - verified, unchanged.
 - Built on v242 471e2c0. Tests v243-prop-depth 10/10.
   Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v244 NPCs pass props, no duplicates
+
+- D.L. video: same NPC duplicated overlapping in lockstep;
+  "They cannot pass the props." Root: v242 prop blockers
+  snapped workers to identical prop-edge x, same target
+  (+280) and pauseT=0, so two NPCs became clones; turning
+  also blocked the walk lane.
+- Fix: prop collision removed Board 1 + Board 3. Props sit
+  below the long green line (v243), NPC lane in front,
+  depth-separated — NPCs pass server/printer/door/desk/
+  terminals/phone/elevator freely, no turn/snap/stick.
+- Engine separation: same-lane pairs pushed to 36px,
+  identical phase/speed desynced by slot; unique worker
+  ids. Player interact/hide, no-shadows, city, server
+  height preserved.
+- Built on v243 e845ef8. Tests v244-npc-pass-props 13/13
+  incl. full-floor traversal past every prop both ways,
+  duplicate-pair separation, crowd min separation.
+  Phone verdict required.

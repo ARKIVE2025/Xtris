@@ -209,6 +209,22 @@
           :180+Math.random()*(S.world-360); /* often walk off-screen, unless on-floor */
       }
     });
+    /* v244 separation + desync: same-lane people never occupy
+       the same spot or walk as clones. Push pairs apart to
+       36px (non-hosts move; host keeps his path, no tell),
+       and break identical phase/speed lockstep by slot. */
+    for(var si=0;si<S.people.length;si++){var sa=S.people[si];
+      if(sa.id==null)sa.id='npc-'+si;
+      for(var sj=si+1;sj<S.people.length;sj++){var sb=S.people[sj];
+        if(sa.lane!=null&&sb.lane!=null&&sa.lane!==sb.lane)continue;
+        var sdx=sb.x-sa.x;
+        if(Math.abs(sdx)<36){
+          var push=(36-Math.abs(sdx))/2,sgn=sdx<0?-1:1;
+          if(!isHostPerson(S,sa))sa.x-=sgn*push;
+          if(!isHostPerson(S,sb))sb.x+=sgn*push;
+          if(Math.abs((sa.phase||0)-(sb.phase||0))<0.05)sb.phase=(sb.phase||0)+1.7;
+          if(sa.speed===sb.speed)sb.speed*=1.07;
+        }}}
     /* depth sidestep (v140, fixed v155): people passing each other
        offset in depth instead of walking through; visual yOff only,
        x/speeds/host logic untouched. Host included so no tell.

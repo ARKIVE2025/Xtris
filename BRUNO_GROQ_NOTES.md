@@ -3174,3 +3174,13 @@ terminals, phone, elevator; markers shifted too). Characters
 feet stay FLOOR+18 in front. Board 3 already floor+4.
 v241 no-shadows + v242 NPC-turn kept. Built on v242 471e2c0.
 Tests 10/10. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v244 NPCs pass props, no duplicates
+
+Luna - D.L.: NPCs duplicated in lockstep and cannot pass
+props. v242 blockers snapped them to identical prop-edge
+x/target/pause = clones. Removed prop collision B1+B3:
+props below green line, NPC lane in front, pass freely.
+Engine same-lane separation 36px + phase/speed desync,
+unique ids. Player interact/hide kept. Built on v243
+e845ef8, tests 13/13. Phone verdict required.
