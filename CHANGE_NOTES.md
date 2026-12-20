@@ -3532,3 +3532,16 @@ Not fixed until D.L. confirms.
 - The draft is D.L.-approval only. No review, no proposal-board/boss
   build, until D.L. approves.
 - Notes only. No code/version/SW change.
+
+## v260 — Modal shell from D.L. mock images (Luna, 20 Dec 2026)
+- D.L.: "Build Modal shell from these" (3 Neon Modal images).
+  OPEN MODAL entry on title; full-screen shell matching mock:
+  Luna Operator HUD top-left, MODAL title, LOOP/EXIT top-right,
+  5 cards 1 NPC FIX / 2 BOARD LOOK / 3 FIGHTING MECHANICS /
+  4 ANIMATION / 5 CREATE NEW WORLDS (locked DEVELOPER ONLY
+  unless developer/admin), fragment library tray per option,
+  loop test floor, SUBMIT FIX/WORLD lit only after loop passes.
+- Sandbox only: TEST COPY banner, submissions saved local
+  PENDING (xtrix-modal-submissions-v1), no live edit, no raw
+  code. Lock #1/#2 untouched. Storyline HOLD untouched.
+- Version markers v260 together. Tests v260 24/24.

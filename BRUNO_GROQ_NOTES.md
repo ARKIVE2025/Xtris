@@ -3751,3 +3751,9 @@ Plan (design only, no build until D.L. picks):
 - The draft is D.L.-approval only. No review, no proposal-board/boss
   build, until D.L. approves.
 - Notes only. No code/version/SW change.
+
+## 2026-12-20 — Luna: v260 Modal shell built
+- From D.L. mock images: OPEN MODAL shell, Luna HUD, options
+  1-5, fragment library, LOOP proof gate, SUBMIT FIX/WORLD
+  pending local. Sandbox only, Lock #1/#2 untouched,
+  storyline hold untouched. Cliff: option interiors next.
