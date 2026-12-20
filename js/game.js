@@ -521,7 +521,6 @@
   /* ---------- sprite + scenery drawing ---------- */
   function drawFigure(x,feet,dir,ph,o){
     gx.save();if(o.alpha!=null)gx.globalAlpha=o.alpha;gx.translate(x,feet);gx.scale(dir*(o.scale||1),o.scale||1);
-    gx.fillStyle='rgba(0,0,0,.18)';gx.beginPath();gx.ellipse(0,6,27,7,0,0,7);gx.fill();gx.fillStyle='rgba(0,0,0,.42)';gx.beginPath();gx.ellipse(0,5,20,5,0,0,7);gx.fill();
     var cr=o.crouch?12:0;
     var sw=o.moving?Math.sin(ph)*7:0,sw2=o.moving?Math.sin(ph+Math.PI)*7:0;
     gx.strokeStyle=o.pants;gx.lineWidth=6;gx.lineCap='round';
@@ -728,11 +727,7 @@
       gx.beginPath();gx.ellipse(p.x-cam,feet+3-k*4,4+k*9,2+k*2.5,0,0,7);gx.fill();
     }
     gx.save();gx.translate(x,feet);
-    /* shadow stays planted: it shrinks/lightens as the cycle lifts him */
-    gx.fillStyle='rgba(0,0,0,'+(0.18*tr.shadow)+')';
-    gx.beginPath();gx.ellipse(0,6,30*tr.shadow+4,7,0,0,7);gx.fill();
-    gx.fillStyle='rgba(0,0,0,'+(0.45*tr.shadow)+')';
-    gx.beginPath();gx.ellipse(0,5,22*tr.shadow+4,5,0,0,7);gx.fill();
+    /* v241: no contact shadow (D.L.) - feet on GROUND line */
     var ok=true;
     if(a.fade<1&&a.prevPose){
       /* sprint ghost: the outgoing pose trails as a motion smear */
@@ -784,7 +779,6 @@
     var bob=pose==='walk'?-Math.abs(Math.sin(A.phase))*2:
       pose==='chase'?(mf?-Math.abs(Math.sin(A.phase))*0.8:-5-Math.abs(Math.sin(A.phase))*3):0;
     gx.save();gx.translate(x,feet);
-    gx.fillStyle='rgba(0,0,0,.2)';gx.beginPath();gx.ellipse(0,6,29,7,0,0,7);gx.fill();gx.fillStyle='rgba(0,0,0,.5)';gx.beginPath();gx.ellipse(0,5,22,5,0,0,7);gx.fill();
     gx.scale(A.dir<0?-1:1,1);
     if(pose==='chase')gx.rotate(0.025);
     var src=codeVision.on?tintedSprite('agent:'+(mf?mf._key:pose),img,'rgba(255,70,50,.92)'):img;
@@ -832,8 +826,7 @@
   }
   function drawProp(s,cam,t){
     var x=s.x-cam;if(x<-70||x>GW+70)return;
-    gx.save();gx.translate(x,FLOOR+18); /* v240: prop base on GROUND line = Runner feet, contact shadow under base */
-    gx.fillStyle='rgba(0,0,0,.22)';gx.beginPath();gx.ellipse(0,3,40,7,0,0,7);gx.fill();gx.fillStyle='rgba(0,0,0,.5)';gx.beginPath();gx.ellipse(0,2,30,5,0,0,7);gx.fill();
+    gx.save();gx.translate(x,FLOOR+18); /* v240 base on GROUND = Runner feet; v241 no shadow */
     if(s.kind==='desk'){
       var dg=gx.createLinearGradient(0,-86,0,0);
       dg.addColorStop(0,'#55483a');dg.addColorStop(.6,'#3a2e22');dg.addColorStop(1,'#201812');
@@ -949,7 +942,7 @@
       im.onerror=function(){im._failed=true;};im.src=src;citySky=im;};
     if(window.XTRIX_BOARD5_BG)done();
     else{var sc=document.createElement('script');
-      sc.src='assets/board5-background/bg-data.js?v=240';
+      sc.src='assets/board5-background/bg-data.js?v=241';
       sc.onload=done;document.head.appendChild(sc);}
   }
   function drawCity(cam,t,x0,y0,w,h,idx,wx){
@@ -1159,7 +1152,6 @@
          ground line FLOOR+18, framed into the wall */
       gx.fillStyle='rgba(0,0,0,.5)';gx.fillRect(hx-40,FLOOR-110,80,128);
       gx.fillStyle=TH.wall2;gx.fillRect(hx-37,FLOOR-108,74,126);
-      gx.fillStyle='rgba(0,0,0,.4)';gx.beginPath();gx.ellipse(hx,FLOOR+19,42,5,0,0,7);gx.fill();
       if(drawPropSprite(doorName,hx,FLOOR+18,126,76)){
         if(occupied){gx.strokeStyle='#46ff7a';gx.lineWidth=2;gx.strokeRect(hx-34,FLOOR-106,68,124);gx.lineWidth=1;}
       }else{
@@ -1190,7 +1182,6 @@
     for(var ti=0;ti<terms.length;ti++){
       var tx2=terms[ti].x-cam;if(tx2<-70||tx2>GW+70)continue;
       gx.save();gx.translate(tx2,FLOOR+18);
-      gx.fillStyle='rgba(0,0,0,.5)';gx.beginPath();gx.ellipse(0,2,26,5,0,0,7);gx.fill();
       if(!drawServerSprite(terms[ti].hacked?'hacked':(P.term===terms[ti]&&P.searchP>0?'core':'normal'),0,0,118)){
       gx.fillStyle='#2c352e';gx.fillRect(-20,-40,40,6);gx.fillRect(-3,-34,6,34);
       gx.fillStyle='#0d1710';gx.fillRect(-17,-78,34,36);
@@ -1229,7 +1220,6 @@
         gx.fillStyle=active?color:'#5c7263';gx.font='26px monospace';gx.textAlign='center';gx.fillText('☎',0,-66);
       }
       gx.fillStyle=active?color:'#5c7263';gx.font='9px monospace';gx.textAlign='center';gx.fillText(label,0,-136);
-      if(active){gx.globalAlpha=.16;gx.fillStyle=color;gx.beginPath();gx.ellipse(0,20,36,7,0,0,7);gx.fill();gx.globalAlpha=1;}
       gx.restore();
     }
     drawPhoneBooth(LV.escapeX-cam,!!(A&&(A.transformed||A.state==='glitch')),'ESCAPE','#ffb340');
@@ -1251,7 +1241,6 @@
         }
         gx.fillStyle=open?'#46ff7a':'#7a5a16';gx.fillRect(ex-3,FLOOR-218,6,6);
         gx.font='10px monospace';gx.textAlign='center';gx.fillText(open?'▼ LIFT':'LIFT',ex,FLOOR-228);
-        if(open){gx.fillStyle='rgba(70,255,122,.13)';gx.beginPath();gx.ellipse(ex,FLOOR+22,52,9,0,0,7);gx.fill();}
       }
     }
     /* room labels FRONT layer: above props, never clipped behind a server */
@@ -1496,8 +1485,6 @@
            vision colours him, exactly as the flat figure did. Front
            lane per-person height, back lane 95% and dimmer; missing
            or still-loading art keeps the code-drawn worker. */
-        gx.fillStyle='rgba(0,0,0,.38)';gx.beginPath();
-        gx.ellipse(w.x-cam,(w.lane===0?BACK_GROUND:GROUND)+4,24,5,0,0,7);gx.fill();
         var npcKey=window.XtrixNpc&&XtrixNpc.castFor(LV.id,wi);
         var npcH=npcKey&&window.XtrixNpcSprites[npcKey].h;
         var painted=npcKey&&XtrixNpc.draw(gx,npcKey,w.moving?'walk':'idle',w.x-cam,

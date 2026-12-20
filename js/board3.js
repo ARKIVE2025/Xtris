@@ -792,7 +792,7 @@
         gr.addColorStop(1,'rgba(1,8,5,0)');
         g.fillStyle=gr;g.fillRect(0,sy2-6,W,12);
       });
-      /* ground contact shadow + top/bottom cinematic falloff */
+      /* top/bottom cinematic falloff (v241: no contact shadows) */
       var fg=g.createLinearGradient(0,0,0,H);
       fg.addColorStop(0,'rgba(0,3,2,.55)');fg.addColorStop(.22,'rgba(0,3,2,0)');
       fg.addColorStop(.8,'rgba(0,3,2,0)');fg.addColorStop(1,'rgba(0,3,2,.62)');
@@ -837,7 +837,6 @@
     /* Level 1 terminals + cameras, sprite with code fallback */
     run.terms.forEach(function(tm){
       var tx=tm.x-cam;if(tx<-90||tx>W+90)return;
-      g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(tx,H-86,30,6,0,0,7);g.fill();
       if(!drawServer(g,tm.hacked?'hacked':(run.hackTarget===tm&&run.hackP>0?'core':'normal'),tx,H-86,192)){
         g.fillStyle='#2c352e';g.fillRect(tx-26,H-140,52,7);g.fillRect(tx-4,H-133,8,43);
         g.fillStyle='#0d1710';g.fillRect(tx-22,H-192,44,48);
@@ -874,12 +873,9 @@
       g.fillStyle=hot?'rgba(255,59,48,.20)':'rgba(255,80,50,.08)';
       g.beginPath();g.moveTo(dx3,cy+16);g.lineTo(dx3-78,H-90);
       g.lineTo(dx3+78,H-90);g.closePath();g.fill();
-      g.fillStyle='rgba(0,0,0,.35)';g.beginPath();
-      g.ellipse(dx3,H-86,44,6,0,0,7);g.fill();
       var dim=propImg('droneDetector');
       if(dim){var dw=136,dh=dw*dim.naturalHeight/dim.naturalWidth;
         g.save();g.translate(dx3,cy);g.rotate(dir*0.045);g.scale(dir,1);
-        if(hot){g.shadowColor='rgba(255,59,48,.85)';g.shadowBlur=16;}
         g.drawImage(dim,-dw/2,-dh/2,dw,dh);g.restore();}
       else{g.save();g.translate(dx3,cy);g.scale(dir,1);
         g.fillStyle='#232a2e';g.beginPath();
@@ -902,11 +898,7 @@
     var dx=run.doorX-cam;
     var doorImg=cachedImg('b3:maintDoor',root.XTRIX_BOARD3_DOOR);
     var doorH=200,doorW=96 /* v238 1.18x human ~170 */,doorY=H-90-doorH;
-    g.fillStyle='rgba(0,0,0,.4)';g.beginPath();
-    g.ellipse(dx,H-86,52,7,0,0,7);g.fill();
-    g.save();
-    g.shadowColor=run.patched?'rgba(70,255,122,.55)':'rgba(45,212,191,.35)';
-    g.shadowBlur=run.patched?18:10;
+    g.save(); /* v241: no door shadow/glow */
     if(doorImg)g.drawImage(doorImg,dx-doorW/2,doorY,doorW,doorH);
     else{ /* code-drawn walnut fallback while/if art is unavailable */
       g.fillStyle='#2a1a10';g.fillRect(dx-46,doorY+8,92,doorH-8);
@@ -931,7 +923,7 @@
     var prop=root.XtrixPropSprites&&root.XtrixPropSprites[propKey];
     var phoneImg=cachedImg('prop:'+propKey,prop&&prop.src);
     if(phoneImg){var ph=168,pw=ph*phoneImg.naturalWidth/phoneImg.naturalHeight;
-      g.save();if(run.patched){g.shadowColor='rgba(70,255,122,.9)';g.shadowBlur=24;}
+      g.save();
       g.drawImage(phoneImg,px-pw/2,H-90-ph,pw,ph);g.restore();}
     else g.fillRect(px-16,170,32,120);
     if(run.patched&&run.rings){
@@ -948,8 +940,6 @@
       grateSink=(run.grateAnim.kind==='enter'?gp:1-gp)*195;}
     if(!run.hidden||run.grateAnim){
     g.save();g.beginPath();g.rect(0,0,W,ry+8);g.clip();g.translate(0,grateSink);
-    g.fillStyle='rgba(0,0,0,.45)';
-    g.beginPath();g.ellipse(rx,ry+4,26,7,0,0,7);g.fill();
     var rid=root.XtrixCharacters&&XtrixCharacters.runnerId?XtrixCharacters.runnerId():'runnerM';
     var moving=run.moving;
     /* Shared Runner pose/animation standard (js/runner-anim.js) */

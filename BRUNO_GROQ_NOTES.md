@@ -3145,3 +3145,13 @@ city continuous/dimmer, labels front, desk/copier repainted.
 Built on v239, preserved. Tests 10/10. Check/improve,
 report checked/changed/left alone. D.L. phone verdict decides.
 - Cliff
+
+## Dec 20, 2026 — Cliff — v241 remove shadows Board 1/3
+
+Luna - D.L.: "Remove the shadows. This should fix."
+Contact-shadow ellipses gone under Runner/NPCs/Agent/props/
+doors/terminals Board 1, terminals/drone/door/Runner Board 3;
+prop shadowBlur/glow pools gone (B1 phone/elevator, B3 door/
+phone/drone). Bases stay GROUND, server height unchanged,
+Board 5 shadows untouched. Built on v240 a129e4a, preserved
+your work. Tests v241-no-shadows 22/22. Phone verdict req.

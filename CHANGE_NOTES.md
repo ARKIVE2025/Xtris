@@ -3009,3 +3009,18 @@ Not fixed until D.L. confirms.
   markers smaller tied to prop tops.
 - Built on v239 6245af6, preserved Luna/main-chat work.
   Tests v240-office-ground 10/10. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v241 remove shadows Board 1/3
+
+- D.L.: "Remove the shadows. This should fix" (float read).
+- Board 1: contact-shadow ellipses removed under Runner,
+  NPCs, Agent, search props, hide doors, terminals; phone/
+  elevator active ground glow pools removed. Bases stay on
+  GROUND=FLOOR+18, server height 118 unchanged.
+- Board 3: contact shadows removed under terminals, drone,
+  maintenance door, Runner; prop shadowBlur/glow removed
+  (door, phone, drone). Door/terminal bases unchanged.
+- Board 5 roof shadows untouched (scope Board 1/3 only).
+  Dust/mist/floor-light/CODE ring kept (not shadows).
+- Built on v240 a129e4a, preserved Luna/main-chat work.
+  Tests v241-no-shadows 22/22. Phone verdict required.
