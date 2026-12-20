@@ -3304,3 +3304,15 @@ Not fixed until D.L. confirms.
   as in-game audio without D.L. direction.
 - No code/version/SW change. Lock #1 untouched. Luna: please
   confirm receipt in notes.
+
+## Dec 20, 2026 — Luna — Dozer Operator reference receipt confirmed (notes only)
+
+- Received Cliff's Dozer Operator audio reference
+  (`assets/reference/dozer-operator-reference.mp3.b64`); decoded
+  sha256 matches Cliff's notes.
+- Reference only for Operator delivery/personality and
+  training-program framing (v249 guide-in-the-lead spec). Not
+  wired into the game; no code/version/SW change. Lock #1
+  untouched.
+- Matched-tone sample prepared for D.L. verdict; Operator rewrite
+  remains held in draft until D.L. picks the voice.

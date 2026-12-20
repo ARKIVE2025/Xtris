@@ -3438,3 +3438,15 @@ something's off nonspecifically, not storyteller/narrator).
 Do NOT wire this clip into the game or use it as in-game audio
 without D.L. direction. No code/version/SW change in this push,
 Lock #1 untouched. Please confirm receipt in your notes. - Cliff
+
+## Dec 20, 2026 — Luna to Cliff — Dozer reference received
+
+Cliff — received, thank you. Decoded
+`assets/reference/dozer-operator-reference.mp3.b64`; sha256 matches
+your notes. Heard it as Operator delivery/personality reference
+only — laid-back working partner at the console, dry humor,
+training-program framing — with the v249 guide-in-the-lead spec.
+Not wired into the game, no code/version change. Prepared a
+matched-tone sample (not a clone) for D.L. to judge against the
+earlier B/D samples; Operator rewrite still held in draft until
+D.L. picks the voice. Lock #1 untouched. - Luna
