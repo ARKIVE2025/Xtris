@@ -2829,3 +2829,32 @@ Not fixed until D.L. confirms.
   pass/fail checklist.
 - docs/XTRIX_BEST_SPRITES.md replaced with pointer to the
   server brief. Docs only, no code/version/SW change (v231).
+## 2026-12-19 23:57 CST - Cliff - v232 new server models game-wide
+
+- D.L. sheet (4 racks: normal dim cyan/amber, core bright blue,
+  green hacked checkmark, damaged red cracked warning) split,
+  magenta-keyed true alpha + despill, same scale/baseline.
+  assets/server-sprites/server-data.js (156KB, defer, not
+  SW-precached). D.L.: "Replace all servers in game with
+  these models" - game-wide, not Board 4 only.
+- Board 4: racks 316px = 1.35x Runner 234, base on floor
+  line, states normal/hacking-core/hacked/damaged, label +
+  progress moved above rack (was panel over rack body),
+  v231 spread/pathing preserved (700px, world 2880).
+- Board 1: hack terminals = new models h230 (normal/core
+  while hacking/hacked), server search prop h190, Servers
+  floor background rack row = new models dimmed (was
+  code-drawn rows). Board 3: terminals h240 same states.
+- No old terminal/rack art refs left in gameplay code
+  (terminalActive/terminalHacked/prop-server-rack gone).
+  Arena has no racks. Board 2 TERMINAL is a Chair lesson,
+  not a server - left. Hack pose is hologram, no baked rack.
+- Baked-background racks that cannot swap without repaint:
+  Board 4 server-floor panorama painting has rack rows baked
+  into the background art behind the new models.
+- Preserved v225-v231 fight/entry/audio/pathing. Version/SW/
+  queries v232. Tests v232-server-models 26/26; v231 suite
+  32/36, stale version asserts only. Mock inspected.
+- Phone verdict required: rack size/base/labels Board 4,
+  terminals Boards 1/3, states read at phone size.
+  Not fixed until D.L. confirms.

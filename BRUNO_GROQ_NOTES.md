@@ -3013,3 +3013,15 @@ normal/core/hacked/damaged by color, variants A-D, magenta
 or true alpha, no people/text/shadow, 1x4 sheets, test-first
 server-test.png. Docs only, game v231. Bruno: check/improve,
 report checked/changed/left alone.
+## 2026-12-19 23:57 CST - Cliff - v232 server models (Bruno check)
+D.L. server sheet integrated game-wide same pass: 4 states
+normal/core/hacked/damaged, magenta-keyed, assets/server-
+sprites/server-data.js defer not precached. Board 4 racks
+316 (1.35x Runner), label above rack, v231 spread/pathing
+kept. Board 1 terminals h230 + server prop h190 + Servers
+bg rack row dimmed new models. Board 3 terminals h240.
+Old terminalActive/terminalHacked/prop-server-rack refs
+removed - do not reintroduce. Board 4 panorama background
+still has baked rack rows (repaint needed to remove).
+Bruno: check/improve, report checked/changed/left alone.
+v232, test 26/26, D.L. phone verdict decides.

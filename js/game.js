@@ -811,6 +811,20 @@
     gx.drawImage(img,cx-w/2,bottom-h,w,h);
     return true;
   }
+  /* v232 (D.L.): new server models game-wide. 4 states from
+     assets/server-sprites/server-data.js, same scale/baseline. */
+  function drawServerSprite(state,cx,bottom,h,alpha){
+    var set=window.XTRIX_SERVER_SPRITES,src=set&&set[state];
+    if(!src)return false;
+    var key='server:'+state;
+    if(!spriteImgs[key]){var im=new Image();im._failed=false;
+      im.onerror=function(){im._failed=true;};im.src=src;spriteImgs[key]=im;}
+    var img=spriteImgs[key];
+    if(img._failed||!img.complete||!img.naturalWidth)return false;
+    var w=h*img.naturalWidth/img.naturalHeight;
+    gx.save();if(alpha!=null)gx.globalAlpha=alpha;
+    gx.drawImage(img,cx-w/2,bottom-h,w,h);gx.restore();return true;
+  }
   function drawProp(s,cam,t){
     var x=s.x-cam;if(x<-70||x>GW+70)return;
     gx.save();gx.translate(x,FLOOR);
@@ -835,8 +849,9 @@
       gx.strokeStyle='#2e8b47';gx.lineWidth=3;
       for(var j=-2;j<=2;j++){gx.beginPath();gx.moveTo(0,-22);gx.quadraticCurveTo(j*7,-44,j*11,-56-Math.abs(j)*2);gx.stroke();}
     }else if(s.kind==='server'){
+      if(!drawServerSprite('normal',0,2,190)){
       gx.fillStyle='#141a16';gx.fillRect(-24,-96,48,96);gx.strokeStyle='#2f5a38';gx.strokeRect(-24,-96,48,96);
-      for(var r=0;r<6;r++){gx.fillStyle=(Math.floor(t*2)+r)%3?'#1d7a38':'#46ff7a';gx.fillRect(-18,-88+r*15,5,5);gx.fillStyle='#223528';gx.fillRect(-9,-88+r*15,26,3);}
+      for(var r=0;r<6;r++){gx.fillStyle=(Math.floor(t*2)+r)%3?'#1d7a38':'#46ff7a';gx.fillRect(-18,-88+r*15,5,5);gx.fillStyle='#223528';gx.fillRect(-9,-88+r*15,26,3);}}
     }else if(s.kind==='locker'){
       gx.fillStyle='#3d4a42';gx.fillRect(-24,-88,48,88);
       gx.strokeStyle='#1c231e';gx.strokeRect(-20,-84,18,80);gx.strokeRect(2,-84,18,80);
@@ -863,7 +878,7 @@
       gx.beginPath();gx.moveTo(-34,-34);gx.quadraticCurveTo(0,-22,34,-34);gx.stroke();gx.lineWidth=1;
       gx.fillStyle='#c9a227';gx.fillRect(-36,-40,4,40);gx.fillRect(32,-40,4,40);
     }
-    if(s.searched){gx.fillStyle='rgba(0,0,0,.38)';gx.fillRect(-32,-98,64,98);}
+    if(s.searched){gx.fillStyle='rgba(0,0,0,.38)';if(s.kind==='server')gx.fillRect(-36,-190,72,192);else gx.fillRect(-32,-98,64,98);}
     gx.restore();
     if(!s.searchable){}
     else if(s.searched){
@@ -984,13 +999,12 @@
           if(mon%3===0){gx.fillStyle=(Math.floor(t*2)%2)?'#ff3b30':'#7a1d16';gx.beginPath();gx.arc(mox+44,moy+6,2.5,0,7);gx.fill();}}
       }
     }else if(TH.win==='racks'){ /* SERVERS: no windows, rack rows + cable trays + cold mist */
+      /* v232: background rack row = new server models, dimmed
+         behind the gameplay layer (was code-drawn rack rows). */
       for(var rk=60;rk<WORLD;rk+=150){var rsx=rk-cam;if(rsx<-160||rsx>GW+40)continue;
+        if(!drawServerSprite('normal',rsx+59,FLOOR,FLOOR-44,.5)){
         gx.fillStyle='#0a1214';gx.fillRect(rsx,52,118,FLOOR-52);
-        gx.strokeStyle='rgba(55,224,255,.28)';gx.lineWidth=1;gx.strokeRect(rsx,52,118,FLOOR-52);
-        for(var rr=0;rr<9;rr++){var ry=64+rr*((FLOOR-90)/9);
-          gx.fillStyle='#101c1f';gx.fillRect(rsx+8,ry,102,12);
-          for(var rl=0;rl<5;rl++){gx.fillStyle=(Math.floor(t*3)+rr+rl)%4?'rgba(55,224,255,.75)':'rgba(70,255,122,.9)';
-            gx.fillRect(rsx+14+rl*18,ry+4,4,4);}}}
+        gx.strokeStyle='rgba(55,224,255,.28)';gx.lineWidth=1;gx.strokeRect(rsx,52,118,FLOOR-52);}}
       gx.strokeStyle='rgba(55,224,255,.35)';gx.lineWidth=3;
       gx.beginPath();gx.moveTo(0,34);gx.lineTo(GW,34);gx.stroke();
       gx.lineWidth=1;gx.beginPath();gx.moveTo(0,42);gx.lineTo(GW,42);gx.stroke();
@@ -1094,7 +1108,7 @@
       var tx2=terms[ti].x-cam;if(tx2<-70||tx2>GW+70)continue;
       gx.save();gx.translate(tx2,FLOOR);
       gx.fillStyle='rgba(0,0,0,.4)';gx.beginPath();gx.ellipse(0,4,24,5,0,0,7);gx.fill();
-      if(!drawPropSprite(terms[ti].hacked?'terminalHacked':'terminalActive',0,2,92,58)){
+      if(!drawServerSprite(terms[ti].hacked?'hacked':(P.term===terms[ti]&&P.searchP>0?'core':'normal'),0,2,230)){
       gx.fillStyle='#2c352e';gx.fillRect(-20,-40,40,6);gx.fillRect(-3,-34,6,34);
       gx.fillStyle='#0d1710';gx.fillRect(-17,-78,34,36);
       gx.strokeStyle=terms[ti].hacked?'#3a4a3e':'#46ff7a';gx.lineWidth=1;gx.strokeRect(-17,-78,34,36);
@@ -1103,7 +1117,7 @@
       else{gx.fillRect(-12,-72,24,3);gx.fillRect(-12,-65,16,3);gx.fillRect(-12,-58,20,3);}
       }
       gx.restore();
-      if(!terms[ti].hacked){gx.fillStyle='rgba(157,184,163,.85)';gx.font='10px monospace';gx.textAlign='center';gx.fillText('⚡',tx2,FLOOR-92);}
+      if(!terms[ti].hacked){gx.fillStyle='rgba(157,184,163,.85)';gx.font='10px monospace';gx.textAlign='center';gx.fillText('⚡',tx2,FLOOR-240);}
     }
     /* security cameras + sweeping cones */
     for(var cmi=0;cmi<LV.cameras.length;cmi++){

@@ -3229,10 +3229,11 @@
       var aligned=isTarget&&ha.aligned,near=isTarget&&ha.near;
       var col=(l.done||aligned)?'#46ff7a':(b.hacking&&b.hackId===i?
         '#ffd24a':'#37e0ff');
-      var rackKey=l.done?'prop-server-rack-green':
-        (b.hacking&&b.hackId===i)?'prop-server-rack-core':
-        b.phase==='agent'?'prop-server-rack-damaged':
-        'prop-server-rack-normal';
+      /* v232 (D.L.): new server models game-wide. Rack 316 =
+         1.35x Runner 234, base on floor line, v231 spread kept. */
+      var rackState=l.done?'hacked':
+        (b.hacking&&b.hackId===i)?'core':
+        b.phase==='agent'?'damaged':'normal';
       /* Alignment floor zone: exact hack range, green when the
          Runner is aligned, cyan when near, faint when far. */
       g.save();g.translate(l.x,l.y+10);
@@ -3251,23 +3252,28 @@
       g.strokeStyle=aligned?'rgba(255,255,255,.85)':
         'rgba(55,224,255,.35)';g.lineWidth=2;g.stroke();
       g.restore();
-      drawB4(g,rackKey,l.x,l.y+6,190,false);
+      (function(){var set=root.XTRIX_SERVER_SPRITES,src=set&&set[rackState];
+        var img=src?cachedImg('server',rackState,src):null;
+        if(img&&img.complete&&img.naturalWidth){
+          var rh=316,rw=rh*img.naturalWidth/img.naturalHeight;
+          g.drawImage(img,l.x-rw/2,l.y+6-rh,rw,rh);
+        }else{g.fillStyle='rgba(10,20,24,.8)';g.fillRect(l.x-58,l.y+6-316,116,316);}})();
       g.save();g.translate(l.x,l.y);
       g.fillStyle='rgba(2,16,22,.55)';
-      g.fillRect(-30,-86,60,86);
-      g.strokeStyle=col;g.lineWidth=2;g.strokeRect(-30,-86,60,86);
+      g.fillRect(-44,-348,88,26);
+      g.strokeStyle=col;g.lineWidth=2;g.strokeRect(-44,-348,88,26);
       g.fillStyle=col;g.globalAlpha=.25+.55*l.progress;
-      g.fillRect(-24,-80,48,44*l.progress+4);g.globalAlpha=1;
+      g.fillRect(-40,-344,80*l.progress,18);g.globalAlpha=1;
       g.font='700 13px "Share Tech Mono",monospace';
       g.textAlign='center';g.fillStyle=col;
-      g.fillText(l.done?'HACKED':aligned?'HOLD HACK':near?'GET IN ZONE':'LINE '+(i+1),0,-92);
+      g.fillText(l.done?'HACKED':aligned?'HOLD HACK':near?'GET IN ZONE':'LINE '+(i+1),0,-330);
       if(!l.done){
-        g.beginPath();g.arc(0,-104,13,-Math.PI/2,
+        g.beginPath();g.arc(0,-366,13,-Math.PI/2,
           -Math.PI/2+l.progress*Math.PI*2);
         g.lineWidth=4;g.strokeStyle=col;g.stroke();
         g.fillStyle='rgba(214,255,224,.9)';
         g.font='700 12px "Share Tech Mono",monospace';
-        g.fillText(Math.floor(l.progress*100)+'%',0,-100);
+        g.fillText(Math.floor(l.progress*100)+'%',0,-362);
       }
       g.restore();
     });
