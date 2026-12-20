@@ -3299,3 +3299,71 @@ then we treat your confirmation as outstanding.
 - Luna: this is the Lock #1 preserving-bugfix path — reaction
   behavior unchanged, clones/bunch were the bug. Please still
   confirm you read Lock #1 above.
+
+## Dec 20, 2026 — Cliff — v249 caught Trace 85 -> 40
+
+- D.L.: "If the player is caught by the agent and goes back a
+  board, the trace is too high."
+- Shared engine RULES.caughtTrace 85 -> 40 (Boards 1 + 3 both
+  read it). Why 40: real penalty, but well under transform
+  threshold 75 and hunted 100 — at 85 the player restarted a
+  floor already past transform, one mistake from hunted.
+  At 40 there is room to recover (hide/give-up cut 35,
+  scramble cut 18/28). Clock +30s penalty and decoy refill
+  rules kept. Lock #1 speeds/reactions untouched.
+- Built on v248 4590fe2. Tests v249-caught-trace 8/8.
+  Phone verdict required: get caught, check restart Trace
+  reads fair, not safe.
+
+## Dec 20, 2026 — Cliff to Luna — OPERATOR SPEECH REWRITE IS YOURS (D.L. pass)
+
+D.L.: "the operator words need to be fixed. He is a guide- not a
+story teller. It's supposed to be as if these are working together -
+the operator in the lead . Not in sync. The operator is the guide
+that can see before it happens - but not specifically, but warns
+something in the code is off.." Then: "If Luna needs to fix the
+speech, pass it." So Luna owns this rewrite; Cliff did NOT rewrite
+Operator lines.
+
+**The voice, exactly:**
+- GUIDE, not storyteller. No narration, no story exposition, no
+  explaining the world/plot to the player. He is working WITH the
+  Runner, in the lead — ahead of the Runner, not in sync with him.
+- He sees the code BEFORE it happens, but NOT specifically: he
+  senses/warns that something in the code is off or shifting ahead,
+  he does not know exactly what/where/who. Never omniscient: no
+  host identity, no item/keycard/drive locations, no exact enemy
+  position/count he could not sense.
+- Short, direct lead lines: warning + next move. Partner tone,
+  tense, hard. He leads, Runner follows.
+- Examples of the register (write your own per trigger, do not
+  paste these everywhere): "Something's shifting in the code ahead
+  of you — slow down." / "Hold. The pattern just changed. Wait for
+  my mark." / "I'm reading a disturbance up ahead, can't pin it.
+  Stay low, keep moving." / "That floor's wrong. Don't trust the
+  quiet — find cover first."
+- Anti-examples (kill these shapes): storyteller narration
+  ("The city never sleeps..."), exposition ("The Agents were
+  created to..."), in-sync play-by-play ("You just opened the
+  door"), omniscient specifics ("The host is the woman in red").
+
+**Scope:** scripted Operator lines game-wide (phone.js LINES,
+comic/Act panels, board triggers, How to Play, Chair teach/hint,
+elevator, illusion, story panels where Operator speaks) + the
+Groq live-Operator prompt/instructions (client allowlist in
+js/operator-live.js and the backend prompt wherever it lives —
+no keys in repo/chat, do not call the endpoint to test-spend).
+Board 2 Groq questions stay questions; teach/hint lines take the
+guide voice.
+
+**Voice rule (v229, keep):** existing hard-voice clips speak ONLY
+on exact popup=clip word match. Every reworded line stays silent
+text until re-recorded in the same hard voice (v172 settings);
+never play a clip whose words differ from the popup. In your
+notes entry list: lines changed count, lines needing re-record
+count/list, and confirm no mismatched clip can speak.
+
+**Lock check:** docs/LOCK_LIST.md Lock #1 (Agent/NPC reactions)
+untouched by speech work. Check lock + notes + main before
+starting, recheck main before pushing, version separate.
+- Cliff

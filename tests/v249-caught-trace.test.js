@@ -1,0 +1,13 @@
+const fs=require('fs');let p=0,f=0;const ok=(c,n)=>{c?p++:(f++,console.log('FAIL',n))};
+const e=fs.readFileSync('js/runner-engine.js','utf8'),idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+const g=fs.existsSync('js/game.js')?fs.readFileSync('js/game.js','utf8'):'';
+require('../js/runner-engine.js');const E=globalThis.XtrixRunner,R=E.RULES;
+ok(R.caughtTrace===40,'caught Trace 40 (was 85)');
+ok(R.caughtTrace<R.transformTrace&&R.transformTrace===75,'below transform 75');
+ok(R.caughtTrace<100,'below hunted 100, recoverable');
+ok(R.caughtTrace>=35&&R.caughtTrace<=45,'fair restart band 35-45');
+ok(R.caughtClock===30,'clock penalty +30 kept');
+ok(R.agentChase===297&&R.agentHunted===216,'Lock#1 speeds kept');
+ok(idx.includes('VERSION v249')&&sw.includes('jack-in-v249'),'version v249');
+ok(idx.includes('js/runner-engine.js?v=249'),'engine query v249');
+console.log(`v249 ${p}/${p+f}`);process.exit(f?1:0);

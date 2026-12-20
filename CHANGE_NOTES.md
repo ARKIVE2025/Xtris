@@ -3163,3 +3163,20 @@ Not fixed until D.L. confirms.
 - Lock #1 preserved: Agent scatter, speeds 297/216/296,
   pass-props, phase/speed desync untouched. Built on v247 +
   lock-list docs a1c953e. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v249 caught Trace 85 -> 40
+
+- D.L.: "If the player is caught by the agent and goes back a
+  board, the trace is too high."
+- Shared engine RULES.caughtTrace 85 -> 40 (Boards 1 + 3 both
+  read it). Why 40: real penalty, but well under transform
+  threshold 75 and hunted 100 — at 85 the player restarted a
+  floor already past transform, one mistake from hunted.
+  At 40 there is room to recover (hide/give-up cut 35,
+  scramble cut 18/28). Clock +30s penalty and decoy refill
+  rules kept. Lock #1 speeds/reactions untouched.
+- Built on v248 4590fe2. Tests v249-caught-trace 8/8.
+  Phone verdict required: get caught, check restart Trace
+  reads fair, not safe.
+
+- Operator speech rewrite passed to Luna (see BRUNO_GROQ_NOTES, D.L. direction); Cliff did not rewrite lines.

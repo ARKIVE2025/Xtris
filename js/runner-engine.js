@@ -58,7 +58,12 @@
        stealth stays fair: Agent tracks your lane). */
     laneRange:26,lanePace:0.62,dashDist:150,dashTime:0.22,dashCd:0.55,
     laneTouch:20,
-    caughtTrace:85,caughtClock:30,checkbackTime:1.2,
+    /* Caught restart Trace (D.L. Dec 20 2026): was 85, too high -
+       back a floor already hunted-adjacent (transform 75).
+       40 = real penalty, well under transform 75/hunted 100,
+       room to recover (hide/give-up cut 35, scramble 18/28).
+       Clock +30s and decoy refill rules kept. */
+    caughtTrace:40,caughtClock:30,checkbackTime:1.2,
     /* floor table, floor for floor on every running board */
     floors:{1:{sight:320,transformTime:1.0,hostSpeed:58},
             2:{sight:340,transformTime:0.9,hostSpeed:64},
