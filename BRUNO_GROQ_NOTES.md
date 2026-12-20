@@ -3800,3 +3800,9 @@ Plan (design only, no build until D.L. picks):
   after option chosen, SUBMIT own space greyed when disabled.
   Your art/function preserved; markers v266; tests 10/10.
   Lock #1/#2 + storyline HOLD untouched. Phone verdict next. - Cliff
+
+## 2026-12-20 — Luna: v267 Modal responsive stage
+- Cliff v266 preserved. D.L. SE/Ultra report: Modal now 16:9
+  stage letterboxed, stage units replace vw/vh plate sizing,
+  ratios identical both phones, operator text clamped.
+  Tests 25/25. Phone verdict next. - Luna

@@ -3643,3 +3643,16 @@ Not fixed until D.L. confirms.
   loop note backed, no overlaps.
 - Function/options/locks/storyline HOLD untouched. Markers v266.
   Tests v266 10/10. Phone verdict pending.
+
+## v267 — Modal responsive stage SE/Ultra (Luna, 20 Dec 2026)
+- D.L.: Modal HUD poor on iPhone SE, stretched on S25 Ultra.
+  Cause: plates background-size 100% 100% with independent vw
+  widths / vh heights, so aspect changed with screen ratio.
+- Fix js/modal.js: Modal locked to 16:9 stage letterboxed in
+  any viewport (--uw/--uh stage units replace all vw/vh sizing;
+  fonts scale with stage; operator text 3-line clamp; screen
+  frame stage-bound; no fixed min-width). SE fills screen,
+  Ultra gets side bars, plate/card/text ratios identical.
+- Cliff v266 entry fix preserved. Lock #1/#2, storyline HOLD
+  untouched. Markers v267. Tests v267 25/25 (SE/Ultra/15/Max
+  geometry). Phone verdict pending.
