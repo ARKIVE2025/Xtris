@@ -3040,3 +3040,18 @@ Not fixed until D.L. confirms.
 - Player search/hack reach untouched. v241 no-shadows kept.
 - Built on v241 aee91b3. Tests v242-npc-props 13/13 incl.
   sim: into printer/desk, spawned inside. Phone verdict req.
+
+## Dec 20, 2026 — Cliff — v243 props pushed back below green line
+
+- D.L.: "Push then back so that they are setting right below
+  the long green line." Long green line = accent seam at
+  FLOOR. Prop bases FLOOR+18 (feet line, in front) ->
+  FLOOR+4, right below the line: search props (desk/copier/
+  server), hide doors+frames, terminals, phone booth,
+  elevator. Markers/labels shifted with prop tops.
+- Characters unchanged: feet GROUND=FLOOR+18, drawn after
+  props, walk in front. Server height unchanged, no shadows
+  (v241), NPC prop-turn (v242) kept. Board 3 bases already
+  floor+4 (H-86 vs H-90) - verified, unchanged.
+- Built on v242 471e2c0. Tests v243-prop-depth 10/10.
+  Phone verdict required.

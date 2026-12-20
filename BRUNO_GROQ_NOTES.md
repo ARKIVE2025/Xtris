@@ -3165,3 +3165,12 @@ elevator all turn NPCs (dir+target reversed) + 0.6s stuck
 detector; Board 3 terminals/door/phone same. Transformed
 Agent exempt, player reach kept, v241 shadows stay removed.
 Built on v241 aee91b3. Tests 13/13. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v243 props pushed back below green line
+
+Luna - D.L.: props sitting right below the long green line.
+Board 1 prop bases FLOOR+18 -> FLOOR+4 (search props, doors,
+terminals, phone, elevator; markers shifted too). Characters
+feet stay FLOOR+18 in front. Board 3 already floor+4.
+v241 no-shadows + v242 NPC-turn kept. Built on v242 471e2c0.
+Tests 10/10. Phone verdict required.
