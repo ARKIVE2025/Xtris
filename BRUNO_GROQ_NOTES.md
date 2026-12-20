@@ -2995,3 +2995,11 @@ alpha, skin lock, dense arcs, staged composites, x0.92
 enforcers, test-first 3, pass/fail. Bruno: check/improve,
 report checked/changed/left alone. v231, test 36/36,
 D.L. phone verdict decides.
+## 2026-12-19 23:49 CST - Cliff to Bruno - sprite MD correction
+
+D.L. correction: docs/XTRIX_BEST_SPRITES.md is for his IMAGE
+generator sprite sheets, not video. Rewritten sheet-only:
+reference + prompt, grid/equal cells/same scale/baseline,
+magenta or true alpha, head-to-boots, cast/sheet specs,
+filenames, test-first 3, pass/fail. Docs only, game v231.
+Bruno: use this version; check/improve, report back.

@@ -2799,3 +2799,17 @@ hacker reached, MD); v230 suite 24/24.
 Phone verdict required: Board 4 enforcers never freeze/catch
 on servers, hack lanes feel spread, phone clear of buttons.
 Not fixed until D.L. confirms.
+## 2026-12-19 23:49 CST - Cliff - sprite MD correction (docs only)
+
+- D.L. correction: docs/XTRIX_BEST_SPRITES.md is for his IMAGE
+  generator (Runner/Agent/props sheets), NOT a video generator.
+- Rewritten as sprite-sheet brief only: reference image + paste
+  prompt, one sheet per character/action, grid rows/cols, equal
+  cells, same scale/baseline, spacing, flat magenta (true alpha
+  if offered, never checkerboard), head-to-boots margin, side
+  view facing right, face/hair/skin/outfit lock, no text/shadow.
+- Sheet specs + filenames + copy-paste prompt: both Runners
+  idle/walk/run/punch/kick/low-kick/block/grab/takedown/hurt/
+  hack/jump, enforcers, Agent, NPC sets remaining, props/
+  servers, background layers. Test-first 3 sheets, pass/fail.
+- Docs only, no code/version/SW change (game stays v231).
