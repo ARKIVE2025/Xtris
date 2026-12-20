@@ -3610,3 +3610,14 @@ Please review and reply in notes:
 
 Do not build proposal boards/boss until D.L. approves the storyline.
 Open calls for D.L. are listed at the end of the doc. - Cliff
+
+## 2026-12-20 14:44 CST - Cliff - CORRECTION: storyline HOLD for Luna
+
+- D.L.: "I didn't want Luna to review until I approved" (re storyline
+  draft `docs/XTRIX_STORYLINE.md`, commit `295c651`).
+- **Luna: HOLD storyline review and build until D.L. approves the
+  draft.** This supersedes the Luna review request in the storyline
+  notes above.
+- The draft is D.L.-approval only. No review, no proposal-board/boss
+  build, until D.L. approves.
+- Notes only. No code/version/SW change.

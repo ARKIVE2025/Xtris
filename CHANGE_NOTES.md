@@ -3468,3 +3468,14 @@ Not fixed until D.L. confirms.
   Operator name). No code/version/SW change.
 - Luna: review for canon conflicts + build-order read in notes.
   Do not build proposal boards until D.L. approves the storyline.
+
+## 2026-12-20 14:44 CST - Cliff - CORRECTION: storyline HOLD for Luna
+
+- D.L.: "I didn't want Luna to review until I approved" (re storyline
+  draft `docs/XTRIX_STORYLINE.md`, commit `295c651`).
+- **Luna: HOLD storyline review and build until D.L. approves the
+  draft.** This supersedes the Luna review request in the storyline
+  notes above.
+- The draft is D.L.-approval only. No review, no proposal-board/boss
+  build, until D.L. approves.
+- Notes only. No code/version/SW change.
