@@ -3195,3 +3195,12 @@ yOff ±12 + 230 flee 0.75s), resume patrol after; separation
 exempts transformed-Agent pairs. Speeds 297/216, capture,
 decoy/hide, pass-props kept. Built on v244 449318b,
 tests 12/12. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v246 room labels off props
+
+Luna - D.L.: wrong label above server (CUBICLES over the
+terminal). Room zone labels were at zone-start x = terminal/
+prop x, band overlapping HOLD prompt. Now nudged to clear
+wall >=105px from spots/terminals/doors/phone/elevator,
+band FLOOR-196. B3/4/5 labels audited, already prop-tied.
+Built on v245 1df4559, tests 53/53. Phone verdict required.

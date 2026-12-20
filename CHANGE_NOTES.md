@@ -3091,3 +3091,18 @@ Not fixed until D.L. confirms.
 - Built on v244 449318b. Tests v245-agent-scatter 12/12
   incl. crowd chase both directions, no stuck >0.5s,
   NPC resume. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v246 room labels off props
+
+- D.L. screenshot: "Wrong label above server" — CUBICLES
+  sat above the server terminal + HOLD HACK. Root: room
+  zone labels drawn at zone-start x, which coincide with
+  terminals/props (also GLASS OFFICE/LIFT etc.), band
+  FLOOR-138 overlapping the HOLD prompt.
+- Fix: label x nudged to clear wall (>=105px from every
+  spot/terminal/hide door/phone/elevator), band raised to
+  FLOOR-196 above prop tops + prompt, front layer.
+  Audit: Board 3/4/5 labels already tied to own prop
+  (TERMINAL/MAINTENANCE/PHONE/LINE/CAM/DRONE), unchanged.
+- Built on v245 1df4559. Tests v246-labels 53/53.
+  Phone verdict required.

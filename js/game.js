@@ -1245,12 +1245,34 @@
         gx.font='10px monospace';gx.textAlign='center';gx.fillText(open?'▼ LIFT':'LIFT',ex,FLOOR-228);
       }
     }
-    /* room labels FRONT layer: above props, never clipped behind a server */
+    /* v246 room labels: zone names, NOT prop labels. Zone starts
+       coincide with terminals/props (CUBICLES sat on the server
+       terminal, D.L. screenshot), so place each label on clear
+       wall: nudge x until >=105px from every spot/terminal/hide
+       door/phone/elevator, high band FLOOR-196 above prop tops
+       and the HOLD prompt (GROUND-138). Front layer, unclipped. */
     gx.font='11px monospace';gx.textAlign='left';
-    for(var ri=0;ri<rooms.length;ri++){var rx=rooms[ri][0]-cam;if(rx>-160&&rx<GW){
-      gx.fillStyle='rgba(0,0,0,.55)';gx.fillRect(rx-5,FLOOR-138,((gx.measureText(rooms[ri][1])||{}).width||70)+10,16);
-      gx.globalAlpha=.85;gx.fillStyle=TH.accent;gx.fillRect(rx-5,FLOOR-138,2,16);gx.globalAlpha=1;
-      gx.fillStyle='rgba(214,255,224,.9)';gx.fillText(rooms[ri][1],rx,FLOOR-126);}}
+    var labelObs=[];
+    spots.forEach(function(sp){labelObs.push(sp.x);});
+    terms.forEach(function(tm){labelObs.push(tm.x);});
+    hides.forEach(function(h){labelObs.push(h.x);});
+    if(LV.escapeX)labelObs.push(LV.escapeX);
+    if(LV.finalPhoneX)labelObs.push(LV.finalPhoneX);
+    if(LV.elevatorX)labelObs.push(LV.elevatorX);
+    for(var ri=0;ri<rooms.length;ri++){
+      var lw=((gx.measureText(rooms[ri][1])||{}).width||70)+10;
+      var lx=null;
+      for(var oi=0;oi<=40&&lx==null;oi++){
+        var cand=rooms[ri][0]+(oi%2?1:-1)*Math.ceil(oi/2)*30,clear=true;
+        for(var ob=0;ob<labelObs.length;ob++)
+          if(Math.abs(cand+lw/2-labelObs[ob])<105){clear=false;break;}
+        if(clear){lx=cand;break;}
+      }
+      if(lx==null)lx=rooms[ri][0]+600;
+      var rx=lx-cam;if(rx>-180&&rx<GW){
+        gx.fillStyle='rgba(0,0,0,.55)';gx.fillRect(rx-5,FLOOR-196,lw,16);
+        gx.globalAlpha=.85;gx.fillStyle=TH.accent;gx.fillRect(rx-5,FLOOR-196,2,16);gx.globalAlpha=1;
+        gx.fillStyle='rgba(214,255,224,.9)';gx.fillText(rooms[ri][1],rx,FLOOR-184);}}
   }
   function drawCaught(){
     var a=Math.min(1,caughtT*1.5);
