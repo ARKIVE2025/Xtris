@@ -197,10 +197,14 @@
      Active enforcers AND the Agent turn to the false signal; down /
      held / thrown / airborne / hurt enemies do not react. */
   var DECOY={count:2,dist:300,flight:.45,look:2.7,trap:6.0};
-  var BOARD4={time:90,hackDur:6,knockdownBonus:1,bonusCap:12,worldW:2560,
+  /* v231 (D.L.): servers spread out - world 2560->2880, terminals
+     700px apart (was 570-630), phone 230 clear of the last rack,
+     so fight lanes between racks stay open and nobody has to
+     squeeze through a rack to reach the Runner. */
+  var BOARD4={time:90,hackDur:6,knockdownBonus:1,bonusCap:12,worldW:2880,
     hackRangeX:88,hackRangeY:54,
-    phoneX:2440,phoneY:438,agentHp:300,agentRegen:30,
-    lines:[{x:430,y:400},{x:1060,y:462},{x:1690,y:400},{x:2260,y:462}]};
+    phoneX:2760,phoneY:438,agentHp:300,agentRegen:30,
+    lines:[{x:430,y:400},{x:1130,y:462},{x:1830,y:400},{x:2530,y:462}]};
   /* BOARD 5 ROOF (v182, D.L.): the roof needs more space - a
      full 2560 world like Board 4, camera follows, trapped signal
      far right. v184 (D.L.): enforcers only on Board 5 - no
@@ -393,9 +397,18 @@
     S.enemies.push(e);return e;
   }
   function spawnPressure(S){
-    /* enforcers enter from the vault doors, never on the Runner */
+    /* enforcers enter from the vault doors, never on the Runner,
+       never inside a server rack (v231: spawn clear of terminals
+       and the phone, in a clear lane) */
     var left=S.player.x>BOARD4.worldW/2;
-    var x=clamp(S.player.x+(left?-760:760),110,BOARD4.worldW-110),y=400+(S.nextId%3)*34;
+    var x=clamp(S.player.x+(left?-760:760),110,BOARD4.worldW-110),
+      y=[372,438,486][S.nextId%3];
+    for(var guard=0;guard<8;guard++){
+      var bad=BOARD4.lines.some(function(l){
+        return Math.abs(x-l.x)<140;})||Math.abs(x-BOARD4.phoneX)<130;
+      if(!bad)break;
+      x=clamp(x+(left?-190:190),110,BOARD4.worldW-110);
+    }
     spawnFighter(S,S.board4.hacked>=2&&S.nextId%3===0?'enforcer2':
       'enforcer',x,y,46);
     ev(S,'wave',x,y);
@@ -415,7 +428,8 @@
         return {id:i,x:l.x,y:l.y,progress:0,done:false};})};
     S.banner='HACK THE LINES';S.bannerT=1.6;
     spawnPressure(S);spawnPressure(S);
-    S.enemies[0].x=900;S.enemies[1].x=1180;
+    S.enemies[0].x=980;S.enemies[0].y=438;
+    S.enemies[1].x=1500;S.enemies[1].y=486;
     S.enemies.forEach(function(e){e.side=1;e.face=-1;});
   }
   function spawnAgent(S){
@@ -554,13 +568,21 @@
       a.y=clamp(a.y-sy*oy*wa*.6,ARENA.minY,ARENA.maxY);
       b.y=clamp(b.y+sy*oy*wb*.6,ARENA.minY,ARENA.maxY);
     }
-    /* Board 4: chase bodies do not settle inside a terminal */
+    /* Board 4 (v231): bodies do not settle inside a server rack.
+       Push out to the rack edge AND nudge toward the clear lane,
+       so exclusion + separation + chase can never reach the
+       equilibrium that froze enforcers at the rack edge forever.
+       Down/broken bodies are anchors and stay where they fell. */
     if(S.board4)list.forEach(function(e){
-      if(e.mode!=='chase')return;
+      if(e.mode==='down'||e.mode==='broken')return;
       S.board4.lines.forEach(function(l){
         var d=e.x-l.x;
-        if(Math.abs(d)<30&&Math.abs(e.y-l.y)<40)
-          e.x=clamp(l.x+(d>=0?30:-30),bMin(S),bMax(S));
+        if(Math.abs(d)<54&&Math.abs(e.y-l.y)<44){
+          e.x=clamp(l.x+(d>=0?54:-54),bMin(S),bMax(S));
+          var clearY=l.y<431?486:356;
+          e.y=clamp(e.y+clamp(clearY-e.y,-18,18),
+            ARENA.minY,ARENA.maxY);
+        }
       });
     });
   }
@@ -1539,6 +1561,57 @@
     else damagePlayer(S,Math.round((kick?10:
       e.attackName==='grab'?9:7)*dmgMul),e.x,kick,e);
   }
+  /* v231 (D.L.): server-aware steering. A rack is an obstacle in
+     its lane: crossing to the other side routes via the clear
+     lane (front 486 for back racks y400, back 356 for front
+     racks y462) instead of grinding into the rack edge, where
+     the old terminal exclusion froze enforcers forever. A stuck
+     detector sidesteps to a clear lane if anything still pins
+     an enforcer, so no equilibrium can hold an NPC. */
+  function moveToward(S,e,tx,ty,spd,spdY,dt){
+    var gx=tx,gy=ty;
+    if(S.board4){
+      for(var i=0;i<S.board4.lines.length;i++){
+        var l=S.board4.lines[i];
+        var sideE=e.x>=l.x?1:-1,sideT=tx>=l.x?1:-1;
+        /* segment test: where would the straight path be when it
+           reaches the rack? Diagonal approaches count too. */
+        var segT=(tx!==e.x)?(l.x-e.x)/(tx-e.x):0;
+        var yAt=e.y+(ty-e.y)*clamp(segT,0,1);
+        if(sideE!==sideT&&Math.abs(tx-l.x)>54&&
+           Math.abs(yAt-l.y)<64){
+          var clearY=l.y<431?486:356;
+          if(Math.abs(e.y-clearY)>16){gx=l.x+sideE*96;gy=clearY;}
+          else{gx=tx;gy=clearY;}
+          break;
+        }
+      }
+    }
+    if(e.sidestepT>0){
+      e.sidestepT-=dt;
+      gy=e.sidestepY||gy;
+      gx=e.x+(tx>=e.x?70:-70);
+    }
+    var dx=gx-e.x,dy=gy-e.y,moved=false;
+    if(Math.abs(dx)>4){e.x+=clamp(dx,-spd*dt,spd*dt);moved=true;}
+    if(Math.abs(dy)>3){e.y+=clamp(dy,-spdY*dt,spdY*dt);moved=true;}
+    if(moved)e.moving=true;
+    e.x=clamp(e.x,bMin(S),bMax(S));
+    e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
+    /* stuck detector: wants to travel but is not travelling */
+    var want=Math.abs(tx-e.x)+Math.abs(ty-e.y);
+    if(want>30&&!(e.sidestepT>0)){
+      if(e.stuckX==null){e.stuckX=e.x;e.stuckY=e.y;e.stuckT=0;}
+      e.stuckT+=dt;
+      if(e.stuckT>=.5){
+        if(Math.abs(e.x-e.stuckX)+Math.abs(e.y-e.stuckY)<7){
+          e.sidestepT=.45;
+          e.sidestepY=e.y<420?486:356;
+        }
+        e.stuckX=e.x;e.stuckY=e.y;e.stuckT=0;
+      }
+    }else{e.stuckX=e.x;e.stuckY=e.y;e.stuckT=0;}
+  }
   function updateEnemy(S,e,dt,canAttack){
     var p=S.player;
     if(e.kind==='agent'&&e.hp<e.maxHp)
@@ -1668,15 +1741,8 @@
           ty2=clamp(nz.y+((slot%2)?26:-26),ARENA.minY,ARENA.maxY);
         e.face=nz.x>=e.x?1:-1;
         var dsp=e.kind==='agent'?305:152,dspY=e.kind==='agent'?195:102;
-        var ddx=tx2-e.x,ddy=ty2-e.y;
-        if(Math.abs(ddx)>10||Math.abs(ddy)>8){
-          if(Math.abs(ddx)>4){e.x+=clamp(ddx,-dsp*dt,dsp*dt);
-            e.moving=true;}
-          if(Math.abs(ddy)>3){e.y+=clamp(ddy,-dspY*dt,dspY*dt);
-            e.moving=true;}
-          e.x=clamp(e.x,bMin(S),bMax(S));
-          e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
-        }
+        if(Math.abs(tx2-e.x)>10||Math.abs(ty2-e.y)>8)
+          moveToward(S,e,tx2,ty2,dsp,dspY,dt);
       }
       return;
     }
@@ -1689,14 +1755,10 @@
       e.rank?178+e.rank*46:80),bMin(S),bMax(S));
     var ty=clamp(p.y+(e.rank?(e.id%2?1:-1)*(flank?40:64):0),
       ARENA.minY,ARENA.maxY);
-    var dx=tx-e.x,dy=ty-e.y;
     var spd=e.kind==='agent'?305:152,spdY=e.kind==='agent'?195:102;
     if(arenaOnly(S)&&e.role){spd*=VARIANTS[e.role].speedMul;
       spdY*=VARIANTS[e.role].speedMul;}
-    if(Math.abs(dx)>4){e.x+=clamp(dx,-spd*dt,spd*dt);e.moving=true;}
-    if(Math.abs(dy)>3){e.y+=clamp(dy,-spdY*dt,spdY*dt);e.moving=true;}
-    e.x=clamp(e.x,bMin(S),bMax(S));
-    e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
+    moveToward(S,e,tx,ty,spd,spdY,dt);
     if(canAttack&&S.attackGap<=0&&e.cooldown<=0&&e.rank<2&&
       p.mode!=='down'&&p.mode!=='getup'&&p.z<=50&&
       Math.abs(p.x-e.x)<=104&&Math.abs(p.x-e.x)>=24&&
@@ -1975,7 +2037,7 @@
          the last hacking server. Board 4 camera keeps the Runner
          and objective left of the right-hand button cluster and
          may overscroll past the world end by that safe zone, so
-         the phone (2440) and last terminal (2260) sit in clear
+         the phone (2760) and last terminal (2530) sit in clear
          view at phone landscape instead of under the buttons.
          Camera only: positions/mechanics unchanged. */
       var safe=Math.min(380,viewW*.30);
@@ -3123,7 +3185,7 @@
     /* Server-floor panorama (D.L. approved): long wall, clear
        reflective floor band. Drawn aspect-true at arena height
        (never stretched to world width) and repeated across the
-       2560 scrolling world; image horizon ~57% lands on ARENA
+       2880 scrolling world; image horizon ~57% lands on ARENA
        horizon 302/520, so lane feet stay on the painted floor
        and depthScale (.88 back to 1.06 front) matches depth. */
     var bgSrc=root.XTRIX_BOARD4_SERVER_FLOOR_BG;

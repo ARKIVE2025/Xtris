@@ -2977,3 +2977,21 @@ hitAt anchor .43. Bruno: check/improve, report
 checked/changed/left alone. Do not reintroduce arrival-only
 decoy timers, ungated staged sheets, or body afterimages.
 v230, test 24/24, D.L. phone verdict decides.
+
+## 2026-12-19 23:45 CST - Cliff - v231 servers/pathing + sprite MD (Bruno check)
+D.L.: servers spread out, NPCs not frozen/caught by them;
+best-sprite MD. Root cause reproduced: terminal exclusion
+pushed chasing enforcers back to rack edge every substep =
+permanent freeze in rack lane; diagonal approaches oscillated.
+v231: world 2880, terminals 700 apart (430/1130/1830/2530),
+phone 2760; moveToward routes rack crossings via clear lane
+(486/356) with segment test + stuck sidestep; exclusion
+pushes out + nudges to clear lane; spawns rack-clear.
+Do not reintroduce edge-only terminal exclusion or chase
+movement that ignores racks. docs/XTRIX_BEST_SPRITES.md is
+the current generator brief (supersedes XTRIX_SPRITES.md
+stale Agent/baton specs): head-to-boots, no zoom, magenta/
+alpha, skin lock, dense arcs, staged composites, x0.92
+enforcers, test-first 3, pass/fail. Bruno: check/improve,
+report checked/changed/left alone. v231, test 36/36,
+D.L. phone verdict decides.

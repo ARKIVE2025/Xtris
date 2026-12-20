@@ -2764,3 +2764,38 @@ v225 suite 21/23 stale version asserts only.
 Phone verdict required: no phantom/ghost, decoy releases,
 hack under attack, low kick vs downed, punch smoothness.
 Not fixed until D.L. confirms.
+
+## 2026-12-19 23:45 CST - Cliff - v231 servers spread / NPC pathing + sprite MD
+D.L.: "Ensure the servers are spread out so that NPCs are not
+being frozen or caught by them" + best-sprite MD for board,
+players, NPCs. Reproduced freeze in simulation: enforcer
+chasing across a hack terminal in the rack lane was pushed
+back to the rack edge every substep (terminal exclusion vs
+chase movement equilibrium) and froze forever; diagonal
+approaches oscillated at the edge too.
+Fix: Board 4 world 2560->2880, terminals 700px apart
+(430/1130/1830/2530, was 570-630), phone 2760 (230 clear of
+last rack). Server-aware steering moveToward: crossing a rack
+routes via the clear lane (front 486 / back 356), segment test
+so diagonal paths route too; stuck detector sidesteps to a
+clear lane if anything pins an NPC. Rack exclusion pushes out
+AND nudges to clear lane (no equilibrium); down/broken stay
+anchors. Spawns clear of racks/phone, clear lanes; initial
+enforcers spread 980/1500. Arena props / Board 5 back-lane
+props audited: no collision, no change.
+MD: docs/XTRIX_BEST_SPRITES.md (also
+~/workspace/xtrix-assets/XTRIX_BEST_SPRITES.md) - generator
+brief with all lessons: head-to-boots margin, fixed camera
+no zoom, magenta/true alpha, skin/outfit lock, dense action
+arcs, staged composites, enforcer x0.92, cast designs, NPC
+sets remaining, props/servers/background layers, filenames,
+3 test sprites first, pass/fail checklist. Supersedes stale
+docs/XTRIX_SPRITES.md specs (Agent mask/visor, no baton).
+Preserved v225-v230 fight/entry/audio, hack/timer/scramble.
+Version/SW/queries v231. Test v231-servers 36/36 (layout,
+chase across every rack both directions, no freeze >0.6s,
+two-enforcer clear, decoy across rack + release, spawns,
+hacker reached, MD); v230 suite 24/24.
+Phone verdict required: Board 4 enforcers never freeze/catch
+on servers, hack lanes feel spread, phone clear of buttons.
+Not fixed until D.L. confirms.
