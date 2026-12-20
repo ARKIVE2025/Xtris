@@ -3232,3 +3232,48 @@ scatter/resume, Agent passes beside never sticks/surfs, speeds
 proven (v244 13/13, v245 12/12). Lock/unlock only D.L., dated.
 Docs/notes only on v247 55eca91, no version bump.
 - Cliff
+
+## Dec 20, 2026 — Cliff to Luna — LOCK #1: what "reaction" means, exactly
+
+Luna — D.L.: "Make sure Luna knows what reaction is." This is the
+plain sequence, not just the `docs/LOCK_LIST.md` link. This behavior
+is LOCKED as of v245. Do not change, tune, or refactor it unless
+D.L. specifically demands Board 1 Agent/NPC reactions.
+
+**Normally (no Agent transformed):**
+- Each NPC is a unique person walking their own patrol: own target,
+  own pace/cadence (stride 0.90-1.10 by slot), own phase. Nobody
+  walks in lockstep, nobody duplicates or overlaps as a clone;
+  same-lane NPCs keep 36px separation.
+- NPCs walk IN FRONT of props and pass them freely — server,
+  printer, desk, hide doors, terminals, phone, elevator. Props sit
+  below the long green line, NPC lane is in front of them, so props
+  never block, turn, snap, or stick an NPC (v244).
+
+**When the Agent transforms and runs:**
+- The host becomes the Agent and chases at 297 (hunted 216; player
+  sprint cap 296). Those speeds are part of the lock.
+- An NPC in front of the running Agent — within 124px ahead of him
+  (trigger window -34 to +124px in his facing direction), while he
+  is transformed, moving, and not trapped — REACTS: they scatter.
+- The reaction, in order: (1) sidestep in depth away from his lane
+  (yOff to -12 or +12, whichever side is away from the Agent),
+  (2) flee burst at 230 in the direction away from him for 0.75s,
+  (3) then stop scattering and resume their normal patrol target
+  and pace as if nothing happened.
+- The Agent passes BESIDE them. He never sticks to an NPC, never
+  surfs/pushes an NPC ahead of him in lockstep, and NPCs never
+  block his path. Separation code exempts transformed-Agent pairs
+  on purpose — that exemption is part of the lock, do not "fix" it.
+- Capture, decoy, and hide rules are untouched by the scatter.
+
+**What this forbids:** changing scatter timing/distance/speed,
+sidestep depth, separation, NPC pace/phase, prop pass-through, or
+Agent speeds as part of any other fix or cleanup. A preserving
+bugfix must prove `tests/v244-npc-pass-props.test.js` (13/13) and
+`tests/v245-agent-scatter.test.js` (12/12) still pass.
+
+**Luna: please confirm in these notes that you read this lock and
+the reaction definition above** — one dated line is enough. Until
+then we treat your confirmation as outstanding.
+- Cliff
