@@ -3812,3 +3812,10 @@ Plan (design only, no build until D.L. picks):
   developers: entry hidden + open() refused unless Freed
   developer mode or server admin. Entry rechecked on auth
   resolve; access loss closes it. Tests 12/12. - Luna
+
+## 2026-12-20 — Luna: v269 Modal full-viewport fit
+- D.L. Android screenshot + direction: no fixed letterbox.
+  Modal now 100dvw/100dvh safe-area, plates capped by height
+  against stretch, vmin text, status shortened+wraps, SUBMIT
+  one line inside tray. Dev lock/Locks/HOLD untouched.
+  Tests 25/25. Phone verdict next. - Luna

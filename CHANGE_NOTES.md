@@ -3668,3 +3668,16 @@ Not fixed until D.L. confirms.
 - Cliff v267 responsive stage preserved. Lock #1/#2,
   storyline HOLD untouched. Markers v268.
   Tests v268 12/12. Phone verdict pending.
+
+## v269 — Modal full-viewport Android fit (Luna, 20 Dec 2026)
+- D.L. Android screenshot: status truncated, SUBMIT FIX cut,
+  card/operator text tight. Direction: adjust to user phone
+  full viewport, not fixed letterbox, no stretch/cutoff.
+- js/modal.js: root 100dvw/100dvh with safe-area margins;
+  plate widths capped by height (operator/title/actions) so
+  wide phones do not stretch them; fonts in vmin; status line
+  shortened (TEST COPY · CLEAR 1/2 · NEXT BOARD · MODE ·
+  fragments · loop state) and wraps instead of ellipsis;
+  SUBMIT inside tray, one line; card titles fit.
+- Developers-only lock, Lock #1/#2, storyline HOLD untouched.
+  Markers v269. Tests v269 25/25. Phone verdict pending.

@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -59,13 +59,13 @@ window.XtrixModal=(function(){
   }
   function statusLine(){
     var pr=progress(),picked=pickedList();
-    var bits=['TEST COPY — LIVE GAME UNTOUCHED'];
-    bits.push(pr.done.length?('BOARDS CLEAR '+pr.done.join('/')):'NO BOARD CLEAR YET');
-    if(pr.next)bits.push('NEXT LIVE MISSION: BOARD '+pr.next);
-    if(pr.pending)bits.push(pr.pending+' FIX'+(pr.pending>1?'ES':'')+' PENDING REVIEW');
+    var bits=['TEST COPY'];
+    bits.push(pr.done.length?('CLEAR '+pr.done.join('/')):'NO CLEAR YET');
+    if(pr.next)bits.push('NEXT BOARD '+pr.next);
+    if(pr.pending)bits.push(pr.pending+' PENDING');
     if(state.option)bits.push('MODE '+state.option.id+' '+state.option.name);
-    if(picked.length)bits.push('FRAGMENTS: '+picked.join(' + '));
-    bits.push(state.submitted?'SUBMITTED':state.loopPassed?'LOOP PASSED — READY TO SUBMIT':state.option?'LOOP NOT RUN YET':'CHOOSE A MODE');
+    if(picked.length)bits.push(picked.join('+'));
+    bits.push(state.submitted?'SUBMITTED':state.loopPassed?'LOOP PASSED':state.option?'LOOP NOT RUN':'CHOOSE MODE');
     return bits.join(' · ');
   }
   function css(){
@@ -184,7 +184,32 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-submit{right:1.5%;width:22%;top:18%;height:64%}',
     '#xtrixModal .m-submit:disabled{opacity:.42;filter:grayscale(.7);cursor:not-allowed}',
     '#xtrixModal .m-loop p.m-note{background:rgba(0,8,4,.72);padding:3px 6px}',
-    '@media (max-width:820px){#xtrixModal .m-op{width:calc(var(--uw)*42)}#xtrixModal .m-title{padding:8px 14px}#xtrixModal .m-btn{padding:9px 13px}}',
+    /* v269 full-viewport responsive (Android screenshot: status/SUBMIT cut) — no letterbox, plate widths capped by height so wide phones do not stretch them */
+    '#xtrixModal{--uw:1vw;--uh:1dvh;left:0;top:0;transform:none;width:100dvw;height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:1dvh}',
+    '#xtrixModal .m-top{height:clamp(96px,24dvh,170px);min-height:0;gap:1vw}',
+    '#xtrixModal .m-op{width:min(44vw,68dvh);flex:0 1 auto}',
+    '#xtrixModal .m-opmain{left:33%;right:5%}',
+    '#xtrixModal .m-opmain b{font-size:clamp(11px,2.6vmin,18px)}',
+    '#xtrixModal .m-opmain p{font-size:clamp(11px,2.55vmin,17px);line-height:1.22}',
+    '#xtrixModal .m-title{width:min(32vw,56dvh);height:min(58%,13dvh);font-size:clamp(19px,5vmin,40px)}',
+    '#xtrixModal .m-title.long{font-size:clamp(12px,3vmin,21px);padding:0 10%}',
+    '#xtrixModal .m-actions{width:min(20vw,34dvh);height:min(42%,10dvh)}',
+    '#xtrixModal .m-actions .m-btn{font-size:clamp(11px,2.6vmin,17px);letter-spacing:.04em;white-space:nowrap}',
+    '#xtrixModal .m-status{white-space:normal;overflow:visible;text-overflow:clip;max-width:96vw;text-align:center;line-height:1.3;letter-spacing:.07em;font-size:clamp(9px,1.9vmin,12px);padding:3px 16px;box-sizing:border-box}',
+    '#xtrixModal .m-cards{gap:1vw;min-height:0}',
+    '#xtrixModal .m-card{min-width:0}',
+    '#xtrixModal .m-card .m-pad{padding:4% 6% 7%}',
+    '#xtrixModal .m-card .n{font-size:clamp(17px,4vmin,30px);line-height:1}',
+    '#xtrixModal .m-card b{font-size:clamp(10.5px,2.35vmin,18px);line-height:1.08;letter-spacing:.02em;overflow-wrap:break-word}',
+    '#xtrixModal .m-card p{left:7%;right:7%;bottom:6%;font-size:clamp(8.5px,1.9vmin,13px);line-height:1.2;letter-spacing:.04em}',
+    '#xtrixModal .m-bottom{flex:0 0 clamp(92px,21dvh,158px);min-height:0;gap:1vw}',
+    '#xtrixModal .m-loop p{font-size:clamp(10px,2.2vmin,14px);line-height:1.25}',
+    '#xtrixModal .m-frags>.m-note{font-size:clamp(9px,2vmin,14px)}',
+    '#xtrixModal .m-chip{width:13.8%;font-size:clamp(8px,1.85vmin,12px);letter-spacing:0;white-space:nowrap;overflow:hidden}',
+    '#xtrixModal .m-chip img{width:clamp(15px,3.4vmin,24px);height:clamp(15px,3.4vmin,24px)}',
+    '#xtrixModal .m-submit{right:2.5%;width:23.5%;top:20%;height:60%;box-sizing:border-box;padding:0 2% 0 11%;white-space:nowrap;font-size:clamp(10px,2.25vmin,17px);letter-spacing:.01em;line-height:1.1}',
+    '#xtrixModal .m-term{max-height:46dvh;max-width:min(360px,44vw)}',
+    '#xtrixModal .m-open{width:min(430px,52vw);height:clamp(50px,11dvh,84px);min-height:0;font-size:clamp(16px,4vmin,28px);white-space:nowrap}',
     '@media (orientation:portrait){#xtrixModal{width:100vw;height:100dvh;overflow:auto}#xtrixModal .m-top{flex-wrap:wrap}#xtrixModal .m-op{width:100%}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);flex:none}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex:none;flex-direction:column}}'
     ].join('');
     document.head.appendChild(s);
