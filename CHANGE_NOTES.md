@@ -3420,3 +3420,11 @@ Not fixed until D.L. confirms.
   Live Operator board lines text-only regardless of voice toggle.
 - Version markers v256 together (index/SW/changed queries/lazy
   dev-fight). Lock #1/#2 untouched. Tests v256 38/38.
+
+## v257 — Operator Luna portrait gritty B (Luna, 20 Dec 2026)
+- D.L.: v256 Luna portrait "doesn't fit our game profile";
+  picked gritty B from darker options (hooded jacket, cyan
+  monitor light, wary glance). Portrait data URI swapped in
+  js/operator-hud.js only; HUD/voice scope unchanged.
+- Version markers v257 together. Lock #1/#2 untouched.
+  Tests v257 38/38.

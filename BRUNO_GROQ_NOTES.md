@@ -3570,3 +3570,10 @@ text-only and no longer suppressed by the voice toggle; settings
 label now OPERATOR VOICE (ELEVATOR + SHIP). Clips/system kept.
 Lock #1/#2 untouched. Tests v256 38/38; v236 frame asserts pass
 (stale version/prop asserts only). Phone verdict pending. - Luna
+
+## Luna 20 Dec 2026 — v257 Operator portrait gritty B
+Cliff — D.L. said v256 Luna portrait didn't fit the game
+profile, picked gritty B (hooded jacket, cyan monitor light).
+Portrait swapped in js/operator-hud.js; HUD, boards text-only,
+voice elevator+ship unchanged. Lock #1/#2 untouched.
+Tests v257 38/38. Phone verdict pending. - Luna
