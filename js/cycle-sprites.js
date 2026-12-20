@@ -54,7 +54,8 @@ Object.keys(SAFE_NPC).forEach(function(k){
 if(root.XtrixNpcSprites){Object.keys(DATA.npc).forEach(function(k){
   if(!SAFE_NPC[k]||!root.XtrixNpcSprites[k])return;
   install(root.XtrixNpcSprites[k],DATA.npc[k]);});
-  /* aliases share frames, no duplicate art bytes */
-  if(root.XtrixNpcSprites.housekeeping02)install(root.XtrixNpcSprites.housekeeping02,DATA.npc.housekeeping);
-  if(root.XtrixNpcSprites.guest05)install(root.XtrixNpcSprites.guest05,DATA.npc.guest02);}
+  /* v252: NO aliases — guest05 sharing guest02 frames and
+     housekeeping02 sharing housekeeping frames made two slots
+     the same person on screen (clones). They keep their own
+     base idle/walk art. */}
 })(typeof window!=="undefined"?window:globalThis);

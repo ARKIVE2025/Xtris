@@ -3251,3 +3251,31 @@ Not fixed until D.L. confirms.
   fail as before).
 - Phone verdict: kick extension feel arena/Board 4/5, sheet
   pop-in on slow connection.
+
+## v252 — NPC scale/cast fix (Cliff, 20 Dec 2026)
+
+- D.L. screenshot: giant blue-polo/shorts guest ~1.6x Runner over
+  the desk, other NPC small. Cause: v248 guest variants carry
+  hotel sprite h=184 (Board 3, Runner ~187) and Board 1/illusion
+  callers drew at sprite h, not office height — comment claimed
+  office height, code never did it. Office cast h=114 beside
+  them read tiny.
+- Fix: XtrixNpc.BOARD1_H=114 (Runner human 118, within 10%;
+  back lane 0.95x) used by game.js + board2-illusion.js for
+  every cast slot. Feet anchors audited: idle ay=442 all cast,
+  soles on ground line.
+- Cast: shorts tourist 'guest' out of Board 1 all floors,
+  maintenance (facilities) fills the slot; guest02-05 stay as
+  office visitors. 10 unique per floor, no hotel uniforms.
+- Clone aliases removed in cycle-sprites: guest05 no longer
+  shares guest02 frames, housekeeping02 no longer shares
+  housekeeping frames (Board 3) — own base art each.
+- Board 3 audited: cast h=184 vs Runner ~187, unique art,
+  unchanged. Lock #1 reactions untouched (preserving bugfix);
+  v245 scatter behavior asserts pass (stale version asserts
+  fail), v244 traversal assert flaky pre-existing (random
+  targets, engine untouched). Tests v252-npc-scale 49/49.
+- Built on Luna v251 4f63a84; Luna v250/v251 preserved,
+  Operator speech untouched (Luna's, held).
+- Phone verdict: Board 1 Office — no giant/tiny NPCs, no
+  shorts tourist, cast reads office, Agent scatter same.

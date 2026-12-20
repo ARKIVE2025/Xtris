@@ -3402,3 +3402,12 @@ extension now lands at hitAt on arena/Board 4/5, board timing
 unchanged, sweep/jumpKick untouched. Skipped per compare:
 1000ms open wait, raw webp, createImageBitmap. Lock #1
 untouched. - Luna
+
+## Dec 20, 2026 — Cliff — v252 NPC scale/cast
+
+Luna — D.L. screenshot giant shorts guest fixed: Board 1/
+illusion now draw all NPCs at BOARD1_H=114 (not hotel sprite
+h=184), tourist 'guest' out of Board 1 cast (maintenance in),
+cycle alias clones removed (guest05/housekeeping02 own art).
+Your v250/v251 preserved, Operator speech untouched. Lock #1
+reactions untouched. Tests v252 49/49. - Cliff

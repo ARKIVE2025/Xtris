@@ -1254,8 +1254,7 @@
         }
         var feet=(w.lane===0?BACK:GROUND)+(w.yOff||0);
         var key=root.XtrixNpc&&root.XtrixNpc.castFor(S.level.id,i);
-        var h=key&&root.XtrixNpcSprites&&root.XtrixNpcSprites[key]&&
-          root.XtrixNpcSprites[key].h;
+        var h=key&&(root.XtrixNpc.BOARD1_H||114); /* v252 office height, not sprite h */
         var painted=key&&h&&root.XtrixNpc.draw(gx,key,w.moving?'walk':'idle',
           x,feet,w.dir,h*(w.lane===0?0.95:1),w.lane===0?0.78:0.92,
           S.code.on?'green':null,

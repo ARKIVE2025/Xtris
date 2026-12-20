@@ -1510,7 +1510,7 @@
            lane per-person height, back lane 95% and dimmer; missing
            or still-loading art keeps the code-drawn worker. */
         var npcKey=window.XtrixNpc&&XtrixNpc.castFor(LV.id,wi);
-        var npcH=npcKey&&window.XtrixNpcSprites[npcKey].h;
+        var npcH=npcKey&&(window.XtrixNpc.BOARD1_H||114); /* v252: office height for ALL cast, not sprite h (hotel h=184 giant) */
         var painted=npcKey&&XtrixNpc.draw(gx,npcKey,w.moving?'walk':'idle',w.x-cam,
           (w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),w.dir,npcH*(w.lane===0?0.95:1),
           w.lane===0?0.78:0.92,

@@ -16,12 +16,19 @@ window.XtrixNpc=(function(){
   var CAST={
     /* v248: no null slots — nulls all fell back to the ONE Kling
        npc-walk woman = 3-4 identical tan-coat clones on screen.
-       Every slot now has its own painted person (guest variants
-       fill the missing office art, drawn at office height). */
-    1:['guest','office01','office03','office02','guest02','office05','security01','guest03','guest04','guest05'],
-    2:['guest02','security01','office02','office01','guest03','office03','office05','guest04','guest05','guest'],
-    3:['office02','office03','guest','security01','office05','office01','guest02','guest03','guest04','guest05'],
-    4:['security01','office05','guest03','office01','office03','office02','guest04','guest05','guest','guest02']};
+       Every slot now has its own painted person. v252: the
+       blue-polo/shorts tourist ('guest', hotel cast) is OUT of
+       Board 1 — maintenance (facilities) fills that slot; the
+       remaining guest02-05 read as office visitors. Height is
+       NOT the sprite's own h (hotel sprites carry h=184 for
+       Board 3's ~187px Runner; Board 1 human is 118) — Board 1
+       and the illusion draw every NPC at BOARD1_H below. v248
+       claimed 'office height' but callers used sprite h, so
+       guest variants drew 184 = giant beside the Runner. */
+    1:['maintenance','office01','office03','office02','guest02','office05','security01','guest03','guest04','guest05'],
+    2:['guest02','security01','office02','office01','guest03','office03','office05','guest04','guest05','maintenance'],
+    3:['office02','office03','maintenance','security01','office05','office01','guest02','guest03','guest04','guest05'],
+    4:['security01','office05','guest03','office01','office03','office02','guest04','guest05','maintenance','guest02']};
   var imgs={},tints={};
   function castFor(floorId,slot){var c=CAST[floorId]||CAST[1];return c[slot%c.length]||null;}
   function image(key,pose){
@@ -67,5 +74,5 @@ window.XtrixNpc=(function(){
     else put(img,1);
     g.restore();return true;
   }
-  return {CAST:CAST,castFor:castFor,draw:draw,_imgs:imgs};
+  return {CAST:CAST,castFor:castFor,draw:draw,_imgs:imgs,BOARD1_H:114};
 })();
