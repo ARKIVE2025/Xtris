@@ -49,6 +49,12 @@
     scrambleTime:3.5,scrambleTimePlus:4.5,scrambleTimeClose:1.0,
     decoyPassClear:90,decoyPassGrace:1.0,
     hideBypassDist:560,hideBypassMin:4.0,hideExitGrace:2.8,
+    /* Hide-exit recognition (D.L. Dec 20 2026): exiting behind
+       him was heard within 170px, following his way within
+       320px - too far, he recognised the exit from down the
+       floor. Halved: 85 / 160. Still danger exiting right
+       beside/behind him or tailing him close. */
+    hideExitHearDist:85,hideExitFollowDist:160,
     hideTraceCut:35,giveUpTraceCut:35,transformTrace:75,
     pointBlank:72,hostSpawnDist:520,touchDist:30,caughtFreeze:1.7,
     /* Fight-controller lanes everywhere (D.L. Dec 19 2026):
@@ -152,17 +158,17 @@
     if(A.host)A.host.laneY=A.laneY;
   }
   /* peopleOnFloor (Board 3 only, D.L. Dec 15 2026: more NPCs,
-     and they stay): ordinary patrol, the host and the transformed
-     patrol never leave the floor, so a populated board cannot
-     thin itself out. 40..world-40 matches Board 3's player
-     margin, so the Agent can still reach and touch the player at
-     either edge; patrol targets stay in the usual 120/180 bands.
-     A board that does not set it (Board 1) keeps the walk-off /
-     re-enter patrol exactly as before. No speed, sight, Trace,
-     capture or other fairness number changes either way. */
+     and they stay): ORDINARY people never leave the floor, so a
+     populated board cannot thin itself out.
+     LOCK #2 (D.L. Dec 20 2026): "Agents walk through the ends
+     of each side. They are not blocked by anything." The Agent
+     / host is exempt from every floor-end clamp - he walks
+     through either end, past props/doors/NPCs/edges, and only
+     then regenerates in someone far. Never re-add an Agent
+     clamp here without D.L. demanding it. */
   function onFloorX(S,x){return Math.max(40,Math.min(S.world-40,x));}
   function syncHost(S,a){a=a||S.agent;if(!a||!a.host)return;
-    if(S.peopleOnFloor)a.x=onFloorX(S,a.x);
+    /* Lock #2: no floor-end clamp on the Agent, ever. */
     a.host.x=a.x;a.host.dir=a.dir;a.host.phase=a.phase;a.host.moving=a.moving;}
   function syncHosts(S){agentsOf(S).forEach(function(A){syncHost(S,A);});}
   /* Host is random and ordinary, never spawned on top of you:
@@ -448,7 +454,7 @@
       if(a.yOff>yCap)a.yOff=yCap;else if(a.yOff<-yCap)a.yOff=-yCap;
       /* edge clamp after separation, or a pair at the wall is
          pushed out, clamped back, and stays merged (v253) */
-      if(S.peopleOnFloor)a.x=onFloorX(S,a.x);}
+      if(S.peopleOnFloor&&!isHostPerson(S,a))a.x=onFloorX(S,a.x);}
   }
   /* ---- player ---- */
   /* Sprint cap is absolute: 296, always under the Agent's 297. */
@@ -625,10 +631,10 @@
     A=A||S.agent;if(!A)return;
     var fresh=!A.bypass&&!S._hideCutDone,hideX=S.player.x,d=hideX-A.x,dir;
     if(Math.abs(d)>60)dir=d>0?1:-1; /* keep coming — and go past */
-    else{dir=A.dir||1;
-      if((dir>0?S.world-80-hideX:hideX-80)<380)dir=-dir;}
+    else dir=A.dir||1; /* Lock #2: near an end he still goes
+       past the door and through the end, never turned back */
     A.bypass={hideX:hideX,dir:dir,t:0,graceT:0,
-      targetX:Math.max(80,Math.min(S.world-80,hideX+dir*RULES.hideBypassDist))};
+      targetX:hideX+dir*RULES.hideBypassDist}; /* Lock #2: bypass may carry him through the end */
     if(A.state!=='glitch')A.state='bypass';
     if(fresh){S._hideCutDone=true;cutTrace(S,RULES.hideTraceCut);}
   }
@@ -654,11 +660,12 @@
     }
     A.state='bypass';
     /* Exiting and following him is not a free tail: behind him
-       within 170px, or moving his way within 320px after 0.6s,
-       and he checks back. Exiting away keeps full grace. */
+       within hideExitHearDist (85, was 170), or moving his way
+       within hideExitFollowDist (160, was 320) after 0.6s, and
+       he checks back. Exiting away keeps full grace. */
     if(!P.hidden&&b.t>=0.6&&(P.x-A.x)*b.dir<0&&
-        (Math.abs(A.x-P.x)<170||
-         (P.moving&&P.dir===b.dir&&Math.abs(A.x-P.x)<320))){
+        (Math.abs(A.x-P.x)<RULES.hideExitHearDist||
+         (P.moving&&P.dir===b.dir&&Math.abs(A.x-P.x)<RULES.hideExitFollowDist))){
       A.bypass=null;A.lastSeen=P.x;A.lostT=0;
       A.state=A.transformed?'seek':'host';
       A.checkbackT=RULES.checkbackTime;
@@ -671,7 +678,7 @@
     if(arrived&&b.t>=RULES.hideBypassMin&&b.graceT<=0){
       var dir=b.dir;A.bypass=null;A.lostT=0;A.lastSeen=A.x;A.cycle=0;
       A.state=A.transformed?'patrol':'host';
-      var cont=Math.max(80,Math.min(S.world-80,A.x+dir*420));
+      var cont=A.x+dir*420; /* Lock #2: through the end, unclamped */
       A.target=Math.abs(cont-P.x)>=320?cont:farPatrolX(S);
     }
   }
@@ -855,7 +862,6 @@
       A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;
     }else if(hears2&&(A.state==='seek'||A.state==='patrol')){
       A.lastSeen=P.x+(Math.random()*240-120); /* noise is a direction, not an address */
-      if(S.peopleOnFloor)A.lastSeen=onFloorX(S,A.lastSeen);
       if(A.state==='patrol'){A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;}
     }
     if(A.state==='chase'){
@@ -889,7 +895,7 @@
         A.dir=A.seekT<0.65?A.seekDir:-A.seekDir;
         if(A.seekT>=1.3){
           A.seekPhase='check';A.seekT=0;
-          A.checkX=Math.max(80,Math.min(S.world-80,A.lastSeen+(A.x<A.lastSeen?170:-170)));
+          A.checkX=A.lastSeen+(A.x<A.lastSeen?170:-170); /* Lock #2: check point may sit past the end */
         }
       }else if(A.seekPhase==='check'){
         if(!moveToward(A,A.checkX,132,dt)){A.seekPhase='look2';A.seekT=0;A.seekDir=A.dir;}
@@ -922,9 +928,10 @@
         }
         A.lostT=0; /* nobody far: he stays himself (shared fix) */
       }
-      if(S.peopleOnFloor){A.x=onFloorX(S,A.x);
-        if(A.target<-40||A.target>S.world+40)A.target=randomPatrolX(S);}
-      else if(A.x<-80||A.x>S.world+80){ /* walked off: regenerate in someone far */
+      /* Lock #2: no peopleOnFloor clamp on the Agent - patrol
+         walks him through either end, then he regenerates in
+         someone far (same on Board 1 and Board 3). */
+      if(A.x<-80||A.x>S.world+80){ /* walked off: regenerate in someone far */
         var far2=S.people.filter(function(n){
           return !isHostPerson(S,n)&&Math.abs(n.x-P.x)>RULES.hostSpawnDist;});
         if(far2.length){var old2=A.host;
@@ -933,7 +940,7 @@
         A.target=P.x<S.world/2?S.world+120:-120;
       }
       if(Math.abs(A.x-A.target)<10||(P.hidden&&Math.abs(A.target-P.x)<320))
-        A.target=!S.peopleOnFloor&&Math.random()<0.5?(A.x<S.world/2?-120:S.world+120)
+        A.target=Math.random()<0.5?(A.x<S.world/2?-120:S.world+120) /* Lock #2: patrol target past the end */
           :(P.hidden?farPatrolX(S)
             :agentsOf(S).length>1
               ?(A.side<0?180+Math.random()*Math.max(200,S.world/2-180)

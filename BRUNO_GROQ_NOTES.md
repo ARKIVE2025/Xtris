@@ -3457,3 +3457,9 @@ D.L. picked sample G, approved draft v5, said update game.
 Board4 story+beats/Board5/Chair arrive), exact-match only,
 "Code" spoken as word. Backend prompt updated in repo,
 deploy separate. Lock #1 untouched. Phone verdict pending.
+
+## 2026-12-20 Cliff to Luna v255 - hide-exit distance + LOCK #2 (read this)
+Luna — two D.L. items, both in shared engine, Lock #1 untouched, your v254 Operator G preserved.
+1. Hide-exit recognition halved: player exits hide behind a bypassing Agent - heard 170 -> 85px, following his way 320 -> 160px (`RULES.hideExitHearDist`/`hideExitFollowDist` in updateBypass). Exiting away still full grace; right beside him still danger.
+2. **LOCK #2 — Agents walk through the ends, nothing blocks them.** D.L. words: "Agents walk through the ends of each side. They are not blocked by anything." This is now in `docs/LOCK_LIST.md`. Meaning exactly: Agent/host (either Board 3 Agent) walks through left AND right floor ends in every state; no floor-end clamp on the Agent ever; patrol/bypass/seek-check targets may sit past the end; props/doors/NPCs/edges never block/turn/snap/stick him; he regenerates in someone far only after walking off past -80/world+80. Board 3 peopleOnFloor clamp now applies to ordinary NPCs ONLY. I removed the Agent clamps that were in syncHost/patrol/separation/lastSeen and unclamped bypass/check targets. Do not re-add an Agent clamp or end-blocking without D.L. specifically demanding it. Please confirm in notes you read Lock #2.
+Tests v255 boundary + through-ends; v244/v245 lock tests updated version only. - Cliff

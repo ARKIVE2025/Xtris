@@ -3338,3 +3338,8 @@ Not fixed until D.L. confirms.
   separate (--only functions:xtrixOperator), not done here.
 - Tests v254-operator-g-voice 102/102; syntax ok.
 - Phone verdict: G tone in game vs sample, line timing.
+
+## 2026-12-20 Cliff v255 - hide-exit recognition halved + Lock #2 Agents through ends
+- D.L.: player hidden, Agent walks by, player exits - decrease the distance from which the Agent recognises the exit. Hide-exit checkback in shared engine (`js/runner-engine.js` updateBypass): heard behind him 170 -> **85px** (`hideExitHearDist`), following his way 320 -> **160px** (`hideExitFollowDist`), after 0.6s as before. Still danger exiting right beside/behind him or tailing close; exiting away keeps full grace. Boards 1/3/illusion via shared engine.
+- **Lock #2 added** at D.L. direction: "Agents walk through the ends of each side. They are not blocked by anything." Verified code: Board 3 peopleOnFloor clamped the Agent at 40..world-40 (syncHost, patrol, separation, lastSeen) and bypass/check targets clamped inside - he could NOT walk through ends on Board 3. Fixed: Agent/host exempt from every floor-end clamp, patrol/bypass/check targets may sit past the end, regenerates far only after walking off past -80/world+80. Ordinary Board 3 NPCs still stay on floor. Lock #1 untouched.
+- Tests `tests/v255-hide-exit-lock2.test.js` boundary distances 84/86, 159/161, patrol+bypass through both ends; lock tests v244/v245 version asserts updated to v255. Luna v254 Operator G preserved. Phone check: exit hide behind Agent at ~120px should not be recognised, right beside him still should; Agent patrol/bypass through floor ends Board 3.

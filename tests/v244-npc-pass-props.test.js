@@ -7,8 +7,8 @@ ok(!g.includes('w.target=w.x+side*280')&&!b.includes('n.target=n.x+side*280'),'n
 ok(g.includes('NPCs PASS props')&&b.includes('NPCs pass props'),'pass-props rule noted');
 ok(g.includes("id:'b1-'+LV.id+'-'+i"),'unique worker ids');
 ok(e.includes('v244 separation'),'engine separation');
-ok(idx.includes('VERSION v253')&&sw.includes('jack-in-v253'),'version v244');
-ok(idx.includes('js/game.js?v=252')&&idx.includes('js/board3.js?v=253')&&idx.includes('js/runner-engine.js?v=253'),'queries v244');
+ok(idx.includes('VERSION v255')&&sw.includes('jack-in-v255'),'version v244');
+ok(idx.includes('js/game.js?v=252')&&idx.includes('js/board3.js?v=254')&&idx.includes('js/runner-engine.js?v=255'),'queries v244');
 // engine sim: NPC traverses full floor past every prop x, both directions
 require('../js/runner-engine.js');const E=globalThis.XtrixRunner;
 const props=[500,900,1300,1700,2100,2500,2900,3300];
