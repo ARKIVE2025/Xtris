@@ -46,24 +46,24 @@
  "female-kick": {
   "file": "female-kick.webp.b64",
   "encoding": "base64 WebP sprite sheet; decode before use",
-  "frames": 10,
-  "grid": "5x2 row-major",
-  "cellWidth": 294,
-  "cellHeight": 360,
-  "anchor": "bottom-center of each cell (feet)",
+  "frames": 18,
+  "grid": "6x3 row-major",
+  "cellWidth": 459,
+  "cellHeight": 400,
+  "anchor": "bottom, support foot at 0.30 cell width (fixed crop, no jitter)",
   "standingHeightPx": 340,
-  "note": ""
+  "note": "v226 dense kick arc re-extract (18 frames, kick segment only)."
  },
  "male-kick": {
   "file": "male-kick.webp.b64",
   "encoding": "base64 WebP sprite sheet; decode before use",
-  "frames": 10,
-  "grid": "5x2 row-major",
-  "cellWidth": 397,
-  "cellHeight": 360,
-  "anchor": "bottom-center of each cell (feet)",
+  "frames": 18,
+  "grid": "6x3 row-major",
+  "cellWidth": 470,
+  "cellHeight": 400,
+  "anchor": "bottom, support foot at 0.30 cell width (fixed crop, no jitter)",
   "standingHeightPx": 340,
-  "note": ""
+  "note": "v226 dense kick arc re-extract (18 frames, kick segment only)."
  },
  "female-block-parry": {
   "file": "female-block-parry.webp.b64",

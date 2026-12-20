@@ -2633,3 +2633,25 @@ v194/dev-fight suites stale pre-existing. Phone verdict
 required: separation, tell read, mash guard, range feel,
 auto-face, bar/flash arena/Board 4/Board 5. Not fixed until
 D.L. confirms on phone.
+## 2026-12-19 21:23 CST - Cliff - v226 kick smoothness
+D.L. phone feedback: kick animation not as smooth as source
+video. Diagnosis: old female/male kick sheets sampled 10
+frames across the whole 5.04s clip (t=.2+i*.5: ~4 guard/idle,
+1 extension, spin, recover) and played linear in .44s, plus
+per-frame bbox centering jittered the anchor. Fix: re-extracted
+18 frames from kick arc only (female 2.30-3.32s, male
+1.42-2.54s first kick), magenta key/despill, fixed crop window
+(support-foot anchor .30, no jitter), height-normalized
+standing 340, 6x3 sheets 459/470x400 cells, lazy-loaded.
+Eased playback kickFrameFor: windup+strike 0-8 extension at
+hitAt, hold 8-11 through active, recover 11-17; kick dur
+.44->.50, hitAt .16, hitEnd .30 (frame data updated).
+Preserved v225 separation/tells/anti-mash/honest range/
+auto-face, enforcer x.92 legs/feet, back-kick removed,
+grab!=takedown, FLOW, Board 4/5, Kling lazy-load/no precache.
+Version/SW/queries v226. Test tests/v226-kick-smooth.test.js
+25/25; v225 suite 21/23 (stale v225 version asserts only).
+Contact sheets + game-size mock inspected. Phone verdict
+required: kick smoothness both Runners arena/Board 4/Board 5,
+hit moment feel, not sluggish. Not fixed until D.L. confirms.
+

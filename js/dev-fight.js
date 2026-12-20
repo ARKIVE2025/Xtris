@@ -98,8 +98,8 @@
     {name:'punch3',pose:'punch3',combo:3,dur:.42,hitAt:.12,hitEnd:.26,
      cancelAt:.42,dmg:14,range:88,lane:26,knockback:200,lunge:95,
      knockdown:true,launch:{vz:560,vx:70},stun:.55,heavy:true}];
-  var KICK={name:'kick',pose:'kick',dur:.44,hitAt:.15,hitEnd:.28,
-    cancelAt:.44,dmg:13,range:102,lane:26,knockback:320,lunge:40,
+  var KICK={name:'kick',pose:'kick',dur:.50,hitAt:.16,hitEnd:.30,
+    cancelAt:.50,dmg:13,range:102,lane:26,knockback:320,lunge:40,
     stun:.55,heavy:true};
   /* jumpKick can hit at any height (air:true) and juggles (juggle:true),
      so it is the natural ender after a launcher. */
@@ -149,7 +149,7 @@
     punch1:{startup:.09,active:.11,recovery:.10,hitstop:.030},
     punch2:{startup:.09,active:.11,recovery:.10,hitstop:.034},
     punch3:{startup:.12,active:.14,recovery:.16,hitstop:.055},
-    kick:{startup:.15,active:.13,recovery:.16,hitstop:.052},
+    kick:{startup:.16,active:.14,recovery:.20,hitstop:.052},
     jumpKick:{startup:.03,active:.47,recovery:.05,hitstop:.052},
     palm:{startup:.11,active:.12,recovery:.13,hitstop:.040},
     elbow:{startup:.07,active:.10,recovery:.12,hitstop:.038},
@@ -1940,7 +1940,7 @@
     artPose:artPose,camera:cameraFor,joyVector:joyVector,JOY:JOY,dashGesture:dashGesture,
     hackAlignment:hackAlignment,
     ARENA:ARENA,BOARD4:BOARD4,ROOF:ROOF,FLOW:FLOW,
-    FRAME_DATA:FRAME_DATA,frameData:frameData,
+    FRAME_DATA:FRAME_DATA,frameData:frameData,kickFrameFor:kickFrameFor,
     ARENA_COMBAT:ARENA_COMBAT,VARIANTS:VARIANTS,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
@@ -3279,6 +3279,16 @@
   /* v206 Kling frame selection. Returns {name,frame,anchor,staged}
      or null to keep existing art. staged = sheet contains the
      opponent too, so renderFrame suppresses that enemy's body. */
+  /* v226 kick smoothness: 18-frame arc, eased playback.
+     Windup+strike frames 0-8 land extension exactly at hitAt
+     (.16/.50=.32 progress), extension holds 8-11 through the
+     active window (hitEnd .30=.60), recover 11-17. Same map
+     serves sweep/knee/heavy/jumpKick by progress. */
+  function kickFrameFor(pr){
+    pr=clamp(pr||0,0,1);
+    var f=pr<.32?pr/.32*8:pr<.60?8+(pr-.32)/.28*3:11+(pr-.60)/.40*6;
+    return Math.round(f);
+  }
   function klingFor(S,o,isPlayer){
     if(!root.XtrixKling)return null;
     var K=root.XtrixKling,ff=K.frameFor;
@@ -3292,7 +3302,7 @@
       if(o.mode==='attack'&&o.attack){
         var pr=o.attack.dur?(o.attack.t||0)/o.attack.dur:0;
         if(o.pose==='kick'||o.pose==='sweep'||o.pose==='jumpKick')
-          return {name:g+'-kick',frame:ff(pr),anchor:.5};
+          return {name:g+'-kick',frame:kickFrameFor(pr),anchor:.30};
         return {name:g+'-punch',frame:ff(pr),anchor:.5};
       }
       if(o.flowPose==='parry'&&o.flowPoseT>0)

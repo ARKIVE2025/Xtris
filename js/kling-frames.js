@@ -1,4 +1,4 @@
-/* Kling character frames (v224 anatomical scale/contact; v223 Flow punch): lazy loader.
+/* Kling character frames (v226 dense kick arcs; v224 scale/contact): lazy loader.
    Sheets live in assets/kling-frames/*.webp.b64 (base64 WebP,
    5x2 row-major, cell height 360, standing ~340, feet anchor
    bottom-center). Nothing here is precached: a sheet is fetched
@@ -9,7 +9,7 @@
   'use strict';
   var CELL_H=360,STAND=340;
   var WIDTHS={'male-punch':301,'female-punch':308,'female-takedown':610,
-    'male-takedown':590,'female-kick':294,'male-kick':397,
+    'male-takedown':590,'female-kick':459,'male-kick':470,
     'female-block-parry':538,'male-hurt-reaction':515,
     'male-block-parry':353,'female-hurt-down-getup':543,
     'male-hurt-down-getup':553,'enforcer1-punch-kick':314,
@@ -73,12 +73,22 @@
     'enforcer1-flow-punch':[1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06],
     'male-block-parry':[1.05,1.05,1.05,1.05,1.05,1.05,1.05,1.05,1,1]};
   function safeFrame(name,frame){
-    var f=clamp(Math.round(frame||0),0,9),t=REMAP[name];
+    var f=clamp(Math.round(frame||0),0,(FRAMES[name]||10)-1),t=REMAP[name];
     return t?t[f]:f;
   }
   function scaleFor(name,frame){
     var t=SCALE[name];return t?t[safeFrame(name,frame)]:1;
   }
+  /* v226 D.L.: kick not as smooth as source video. Cause: old
+     sheets sampled 10 frames across the whole 5s clip (4 guard/
+     idle, 1 extension, spin, recover) played linear in .44s.
+     New kick sheets: 18 frames from the kick arc only
+     (female 2.30-3.32s, male 1.42-2.54s), fixed crop window so
+     support-foot anchor never jitters, 6x3 grid, cell 459/470x400,
+     standing 340, anchor frac .30 (support foot, not cell center). */
+  var FRAMES={'female-kick':18,'male-kick':18};
+  var COLS={'female-kick':6,'male-kick':6};
+  var HEIGHTS={'female-kick':400,'male-kick':400};
   var cache={};
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
   /* progress 0..1 across frame range [from,to] inclusive */
@@ -94,7 +104,7 @@
     if(typeof root.fetch!=='function'||typeof root.Image!=='function'){
       entry.failed=true;return entry;
     }
-    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=225')
+    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=226')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
       .then(function(b64){
         var bin=root.atob(b64.replace(/\s+/g,''));
@@ -123,17 +133,18 @@
     var e=load(name);
     if(!e||!e.img||!e.img.naturalWidth)return false;
     var cw=WIDTHS[name],f=safeFrame(name,frame);
+    var cols=COLS[name]||5,ch=HEIGHTS[name]||CELL_H;
     var sc=h/STAND*scaleFor(name,f);
     g.save();
     g.translate(x,y);
     g.scale((dir<0?-1:1)*sc,sc);
-    g.drawImage(e.img,(f%5)*cw,Math.floor(f/5)*CELL_H,cw,CELL_H,
-      -cw*(anchorFrac==null?0.5:anchorFrac),-CELL_H,cw,CELL_H);
+    g.drawImage(e.img,(f%cols)*cw,Math.floor(f/cols)*ch,cw,ch,
+      -cw*(anchorFrac==null?0.5:anchorFrac),-ch,cw,ch);
     g.restore();
     return true;
   }
   root.XtrixKling={load:load,ready:ready,preload:preload,draw:draw,
-    frameFor:frameFor,widths:WIDTHS,scaleFor:scaleFor,safeFrame:safeFrame,remap:REMAP};
+    frameFor:frameFor,widths:WIDTHS,frames:FRAMES,cols:COLS,heights:HEIGHTS,scaleFor:scaleFor,safeFrame:safeFrame,remap:REMAP};
   if(typeof module!=='undefined'&&module.exports)
     module.exports=root.XtrixKling;
 })(typeof window!=='undefined'?window:globalThis);

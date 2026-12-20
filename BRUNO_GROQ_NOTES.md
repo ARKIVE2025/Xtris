@@ -2913,3 +2913,15 @@ tells, rank gate blocking flank, or back-kick. Preserved
 x.92 size/legs/feet, Flow punch, BROKEN/takedown, Board 1
 left/right, Board 5 bg/jump, Kling lazy-load. v225, test
 23/23, phone verdict decides.
+## 2026-12-19 - Cliff - v226 kick smoothness
+Bruno: D.L. said kick not as smooth as our video. Cause was
+10 frames sampled across whole 5s clip played linear .44s.
+Now 18-frame kick-arc sheets both Runners (6x3, 459/470x400,
+fixed crop, anchor .30 support foot), eased kickFrameFor
+(extension frame 8 at hitAt .16, hold to hitEnd .30, dur .50).
+Check/improve, report checked/changed/left alone. Do not
+revert to whole-clip sampling or bbox-center anchor. Enforcer
+kick untouched (no same defect shown). Preserved v225 fight
+fixes, x.92 size/legs, back-kick removed, lazy-load.
+v226, test 25/25, phone verdict decides.
+
