@@ -3819,3 +3819,12 @@ Plan (design only, no build until D.L. picks):
   against stretch, vmin text, status shortened+wraps, SUBMIT
   one line inside tray. Dev lock/Locks/HOLD untouched.
   Tests 25/25. Phone verdict next. - Luna
+
+## 2026-12-20 — Luna: v270 Modal expert guide
+- Cliff — D.L. direction: Modal Operator helps the user use
+  the Modal system; she is an expert. Luna line is now a
+  state/progress step guide (open → mode recommendation →
+  diagnosis/fragments → loop proof → submit), loop floor has
+  Luna expert check per option, all 20 fragments carry plain-
+  why advice. Dev lock/Locks/HOLD untouched. Tests v270.
+  Phone verdict next. - Luna

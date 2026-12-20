@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -22,7 +22,47 @@ window.XtrixModal=(function(){
      mission:function(pr){return pr.dev?'Build the world, complete it yourself in the loop, then submit it credited.':'Earned at the end of the developer path. Locked plainly until then — never bought.';},
      diag:function(pr){return pr.dev?'Your world, fragment-built. Proof: you can complete it start to exit.':'Developer only. Finish the path to earn world-building.';}}
   ];
-  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,submitted:false};
+
+  /* Luna is the Modal expert: she teaches the system while the
+     developer uses it — diagnosis first, fragment advice second,
+     loop proof third, submit last. Text is state/progress derived. */
+  var EXPERT={
+    1:{watch:'Watch feet, spacing and the Agent pass. If anyone sticks, clones or pops size, the fix is not ready.',
+       why:{'SIZE':'match NPC height to the Runner','PATROL':'clean lanes past props','SCATTER':'sidestep and flee on Agent approach','NO CLONES':'unique faces and outfits'}},
+    2:{watch:'Compare before/after at phone size. If a route, door or prop reads worse, change look only — never gameplay.',
+       why:{'BACKDROP':'city and glass depth','PROPS':'human-scale furniture placement','LIGHTING':'readable floor and faces','COLOR':'green/cyan balance without glare'}},
+    3:{watch:'Read the tell before the hit lands. A fair fight gives an answer; mash and stunlock are failure signs.',
+       why:{'TELL':'clear windup the player can read','ANSWER':'block, dash or parry window','COMBO':'hit-confirm chain, whiff punished','ROLE':'rusher, blocker and armor stay distinct'}},
+    4:{watch:'Check contact, hurt, kneel, down and getup beside the Runner. Feet planted, legs visible, no scale pop.',
+       why:{'CYCLE':'real walk/run/idle frames','ARC':'punch and kick reach on the hit frame','TIMING':'startup, active and recovery match','ANCHOR':'feet and center stay planted'}},
+    5:{watch:'Complete your own world start to exit. If you cannot finish it clean, a player will not either.',
+       why:{'SHELL':'rooms, roofs and boundaries','LAYOUT':'route the player can read','OBJECTIVE':'one clear goal','EXIT':'phone or door that ends the loop'}}
+  };
+  function expertStep(){
+    if(state.submitted)return 5;
+    if(state.loopPassed)return 5;
+    if(state.option&&pickedList().length)return 4;
+    if(state.option)return 3;
+    if(state.entered)return 2;
+    return 1;
+  }
+  function recommendedMode(pr){
+    if(pr.done.indexOf(1)<0)return OPTIONS[0];
+    if(pr.done.indexOf(4)>=0)return OPTIONS[2];
+    if(pr.next)return OPTIONS[1];
+    return OPTIONS[3];
+  }
+  function nextFragment(){
+    if(!state.option)return null;
+    for(var i=0;i<state.option.frags.length;i++)if(!state.picked[state.option.frags[i]])return state.option.frags[i];
+    return null;
+  }
+  function fragmentAdvice(f){
+    if(!state.option||!f)return '';
+    var why=EXPERT[state.option.id].why[f];
+    return f+(why?' — '+why:'');
+  }
+  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,submitted:false,guideNote:''};
   function devUnlocked(){
     try{return !!(window.XtrixFreed&&((window.XtrixFreed.developerMode&&window.XtrixFreed.developerMode())||(window.XtrixFreed.isAdmin&&window.XtrixFreed.isAdmin())));}catch(e){return false;}
   }
@@ -49,17 +89,29 @@ window.XtrixModal=(function(){
   }
   function pickedList(){return Object.keys(state.picked).filter(function(k){return state.picked[k];});}
   function missionLine(){
-    var pr=progress(),picked=pickedList();
-    if(state.submitted)return 'Submitted. It sits in review — nothing ships by itself. We keep moving.';
-    if(state.loopPassed)return 'Loop held. '+picked.join(' + ')+' did the job in the copy. Submit it when you are ready.';
-    if(state.option&&picked.length)return picked.join(' + ')+' loaded. Run the loop — I want proof, not a guess.';
-    if(state.option)return state.option.mission(pr);
-    if(!state.entered)return pr.next?('Board '+pr.next+' is your live mission. In here, we copy the broken piece and test the fix first.'): 'Every board is clear. In here, we test what comes next.';
-    return pr.done.length?('Cleared: Board '+pr.done.join(', ')+'. Pick the system you want to improve next.'): 'No board cleared yet. Pick a system — we learn it in the copy, then you take it live.';
+    var pr=progress(),picked=pickedList(),next=nextFragment();
+    if(state.guideNote)return state.guideNote;
+    if(state.submitted)return 'Step 5 done — submitted for review. Nothing ships by itself. Pick another mode, or EXIT; I will guide the next fix the same way.';
+    if(state.loopPassed)return 'Step 5: loop proof held with '+picked.join(' + ')+'. Tap SUBMIT '+(state.option&&state.option.id===5?'WORLD':'FIX')+' — review decides, live game stays untouched until approved.';
+    if(state.option&&picked.length){
+      var more=next&&picked.length<2?' Expert tip: add '+fragmentAdvice(next)+', or test what you have.':'';
+      return 'Step 4: '+picked.join(' + ')+' loaded.'+more+' Tap LOOP and watch the copy prove it.';
+    }
+    if(state.option)return 'Step 3: '+state.option.diag(pr)+' Start with '+fragmentAdvice(next)+'. Tap fragments to load them.';
+    if(state.entered){
+      var rec=recommendedMode(pr);
+      return 'Step 2: choose a mode. My expert pick for your progress: '+rec.id+' '+rec.name+'. I will diagnose, advise fragments, then we loop-proof it.';
+    }
+    return 'I am Luna, your Modal expert. Step 1: tap OPEN MODAL. We copy the broken piece in, diagnose it, fix with fragments, loop-proof, then submit.';
+  }
+  function guideLine(){return missionLine();}
+  function expertCheck(){
+    if(!state.option)return 'Luna expert check: choose a mode first. Diagnosis comes before fragments — no guessing.';
+    return 'Luna expert check — '+state.option.diag(progress())+' '+EXPERT[state.option.id].watch;
   }
   function statusLine(){
     var pr=progress(),picked=pickedList();
-    var bits=['TEST COPY'];
+    var bits=['TEST COPY','STEP '+expertStep()+'/5'];
     bits.push(pr.done.length?('CLEAR '+pr.done.join('/')):'NO CLEAR YET');
     if(pr.next)bits.push('NEXT BOARD '+pr.next);
     if(pr.pending)bits.push(pr.pending+' PENDING');
@@ -272,14 +324,14 @@ window.XtrixModal=(function(){
       var cp=el('p');if(locked&&art().lockIcon){var li=document.createElement('img');li.className='m-ic';li.alt='';li.src=art().lockIcon;cp.appendChild(li);}cp.appendChild(document.createTextNode('DEVELOPER ONLY'));if(locked)pad.appendChild(cp);
       c.appendChild(pad);
       c.addEventListener('click',function(){
-        state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;render(root);
+        state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;state.guideNote='';render(root);
       });
       cards.appendChild(c);
     });
     root.appendChild(cards);
     var bottom=el('div','m-bottom');if(!state.entered)bottom.style.display='none';
     var loop=el('div','m-loop');if(!state.entered)loop.style.display='none';loop.id='xtrixModalLoop';
-    var lbg=state.option?art()['loopBg'+state.option.id]:null;if(lbg){var lb=el('div','m-loopbg');lb.style.backgroundImage='url('+lbg+')';loop.appendChild(lb);}var stage=document.createElement('canvas');stage.className='m-stage';stage.id='xtrixModalStage';loop.appendChild(stage);loop.appendChild(el('p','m-note',state.option?('LOOP TEST FLOOR — '+state.option.diag(progress())):statusLine()));
+    var lbg=state.option?art()['loopBg'+state.option.id]:null;if(lbg){var lb=el('div','m-loopbg');lb.style.backgroundImage='url('+lbg+')';loop.appendChild(lb);}var stage=document.createElement('canvas');stage.className='m-stage';stage.id='xtrixModalStage';loop.appendChild(stage);loop.appendChild(el('p','m-note',state.option?('LOOP TEST FLOOR — '+expertCheck()):statusLine()));
     if(state.option&&state.option.id===2&&art().lookBefore){
       var ba=el('div','m-ba');
       [['BEFORE',art().lookBefore],['AFTER',(pickedList().length&&art()['look'+pickedList()[pickedList().length-1].charAt(0)+pickedList()[pickedList().length-1].slice(1).toLowerCase()])||art().lookAfter]].forEach(function(p){
@@ -305,9 +357,9 @@ window.XtrixModal=(function(){
       var fi='frag_'+f.replace(/ /g,'');if(!art()[fi])fi=['fragChip','fragGrid','fragCube','fragWarn'][frags.indexOf(f)];
       if(art()[fi]){var ic=document.createElement('img');ic.alt='';ic.src=art()[fi];chip.appendChild(ic);}
       chip.appendChild(document.createTextNode(f));
-      chip.disabled=!state.option;chip.style.left=(1.5+fi2*15.5)+'%';
+      chip.title=fragmentAdvice(f);chip.setAttribute('aria-label',fragmentAdvice(f));chip.disabled=!state.option;chip.style.left=(1.5+fi2*15.5)+'%';
       chip.addEventListener('click',function(){
-        state.picked[f]=!state.picked[f];state.loopPassed=false;render(root);
+        state.picked[f]=!state.picked[f];state.loopPassed=false;state.submitted=false;state.guideNote='';render(root);
       });
       tray.appendChild(chip);
     });
@@ -361,7 +413,7 @@ window.XtrixModal=(function(){
     setTimeout(function(){
       state.loopPassed=picked.length>0;
       var loop=document.getElementById('xtrixModalLoop');
-      if(!state.loopPassed&&loop)loop.appendChild(el('p',null,'Pick a fragment first — then loop it.'));
+      if(!state.loopPassed){state.guideNote='Step 3 first: pick a fragment. Start with '+fragmentAdvice(nextFragment())+', then tap LOOP.';render(root);}
       else render(root);
     },900);
   }
@@ -396,5 +448,5 @@ window.XtrixModal=(function(){
     if(!wire._poll)wire._poll=setInterval(refreshEntry,1000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
-  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,statusLine:statusLine,progress:progress};
+  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress};
 })();

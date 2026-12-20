@@ -3681,3 +3681,19 @@ Not fixed until D.L. confirms.
   SUBMIT inside tray, one line; card titles fit.
 - Developers-only lock, Lock #1/#2, storyline HOLD untouched.
   Markers v269. Tests v269 25/25. Phone verdict pending.
+
+## v270 — Modal Luna expert guide (Luna, 20 Dec 2026)
+- D.L.: "The operator in the Modal is to help the user use the
+  modal system. The operator is an expert."
+- Luna now guides step-by-step from Modal state + save progress:
+  Step 1 OPEN MODAL, Step 2 choose mode (expert recommendation
+  by boards cleared), Step 3 diagnosis + first fragment advice,
+  Step 4 fragment tip + LOOP proof, Step 5 SUBMIT/review.
+- Per-option expert watch checks in loop floor (NPC spacing/
+  Agent pass, look readability, fight tells, animation scale,
+  world completion) and plain-why advice for all 20 fragments
+  (chip title/aria + Luna line). Loop with no fragment now
+  redirects to Step 3 with the recommended fragment.
+- Status strip shows STEP x/5. Developers-only lock, Lock #1/#2,
+  storyline HOLD, responsive fit untouched. Markers v270.
+  Tests v270. Phone verdict pending.
