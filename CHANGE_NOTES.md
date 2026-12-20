@@ -2708,3 +2708,32 @@ approved early-access players bypass the access code.
 Version/SW/queries v228. Test v228-gamepad-admin-guest 45/45.
 Phone/controller verdict: Xbox feel all boards, menu nav,
 guest prompt, approved bypass, admin breakdowns after deploy.
+
+## 2026-12-19 22:24 CST - Cliff - v229 audio tone fix
+D.L. phone video: "Audio doesn't match gameplay" / "The tone".
+Diagnosis (measured): Board 1 main track CYBERMATRIX -38 LUFS
+rms .014 bright (centroid 1629Hz) vs Board 4/5 jsmaff -19 LUFS
+rms .121 at same volume .65 - stealth music near-silent/thin
+under loud voice (video voice 1.7-8.2s diveM, music rms
+.007-.015 after). Voice clips lower/slower/softer than approved
+hard sample (pitch ~105 vs 124Hz, diveM centroid 865 vs 1344).
+Also reworded text spoke old clips: comic panels 1/2/7, Act3,
+phone diveStart/trace100 popup words != clip words.
+Fix: cybermatrix asset re-mastered darker/louder (rms .035,
+centroid 1108Hz, same 42.3s loop); per-track profile main
+vol .65 rate .94 stealth dark/slow, Trace>=75 chase lift
+rate 1.0 vol .8, board34 vol .34 loudness-matched; voice
+rate 1.07 pitch-following hard delivery; duck 18% of track
+base + restore via profile; comic/phone speak only when
+popup words exactly match clip (reworded lines silent text
+until re-recorded - diveStart/trace100/advice/comic1,2,7).
+Preserved hard voice clips, mute/settings, button sounds cut,
+punch/kick impacts, jsmaff credit, entry v227, fight v225/226,
+Bruno v228 gamepad/admin/guest. Version/SW/queries v229.
+Files index.html, sw.js, js/music.js, js/op-voice.js,
+js/comic.js, js/phone.js, assets/cybermatrix.mp3.b64,
+tests/v229-audio-tone.test.js 22/22.
+Phone verdict required: Board 1 stealth tone/music level,
+chase lift, voice hardness, Board 4/5 level match.
+Not fixed until D.L. confirms. New music/voice generation
+still needed for reworded lines + a true stealth/chase score.

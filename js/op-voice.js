@@ -10,9 +10,14 @@ window.XtrixOpVoice=(function(){
   function norm(t){return String(t||'').replace(/^☎?\s*OPERATOR:?\s*/i,'').replace(/\s+/g,' ').trim();}
   function enabled(){try{if(window.JackSave&&JackSave.getSetting('operatorVoice')===false)return false;}catch(e){}return true;}
   function keyFor(text){return TEXT[norm(text)]||null;}
+  function textFor(key){for(var t in TEXT)if(TEXT[t]===key)return t;return null;}
   function duck(on){var m=document.getElementById('bgMusic');if(!m)return;
-    if(on&&!ducked){prevVol=m.volume;m.volume=Math.min(m.volume,0.12);ducked=true;}
-    else if(!on&&ducked){m.volume=prevVol==null?0.65:prevVol;ducked=false;}}
+    var base=(window.XtrixMusic&&XtrixMusic.baseVolume)?XtrixMusic.baseVolume():0.65;
+    if(on&&!ducked){prevVol=m.volume;m.volume=base*0.18;ducked=true;
+      if(window.XtrixMusic&&XtrixMusic._setDucked)XtrixMusic._setDucked(true);}
+    else if(!on&&ducked){ducked=false;
+      if(window.XtrixMusic&&XtrixMusic._setDucked)XtrixMusic._setDucked(false);
+      else m.volume=base;}}
   function stop(){if(audio){try{audio.pause();}catch(e){}audio=null;}current=null;duck(false);}
   function playNext(){
     if(current||!queue.length)return;
@@ -22,7 +27,13 @@ window.XtrixOpVoice=(function(){
       var bin=atob(b64.replace(/\s/g,'')),bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
       audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})));
-      audio.volume=1;duck(true);
+      audio.volume=1;
+      /* v229 hard tone: clips sat lower/slower/softer than the
+         approved hard sample (pitch ~105 vs 124Hz); rate 1.07
+         with pitch following tightens delivery, no new voice. */
+      try{audio.preservesPitch=false;audio.mozPreservesPitch=false;
+        audio.webkitPreservesPitch=false;}catch(e){}
+      audio.playbackRate=1.07;duck(true);
       audio.onended=audio.onerror=function(){if(current===item){stop();playNext();}};
       var p=audio.play();if(p&&p.catch)p.catch(function(){if(current===item){stop();playNext();}});
     }).catch(function(){if(current===item){stop();playNext();}});
@@ -43,7 +54,7 @@ window.XtrixOpVoice=(function(){
   document.addEventListener('pointerdown',unlock,true);
   document.addEventListener('keydown',unlock,true);
   document.addEventListener('visibilitychange',function(){if(document.hidden){queue=[];stop();}});
-  return {speak:speak,speakText:speakText,keyFor:keyFor,enabled:enabled,stop:function(){queue=[];stop();},
+  return {speak:speak,speakText:speakText,keyFor:keyFor,textFor:textFor,enabled:enabled,stop:function(){queue=[];stop();},
     keys:KEYS,current:function(){return current?current.key:null;},queued:function(){return queue.length;},
     _ducked:function(){return ducked;}};
 })();

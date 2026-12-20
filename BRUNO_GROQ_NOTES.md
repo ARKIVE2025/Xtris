@@ -2948,3 +2948,16 @@ guest Board 4/5 sign-in gate progress preserved, approved
 early-access Google bypass (server boolean, no code exposure).
 Backend needs xtrixFreed redeploy for stats fields +
 checkEarlyAccess. Test 45/45. v228.
+
+## 2026-12-19 22:24 CST - Cliff - v229 audio tone (Bruno check)
+D.L.: audio tone doesn't match gameplay. Measured: main track
+-38 LUFS vs board34 -19 LUFS at same volume; voice clips
+softer/slower than approved hard sample; reworded comic/phone
+lines spoke old different-word clips. v229: cybermatrix
+re-mastered darker/louder, per-track volume/rate (stealth
+.94, chase Trace>=75 lift, board34 .34), voice rate 1.07,
+duck relative, exact-match-only speaking (reworded lines
+silent until re-recorded). Bruno: check/improve, report
+checked/changed/left alone. Re-record list: comic1/2/7,
+Act3, diveStart F/M, trace100, advice lines. D.L. phone
+verdict required, not fixed until he confirms.

@@ -109,8 +109,9 @@ window.XtrixComic=(function(){
     img.src=p.loading?(window.XTRIX_BOARD3_ART&&XTRIX_BOARD3_ART.lobby)||'':panelSrc(p);
     img.style.opacity=p.loading?'.35':'';
     lineEl.textContent=p.line;
-    if(window.XtrixOpVoice&&panels===PANELS)XtrixOpVoice.speak('comic'+(i+1),{urgent:true});
-    else if(window.XtrixOpVoice&&p.voice)XtrixOpVoice.speak(p.voice,{urgent:true});
+    /* v229: reworded panels (1/2/7, Act3) must not speak the
+       old clip's different words - exact text match or silent. */
+    if(window.XtrixOpVoice)XtrixOpVoice.speakText(p.line,{urgent:true});
     hintEl.textContent=p.hint||'';
     loadEl.style.display=p.loading?'block':'none';
     if(p.loading){var bar=loadEl.querySelector('i');bar.style.width='0';

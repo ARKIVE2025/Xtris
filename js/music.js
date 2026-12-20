@@ -25,9 +25,27 @@
              'assets/xtrix-board34.mp3.b64.part4']
   };
   var muted=false,wasPlaying=false,gestured=false;
+  /* v229 tone: tracks were loudness-mismatched at one volume
+     (main -38 LUFS thin/bright, board34 -19 LUFS full), so
+     Board 1 stealth had near-silent music under loud voice.
+     Main asset re-mastered darker/louder; per-track profile
+     matches levels. Stealth main plays slow/dark (rate .94,
+     pitch follows), Trace>=75 lifts rate/volume (chase). */
+  var PROFILE={main:{volume:0.65,rate:0.94},board34:{volume:0.34,rate:1}};
+  var ducked=false;
+  function baseVolume(){return PROFILE[current||'main'].volume;}
+  function traceHigh(){var el=document.getElementById('tracePct');
+    return el&&parseInt(el.textContent,10)>=75;}
+  function applyTone(){
+    var p=PROFILE[current||'main'];
+    var hot=current==='main'&&traceHigh();
+    try{music.preservesPitch=false;music.mozPreservesPitch=false;
+      music.webkitPreservesPitch=false;}catch(e){}
+    music.playbackRate=hot?1.0:p.rate;
+    if(!ducked)music.volume=hot?0.8:p.volume;
+  }
   var current=null,urls={},loading={},positions={};
   try{muted=localStorage.getItem('jackin-music-muted')==='1';}catch(e){}
-  music.volume=0.65;
   music.loop=true;
 
   function nextTrackActive(){
@@ -86,7 +104,7 @@
   function switchTo(name){
     var wasOn=!music.paused||(gestured&&!muted);
     if(current)positions[current]=music.currentTime||0;
-    current=name;
+    current=name;applyTone();
     if(!wasOn)return; /* muted/paused: load lazily on play */
     load(name).then(function(u){
       if(!u||current!==name)return;
@@ -96,6 +114,7 @@
     });
   }
   function checkBoard(){
+    applyTone(); /* chase lift follows Trace on the poll */
     var name=wantedTrack();
     if(name!==current&&(gestured||!music.paused))switchTo(name);
     else if(!current)current=name;
@@ -147,7 +166,7 @@
     });
   }
   setInterval(checkBoard,700);
-  current=wantedTrack();
+  current=wantedTrack();applyTone();
   /* Decode + assign the starting track now (no autoplay):
      first tap then plays synchronously in the gesture. */
   load(current).then(function(){ensureSrc(current);render();});
@@ -162,6 +181,8 @@
     check:checkBoard,
     play:play,
     _state:function(){return{current:current,src:music.src||'',paused:music.paused,muted:muted,gestured:gestured,loaded:Object.keys(urls)};},
-    _tracks:TRACKS
+    _tracks:TRACKS,baseVolume:baseVolume,
+    _setDucked:function(on){ducked=!!on;if(!ducked)applyTone();},
+    _profile:PROFILE,_applyTone:applyTone
   };
 })();

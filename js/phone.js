@@ -71,7 +71,11 @@ window.JackPhone=(function(){
     lastKey=event;lastAt=now;
     var msg={event:event,text:text,ctx:ctx||{}};
     if(window.XtrixOpVoice){var vk=event==='diveStart'?(msg.ctx.runner==='runnerF'?'diveF':'diveM'):event==='floor'?'floor'+msg.ctx.floorNo:event==='objective'?(msg.ctx.objective==='hack'?'objHack':'objGot'):event;
-      if(!XtrixOpVoice.speak(vk,{urgent:!!urgent}))XtrixOpVoice.speakText(text,{urgent:!!urgent});}
+      /* v229: reworded lines (diveStart/trace100/advice) stay
+         silent text until re-recorded; never speak other words. */
+      if(XtrixOpVoice.textFor&&XtrixOpVoice.textFor(vk)===text)
+        XtrixOpVoice.speak(vk,{urgent:!!urgent});
+      else XtrixOpVoice.speakText(text,{urgent:!!urgent});}
     if(urgent){queue=[];showing=null;queue.push(msg);next();return msg;}
     if(queue.length>=2)queue.shift();
     queue.push(msg);
