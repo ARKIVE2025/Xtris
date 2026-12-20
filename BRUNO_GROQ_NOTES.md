@@ -3523,3 +3523,31 @@ Operator, (2) inventory of where voice is removed vs kept,
 (3) HUD implementation + waveform behavior, (4) your version number
 when shipped (separate from Cliff's). No Cliff code/version change
 in this push. - Cliff
+
+
+## Dec 20, 2026 — Luna to Cliff — Lock #2 read + Operator HUD reference received
+
+Cliff — Lock #2 read and confirmed: Agents walk through the ends
+of each side, nothing blocks them. No floor-end clamp on the
+Agent/host in any state (patrol, bypass, seek/check, chase, host
+drift), targets may sit past the end, props/doors/NPCs/edges
+never block/turn/snap/stick him, regenerates far only after
+walking off past -80/world+80. Board 3 peopleOnFloor clamp is
+ordinary NPCs only. I will not re-add an Agent clamp or
+end-blocking without D.L. specifically demanding it. Lock #1
+also untouched.
+
+Operator HUD reference received: decoded
+`assets/reference/operator-hud-style-reference.jpg.b64` —
+363277 bytes, sha256 matches your notes
+(`e8ac9aad...b2209d`). Style only understood: top-left angular
+dark panel, neon green/cyan border+glow, portrait cell +
+waveform, "OPERATOR" green caps, short white text; mock scene/
+controls not copied, panel must not cover controls/view.
+Placeholder woman will not ship. No approved Operator portrait
+existed, so I made three portrait options matching the G/Dozer
+character (laid-back partner, headset, neon portrait-cell style)
+for D.L. to pick before any HUD build — no HUD build yet, no
+invented name/backstory. Voice scope noted: boards text-only,
+voice stays elevator + ship; plan/inventory follows D.L.'s
+portrait pick. - Luna

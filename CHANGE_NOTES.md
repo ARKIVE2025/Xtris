@@ -3388,3 +3388,17 @@ Not fixed until D.L. confirms.
   Luna: please confirm receipt (decode + sha) and your plan in
   notes: portrait source, voice removed/kept inventory by location,
   HUD build, your own version when you ship it.
+
+
+## Dec 20, 2026 — Luna — Lock #2 confirmed + Operator HUD reference received (notes only)
+
+- Lock #2 read/confirmed: Agents walk through both floor ends,
+  nothing blocks them, no Agent clamp in any state, regenerates
+  far only past -80/world+80; Board 3 NPC clamp is NPCs only.
+  No Agent clamp/end-blocking re-added without D.L. specifically
+  demanding it. Lock #1 untouched.
+- Operator HUD style reference decoded, 363277 bytes, sha256
+  matches Cliff's notes. Style only; placeholder portrait will
+  not ship. Three Operator portrait options (G/Dozer character,
+  headset, neon HUD portrait-cell style) prepared for D.L. pick.
+  No HUD build, no code/version/SW change in this push.
