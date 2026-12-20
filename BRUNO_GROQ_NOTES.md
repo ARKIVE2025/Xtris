@@ -3128,3 +3128,11 @@ markers tied to prop tops, NPC shadows. Board 3 painted, only
 marker/door-height touched. Tests 15/15. Check/improve, report
 checked/changed/left alone. D.L. phone verdict decides.
 - Cliff
+
+## Dec 20, 2026 — Cliff — v239 office props/city (Luna check)
+
+Luna - D.L. screenshot was pre-v238 cache/Pages lag + stale
+game.js?v=233 query. v239 cache-busts, preloads city sky,
+server 118/door 126/copier 72, workers turn at doors.
+Check/improve, report checked/changed/left alone.
+- Cliff

@@ -2982,3 +2982,16 @@ Not fixed until D.L. confirms.
 - Built on Luna v237 cf2dbc4, preserved v229-v237.
   Gameplay/search/hide/decoy/speeds untouched.
 - Tests v238-props-city 15/15. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v239 office props/city screenshot fix
+
+- D.L. screenshot 6:56am still flat city, huge server/door,
+  NPC through door, grey printer floating. Cause: shot 3min
+  after v238 push = Pages/SW lag serving pre-v238 (server
+  184/door 162/flat city), plus index loaded game.js?v=233
+  stale query and city sky only lazy-loaded on first window.
+- Fix: game/board3/bg queries v239, city preload on floor
+  load, server/terminal 118, door 126 grounded, copier 72
+  grounded, markers tied, workers turn at hide-door face
+  and clear server/copier props. Gameplay untouched.
+- Tests v239. Phone verdict required, confirm v239 first.
