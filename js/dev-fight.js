@@ -2294,13 +2294,10 @@
        Only the selected Runner + enforcers (+Agent) for this board. */
     if(root.XtrixKling){try{
       var kg=U.S.artRunner==='runnerF'?'female':'male';
-      var klist=[kg+'-punch',kg+'-kick',kg+'-block-parry',
-        kg+'-grab-throw',kg+'-takedown',kg+'-hurt-down-getup',
-        kg+'-landing-roll','enforcer1-punch-kick','enforcer1-hurt-broken',
-        'enforcer1-walk','enforcer1-flow-punch','enforcer2-punch-kick','enforcer2-hurt-broken',
-        'enforcer2-walk','agent-transform','agent-grab'];
-      if(kg==='male')klist.push('male-hurt-reaction');
-      root.XtrixKling.preload(klist);
+      /* v251 preloadFight wraps the same 16/17-sheet list.
+         No open-wait: fallback art paints, sheets pop in. */
+      if(root.XtrixKling.preloadFight)root.XtrixKling.preloadFight(kg);
+      else root.XtrixKling.preload([kg+'-punch',kg+'-kick']);
     }catch(e){/* Kling art is optional: fallback sprites paint */}}
     if(rooftop){
       var loadRoof=function(data){
@@ -3609,7 +3606,18 @@
              downed body height, distinct from standing high kick */
           return {name:g+'-kick',anchor:.30,lowKick:true,
             frame:2+Math.round(clamp(pr,0,1)*5)};
-        if(o.pose==='kick'||o.pose==='sweep'||o.pose==='jumpKick')
+        if(o.pose==='kick')
+          /* v251 kick-only frame sync from the move's own
+             hitAt/hitEnd/dur: extension (female 13 / male 11,
+             measured) lands on the first active frame on every
+             board — leg was late vs the hit. Board timing
+             itself unchanged. Sweep/jumpKick/lowKick keep the
+             progress curve below. */
+          return {name:g+'-kick',anchor:.30,
+            frame:K.frameForMove
+              ?K.frameForMove(g+'-kick','kick',o.attack.t||0,o.attack)
+              :kickFrameFor(pr)};
+        if(o.pose==='sweep'||o.pose==='jumpKick')
           return {name:g+'-kick',frame:kickFrameFor(pr),anchor:.30};
         return {name:g+'-punch',frame:punchFrameFor(pr,o.attack),anchor:.43};
       }

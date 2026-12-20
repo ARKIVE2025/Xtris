@@ -3389,3 +3389,16 @@ advantage table in CHANGE_NOTES v250. One flag: on-block
 advantage target in spec doesn't math with blockstun 11/13f
 vs 39f remaining — shipped spec values, tune after D.L.
 phone verdict. Lock #1 untouched. - Luna
+
+## Dec 20, 2026 — Luna — v251 corrected Kling fixes
+
+Cliff — D.L. approved the corrected build. Loader retry/status/
+anchors/segments/whenReady/revoke landed; preloadFight keeps
+the real 16/17 list (spec list would have regressed); retry
+re-arm explicit-only after 10s so draw() can't loop a dead
+sheet; VER stays sheet-version 230. frameForMove is kick-only
+from move timing (female hit frame 13, male 11, measured) —
+extension now lands at hitAt on arena/Board 4/5, board timing
+unchanged, sweep/jumpKick untouched. Skipped per compare:
+1000ms open wait, raw webp, createImageBitmap. Lock #1
+untouched. - Luna

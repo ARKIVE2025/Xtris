@@ -3222,3 +3222,32 @@ Not fixed until D.L. confirms.
 - Phone verdict required: arena whiff punish, combo cancel
   feel, dash spam/end-lag, jump-kick juggle, rusher reaction.
   Board 4/5 get none of this until D.L. says so.
+
+## v251 — corrected Kling loader fixes (Luna, 20 Dec 2026)
+
+- D.L. spec built with compare corrections. Loader additive:
+  retry fetch/decode twice (1s, 3s), status() idle/loading/
+  ready/failed, ANCHOR defaults (kick .30, punch .43, solo .50,
+  explicit wins), frameFor name-default last frame, SEGMENTS +
+  frameForSegment, whenReady (never rejects), revokeObjectURL
+  after load/error, VER constant = sheet version 230 (not game
+  version, no 6MB re-download per release).
+- Corrections vs spec: preloadFight wraps the CURRENT 16/17
+  sheet list (spec list dropped hurt-down-getup/landing-roll/
+  enforcer walks/flow-punch, added npc-walk); retry re-arm is
+  explicit load/preload only after 10s — draw() never re-fetches
+  a dead sheet; no 1000ms open wait (fallback paints, pop-in);
+  raw .webp / createImageBitmap skipped (separate decision).
+- frameForMove syncs from MOVE timing ({startup,active,
+  recovery} frames or live {hitAt,hitEnd,dur}), kick pose only:
+  extension lands first active frame — female 13 / male 11
+  measured alpha reach, plateau played through active, recovery
+  to guard. Leg was late vs hit (full extension at hitEnd).
+  Board 4/5 timing unchanged; sweep/jumpKick/lowKick keep the
+  progress curve. Punch already synced, untouched.
+- Tests v251-kling-fixes 41/41 (retry/status/anchor/segment/
+  frameForMove/preload/revoke/version). v250 suite 66/67 (only
+  stale v250 marker), v236 frame asserts pass (stale asserts
+  fail as before).
+- Phone verdict: kick extension feel arena/Board 4/5, sheet
+  pop-in on slow connection.

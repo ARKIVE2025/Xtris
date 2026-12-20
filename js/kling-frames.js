@@ -93,22 +93,94 @@
   var FRAMES={'female-kick':18,'male-kick':18,'female-punch':18,'male-punch':18};
   var COLS={'female-kick':6,'male-kick':6,'female-punch':6,'male-punch':6};
   var HEIGHTS={'female-kick':400,'male-kick':400,'female-punch':400,'male-punch':400};
+  /* v251: sheet asset version, NOT the game version — bumping it
+     with every release would re-download ~6MB of sheets. */
+  var VER=230;
+  /* Anchor defaults = today's call-site values (kick support
+     foot .30, punch .43, solo .50). Explicit anchorFrac still
+     wins (staged two-character sheets). */
+  var ANCHOR={'female-kick':.30,'male-kick':.30,
+    'female-punch':.43,'male-punch':.43};
+  function anchorFor(name){return ANCHOR[name]==null?.5:ANCHOR[name];}
+  var SEGMENTS={
+    punch:{punch1:[0,5],punch2:[6,11],punch3:[12,17]},
+    kick:{kick:[0,17]}};
+  /* Extension frame per sheet, measured alpha bbox reach:
+     female-kick peak 13 (plateau 11-14), male-kick peak 11
+     (plateau 9-12), punch local 3 in each segment. */
+  var HIT_FRAME={'female-kick':13,'male-kick':11,
+    'female-punch':3,'male-punch':3};
   var cache={};
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-  /* progress 0..1 across frame range [from,to] inclusive */
-  function frameFor(progress,from,to){
-    from=from||0;to=(to==null?9:to);
+  /* progress 0..1 across frame range [from,to] inclusive.
+     v251: to omitted + name given defaults to the sheet's last
+     frame; without name behaviour is unchanged (9). */
+  function frameFor(progress,from,to,name){
+    from=from||0;
+    to=(to==null?(name&&FRAMES[name]?FRAMES[name]-1:9):to);
     return Math.round(from+clamp(progress||0,0,1)*(to-from));
   }
-  function load(name){
-    if(!WIDTHS[name])return null;
-    if(cache[name])return cache[name];
-    var entry={img:null,failed:false};
-    cache[name]=entry;
+  function segmentRange(name,segment){
+    var kind=/kick$/.test(name||'')?'kick':'punch';
+    var seg=SEGMENTS[kind]&&SEGMENTS[kind][segment];
+    return seg||[0,(FRAMES[name]||10)-1];
+  }
+  function frameForSegment(name,segment,progress){
+    var r=segmentRange(name,segment);
+    return frameFor(progress,r[0],r[1]);
+  }
+  /* v251 frame sync from MOVE timing, not a frame-data table:
+     fd is {startup,active,recovery} in frames OR a live move
+     {hitAt,hitEnd,dur} (t in the same unit), so Board 4/5 keep
+     their own timing — only the drawn frame syncs to it.
+     startup: wind-up arriving at extension on first active
+     frame; active: play the extension plateau (hit -> hit+1,
+     near-equal reach, no frozen hold); recovery: return to
+     guard (segment end). */
+  function frameForMove(name,segment,t,fd){
+    var r=segmentRange(name,segment),start=r[0],end=r[1];
+    var hit=start+(HIT_FRAME[name]==null?3:HIT_FRAME[name]);
+    if(hit>end)hit=end;
+    var plateau=Math.min(end,hit+1);
+    var su,ac,re;
+    if(fd&&fd.startup!=null){su=fd.startup;ac=fd.active||0;
+      re=fd.recovery||0;}
+    else if(fd&&fd.hitAt!=null){su=fd.hitAt;
+      ac=Math.max(0,(fd.hitEnd||fd.hitAt)-fd.hitAt);
+      re=Math.max(0,(fd.dur||fd.hitEnd||fd.hitAt)-(fd.hitEnd||fd.hitAt));}
+    else return frameForSegment(name,segment,0);
+    t=Math.max(0,t||0);
+    var f;
+    if(t<su)f=start+(su?t/su:1)*(hit-start);
+    else if(t<su+ac)f=hit+(ac?(t-su)/ac:1)*(plateau-hit);
+    else f=plateau+(re?clamp((t-su-ac)/re,0,1):1)*(end-plateau);
+    return Math.round(clamp(f,start,end));
+  }
+  function now(){return root.Date&&root.Date.now?root.Date.now():0;}
+  function status(name){
+    var e=cache[name];
+    if(!e)return 'idle';
+    if(e.img&&e.img.naturalWidth)return 'ready';
+    return e.failed?'failed':'loading';
+  }
+  /* v251 retry: fetch/decode failure retries twice (1s, then
+     3s); ready() stays false meanwhile so fallback art shows.
+     After the last retry failed=true. Only an EXPLICIT load()
+     or preload() at least 10s later may try again — draw()
+     calls ensure() non-explicitly every frame and must never
+     re-fetch a dead sheet on a timer. */
+  function attempt(name,entry,tries){
+    entry.failed=false;entry.state='loading';
     if(typeof root.fetch!=='function'||typeof root.Image!=='function'){
-      entry.failed=true;return entry;
+      entry.failed=true;entry.failedAt=now();return;
     }
-    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=230')
+    var fail=function(){
+      if(tries<2&&typeof root.setTimeout==='function'){
+        root.setTimeout(function(){attempt(name,entry,tries+1);},
+          tries===0?1000:3000);
+      }else{entry.failed=true;entry.failedAt=now();}
+    };
+    root.fetch('assets/kling-frames/'+name+'.webp.b64?v='+VER)
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
       .then(function(b64){
         var bin=root.atob(b64.replace(/\s+/g,''));
@@ -117,24 +189,73 @@
         var url=root.URL.createObjectURL(
           new root.Blob([bytes],{type:'image/webp'}));
         var img=new root.Image();
-        img.onload=function(){entry.img=img;};
-        img.onerror=function(){entry.failed=true;};
+        img.onload=function(){entry.img=img;entry.failed=false;
+          if(root.URL.revokeObjectURL)root.URL.revokeObjectURL(url);};
+        img.onerror=function(){
+          if(root.URL.revokeObjectURL)root.URL.revokeObjectURL(url);
+          fail();};
         img.src=url;
-      }).catch(function(){entry.failed=true;});
+      }).catch(fail);
+  }
+  function ensure(name,explicit){
+    if(!WIDTHS[name])return null;
+    var entry=cache[name];
+    if(entry){
+      if(explicit&&entry.failed&&now()-(entry.failedAt||0)>=10000)
+        attempt(name,entry,0);
+      return entry;
+    }
+    entry={img:null,failed:false,failedAt:0,state:'idle'};
+    cache[name]=entry;
+    attempt(name,entry,0);
     return entry;
   }
+  function load(name){return ensure(name,true);}
   function ready(name){
     var e=cache[name];
     return !!(e&&e.img&&e.img.naturalWidth);
   }
-  function preload(names){(names||[]).forEach(load);}
+  function preload(names){
+    (names||[]).forEach(function(n){ensure(n,true);});}
+  /* v251: the CURRENT fight preload list, wrapped — spec list
+     dropped hurt-down-getup/landing-roll/enforcer walks/
+     flow-punch and added npc-walk; keeping the real list. */
+  function preloadFight(gender){
+    var kg=(gender==='female'||gender==='runnerF')?'female':'male';
+    var list=[kg+'-punch',kg+'-kick',kg+'-block-parry',
+      kg+'-grab-throw',kg+'-takedown',kg+'-hurt-down-getup',
+      kg+'-landing-roll','enforcer1-punch-kick','enforcer1-hurt-broken',
+      'enforcer1-walk','enforcer1-flow-punch','enforcer2-punch-kick',
+      'enforcer2-hurt-broken','enforcer2-walk','agent-transform',
+      'agent-grab'];
+    if(kg==='male')list.push('male-hurt-reaction');
+    preload(list);
+    return list;
+  }
+  /* Resolves true when all named sheets are ready, false after
+     maxMs; never rejects. Callers start anyway either way. */
+  function whenReady(names,maxMs){
+    var P=root.Promise;
+    if(!P)return null;
+    names=names||[];
+    return new P(function(resolve){
+      var t0=now();
+      (function check(){
+        if(names.every(ready))return resolve(true);
+        if(now()-t0>=(maxMs||0))return resolve(false);
+        if(typeof root.setTimeout==='function')
+          root.setTimeout(check,50);
+        else resolve(false);
+      })();
+    });
+  }
   /* Draw one frame: feet at (x,y), standing height h, facing dir.
      anchorFrac: where the main character's feet sit across the
      cell (0.5 solo; staged two-character sheets anchor the actor
      left-of-center so the opponent lands on their real position).
      Returns false until decoded so callers keep fallback art. */
   function draw(g,name,frame,x,y,h,dir,anchorFrac){
-    var e=load(name);
+    var e=ensure(name,false);
     if(!e||!e.img||!e.img.naturalWidth)return false;
     var cw=WIDTHS[name],f=safeFrame(name,frame);
     var cols=COLS[name]||5,ch=HEIGHTS[name]||CELL_H;
@@ -143,12 +264,16 @@
     g.translate(x,y);
     g.scale((dir<0?-1:1)*sc,sc);
     g.drawImage(e.img,(f%cols)*cw,Math.floor(f/cols)*ch,cw,ch,
-      -cw*(anchorFrac==null?0.5:anchorFrac),-ch,cw,ch);
+      -cw*(anchorFrac==null?anchorFor(name):anchorFrac),-ch,cw,ch);
     g.restore();
     return true;
   }
   root.XtrixKling={load:load,ready:ready,preload:preload,draw:draw,
-    frameFor:frameFor,widths:WIDTHS,frames:FRAMES,cols:COLS,heights:HEIGHTS,scaleFor:scaleFor,safeFrame:safeFrame,remap:REMAP};
+    frameFor:frameFor,widths:WIDTHS,frames:FRAMES,cols:COLS,heights:HEIGHTS,scaleFor:scaleFor,safeFrame:safeFrame,remap:REMAP,
+    status:status,anchor:ANCHOR,anchorFor:anchorFor,segments:SEGMENTS,
+    hitFrame:HIT_FRAME,frameForSegment:frameForSegment,
+    frameForMove:frameForMove,preloadFight:preloadFight,
+    whenReady:whenReady,VER:VER};
   if(typeof module!=='undefined'&&module.exports)
     module.exports=root.XtrixKling;
 })(typeof window!=='undefined'?window:globalThis);
