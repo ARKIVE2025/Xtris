@@ -3316,3 +3316,25 @@ Not fixed until D.L. confirms.
   untouched.
 - Matched-tone sample prepared for D.L. verdict; Operator rewrite
   remains held in draft until D.L. picks the voice.
+
+## v254 — Operator G conversational voice (Luna, 20 Dec 2026)
+
+- D.L. approved draft v5 / sample G ("Perfect") and directed
+  update game. 46 per-line G clips recorded exact voice +
+  v5 tone processing, assets/voice/g*.mp3.b64, lazy-loaded,
+  exact-match TEXT in op-voice; G clips play at rate 1 (old
+  hard clips keep v229 rate). Code vision written/spoken
+  "Code", never spelled.
+- Conversational guide lines wired: phone events (dive,
+  Trace, camera, glitch, Agent, advice, hacked, escape,
+  lobby, codeLow, caught), Board 3 start/floor/drones/
+  matched/phone, Board 4 story + Agent/win beats, Board 5
+  panels + wave/ledge/final/freed beats, Chair arrive.
+  Remaining draft lines are clipped + exact-mapped for
+  their triggers. Guide ahead, feels code shift, never
+  omniscient; urgent shorter not louder.
+- Backend Groq prompt updated in repo to same register
+  (backend/operator/functions/lib/operator.js); deploy is
+  separate (--only functions:xtrixOperator), not done here.
+- Tests v254-operator-g-voice 102/102; syntax ok.
+- Phone verdict: G tone in game vs sample, line timing.

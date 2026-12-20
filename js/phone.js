@@ -11,30 +11,28 @@
 window.JackPhone=(function(){
   var queue=[],showing=null,timer=null,lastKey='',lastAt=0;
   var LINES={
-    diveStart:function(c){return c.runner==='runnerF'?
-      'Operator here. I watch the board, you run it. CODE vision is yours — C, or the CODE button.':
-      'Operator here. I stay outside and read the code. CODE vision loaded — C, or the CODE button.';},
-    adviceDecoy:function(){return 'He is closing. Throw the scrambler — it cuts your Trace and breaks his lock onto a false signal.';},
-    adviceHide:function(){return 'Door, right there. Get behind it and let him walk past you.';},
+    diveStart:function(){return "Alright, I'm in. Look like you belong up there, yeah? Code's already moving ahead of you.";},
+    adviceDecoy:function(){return "Scramble him. Mess up his lock and slip past.";},
+    adviceHide:function(){return 'Hide. Let him pass. Breathe quiet.';},
     adviceHeat:function(){return 'Ease off the sprint. Heat is cooking your Trace — walk a breath.';},
-    adviceTerminal:function(){return 'Terminal beside you. Hack it — it cuts your Trace and blinds security.';},
-    advicePhone:function(){return 'Stay with my voice. Ringing phone is the only real door. Run to it.';},
+    adviceTerminal:function(){return "Terminal'll cool your Trace. Worth the stop.";},
+    advicePhone:function(){return "Phone's ringing, that's us. Run — I'll keep talking you through it.";},
     floor:function(c){return 'Floor '+c.floorNo+'. '+c.floorName+'. Watch the people, not the walls.';},
     upload:function(c){return 'Hold still in the car. Uploading floor plan… done. Code vision topped up.';},
-    trace50:function(){return 'Trace is climbing. They know a signal is in the building.';},
-    trace75:function(){return 'Trace high. He can take anyone now. Break line of sight.';},
-    trace100:function(){return 'FOUND. Hide, scramble your Trace, or run. Do not stop to read this.';},
-    camera:function(){return 'Camera has you. Move out of the cone.';},
-    glitch:function(){return '— that one. He is coming through. MOVE.';},
-    agent:function(){return 'Agent on the floor. Escape phone is far left if you need out.';},
+    trace50:function(){return "You're getting noticed. Slow it down, blend in.";},
+    trace75:function(){return "Okay, that's not good — something's off near you. Out of sight, quick.";},
+    trace100:function(){return "Move. Now. Don't look back.";},
+    camera:function(){return "Camera's got you. Step out of that cone for me.";},
+    glitch:function(){return 'Wait — did you feel that? Something just changed in there. Keep walking.';},
+    agent:function(){return "He's here. Don't be a hero — phone, now.";},
     objective:function(c){return c.objective==='hack'?
       'Security is blind. Elevator, far right.':'Got it. Elevator, far right. Do not get touched.';},
-    hacked:function(){return 'Terminal burned. Trace cut. Keep going.';},
-    escape:function(){return 'Got you. Back up a floor. Breathe, then go again.';},
-    lobby:function(){return 'Phone is ringing. That is the only real door. RUN.';},
-    codeLow:function(){return 'Code vision drained. It recharges — your eyes until then.';},
+    hacked:function(){return "Got it. See? We're good at this. Keep moving.";},
+    escape:function(){return "Ow. Okay. Shake it off, you're back a floor. Again.";},
+    lobby:function(){return "He's between you and the door. Scramble, dash, don't stop.";},
+    codeLow:function(){return "You're fading on me. Stay low, find cover, let it settle.";},
     throwUpgrade:function(){return 'Capability yours. The Chair does not give both — watch what the one you chose does out there.';},
-    caught:function(){return 'Signal lost —';}
+    caught:function(){return "Ow. Okay. Shake it off, you're back a floor. Again.";}
   };
   function lineFor(event,ctx){
     var f=LINES[event];return f?f(ctx||{}):null;

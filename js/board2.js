@@ -362,8 +362,8 @@
     op.appendChild(el('span','','☎ OPERATOR'));
     op.appendChild(el('p','',message||(progress.cleared?
       'All four lights on. Now you know what you are looking at in there.':
-      'You made it out. Sit back. I will load the skills one at a time.')));
-    mid.appendChild(op);box.appendChild(mid);if(root.XtrixOpVoice)root.XtrixOpVoice.speakText(message||(progress.cleared?'All four lights on. Now you know what you are looking at in there.':'You made it out. Sit back. I will load the skills one at a time.'));
+      "Welcome back. Ship missed you. Pick a lesson, we've got rebuilding to do.")));
+    mid.appendChild(op);box.appendChild(mid);if(root.XtrixOpVoice)root.XtrixOpVoice.speakText(message||(progress.cleared?'All four lights on. Now you know what you are looking at in there.':"Welcome back. Ship missed you. Pick a lesson, we've got rebuilding to do."));
     var grid=el('div','b2-programs');
     var next=LEVELS.filter(function(L){return progress.done.indexOf(L.id)<0;})[0];
     var v=visit();

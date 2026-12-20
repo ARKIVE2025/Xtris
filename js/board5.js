@@ -17,9 +17,9 @@
   var doc=root.document;
   var PANELS=[
     {k:'ACT 5 — RETURN TO PG',img:'ship',
-     lines:['OPERATOR: The change is uploaded. Now we go home.',
+     lines:["OPERATOR: Pleasant Grove's counting on this. Roof to roof, don't look down.",
             'The ship turns for PG — Pleasant Grove. The place the freed built, deep under the noise.',
-            'OPERATOR: Rest while we travel. The Chair still has work for you.']},
+            'OPERATOR: Welcome back. Ship missed you. Pick a lesson, we\'ve got rebuilding to do.']},
     {k:'ON THE SHIP',img:'ship',
      lines:['OPERATOR: When we dock, sit in the Chair. I will load the fighting style — Xtrix Arts — and you will watch it work.',
             'Then a lesson. Then we jack straight back in — somebody is trapped on a roof, and the signal is fading.']}];

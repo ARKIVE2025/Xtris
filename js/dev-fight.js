@@ -2929,9 +2929,9 @@
       keys=keys.filter(function(k){return !!imgs[k];});
       if(!keys.length)return; /* never a blank opaque overlay */
       var lines=kind==='intro'?
-        ['OPERATOR: Reach the terminal. Write your first change. Upload it.',
-         'OPERATOR: They will come while it uploads. Hold your ground.']:
-        ['OPERATOR: The change is in. The system felt that.'];
+        ["OPERATOR: Write Access. Clock's running, enforcers know it. Hack the lines, I'll call trouble.",
+         "OPERATOR: Hold it... hold it... they're not happy about this. Keep going."]:
+        ["OPERATOR: That's all of them — phone's ringing. Run, I'll hold the line open."];
       var ov=el('div','df-story');ov.setAttribute('role','dialog');
       ov.style.cssText='position:absolute;inset:0;z-index:9;background:rgba(2,8,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center';
       var img=doc.createElement('img');img.alt='Board 4 story panel';
@@ -2939,7 +2939,7 @@
       var cap=el('p','',lines[0]);
       cap.style.cssText='color:#d6ffe0;font:600 16px Rajdhani,system-ui,sans-serif;margin:0';
       var nx=btn('df-btn df-main-btn','CONTINUE');
-      var i=0;img.src=imgs[keys[0]]||'';
+      var i=0;img.src=imgs[keys[0]]||'';if(root.XtrixOpVoice)XtrixOpVoice.speakText(lines[0].replace(/^OPERATOR: /,''),{urgent:true});
       nx.addEventListener('click',function(){
         i++;if(i<keys.length){img.src=imgs[keys[i]]||'';cap.textContent=lines[i]||'';}
         else{U.paused=false;ov.remove();}});
@@ -2975,6 +2975,12 @@
       /* v148 sampled impact replaces the synth thock on landed
          punch/kick only (whiffs stay silent); kick is the same
          crop pitched down/heavier in settings-sfx.js. */
+      if(root.XtrixOpVoice&&U.rooftop&&e.type==='clear')XtrixOpVoice.speak(U.S.wave>=5?'gB5Final':'gB5Wave',{urgent:true});
+      else if(root.XtrixOpVoice&&U.rooftop&&e.type==='ledge')XtrixOpVoice.speak('gB5Missed');
+      else if(root.XtrixOpVoice&&U.rooftop&&e.type==='phone')XtrixOpVoice.speak('gB5Final',{urgent:true});
+      else if(root.XtrixOpVoice&&U.rooftop&&e.type==='win')XtrixOpVoice.speak('gB5Freed',{urgent:true});
+      else if(root.XtrixOpVoice&&U.board4&&e.type==='agent')XtrixOpVoice.speak('gB4Timer',{urgent:true});
+      else if(root.XtrixOpVoice&&U.board4&&e.type==='win')XtrixOpVoice.speak('gB4All',{urgent:true});
       if(/^punch/.test(e.kind||''))sfx('punchHit');
       else if(e.kind==='kick'||e.kind==='jumpKick')sfx('kickHit');
       else if(sounds[e.type])sfx(sounds[e.type]);

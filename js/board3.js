@@ -665,12 +665,12 @@
          level hints. Old b3start voice clips say the old words,
          so start lines are text-card only until re-recorded. */
       u.phoneBody.textContent=key==='start'?
-        (run.floor.id===1?'Runner. Stop. Listen to the line. Two signals \u2014 not echoes. Two of them, wearing people in this hotel, closing from opposite sides. Whatever you came here to reconnect, reconnect it knowing both ends of this floor are hunting you. I will keep the line open. Move.':run.floor.id===4?'Roof exchange. Open sky, nowhere the system cannot see \u2014 so it sent eyes that fly. And the two signals followed you up. Finish it up here, Runner. I will hold the line until the phone rings.':'Two signals again. They learned the shape of you on the last floor \u2014 now they come from both ends at once. Stay between them, never between their hands. I am still on the line.'): 
-        key==='ring'?'All lines match. That phone is ringing — RUN.':
-        'Floor lines connected. Run to the end phone and ENTER to exit — Floor '+nextFloorNeeded()+' next, in order.';
+        (run.floor.id===1?"Bad news: two of them in this hotel. Good news: you've got me. Move.":run.floor.id===4?"Drones up here. Stay out of their cones, grates are your friend.":"Next floor. Lines are humming wrong up here — maintenance room's where we fix that."):
+        key==='ring'?"There it is. Phone. Go — don't stop to celebrate yet.":
+        "That's one. Hear that? Getting closer.";
       u.phone.classList.remove('hidden');
       if(run.voiceKey!==key+'-'+run.floor.id){run.voiceKey=key+'-'+run.floor.id;
-        if(window.XtrixOpVoice&&key!=='start')XtrixOpVoice.speak(key==='ring'?'b3ring':'b3patched',{urgent:key==='ring'});}
+        if(window.XtrixOpVoice)XtrixOpVoice.speak(key==='start'?(run.floor.id===1?'gB3Start':run.floor.id===4?'gB3Drones':'gB3Floor'):key==='ring'?'gB3Phone':'gB3Matched',{urgent:key==='ring'});}
     }
   }
 

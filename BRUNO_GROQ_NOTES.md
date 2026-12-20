@@ -3450,3 +3450,10 @@ Not wired into the game, no code/version change. Prepared a
 matched-tone sample (not a clone) for D.L. to judge against the
 earlier B/D samples; Operator rewrite still held in draft until
 D.L. picks the voice. Lock #1 untouched. - Luna
+
+## Luna 20 Dec 2026 — v254 Operator G voice landed
+D.L. picked sample G, approved draft v5, said update game.
+46 G clips + conversational guide text wired (phone/Board3/
+Board4 story+beats/Board5/Chair arrive), exact-match only,
+"Code" spoken as word. Backend prompt updated in repo,
+deploy separate. Lock #1 untouched. Phone verdict pending.
