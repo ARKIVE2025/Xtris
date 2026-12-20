@@ -811,7 +811,8 @@
     gx.drawImage(img,cx-w/2,bottom-h,w,h);
     return true;
   }
-  /* v232 (D.L.): new server models game-wide. 4 states from
+  /* v233 (D.L.: too tall): heights -20% game-wide, uniform
+     scale, width natural ratio. v232 models, 4 states from
      assets/server-sprites/server-data.js, same scale/baseline. */
   function drawServerSprite(state,cx,bottom,h,alpha){
     var set=window.XTRIX_SERVER_SPRITES,src=set&&set[state];
@@ -849,7 +850,7 @@
       gx.strokeStyle='#2e8b47';gx.lineWidth=3;
       for(var j=-2;j<=2;j++){gx.beginPath();gx.moveTo(0,-22);gx.quadraticCurveTo(j*7,-44,j*11,-56-Math.abs(j)*2);gx.stroke();}
     }else if(s.kind==='server'){
-      if(!drawServerSprite('normal',0,2,190)){
+      if(!drawServerSprite('normal',0,2,152)){
       gx.fillStyle='#141a16';gx.fillRect(-24,-96,48,96);gx.strokeStyle='#2f5a38';gx.strokeRect(-24,-96,48,96);
       for(var r=0;r<6;r++){gx.fillStyle=(Math.floor(t*2)+r)%3?'#1d7a38':'#46ff7a';gx.fillRect(-18,-88+r*15,5,5);gx.fillStyle='#223528';gx.fillRect(-9,-88+r*15,26,3);}}
     }else if(s.kind==='locker'){
@@ -878,7 +879,7 @@
       gx.beginPath();gx.moveTo(-34,-34);gx.quadraticCurveTo(0,-22,34,-34);gx.stroke();gx.lineWidth=1;
       gx.fillStyle='#c9a227';gx.fillRect(-36,-40,4,40);gx.fillRect(32,-40,4,40);
     }
-    if(s.searched){gx.fillStyle='rgba(0,0,0,.38)';if(s.kind==='server')gx.fillRect(-36,-190,72,192);else gx.fillRect(-32,-98,64,98);}
+    if(s.searched){gx.fillStyle='rgba(0,0,0,.38)';if(s.kind==='server')gx.fillRect(-29,-152,58,154);else gx.fillRect(-32,-98,64,98);}
     gx.restore();
     if(!s.searchable){}
     else if(s.searched){
@@ -1002,7 +1003,7 @@
       /* v232: background rack row = new server models, dimmed
          behind the gameplay layer (was code-drawn rack rows). */
       for(var rk=60;rk<WORLD;rk+=150){var rsx=rk-cam;if(rsx<-160||rsx>GW+40)continue;
-        if(!drawServerSprite('normal',rsx+59,FLOOR,FLOOR-44,.5)){
+        if(!drawServerSprite('normal',rsx+59,FLOOR,(FLOOR-44)*.8,.5)){
         gx.fillStyle='#0a1214';gx.fillRect(rsx,52,118,FLOOR-52);
         gx.strokeStyle='rgba(55,224,255,.28)';gx.lineWidth=1;gx.strokeRect(rsx,52,118,FLOOR-52);}}
       gx.strokeStyle='rgba(55,224,255,.35)';gx.lineWidth=3;
@@ -1108,7 +1109,7 @@
       var tx2=terms[ti].x-cam;if(tx2<-70||tx2>GW+70)continue;
       gx.save();gx.translate(tx2,FLOOR);
       gx.fillStyle='rgba(0,0,0,.4)';gx.beginPath();gx.ellipse(0,4,24,5,0,0,7);gx.fill();
-      if(!drawServerSprite(terms[ti].hacked?'hacked':(P.term===terms[ti]&&P.searchP>0?'core':'normal'),0,2,230)){
+      if(!drawServerSprite(terms[ti].hacked?'hacked':(P.term===terms[ti]&&P.searchP>0?'core':'normal'),0,2,184)){
       gx.fillStyle='#2c352e';gx.fillRect(-20,-40,40,6);gx.fillRect(-3,-34,6,34);
       gx.fillStyle='#0d1710';gx.fillRect(-17,-78,34,36);
       gx.strokeStyle=terms[ti].hacked?'#3a4a3e':'#46ff7a';gx.lineWidth=1;gx.strokeRect(-17,-78,34,36);
@@ -1117,7 +1118,7 @@
       else{gx.fillRect(-12,-72,24,3);gx.fillRect(-12,-65,16,3);gx.fillRect(-12,-58,20,3);}
       }
       gx.restore();
-      if(!terms[ti].hacked){gx.fillStyle='rgba(157,184,163,.85)';gx.font='10px monospace';gx.textAlign='center';gx.fillText('⚡',tx2,FLOOR-240);}
+      if(!terms[ti].hacked){gx.fillStyle='rgba(157,184,163,.85)';gx.font='10px monospace';gx.textAlign='center';gx.fillText('⚡',tx2,FLOOR-194);}
     }
     /* security cameras + sweeping cones */
     for(var cmi=0;cmi<LV.cameras.length;cmi++){

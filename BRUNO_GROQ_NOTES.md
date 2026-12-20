@@ -3034,3 +3034,15 @@ v232, test 26/26, D.L. phone verdict decides.
 - Use **Luna** going forward in notes, reports, and coordination.
 - Historical Bruno references and the filename `BRUNO_GROQ_NOTES.md` stay unchanged.
 - Notes only; no code or version change.
+
+---
+
+## Dec 20, 2026 — Cliff — v233 server height (Luna check)
+
+D.L.: v232 servers too large in height. v233 shrinks
+heights ~20% game-wide uniform scale no squash: Board 4
+316->255 (just above Runner 234), Board 1 230->184 /
+190->152 / bg row x0.8, Board 3 240->192. Labels above
+new tops, spread/pathing kept. Luna: check/improve,
+report checked/changed/left alone. Tests 13/13, mock
+inspected, D.L. phone verdict decides.

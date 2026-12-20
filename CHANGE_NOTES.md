@@ -2867,3 +2867,18 @@ Not fixed until D.L. confirms.
 - Use **Luna** going forward in notes, reports, and coordination.
 - Historical Bruno references and the filename `BRUNO_GROQ_NOTES.md` stay unchanged.
 - Notes only; no code or version change.
+
+---
+
+## Dec 20, 2026 — Cliff — v233 server height shrink
+
+- D.L. phone verdict v232: servers too large, in height.
+- Heights -20% game-wide, uniform scale, width follows
+  natural ratio (no squash): Board 4 rack 316 -> 255 (just
+  above Runner 234 head), Board 1 terminal 230 -> 184,
+  server prop 190 -> 152, Servers bg row x0.8, Board 3
+  terminal 240 -> 192. Bases stay on floor line; labels/
+  progress/⚡ moved down above new tops.
+- v231 spread/pathing and v225-v232 preserved. Mock
+  inspected game size. Tests v233-server-height 13/13.
+- Phone verdict required; not fixed until D.L. confirms.
