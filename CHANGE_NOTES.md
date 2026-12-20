@@ -3559,3 +3559,15 @@ Not fixed until D.L. confirms.
   only, never precached; shell paints CSS fallback if it fails.
 - Sandbox/locks/storyline HOLD untouched. Markers v261 together.
   Tests v261 29/29.
+
+## v262 — Modal darkened + dynamic mission text (Luna, 20 Dec 2026)
+- D.L.: background darkened so UI shows; copied mock text
+  replaced with game logic/mission text.
+- Background art brightness .42 + shade overlay, card art
+  .68, panels more opaque, rain dimmed.
+- Luna line, status strip, card diagnosis and loop text now
+  derive from save progress (boards clear / next live
+  mission), selected mode, picked fragments, loop/submit
+  state and pending submissions. No mock lines remain.
+- Sandbox/locks/storyline HOLD untouched. Markers v262.
+  Tests v262 16/16.

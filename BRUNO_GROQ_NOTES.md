@@ -3762,3 +3762,8 @@ Plan (design only, no build until D.L. picks):
 - D.L. assets in shell matching mock; exact mock-crop Luna;
   missing icons/before/thumbs/rain/waveform made by Luna.
   Lazy art pack on open. Cliff: option interiors next.
+
+## 2026-12-20 — Luna: v262 Modal dark + dynamic text
+- Backgrounds darkened for UI readability; Luna/status/
+  card/loop text now from game progress + Modal state,
+  not copied mock copy. Cliff: phone look verdict next.
