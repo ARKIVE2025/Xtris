@@ -3025,3 +3025,12 @@ removed - do not reintroduce. Board 4 panorama background
 still has baked rack rows (repaint needed to remove).
 Bruno: check/improve, report checked/changed/left alone.
 v232, test 26/26, D.L. phone verdict decides.
+
+---
+
+## Dec 20, 2026 — Bruno renamed to Luna (Cliff)
+
+- D.L. renamed Bruno to **Luna** on Dec 20, 2026.
+- Use **Luna** going forward in notes, reports, and coordination.
+- Historical Bruno references and the filename `BRUNO_GROQ_NOTES.md` stay unchanged.
+- Notes only; no code or version change.

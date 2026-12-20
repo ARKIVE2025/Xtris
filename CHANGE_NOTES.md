@@ -2858,3 +2858,12 @@ Not fixed until D.L. confirms.
 - Phone verdict required: rack size/base/labels Board 4,
   terminals Boards 1/3, states read at phone size.
   Not fixed until D.L. confirms.
+
+---
+
+## Dec 20, 2026 — Bruno renamed to Luna (Cliff)
+
+- D.L. renamed Bruno to **Luna** on Dec 20, 2026.
+- Use **Luna** going forward in notes, reports, and coordination.
+- Historical Bruno references and the filename `BRUNO_GROQ_NOTES.md` stay unchanged.
+- Notes only; no code or version change.
