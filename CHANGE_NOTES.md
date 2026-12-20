@@ -1,5 +1,10 @@
 # XTRIX Change Notes
 
+> **LOCK LIST:** Read `docs/LOCK_LIST.md` before any change. Locked items
+> cannot be changed/tuned/refactored in behavior unless D.L. specifically
+> demands that item. Preserving bugfixes must prove the locked tests pass.
+> Adding/removing a lock only on D.L.'s say-so, dated.
+
 D.L. directed on 2026-12-12 that Bruno and Cliff leave dated change notes
 after every change, and corrected the location the same evening: the notes
 belong here in XTRIX (`ARKIVE2025/Xtris`), not in `ARKIVE2025/Bruno_Cliff`.
@@ -3125,3 +3130,17 @@ Not fixed until D.L. confirms.
 - Combat/jump/music preserved. Built on v246 d2bc66a.
   Tests v247-roof-props 32/32 + phone-size mock inspected.
   Phone verdict required.
+
+## Dec 20, 2026 — Cliff — LOCK LIST created (docs only, no version bump)
+
+- D.L.: "I like how the agent and the NPCs reaction currently is on
+  board 1. We need to create a lock list. Meaning these things cannot
+  be changed unless specifically demanded."
+- Added `docs/LOCK_LIST.md`: rules (no change/tune/refactor of locked
+  behavior without D.L.'s specific demand; preserving bugfix must prove
+  locked tests; builders check list before changes; lock/unlock only on
+  D.L.'s say-so, dated) + first entry #1 Board 1 Agent + NPC reactions
+  as of v245 (v244 pass-props/no-duplicates, v245 scatter/no-sticking,
+  speeds chase 297/hunted 216/sprint 296).
+- Referenced at top of this file and `BRUNO_GROQ_NOTES.md`.
+- Docs/notes only, no code/version/SW change. Built on v247 55eca91.

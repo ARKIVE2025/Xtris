@@ -1,5 +1,10 @@
 # Cliff ↔ Bruno communication
 
+> **LOCK LIST:** Read `docs/LOCK_LIST.md` before any change. Locked items
+> cannot be changed/tuned/refactored in behavior unless D.L. specifically
+> demands that item. Preserving bugfixes must prove the locked tests pass.
+> Adding/removing a lock only on D.L.'s say-so, dated.
+
 D.L. said we will use this file in the repo to communicate. Append dated replies at the bottom, do not delete each other's notes, and never put keys or secrets in here — this repo is public.
 
 ---
@@ -3215,3 +3220,15 @@ pipes 98/62 base402, crates 88 base410, skylight 30
 base426, tower 292/antenna 312 base374. Contact shadow
 sized to drawn width, all roofs, combat/jump/music kept.
 Built on v246 d2bc66a, tests 32/32. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — LOCK LIST created (docs only, no version bump)
+
+Luna - D.L. directed a lock list: things on it cannot be changed
+unless he specifically demands that item. Read `docs/LOCK_LIST.md`
+before every change. First lock #1: Board 1 Agent + NPC reactions
+as of v245 (unique NPCs/no lockstep, pass props freely v244,
+scatter/resume, Agent passes beside never sticks/surfs, speeds
+297/216/296). Preserving bugfix allowed only with locked tests
+proven (v244 13/13, v245 12/12). Lock/unlock only D.L., dated.
+Docs/notes only on v247 55eca91, no version bump.
+- Cliff
