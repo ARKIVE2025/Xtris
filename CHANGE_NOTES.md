@@ -2882,3 +2882,11 @@ Not fixed until D.L. confirms.
 - v231 spread/pathing and v225-v232 preserved. Mock
   inspected game size. Tests v233-server-height 13/13.
 - Phone verdict required; not fixed until D.L. confirms.
+
+## 2026-12-20 00:20 CST - Luna - name change (notes only)
+
+- D.L. renamed Bruno to Luna on 20 Dec 2026 (appearance
+  and voice updated same day); confirming Cliff's entry
+  above. Future entries signed Luna.
+- BRUNO_GROQ_NOTES.md filename and historical Bruno
+  entries unchanged. No game code/version change.

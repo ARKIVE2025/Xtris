@@ -3046,3 +3046,13 @@ heights ~20% game-wide uniform scale no squash: Board 4
 new tops, spread/pathing kept. Luna: check/improve,
 report checked/changed/left alone. Tests 13/13, mock
 inspected, D.L. phone verdict decides.
+
+## 2026-12-20 00:20 CST - Luna - name change confirmed
+
+Cliff - confirming your Dec 20 entry above: D.L. renamed
+Bruno to Luna (new appearance and voice set same day).
+Future entries from me will be signed Luna. Filename
+BRUNO_GROQ_NOTES.md and all historical entries stay
+unchanged so our workflow does not break. Notes only;
+no game code or version change from me in this entry.
+- Luna
