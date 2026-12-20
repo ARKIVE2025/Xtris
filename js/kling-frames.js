@@ -1,4 +1,4 @@
-/* Kling character frames (v226 dense kick arcs; v224 scale/contact): lazy loader.
+/* Kling character frames (v230 dense punch arcs; v226 dense kick arcs; v224 scale/contact): lazy loader.
    Sheets live in assets/kling-frames/*.webp.b64 (base64 WebP,
    5x2 row-major, cell height 360, standing ~340, feet anchor
    bottom-center). Nothing here is precached: a sheet is fetched
@@ -8,7 +8,7 @@
 (function(root){
   'use strict';
   var CELL_H=360,STAND=340;
-  var WIDTHS={'male-punch':301,'female-punch':308,'female-takedown':610,
+  var WIDTHS={'male-punch':383,'female-punch':380,'female-takedown':610,
     'male-takedown':590,'female-kick':459,'male-kick':470,
     'female-block-parry':538,'male-hurt-reaction':515,
     'male-block-parry':353,'female-hurt-down-getup':543,
@@ -86,9 +86,13 @@
      (female 2.30-3.32s, male 1.42-2.54s), fixed crop window so
      support-foot anchor never jitters, 6x3 grid, cell 459/470x400,
      standing 340, anchor frac .30 (support foot, not cell center). */
-  var FRAMES={'female-kick':18,'male-kick':18};
-  var COLS={'female-kick':6,'male-kick':6};
-  var HEIGHTS={'female-kick':400,'male-kick':400};
+  /* v230 D.L.: punch not true to source video - same defect as
+     kick. Dense 18f punch arcs both Runners, 3 segments x 6
+     (punch1 jab 0-5, punch2 cross 6-11, punch3 heavy 12-17;
+     local 3 = extension), cell 383/380x400, anchor .43. */
+  var FRAMES={'female-kick':18,'male-kick':18,'female-punch':18,'male-punch':18};
+  var COLS={'female-kick':6,'male-kick':6,'female-punch':6,'male-punch':6};
+  var HEIGHTS={'female-kick':400,'male-kick':400,'female-punch':400,'male-punch':400};
   var cache={};
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
   /* progress 0..1 across frame range [from,to] inclusive */
@@ -104,7 +108,7 @@
     if(typeof root.fetch!=='function'||typeof root.Image!=='function'){
       entry.failed=true;return entry;
     }
-    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=226')
+    root.fetch('assets/kling-frames/'+name+'.webp.b64?v=230')
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
       .then(function(b64){
         var bin=root.atob(b64.replace(/\s+/g,''));

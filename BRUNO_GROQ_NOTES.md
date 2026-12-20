@@ -2961,3 +2961,19 @@ silent until re-recorded). Bruno: check/improve, report
 checked/changed/left alone. Re-record list: comic1/2/7,
 Act3, diveStart F/M, trace100, advice lines. D.L. phone
 verdict required, not fixed until he confirms.
+
+## 2026-12-19 23:38 CST - Cliff - v230 phantom/decoy/lowkick/punch (Bruno check)
+D.L. videos: frozen duplicate Runner group, ghost duplicate,
+decoy never releases, hack completes under attack, punch not
+true to video, low kick vs grounded NPCs. Root cause decoy:
+timer only ticked on arrival + separation equilibrium at one
+noise point = permanent hold. v230: finite decoy hold ticking
+always + offset slots + release; staged sheets gated on
+suppressed target + orphan cleanup (one Runner always); ghost
+body streak/invuln blink removed; hack freeze/interrupt/lockout
+under attack; low sweep vs downed/kneeling (takedown priority
+kept); dense 18f punch arcs jab/cross/heavy extension at
+hitAt anchor .43. Bruno: check/improve, report
+checked/changed/left alone. Do not reintroduce arrival-only
+decoy timers, ungated staged sheets, or body afterimages.
+v230, test 24/24, D.L. phone verdict decides.

@@ -2737,3 +2737,30 @@ Phone verdict required: Board 1 stealth tone/music level,
 chase lift, voice hardness, Board 4/5 level match.
 Not fixed until D.L. confirms. New music/voice generation
 still needed for reworded lines + a true stealth/chase score.
+
+## 2026-12-19 23:38 CST - Cliff - v230 phantom Runner / decoy / low kick / punch
+D.L. Board 4 videos: duplicate/phantom Runner frozen group,
+translucent ghost duplicate, decoy holds enforcers and never
+releases, LINES hack completes under attack, punch animation
+not true to source video, low kick needed vs grounded NPCs.
+Causes/fixes: decoyT only ticked on arrival and v225 separation
+kept two enforcers from arriving at one noise point (simulated:
+decoyT frozen 2.42 forever) - finite hold now starts at pulse,
+ticks always, per-enforcer offset slots, releases to AI.
+Staged two-character sheets gated on suppressed target present
+(stagedOk/stagedPlayerOk) + orphan held/holding cleanup every
+substep: exactly one Runner drawn. Ghost dash body streak and
+invuln alpha blink removed (speed lines / ring only), hit flash
+subtle. Hack freezes under committed attack, hit interrupts
+with progress drop + 1.6s lockout. Low kick: downed/kneeling
+BROKEN/getup in kick reach triggers low sweep ground hit
+(punch input too), BROKEN takedown priority kept, standing
+high kick unchanged. Punch dense arcs both Runners like v226
+kick: 18f, 3 segments (jab/cross/heavy), extension at hitAt,
+anchor .43, lazy-load. Preserved v225 fight, v226 kick, v227
+entry, v229 audio, enforcer size/legs, grab!=takedown, FLOW.
+Version/SW/queries v230. Test v230-staged-decoy 24/24;
+v225 suite 21/23 stale version asserts only.
+Phone verdict required: no phantom/ghost, decoy releases,
+hack under attack, low kick vs downed, punch smoothness.
+Not fixed until D.L. confirms.

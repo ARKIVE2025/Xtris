@@ -2,24 +2,24 @@
  "male-punch": {
   "file": "male-punch.webp.b64",
   "encoding": "base64 WebP sprite sheet; decode before use",
-  "frames": 10,
-  "grid": "5x2 row-major",
-  "cellWidth": 301,
-  "cellHeight": 360,
-  "anchor": "bottom-center of each cell (feet)",
+  "frames": 18,
+  "grid": "6x3 row-major",
+  "cellWidth": 383,
+  "cellHeight": 400,
+  "anchor": "bottom, hip/stance center at 0.43 cell width (fixed crop, no jitter)",
   "standingHeightPx": 340,
-  "note": ""
+  "note": "v230 dense punch arc: 0-5 punch1 jab, 6-11 punch2 cross, 12-17 punch3 heavy; local 3 = extension."
  },
  "female-punch": {
   "file": "female-punch.webp.b64",
   "encoding": "base64 WebP sprite sheet; decode before use",
-  "frames": 10,
-  "grid": "5x2 row-major",
-  "cellWidth": 308,
-  "cellHeight": 360,
-  "anchor": "bottom-center of each cell (feet)",
+  "frames": 18,
+  "grid": "6x3 row-major",
+  "cellWidth": 380,
+  "cellHeight": 400,
+  "anchor": "bottom, hip/stance center at 0.43 cell width (fixed crop, no jitter)",
   "standingHeightPx": 340,
-  "note": ""
+  "note": "v230 dense punch arc: 0-5 punch1 jab, 6-11 punch2 cross, 12-17 punch3 heavy; local 3 = extension."
  },
  "female-takedown": {
   "file": "female-takedown.webp.b64",

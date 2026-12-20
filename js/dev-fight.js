@@ -404,7 +404,7 @@
     S.mode='board4';S.wave=0;
     S.player.x=240;S.player.y=438;
     S.board4={timer:BOARD4.time,bonusAdded:0,phase:'hack',hacked:0,hacking:false,
-      hackId:-1,spawnT:0,agentIn:false,
+      hackId:-1,spawnT:0,agentIn:false,hackLockT:0,
       phone:{x:BOARD4.phoneX,y:BOARD4.phoneY,ringing:false},
       decoys:DECOY.count,decoyProj:null,decoyNoise:null,
       throwPlus:opts&&opts.throwPlus!==undefined?!!opts.throwPlus:
@@ -695,6 +695,23 @@
     }
     return true;
   }
+  /* v230 D.L. phantom Runner: staged two-character sheets must
+     never outlive their action. Orphan held/holding states
+     (interruption, Agent arrival, target gone) clean up here
+     every substep so exactly one Runner is ever drawn. */
+  function cleanupStaged(S){
+    var p=S.player;
+    if(p.mode==='holding'){
+      var e=enemyById(S,p.heldId);
+      if(!e||e.mode!=='held'){p.heldId=null;p.holdT=0;p.mode='free';}
+    }
+    S.enemies.forEach(function(e){
+      if(e.mode==='held'&&p.heldId!==e.id){
+        e.mode='chase';e.z=0;e.cooldown=Math.max(e.cooldown,.6);}
+      if(e.mode==='decoy'&&!(S.board4&&S.board4.decoyNoise)){
+        e.mode='chase';e.decoyT=null;}
+    });
+  }
   function releaseHeld(S,cooldown){
     var e=enemyById(S,S.player.heldId);
     if(e&&e.mode==='held'){
@@ -702,11 +719,22 @@
     }
     S.player.heldId=null;S.player.holdT=0;
   }
+  /* v230 D.L.: LINES hack completed while an enforcer attacked
+     at the terminal. Any landed/blocked hit interrupts, drops
+     progress, and locks re-hack briefly. */
+  function interruptHack(S){
+    var b=S.board4;if(!b)return;
+    if(b.hacking&&b.hackId>=0&&b.lines[b.hackId])
+      b.lines[b.hackId].progress=
+        Math.max(0,b.lines[b.hackId].progress-.35);
+    b.hacking=false;b.hackLockT=Math.max(b.hackLockT||0,1.6);
+  }
   function damagePlayer(S,dmg,fromX,knockdown,attacker){
     var p=S.player;
     if(S.status!=='fighting'||p.invuln>0||p.mode==='down'||
       p.mode==='getup')return false;
     var dir=p.x>=fromX?1:-1;
+    if(S.board4)interruptHack(S);
     var tell=attacker?attacker.tell:null; /* v225 tells all fight boards */
     if(tell==='GRAB'&&p.blocking){
       S.banner='GRAB — BLOCK WON\'T STOP IT. DASH TO AVOID';
@@ -752,7 +780,7 @@
       }
       return true;
     }
-    if(S.board4)S.board4.hacking=false; /* hit interrupts the hack */
+    if(S.board4)interruptHack(S); /* hit interrupts the hack */
     p.hp=Math.max(0,p.hp-dmg);p.combo=0;p.comboT=0;p.attack=null;
     p.buffer=null;p.blocking=false;
     /* taking a hit breaks the combo chain and feeds focus - you
@@ -872,7 +900,12 @@
           S.enemies.forEach(function(e){
           if(e.mode==='chase'||e.mode==='windup'||
               e.mode==='attack'||e.mode==='recover'){
-            e.mode='decoy';e.attackName=null;e.decoyT=null;
+            e.mode='decoy';e.attackName=null;
+            /* v230 D.L.: decoy held them forever - decoyT only
+               ticked on arrival and v225 separation kept two
+               enforcers from ever arriving. Finite hold starts
+               at the pulse and ticks wherever they are. */
+            e.decoyT=b.throwPlus?DECOY.trap:DECOY.look;
             /* Scramble pulse (D.L. Dec 19): technical weapon - it
                jams their targeting and builds enforcer structure
                (basic 18 / THROW+ 30). Agent lock breaks onto the
@@ -1148,25 +1181,29 @@
       /* FLOW: a strike near a BROKEN enforcer is the takedown */
       if(S.flow&&!(opts&&opts.auto)&&brokenInReach(S))return doTakedown(S);
       flowSwitch(S);
-      /* DOWN PUMMEL: if a downed enemy is in reach, a grounded
-         normal becomes a stomp instead of whiffing over them. */
+      /* v230 D.L.: NPC on the ground = LOW KICK animation aimed
+         at ground level, not a high kick over them. Downed /
+         kneeling-BROKEN / getup-low in kick reach triggers the
+         low sweep (punch input too); BROKEN takedown above keeps
+         priority when FLOW takedown is available. */
       var downed=null;
       if(!p.blocking){
         for(var i=0;i<S.enemies.length;i++){
           var e=S.enemies[i];
-          if(e.mode!=='down')continue;
+          if(e.mode!=='down'&&e.mode!=='broken'&&
+             e.mode!=='getup')continue;
           var dx=(e.x-p.x)*p.face,dy=Math.abs(e.y-p.y);
-          if(dx<-10||dx>72||dy>30)continue;
+          if(dx<-10||dx>102||dy>34)continue;
           downed=e;break;
         }
       }
       if(downed){
-        var stomp={t:0,hitIds:{},name:'stomp',pose:'kick',combo:0,
-          dur:STOMP.dur,hitAt:STOMP.hitAt,hitEnd:STOMP.hitEnd,
-          cancelAt:STOMP.dur,
-          dmg:name==='kick'?STOMP.dmgKick:STOMP.dmgPunch,sound:name,
-          range:74,lane:30,knockback:STOMP.knockback,lunge:0,
-          stun:STOMP.stun,downPummel:true,heavy:true};
+        var stomp={t:0,hitIds:{},name:'lowKick',pose:'sweep',combo:0,
+          dur:.46,hitAt:.14,hitEnd:.30,
+          cancelAt:.46,
+          dmg:name==='kick'?STOMP.dmgKick:STOMP.dmgPunch,sound:'kick',
+          range:104,lane:34,knockback:STOMP.knockback,lunge:26,
+          stun:STOMP.stun,downPummel:true,heavy:true,lowKick:true};
         p.combo=0;p.comboT=0;
         return startAttack(S,stomp);
       }
@@ -1253,7 +1290,8 @@
     S.enemies.forEach(function(e){
       if(a.hitIds[e.id])return;
       if(a.downPummel){
-        if(e.mode!=='down')return;
+        if(e.mode!=='down'&&e.mode!=='broken'&&
+           e.mode!=='getup')return;
       }else{
         if(!vulnerable(e))return;
         if(e.z>20&&!(a.air||a.juggle))return;
@@ -1322,7 +1360,7 @@
     var my=(typeof input.my==='number')?clamp(input.my,-1,1):
       (input.down?1:0)-(input.up?1:0);
     if(p.mode==='free'){
-      if(S.board4&&input.hack&&!input.block&&
+      if(S.board4&&input.hack&&!input.block&&!(S.board4.hackLockT>0)&&
         Math.abs(mx)<.1&&Math.abs(my)<.1&&
         S.board4.phase==='hack'){
         var align=hackAlignment(S);
@@ -1330,7 +1368,14 @@
         if(line){
           S.board4.hacking=true;S.board4.hackId=line.id;
           p.face=line.x>=p.x?1:-1;p.blocking=false;
-          line.progress=Math.min(1,line.progress+dt/BOARD4.hackDur);
+          /* v230: hack cannot finish under a committed attack -
+             progress freezes while an enforcer winds up/strikes
+             in range; clear them or scramble first. */
+          var threatened=S.enemies.some(function(e){
+            return (e.mode==='windup'||e.mode==='attack')&&
+              Math.abs(e.x-p.x)<170&&Math.abs(e.y-p.y)<60;});
+          if(!threatened)
+            line.progress=Math.min(1,line.progress+dt/BOARD4.hackDur);
           if(line.progress>=1&&!line.done){
             line.done=true;S.board4.hacked++;S.board4.hacking=false;
             ev(S,'hack',line.x,line.y-120);
@@ -1609,25 +1654,28 @@
     }
     if(e.mode==='decoy'){
       var nz=S.board4&&S.board4.decoyNoise;
-      if(!nz){e.mode='chase';}
+      if(!nz){e.mode='chase';e.decoyT=null;}
       else{
+        /* v230: hold timer always ticks; each enforcer takes an
+           offset slot around the noise so separation cannot
+           deadlock arrival; release to normal AI at zero. */
+        if(e.decoyT==null)e.decoyT=S.board4.throwPlus?
+          DECOY.trap:DECOY.look;
+        e.decoyT-=dt;
+        if(e.decoyT<=0){e.mode='chase';e.decoyT=null;
+          e.cooldown=Math.max(e.cooldown,.6);return;}
+        var slot=(e.id%4),tx2=nz.x+(slot-1.5)*52,
+          ty2=clamp(nz.y+((slot%2)?26:-26),ARENA.minY,ARENA.maxY);
         e.face=nz.x>=e.x?1:-1;
         var dsp=e.kind==='agent'?305:152,dspY=e.kind==='agent'?195:102;
-        var ddx=nz.x-e.x,ddy=nz.y-e.y;
-        if(Math.abs(ddx)>26||Math.abs(ddy)>18){
+        var ddx=tx2-e.x,ddy=ty2-e.y;
+        if(Math.abs(ddx)>10||Math.abs(ddy)>8){
           if(Math.abs(ddx)>4){e.x+=clamp(ddx,-dsp*dt,dsp*dt);
             e.moving=true;}
           if(Math.abs(ddy)>3){e.y+=clamp(ddy,-dspY*dt,dspY*dt);
             e.moving=true;}
           e.x=clamp(e.x,bMin(S),bMax(S));
           e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
-        }else{
-          /* at the false signal: basic jam 2.7s, THROW+ feedback loop 6.0s (v154) */
-          if(e.decoyT==null)e.decoyT=S.board4.throwPlus?
-            DECOY.trap:DECOY.look;
-          e.decoyT-=dt;
-          if(e.decoyT<=0){e.mode='chase';e.decoyT=null;
-            e.cooldown=Math.max(e.cooldown,.6);}
         }
       }
       return;
@@ -1788,6 +1836,7 @@
     S.enemies.forEach(function(e){e.flowPoseT=Math.max(0,(e.flowPoseT||0)-dt);});
     var kdBefore=S.knockdowns;
     input=autoControl(S,dt,input);
+    cleanupStaged(S);
     updatePlayer(S,dt,input);
     updateProps(S,dt);
     if(arenaOnly(S)){
@@ -1801,6 +1850,7 @@
     if(S.board4)updateDecoy(S,dt);
     if(S.board4){
       var b=S.board4;
+      b.hackLockT=Math.max(0,(b.hackLockT||0)-dt);
       if(b.phase==='hack'){
         b.timer-=dt;
         if(b.timer<=0){b.timer=0;spawnAgent(S);}
@@ -3289,6 +3339,18 @@
     var f=pr<.32?pr/.32*8:pr<.60?8+(pr-.32)/.28*3:11+(pr-.60)/.40*6;
     return Math.round(f);
   }
+  /* v230 dense punch: segment by combo step, extension (local
+     3) lands exactly at hitAt, follow at hitEnd, recover at end. */
+  function punchFrameFor(pr,at){
+    pr=clamp(pr||0,0,1);
+    var seg=at&&(at.name==='punch3'||at.name==='heavyPunch')?12:
+      at&&(at.name==='punch2'||at.name==='elbow')?6:0;
+    var hit=at&&at.dur?at.hitAt/at.dur:.3,
+        end=at&&at.dur?at.hitEnd/at.dur:.67;
+    var local=pr<hit?pr/hit*3:pr<end?3+(pr-hit)/(end-hit):
+      4+(pr-end)/Math.max(.01,1-end);
+    return seg+Math.round(clamp(local,0,5));
+  }
   function klingFor(S,o,isPlayer){
     if(!root.XtrixKling)return null;
     var K=root.XtrixKling,ff=K.frameFor;
@@ -3301,9 +3363,14 @@
           frame:ff(o.mode==='throw'?1-o.t/.36:.45)};
       if(o.mode==='attack'&&o.attack){
         var pr=o.attack.dur?(o.attack.t||0)/o.attack.dur:0;
+        if(o.pose==='sweep'&&o.attack.lowKick)
+          /* low arc segment + crouch in drawFighter: contact at
+             downed body height, distinct from standing high kick */
+          return {name:g+'-kick',anchor:.30,lowKick:true,
+            frame:2+Math.round(clamp(pr,0,1)*5)};
         if(o.pose==='kick'||o.pose==='sweep'||o.pose==='jumpKick')
           return {name:g+'-kick',frame:kickFrameFor(pr),anchor:.30};
-        return {name:g+'-punch',frame:ff(pr),anchor:.5};
+        return {name:g+'-punch',frame:punchFrameFor(pr,o.attack),anchor:.43};
       }
       if(o.flowPose==='parry'&&o.flowPoseT>0)
         return g==='female'
@@ -3431,16 +3498,20 @@
     var bob=0;
     if(!U.reduced&&o.moving)bob=Math.abs(Math.sin(o.x*.055+o.y*.01))*5;
     else if(!U.reduced&&o.pose==='idle')bob=Math.sin(S.time*2.4+o.x)*1.6;
-    if(isPlayer&&o.invuln>0&&o.mode!=='down'&&!U.reduced&&
-      Math.floor(S.time*13)%2)g.globalAlpha*=.55;
+    /* v230: invuln reads as a ring, never a translucent body */
     /* v206 Kling action frames take precedence when decoded;
        until then (or on failure) existing art below is untouched. */
     if(!isPlayer&&o.hitFlashT>0&&!U.reduced){
-      g.save();g.fillStyle='rgba(255,255,255,.34)';
-      g.beginPath();g.ellipse(o.x,vy-o.z-h*.52,44*ds,h*.52,0,0,7);
+      g.save();g.fillStyle='rgba(255,255,255,.14)';
+      g.beginPath();g.ellipse(o.x,vy-o.z-h*.52,26*ds,h*.46,0,0,7);
       g.fill();g.restore();
     }
     var kf=klingFor(S,o,isPlayer);
+    /* v230: staged sheet contains a second Runner - draw it only
+       when its opponent is present and suppressed, else fall
+       back to single-body art. Exactly one Runner, always. */
+    if(kf&&kf.staged&&!U.stagedOk)kf=null;
+    if(kf&&kf.stagedPlayer&&!U.stagedPlayerOk)kf=null;
     if(kf&&root.XtrixKling.ready(kf.name)){
       g.save();
       g.shadowColor=isPlayer?'rgba(70,255,170,.35)':'rgba(255,90,70,.30)';
@@ -3459,7 +3530,7 @@
       g.translate(o.x+kp.x*o.face,
         vy-o.z-Math.abs(Math.sin(kp.rot))*h*.38);
       g.rotate(kp.rot*o.face);
-      g.scale(1,kp.scaleY);
+      g.scale(1,kp.scaleY*(kf.lowKick?.80:1));
       var kd=root.XtrixKling.draw(g,kf.name,kf.frame,
         0,0,h*((isPlayer&&(o.mode==='down'||o.mode==='dead'))?.85:1),
         o.face,kf.anchor);
@@ -3546,15 +3617,16 @@
         img.naturalWidth*sc,img.naturalHeight*sc);
       g.shadowBlur=0;
     }else drawHologram(g,o,h,isPlayer?'#46ff7a':'#ff8a70');
-    /* a Runner mid-dash gets a forward motion streak; a burst gets
-       a radial flash - both reuse existing art poses. */
+    /* v230 D.L. ghost duplicate: dash trail is speed lines only,
+       never a second translucent Runner body. */
     if(isPlayer&&!U.reduced&&o.mode==='dash'){
-      g.globalAlpha=.35;g.shadowColor='rgba(70,255,170,.8)';
-      g.shadowBlur=18;
-      if(img&&img.complete)g.drawImage(img,
-        -art.entry.ax*sc-22,-art.entry.ay*sc,
-        img.naturalWidth*sc,img.naturalHeight*sc);
-      g.globalAlpha=1;g.shadowBlur=0;
+      g.save();g.strokeStyle='rgba(70,255,170,.55)';g.lineWidth=3;
+      g.lineCap='round';
+      for(var dl=0;dl<3;dl++){
+        var dy2=vy-o.z-h*(.35+dl*.22);
+        g.beginPath();g.moveTo(-o.face*18,dy2);
+        g.lineTo(-o.face*(58+dl*14),dy2);g.stroke();}
+      g.restore();
     }
     g.restore();
     if(!isPlayer&&o.mode!=='dead'){
@@ -3986,11 +4058,15 @@
         if(d<bd){bd=d;tgt=e;}
       });
       if(tgt)U.stagedSkip.push(tgt);
-    }
+      U.stagedOk=!!tgt;
+    }else U.stagedOk=false;
+    U.stagedPlayerOk=false;
     S.enemies.forEach(function(e){
       var ekf=klingFor(S,e,false);
       if(ekf&&ekf.stagedPlayer&&root.XtrixKling&&
-         root.XtrixKling.ready(ekf.name))U.stagedSkip.push(S.player);
+         root.XtrixKling.ready(ekf.name)&&
+         Math.abs(e.x-S.player.x)<190&&Math.abs(e.y-S.player.y)<70){
+        U.stagedPlayerOk=true;U.stagedSkip.push(S.player);}
     });
     S.enemies.map(function(e){return {o:e,p:false};})
       .concat([{o:S.player,p:true}])
