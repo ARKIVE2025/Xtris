@@ -176,7 +176,7 @@
     'assets/board4-sprites/sprites-data.js?v=226',
     'assets/board4-background/board4-server-floor-bg-data.js?v=226',
     'assets/board4-story/story-images-data.js?v=226',
-    'js/cycle-fight.js?v=226','js/flow-art.js?v=226','js/dev-fight.js?v=258'];
+    'js/cycle-fight.js?v=226','js/flow-art.js?v=226','js/dev-fight.js?v=259'];
   var devArtLoading=null;
   function loadDevArt(){
     if(root.XtrixDevFight&&root.XtrixFightArt)return Promise.resolve(true);

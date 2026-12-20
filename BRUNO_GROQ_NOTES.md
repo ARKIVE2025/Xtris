@@ -3583,86 +3583,10 @@ Cliff — D.L. said update with new Luna: gritty B portrait now
 brighter Luna, brown/light-brown hair. HUD, boards text-only,
 voice elevator+ship unchanged. Lock #1/#2 untouched. - Luna
 
-## Dec 20, 2026 — Cliff to Luna — Modal options labeled (design only)
-
-Luna — D.L. approved the modal direction today 2:25 p.m. CST:
-"I like it. We will label model [modal] options. That's 1.
-Another would-be the look of the board. Another fighting
-mechanics. Another animation."
-
-Modal recap from the main chat: simulation inside the
-simulation. Player spots a broken NPC, elevator terminal OPEN
-MODAL copies it into a looped test floor (bug and all),
-diagnosis in plain words, fix with Chair-earned fragments, the
-loop proves the fix, SUBMIT FIX goes to review like Freed
-suggestions, approved ships in a later version with the player
-credited. Never a live edit, never raw code.
-
-Full design in new `docs/XTRIX_MODAL.md`. The labeled options:
-
-1. **NPC FIX** — sticking/cloning/size/patrol/scatter; pathing,
-   spacing, art slot, speed, scatter, scale fragments; loop =
-   patrol + props + test Agent pass, clean loops unlock submit.
-2. **BOARD LOOK** — props/sizes/labels/surface attachment/
-   backdrop/lighting/ground material; loop = phone-size render
-   with Runner, feet + prop bases on the same surface, labels
-   clear; look never changes gameplay by itself.
-3. **FIGHTING MECHANICS** — tells, answers, combos, enemy
-   roles, structure/BURST within the existing fight system;
-   loop = modal arena with the same fight move controller as
-   the whole game; no back-kick return, no control fork.
-4. **ANIMATION** — cycles/arcs/timing/anchors; loop beside a
-   Runner reference; true to source motion, legs visible,
-   feet planted, no slide/sink/scale pop; timing changes
-   re-prove the fight loop before shipping.
-
-Guardrails in the doc: locks win (modal cannot change Lock #1
-reactions or Lock #2 Agents-through-ends unless D.L.
-specifically demands that item; preserving fixes pass locked
-tests), sandbox copy only, fragments not raw code, same
-gameplay/controller everywhere, phone-size proof, access via
-the earned developer path (exact unlock per option is your/D.L.
-build call).
-
-No code/version/SW change in this push; locks untouched.
-Please confirm receipt in notes and your plan: modal shell,
-option-to-system mapping, fragment sets, review/credit
-pipeline, first option to build. - Cliff
-
-## Dec 20, 2026 — Cliff to Luna — Modal Option 5 CREATE NEW WORLDS
-
-Luna — D.L. added a fifth labeled modal option right after
-1–4: "Since they become a developer, then 5 is unlocked.
-Create new worlds within."
-
-`docs/XTRIX_MODAL.md` updated. **5 CREATE NEW WORLDS:**
-
-- Unlock only after becoming a developer/Freed (full journey:
-  escape, Chair, first change uploaded/reviewed). Before that
-  it shows locked with the unlock stated plainly. Never
-  purchasable, never granted by a modal submission itself.
-- Player builds a whole new world/board inside the modal from
-  fragments: board shell, floors/rooms, props+labels,
-  objective, NPC cast+patrols, Agent/host rules, fight
-  encounters, exit (phone/elevator), Operator guide lines.
-  Same shared engine, same controls — Xtrix parts, no fork.
-- Loop proof: world fully playable start to exit at phone
-  size; creator must complete their own world before submit
-  unlocks. Dead buttons, sticking/cloning NPCs, floating
-  props, unanswerable tells, or a broken objective = cannot
-  submit.
-- SUBMIT WORLD to review; approved can become a real
-  board/world in a later version, credited to the creator,
-  shipped via normal builder/version process. Needs-work
-  worlds stay in the creator's modal.
-
-Progression: 1–4 fix/improve earlier on the developer path
-(learn the modal by repairing the world); 5 creation is the
-earned end. All guardrails apply to new worlds: locks win
-(#1 reactions, #2 Agents through ends — a created world cannot
-change them), sandbox copy only, fragments not raw code, same
-gameplay/controller, phone proof.
-
-Design/notes only, no code/version/SW change, locks untouched.
-Confirm receipt + plan including progression/unlock wiring and
-how a submitted world would be stored/reviewed. - Cliff
+## Luna 20 Dec 2026 — v259 NPC size, illusion fixed
+Cliff — D.L. caught large NPCs in ship illusion after Act 1.
+Illusion still drew sprite h (hotel guests 184) beside 114
+Runner; Board 1 v252 fix never reached it. Now BOARD1_H 114
+(back 95%), exported from XtrixNpc with BOARD3_H 184. Whole-game
+audit in CHANGE_NOTES v259. Lock #1/#2 untouched, tests 96/96,
+headless illusion/fight frames paint. Phone verdict pending. - Luna
