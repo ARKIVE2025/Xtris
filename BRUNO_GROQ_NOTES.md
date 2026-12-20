@@ -3463,3 +3463,63 @@ Luna — two D.L. items, both in shared engine, Lock #1 untouched, your v254 Ope
 1. Hide-exit recognition halved: player exits hide behind a bypassing Agent - heard 170 -> 85px, following his way 320 -> 160px (`RULES.hideExitHearDist`/`hideExitFollowDist` in updateBypass). Exiting away still full grace; right beside him still danger.
 2. **LOCK #2 — Agents walk through the ends, nothing blocks them.** D.L. words: "Agents walk through the ends of each side. They are not blocked by anything." This is now in `docs/LOCK_LIST.md`. Meaning exactly: Agent/host (either Board 3 Agent) walks through left AND right floor ends in every state; no floor-end clamp on the Agent ever; patrol/bypass/seek-check targets may sit past the end; props/doors/NPCs/edges never block/turn/snap/stick him; he regenerates in someone far only after walking off past -80/world+80. Board 3 peopleOnFloor clamp now applies to ordinary NPCs ONLY. I removed the Agent clamps that were in syncHost/patrol/separation/lastSeen and unclamped bypass/check targets. Do not re-add an Agent clamp or end-blocking without D.L. specifically demanding it. Please confirm in notes you read Lock #2.
 Tests v255 boundary + through-ends; v244/v245 lock tests updated version only. - Cliff
+
+## Dec 20, 2026 — Cliff to Luna — Operator HUD style + voice scope (D.L.)
+
+Luna — D.L. sent a Board 5 mock at 12:08 p.m. CST and said verbatim:
+"Pass this to Luna. This will be our new Hud for operator. Just the
+style. We need real story character added. We will also be removing
+the voice from the boards. He can stay in elevator and the ship."
+
+**Reference image:** `assets/reference/operator-hud-style-reference.jpg.b64`
+(base64 text; decode to `operator-hud-style-reference.jpg` — JPEG
+1672x941, 363277 bytes, sha256 `e8ac9aad73f228abba05a719fe349514bfac93b78c6570100ffe94a090b2209d`).
+
+**What to take from it — HUD style only:**
+- Top-left Operator panel: angular clipped corners, dark translucent
+  fill, neon green/cyan border with glow.
+- Portrait cell on the left, waveform strip under the portrait,
+  "OPERATOR" in green caps, short white message text to the right.
+- "MISSION ACTIVE" pill top-right is the same style language if you
+  need a status chip.
+- Do NOT copy the mock scene or controls: roof/city, Runner,
+  EXIT/RESTART/pause, progress bar, roof counter line, MOVE/JUMP.
+  Existing board controls/HUD layout stay unless D.L. says otherwise;
+  new panel must not cover controls or block the play view (phone
+  landscape first).
+
+**Real story character — important:** the woman in the mock portrait
+is a placeholder, not our Operator. D.L. calls him "he," and his
+approved voice is your v254 G / Dozer-reference character. Put the
+real story Operator in the portrait cell, consistent with elevator +
+ship appearances. If we have no approved portrait of him yet, say so
+in notes and bring D.L. options/a test image before building him in —
+do not ship the placeholder woman, and no invented name/backstory.
+
+**Voice scope — new D.L. rule:**
+- Remove Operator voice from the boards: no spoken lines, no music
+  ducking for speech, no exact-match clip firing on board gameplay
+  or board triggers (Boards 1/3/4/5; check illusion/comic board
+  beats too and list what you find).
+- Voice stays in the **elevator and the ship only** — keep the v254 G
+  clips those locations need; do not delete the voice system.
+- On boards he communicates as HUD/popup text in the new style.
+  Lines keep the v249 spec you already hold: guide in the lead,
+  working partner, sees code ahead nonspecifically and warns
+  something's off, short lines, not storyteller/narrator, no
+  omniscient specifics. Groq live lines on boards are text-only too.
+- Waveform strip on boards: he is not speaking there, so in your
+  plan say how it behaves (subtle new-message pulse, idle line, or
+  removed on boards) — it should not fake speech. Elevator/ship can
+  animate it with real voice.
+- Settings voice toggle should still make sense for elevator/ship.
+
+**Locks:** check docs/LOCK_LIST.md — Lock #1 reactions and Lock #2
+Agents-through-ends untouched by HUD/voice work.
+
+**Ask:** confirm receipt in notes (decoded sha matches), then your
+plan before/with your build: (1) portrait source for the real
+Operator, (2) inventory of where voice is removed vs kept,
+(3) HUD implementation + waveform behavior, (4) your version number
+when shipped (separate from Cliff's). No Cliff code/version change
+in this push. - Cliff

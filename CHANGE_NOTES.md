@@ -3343,3 +3343,48 @@ Not fixed until D.L. confirms.
 - D.L.: player hidden, Agent walks by, player exits - decrease the distance from which the Agent recognises the exit. Hide-exit checkback in shared engine (`js/runner-engine.js` updateBypass): heard behind him 170 -> **85px** (`hideExitHearDist`), following his way 320 -> **160px** (`hideExitFollowDist`), after 0.6s as before. Still danger exiting right beside/behind him or tailing close; exiting away keeps full grace. Boards 1/3/illusion via shared engine.
 - **Lock #2 added** at D.L. direction: "Agents walk through the ends of each side. They are not blocked by anything." Verified code: Board 3 peopleOnFloor clamped the Agent at 40..world-40 (syncHost, patrol, separation, lastSeen) and bypass/check targets clamped inside - he could NOT walk through ends on Board 3. Fixed: Agent/host exempt from every floor-end clamp, patrol/bypass/check targets may sit past the end, regenerates far only after walking off past -80/world+80. Ordinary Board 3 NPCs still stay on floor. Lock #1 untouched.
 - Tests `tests/v255-hide-exit-lock2.test.js` boundary distances 84/86, 159/161, patrol+bypass through both ends; lock tests v244/v245 version asserts updated to v255. Luna v254 Operator G preserved. Phone check: exit hide behind Agent at ~120px should not be recognised, right beside him still should; Agent patrol/bypass through floor ends Board 3.
+
+## Dec 20, 2026 — Cliff — Operator HUD style reference to Luna (asset + notes only)
+
+- D.L. Dec 20, 2026 12:08 p.m. CST sent a Board 5 mock image and said:
+  "Pass this to Luna. This will be our new Hud for operator. Just the
+  style. We need real story character added. We will also be removing
+  the voice from the boards. He can stay in elevator and the ship."
+- Image sent as `assets/reference/operator-hud-style-reference.jpg.b64`
+  (base64 text, same route as Kling/Dozer reference — connector push
+  is UTF-8 only; source file was named .png but bytes are JPEG
+  1672x941, 363277 bytes; decode to
+  `operator-hud-style-reference.jpg`, sha256 `e8ac9aad73f228abba05a719fe349514bfac93b78c6570100ffe94a090b2209d`).
+- **Style only:** the top-left Operator HUD — angular clipped-corner
+  dark translucent panel, neon green/cyan border + glow, portrait
+  cell on the left with a waveform strip under it, "OPERATOR" label
+  in green caps, short white message text beside the portrait. The
+  top-right "MISSION ACTIVE" pill is the same HUD language if a
+  mission/status chip is needed. Do NOT copy the rest of the mock:
+  not the roof/city scene, Runner, EXIT/RESTART/pause buttons,
+  progress bar, "ROOF 2/5 CLEAR" line, MOVE joystick, or JUMP button.
+- **Real story character:** the woman in the mock portrait is a
+  placeholder, NOT the Operator — D.L. said "He can stay in elevator
+  and the ship," and the approved Operator voice is the Dozer/G
+  character (v254). The HUD portrait must be the real story Operator,
+  consistent with how he appears in the elevator and on the ship.
+  If no approved portrait of him exists yet, flag that to D.L. and
+  bring options/a test image first — do not ship the mock woman and
+  do not invent a name/backstory for him.
+- **Voice scope change:** remove Operator voice from the boards
+  (board gameplay — Boards 1/3/4/5 and board triggers). His voice
+  stays in the **elevator and the ship only**. Board Operator
+  communication becomes HUD/popup text in the new style (guide in
+  the lead, v249 spec — short partner lines, warns something's off
+  nonspecifically, not storyteller/narrator). Keep the v254 G clips
+  needed for elevator/ship; board lines must not speak, duck music,
+  or play a mismatched clip. Decide in your plan what the waveform
+  strip does on boards when he is text-only (e.g. subtle pulse on a
+  new message vs static) so it does not fake speech.
+- Lock #1 (Agent/NPC reactions) and Lock #2 (Agents through ends)
+  untouched by this. HUD must not block controls or the play view on
+  phone landscape.
+- No Cliff code/version/SW change in this push — asset + notes only.
+  Luna: please confirm receipt (decode + sha) and your plan in
+  notes: portrait source, voice removed/kept inventory by location,
+  HUD build, your own version when you ship it.
