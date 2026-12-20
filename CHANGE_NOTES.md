@@ -3593,3 +3593,20 @@ Not fixed until D.L. confirms.
   loop proof gate, SUBMIT pending local, sandbox only.
   Lock #1/#2 untouched. Storyline HOLD untouched (not sent).
 - Markers v263 together. Tests v263 33/33. Phone verdict pending.
+
+## v264 — Modal loop sprites + full HUD art (Luna, 20 Dec 2026)
+- D.L.: wire existing sprites + create missing HUD art.
+- Loop actors are real sprites on canvas: NPC cast + Agent
+  (Opt 1), Kling Runner punch vs enforcer (Opt 3), Runner
+  cycle poses (Opt 4), Runner + world shell (Opt 5).
+  Green CSS blocks removed.
+- Created: loop backgrounds Opt 1/3/4/5, 20 named fragment
+  icons, lock/pass/submit icons, pending/approved/rejected
+  stamps, Card 5 unlocked art, Board Look backdrop/props/
+  lighting/color variants (thumbs unhidden, AFTER follows
+  picked fragment), terminal glow state.
+- Luna unified: board Operator HUD now exact Modal mock-crop
+  portrait, same face every screen.
+- Art pack lazy on Modal open, never precached. Sandbox,
+  Lock #1/#2, storyline HOLD untouched. Markers v264.
+  Tests v264 47/47. Phone verdict pending.

@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');let n=0;const ok=(c,m)=>{assert(c,m);n++};
+const R=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
+global.window={};require('../js/modal-art.js');const A=window.XtrixModalArt;
+['loopBg1','loopBg3','loopBg4','loopBg5','card5Open','lookBackdrop','lookProps','lookLighting','lookColor','lockIcon','passIcon','submitIcon','stampPending','stampApproved','stampRejected','terminalGlow'].forEach(k=>ok(A[k]&&A[k].startsWith('data:image/'),k));
+['SIZE','PATROL','SCATTER','NOCLONES','BACKDROP','PROPS','LIGHTING','COLOR','TELL','ANSWER','COMBO','ROLE','CYCLE','ARC','TIMING','ANCHOR','SHELL','LAYOUT','OBJECTIVE','EXIT'].forEach(f=>ok(A['frag_'+f],'frag '+f));
+const m=R('js/modal.js');
+ok(!m.includes('m-actor'),'green blocks gone');ok(m.includes('XtrixNpc.draw'),'npc sprites');ok(m.includes('XtrixKling.draw'),'kling fight');ok(m.includes('XtrixAgentSprites'),'agent');ok(m.includes('card5Open'),'card5 open');ok(m.includes("frag_'+f"),'frag icons by name');ok(!m.includes('🔒'),'no emoji lock');ok(m.includes('modal-art.js?v=264'),'art v264');
+const oh=R('js/operator-hud.js');ok(oh.includes(A.luna.slice(0,120)),'luna unified exact');
+ok(R('index.html').includes('VERSION v264'),'index v264');ok(R('sw.js').includes('jack-in-v264'),'sw v264');
+console.log('v264',n+'/'+n);

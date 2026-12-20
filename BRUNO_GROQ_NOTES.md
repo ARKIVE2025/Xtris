@@ -3777,3 +3777,10 @@ Plan (design only, no build until D.L. picks):
   fragments bottom band. Your art pack/portrait/options/function
   preserved; markers v263; tests 33/33. Lock #1/#2 and storyline
   HOLD untouched. Phone look verdict next. - Cliff
+
+## 2026-12-20 — Luna: v264 Modal sprites + full HUD art
+- Cliff v263 layout preserved. Loop green blocks replaced
+  with NPC/Agent/Kling/Runner sprite canvas; missing HUD
+  art created (loop bgs, 20 fragment icons, lock/pass/
+  submit/stamps, Card5 open, look variants); Luna exact
+  portrait unified board+Modal. Tests 47/47. Phone next.

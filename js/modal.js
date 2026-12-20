@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v263, HUD layout matched to D.L. example image 20 Dec 2026).
+/* XTRIX MODAL shell (v264, loop sprites + full HUD art; v263 HUD layout matched to D.L. example image 20 Dec 2026).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -91,7 +91,6 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-bottom{display:flex;gap:8px;flex:0 0 21vh;min-height:86px}',
     '#xtrixModal .m-loop{flex:1 1 52%;min-width:0;border:1px solid rgba(25,211,255,.75);background:linear-gradient(180deg,rgba(0,24,40,.72),rgba(0,8,4,.88));padding:8px 12px;position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}',
     '#xtrixModal .m-loop p{margin:2px 0;font-size:clamp(11px,2.2vh,13.5px);line-height:1.3}',
-    '#xtrixModal .m-actor{position:absolute;bottom:18px;width:14px;height:38px;background:#46ff7a;box-shadow:0 0 12px #2bff6a;transition:left 2.4s linear}',
     '#xtrixModal .m-frags{flex:1 1 48%;display:flex;gap:7px;flex-wrap:wrap;align-content:center;align-items:center;border:1px solid rgba(43,255,160,.45);background:rgba(0,14,9,.8);padding:8px 10px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}',
     '#xtrixModal .m-frags .m-note{flex:1 0 100%;font-size:11px;letter-spacing:.2em;color:#2bff9a}',
     '#xtrixModal .m-chip{border:1px solid rgba(25,211,255,.85);color:#bffcff;background:rgba(0,20,30,.9);padding:8px 14px;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.1em;cursor:pointer;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}',
@@ -110,7 +109,14 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-ba{display:flex;gap:8px}',
     '#xtrixModal .m-ba figure{flex:1;margin:0;min-width:0}',
     '#xtrixModal .m-ba img{width:100%;height:11vh;object-fit:cover;display:block;border:1px solid #2bff6a}',
-    '#xtrixModal .m-thumbs{display:none}',
+    '#xtrixModal .m-thumbs{display:flex;gap:6px;margin-top:4px}',
+    '#xtrixModal .m-thumbs figure{flex:1;margin:0;min-width:0;text-align:center;font-size:9px;letter-spacing:.12em}',
+    '#xtrixModal .m-thumbs img{width:100%;height:5.5vh;object-fit:cover;display:block;border:1px solid rgba(43,255,154,.6)}',
+    '#xtrixModal .m-loopbg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.62) saturate(.85)}',
+    '#xtrixModal .m-loop>*{position:relative;z-index:1}',
+    '#xtrixModal .m-stage{position:absolute;inset:0;width:100%;height:100%;z-index:0}',
+    '#xtrixModal .m-ic{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:6px}',
+    '#xtrixModal .m-stamp{width:54px;height:28px;object-fit:contain;vertical-align:middle}',
     '#xtrixModal .m-title.long{font-size:clamp(14px,3.2vh,20px);letter-spacing:.18em;text-indent:.18em;padding:10px 20px}',
     '@media (max-width:820px){#xtrixModal .m-op{width:42vw;min-width:258px}#xtrixModal .m-title{padding:8px 14px}#xtrixModal .m-btn{padding:9px 13px}}',
     '@media (orientation:portrait){#xtrixModal{overflow:auto}#xtrixModal .m-top{flex-wrap:wrap}#xtrixModal .m-op{width:100%}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);flex:none}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex:none;flex-direction:column}}'
@@ -121,7 +127,7 @@ window.XtrixModal=(function(){
   function art(){return window.XtrixModalArt||{};}
   function loadArt(cb){
     if(window.XtrixModalArt)return cb();
-    var sc=document.createElement('script');sc.src='js/modal-art.js?v=263';
+    var sc=document.createElement('script');sc.src='js/modal-art.js?v=264';
     sc.onload=cb;sc.onerror=cb;document.head.appendChild(sc);
   }
   function render(root){
@@ -154,7 +160,7 @@ window.XtrixModal=(function(){
     root.appendChild(top);
     if(!state.entered){
       var entry=el('div','m-entry');
-      if(art().terminal){var tm=document.createElement('img');tm.className='m-term';tm.alt='Modal terminal';tm.src=art().terminal;entry.appendChild(tm);}
+      if(art().terminal){var tm=document.createElement('img');tm.className='m-term';tm.alt='Modal terminal';tm.src=art().terminalGlow||art().terminal;entry.appendChild(tm);}
       var ob=el('button','m-btn m-open','OPEN MODAL');ob.type='button';
       ob.addEventListener('click',function(){state.entered=true;render(root);});
       entry.appendChild(ob);
@@ -166,12 +172,12 @@ window.XtrixModal=(function(){
       var locked=o.devOnly&&!devUnlocked();
       var c=el('button','m-card'+(state.option&&state.option.id===o.id?' sel':'')+(locked?' locked':''));
       c.type='button';c.disabled=locked;
-      var artKey='card'+o.id;
+      var artKey=(o.id===5&&!locked&&art().card5Open)?'card5Open':'card'+o.id;
       if(art()[artKey]){var ca=el('div','m-art');ca.style.backgroundImage='url('+art()[artKey]+')';c.appendChild(ca);}
       var pad=el('div','m-pad');
       pad.appendChild(el('div','n',String(o.id)));
       pad.appendChild(el('b',null,o.name));
-      pad.appendChild(el('p',null,locked?'🔒 DEVELOPER ONLY — finish the developer path':o.diag(progress())));
+      var cp=el('p');if(locked&&art().lockIcon){var li=document.createElement('img');li.className='m-ic';li.alt='';li.src=art().lockIcon;cp.appendChild(li);}cp.appendChild(document.createTextNode(locked?'DEVELOPER ONLY — finish the developer path':o.diag(progress())));pad.appendChild(cp);
       c.appendChild(pad);
       c.addEventListener('click',function(){
         state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;render(root);
@@ -181,10 +187,10 @@ window.XtrixModal=(function(){
     root.appendChild(cards);
     var bottom=el('div','m-bottom');if(!state.entered)bottom.style.display='none';
     var loop=el('div','m-loop');if(!state.entered)loop.style.display='none';loop.id='xtrixModalLoop';
-    loop.appendChild(el('p','m-note',state.option?('LOOP TEST FLOOR — '+state.option.diag(progress())):statusLine()));
+    var lbg=state.option?art()['loopBg'+state.option.id]:null;if(lbg){var lb=el('div','m-loopbg');lb.style.backgroundImage='url('+lbg+')';loop.appendChild(lb);}var stage=document.createElement('canvas');stage.className='m-stage';stage.id='xtrixModalStage';loop.appendChild(stage);loop.appendChild(el('p','m-note',state.option?('LOOP TEST FLOOR — '+state.option.diag(progress())):statusLine()));
     if(state.option&&state.option.id===2&&art().lookBefore){
       var ba=el('div','m-ba');
-      [['BEFORE',art().lookBefore],['AFTER',art().lookAfter]].forEach(function(p){
+      [['BEFORE',art().lookBefore],['AFTER',(pickedList().length&&art()['look'+pickedList()[pickedList().length-1].charAt(0)+pickedList()[pickedList().length-1].slice(1).toLowerCase()])||art().lookAfter]].forEach(function(p){
         var fg=document.createElement('figure');fg.appendChild(el('figcaption',null,p[0]));
         var im=document.createElement('img');im.alt=p[0];im.src=p[1];fg.appendChild(im);ba.appendChild(fg);});
       loop.appendChild(ba);
@@ -195,16 +201,15 @@ window.XtrixModal=(function(){
         fg.appendChild(el('figcaption',null,p[0]));th.appendChild(fg);});
       loop.appendChild(th);
     }
-    if(state.loopPassed)loop.appendChild(el('p',null,'✓ LOOP PASSED — '+pickedList().join(' + ')+' held in the copy. Live game unchanged until review approves.'));
-    if(state.submitted)loop.appendChild(el('p',null,'SUBMITTED — '+progress().pending+' pending review. Approved fixes ship credited; nothing auto-applies.'));
+    if(state.loopPassed){var pp=el('p');if(art().passIcon){var pi=document.createElement('img');pi.className='m-ic';pi.alt='';pi.src=art().passIcon;pp.appendChild(pi);}pp.appendChild(document.createTextNode('LOOP PASSED — '+pickedList().join(' + ')+' held in the copy. Live game unchanged until review approves.'));loop.appendChild(pp);}
+    if(state.submitted){var sp=el('p');if(art().stampPending){var si=document.createElement('img');si.className='m-stamp';si.alt='Pending';si.src=art().stampPending;sp.appendChild(si);}sp.appendChild(document.createTextNode(' SUBMITTED — '+progress().pending+' pending review. Approved fixes ship credited; nothing auto-applies.'));loop.appendChild(sp);}
     bottom.appendChild(loop);
     var tray=el('div','m-frags');if(!state.entered)tray.style.display='none';
     tray.appendChild(el('span','m-note','FRAGMENT LIBRARY'));
     var frags=state.option?state.option.frags:['—','—','—','—'];
     frags.forEach(function(f){
       var chip=el('button','m-chip'+(state.picked[f]?' sel':''));chip.type='button';
-      var icons=['fragChip','fragGrid','fragCube','fragWarn'];
-      var fi=icons[frags.indexOf(f)];
+      var fi='frag_'+f.replace(/ /g,'');if(!art()[fi])fi=['fragChip','fragGrid','fragCube','fragWarn'][frags.indexOf(f)];
       if(art()[fi]){var ic=document.createElement('img');ic.alt='';ic.src=art()[fi];chip.appendChild(ic);}
       chip.appendChild(document.createTextNode(f));
       chip.disabled=!state.option;
@@ -213,24 +218,56 @@ window.XtrixModal=(function(){
       });
       tray.appendChild(chip);
     });
-    var submit=el('button','m-btn m-submit',state.option&&state.option.id===5?'SUBMIT WORLD':'SUBMIT FIX');
+    var submit=el('button','m-btn m-submit');if(art().submitIcon){var subi=document.createElement('img');subi.className='m-ic';subi.alt='';subi.src=art().submitIcon;submit.appendChild(subi);}submit.appendChild(document.createTextNode(state.option&&state.option.id===5?'SUBMIT WORLD':'SUBMIT FIX'));
     submit.type='button';submit.disabled=!state.loopPassed||state.submitted;
     submit.addEventListener('click',function(){submitFix(root);});
     tray.appendChild(submit);
     bottom.appendChild(tray);
     root.appendChild(bottom);
+    drawStage(0);
+  }
+  function drawStage(t){
+    var cv=document.getElementById('xtrixModalStage');if(!cv||!state.option)return;
+    var box=cv.parentElement.getBoundingClientRect();
+    cv.width=Math.max(320,box.width);cv.height=Math.max(80,box.height);
+    var g=cv.getContext('2d'),W=cv.width,H=cv.height,feet=H-14,h=Math.min(92,H*.72);
+    var p=Math.min(1,t||0),id=state.option.id;
+    function npc(key,x,dir){try{return window.XtrixNpc&&window.XtrixNpc.draw(g,key,'walk',x,feet,dir,h,1);}catch(e){return false;}}
+    function spr(set,pose,x,dir,hh){
+      try{var d=window.XtrixRunnerSprites&&window.XtrixRunnerSprites[set]&&window.XtrixRunnerSprites[set][pose];
+      if(!d)return false;var im=spr._i||(spr._i={});var k=set+pose;
+      if(!im[k]){im[k]=new Image();im[k].src=d.src;}
+      if(!im[k].naturalWidth)return false;
+      var sc=(hh||h)/d.ay;g.save();g.translate(x,feet);g.scale(dir<0?-1:1,1);
+      g.drawImage(im[k],-d.ax*sc,-d.ay*sc,im[k].naturalWidth*sc,im[k].naturalHeight*sc);g.restore();return true;}catch(e){return false;}}
+    if(id===1){
+      var keys=['office01','office02','guest','security01'];
+      keys.forEach(function(k,i){var x=W*(.12+i*.16)+p*W*.34*(i%2?1:.7);if(!npc(k,x,1))spr('runnerF','walk',x,1);});
+      try{var ag=window.XtrixAgentSprites&&window.XtrixAgentSprites.chase;
+        if(ag){var ai=drawStage._a||(drawStage._a=new Image());if(!ai.src)ai.src=ag.src;
+        if(ai.naturalWidth){var sc=h/ag.ay;g.drawImage(ai,W*.86-p*W*.2-ag.ax*sc,feet-ag.ay*sc,ai.naturalWidth*sc,ai.naturalHeight*sc);}}}catch(e){}
+    }else if(id===3){
+      if(window.XtrixKling){window.XtrixKling.preload(['male-punch','enforcer1-punch-kick']);
+        var f=Math.round(p*5);
+        if(!window.XtrixKling.draw(g,'male-punch',f,W*.38,feet,h,1))spr('runnerM','run',W*.38,1);
+        if(!window.XtrixKling.draw(g,'enforcer1-punch-kick',5,W*.66,feet,h*.92,-1))npc('security01',W*.66,-1);
+      }else{spr('runnerM','run',W*.38,1);npc('security01',W*.66,-1);}
+    }else if(id===4){
+      spr('runnerM','idle',W*.3,1);spr('runnerM','run',W*.52,1);spr('runnerF','run',W*.74,1);
+    }else if(id===5){
+      spr('runnerM','walk',W*(.2+p*.5),1);
+      g.strokeStyle='rgba(43,255,154,.8)';g.lineWidth=2;
+      for(var i=0;i<4;i++)g.strokeRect(W*(.55+i*.1),feet-h*(.4+i*.14),W*.08,h*(.4+i*.14));
+    }
   }
   function runLoop(root){
-    var picked=Object.keys(state.picked).filter(function(k){return state.picked[k];});
-    var loop=document.getElementById('xtrixModalLoop');
-    if(loop){
-      for(var i=0;i<4;i++){
-        var a=el('div','m-actor');a.style.left=(6+i*8)+'%';loop.appendChild(a);
-        (function(a,i){requestAnimationFrame(function(){a.style.left=(70+i*6)+'%';});})(a,i);
-      }
-    }
+    var picked=pickedList();
+    var t0=Date.now();
+    (function anim(){var t=(Date.now()-t0)/900;drawStage(Math.min(1,t));
+      if(t<1&&state.open)requestAnimationFrame(anim);})();
     setTimeout(function(){
       state.loopPassed=picked.length>0;
+      var loop=document.getElementById('xtrixModalLoop');
       if(!state.loopPassed&&loop)loop.appendChild(el('p',null,'Pick a fragment first — then loop it.'));
       else render(root);
     },900);
