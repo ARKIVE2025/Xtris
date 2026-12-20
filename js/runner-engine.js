@@ -90,6 +90,26 @@
     o.moving=false;return false;
   }
   function randomPatrolX(S){return 120+Math.random()*(S.world-240);}
+  /* v248 anti-bunch (bugfix, Lock #1 preserved): patrol targets
+     were uniform-random over the whole floor, so several NPCs
+     picked near-identical far targets and marched there as a
+     group. Pick the candidate farthest from everyone else's
+     target + position. Scatter/speeds/pass-props untouched. */
+  function patrolTargetFor(S,w){
+    var best=null,bestScore=-1;
+    if(w.homeX==null)w.homeX=w.x;
+    for(var k=0;k<10;k++){
+      /* home-zone bias: patrol around your own stretch of floor
+         instead of crossing everyone else's */
+      var x=w.homeX+(Math.random()*2-1)*Math.min(720,S.world*0.2);
+      x=Math.max(180,Math.min(S.world-180,x));
+      var score=1e9;
+      (S.people||[]).forEach(function(o){
+        if(o===w)return;
+        score=Math.min(score,Math.abs(x-(o.target!=null?o.target:o.x)),
+          Math.abs(x-o.x)+160);});
+      if(score>bestScore){bestScore=score;best=x;}}
+    return best;}
   function farPatrolX(S){
     for(var i=0;i<12;i++){var x=randomPatrolX(S);
       if(Math.abs(x-S.player.x)>=380)return x;}
@@ -226,14 +246,32 @@
       if(S.peopleOnFloor){w.x=onFloorX(S,w.x);
         w.target=Math.max(180,Math.min(S.world-180,w.target));}
       if(w.pauseT>0){w.pauseT-=dt;w.moving=false;return;}
+      /* v248 anti-train: separation's positional push let a faster
+         follower shove a slower leader frame after frame — a bunched
+         group marching in near-lockstep (D.L. video Dec 20). A
+         same-direction follower close behind now waits a varied
+         beat (by slot) instead of pushing; the group strings out.
+         Opposite-direction passing + Agent scatter unchanged. */
+      if(w.target!=null&&Math.abs(w.target-w.x)>60){
+        var fdir=w.target>w.x?1:-1,blocked=false;
+        for(var fi=0;fi<S.people.length;fi++){var fo=S.people[fi];
+          if(fo===w||isHostPerson(S,fo))continue;
+          var fdx=(fo.x-w.x)*fdir;
+          var sameLane=(w.lane==null||fo.lane==null||w.lane===fo.lane);
+          if(fdx>0&&fdx<(sameLane?86:58)&&(!fo.moving||fo.dir===fdir)){blocked=true;break;}}
+        if(blocked){w.pauseT=0.7+((i*53)%10)*0.22;w.moving=false;return;}}
       if(w.x<-60||w.x>S.world+60){ /* walked off: re-enter far from player */
-        w.x=S.player.x<S.world/2?S.world+40:-40;
-        w.target=180+Math.random()*(S.world-360);return;
+        /* v248: spread re-entry by slot — everyone re-entering at
+           the same edge point rebuilt the bunch at the door */
+        var slotSpread=((i*137)%9)*90;
+        w.x=S.player.x<S.world/2?S.world+40+slotSpread:-40-slotSpread;
+        w.homeX=S.player.x<S.world/2?S.world-360-slotSpread:360+slotSpread;
+        w.target=patrolTargetFor(S,w);return;
       }
       if(!moveToward(w,w.target,w.speed,dt)){
         w.pauseT=1+Math.random()*3;
         w.target=!S.peopleOnFloor&&Math.random()<0.45?(Math.random()<0.5?-120:S.world+120)
-          :180+Math.random()*(S.world-360); /* often walk off-screen, unless on-floor */
+          :patrolTargetFor(S,w); /* often walk off-screen, unless on-floor */
       }
     });
     /* v244 separation + desync: same-lane people never occupy
@@ -243,16 +281,23 @@
     for(var si=0;si<S.people.length;si++){var sa=S.people[si];
       if(sa.id==null)sa.id='npc-'+si;
       for(var sj=si+1;sj<S.people.length;sj++){var sb=S.people[sj];
-        if(sa.lane!=null&&sb.lane!=null&&sa.lane!==sb.lane)continue;
+        var crossLane=sa.lane!=null&&sb.lane!=null&&sa.lane!==sb.lane;
         /* v245: never separation-shove an NPC ahead of a
            transformed Agent — scatter (above) clears his path */
         if(agentsOf(S).some(function(A){return A.transformed&&
             (A.host===sa||A.host===sb);}))continue;
-        var sdx=sb.x-sa.x;
-        if(Math.abs(sdx)<36){
-          var push=(36-Math.abs(sdx))/2,sgn=sdx<0?-1:1;
-          if(!isHostPerson(S,sa))sa.x-=sgn*push;
-          if(!isHostPerson(S,sb))sb.x+=sgn*push;
+        var sdx=sb.x-sa.x,minSep=crossLane?52:36;
+        if(Math.abs(sdx)<minSep){
+          var push=(minSep-Math.abs(sdx))/2,sgn=sdx<0?-1:1;
+          /* v248: if both move the same way, only the REAR person
+             gives ground — pushing the leader forward built the
+             marching train. Otherwise split as before (v244). */
+          var rear=sgn>0?sa:sb,front=sgn>0?sb:sa;
+          if(sa.moving&&sb.moving&&sa.dir===sb.dir){
+            if(!isHostPerson(S,rear))rear.x-=sgn*push*2;
+          }else{
+            if(!isHostPerson(S,sa))sa.x-=sgn*push;
+            if(!isHostPerson(S,sb))sb.x+=sgn*push;}
           if(Math.abs((sa.phase||0)-(sb.phase||0))<0.05)sb.phase=(sb.phase||0)+1.7;
           if(sa.speed===sb.speed)sb.speed*=1.07;
         }}}

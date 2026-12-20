@@ -3144,3 +3144,22 @@ Not fixed until D.L. confirms.
   speeds chase 297/hunted 216/sprint 296).
 - Referenced at top of this file and `BRUNO_GROQ_NOTES.md`.
 - Docs/notes only, no code/version/SW change. Built on v247 55eca91.
+
+## Dec 20, 2026 — Cliff — v248 NPC clones + bunched march fix (Lock #1 bugfix)
+
+- D.L. video Board 1 Office: same tan-coat woman 3-4x, group
+  bunched marching left in near-lockstep.
+- Root 1 (clones): 4 of 10 cast slots per floor were null, and
+  every null/missing-art worker fell back to the ONE Kling
+  npc-walk woman. Fix: every slot now its own painted person
+  (guest variants fill missing office art, office height),
+  shared Kling fallback removed (own code look if art missing).
+- Root 2 (bunch): uniform-random whole-floor patrol targets
+  converged, and separation's positional push let faster
+  followers shove slower leaders = marching train; cross-lane
+  pairs had no separation. Fix: deconflicted patrol targets,
+  same-direction follower waits a varied beat instead of
+  pushing, cross-lane separation 52 (same-lane 36 kept).
+- Lock #1 preserved: Agent scatter, speeds 297/216/296,
+  pass-props, phase/speed desync untouched. Built on v247 +
+  lock-list docs a1c953e. Phone verdict required.

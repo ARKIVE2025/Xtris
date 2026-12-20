@@ -1516,13 +1516,9 @@
           w.lane===0?0.78:0.92,
           codeVision.on?((A&&w===A.host)?'host':'green'):null,
           w.moving?-Math.abs(Math.sin(w.phase))*2:0);
-        if(!painted&&w.moving&&window.XtrixKling&&!codeVision.on){
-          XtrixKling.load('npc-walk');
-          painted=XtrixKling.draw(gx,'npc-walk',
-            Math.floor(Math.abs(w.phase)*1.6)%8,w.x-cam,
-            (w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),
-            114*(w.lane===0?0.95:1),w.dir,0.5);
-        }
+        /* v248: NO shared Kling npc-walk fallback — every missing-art
+           slot drew the same tan-coat woman (clones). Missing art
+           keeps this worker's own code-drawn look below. */
         if(!painted)drawFigure(w.x-cam,(w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),w.dir,w.phase,
           codeLook({coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
            agent:false,moving:w.moving,crouch:false,scale:w.lane===0?1.07:1.13,alpha:w.lane===0?0.78:0.92},

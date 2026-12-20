@@ -14,10 +14,14 @@ window.XtrixNpc=(function(){
      Office 04/06/07 exist; every front-lane person is painted.
      Security 01 patrols every floor and is front-lane on Floor 9. */
   var CAST={
-    1:[null,'office01','office03','office02',null,'office05','security01',null,null,null],
-    2:[null,'security01','office02','office01',null,'office03','office05',null,null,null],
-    3:['office02','office03',null,'security01','office05','office01',null,null,null,null],
-    4:['security01','office05',null,'office01','office03','office02',null,null,null,null]};
+    /* v248: no null slots — nulls all fell back to the ONE Kling
+       npc-walk woman = 3-4 identical tan-coat clones on screen.
+       Every slot now has its own painted person (guest variants
+       fill the missing office art, drawn at office height). */
+    1:['guest','office01','office03','office02','guest02','office05','security01','guest03','guest04','guest05'],
+    2:['guest02','security01','office02','office01','guest03','office03','office05','guest04','guest05','guest'],
+    3:['office02','office03','guest','security01','office05','office01','guest02','guest03','guest04','guest05'],
+    4:['security01','office05','guest03','office01','office03','office02','guest04','guest05','guest','guest02']};
   var imgs={},tints={};
   function castFor(floorId,slot){var c=CAST[floorId]||CAST[1];return c[slot%c.length]||null;}
   function image(key,pose){
