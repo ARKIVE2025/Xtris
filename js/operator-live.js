@@ -21,7 +21,8 @@ window.XtrixOperatorLive=(function(){
   function enabled(){
     try{
       if(window.JackSave&&JackSave.getSetting('liveOperator')===false)return false;
-      if(window.XtrixOpVoice&&XtrixOpVoice.enabled())return false; /* v172: voiced scripted lines, no unvoiced dynamic text */
+      /* v256: boards are text-only, so live lines show as HUD text
+         regardless of the elevator/ship voice toggle. */
     }catch(e){}
     return true;
   }

@@ -243,16 +243,31 @@
   .runner-select{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
   #codeWrap,.b3-codeWrap,.b2i-codeWrap{position:absolute;top:8px;left:10px;z-index:6;width:92px;font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;color:var(--muted);pointer-events:none}
   #codeBar,.b3-codeBar,.b2i-codeBar{display:block;height:100%;width:100%;background:#37e0ff}
-  #phoneHud,.b3-phoneHud,.b2i-phoneHud{position:absolute;top:8px;right:10px;z-index:7;width:min(230px,42vw);background:rgba(3,10,7,.94);border:1px solid var(--line-bright);border-radius:14px;padding:8px 11px 9px;box-shadow:0 8px 28px rgba(0,0,0,.6);cursor:pointer;animation:phonein .22s ease-out}
+  /* v256 Operator HUD (D.L. mock style, Luna portrait): angular
+     clipped corners, dark translucent fill, neon green/cyan glow,
+     portrait cell + waveform, OPERATOR caps, short white text.
+     Top-left beside CODE, clear of controls (phone landscape). */
+  #phoneHud,.b3-phoneHud,.b2i-phoneHud,.df-opHud{position:absolute;top:8px;left:112px;z-index:7;width:min(300px,46vw);display:flex;gap:9px;align-items:stretch;background:linear-gradient(135deg,rgba(4,18,12,.92),rgba(2,8,10,.92));border:1px solid rgba(70,255,122,.65);padding:7px 10px 7px 7px;box-shadow:0 0 18px rgba(70,255,122,.28),0 0 34px rgba(55,224,255,.14),0 10px 30px rgba(0,0,0,.6);cursor:pointer;animation:phonein .22s ease-out;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  #phoneHud.hidden,.b3-phoneHud.hidden,.b2i-phoneHud.hidden,.df-opHud.hidden{display:none}
   @keyframes phonein{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
-  #phoneFrom,.b3-phoneFrom,.b2i-phoneFrom{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;color:var(--green)}
-  #phoneBody,.b3-phoneBody,.b2i-phoneBody{margin:4px 0 0;font-family:var(--mono);font-size:.72rem;line-height:1.35;color:var(--green-pale)}
+  .op-hud-cell{flex:0 0 54px;display:flex;flex-direction:column;gap:4px}
+  .op-portrait{width:54px;height:54px;object-fit:cover;object-position:top center;border:1px solid rgba(55,224,255,.7);box-shadow:0 0 10px rgba(55,224,255,.35);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+  .op-wave{display:flex;align-items:center;gap:2px;height:10px}
+  .op-wave i{flex:1;height:2px;background:rgba(70,255,122,.55)}
+  .op-pulse .op-wave i{animation:opwave 1.1s ease-out 1}
+  .op-pulse .op-wave i:nth-child(3n){animation-delay:.08s}
+  .op-pulse .op-wave i:nth-child(4n){animation-delay:.16s}
+  .op-pulse .op-wave i:nth-child(5n){animation-delay:.24s}
+  @keyframes opwave{0%{height:2px}30%{height:10px;background:#37e0ff}100%{height:2px}}
+  .op-hud-main{min-width:0;align-self:center}
+  #phoneFrom,.b3-phoneFrom,.b2i-phoneFrom,.df-opFrom{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:var(--green);text-shadow:0 0 8px rgba(70,255,122,.7)}
+  #phoneBody,.b3-phoneBody,.b2i-phoneBody,.df-opBody{margin:3px 0 0;font-family:var(--mono);font-size:.72rem;line-height:1.35;color:#f2fff6}
   #termHud,.b3-termHud,.b2i-termHud{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:7;width:min(270px,62vw);pointer-events:none;background:rgba(2,8,4,.95);border:1px solid #37e0ff;padding:7px 10px;pointer-events:none;box-shadow:0 0 22px rgba(55,224,255,.25)}
   .term-head{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;color:#37e0ff}
   #termLog,.b3-termLog,.b2i-termLog{margin:5px 0;font-family:var(--mono);font-size:.66rem;line-height:1.4;color:var(--green-pale);white-space:pre-wrap}
   #termBar,.b3-termBar,.b2i-termBar{display:block;height:100%;width:0;background:#37e0ff}
   @media (orientation:landscape) and (max-height:520px){
-    #phoneHud,.b3-phoneHud,.b2i-phoneHud{width:min(205px,36vw);padding:6px 9px}#phoneBody,.b3-phoneBody,.b2i-phoneBody{font-size:.66rem}
+    #phoneHud,.b3-phoneHud,.b2i-phoneHud,.df-opHud{left:104px;width:min(272px,44vw);padding:6px 8px 6px 6px}.op-hud-cell{flex-basis:44px}.op-portrait{width:44px;height:44px}#phoneBody,.b3-phoneBody,.b2i-phoneBody,.df-opBody{font-size:.66rem}
     #termLog,.b3-termLog,.b2i-termLog{font-size:.6rem;line-height:1.3}
   }
 

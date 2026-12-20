@@ -42,9 +42,10 @@ window.JackPhone=(function(){
     var box=el();if(!box)return;
     if(!showing){box.classList.add('hidden');return;}
     var from=document.getElementById('phoneFrom'),body=document.getElementById('phoneBody');
-    if(from)from.textContent='☎ OPERATOR'+(showing.ctx&&showing.ctx.trace!=null?' · TRACE '+Math.floor(showing.ctx.trace)+'%':'');
+    if(from)from.textContent='OPERATOR'+(showing.ctx&&showing.ctx.trace!=null?' · TRACE '+Math.floor(showing.ctx.trace)+'%':'');
     if(body)body.textContent=showing.text;
     box.classList.remove('hidden');
+    if(window.OperatorHud)OperatorHud.pulse(box);
   }
   function next(){
     showing=queue.shift()||null;paint();
@@ -68,12 +69,9 @@ window.JackPhone=(function(){
     if(event===lastKey&&now-lastAt<8000&&!urgent)return null;
     lastKey=event;lastAt=now;
     var msg={event:event,text:text,ctx:ctx||{}};
-    if(window.XtrixOpVoice){var vk=event==='diveStart'?(msg.ctx.runner==='runnerF'?'diveF':'diveM'):event==='floor'?'floor'+msg.ctx.floorNo:event==='objective'?(msg.ctx.objective==='hack'?'objHack':'objGot'):event;
-      /* v229: reworded lines (diveStart/trace100/advice) stay
-         silent text until re-recorded; never speak other words. */
-      if(XtrixOpVoice.textFor&&XtrixOpVoice.textFor(vk)===text)
-        XtrixOpVoice.speak(vk,{urgent:!!urgent});
-      else XtrixOpVoice.speakText(text,{urgent:!!urgent});}
+    /* v256 D.L. voice scope: boards are text-only HUD. Operator
+       voice stays in the elevator and the ship; no clip fires,
+       no music ducking for speech on board gameplay. */
     if(urgent){queue=[];showing=null;queue.push(msg);next();return msg;}
     if(queue.length>=2)queue.shift();
     queue.push(msg);
@@ -98,7 +96,7 @@ window.JackPhone=(function(){
     if(!howtoWasPaused&&window.JackPause)window.JackPause.pause();
     if(!(window.JackPause&&window.JackPause.paused))return false; /* never read under a live Agent */
     if(timer){clearTimeout(timer);timer=null;}
-    howtoOpen=true;if(window.XtrixOpVoice)XtrixOpVoice.speak('howto');howtoOpener=opener||document.getElementById('howtoBtn');
+    howtoOpen=true;howtoOpener=opener||document.getElementById('howtoBtn');
     var cue=document.getElementById('howtoBtn');
     if(cue)cue.classList.remove('howto-cue'); /* seen it: the button stays, the pulse goes */
     var pm=document.getElementById('pauseMenu');
@@ -123,7 +121,9 @@ window.JackPhone=(function(){
   function reset(){queue=[];showing=null;lastKey='';lastAt=0;
     if(timer){clearTimeout(timer);timer=null;}paint();}
   function wire(){
-    var b=el();if(b)b.addEventListener('pointerdown',function(e){e.preventDefault();dismiss();});
+    var b=el();
+    if(b&&window.OperatorHud&&!b.children.length)
+      b.innerHTML=OperatorHud.html('','', 'phoneFrom','phoneBody');if(b)b.addEventListener('pointerdown',function(e){e.preventDefault();dismiss();});
     [['howtoBtn'],['pauseHowto']].forEach(function(x){
       var btn=document.getElementById(x[0]);
       if(btn)btn.addEventListener('click',function(){openHowto(btn);});

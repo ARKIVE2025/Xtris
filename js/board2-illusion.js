@@ -174,11 +174,6 @@
       var target=clamp(S,S.player.x+w.home+w.wander);
       if(!e.moveToward(w,target,w.speed,dt))w.pauseT=1+S.rng()*2.5;
     });
-    /* v253: illusion people had no separation at all — wander
-       targets around the player merged them into each other.
-       Same engine separation/sidestep as Boards 1/3 (Lock #1
-       reactions; reveal close-in is a later phase, untouched). */
-    if(e.separatePeople)e.separatePeople(S,dt);
   }
   function stepRun(S,input,dt){
     var e=E(),P=S.player,LV=S.level;
@@ -431,12 +426,13 @@
     var howtoBtn=btn('b2i-howtoBtn howto-cue','☎ OPERATOR // HOW TO PLAY');
     howtoBtn.setAttribute('aria-haspopup','dialog');
     wrap.appendChild(howtoBtn);
-    var phoneHud=el('div','b2i-phoneHud hidden');
+    var phoneHud=el('div','b2i-phoneHud op-hud hidden');
     phoneHud.setAttribute('role','status');
-    phoneHud.setAttribute('aria-label','Operator phone — tap to dismiss');
-    var phoneFrom=el('div','b2i-phoneFrom','☎ OPERATOR');
-    var phoneBody=el('p','b2i-phoneBody','');
-    phoneHud.appendChild(phoneFrom);phoneHud.appendChild(phoneBody);
+    phoneHud.setAttribute('aria-label','Operator Luna — tap to dismiss');
+    phoneHud.innerHTML=window.OperatorHud?OperatorHud.html('b2i-phoneFrom','b2i-phoneBody'):
+      '<div class="b2i-phoneFrom">OPERATOR</div><p class="b2i-phoneBody"></p>';
+    var phoneFrom=phoneHud.querySelector('.b2i-phoneFrom');
+    var phoneBody=phoneHud.querySelector('.b2i-phoneBody');
     wrap.appendChild(phoneHud);
     var termHud=el('div','b2i-termHud hidden');termHud.setAttribute('aria-hidden','true');
     termHud.appendChild(el('div','term-head','MERIDIAN.SYS // TERMINAL'));
@@ -543,14 +539,15 @@
     function showPhone(){
       var m=phoneQueue.shift();
       if(!m){phoneHud.classList.add('hidden');phoneT=0;return;}
-      phoneFrom.textContent='☎ OPERATOR · TRACE '+Math.floor(S.trace)+'%';
+      phoneFrom.textContent='OPERATOR · TRACE '+Math.floor(S.trace)+'%';
       phoneBody.textContent=m;
       phoneHud.classList.remove('hidden');phoneT=5.6;
+      if(window.OperatorHud)OperatorHud.pulse(phoneHud);
     }
     function sendPhone(event,urgent){
       var text=root.JackPhone&&root.JackPhone.lineFor?
         root.JackPhone.lineFor(event,phoneCtx()):null;
-      if(!text)return;if(window.XtrixOpVoice)XtrixOpVoice.speakText(text,{urgent:!!urgent});
+      if(!text)return; /* v256: illusion beats text-only */
       if(urgent){phoneQueue=[text];showPhone();return;}
       if(phoneQueue.length>=2)phoneQueue.shift();
       phoneQueue.push(text);
@@ -745,7 +742,7 @@
       card.appendChild(el('span','','☎ OPERATOR'));
       var p=el('p','',LINES[0]);card.appendChild(p);
       var next=btn('b2-primary','NEXT ▶');card.appendChild(next);
-      game.appendChild(card);sfx('phone');if(window.XtrixOpVoice)XtrixOpVoice.speak('illusion1',{urgent:true});
+      game.appendChild(card);sfx('phone');
       var finished=false;
       function advance(){
         if(finished)return;
@@ -757,7 +754,7 @@
           finished=true;if(!opts.preserveFlag)markSeen();dispose();
           if(opts.onDone)opts.onDone();return;
         }
-        p.textContent=LINES[i];if(window.XtrixOpVoice)XtrixOpVoice.speak('illusion'+(i+1),{urgent:true});
+        p.textContent=LINES[i];
         next.textContent=i===LINES.length-1?'THE CHAIR ▶':'NEXT ▶';
       }
       next.addEventListener('click',advance);
@@ -1259,7 +1256,8 @@
         }
         var feet=(w.lane===0?BACK:GROUND)+(w.yOff||0);
         var key=root.XtrixNpc&&root.XtrixNpc.castFor(S.level.id,i);
-        var h=key&&(root.XtrixNpc.BOARD1_H||114); /* v252 office height, not sprite h */
+        var h=key&&root.XtrixNpcSprites&&root.XtrixNpcSprites[key]&&
+          root.XtrixNpcSprites[key].h;
         var painted=key&&h&&root.XtrixNpc.draw(gx,key,w.moving?'walk':'idle',
           x,feet,w.dir,h*(w.lane===0?0.95:1),w.lane===0?0.78:0.92,
           S.code.on?'green':null,

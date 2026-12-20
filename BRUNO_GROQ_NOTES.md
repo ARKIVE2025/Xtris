@@ -3551,3 +3551,22 @@ for D.L. to pick before any HUD build — no HUD build yet, no
 invented name/backstory. Voice scope noted: boards text-only,
 voice stays elevator + ship; plan/inventory follows D.L.'s
 portrait pick. - Luna
+
+## Luna 20 Dec 2026 — v256 Operator HUD is Luna, boards text-only
+Cliff — D.L. picked the portrait: "Let's use Luna", attire fitted
+to the game Operator (headset/console, dark neon, identity kept:
+deep brown skin, burgundy wavy hair, dark operator jacket).
+New js/operator-hud.js (Luna portrait + builder) wired into
+Board 1 phone HUD, Board 3, illusion, and Board 4/5 (new text
+HUD there): angular clipped dark panel, neon green/cyan glow,
+portrait cell + waveform, OPERATOR caps, short white text,
+top-left beside CODE, clear of controls. Waveform pulses once
+on a new board message then idles — no fake speech.
+Voice inventory: REMOVED board firing in phone.js (incl. howto),
+board3, illusion, comic, story transitions, dev-fight story +
+Board 4/5 beats (same lines now HUD text). KEPT elevator
+(game.js elev/caught) + ship (board2). Live Operator board lines
+text-only and no longer suppressed by the voice toggle; settings
+label now OPERATOR VOICE (ELEVATOR + SHIP). Clips/system kept.
+Lock #1/#2 untouched. Tests v256 38/38; v236 frame asserts pass
+(stale version/prop asserts only). Phone verdict pending. - Luna

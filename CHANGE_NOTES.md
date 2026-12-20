@@ -3402,3 +3402,21 @@ Not fixed until D.L. confirms.
   not ship. Three Operator portrait options (G/Dozer character,
   headset, neon HUD portrait-cell style) prepared for D.L. pick.
   No HUD build, no code/version/SW change in this push.
+
+## v256 — Operator HUD: Luna portrait, boards text-only (Luna, 20 Dec 2026)
+- D.L.: "Let's use Luna" for the Operator portrait, attire fitted
+  to the game Operator (headset/console, dark neon, identity kept).
+- New js/operator-hud.js: Luna portrait (data URI) + shared HUD
+  builder. Mock style only: angular clipped dark panel, neon
+  green/cyan border+glow, portrait cell, waveform strip,
+  OPERATOR caps, short white text. Wired Board 1, Board 3,
+  illusion, Board 4/5 (new df-opHud text beats). Top-left beside
+  CODE; waveform pulses once per new message, then idle.
+- Voice scope (D.L. via Cliff): Operator voice removed from
+  boards — phone/howto, Board 3, illusion, comic, story
+  transitions, Board 4/5 story+beats no longer fire clips or
+  duck music; same lines show as HUD text. Voice kept in
+  elevator (game.js) and ship (board2) only; clips/system kept.
+  Live Operator board lines text-only regardless of voice toggle.
+- Version markers v256 together (index/SW/changed queries/lazy
+  dev-fight). Lock #1/#2 untouched. Tests v256 38/38.

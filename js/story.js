@@ -39,7 +39,7 @@
       p.lines.map(function(l){return '<p>'+l+'</p>';}).join('')+
       '<p class="xtrix-story-count">PEOPLE FREED: '+freedCount()+'</p>'+
       '<button type="button" class="xtrix-story-btn">CONTINUE ▸</button></div>';
-    doc.body.appendChild(box);if(root.XtrixOpVoice)root.XtrixOpVoice.speak('story'+from+to,{urgent:true});
+    doc.body.appendChild(box); /* v256: transition panels text-only */
     /* One shot (D.L., Dec 15 2026: two Operator popups). CONTINUE
        is inside the box, so a tap on it bubbles to the tap-anywhere
        listener too - without this guard both fired and Board 2

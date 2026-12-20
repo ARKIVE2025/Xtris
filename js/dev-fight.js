@@ -2420,6 +2420,27 @@
     hint.appendChild(hintText);hint.appendChild(hintX);
     setTimeout(function(){hint.classList.add('hidden');},7000);
     wrap.appendChild(hint);
+    /* v256 Operator HUD (Luna portrait): Board 4/5 beats are
+       text-only; voice stays elevator + ship. */
+    var opHud=el('div','df-opHud op-hud hidden');
+    opHud.setAttribute('role','status');
+    opHud.setAttribute('aria-label','Operator Luna — tap to dismiss');
+    opHud.innerHTML=root.OperatorHud?root.OperatorHud.html('df-opFrom','df-opBody'):
+      '<div class="df-opFrom">OPERATOR</div><p class="df-opBody"></p>';
+    wrap.appendChild(opHud);
+    var opTimer=null;
+    function showOp(text){
+      var body=opHud.querySelector('.df-opBody');
+      if(body)body.textContent=text;
+      opHud.classList.remove('hidden');
+      if(root.OperatorHud)root.OperatorHud.pulse(opHud);
+      if(opTimer)clearTimeout(opTimer);
+      opTimer=setTimeout(function(){opHud.classList.add('hidden');},5600);
+    }
+    opHud.addEventListener('pointerdown',function(e){
+      if(e&&e.preventDefault)e.preventDefault();
+      opHud.classList.add('hidden');});
+    U.showOp=showOp;
     var legend=el('div','df-legend',rooftop?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
       board4?
@@ -2939,7 +2960,7 @@
       var cap=el('p','',lines[0]);
       cap.style.cssText='color:#d6ffe0;font:600 16px Rajdhani,system-ui,sans-serif;margin:0';
       var nx=btn('df-btn df-main-btn','CONTINUE');
-      var i=0;img.src=imgs[keys[0]]||'';if(root.XtrixOpVoice)XtrixOpVoice.speakText(lines[0].replace(/^OPERATOR: /,''),{urgent:true});
+      var i=0;img.src=imgs[keys[0]]||''; /* v256 story beats text-only */
       nx.addEventListener('click',function(){
         i++;if(i<keys.length){img.src=imgs[keys[i]]||'';cap.textContent=lines[i]||'';}
         else{U.paused=false;ov.remove();}});
@@ -2975,12 +2996,13 @@
       /* v148 sampled impact replaces the synth thock on landed
          punch/kick only (whiffs stay silent); kick is the same
          crop pitched down/heavier in settings-sfx.js. */
-      if(root.XtrixOpVoice&&U.rooftop&&e.type==='clear')XtrixOpVoice.speak(U.S.wave>=5?'gB5Final':'gB5Wave',{urgent:true});
-      else if(root.XtrixOpVoice&&U.rooftop&&e.type==='ledge')XtrixOpVoice.speak('gB5Missed');
-      else if(root.XtrixOpVoice&&U.rooftop&&e.type==='phone')XtrixOpVoice.speak('gB5Final',{urgent:true});
-      else if(root.XtrixOpVoice&&U.rooftop&&e.type==='win')XtrixOpVoice.speak('gB5Freed',{urgent:true});
-      else if(root.XtrixOpVoice&&U.board4&&e.type==='agent')XtrixOpVoice.speak('gB4Timer',{urgent:true});
-      else if(root.XtrixOpVoice&&U.board4&&e.type==='win')XtrixOpVoice.speak('gB4All',{urgent:true});
+      /* v256: same beats, HUD text instead of voice. */
+      if(U.rooftop&&e.type==='clear')U.showOp&&U.showOp(U.S.wave>=5?"Last one. Phone's ringing for you. Jump.":"Roof's clear. Run, jump, next one. I've got you.");
+      else if(U.rooftop&&e.type==='ledge')U.showOp&&U.showOp('Grabbed it — good hands. Run it up again.');
+      else if(U.rooftop&&e.type==='phone')U.showOp&&U.showOp("Last one. Phone's ringing for you. Jump.");
+      else if(U.rooftop&&e.type==='win')U.showOp&&U.showOp("You brought them home. Hear that quiet? That's us winning.");
+      else if(U.board4&&e.type==='agent')U.showOp&&U.showOp("He's in. You can't beat him, hear me? Phone. Only the phone.");
+      else if(U.board4&&e.type==='win')U.showOp&&U.showOp("That's all of them — phone's ringing. Run, I'll hold the line open.");
       if(/^punch/.test(e.kind||''))sfx('punchHit');
       else if(e.kind==='kick'||e.kind==='jumpKick')sfx('kickHit');
       else if(sounds[e.type])sfx(sounds[e.type]);

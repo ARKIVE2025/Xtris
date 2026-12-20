@@ -426,7 +426,7 @@
            Board 3 only; starting 2/floor and refill rules stand. */
         var earned=Math.random()<1/3&&run.decoys<4;
         if(earned)run.decoys++;
-        if(earned&&window.XtrixOpVoice)XtrixOpVoice.speak('b3hackDecoy');run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
+run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
                       :'HACKED ✓ TRACE CUT ✓';
         run.hackDoneT=run.t+1.6;
         if(root.XtrixSfx)XtrixSfx.play('success');
@@ -522,7 +522,7 @@
         '<canvas class="b3-run" width="1100" height="420" aria-label="Hotel floor game"></canvas>'+
         '<div class="b3-searchWrap hidden"><span class="b3-searchLabel">…</span><div class="searchbar"><i class="b3-searchBar"></i></div></div>'+
         '<div class="b3-codeWrap" aria-hidden="true"><span>CODE</span><div class="searchbar"><i class="b3-codeBar"></i></div></div>'+
-        '<div class="b3-phoneHud hidden" role="status" aria-label="Operator phone — tap to dismiss"><div class="b3-phoneFrom">☎ OPERATOR</div><p class="b3-phoneBody"></p></div>'+
+        '<div class="b3-phoneHud op-hud hidden" role="status" aria-label="Operator Luna — tap to dismiss">'+(window.OperatorHud?OperatorHud.html('b3-phoneFrom','b3-phoneBody'):'<div class="b3-phoneFrom">OPERATOR</div><p class="b3-phoneBody"></p>')+'</div>'+
         '<div class="b3-termHud hidden" aria-hidden="true"><div class="term-head">HOTEL.SYS // TERMINAL</div><pre class="b3-termLog"></pre><div class="searchbar"><i class="b3-termBar"></i></div></div>'+
         '<div class="touch-controls">'+
           '<div class="tc-cluster">'+
@@ -659,7 +659,7 @@
     run.phoneKey=key;
     if(run.phoneOff===key)u.phone.classList.add('hidden');
     else{
-      u.phoneFrom.textContent='☎ OPERATOR · TRACE '+Math.floor(run.trace)+'%';
+      u.phoneFrom.textContent='OPERATOR · TRACE '+Math.floor(run.trace)+'%';
       /* Operator two-signals statement, rewritten whole (D.L.
          Dec 19): story from Act 3 start through the roof, no
          level hints. Old b3start voice clips say the old words,
@@ -668,9 +668,8 @@
         (run.floor.id===1?"Bad news: two of them in this hotel. Good news: you've got me. Move.":run.floor.id===4?"Drones up here. Stay out of their cones, grates are your friend.":"Next floor. Lines are humming wrong up here — maintenance room's where we fix that."):
         key==='ring'?"There it is. Phone. Go — don't stop to celebrate yet.":
         "That's one. Hear that? Getting closer.";
-      u.phone.classList.remove('hidden');
-      if(run.voiceKey!==key+'-'+run.floor.id){run.voiceKey=key+'-'+run.floor.id;
-        if(window.XtrixOpVoice)XtrixOpVoice.speak(key==='start'?(run.floor.id===1?'gB3Start':run.floor.id===4?'gB3Drones':'gB3Floor'):key==='ring'?'gB3Phone':'gB3Matched',{urgent:key==='ring'});}
+      if(u.phone.classList.contains('hidden')&&window.OperatorHud)OperatorHud.pulse(u.phone);
+      u.phone.classList.remove('hidden'); /* v256: Board 3 text-only, no voice */
     }
   }
 
