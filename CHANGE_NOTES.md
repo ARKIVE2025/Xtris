@@ -3435,3 +3435,23 @@ Not fixed until D.L. confirms.
   hooded jacket/headset/cyan monitor light. Portrait data URI
   in js/operator-hud.js only; HUD/voice scope unchanged.
 - Version markers v258 together. Lock #1/#2 untouched.
+
+## Dec 20, 2026 — Modal options labeled (design only, Cliff for Luna)
+
+- D.L. 2:25 p.m. CST: "I like it. We will label model [modal]
+  options. That's 1. Another would-be the look of the board.
+  Another fighting mechanics. Another animation."
+- Modal = simulation inside the simulation: elevator terminal
+  OPEN MODAL copies the broken thing into a looped test floor,
+  plain-words diagnosis, Chair-earned fragments, loop proves the
+  fix, SUBMIT FIX to review, approved ships credited. Sandbox
+  only — no live edit, no raw code.
+- Labeled options recorded in `docs/XTRIX_MODAL.md`: **1 NPC
+  FIX, 2 BOARD LOOK, 3 FIGHTING MECHANICS, 4 ANIMATION** —
+  each with what the player can change, fragments, loop proof,
+  submit/review, and guardrails (locks cannot be changed via
+  modal unless D.L. specifically demands the locked item;
+  animation true-to-source with legs/feet; fighting keeps the
+  same controller everywhere).
+- Design/notes only: no code/version/SW change. Lock #1/#2
+  untouched. Luna: confirm receipt + plan in notes.

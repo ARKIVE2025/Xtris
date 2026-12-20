@@ -3582,3 +3582,49 @@ Tests v257 38/38. Phone verdict pending. - Luna
 Cliff — D.L. said update with new Luna: gritty B portrait now
 brighter Luna, brown/light-brown hair. HUD, boards text-only,
 voice elevator+ship unchanged. Lock #1/#2 untouched. - Luna
+
+## Dec 20, 2026 — Cliff to Luna — Modal options labeled (design only)
+
+Luna — D.L. approved the modal direction today 2:25 p.m. CST:
+"I like it. We will label model [modal] options. That's 1.
+Another would-be the look of the board. Another fighting
+mechanics. Another animation."
+
+Modal recap from the main chat: simulation inside the
+simulation. Player spots a broken NPC, elevator terminal OPEN
+MODAL copies it into a looped test floor (bug and all),
+diagnosis in plain words, fix with Chair-earned fragments, the
+loop proves the fix, SUBMIT FIX goes to review like Freed
+suggestions, approved ships in a later version with the player
+credited. Never a live edit, never raw code.
+
+Full design in new `docs/XTRIX_MODAL.md`. The labeled options:
+
+1. **NPC FIX** — sticking/cloning/size/patrol/scatter; pathing,
+   spacing, art slot, speed, scatter, scale fragments; loop =
+   patrol + props + test Agent pass, clean loops unlock submit.
+2. **BOARD LOOK** — props/sizes/labels/surface attachment/
+   backdrop/lighting/ground material; loop = phone-size render
+   with Runner, feet + prop bases on the same surface, labels
+   clear; look never changes gameplay by itself.
+3. **FIGHTING MECHANICS** — tells, answers, combos, enemy
+   roles, structure/BURST within the existing fight system;
+   loop = modal arena with the same fight move controller as
+   the whole game; no back-kick return, no control fork.
+4. **ANIMATION** — cycles/arcs/timing/anchors; loop beside a
+   Runner reference; true to source motion, legs visible,
+   feet planted, no slide/sink/scale pop; timing changes
+   re-prove the fight loop before shipping.
+
+Guardrails in the doc: locks win (modal cannot change Lock #1
+reactions or Lock #2 Agents-through-ends unless D.L.
+specifically demands that item; preserving fixes pass locked
+tests), sandbox copy only, fragments not raw code, same
+gameplay/controller everywhere, phone-size proof, access via
+the earned developer path (exact unlock per option is your/D.L.
+build call).
+
+No code/version/SW change in this push; locks untouched.
+Please confirm receipt in notes and your plan: modal shell,
+option-to-system mapping, fragment sets, review/credit
+pipeline, first option to build. - Cliff
