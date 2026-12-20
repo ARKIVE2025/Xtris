@@ -1,5 +1,5 @@
 /* XTRIX — original theatrical intro. Short, skippable, never traps play.
-   v227 entry flow (D.L. phone bug): plays ONCE, only after the company
+   v227/v234 entry flow (D.L. phone bug): plays ONCE, only after the company
    splash and the passcode gate are gone; either skip lands on the start
    page (code already entered) or the gate (never entered) — a skip tap
    must never click through to PLAY and start the game. */
@@ -33,7 +33,11 @@ window.XtrixIntro=(function(){
     if(raf)cancelAnimationFrame(raf);
     if(bar)bar.style.width='100%';
     box.removeEventListener('pointerdown',skip);
-    box.removeEventListener('click',swallow,true);
+    /* v234 (D.L.): keep click swallow until box removed - removing
+       it in finish() let the skip tap's click fall through to a
+       board button underneath (Board 3 started). Also arm the
+       entry guard so no board button accepts that tap. */
+    if(window.__xtrixGuardEntry)window.__xtrixGuardEntry(900);
     window.removeEventListener('keydown',skipKey,true);
     /* .done fades opacity only; the overlay keeps intercepting taps
        until removed, so the skip tap's click cannot land on PLAY. */

@@ -205,6 +205,22 @@
     hackRangeX:88,hackRangeY:54,
     phoneX:2760,phoneY:438,agentHp:300,agentRegen:30,
     lines:[{x:430,y:400},{x:1130,y:462},{x:1830,y:400},{x:2530,y:462}]};
+  /* v234 (D.L. video): rack footprint = rack half-width 47 +
+     body half-width ~42. Inside |dx|<92,|dy|<52 a body visually
+     stands in/on the server. Old exclusion was 54x44 and ran
+     AFTER pair separation, re-pinning both enforcers to the same
+     rack-edge point (stacked health bars, climbing look). */
+  var RACK={halfX:92,halfY:24,edge:96};
+  function rackClearY(l,e){/* front lane: walk in FRONT of the
+       rack (depth draw puts rack behind), never through it */
+    return clamp(486+((e&&e.id%2)?6:0),348,492);}
+  function inRack(x,y,l){return Math.abs(x-l.x)<RACK.halfX&&
+    Math.abs(y-l.y)<RACK.halfY;}
+  function rackSlot(S,e,tx,ty){if(!S.board4)return[tx,ty];
+    for(var i=0;i<S.board4.lines.length;i++){var l=S.board4.lines[i];
+      if(inRack(tx,ty,l)){/* slot in front face of rack */
+        return[tx,clamp(l.y+30,348,492)];}}
+    return[tx,ty];}
   /* BOARD 5 ROOF (v182, D.L.): the roof needs more space - a
      full 2560 world like Board 4, camera follows, trapped signal
      far right. v184 (D.L.): enforcers only on Board 5 - no
@@ -405,7 +421,7 @@
       y=[372,438,486][S.nextId%3];
     for(var guard=0;guard<8;guard++){
       var bad=BOARD4.lines.some(function(l){
-        return Math.abs(x-l.x)<140;})||Math.abs(x-BOARD4.phoneX)<130;
+        return Math.abs(x-l.x)<175;})||Math.abs(x-BOARD4.phoneX)<130;
       if(!bad)break;
       x=clamp(x+(left?-190:190),110,BOARD4.worldW-110);
     }
@@ -553,13 +569,13 @@
     var list=S.enemies.filter(function(e){
       return e.mode!=='dead'&&e.mode!=='held'&&
         e.mode!=='air'&&e.mode!=='thrown'&&e.z<=20;});
+    function pairs(){
     for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++){
       var a=list[i],b=list[j];
       var dx=b.x-a.x,dy=b.y-a.y;
       if(Math.abs(dx)>=78||Math.abs(dy)>=36)continue;
       var ox=78-Math.abs(dx),oy=36-Math.abs(dy);
       var sx=dx>=0?1:-1,sy=dy>=0?1:-1;
-      /* down/broken bodies are anchors: the standing one moves */
       var wa=(a.mode==='down'||a.mode==='broken')?.15:.5;
       var wb=(b.mode==='down'||b.mode==='broken')?.15:.5;
       var tot=wa+wb;wa/=tot;wb/=tot;
@@ -567,24 +583,26 @@
       b.x=clamp(b.x+sx*ox*wb,bMin(S),bMax(S));
       a.y=clamp(a.y-sy*oy*wa*.6,ARENA.minY,ARENA.maxY);
       b.y=clamp(b.y+sy*oy*wb*.6,ARENA.minY,ARENA.maxY);
-    }
-    /* Board 4 (v231): bodies do not settle inside a server rack.
-       Push out to the rack edge AND nudge toward the clear lane,
-       so exclusion + separation + chase can never reach the
-       equilibrium that froze enforcers at the rack edge forever.
-       Down/broken bodies are anchors and stay where they fell. */
-    if(S.board4)list.forEach(function(e){
-      if(e.mode==='down'||e.mode==='broken')return;
-      S.board4.lines.forEach(function(l){
-        var d=e.x-l.x;
-        if(Math.abs(d)<54&&Math.abs(e.y-l.y)<44){
-          e.x=clamp(l.x+(d>=0?54:-54),bMin(S),bMax(S));
-          var clearY=l.y<431?486:356;
-          e.y=clamp(e.y+clamp(clearY-e.y,-18,18),
+    }}
+    function racks(){
+      if(!S.board4)return;
+      list.forEach(function(e){
+        S.board4.lines.forEach(function(l){
+          if(!inRack(e.x,e.y,l))return;
+          var side=e.x>=l.x?1:-1;
+          /* stagger by rank so two enforcers never share the
+             rack-edge point; down/broken slide out too */
+          var edge=RACK.edge+(e.rank===1?82:e.rank>1?164:0);
+          e.x=clamp(l.x+side*edge,bMin(S),bMax(S));
+          var cy=rackClearY(l,e);
+          e.y=clamp(e.y+clamp(cy-e.y,-30,30),
             ARENA.minY,ARENA.maxY);
-        }
+        });
       });
-    });
+    }
+    /* iterate: separation and rack exclusion must BOTH hold in
+       the final state, neither may undo the other */
+    for(var k=0;k<4;k++){pairs();racks();}
   }
   function addStructure(S,e,amt){
     if(!S.flow||!e||e.kind==='agent'||e.mode==='dead'||
@@ -1569,22 +1587,29 @@
      detector sidesteps to a clear lane if anything still pins
      an enforcer, so no equilibrium can hold an NPC. */
   function moveToward(S,e,tx,ty,spd,spdY,dt){
+    var slot=rackSlot(S,e,tx,ty);tx=slot[0];ty=slot[1];
     var gx=tx,gy=ty;
     if(S.board4){
       for(var i=0;i<S.board4.lines.length;i++){
         var l=S.board4.lines[i];
         var sideE=e.x>=l.x?1:-1,sideT=tx>=l.x?1:-1;
-        /* segment test: where would the straight path be when it
-           reaches the rack? Diagonal approaches count too. */
         var segT=(tx!==e.x)?(l.x-e.x)/(tx-e.x):0;
         var yAt=e.y+(ty-e.y)*clamp(segT,0,1);
-        if(sideE!==sideT&&Math.abs(tx-l.x)>54&&
-           Math.abs(yAt-l.y)<64){
-          var clearY=l.y<431?486:356;
-          if(Math.abs(e.y-clearY)>16){gx=l.x+sideE*96;gy=clearY;}
-          else{gx=tx;gy=clearY;}
+        var crosses=sideE!==sideT&&Math.abs(yAt-l.y)<RACK.halfY+14;
+        var inside=inRack(e.x,e.y,l);
+        /* route latch: stay in clear lane until past the rack,
+           else diagonal approach oscillates at the corner */
+        if(e.rackRoute===l.x&&sideE!==sideT)crosses=true;
+        if(crosses||inside){
+          e.rackRoute=l.x;
+          var clearY=rackClearY(l,e);
+          if(Math.abs(e.y-clearY)>14||inside){
+            gx=l.x+sideE*128;gy=clearY;
+          }else{gx=tx;gy=clearY;}
           break;
         }
+        if(e.rackRoute===l.x&&sideE===sideT&&
+           Math.abs(e.x-l.x)>140)e.rackRoute=null;
       }
     }
     if(e.sidestepT>0){
@@ -1900,6 +1925,9 @@
     input=autoControl(S,dt,input);
     cleanupStaged(S);
     updatePlayer(S,dt,input);
+    if(S.board4&&S.player.z<=20)S.board4.lines.forEach(function(l){
+      if(inRack(S.player.x,S.player.y,l))
+        S.player.y=clamp(l.y+30,ARENA.minY,ARENA.maxY);});
     updateProps(S,dt);
     if(arenaOnly(S)){
       S.tutorialStep=S.flowStats.takedowns>0?5:
@@ -3253,30 +3281,6 @@
       g.strokeStyle=aligned?'rgba(255,255,255,.85)':
         'rgba(55,224,255,.35)';g.lineWidth=2;g.stroke();
       g.restore();
-      (function(){var set=root.XTRIX_SERVER_SPRITES,src=set&&set[rackState];
-        var img=src?cachedImg('server',rackState,src):null;
-        if(img&&img.complete&&img.naturalWidth){
-          var rh=255,rw=rh*img.naturalWidth/img.naturalHeight;
-          g.drawImage(img,l.x-rw/2,l.y+6-rh,rw,rh);
-        }else{g.fillStyle='rgba(10,20,24,.8)';g.fillRect(l.x-47,l.y+6-255,94,255);}})();
-      g.save();g.translate(l.x,l.y);
-      g.fillStyle='rgba(2,16,22,.55)';
-      g.fillRect(-44,-287,88,26);
-      g.strokeStyle=col;g.lineWidth=2;g.strokeRect(-44,-287,88,26);
-      g.fillStyle=col;g.globalAlpha=.25+.55*l.progress;
-      g.fillRect(-40,-283,80*l.progress,18);g.globalAlpha=1;
-      g.font='700 13px "Share Tech Mono",monospace';
-      g.textAlign='center';g.fillStyle=col;
-      g.fillText(l.done?'HACKED':aligned?'HOLD HACK':near?'GET IN ZONE':'LINE '+(i+1),0,-269);
-      if(!l.done){
-        g.beginPath();g.arc(0,-305,13,-Math.PI/2,
-          -Math.PI/2+l.progress*Math.PI*2);
-        g.lineWidth=4;g.strokeStyle=col;g.stroke();
-        g.fillStyle='rgba(214,255,224,.9)';
-        g.font='700 12px "Share Tech Mono",monospace';
-        g.fillText(Math.floor(l.progress*100)+'%',0,-301);
-      }
-      g.restore();
     });
     /* Escape phone + desk sprite at the end (D.L. Dec 17):
        proper prop-desk-phone sprite (true alpha, game art style),
@@ -3307,22 +3311,46 @@
     g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=6;
     g.fillText(ring?'JACK OUT':'PHONE',0,-168);
     g.restore();
-    if(b.phase==='hack'&&!(U.hintT>0)){
-      var t=Math.max(0,b.timer),mm=Math.floor(t/60),
-        ss=('0'+Math.floor(t%60)).slice(-2);
-      g.save();g.textAlign='center';
-      g.font='700 44px "Share Tech Mono",monospace';
-      g.shadowBlur=18;
-      g.shadowColor=t<=15?'rgba(255,60,50,.9)':'rgba(55,224,255,.8)';
-      g.fillStyle=t<=15?'#ff6b60':'#d6ffe0';
-      var cx=(U.cam||0)+(U.viewW||1280)/2;
-      g.fillText(mm+':'+ss,cx,52);
-      g.font='700 14px "Share Tech Mono",monospace';
-      g.fillStyle='rgba(157,255,190,.85)';g.shadowBlur=6;
-      g.fillText('LINES '+b.hacked+'/'+b.lines.length+
-        ' \u00b7 KNOCKDOWN +1s',cx,76);
-      g.restore();
+    /* v234: no canvas timer - HUD top bar already shows
+       timer + LINES (duplicate in D.L. video). */
+  }
+  /* v234: rack sprite+label depth-sorted with fighters by base
+     y - behind-lane bodies are covered by the rack, front-lane
+     bodies cover its base. Was: racks always behind fighters,
+     so same-lane enforcers read as climbing the server. */
+  function rackDraw(g,U,l,i){
+    var S=U.S,b=S.board4,alignNow=hackAlignment(S);
+    var ha=alignNow,isTarget=ha&&ha.line===l;
+    var aligned=isTarget&&ha.aligned,near=isTarget&&ha.near;
+    var col=(l.done||aligned)?'#46ff7a':(b.hacking&&b.hackId===i?
+      '#ffd24a':'#37e0ff');
+    var rackState=l.done?'hacked':
+      (b.hacking&&b.hackId===i)?'core':
+      b.phase==='agent'?'damaged':'normal';
+    (function(){var set=root.XTRIX_SERVER_SPRITES,src=set&&set[rackState];
+      var img=src?cachedImg('server',rackState,src):null;
+      if(img&&img.complete&&img.naturalWidth){
+        var rh=255,rw=rh*img.naturalWidth/img.naturalHeight;
+        g.drawImage(img,l.x-rw/2,l.y+6-rh,rw,rh);
+      }else{g.fillStyle='rgba(10,20,24,.8)';g.fillRect(l.x-47,l.y+6-255,94,255);}})();
+    g.save();g.translate(l.x,l.y);
+    g.fillStyle='rgba(2,16,22,.55)';
+    g.fillRect(-44,-287,88,26);
+    g.strokeStyle=col;g.lineWidth=2;g.strokeRect(-44,-287,88,26);
+    g.fillStyle=col;g.globalAlpha=.25+.55*l.progress;
+    g.fillRect(-40,-283,80*l.progress,18);g.globalAlpha=1;
+    g.font='700 13px "Share Tech Mono",monospace';
+    g.textAlign='center';g.fillStyle=col;
+    g.fillText(l.done?'HACKED':aligned?'HOLD HACK':near?'GET IN ZONE':'LINE '+(i+1),0,-269);
+    if(!l.done){
+      g.beginPath();g.arc(0,-305,13,-Math.PI/2,
+        -Math.PI/2+l.progress*Math.PI*2);
+      g.lineWidth=4;g.strokeStyle=col;g.stroke();
+      g.fillStyle='rgba(214,255,224,.9)';
+      g.font='700 12px "Share Tech Mono",monospace';
+      g.fillText(Math.floor(l.progress*100)+'%',0,-301);
     }
+    g.restore();
   }
   function depthScale(y,rooftop){
     var t=(y-ARENA.minY)/(ARENA.maxY-ARENA.minY);
@@ -4139,8 +4167,11 @@
     });
     S.enemies.map(function(e){return {o:e,p:false};})
       .concat([{o:S.player,p:true}])
+      .concat(S.board4?S.board4.lines.map(function(l,i){
+        return {o:{y:l.y+6},rack:l,ri:i};}):[])
       .sort(function(a,b){return a.o.y-b.o.y;})
-      .forEach(function(f){drawFighter(g,U,f.o,f.p);});
+      .forEach(function(f){if(f.rack)rackDraw(g,U,f.rack,f.ri);
+        else drawFighter(g,U,f.o,f.p);});
     if(S.board4&&(S.board4.decoyProj||S.board4.decoyNoise)){
       var pr=S.board4.decoyProj,nz=S.board4.decoyNoise;
       g.save();

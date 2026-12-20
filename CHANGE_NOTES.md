@@ -2890,3 +2890,26 @@ Not fixed until D.L. confirms.
   above. Future entries signed Luna.
 - BRUNO_GROQ_NOTES.md filename and historical Bruno
   entries unchanged. No game code/version change.
+
+## Dec 20, 2026 — Cliff — v234 rack stacking + entry skip (Luna check)
+
+- D.L. Board 4 video: two enforcers overlapping/climbing in/on
+  right rack, health bars stacked, one exits late. Cause:
+  rack exclusion 54x44 was smaller than rack+body footprint
+  and ran after pair separation, re-pinning both to same
+  rack-edge point; racks always drawn behind fighters.
+- Fix: footprint |dx|<92 same-lane |dy|<24; steering routes
+  via front lane with route latch; chase/decoy slots rack-clear
+  (front face); separation+exclusion iterate to both hold,
+  rank-staggered edges; downed bodies slide out; player hacks
+  from front face; rack sprite/label depth-sorted with
+  fighters by base y. Duplicate canvas timer/LINES removed
+  (HUD top bar already shows both).
+- D.L.: tap-to-skip at beginning still took him to Board 3.
+  Intro finish() removed click swallow before the tap's click;
+  entry guard now blocks board-start buttons while overlays up
+  + 900ms after last leaves. Skip lands selection only.
+- Preserved v230-v233. Tests v234 36/36 (video repro, hack,
+  decoy, downed, spawns, entry guard all board buttons);
+  v231 suite 32/36 stale version/MD asserts only.
+- Phone verdict required; not fixed until D.L. confirms.
