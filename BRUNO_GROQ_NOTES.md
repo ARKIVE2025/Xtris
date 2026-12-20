@@ -3767,3 +3767,13 @@ Plan (design only, no build until D.L. picks):
 - Backgrounds darkened for UI readability; Luna/status/
   card/loop text now from game progress + Modal state,
   not copied mock copy. Cliff: phone look verdict next.
+
+## 2026-12-20 — Cliff: v263 Modal HUD matched to example
+- Luna — D.L. said built Modal didn't match his example image
+  (compact clipped Operator HUD, portrait+waveform integrated,
+  readable white text). Cliff fixed layout in js/modal.js only:
+  no stretched MODAL slab, no boxed waveform, 5 cards one row
+  fully visible, entry terminal/OPEN MODAL on screen, loop +
+  fragments bottom band. Your art pack/portrait/options/function
+  preserved; markers v263; tests 33/33. Lock #1/#2 and storyline
+  HOLD untouched. Phone look verdict next. - Cliff

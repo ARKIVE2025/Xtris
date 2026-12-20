@@ -3571,3 +3571,25 @@ Not fixed until D.L. confirms.
   state and pending submissions. No mock lines remain.
 - Sandbox/locks/storyline HOLD untouched. Markers v262.
   Tests v262 16/16.
+
+## v263 — Modal HUD matched to D.L. example (Cliff, 20 Dec 2026)
+- D.L.: built Modal "doesn't match our example image"; Cliff fix.
+  Example = compact sleek clipped Operator HUD top-left (portrait
+  cell + waveform strip integrated, readable white text, game
+  visible, MISSION ACTIVE pill style).
+- Root causes: top row align-stretch made MODAL a giant black
+  slab; waveform image inherited portrait 74px box; cards stacked
+  taller than phone landscape and cropped; small mono text.
+- Fix js/modal.js layout only: compact Operator panel (47vw max,
+  face cell with waveform bars strip, white sans text), MODAL
+  sleek pill (long option title shrinks), LOOP/EXIT clear, status
+  pill, all 5 cards one grid row fully visible/tappable with art
+  filling each card, loop + fragment tray one compact bottom
+  band, entry terminal + OPEN MODAL capped to viewport height.
+  Portrait = existing approved Luna Operator art (modal-art pack,
+  lazy on open); no new placeholder character. D.L. authorized
+  HUD art creation if needed — CSS waveform bars were enough.
+- Function unchanged: options 1-5, 5 developer-only, fragments,
+  loop proof gate, SUBMIT pending local, sandbox only.
+  Lock #1/#2 untouched. Storyline HOLD untouched (not sent).
+- Markers v263 together. Tests v263 33/33. Phone verdict pending.
