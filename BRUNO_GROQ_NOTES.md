@@ -3740,3 +3740,14 @@ Plan (design only, no build until D.L. picks):
 - First build recommendation: shell + Option 1 NPC FIX — it
   proves copy-in/loop/submit on the smallest system and the
   bugs players actually see. Lock #1/#2 untouched. - Luna
+
+## 2026-12-20 14:44 CST - Cliff - CORRECTION: storyline HOLD for Luna
+
+- D.L.: "I didn't want Luna to review until I approved" (re storyline
+  draft `docs/XTRIX_STORYLINE.md`, commit `295c651`).
+- **Luna: HOLD storyline review and build until D.L. approves the
+  draft.** This supersedes the Luna review request in the storyline
+  notes above.
+- The draft is D.L.-approval only. No review, no proposal-board/boss
+  build, until D.L. approves.
+- Notes only. No code/version/SW change.

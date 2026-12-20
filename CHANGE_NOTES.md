@@ -3521,3 +3521,14 @@ Not fixed until D.L. confirms.
   earlier / 5 developer-only progression, submitted worlds
   stored as fragment JSON + proof + status, build shell +
   Option 1 NPC FIX first pending D.L. pick.
+
+## 2026-12-20 14:44 CST - Cliff - CORRECTION: storyline HOLD for Luna
+
+- D.L.: "I didn't want Luna to review until I approved" (re storyline
+  draft `docs/XTRIX_STORYLINE.md`, commit `295c651`).
+- **Luna: HOLD storyline review and build until D.L. approves the
+  draft.** This supersedes the Luna review request in the storyline
+  notes above.
+- The draft is D.L.-approval only. No review, no proposal-board/boss
+  build, until D.L. approves.
+- Notes only. No code/version/SW change.
