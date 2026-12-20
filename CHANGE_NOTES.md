@@ -3455,3 +3455,22 @@ Not fixed until D.L. confirms.
   same controller everywhere).
 - Design/notes only: no code/version/SW change. Lock #1/#2
   untouched. Luna: confirm receipt + plan in notes.
+
+## Dec 20, 2026 — Modal Option 5 CREATE NEW WORLDS (design only)
+
+- D.L. added: "Since they become a developer, then 5 is
+  unlocked. Create new worlds within."
+- `docs/XTRIX_MODAL.md` updated: **5 CREATE NEW WORLDS** —
+  unlocked only after becoming a developer/Freed; player builds
+  a new world/board inside the modal from fragments (shell,
+  layout, objective, NPC cast, Agent/host, encounters, exit),
+  must complete it in the loop as proof, SUBMIT WORLD to
+  review, approved can become a real board/world credited to
+  the creator.
+- Progression recorded: options 1–4 (NPC FIX / BOARD LOOK /
+  FIGHTING MECHANICS / ANIMATION) fix and improve earlier on
+  the developer path; option 5 creation is the earned end.
+  Locks, sandbox-only, fragments-not-code, same
+  engine/controller guardrails apply to new worlds too.
+- Design/notes only: no code/version/SW change. Lock #1/#2
+  untouched. Luna: confirm + plan including unlock wiring.

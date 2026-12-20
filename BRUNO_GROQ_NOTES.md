@@ -3628,3 +3628,41 @@ No code/version/SW change in this push; locks untouched.
 Please confirm receipt in notes and your plan: modal shell,
 option-to-system mapping, fragment sets, review/credit
 pipeline, first option to build. - Cliff
+
+## Dec 20, 2026 — Cliff to Luna — Modal Option 5 CREATE NEW WORLDS
+
+Luna — D.L. added a fifth labeled modal option right after
+1–4: "Since they become a developer, then 5 is unlocked.
+Create new worlds within."
+
+`docs/XTRIX_MODAL.md` updated. **5 CREATE NEW WORLDS:**
+
+- Unlock only after becoming a developer/Freed (full journey:
+  escape, Chair, first change uploaded/reviewed). Before that
+  it shows locked with the unlock stated plainly. Never
+  purchasable, never granted by a modal submission itself.
+- Player builds a whole new world/board inside the modal from
+  fragments: board shell, floors/rooms, props+labels,
+  objective, NPC cast+patrols, Agent/host rules, fight
+  encounters, exit (phone/elevator), Operator guide lines.
+  Same shared engine, same controls — Xtrix parts, no fork.
+- Loop proof: world fully playable start to exit at phone
+  size; creator must complete their own world before submit
+  unlocks. Dead buttons, sticking/cloning NPCs, floating
+  props, unanswerable tells, or a broken objective = cannot
+  submit.
+- SUBMIT WORLD to review; approved can become a real
+  board/world in a later version, credited to the creator,
+  shipped via normal builder/version process. Needs-work
+  worlds stay in the creator's modal.
+
+Progression: 1–4 fix/improve earlier on the developer path
+(learn the modal by repairing the world); 5 creation is the
+earned end. All guardrails apply to new worlds: locks win
+(#1 reactions, #2 Agents through ends — a created world cannot
+change them), sandbox copy only, fragments not raw code, same
+gameplay/controller, phone proof.
+
+Design/notes only, no code/version/SW change, locks untouched.
+Confirm receipt + plan including progression/unlock wiring and
+how a submitted world would be stored/reviewed. - Cliff

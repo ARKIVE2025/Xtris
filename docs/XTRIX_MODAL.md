@@ -103,6 +103,55 @@ values; the game owns the code, the save, and what ships.
   changes timing also re-proves the fight loop (option 3)
   before it can ship.
 
+### 5. CREATE NEW WORLDS — developer-unlocked
+
+- **Unlock:** only after the player becomes a developer
+  (Freed / Write Access earned — the full journey: escape,
+  Chair lessons, first change uploaded and reviewed). Options
+  1–4 are fix/improve tools available earlier on the developer
+  path; Option 5 is the reward at the end of it. A player who
+  has not become a developer sees Option 5 locked, with what
+  unlocks it stated plainly.
+- **Player can change:** build a whole new world/board inside
+  the modal from fragments — setting and look (option 2
+  fragments), layout and objective (reach the phone, hack the
+  terminals, connect the lines, cross the roofs), NPC cast and
+  patrols (option 1 fragments), Agent presence and host rules,
+  fight encounters (option 3 fragments), animation set
+  (option 4 fragments), Operator lines in the guide voice.
+- **Fragments:** board shell (running/stealth, fight, rooftop
+  traversal), floor/room set, prop + label set, objective set,
+  NPC cast + patrol set, host/Agent set, encounter set, exit
+  set (phone/elevator). Same shared engine and same controls
+  as every real board — a new world is built from Xtrix parts,
+  not a forked game.
+- **Loop proof:** the modal world is fully playable start to
+  exit at phone landscape size — jack in, objective completable,
+  exit reachable, no dead buttons, no sticking/cloning NPCs,
+  feet/props/labels correct, fight tells answerable, Agent
+  rules intact (including locks). The creator must complete
+  their own world in the loop before submit unlocks; an
+  unbeatable or broken world cannot be submitted.
+- **Submit / review:** SUBMIT WORLD sends the fragment set, the
+  completed loop proof, and the creator's name. Approved = the
+  world can become a real board/world in a later version,
+  credited to its creator, shipped through the normal builder
+  + version process. Rejected / needs work = stays in the
+  creator's modal to revise; nothing reaches other players
+  unreviewed.
+
+## Progression
+
+- **Options 1–4 (NPC FIX, BOARD LOOK, FIGHTING MECHANICS,
+  ANIMATION)** — fix and improve what exists. Available earlier
+  on the developer path (exact unlock per option is a
+  Luna/D.L. build decision), so players learn the modal by
+  repairing the world before they are trusted to create one.
+- **Option 5 (CREATE NEW WORLDS)** — unlocked only by becoming
+  a developer/Freed. Creation is the earned end of the journey:
+  escape → learn → first change reviewed → developer → build
+  worlds within.
+
 ## Guardrails (all options)
 
 - **Locks win.** Locked items (`docs/LOCK_LIST.md` — #1 Agent/NPC
@@ -125,9 +174,11 @@ values; the game owns the code, the save, and what ships.
   shipped modal fix is not "fixed" until it reads right on a
   phone — feet/surface, labels, tells, and animation included.
 - **Access follows the journey.** Modals open from the elevator
-  developer terminal for players who have earned developer
-  access (Freed / Write Access path); the exact unlock per
-  option is a build decision for Luna/D.L., not assumed here.
+  developer terminal. Options 1–4 come earlier on the developer
+  path (exact unlock per option is a Luna/D.L. build decision);
+  **Option 5 CREATE NEW WORLDS unlocks only after becoming a
+  developer/Freed** — never before, never purchasable, never
+  granted by a modal submission itself.
 
 ## For Luna
 
@@ -136,5 +187,6 @@ push that added this doc. Luna: please confirm receipt in notes
 and give your plan: modal shell (copy-in, loop, submit), how
 each labeled option maps to existing systems (runner-engine,
 dev-fight, kling-frames, board art), fragment sets per option,
-review/credit pipeline, and which option you would build first.
+review/credit pipeline, progression/unlock wiring (1–4 earlier,
+5 developer-only), and which option you would build first.
 Locks #1/#2 untouched.
