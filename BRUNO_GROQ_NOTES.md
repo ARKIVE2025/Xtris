@@ -2925,3 +2925,17 @@ kick untouched (no same defect shown). Preserved v225 fight
 fixes, x.92 size/legs, back-kick removed, lazy-load.
 v226, test 25/25, phone verdict decides.
 
+
+## 2026-12-19 - Cliff - v227 entry flow fix
+Bruno: D.L. logo repeats + 2nd skip started game. Root causes:
+pointer-events:none on fading skip overlays let click fall
+through to PLAY; intro self re-injection + SW mid-entry reload
+replayed logo; intro ran behind gate; gate session-only.
+Now: overlays intercept until removed, skip stops/prevents +
+click swallow, intro one-shot waits splash+gate then plays once,
+gate localStorage-remembered, SW reload entry-only with
+skip-entry landing on start page, no mid-game reload. Check/
+improve, report checked/changed/left alone. Do not reintroduce
+pointer-events:none fades, intro re-injection, or unconditional
+controllerchange reload. Preserved intro look, start page,
+save/cloud, gameplay. v227, test 24/24, phone verdict decides.

@@ -62,7 +62,7 @@
     .start-panel{padding:9px!important}.play-btn{min-height:3.4rem!important;padding:8px!important}
   }
   #bootLoader{position:fixed;inset:0;z-index:500;background:#000;color:#d6ffe0;overflow:hidden;opacity:1;transition:opacity .38s ease;cursor:pointer}
-  #bootLoader.done{opacity:0;pointer-events:none}
+  #bootLoader.done{opacity:0} /* v227: keep intercepting taps until removed, skip click must not reach PLAY */
   #introRain{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s ease}
   #bootLoader.signal #introRain{opacity:.52}
   #bootLoader.title #introRain{opacity:.22}
@@ -88,7 +88,7 @@
 
   /* v160 company starter splash: first thing shown, fades out, never traps */
   #companySplash{position:fixed;inset:0;z-index:200000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;opacity:1;transition:opacity .6s ease}
-  #companySplash.out{opacity:0;pointer-events:none}
+  #companySplash.out{opacity:0} /* v227: same click-through guard */
   #companySplash img{width:min(62vw,340px);max-height:72vh;object-fit:contain;opacity:0;transform:scale(.94);filter:drop-shadow(0 0 34px rgba(212,175,55,.35));animation:companyIn .7s ease forwards}
   @keyframes companyIn{to{opacity:1;transform:scale(1)}}
   .company-skip{position:absolute;right:18px;bottom:18px;font-family:"Share Tech Mono",monospace;font-size:.68rem;letter-spacing:.22em;color:rgba(230,205,140,.75)}
@@ -132,9 +132,9 @@
 <script defer src="js/controls.js"></script>
 <script defer src="js/pause.js"></script>
 <script defer src="js/levelselect.js"></script>
-<script defer src="js/intro.js?v=220"></script>
+<script defer src="js/intro.js?v=227"></script>
 <script defer src="js/comic.js?v=220"></script>
-<script defer src="js/main.js?v=220"></script>
+<script defer src="js/main.js?v=227"></script>
 <script defer src="js/board2-live.js?v=220"></script>
 <script defer src="js/capability-art.js?v=220"></script>
 <script defer src="js/board2-illusion.js?v=220"></script>
@@ -161,9 +161,9 @@ font-family:"Share Tech Mono",monospace;display:flex;flex-direction:column;align
 font-family:inherit;padding:14px 34px;cursor:pointer;letter-spacing:.18em;margin-top:8px}</style></head>
 <body>
 <div id="companySplash" role="status" aria-label="Company logo. Tap to skip."><img src="assets/company-logo.svg" alt="Company logo" /><div class="company-skip">TAP TO SKIP</div></div>
-<script>(function(){var el=document.getElementById('companySplash');if(!el)return;var done=false,reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+<script>(function(){var el=document.getElementById('companySplash');if(!el)return;try{if(sessionStorage.getItem('xtrix-skip-entry')==='1'){el.parentNode.removeChild(el);return;}}catch(e){}var done=false,reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 function finish(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},reduced?60:650);}
-el.addEventListener('pointerdown',function(e){e.stopPropagation();finish();});
+el.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();finish();});el.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();},true);
 window.addEventListener('keydown',function(e){if(!done&&document.getElementById('companySplash')){e.stopPropagation();finish();}},true);
 var img=el.querySelector('img');if(img)img.addEventListener('error',finish);
 setTimeout(finish,reduced?900:2500);setTimeout(finish,3400);})();</script>
@@ -180,9 +180,9 @@ setTimeout(finish,reduced?900:2500);setTimeout(finish,3400);})();</script>
 <button id="xtrixEarlyBtn" style="background:rgba(0,255,140,.18);border:1px solid rgba(70,255,122,.7);color:#46ff7a;padding:12px 18px;font-family:inherit;letter-spacing:.14em;cursor:pointer">REQUEST</button></div>
 <div id="xtrixEarlyMsg" style="color:#46ff7a;font-size:12px;min-height:16px"></div>
 <div id="xtrixGateMsg" style="color:#ff5c5c;font-size:12px;min-height:16px"></div></div>
-<script>(function(){function unlockGate(){['xtrixGate','xtrixGateRain','xtrixGateBg'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove();});}try{if(sessionStorage.getItem('xtrix-gate')==='1'){unlockGate();return;}}catch(e){}
+<script>(function(){function unlockGate(){['xtrixGate','xtrixGateRain','xtrixGateBg'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove();});}try{if(localStorage.getItem('xtrix-gate')==='1'||sessionStorage.getItem('xtrix-gate')==='1'){try{localStorage.setItem('xtrix-gate','1');}catch(e2){}unlockGate();return;}}catch(e){}
 function tryCode(){var v=document.getElementById('xtrixGateCode').value.trim().toLowerCase();
-if(v==='xtrix'){try{sessionStorage.setItem('xtrix-gate','1');}catch(e){}unlockGate();}
+if(v==='xtrix'){try{sessionStorage.setItem('xtrix-gate','1');localStorage.setItem('xtrix-gate','1');}catch(e){}unlockGate();}
 else{document.getElementById('xtrixGateMsg').textContent='ACCESS DENIED — wrong code.';}}
 document.getElementById('xtrixGateBtn').addEventListener('click',tryCode);
 document.getElementById('xtrixEarlyBtn').addEventListener('click',function(){
@@ -203,7 +203,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
     <div class="intro-jack">JACK IN</div>
     <div class="intro-rule"></div>
     <div class="intro-tagline">HE KNOWS YOU ARE INSIDE</div>
-    <div class="intro-version" id="introVersion">VERSION v226</div>
+    <div class="intro-version" id="introVersion">VERSION v227</div>
     <div class="intro-progress"><i id="bootBar"></i></div>
   </div>
   <div class="intro-skip">TAP TO SKIP</div>
@@ -230,7 +230,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
   <div class="title-screen">
     <div class="game-title">
       <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
-      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v226</span></p>
+      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v227</span></p>
       <h1>XTRIX</h1>
       <p class="subtitle">JACK IN</p>
       <p class="developer">DEVELOPER — <a href="https://arkive2025.github.io/HomeyStark/" target="_blank" rel="noopener">HOMEY STARK</a></p>

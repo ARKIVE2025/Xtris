@@ -2655,3 +2655,27 @@ Contact sheets + game-size mock inspected. Phone verdict
 required: kick smoothness both Runners arena/Board 4/Board 5,
 hit moment feel, not sluggish. Not fixed until D.L. confirms.
 
+
+## 2026-12-19 21:30 CST - Cliff - v227 entry flow fix
+D.L. phone bug: after logo it repeats; tapping 2nd skip starts
+the game instead of landing on start page when code already
+entered once. Causes: (1) skip overlays set pointer-events:none
+on pointerdown, so the tap's click fell through to PLAY under
+the skip tab; (2) intro waiter re-injected js/intro.js and SW
+controllerchange reloaded mid-entry, replaying logo+intro;
+(3) intro played/finished behind the passcode gate; (4) gate
+remembered only per session. Fix: fading overlays keep
+intercepting taps until removed + skip stopPropagation/
+preventDefault + click swallow; intro single-run guard, no
+re-injection, waits for company splash AND gate before playing
+once; gate remembered in localStorage once entered (session
+migrates); SW reload only during entry and sets skip-entry so
+fresh page lands on start page (gate still applies if code
+never entered), no reload mid-game. Game starts only from PLAY.
+Preserved intro look/no board mentions, titles-only start page,
+save/cloud, gameplay, music first-tap. Version/SW/queries v227.
+Files index.html, js/intro.js, js/main.js, sw.js,
+tests/v227-entry-flow.test.js 24/24 (fresh gate wait, splash
+wait, remembered skip, double execution, skip-entry).
+Phone verdict required: logo once, both skips land start page,
+fresh code path, PLAY starts game. Not fixed until D.L. confirms.

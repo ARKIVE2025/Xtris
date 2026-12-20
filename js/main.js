@@ -321,8 +321,19 @@ if('serviceWorker' in navigator){
   var swReloaded=false;
   try{swReloaded=sessionStorage.getItem('xtrix-sw-reloaded')==='1';}catch(e){}
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(swReloaded)return;swReloaded=true;
-    try{sessionStorage.setItem('xtrix-sw-reloaded','1');}catch(e){}
+    if(swReloaded)return;
+    /* v227 (D.L.): reloading mid-entry replayed logo+intro, and a
+       reload mid-game would drop the dive. Only reload while entry
+       overlays are up, and flag skip-entry so the fresh page lands
+       on the start page (gate still applies if code never entered)
+       instead of repeating the logo. Past entry, the new SW simply
+       controls the next load. */
+    var inEntry=document.getElementById('companySplash')||
+      document.getElementById('bootLoader')||document.getElementById('xtrixGate');
+    if(!inEntry)return;
+    swReloaded=true;
+    try{sessionStorage.setItem('xtrix-sw-reloaded','1');
+      sessionStorage.setItem('xtrix-skip-entry','1');}catch(e){}
     window.location.reload();
   });
   window.addEventListener('load',function(){
