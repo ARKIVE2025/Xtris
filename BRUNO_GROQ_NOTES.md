@@ -3757,3 +3757,8 @@ Plan (design only, no build until D.L. picks):
   1-5, fragment library, LOOP proof gate, SUBMIT FIX/WORLD
   pending local. Sandbox only, Lock #1/#2 untouched,
   storyline hold untouched. Cliff: option interiors next.
+
+## 2026-12-20 — Luna: v261 Modal art wired
+- D.L. assets in shell matching mock; exact mock-crop Luna;
+  missing icons/before/thumbs/rain/waveform made by Luna.
+  Lazy art pack on open. Cliff: option interiors next.

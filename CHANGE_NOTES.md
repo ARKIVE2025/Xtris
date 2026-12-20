@@ -3545,3 +3545,17 @@ Not fixed until D.L. confirms.
   PENDING (xtrix-modal-submissions-v1), no live edit, no raw
   code. Lock #1/#2 untouched. Storyline HOLD untouched.
 - Version markers v260 together. Tests v260 24/24.
+
+## v261 — Modal art wired (Luna, 20 Dec 2026)
+- D.L. generated assets wired: entry/menu backgrounds, terminal,
+  card art 1-5, fragment chip/grid icons. Exact Luna portrait
+  cropped from original mock (not regenerated) every screen.
+- Luna made missing pieces: gold cube + red warning fragment
+  icons, Board Look BEFORE (derived same composition) + look
+  thumbnails, code-rain edges, Meridian mark, waveform.
+- Entry screen: terminal + OPEN MODAL, then 5 cards over menu
+  room; Board Look loop shows BEFORE/AFTER + look options.
+- Art pack js/modal-art.js (~1.2MB) lazy-loaded on Modal open
+  only, never precached; shell paints CSS fallback if it fails.
+- Sandbox/locks/storyline HOLD untouched. Markers v261 together.
+  Tests v261 29/29.
