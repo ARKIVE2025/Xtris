@@ -3428,3 +3428,10 @@ Not fixed until D.L. confirms.
   js/operator-hud.js only; HUD/voice scope unchanged.
 - Version markers v257 together. Lock #1/#2 untouched.
   Tests v257 38/38.
+
+## v258 — Operator Luna new look, brown-hair gritty B (Luna, 20 Dec 2026)
+- D.L.: "update with new luna". Gritty B portrait swapped to
+  brighter Luna (brown/light-brown hair, red mostly out), same
+  hooded jacket/headset/cyan monitor light. Portrait data URI
+  in js/operator-hud.js only; HUD/voice scope unchanged.
+- Version markers v258 together. Lock #1/#2 untouched.
