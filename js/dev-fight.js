@@ -3660,7 +3660,7 @@
       g.restore();
       if(kd){
         if(!isPlayer&&o.mode!=='dead'){
-          var kw=88*ds,ktop=vy-o.z-h-18;
+          var kw=88*ds,ktop=vy-o.z-h*((o.mode==='broken'||o.mode==='down'||o.mode==='dead')?.62:o.mode==='getup'?.82:1)-18; /* v237 bar over kneel/down body */
           g.save();
           g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-kw/2-1,ktop-1,kw+2,12);
           g.fillStyle=o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
@@ -3753,7 +3753,7 @@
     }
     g.restore();
     if(!isPlayer&&o.mode!=='dead'){
-      var w=88*ds,top=vy-o.z-h-18;
+      var w=88*ds,top=vy-o.z-h*((o.mode==='broken'||o.mode==='down'||o.mode==='dead')?.62:o.mode==='getup'?.82:1)-18;
       g.save();
       g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-w/2-1,top-1,w+2,12);
       g.fillStyle=o.kind==='agent'?'#ff3b30':
@@ -3916,9 +3916,6 @@
     fog.addColorStop(0,'rgba(120,255,190,0)');
     fog.addColorStop(1,'rgba(120,255,190,.14)');
     g.fillStyle=fog;g.fillRect(U.cam-70,250,U.viewW+140,V.deckTop-242);
-    function propShadow(x,w){
-      g.fillStyle='rgba(0,0,0,.5)';g.beginPath();
-      g.ellipse(x,V.propBase+4,w,9,0,0,7);g.fill();}
     function facadeFace(x,w,top){
       /* v201 painted facade below lip/gap faces, mirrored tile */
       var fim=U.roofBg&&U.roofBg.facade;
@@ -4027,19 +4024,22 @@
       g.fillStyle='#0a1712';g.fillRect(sx0,V.deckBot-6,sx1-sx0,10);
       g.fillStyle='rgba(170,255,205,.55)';
       g.fillRect(sx0,V.deckBot-6,sx1-sx0,2);
-      /* tower/antenna stand ON the roof, larger (Cliff/D.L.) */
-      propShadow(sx0+1450,104);
-      if(si%2===0)roofImg('roof-water-tower',sx0+1520,V.propBase,V.towerH);
-      else roofImg('roof-antenna',sx0+1520,V.propBase,V.antennaH);
-      /* props at human scale, bases on the deck back lane */
-      propShadow(sx0+300,108);propShadow(sx0+760,68);
-      propShadow(sx0+1180,96);
-      if(!roofImg('roof-ac-unit',sx0+280,V.propBase,V.acH)){
-        g.fillStyle='#1b4a34';g.fillRect(sx0+238,V.propBase-V.acH,124,V.acH);}
-      if(!roofImg('roof-vent',sx0+720,V.propBase,V.ventH)){
-        g.fillStyle='#1b4a34';g.fillRect(sx0+722,V.propBase-V.ventH,76,V.ventH);}
-      if(!roofImg('roof-crates',sx0+1140,V.propBase,V.cratesH)){
-        g.fillStyle='#245c3e';g.fillRect(sx0+1124,V.propBase-V.cratesH,112,V.cratesH);}
+      /* v237 prop layout audit: roofImg draws its own centered
+         contact shadow; the old propShadow ellipses sat 20-70px
+         off-center (double shadow, floating look) - removed.
+         Layout shifts per roof so five roofs do not read as one
+         repeated set; phone roof (si 5, 1000 wide) gets no props
+         past its edge (crates/tower used to float over facade). */
+      var po=[0,150,-90,210,60][si%5];
+      if(si<5){
+        if(si%2===0)roofImg('roof-water-tower',sx0+1520-po*.4,V.propBase,V.towerH);
+        else roofImg('roof-antenna',sx0+1520-po*.4,V.propBase,V.antennaH);}
+      if(!roofImg('roof-ac-unit',sx0+300+po,V.propBase,V.acH)){
+        g.fillStyle='#1b4a34';g.fillRect(sx0+300+po-62,V.propBase-V.acH,124,V.acH);}
+      if(!roofImg('roof-vent',sx0+760-po,V.propBase,V.ventH)){
+        g.fillStyle='#1b4a34';g.fillRect(sx0+760-po-38,V.propBase-V.ventH,76,V.ventH);}
+      if(si<5&&!roofImg('roof-crates',sx0+1180+po*.6,V.propBase,V.cratesH)){
+        g.fillStyle='#245c3e';g.fillRect(sx0+1180+po*.6-56,V.propBase-V.cratesH,112,V.cratesH);}
       if(si<5){
         var nx=ROOF.starts[si+1];
         /* gap: open air, city far below, building side-faces */
@@ -4084,30 +4084,34 @@
       g.fillRect(m.nx,V.deckTop-2,4,V.deckBot-V.deckTop+2);
       g.strokeStyle='rgba(55,224,255,'+m.pulse+')';g.lineWidth=3;
       g.beginPath();g.ellipse(m.nx+92,438,58,13,0,0,7);g.stroke();});
+    /* v237: phone ring + trapped figure on the visual lane line
+       (fighters at y438 draw feet at 348+90*.62=404) at full
+       168 human height with legs. Was: ring/figure at raw 438,
+       34px below Runner feet, legless 143px torso. */
+    var laneY=348+(438-348)*.62;
     if(ROOF.phoneX>U.cam-80&&ROOF.phoneX<U.cam+U.viewW+80){
       var pp=.6+.4*Math.sin(S.time*6);
       g.save();g.strokeStyle='rgba(255,210,74,'+(.4+.5*pp)+')';
       g.lineWidth=3;g.beginPath();
-      g.ellipse(ROOF.phoneX,438,44+pp*10,16+pp*4,0,0,7);g.stroke();
+      g.ellipse(ROOF.phoneX,laneY+2,44+pp*10,13+pp*3,0,0,7);g.stroke();
       g.fillStyle='#ffd24a';g.font='700 15px "Share Tech Mono",monospace';
-      g.textAlign='center';g.fillText('PHONE',ROOF.phoneX,300);
+      g.textAlign='center';g.fillText('PHONE',ROOF.phoneX,laneY-178);
       g.restore();}
-    var tx=ROOF.trappedX,ty=438,pulse2=.6+.4*Math.sin(S.time*4);
+    var tx=ROOF.trappedX,ty=laneY,pulse2=.6+.4*Math.sin(S.time*4);
     g.save();
+    g.fillStyle='rgba(0,0,0,.45)';g.beginPath();
+    g.ellipse(tx,ty+2,38,8,0,0,7);g.fill();
     g.strokeStyle='rgba(55,224,255,'+(.5*pulse2+.3)+')';g.lineWidth=2;
     for(var i=0;i<3;i++){g.beginPath();
-      g.ellipse(tx,ty-66,34+i*12,(34+i*12)*1.5,0,0,7);g.stroke();}
+      g.ellipse(tx,ty-84,34+i*12,(34+i*12)*1.9,0,0,7);g.stroke();}
     g.fillStyle='#0b1a12';g.strokeStyle='rgba(157,255,190,.9)';
-    g.beginPath();g.arc(tx,ty-128,15,0,7);g.fill();g.stroke();
-    g.fillRect(tx-16,ty-114,32,82);g.strokeRect(tx-16,ty-114,32,82);
+    g.beginPath();g.arc(tx,ty-152,15,0,7);g.fill();g.stroke();
+    g.fillRect(tx-16,ty-138,32,76);g.strokeRect(tx-16,ty-138,32,76);
+    g.fillRect(tx-15,ty-62,12,62);g.strokeRect(tx-15,ty-62,12,62);
+    g.fillRect(tx+3,ty-62,12,62);g.strokeRect(tx+3,ty-62,12,62);
     g.fillStyle='rgba(55,224,255,.9)';g.font='700 13px "Share Tech Mono",monospace';
-    g.textAlign='center';g.fillText(S.status==='won'?'FREE':'TRAPPED SIGNAL',tx,ty-158);
+    g.textAlign='center';g.fillText(S.status==='won'?'FREE':'TRAPPED SIGNAL',tx,ty-182);
     g.restore();
-    /* vignette grade */
-    var vg=g.createRadialGradient(U.cam+U.viewW/2,260,240,
-      U.cam+U.viewW/2,260,U.viewW*.72);
-    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');
-    g.fillStyle=vg;g.fillRect(U.cam-70,0,U.viewW+140,ARENA.h);
     /* vignette grade */
     var vg=g.createRadialGradient(U.cam+U.viewW/2,260,240,
       U.cam+U.viewW/2,260,U.viewW*.72);

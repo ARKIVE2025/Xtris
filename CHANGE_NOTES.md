@@ -2944,3 +2944,23 @@ Not fixed until D.L. confirms.
 - Built on Cliff v235 head a0d09ba, preserved. Tests
   v236-overnight-fight 25/25 headless arena/Board4/Board5 frames.
 - Phone verdict required; not fixed until D.L. confirms.
+
+## Dec 20, 2026 — Luna — v237 prop layout + trapped figure
+
+- Overnight prop/animation audit (D.L. 01:05): rooftop props had
+  double shadows — roofImg centered shadow plus old propShadow
+  ellipses 20-70px off-center. Removed; fallback rects centered.
+- Prop layout shifts per roof (was identical set x5); phone roof
+  (1000 wide) no longer draws crates/tower past its edge floating
+  over the facade.
+- Trapped figure + phone ring moved to visual lane line (feet
+  404, was raw 438 below Runner feet); figure full 168 human
+  height with legs (was legless 143 torso).
+- Enemy health/structure bars sit over kneel/down/getup body
+  height, not floating at standing height. Duplicate rooftop
+  vignette removed.
+- Board 4 sprite audit: visible heights 0.95-0.99 of drawn h,
+  desk-phone 154, rack 255 kept (v233 verdict pending).
+- Built on v236 head 4fe015c, preserved. Tests
+  v237-prop-layout 32/32 + v236 25/25 headless arena/Board4/5.
+- Phone verdict required; not fixed until D.L. confirms.

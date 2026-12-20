@@ -113,12 +113,12 @@ ok(df.includes("frame:ff(clamp(1-o.t/.30,0,1),0,2)"),'female hurt fallback sheet
 ok(df.includes("return {name:e+'-walk',anchor:.5,frame:0}"),'stationary enforcer guard');
 ok(df.includes('[780,1140,1440,980][i%4]'),'rooftop spawn slots');
 ok(df.includes('ROOF.jumpVel=875'),'final gap jump');
-ok(df.includes('sx0+1520')&&df.includes('sx0+1140'),'prop layout');
+ok(df.includes('sx0+1520')&&df.includes('sx0+1180'),'prop layout');
 ok(df.includes('contact shadow'),'prop shadow');
 ok(df.includes('acH:150,ventH:132,cratesH:128,towerH:330,antennaH:342'),'prop heights');
 ok(!df.includes('top+9,'),'structure bar offset');
-ok(idx.includes('VERSION v236')&&idx.includes('>v236<'),'displays v236');
-ok(sw.includes("CACHE='jack-in-v236'"),'sw v236');
-ok(read('js/main.js').includes('dev-fight.js?v=236'),'lazy v236');
+ok(idx.includes('VERSION v237')&&idx.includes('>v237<'),'displays v236');
+ok(sw.includes("CACHE='jack-in-v237'"),'sw v236');
+ok(read('js/main.js').includes('dev-fight.js?v=237'),'lazy v236');
 process.stdout.write('v236-overnight-fight '+(n-f)+'/'+n+'\n');
 process.exit(f?1:0);

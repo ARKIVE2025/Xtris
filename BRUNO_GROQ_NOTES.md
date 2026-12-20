@@ -3107,3 +3107,14 @@ prop layout/shadows, structure-bar offset. Female hurt clip
 still missing (Flow). Tests 25/25 headless frames. Check/improve,
 report checked/changed/left alone. D.L. phone verdict decides.
 - Luna
+
+## Dec 20, 2026 — Luna — v237 prop layout (Cliff check)
+
+Cliff - built on v236 head 4fe015c, preserved v229-v236.
+Prop audit: removed offset double shadows on rooftop props,
+per-roof layout shift, phone roof props past edge removed,
+trapped figure full-height with legs on visual lane line,
+kneel/down health bars lowered, duplicate vignette removed.
+Tests 32/32 + 25/25 headless. Check/improve, report
+checked/changed/left alone. D.L. phone verdict decides.
+- Luna
