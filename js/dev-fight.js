@@ -89,22 +89,22 @@
     horizon:302,laneHit:28};
   var PUNCHES=[null,
     {name:'punch1',pose:'punch1',combo:1,dur:.30,hitAt:.09,hitEnd:.20,
-     cancelAt:.21,dmg:7,range:98,lane:28,knockback:150,lunge:80,stun:.38},
+     cancelAt:.21,dmg:7,range:82,lane:24,knockback:150,lunge:80,stun:.38},
     {name:'punch2',pose:'punch2',combo:2,dur:.30,hitAt:.09,hitEnd:.20,
-     cancelAt:.21,dmg:8,range:98,lane:28,knockback:160,lunge:80,stun:.40},
+     cancelAt:.21,dmg:8,range:82,lane:24,knockback:160,lunge:80,stun:.40},
     /* punch3 is now the launcher: lighter knockback, but launch pops
        the enemy into the air for a juggle. dmg up to 14 so finishing
        the chain is worth committing to. */
     {name:'punch3',pose:'punch3',combo:3,dur:.42,hitAt:.12,hitEnd:.26,
-     cancelAt:.42,dmg:14,range:104,lane:30,knockback:200,lunge:95,
+     cancelAt:.42,dmg:14,range:88,lane:26,knockback:200,lunge:95,
      knockdown:true,launch:{vz:560,vx:70},stun:.55,heavy:true}];
   var KICK={name:'kick',pose:'kick',dur:.44,hitAt:.15,hitEnd:.28,
-    cancelAt:.44,dmg:13,range:118,lane:30,knockback:320,lunge:40,
+    cancelAt:.44,dmg:13,range:102,lane:26,knockback:320,lunge:40,
     stun:.55,heavy:true};
   /* jumpKick can hit at any height (air:true) and juggles (juggle:true),
      so it is the natural ender after a launcher. */
   var JUMPKICK={name:'jumpKick',pose:'jumpKick',dur:.55,hitAt:.03,
-    hitEnd:.50,cancelAt:.55,dmg:15,range:122,lane:36,knockback:340,
+    hitEnd:.50,cancelAt:.55,dmg:15,range:108,lane:30,knockback:340,
     lunge:0,knockdown:true,air:true,juggle:true,heavy:true};
   var GRAV=1500;
 
@@ -362,7 +362,7 @@
           bMin(S),bMax(S));
       return {id:S.nextId++,kind:s.kind,side:s.side,x:x,y:s.y,z:0,vx:0,vz:0,
         face:x<S.player.x?1:-1,hp:s.hp,maxHp:s.hp,mode:'chase',t:0,modeDur:0,
-        cooldown:.7+i*.35,attacks:0,attackName:null,didHit:false,
+        cooldown:.55+i*.3,attacks:0,attackName:null,didHit:false,
         moving:false,deadT:0,pose:'idle',rank:0,thrownHit:null,
         structure:0,structureMax:s.kind==='enforcer2'?
           FLOW.heavyStructureMax:FLOW.structureMax,structureT:0,
@@ -517,6 +517,53 @@
   }
   /* FLOW structure: fill an enforcer's meter; full = BROKEN, open
      for a takedown. Agent is immune - FLOW never beats the Agent. */
+  /* v225 (D.L. Board 4 video review): fight feel fixes.
+     autoFace: strike turns to nearest in-reach enemy (front
+     kick only, back-kick stays removed). separateEnemies:
+     personal space every grounded mode, not chase-only, so a
+     kneeling/down enforcer never merges with a standing one. */
+  function autoFace(S,range,lane){
+    var p=S.player,best=null,bestD=1e9;
+    S.enemies.forEach(function(e){
+      if(e.mode==='dead'||e.mode==='held')return;
+      if(!(vulnerable(e)||e.mode==='down'||e.mode==='broken'))return;
+      var dx=e.x-p.x,dy=Math.abs(e.y-p.y);
+      if(Math.abs(dx)>(range||150)||dy>(lane||46))return;
+      var d=Math.abs(dx)+dy*2;
+      if(d<bestD){bestD=d;best=e;}
+    });
+    if(best&&Math.abs(best.x-p.x)>8)p.face=best.x>=p.x?1:-1;
+    return best;
+  }
+  function separateEnemies(S){
+    var list=S.enemies.filter(function(e){
+      return e.mode!=='dead'&&e.mode!=='held'&&
+        e.mode!=='air'&&e.mode!=='thrown'&&e.z<=20;});
+    for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++){
+      var a=list[i],b=list[j];
+      var dx=b.x-a.x,dy=b.y-a.y;
+      if(Math.abs(dx)>=78||Math.abs(dy)>=36)continue;
+      var ox=78-Math.abs(dx),oy=36-Math.abs(dy);
+      var sx=dx>=0?1:-1,sy=dy>=0?1:-1;
+      /* down/broken bodies are anchors: the standing one moves */
+      var wa=(a.mode==='down'||a.mode==='broken')?.15:.5;
+      var wb=(b.mode==='down'||b.mode==='broken')?.15:.5;
+      var tot=wa+wb;wa/=tot;wb/=tot;
+      a.x=clamp(a.x-sx*ox*wa,bMin(S),bMax(S));
+      b.x=clamp(b.x+sx*ox*wb,bMin(S),bMax(S));
+      a.y=clamp(a.y-sy*oy*wa*.6,ARENA.minY,ARENA.maxY);
+      b.y=clamp(b.y+sy*oy*wb*.6,ARENA.minY,ARENA.maxY);
+    }
+    /* Board 4: chase bodies do not settle inside a terminal */
+    if(S.board4)list.forEach(function(e){
+      if(e.mode!=='chase')return;
+      S.board4.lines.forEach(function(l){
+        var d=e.x-l.x;
+        if(Math.abs(d)<30&&Math.abs(e.y-l.y)<40)
+          e.x=clamp(l.x+(d>=0?30:-30),bMin(S),bMax(S));
+      });
+    });
+  }
   function addStructure(S,e,amt){
     if(!S.flow||!e||e.kind==='agent'||e.mode==='dead'||
       e.mode==='broken')return false;
@@ -537,6 +584,7 @@
     /* DOWN PUMMEL: a stomp on a downed enemy does not knock them
        again - it refreshes the down timer and counts as a combo
        hit, so you can punish but not infinitely lock. */
+    e.hitFlashT=.14;
     if(o.pummel&&e.mode==='down'){
       if(arenaOnly(S)){S.flowStats.groundHits++;
         if(o.attack==='kick'&&e.hp>dmg){
@@ -582,6 +630,23 @@
       ev(S,'enemyBlock',e.x,e.y-120,{dir:o.dir,kind:o.attack||null});
       return true;
     }
+    /* v225 anti-mash: repeated light hits on a stunlocked
+       enforcer get guarded - chip only, no combo credit, he
+       shoves back and can wind up. Kick/heavy/grab/launch and
+       the punch1-2-3 chain (punch3 heavy) still open him. */
+    e.mashHits=(e.mashHits||0)+1;e.mashT=1.4;
+    if(o.byPlayer&&!o.heavy&&!o.launch&&!o.knockdown&&
+       e.mashHits>=4&&e.z<=20&&e.hp>2){
+      e.hp=Math.max(1,e.hp-1);e.mashHits=0;
+      e.mode='recover';e.t=.34;e.attackName=null;
+      e.cooldown=Math.min(e.cooldown,.35);
+      e.vx=(o.dir||1)*210;
+      S.player.vx=-(o.dir||1)*130;
+      S.banner='GUARDED \u2014 KICK, GRAB OR DASH BEHIND';
+      S.bannerT=.9;
+      ev(S,'enemyBlock',e.x,e.y-120,{dir:o.dir,kind:o.attack||null});
+      return true;
+    }
     var airborne=e.z>20;
     /* juggled hits do 60% damage and never knock down again - the
        point is to extend the combo, not to re-launch for free. */
@@ -623,7 +688,8 @@
       e.mode='down';e.t=.95;S.knockdowns++;
       ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir,kind:o.attack||null});
     }else{
-      e.mode='hurt';e.t=o.stun||.36;
+      e.mode='hurt';e.t=(o.stun||.36)*
+        Math.max(.45,1-.16*Math.max(0,(e.mashHits||1)-1));
       ev(S,'hit',e.x,e.y-120,{heavy:!!o.heavy,dir:o.dir,kind:o.attack||null,
         hitstop:(FRAME_DATA[o.attack]||{}).hitstop});
     }
@@ -641,7 +707,7 @@
     if(S.status!=='fighting'||p.invuln>0||p.mode==='down'||
       p.mode==='getup')return false;
     var dir=p.x>=fromX?1:-1;
-    var tell=arenaOnly(S)&&attacker?attacker.tell:null;
+    var tell=attacker?attacker.tell:null; /* v225 tells all fight boards */
     if(tell==='GRAB'&&p.blocking){
       S.banner='GRAB — BLOCK WON\'T STOP IT. DASH TO AVOID';
       S.bannerT=1.1; /* falls through: unblockable */
@@ -1053,6 +1119,7 @@
     if(name==='decoy')return throwDecoy(S);
     if(name==='burst')return startBurst(S);
     if(name==='punch'||name==='kick'){
+      if(p.mode==='free'||p.mode==='air')autoFace(S,150,46);
       if(p.mode==='air'){
         if(p.attack)return false;
         p.vx=p.face*305; /* commit to the jump kick */
@@ -1138,8 +1205,8 @@
         if(e.kind==='agent')return; /* you do not grab the Agent */
         if(!(e.mode==='chase'||e.mode==='hurt'||e.mode==='recover'||
           e.mode==='windup')||e.z>10)return;
-        var dx=(e.x-p.x)*p.face,dy=Math.abs(e.y-p.y);
-        if(dx<-24||dx>84||dy>34)return;
+        var dx=Math.abs(e.x-p.x),dy=Math.abs(e.y-p.y);
+        if(dx>84||dy>34)return;
         var d=Math.abs(e.x-p.x)+dy*2;
         if(d<bestD){bestD=d;best=e;}
       });
@@ -1150,6 +1217,7 @@
         if(arenaOnly(S))return flowBanner(S,
           'GRAB NEEDS THEM CLOSE + SAME LANE — OR A PROP AT YOUR FEET');
         return false;}
+      p.face=best.x>=p.x?1:-1;
       p.mode='holding';p.heldId=best.id;p.holdT=2.6;
       if(arenaOnly(S)){S.banner='GRABBED — PUNCH/KICK THROWS HIM';
         S.bannerT=.9;}
@@ -1192,7 +1260,7 @@
         if(e.z>55&&!a.air)return;
       }
       var dx=(e.x-p.x)*p.face;
-      if(dx<-14||dx>a.range||Math.abs(e.y-p.y)>a.lane)return;
+      if(dx<10||dx>a.range||Math.abs(e.y-p.y)>a.lane)return;
       a.hitIds[e.id]=true;
       if(arenaOnly(S)&&a.weapon&&p.weapon){
         S.flowStats.weaponHits++;
@@ -1321,8 +1389,8 @@
           startAttack(S,PUNCHES[a.combo+1]);
         else action(S,ba.name,ba.opts);
       }
-      else if(p.buffer==='punch'&&a.combo&&a.combo<3&&a.t>=a.cancelAt)
-        startAttack(S,PUNCHES[a.combo+1]);
+      else if(p.buffer==='punch'&&a.combo&&a.combo<3&&a.t>=a.cancelAt){
+        autoFace(S,150,46);startAttack(S,PUNCHES[a.combo+1]);}
       else if(a.t>=a.dur)endAttack(S);
     }else if(p.mode==='air'){
       p.blocking=false;
@@ -1384,13 +1452,12 @@
     e.mode='windup';
     /* v194 arena tells: HIGH parry it, LOW dash/jump avoid,
        GRAB unblockable - dash avoid. Grabber grabs oftener. */
-    e.tell=null;
-    if(arenaOnly(S)){
-      e.tell=e.role==='grabber'&&e.attacks%2===0?'GRAB':
-        e.attackName==='kick'?'LOW':
-        e.attacks%4===0?'GRAB':'HIGH';
-      if(e.tell==='GRAB')e.attackName='grab';
-    }
+    /* v225: readable tells on arena/Board 4/Board 5, not
+       arena-only. HIGH block/parry, LOW dash/jump, GRAB dash. */
+    e.tell=e.role==='grabber'&&e.attacks%2===0?'GRAB':
+      e.attackName==='kick'?'LOW':
+      e.attacks%(arenaOnly(S)?4:5)===0?'GRAB':'HIGH';
+    if(e.tell==='GRAB')e.attackName='grab';
     /* the Agent attacks much faster than any enforcer */
     e.modeDur=e.t=e.kind==='agent'?
       (e.attackName==='kick'?.26:.18):
@@ -1404,7 +1471,7 @@
     e.didHit=true;
     var p=S.player,kick=e.attackName==='kick';
     var dx=(p.x-e.x)*e.face;
-    if(arenaOnly(S)&&e.tell&&dx>=-16&&dx<=(kick?118:104)&&
+    if(e.tell&&dx>=-16&&dx<=(kick?118:104)&&
        Math.abs(p.y-e.y)<=30&&
        (p.mode==='dash'||(e.tell==='LOW'&&p.z>30))){
       /* TRUE AVOID: dash (or jump the LOW) through the tell -
@@ -1432,6 +1499,8 @@
     if(e.kind==='agent'&&e.hp<e.maxHp)
       e.hp=Math.min(e.maxHp,e.hp+BOARD4.agentRegen*dt);
     e.cooldown=Math.max(0,e.cooldown-dt);
+    e.hitFlashT=Math.max(0,(e.hitFlashT||0)-dt);
+    if(e.mashT>0){e.mashT-=dt;if(e.mashT<=0)e.mashHits=0;}
     e.blockT=Math.max(0,(e.blockT||0)-dt);
     e.moving=false;
     if(e.mode==='dead'){slide(S,e,dt,5);e.deadT+=dt;return;}
@@ -1532,9 +1601,9 @@
         e.mode='recover';e.t=e.kind==='agent'?.16:.42;
         e.attackName=null;
         e.cooldown=e.kind==='agent'?.30:
-          (1.15+(e.id%3)*.18)*(arenaOnly(S)&&e.role?
+          (.85+(e.id%3)*.15)*(arenaOnly(S)&&e.role?
             VARIANTS[e.role].cdMul:1);
-        S.attackGap=Math.max(S.attackGap,e.kind==='agent'?.12:.55);
+        S.attackGap=Math.max(S.attackGap,e.kind==='agent'?.12:.45);
       }
       return;
     }
@@ -1567,9 +1636,10 @@
        wait your turn - one enforcer attacks at a time, or two when
        the Runner is committed (attack / hurt / throw / dash / air). */
     e.face=p.x>=e.x?1:-1;
-    var tx=clamp(p.x+e.side*(e.rank?178+e.rank*46:80),
-      bMin(S),bMax(S));
-    var ty=clamp(p.y+(e.rank?(e.id%2?64:-64):0),
+    var flank=e.rank===1&&S.committed;
+    var tx=clamp(p.x+e.side*(flank?118:
+      e.rank?178+e.rank*46:80),bMin(S),bMax(S));
+    var ty=clamp(p.y+(e.rank?(e.id%2?1:-1)*(flank?40:64):0),
       ARENA.minY,ARENA.maxY);
     var dx=tx-e.x,dy=ty-e.y;
     var spd=e.kind==='agent'?305:152,spdY=e.kind==='agent'?195:102;
@@ -1579,7 +1649,7 @@
     if(Math.abs(dy)>3){e.y+=clamp(dy,-spdY*dt,spdY*dt);e.moving=true;}
     e.x=clamp(e.x,bMin(S),bMax(S));
     e.y=clamp(e.y,ARENA.minY,ARENA.maxY);
-    if(canAttack&&S.attackGap<=0&&e.cooldown<=0&&!e.rank&&
+    if(canAttack&&S.attackGap<=0&&e.cooldown<=0&&e.rank<2&&
       p.mode!=='down'&&p.mode!=='getup'&&p.z<=50&&
       Math.abs(p.x-e.x)<=104&&Math.abs(p.x-e.x)>=24&&
       Math.abs(p.y-e.y)<=(e.kind==='agent'?34:26)&&
@@ -1780,6 +1850,7 @@
       p.mode==='attack'||p.mode==='hurt'||
       p.mode==='throw'||p.mode==='holding'||p.mode==='dash'||
       p.mode==='burst'||p.mode==='air';
+    S.committed=committed;
     var maxAttackers=committed?2:1;
     var attackerCount=0;
     S.enemies.slice().sort(function(a,b){
@@ -1788,21 +1859,7 @@
       updateEnemy(S,e,dt,attackerCount<maxAttackers);
       if(e.mode==='windup'||e.mode==='attack')attackerCount++;
     });
-    for(var i=0;i<S.enemies.length;i++)
-      for(var j=i+1;j<S.enemies.length;j++){
-        var a=S.enemies[i],b=S.enemies[j];
-        if(a.mode!=='chase'||b.mode!=='chase')continue;
-        if(Math.abs(a.x-b.x)<52&&Math.abs(a.y-b.y)<28){
-          /* v143 body spacing: chase bodies never stack into one
-             silhouette - push apart in x and nudge lanes apart */
-          var push=(a.x<=b.x?-1:1)*72*dt;
-          a.x=clamp(a.x+push,bMin(S),bMax(S));
-          b.x=clamp(b.x-push,bMin(S),bMax(S));
-          var lane=(a.y<=b.y?-1:1)*26*dt;
-          a.y=clamp(a.y+lane,ARENA.minY,ARENA.maxY);
-          b.y=clamp(b.y-lane,ARENA.minY,ARENA.maxY);
-        }
-      }
+    separateEnemies(S); /* v225 all grounded modes */
     if(S.board4&&S.board4.phase==='hack'&&S.knockdowns>kdBefore){
       /* knockdowns buy a little time back, capped total so
          farming downs cannot keep the clock alive forever */
@@ -3368,6 +3425,11 @@
       Math.floor(S.time*13)%2)g.globalAlpha*=.55;
     /* v206 Kling action frames take precedence when decoded;
        until then (or on failure) existing art below is untouched. */
+    if(!isPlayer&&o.hitFlashT>0&&!U.reduced){
+      g.save();g.fillStyle='rgba(255,255,255,.34)';
+      g.beginPath();g.ellipse(o.x,vy-o.z-h*.52,44*ds,h*.52,0,0,7);
+      g.fill();g.restore();
+    }
     var kf=klingFor(S,o,isPlayer);
     if(kf&&root.XtrixKling.ready(kf.name)){
       g.save();
@@ -3394,20 +3456,27 @@
       g.restore();
       if(kd){
         if(!isPlayer&&o.mode!=='dead'){
-          var kw=66*ds,ktop=vy-o.z-h-16;
+          var kw=88*ds,ktop=vy-o.z-h-18;
           g.save();
-          g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-kw/2-1,ktop-1,kw+2,9);
+          g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-kw/2-1,ktop-1,kw+2,12);
           g.fillStyle=o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
-          g.fillRect(o.x-kw/2,ktop,kw*clamp(o.hp/o.maxHp,0,1),7);
+          g.fillRect(o.x-kw/2,ktop,kw*clamp(o.hp/o.maxHp,0,1),10);
           if(S.flow&&o.kind!=='agent'){
-            g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-kw/2-1,ktop+8,kw+2,7);
+            g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-kw/2-1,ktop+11,kw+2,7);
             g.fillStyle=o.mode==='broken'?'#ffd24a':'#37e0ff';
-            g.fillRect(o.x-kw/2,ktop+9,kw*clamp((o.structure||0)/(o.structureMax||100),0,1),5);
+            g.fillRect(o.x-kw/2,ktop+12,kw*clamp((o.structure||0)/(o.structureMax||100),0,1),5);
             if(o.mode==='broken'){
               g.font='700 17px Rajdhani,system-ui,sans-serif';
               g.textAlign='center';g.fillStyle='#ffd24a';
               g.fillText('BROKEN \u2014 TAKEDOWN',o.x,ktop-10);
             }
+          }
+          if(o.mode==='windup'&&o.tell){
+            g.font='700 21px Rajdhani,system-ui,sans-serif';
+            g.textAlign='center';
+            g.fillStyle=o.tell==='GRAB'?'#ff5a46':
+              o.tell==='LOW'?'#ffd24a':'#ffb340';
+            g.fillText(o.tell+' !',o.x,ktop-10);
           }
           g.restore();
         }
@@ -3479,21 +3548,21 @@
     }
     g.restore();
     if(!isPlayer&&o.mode!=='dead'){
-      var w=66*ds,top=vy-o.z-h-16;
+      var w=88*ds,top=vy-o.z-h-18;
       g.save();
-      g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-w/2-1,top-1,w+2,9);
+      g.fillStyle='rgba(0,0,0,.72)';g.fillRect(o.x-w/2-1,top-1,w+2,12);
       g.fillStyle=o.kind==='agent'?'#ff3b30':
         o.hp/o.maxHp<=.3?'#ff3b30':'#ffb340';
-      g.fillRect(o.x-w/2,top,w*clamp(o.hp/o.maxHp,0,1),7);
+      g.fillRect(o.x-w/2,top,w*clamp(o.hp/o.maxHp,0,1),10);
       if(S.flow&&o.kind!=='agent'){
         g.fillStyle='rgba(0,0,0,.72)';
-        g.fillRect(o.x-w/2-1,top+8,w+2,7);
+        g.fillRect(o.x-w/2-1,top+11,w+2,7);
         g.fillStyle=o.mode==='broken'?'#ffd24a':'#37e0ff';
         g.fillRect(o.x-w/2,top+9,
           w*clamp((o.structure||0)/(o.structureMax||100),0,1),5);
         /* structure ticks: meter reads by segments, not color alone */
         g.fillStyle='rgba(0,0,0,.85)';
-        for(var ti=1;ti<4;ti++)g.fillRect(o.x-w/2+w*ti/4,top+9,2,5);
+        for(var ti=1;ti<4;ti++)g.fillRect(o.x-w/2+w*ti/4,top+12,2,5);
         if(o.mode==='broken'){
           g.font='700 17px Rajdhani,system-ui,sans-serif';
           g.textAlign='center';g.fillStyle='#ffd24a';
@@ -3506,9 +3575,11 @@
         }
       }
       if(o.mode==='windup'){
-        g.fillStyle=o.modeDur&&(o.t/o.modeDur)>.66?'#ff5a46':'#ffb340';
-        g.font='700 30px Rajdhani,system-ui,sans-serif';
-        g.textAlign='center';g.fillText('!',o.x,top-8);
+        g.fillStyle=o.tell==='GRAB'?'#ff5a46':
+          o.tell==='LOW'?'#ffd24a':'#ffb340';
+        g.font='700 21px Rajdhani,system-ui,sans-serif';
+        g.textAlign='center';
+        g.fillText((o.tell||'')+' !',o.x,top-8);
       }
       g.restore();
     }

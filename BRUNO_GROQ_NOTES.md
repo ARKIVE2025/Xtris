@@ -2897,3 +2897,19 @@ x.92-.95, Flow x1.06, e2 hurt x1.08-1.12, rotation lift
 reintroduce hurt-broken 6 or scale-only guesses; audit
 bbox/head/torso + contact mock before any scale change.
 Test v224-size-feet 43/43, phone verdict decides.
+
+## 2026-12-19 - Cliff - v225 top fight issues fix
+Bruno: D.L. video review fixes, check/improve, report
+checked/changed/left alone. Separation all grounded modes
+78x36 (down/broken anchors, terminal clearance Board 4);
+HIGH/LOW/GRAB tells + avoid now all fight boards with label
+over head; flank rank-1 closes/winds up when Runner
+committed; cooldown/gap tightened; anti-mash guard on 4th
+repeated light hit (no combo credit) + diminishing stun;
+punch/kick ranges shortened honest, whiff no combo;
+auto-face punch/kick/grab; hit-flash halo, health bar
+88x10. Do not reintroduce chase-only separation, arena-only
+tells, rank gate blocking flank, or back-kick. Preserved
+x.92 size/legs/feet, Flow punch, BROKEN/takedown, Board 1
+left/right, Board 5 bg/jump, Kling lazy-load. v225, test
+23/23, phone verdict decides.

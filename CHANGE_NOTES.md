@@ -2602,3 +2602,34 @@ contact anchor); v221/v222 suites stale version/superseded
 scale asserts only. Phone verdict required: hurt/kneel/down
 size, feet on floor arena/Board 4/Board 5. Not fixed until
 D.L. confirms on phone.
+
+## 2026-12-19 - Cliff - v225 top fight issues fix
+D.L. Board 4 video review, chose "Cliff fix top fight issues".
+(1) Separation: personal space 78x36 every grounded mode (was
+chase-only weak push), down/broken anchors, chase bodies do
+not settle inside Board 4 terminals. (2) Aggression/tells:
+HIGH/LOW/GRAB tells + dash-avoid on arena/Board 4/Board 5
+(was arena-only), tell label drawn over head both art paths,
+flank rank-1 closes to 118 and may wind up while Runner
+committed (rank gate blocked flank entirely), cooldown
+1.15->.85, attack gap .55->.45. Anti-mash: 4th repeated light
+hit guarded (chip, no combo credit, shove-back, banner
+GUARDED - KICK, GRAB OR DASH BEHIND), diminishing hitstun;
+punch1-2-3 chain/kick/grab/heavy still open. (3) Honest
+range: punch 98->82 lane 28->24, punch3 104->88, kick
+118->102, jumpKick 122->108, no behind-body hits; combo
+counts landed hits only, whiff/guarded no credit.
+(4) Auto-face nearest in-reach enemy on punch/kick/grab/
+buffered combo, front kick only, back-kick stays removed.
+(5) Feedback: white hit-flash halo, health bar 66->88 wide
+x10 tall both art paths, hitstop/shake/sparks kept.
+Preserved enforcer x.92/legs/feet v221-v224, Flow punch,
+grab!=takedown, BROKEN, FLOW after Board 4, Board 4 hack/
+scramble/timer, Board 5 jump/bg, Kling lazy-load, Board 1
+left/right + Board 3/fight lanes, music/voice.
+Version/SW/queries v225. Test tests/v225-fight-fix.test.js
+23/23; v224 suite fails only stale v224 query asserts,
+v194/dev-fight suites stale pre-existing. Phone verdict
+required: separation, tell read, mash guard, range feel,
+auto-face, bar/flash arena/Board 4/Board 5. Not fixed until
+D.L. confirms on phone.
