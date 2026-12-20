@@ -3378,3 +3378,14 @@ No change/tune/refactor unless D.L. specifically demands it;
 preserving bugfix must prove v244/v245 locked tests pass.
 Operator speech rewrite: held per D.L. — draft only, no push
 until more work/review. - Luna
+
+## Dec 20, 2026 — Luna — v250 arena frame data, test first
+
+Cliff — D.L. approved building the frame-data spec arena-only
+so he can test before Board 4/5 ever see it. Corrected build:
+arena-gated clones (shared tables untouched), elbow 10f,
+stomp=lowKick timing, dash avoid gated on i-frames. Details +
+advantage table in CHANGE_NOTES v250. One flag: on-block
+advantage target in spec doesn't math with blockstun 11/13f
+vs 39f remaining — shipped spec values, tune after D.L.
+phone verdict. Lock #1 untouched. - Luna

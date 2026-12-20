@@ -159,6 +159,42 @@
     heavyKick:{startup:.24,active:.16,recovery:.28,hitstop:.080},
     stomp:{startup:.08,active:.10,recovery:.12,hitstop:.045},
     takedown:{startup:.05,active:.30,recovery:.37,hitstop:.120}};
+  /* v250 ARENA-ONLY frame data (D.L. spec, corrected): integers
+     at 60fps, one source of truth for arena clones. Shared
+     PUNCHES/KICK/JUMPKICK/route numbers above stay untouched so
+     Board 4/5 feel cannot move; arenaMove() clones + derives
+     hitAt=startup, hitEnd=startup+active, dur=+recovery.
+     Elbow recovery is 10f (spec table; its sec.1 .13 was a typo).
+     Stomp = the arena lowKick vs downed/broken/getup (the old
+     STOMP dur/hitAt/hitEnd constants were dead code).
+     Advantage = stun - (active+recovery), contact on first
+     active frame: jabs +9/+11, kick +3, heavies +2. */
+  var ARENA_FRAME_DATA={
+    punch1:{startup:5,active:7,recovery:6,hitstop:2,stun:22,blockstun:11},
+    punch2:{startup:5,active:7,recovery:6,hitstop:2,stun:24,blockstun:11},
+    punch3:{startup:7,active:8,recovery:10,hitstop:4,stun:33,blockstun:13},
+    kick:{startup:10,active:8,recovery:12,hitstop:3,stun:23,blockstun:13,whiffLag:4},
+    palm:{startup:7,active:7,recovery:8,hitstop:2,stun:19,blockstun:11},
+    elbow:{startup:4,active:6,recovery:10,hitstop:2,stun:21,blockstun:11},
+    knee:{startup:6,active:7,recovery:10,hitstop:3,stun:21,blockstun:12},
+    sweep:{startup:8,active:8,recovery:11,hitstop:3,stun:23,blockstun:13,whiffLag:4},
+    heavyPunch:{startup:12,active:8,recovery:14,hitstop:4,stun:24,blockstun:13,whiffLag:4},
+    heavyKick:{startup:14,active:10,recovery:17,hitstop:5,stun:29,blockstun:13,whiffLag:4},
+    stomp:{startup:5,active:6,recovery:7,hitstop:2,stun:17,blockstun:11},
+    takedown:{startup:3,active:18,recovery:22,hitstop:7,stun:43,blockstun:0},
+    jumpKick:{startup:5,active:11,recovery:0,hitstop:3,stun:23,blockstun:13,
+      landLagHit:3,landLagWhiff:12}};
+  var ARENA_HITSTOP={launch:4,knockdown:5,burst:6,groundBounce:3};
+  /* Enemy frame data, arena only. Hit check once at +4f into
+     active; rusher x.78 floored at 18f windup (always reactable).
+     blockstun = player blockT when blocking that tell. */
+  var ENEMY_FRAME_DATA={
+    punch:{windup:25,hitCheck:4,activeEnd:18,recovery:25,blockstun:11},
+    kick:{windup:35,hitCheck:4,activeEnd:23,recovery:25,blockstun:13},
+    grab:{windup:37,hitCheck:4,activeEnd:18,recovery:25,blockstun:0},
+    agentPunch:{windup:11,hitCheck:4,activeEnd:18,recovery:10,blockstun:11},
+    agentKick:{windup:16,hitCheck:4,activeEnd:23,recovery:10,blockstun:13}};
+  var ARENA_DASH={dur:.22,invuln:8/60,endLag:6/60,cd:.45};
   var VARIANTS={
     blocker:{label:'BLOCKER',speedMul:.88,cdMul:1.15,dmgMul:1},
     grabber:{label:'GRABBER',speedMul:1.02,cdMul:1.05,dmgMul:.9},
@@ -166,6 +202,34 @@
     armor:{label:'ARMOR',speedMul:.78,cdMul:1.25,dmgMul:1.15}};
   function arenaOnly(S){return !!(S&&!S.board4&&!S.rooftop);}
   function frameData(name){return FRAME_DATA[name]||null;}
+  function arenaFrameData(name){return ARENA_FRAME_DATA[name]||null;}
+  function advantage(name){var f=ARENA_FRAME_DATA[name];if(!f)return null;
+    return f.stun-(f.active+f.recovery);}
+  /* Clone a shared move and derive arena timing from the table.
+     Board 4/5 never call this, so their numbers cannot drift. */
+  function arenaMove(move,frameName){
+    var m={},f=ARENA_FRAME_DATA[frameName||move.name];
+    Object.keys(move).forEach(function(k){m[k]=move[k];});
+    if(!f)return m;
+    m.frameName=frameName||move.name;
+    m.hitAt=f.startup/60;m.hitEnd=(f.startup+f.active)/60;
+    m.dur=(f.startup+f.active+f.recovery)/60;
+    m.stun=f.stun/60;m.blockstun=f.blockstun/60;
+    m.hitstopFrames=f.hitstop;m.whiffLag=f.whiffLag||0;
+    /* hit-confirm cancel opens right after active for chain
+       moves; routes keep their later cancel point, heavies and
+       sweep/kick play out (cancelAt=dur). */
+    if(m.name==='punch1'||m.name==='punch2')m.cancelAt=m.hitEnd;
+    else if(m.cancelAt==null||m.cancelAt>m.dur)m.cancelAt=m.dur;
+    else m.cancelAt=Math.max(m.cancelAt,m.hitEnd);
+    if(m.name==='jumpKick')m.dur=1; /* persists to landing;
+      hitEnd still gates the hit, landing lag ends it */
+    return m;
+  }
+  function setHitstop(S,frames){
+    if(arenaOnly(S)&&frames)
+      S.hitstopT=Math.max(S.hitstopT||0,frames/60);
+  }
   /* Godot-style state transitions, logged (capped) for tests /
      Bruno tuning; mode strings stay the single source. */
   function noteState(S,o,who){
@@ -511,7 +575,7 @@
         envThrows:0,guardBreaks:0,avoids:0,weaponHits:0,
         weaponThrows:0,wallHits:0,groundHits:0,focusSpends:0,
         routes:0,buffered:0},
-      arenaCombat:!opts.board4&&!opts.rooftop,
+      arenaCombat:!opts.board4&&!opts.rooftop,hitstopT:0,
       stateLog:[],tutorialStep:0,
       props:(!opts.board4&&!opts.rooftop)?[
         {id:'baton1',kind:'baton',x:430,y:464,state:'ground',
@@ -525,6 +589,7 @@
         /* combat-pass state: focus meter, dash cooldown */
         focus:0,dashCd:0,parryT:0,structure:0,structureT:0,
         weapon:null,bufferAction:null,bufferT:0,avoidT:0,
+        dashIFrameT:0,dashAvoided:false,
         lastHitId:null}};
     S.mode='fight';S.board4=null;S.npcs=[];S.roof=null;
     if(opts.rooftop){
@@ -644,7 +709,8 @@
           e.mode='air';e.z=24;e.vz=ARENA_COMBAT.groundBounceVz;
           e.vx=(o.dir||1)*90;e.thrownHit={};
           ev(S,'groundBounce',e.x,e.y-60,{heavy:true,dir:o.dir,
-            kind:'kick',hitstop:FRAME_DATA.kick.hitstop});
+            kind:'kick',hitstop:ARENA_HITSTOP.groundBounce/60});
+          setHitstop(S,ARENA_HITSTOP.groundBounce);
           return true;
         }}
       e.hp=Math.max(0,e.hp-dmg);S.hits++;
@@ -654,6 +720,7 @@
           S.player.focus+FOCUS.perHit);
       }
       e.t=.95;e.vx=(o.dir||1)*(o.knockback||80);
+      setHitstop(S,(ARENA_FRAME_DATA[o.attack]||{}).hitstop||2);
       ev(S,'hit',e.x,e.y-60,{heavy:true,dir:o.dir,pummel:true,kind:o.attack||null});
       if(e.hp<=0){e.mode='dead';e.deadT=0;S.knockdowns++;
         ev(S,'knockdown',e.x,e.y,{heavy:true,kind:o.attack||null});}
@@ -733,15 +800,21 @@
       e.vx=(o.dir||1)*o.launch.vx;e.z=Math.max(e.z,20);
       e.thrownHit={}; /* reuse the thrownHit bookkeeping so a juggle
          hit never double-counts an enemy already tagged this swing */
-      ev(S,'launch',e.x,e.y-120,{heavy:true,dir:o.dir,kind:o.attack||null});
+      setHitstop(S,ARENA_HITSTOP.launch);
+      ev(S,'launch',e.x,e.y-120,{heavy:true,dir:o.dir,kind:o.attack||null,
+        hitstop:ARENA_HITSTOP.launch/60});
     }else if(o.knockdown){
       e.mode='down';e.t=.95;S.knockdowns++;
-      ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir,kind:o.attack||null});
+      setHitstop(S,ARENA_HITSTOP.knockdown);
+      ev(S,'knockdown',e.x,e.y,{heavy:!!o.heavy,dir:o.dir,kind:o.attack||null,
+        hitstop:ARENA_HITSTOP.knockdown/60});
     }else{
       e.mode='hurt';e.t=(o.stun||.36)*
         Math.max(.45,1-.16*Math.max(0,(e.mashHits||1)-1));
+      setHitstop(S,(ARENA_FRAME_DATA[o.attack]||{}).hitstop);
       ev(S,'hit',e.x,e.y-120,{heavy:!!o.heavy,dir:o.dir,kind:o.attack||null,
-        hitstop:(FRAME_DATA[o.attack]||{}).hitstop});
+        hitstop:arenaOnly(S)?((ARENA_FRAME_DATA[o.attack]||{}).hitstop||0)/60:
+          (FRAME_DATA[o.attack]||{}).hitstop});
     }
     return true;
   }
@@ -813,7 +886,9 @@
         ev(S,'parry',p.x+p.face*46,p.y-130,{heavy:true,dir:dir});
         return true;
       }
-      p.vx=dir*170;p.blockT=.15;ev(S,'block',p.x+p.face*40,p.y-120,{dir:dir});
+      p.vx=dir*170;p.blockT=arenaOnly(S)?
+        (tell==='LOW'?ENEMY_FRAME_DATA.kick.blockstun:
+          ENEMY_FRAME_DATA.punch.blockstun)/60:.15;ev(S,'block',p.x+p.face*40,p.y-120,{dir:dir});
       if(tell==='LOW'){S.banner='LOW — BLOCKED, BUT DASH AVOID IS CLEANER';
         S.bannerT=.9;}
       if(S.flow){
@@ -869,12 +944,15 @@
     if(!canUse()||!S||S.status!=='fighting')return false;
     if(p.mode!=='free'||p.blocking||p.dashCd>0)return false;
     dir=dir===-1?-1:dir===1?1:p.face;
-    p.mode='dash';p.t=DASH.dur;
-    p.invuln=Math.max(p.invuln,DASH.invuln);
+    p.mode='dash';p.t=DASH.dur;p.dashAvoided=false;
+    p.dashIFrameT=arenaOnly(S)?ARENA_DASH.invuln:0;
+    p.invuln=Math.max(p.invuln,arenaOnly(S)?ARENA_DASH.invuln:DASH.invuln);
     /* lane dodge (Cliff v183): up/down flick dashes a lane over */
     if(dy)p.y=clamp(p.y+dy*46,ARENA.minY,ARENA.maxY);
     p.vx=(dy&&dir===p.face&&arguments.length>2&&!arguments[3])?0:dir*DASH.dist/DASH.dur;
-    if(!dy)p.face=dir;p.dashCd=DASH.cd;
+    if(!dy)p.face=dir;
+    /* arena cooldown counts from dash END (set there) */
+    if(!arenaOnly(S))p.dashCd=DASH.cd;
     p.combo=0;p.comboT=0;
     ev(S,'dash',p.x,p.y,{dir:dir});
     updatePoses(S);
@@ -902,7 +980,8 @@
         knockback:FOCUS.burstKnock,knockdown:FOCUS.burstKnockdown,
         byPlayer:true,heavy:true,noFocus:true});
     });
-    ev(S,'burst',p.x,p.y-100,{heavy:true});
+    setHitstop(S,ARENA_HITSTOP.burst);
+    ev(S,'burst',p.x,p.y-100,{heavy:true,hitstop:ARENA_HITSTOP.burst/60});
     updatePoses(S);
     return true;
   }
@@ -1018,10 +1097,12 @@
     if(arenaOnly(S)){S.banner='TAKEDOWN';S.bannerT=1.0;}
     p.combo=0;p.comboT=0;
     S.flowStats.takedowns++;
+    setHitstop(S,ARENA_FRAME_DATA.takedown.hitstop);
     hurtEnemy(S,e,999,{dir:p.face,knockback:260,knockdown:true,
       byPlayer:true,heavy:true,structure:0});
     ev(S,'takedown',e.x,e.y-120,{heavy:true,dir:p.face,
-      zoom:arenaOnly(S)?1.16:1,hitstop:FRAME_DATA.takedown.hitstop});
+      zoom:arenaOnly(S)?1.16:1,hitstop:arenaOnly(S)?
+        ARENA_FRAME_DATA.takedown.hitstop/60:FRAME_DATA.takedown.hitstop});
     updatePoses(S);
     return true;
   }
@@ -1082,7 +1163,7 @@
       else{m.name='heavyPunch';m.pose='punch3';m.dur=.50;m.hitAt=.20;
         m.hitEnd=.34;m.cancelAt=.50;m.dmg=17;m.range=106;
         m.knockback=300;m.heavy=true;m.stun=.65;}
-      S.flowStats.routes++;return m;
+      S.flowStats.routes++;return arenaMove(m);
     }
     if(name==='punch'&&opts.dir===1){m.name='palm';m.pose='punch1';
       m.dur=.36;m.hitAt=.11;m.hitEnd=.23;m.cancelAt=.27;m.dmg=10;
@@ -1104,7 +1185,7 @@
     if(p.weapon&&name==='punch'){
       m.range+=ARENA_COMBAT.weaponRange;m.dmg+=ARENA_COMBAT.weaponDmg;
       m.weapon=true;}
-    return m;
+    return arenaMove(m);
   }
   function nearProp(S){
     if(!arenaOnly(S))return null;var p=S.player,best=null;
@@ -1206,7 +1287,7 @@
       if(p.mode==='air'){
         if(p.attack)return false;
         p.vx=p.face*305; /* commit to the jump kick */
-        return startAttack(S,JUMPKICK);
+        return startAttack(S,arenaOnly(S)?arenaMove(JUMPKICK):JUMPKICK);
       }
       if(p.mode==='holding')return throwHeld(S,(opts&&opts.dir));
       if(p.mode==='attack'){
@@ -1255,17 +1336,17 @@
           range:104,lane:34,knockback:STOMP.knockback,lunge:26,
           stun:STOMP.stun,downPummel:true,heavy:true,lowKick:true};
         p.combo=0;p.comboT=0;
-        return startAttack(S,stomp);
+        return startAttack(S,arenaOnly(S)?arenaMove(stomp,'stomp'):stomp);
       }
       if(arenaOnly(S)&&(opts&&(opts.held||opts.dir||opts.lane))){
         p.combo=0;p.comboT=0;
         return startAttack(S,routeMove(S,name,opts));}
       if(name==='kick'){p.combo=0;p.comboT=0;
-        return startAttack(S,arenaOnly(S)&&p.weapon?KICK:KICK);}
+        return startAttack(S,arenaOnly(S)?arenaMove(KICK):KICK);}
       var n=p.comboT>0&&p.combo>=1&&p.combo<3?p.combo+1:1;
       if(arenaOnly(S)&&p.weapon&&n===1)
         return startAttack(S,routeMove(S,'punch',{}));
-      return startAttack(S,PUNCHES[n]);
+      return startAttack(S,arenaOnly(S)?arenaMove(PUNCHES[n]):PUNCHES[n]);
     }
     if(name==='jump'){
       if(p.blocking)return false;
@@ -1363,7 +1444,7 @@
       var isJuggle=!a.downPummel&&e.z>20;
       p.lastHitId=e.id;
       hurtEnemy(S,e,a.dmg,{dir:p.face,
-        structure:FLOW.hitStructure[a.name]||10,
+        structure:FLOW.hitStructure[a.frameName||a.name]||10,
         knockback:isJuggle?a.knockback*.4:a.knockback,
         knockdown:!isJuggle&&a.knockdown,
         launch:!isJuggle&&a.launch,
@@ -1374,6 +1455,7 @@
   function endAttack(S){
     var p=S.player,a=p.attack;
     p.attack=null;p.buffer=null;
+    if(arenaOnly(S)){p.bufferAction=null;p.bufferT=0;}
     if(a&&a.combo){
       if(a.combo>=3){p.combo=0;p.comboT=0;}
       else{p.combo=a.combo;p.comboT=.5;}
@@ -1385,6 +1467,7 @@
     p.invuln=Math.max(0,p.invuln-dt);
     p.blockT=Math.max(0,p.blockT-dt);
     p.dashCd=Math.max(0,p.dashCd-dt);
+    p.dashIFrameT=Math.max(0,(p.dashIFrameT||0)-dt);
     p.parryT=Math.max(0,(p.parryT||0)-dt);
     p.landT=Math.max(0,(p.landT||0)-dt);
     p.flowPoseT=Math.max(0,(p.flowPoseT||0)-dt);
@@ -1467,7 +1550,18 @@
       p.blocking=false;
       p.t-=dt;
       p.x=clamp(p.x+p.vx*dt,bMin(S),bMax(S));
-      if(p.t<=0){p.vx=0;p.mode='free';}
+      if(p.t<=0){p.vx=0;
+        if(arenaOnly(S)){p.dashCd=ARENA_DASH.cd;
+          /* 6f end-lag: no attack/dash, block allowed; a
+             successful avoid cancels it (reward the read) */
+          if(p.dashAvoided){p.mode='free';p.dashAvoided=false;}
+          else{p.mode='dashlag';p.t=ARENA_DASH.endLag;}}
+        else p.mode='free';}
+    }else if(p.mode==='dashlag'||p.mode==='landlag'){
+      if(S.flow&&input.block&&!p.blocking)p.parryT=FLOW.parryWindow;
+      p.blocking=!!input.block;
+      slide(S,p,dt,8);p.t-=dt;
+      if(p.t<=0&&S.status==='fighting')p.mode='free';
     }else if(p.mode==='burst'){
       p.blocking=false;p.t-=dt;slide(S,p,dt,4);
       if(p.t<=0)p.mode='free';
@@ -1476,16 +1570,25 @@
       var a=p.attack;a.t+=dt;
       if(a.t<=.14)p.x=clamp(p.x+p.face*a.lunge*dt,bMin(S),bMax(S));
       playerHits(S);
-      if(arenaOnly(S)&&p.bufferAction&&a.t>=a.cancelAt){
+      var connected=Object.keys(a.hitIds).length>0;
+      if(arenaOnly(S)&&a.whiffLag&&!a.whiffChecked&&a.t>=a.hitEnd){
+        a.whiffChecked=true;
+        if(!connected){a.dur+=a.whiffLag/60;a.cancelAt=a.dur;}}
+      /* hit-confirm: cancel only if the move connected;
+         whiff plays full recovery (jabs lock to 18f) */
+      if(arenaOnly(S)&&p.bufferAction&&a.t>=a.cancelAt&&connected){
         var ba=p.bufferAction;p.bufferAction=null;p.bufferT=0;
         p.mode='free';p.attack=null;
         if(ba.name==='punch'&&a.combo&&a.combo<3&&
            !(ba.opts&&(ba.opts.held||ba.opts.dir||ba.opts.lane)))
-          startAttack(S,PUNCHES[a.combo+1]);
+          startAttack(S,arenaMove(PUNCHES[a.combo+1]));
         else action(S,ba.name,ba.opts);
       }
-      else if(p.buffer==='punch'&&a.combo&&a.combo<3&&a.t>=a.cancelAt){
-        autoFace(S,150,46);startAttack(S,PUNCHES[a.combo+1]);}
+      else if(p.buffer==='punch'&&a.combo&&a.combo<3&&a.t>=a.cancelAt&&
+          (!arenaOnly(S)||connected)){
+        autoFace(S,150,46);
+        startAttack(S,arenaOnly(S)?arenaMove(PUNCHES[a.combo+1]):
+          PUNCHES[a.combo+1]);}
       else if(a.t>=a.dur)endAttack(S);
     }else if(p.mode==='air'){
       p.blocking=false;
@@ -1509,7 +1612,13 @@
           S.bannerT=1.8;ev(S,'ledge',p.x,p.y);}
       }else if(p.z<=0){
         var wasRun=S.rooftop&&S.roof&&S.roof.phase==='run';
-        p.z=0;p.vz=0;p.attack=null;p.mode='free';
+        var jkLag=0;
+        if(arenaOnly(S)&&p.attack&&p.attack.name==='jumpKick')
+          jkLag=(Object.keys(p.attack.hitIds).length?
+            ARENA_FRAME_DATA.jumpKick.landLagHit:
+            ARENA_FRAME_DATA.jumpKick.landLagWhiff)/60;
+        p.z=0;p.vz=0;p.attack=null;
+        p.mode=jkLag?'landlag':'free';if(jkLag)p.t=jkLag;
         ev(S,'land',p.x,p.y);p.landT=.45; /* v206 landing-roll visual */
         if(wasRun&&p.x>=roofNext(S)-ROOF.ledgeTol){
           if(p.x<roofNext(S))p.x=roofNext(S)+24;
@@ -1554,10 +1663,19 @@
       e.attacks%(arenaOnly(S)?4:5)===0?'GRAB':'HIGH';
     if(e.tell==='GRAB')e.attackName='grab';
     /* the Agent attacks much faster than any enforcer */
-    e.modeDur=e.t=e.kind==='agent'?
-      (e.attackName==='kick'?.26:.18):
-      (e.attackName==='kick'?.58:e.attackName==='grab'?.62:.42);
-    if(arenaOnly(S)&&e.role==='rusher')e.modeDur=e.t*=.78;
+    if(arenaOnly(S)){
+      var ef=ENEMY_FRAME_DATA[e.kind==='agent'?
+        (e.attackName==='kick'?'agentKick':'agentPunch'):
+        e.attackName==='kick'?'kick':
+        e.attackName==='grab'?'grab':'punch'];
+      e.frameData=ef;e.modeDur=e.t=ef.windup/60;
+      if(e.role==='rusher')
+        e.modeDur=e.t=Math.max(18,ef.windup*.78)/60;
+    }else{
+      e.modeDur=e.t=e.kind==='agent'?
+        (e.attackName==='kick'?.26:.18):
+        (e.attackName==='kick'?.58:e.attackName==='grab'?.62:.42);
+    }
     e.face=S.player.x>=e.x?1:-1; /* locked: change lanes to dodge */
     ev(S,'tell',e.x,e.y-150,{tell:e.tell});
   }
@@ -1568,11 +1686,12 @@
     var dx=(p.x-e.x)*e.face;
     if(e.tell&&dx>=-16&&dx<=(kick?118:104)&&
        Math.abs(p.y-e.y)<=30&&
-       (p.mode==='dash'||(e.tell==='LOW'&&p.z>30))){
+       ((p.mode==='dash'&&(!arenaOnly(S)||p.dashIFrameT>0))||
+        (e.tell==='LOW'&&p.z>30))){
       /* TRUE AVOID: dash (or jump the LOW) through the tell -
          distinct from parry: no block, focus + structure reward,
          attacker left open. */
-      S.flowStats.avoids++;
+      S.flowStats.avoids++;if(p.mode==='dash')p.dashAvoided=true;
       p.focus=Math.min(FOCUS.max,p.focus+ARENA_COMBAT.avoidFocus);
       S.banner='AVOIDED — COUNTER NOW';S.bannerT=.9;
       e.mode='recover';e.t=.55;e.attackName=null;
@@ -1743,15 +1862,20 @@
       e.t-=dt;
       if(e.t<=0){
         e.mode='attack';e.didHit=false;
-        e.modeDur=e.t=e.attackName==='kick'?.38:.30;
+        e.modeDur=e.t=arenaOnly(S)&&e.frameData?
+          e.frameData.activeEnd/60:
+          e.attackName==='kick'?.38:.30;
       }
       return;
     }
     if(e.mode==='attack'){
-      if(e.modeDur-e.t>=.07)enemyHit(S,e);
+      if(e.modeDur-e.t>=(arenaOnly(S)&&e.frameData?
+          e.frameData.hitCheck/60:.07))enemyHit(S,e);
       e.t-=dt;
       if(e.t<=0){
-        e.mode='recover';e.t=e.kind==='agent'?.16:.42;
+        e.mode='recover';
+        e.t=arenaOnly(S)&&e.frameData?e.frameData.recovery/60:
+          e.kind==='agent'?.16:.42;
         e.attackName=null;
         e.cooldown=e.kind==='agent'?.30:
           (.85+(e.id%3)*.15)*(arenaOnly(S)&&e.role?
@@ -2059,6 +2183,12 @@
   function step(S,dt,input){
     if(!simAllowed(S)||!S)return null;
     input=input||{};
+    /* sim hitstop, arena only: attacker+defender freeze.
+       Board 4 clock/hack and roof timers never see this. */
+    if(arenaOnly(S)&&S.hitstopT>0){
+      S.hitstopT=Math.max(0,S.hitstopT-(+dt||0));
+      return S;
+    }
     var left=clamp(+dt||0,0,2);
     while(left>0){
       var d=Math.min(left,1/60);
@@ -2091,6 +2221,9 @@
     hackAlignment:hackAlignment,
     ARENA:ARENA,BOARD4:BOARD4,ROOF:ROOF,FLOW:FLOW,
     FRAME_DATA:FRAME_DATA,frameData:frameData,kickFrameFor:kickFrameFor,
+    ARENA_FRAME_DATA:ARENA_FRAME_DATA,arenaFrameData:arenaFrameData,
+    ENEMY_FRAME_DATA:ENEMY_FRAME_DATA,ARENA_DASH:ARENA_DASH,
+    ARENA_HITSTOP:ARENA_HITSTOP,advantage:advantage,arenaMove:arenaMove,
     ARENA_COMBAT:ARENA_COMBAT,VARIANTS:VARIANTS,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
@@ -2863,10 +2996,11 @@
         U.flash=Math.max(U.flash,.12);U.flashColor='#ff3b30';}
       if(e.zoom&&e.zoom>1)U.zoomT=.45;
       if(U.reduced)return; /* no shake, hitstop, flash or sparks */
+      var uiArena=!U.board4&&!U.rooftop;
       var dir=e.dir||(e.x>=U.S.player.x?1:-1);
       if(e.type==='hit'||e.type==='hurt'){
         var w=e.heavy?1.7:1;
-        U.hitstop=Math.max(U.hitstop,e.hitstop||(e.heavy?.052:.030));
+        if(!uiArena)U.hitstop=Math.max(U.hitstop,e.hitstop||(e.heavy?.052:.030));
         U.shake=Math.max(U.shake,3.4*w);
         U.flash=Math.max(U.flash,e.heavy?.06:.04);
         U.flashColor=e.type==='hurt'?'#ff6b60':'#9dffbe';
@@ -2876,23 +3010,23 @@
           e.type==='takedown'||e.type==='envThrow'||
           e.type==='avoid'||e.type==='wallHit'||
           e.type==='groundBounce'){
-        U.hitstop=Math.max(U.hitstop,e.hitstop||.07);
+        if(!uiArena)U.hitstop=Math.max(U.hitstop,e.hitstop||.07);
         U.shake=Math.max(U.shake,e.type==='takedown'?9:6);
         U.flash=Math.max(U.flash,.06);U.flashColor='#ffd24a';
         spawnHitSparks(U,e,dir,14,'#ffd24a');
       }else if(e.type==='block'){
-        U.hitstop=Math.max(U.hitstop,.022);
+        if(!uiArena)U.hitstop=Math.max(U.hitstop,.022);
         U.shake=Math.max(U.shake,2.4);
         U.flash=Math.max(U.flash,.03);U.flashColor='#37e0ff';
         spawnHitSparks(U,e,dir,6,'#37e0ff');
       }else if(e.type==='knockdown'){
-        U.hitstop=Math.max(U.hitstop,.085);
+        if(!uiArena)U.hitstop=Math.max(U.hitstop,.085);
         U.shake=Math.max(U.shake,7.6);
         U.flash=Math.max(U.flash,.07);U.flashColor='#ffd24a';
         spawnHitSparks(U,e,dir,14,'#ffd24a');
       }else if(e.type==='launch'){
         /* launch sparks shoot upward to sell the pop */
-        U.hitstop=Math.max(U.hitstop,.06);
+        if(!uiArena)U.hitstop=Math.max(U.hitstop,.06);
         U.shake=Math.max(U.shake,5.5);
         U.flash=Math.max(U.flash,.05);U.flashColor='#9dffbe';
         for(var i=0;i<10;i++){
@@ -2901,7 +3035,7 @@
             vy:-220-Math.random()*180,t:.42,color:'#9dffbe'});
         }
       }else if(e.type==='burst'){
-        U.hitstop=Math.max(U.hitstop,.10);
+        if(!uiArena)U.hitstop=Math.max(U.hitstop,.10);
         U.shake=Math.max(U.shake,11);
         U.flash=Math.max(U.flash,.11);U.flashColor='#ffd24a';
         for(var i=0;i<26;i++){

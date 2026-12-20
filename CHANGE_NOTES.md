@@ -3190,3 +3190,35 @@ Not fixed until D.L. confirms.
   specifically demands; preserving bugfix proves locked tests.
 - Operator speech rewrite held per D.L.: draft only, no code
   or version change in this entry.
+
+## Dec 20, 2026 — Luna — v250 arena-only frame data
+
+- D.L. spec built corrected, ARENA ONLY for testing first:
+  ARENA_FRAME_DATA integer frames @60fps is source of truth;
+  arenaMove() clones shared moves and derives hitAt/hitEnd/dur.
+  Shared PUNCHES/KICK/JUMPKICK/dash/enemy numbers untouched —
+  Board 4/5 unchanged (tests assert punch/kick/dash values).
+- Fixes vs spec as written: elbow recovery 10f (table; sec.1
+  .13 typo), stomp = arena lowKick timing 5/6/7 (old STOMP
+  timing constants were dead), dash avoid gated on 8f i-frames
+  (mode==='dash' alone made the cut cosmetic).
+- Hit-confirm cancels (whiff = full recovery, jabs 18f),
+  kick/heavies/sweep +4f whiff lag, sim hitstop S.hitstopT
+  arena only (UI reads, no double slow; Board 4 clock/roof
+  timers never freeze), jumpKick 5f/11f + landing lag 3f hit /
+  12f whiff, ENEMY_FRAME_DATA windup/active/recovery/blockstun
+  arena only, rusher x.78 floored 18f, dash 6f end-lag (block
+  allowed, avoid cancels), cooldown .45 from dash end.
+- Advantage (stun-(active+recovery), first active frame):
+  punch1 +9 punch2 +11 kick +3 heavies +2. Note: enemy
+  blockstun 11/13f vs remaining active+recovery 39f does not
+  meet spec on-block -2..+2 target — values shipped as spec'd,
+  tune after phone feel.
+- Built on v249 + Lock confirm d6829ee. Tests
+  v250-arena-frame-data 67/67; real-frame arena/Board4/Board5
+  harness paints (v236 suite frame asserts pass; its stale
+  version/prop asserts fail as expected). dev-fight suite
+  pre-existing setTimeout crash in UI section, same on v237.
+- Phone verdict required: arena whiff punish, combo cancel
+  feel, dash spam/end-lag, jump-kick juggle, rusher reaction.
+  Board 4/5 get none of this until D.L. says so.
