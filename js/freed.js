@@ -31,6 +31,13 @@ window.XtrixFreed=(function(){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function mergeSave(local,cloud){
     local=local||{};cloud=cloud||{};
+    /* v235 wipe tombstone: newer wipe wins outright, union merge
+       must never resurrect wiped progress (either direction). */
+    var lw=+local.wipedAt||0,cw=+cloud.wipedAt||0;
+    if(lw>cw)return Object.assign({v:1,unlocked:[1],best:{},
+      boards:{},flags:{},settings:{}},local,{wipedAt:lw});
+    if(cw>lw)return Object.assign({v:1,unlocked:[1],best:{},
+      boards:{},flags:{},settings:{}},cloud,{wipedAt:cw});
     var unlocked=[1];
     [local.unlocked,cloud.unlocked].forEach(function(list){
       (Array.isArray(list)?list:[]).forEach(function(n){
@@ -50,6 +57,7 @@ window.XtrixFreed=(function(){
       if(f&&typeof f==='object')Object.keys(f).forEach(function(k){
         if(/^[a-zA-Z0-9_-]{1,48}$/.test(k)&&f[k]===true)flags[k]=true;});});
     return {v:1,unlocked:unlocked.sort(),best:best,boards:boards,flags:flags,
+      wipedAt:Math.max(lw,cw),
       settings:Object.assign({},cloud.settings||{},local.settings||{})};
   }
   function codeLineFor(s){

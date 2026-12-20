@@ -4,7 +4,7 @@
 "use strict";
 window.JackSave=(function(){
   var KEY='jackin-save-v1';
-  function defaults(){return {v:1,unlocked:[1],best:{},boards:{},flags:{},settings:{music:true}};}
+  function defaults(){return {v:1,unlocked:[1],best:{},boards:{},flags:{},settings:{music:true},wipedAt:0};}
   /* Completed boards (Act gate): only true flags, sane ids. */
   function cleanBoards(b){
     var out={};
@@ -48,6 +48,7 @@ window.JackSave=(function(){
     out.boards=cleanBoards(d.boards);
     out.flags=cleanFlags(d.flags);
       if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
+      out.wipedAt=isFinite(d.wipedAt)?+d.wipedAt:0;
       return out;
     }catch(e){return defaults();}
   }
@@ -68,6 +69,7 @@ window.JackSave=(function(){
     out.boards=cleanBoards(d.boards);
     out.flags=cleanFlags(d.flags);
     if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
+    out.wipedAt=isFinite(d.wipedAt)?+d.wipedAt:0;
     data=out;persist();return data;
   }
   function isUnlocked(id){return !!dev()||data.unlocked.indexOf(id)>=0;}
@@ -103,7 +105,10 @@ window.JackSave=(function(){
     if(data.flags[k])return;data.flags[k]=true;persist();}
   function getSetting(k){return data.settings[k];}
   function setSetting(k,v){data.settings[k]=v;persist();}
-  function reset(){data=defaults();persist();}
+  /* v235 (D.L.): wipe played data, start fresh. wipedAt is a
+     tombstone: cloud merge must not resurrect pre-wipe progress. */
+  function reset(){data=defaults();data.wipedAt=Date.now();persist();}
+  function resetSettings(){data.settings={music:true};persist();}
   function fmtTime(s){
     if(s==null||!isFinite(s)||s<0)return '--:--';
     var m=Math.floor(s/60),r=Math.floor(s%60);
@@ -111,5 +116,5 @@ window.JackSave=(function(){
   }
   return {data:function(){return data;},isUnlocked:isUnlocked,best:best,
     recordWin:recordWin,unlock:unlock,completeBoard:completeBoard,boardDone:boardDone,getSetting:getSetting,setSetting:setSetting,
-    reset:reset,replace:replace,fmtTime:fmtTime,flag:flag,setFlag:setFlag};
+    reset:reset,resetSettings:resetSettings,replace:replace,fmtTime:fmtTime,flag:flag,setFlag:setFlag};
 })();

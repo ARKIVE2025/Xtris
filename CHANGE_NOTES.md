@@ -2913,3 +2913,21 @@ Not fixed until D.L. confirms.
   decoy, downed, spawns, entry guard all board buttons);
   v231 suite 32/36 stale version/MD asserts only.
 - Phone verdict required; not fixed until D.L. confirms.
+
+## Dec 20, 2026 — Cliff — v235 Settings reset/wipe + scroll (Luna check)
+
+- D.L.: user reset in Settings; Settings panel scrolling bug.
+- RESET SETTINGS: defaults (music/sfx/vibration/operator/
+  voice/joystick on), progress kept.
+- WIPE DATA — START FRESH: clear irreversible confirm; wipes
+  played data/progress/scores/capabilities/settings keys,
+  basic THROW, boards locked, capabilities unchosen. Entered
+  code kept (xtrix-gate) + skip-entry, lands selection.
+- Cloud: wipedAt tombstone in save; mergeSave newer wipe wins
+  outright both directions, union merge cannot resurrect;
+  signed-in wipe syncs tombstone before reload (3s cap).
+  Freed account status itself is server-side and stays.
+- Scroll fix: panel max-height 100dvh-84, overflow-y auto,
+  overscroll contain, touch pan-y; body locked while open,
+  close restores.
+- Tests v235-reset 18/18. Phone verdict required.

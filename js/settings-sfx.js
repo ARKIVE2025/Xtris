@@ -237,11 +237,14 @@
   var style=document.createElement('style');
   style.textContent=
     '#xtrixSettingsBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:19px;line-height:1;cursor:pointer}'+
-    '#xtrixSettings{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:min(260px,84vw);background:rgba(2,14,7,.96);border:1px solid rgba(70,255,122,.5);color:#d6ffe0;padding:14px;font-family:"Share Tech Mono",monospace}'+
+    '#xtrixSettings{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:min(280px,88vw);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(2,14,7,.96);border:1px solid rgba(70,255,122,.5);color:#d6ffe0;padding:14px;font-family:"Share Tech Mono",monospace}'+
     '#xtrixSettings h3{margin:0 0 10px;font-size:.8rem;letter-spacing:.24em;color:#46ff7a}'+
     '#xtrixSettings label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(70,255,122,.18);font-size:.82rem;letter-spacing:.08em;cursor:pointer}'+
     '#xtrixSettings input{width:22px;height:22px;accent-color:#46ff7a}'+
-    '#xtrixSettings .hidden{display:none}';
+    '#xtrixSettings .hidden{display:none}'+
+    '#xtrixSettings .xs-btn{display:block;width:100%;min-height:44px;margin-top:10px;padding:10px;background:none;border:1px solid rgba(70,255,122,.5);color:#d6ffe0;font-family:inherit;font-size:.8rem;letter-spacing:.1em;cursor:pointer}'+
+    '#xtrixSettings .xs-danger{border-color:rgba(255,90,80,.7);color:#ffb3ab}'+
+    '#xtrixSettings .xs-note{font-size:.75rem;line-height:1.5;opacity:.85;margin:10px 0 0}';
   document.head.appendChild(style);
 
   var btn=document.createElement('button');
@@ -279,7 +282,13 @@
     '<label>VIBRATION <input type="checkbox" id="xsVib"></label>'+
     '<label>LIVE OPERATOR <input type="checkbox" id="xsLiveOperator"></label>'+
     '<label>OPERATOR VOICE <input type="checkbox" id="xsOpVoice"></label>'+
-    '<label>JOYSTICK <input type="checkbox" id="xsJoystick"></label>';
+    '<label>JOYSTICK <input type="checkbox" id="xsJoystick"></label>'+
+    '<button type="button" class="xs-btn" id="xsResetSettings">RESET SETTINGS</button>'+
+    '<button type="button" class="xs-btn xs-danger" id="xsWipe">WIPE DATA — START FRESH</button>'+
+    '<div id="xsWipeConfirm" class="hidden"><p class="xs-note">This is irreversible. All played data, progress, scores and capabilities on this device are wiped and you start fresh (basic THROW, boards locked). Signed-in cloud progress is overwritten by the wipe and will not come back. Your entered code stays, so you land on the selection screen.</p>'+
+    '<button type="button" class="xs-btn xs-danger" id="xsWipeYes">CONFIRM WIPE</button>'+
+    '<button type="button" class="xs-btn" id="xsWipeNo">CANCEL</button></div>'+
+    '<p class="xs-note" id="xsMsg"></p>';
 
   function mount(){
     if(!document.body)return;
@@ -291,14 +300,20 @@
       musicBox.checked=!muted;
     }
     syncMusic();
+    function setOpen(open){
+      panel.classList.toggle('hidden',!open);
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      /* v235 scroll fix: panel scrolls itself, page behind locked */
+      document.body.style.overflow=open?'hidden':'';
+      if(open)panel.scrollTop=0;
+    }
     btn.addEventListener('click',function(e){
       e.stopPropagation();syncMusic();
-      var open=panel.classList.toggle('hidden')===false;
-      btn.setAttribute('aria-expanded',open?'true':'false');
+      setOpen(panel.classList.contains('hidden'));
     });
     document.addEventListener('pointerdown',function(e){
       if(!panel.classList.contains('hidden')&&!panel.contains(e.target)&&e.target!==btn){
-        panel.classList.add('hidden');btn.setAttribute('aria-expanded','false');
+        setOpen(false);
       }
     });
     musicBox.addEventListener('change',function(){
@@ -324,6 +339,46 @@
     joyBox.addEventListener('change',function(){
       joystickOn=joyBox.checked;set('joystick',joystickOn);
       try{window.dispatchEvent(new CustomEvent('xtrix-joystick'));}catch(e){}
+    });
+    var msg=panel.querySelector('#xsMsg');
+    panel.querySelector('#xsResetSettings').addEventListener('click',function(){
+      if(save&&save.resetSettings)save.resetSettings();
+      sfxOn=vibOn=liveOperatorOn=opVoiceOn=joystickOn=true;
+      sfxBox.checked=vibBox.checked=liveBox.checked=voiceBox.checked=joyBox.checked=true;
+      try{localStorage.removeItem('jackin-music-muted');}catch(e){}
+      syncMusic();
+      try{window.dispatchEvent(new CustomEvent('xtrix-joystick'));}catch(e){}
+      if(msg)msg.textContent='Settings reset to defaults.';
+    });
+    var wipeBox=panel.querySelector('#xsWipeConfirm');
+    panel.querySelector('#xsWipe').addEventListener('click',function(){
+      wipeBox.classList.remove('hidden');
+      wipeBox.scrollIntoView({block:'nearest'});
+    });
+    panel.querySelector('#xsWipeNo').addEventListener('click',function(){
+      wipeBox.classList.add('hidden');});
+    panel.querySelector('#xsWipeYes').addEventListener('click',function(){
+      if(msg)msg.textContent='Wiping…';
+      /* keep entered code (xtrix-gate) so fresh start lands on
+         selection; everything else played/settings goes */
+      try{Object.keys(localStorage).forEach(function(k){
+        if(/^(xtrix-|jackin-)/.test(k)&&k!=='xtrix-gate')
+          localStorage.removeItem(k);});}catch(e){}
+      try{Object.keys(sessionStorage).forEach(function(k){
+        if(/^xtrix-/.test(k)&&k!=='xtrix-gate')
+          sessionStorage.removeItem(k);});
+        sessionStorage.setItem('xtrix-skip-entry','1');}catch(e){}
+      if(save&&save.reset)save.reset(); /* fresh + wipedAt tombstone */
+      var done=function(){window.location.reload();};
+      /* signed-in: push tombstone to cloud before reload so sync
+         cannot resurrect; cap wait so offline never traps */
+      if(window.XtrixFreed&&XtrixFreed.isSignedIn&&XtrixFreed.isSignedIn()&&
+         XtrixFreed.syncSave){
+        var raced=false;
+        var go=function(){if(!raced){raced=true;done();}};
+        try{XtrixFreed.syncSave().then(go,go);}catch(e){go();}
+        setTimeout(go,3000);
+      }else done();
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
