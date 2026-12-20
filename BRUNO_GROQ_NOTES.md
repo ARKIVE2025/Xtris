@@ -3204,3 +3204,14 @@ prop x, band overlapping HOLD prompt. Now nudged to clear
 wall >=105px from spots/terminals/doors/phone/elevator,
 band FLOOR-196. B3/4/5 labels audited, already prop-tied.
 Built on v245 1df4559, tests 53/53. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v247 Board 5 props attached + real sizes
+
+Luna - D.L.: Board 5 props not attached to rooftop, sizes
+must differ by what they are. Root: shared base 356 above
+all fighter feet lines (383-425), near-uniform heights.
+Now vs 168 Runner: AC 116 base398, vent 76 base390,
+pipes 98/62 base402, crates 88 base410, skylight 30
+base426, tower 292/antenna 312 base374. Contact shadow
+sized to drawn width, all roofs, combat/jump/music kept.
+Built on v246 d2bc66a, tests 32/32. Phone verdict required.

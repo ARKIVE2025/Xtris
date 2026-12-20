@@ -3106,3 +3106,22 @@ Not fixed until D.L. confirms.
   (TERMINAL/MAINTENANCE/PHONE/LINE/CAM/DRONE), unchanged.
 - Built on v245 1df4559. Tests v246-labels 53/53.
   Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v247 Board 5 props attached + real sizes
+
+- D.L. screenshot Roof 1/5: "props not attached to roof
+  top" + "props should be different sizes based on what
+  they are". Root: every prop shared base 356, above ALL
+  fighter feet lines (vy 383-425), near-uniform heights
+  (AC 150/vent 132/crates 128) — pasted-on float.
+- Size table vs 168 Runner, bases on deck/lane geometry:
+  AC 116 (.69 chest, wide) base398, vent 76 (.45) base390,
+  pipes 98/62 (.58/.37) base402, crates 88 (.52) base410,
+  skylight 30 (.18 low flat) base426, water tower 292
+  (1.74) / antenna 312 (1.86) background base374.
+  All 5 roofs (+phone roof AC/vent/pipes/skylight), slight
+  per-roof scale .94-1.04, contact shadow/plinth sized to
+  drawn width, parapet/lights behind lane, gap/lip clear.
+- Combat/jump/music preserved. Built on v246 d2bc66a.
+  Tests v247-roof-props 32/32 + phone-size mock inspected.
+  Phone verdict required.

@@ -3794,11 +3794,22 @@
     /* v199 repair: v192 scene replaced drawArena/Vault/Fighter and
        used undefined V, so render threw and players stayed on the
        cached old build (no new background). Geometry per Cliff v201. */
-    /* v211 prop heights are VISIBLE heights vs the 168 human:
-       AC .89, vent .79, crates .76, tower 1.96, antenna 2.04.
-       Bases sit on the back-lane deck (propBase 356). */
-    var V={deckTop:320,deckBot:452,parapetTop:288,propBase:356,
-      acH:150,ventH:132,cratesH:128,towerH:330,antennaH:342};
+    /* v247 D.L.: props not attached to rooftop + sizes must
+       differ by what they are. Root: every prop shared base
+       356, above ALL fighter feet lines (vy 383 back lane to
+       425 front lane), so bases floated on the back wall.
+       Real-world visible heights vs 168 Runner, bases on the
+       same deck/lane geometry as feet (vy=348+(y-348)*.62):
+       AC 116 (.69 chest, wide) base398, vent 76 (.45 waist)
+       base390, pipes 98/62 (.58/.37) base402, crates 88
+       (.52 stack) base410, skylight 30 (.18 low flat)
+       base426, water tower 292 (1.74) + antenna 312 (1.86)
+       tall background base374. No uniform prop height. */
+    var V={deckTop:320,deckBot:452,parapetTop:288,
+      acH:116,acBase:398,ventH:76,ventBase:390,
+      pipeH:98,pipeBase:402,cratesH:88,cratesBase:410,
+      skylightH:30,skylightBase:426,
+      towerH:292,antennaH:312,bgBase:374};
     /* v201 background: painted skyline/deck/facade layers matching D.L. demo image
        (dense green towers, teal fog, red beacons, bridge) as a
        mirrored parallax backdrop; procedural mid towers add a
@@ -3832,17 +3843,20 @@
             im._trim={x:x0,y:y0,w:x1-x0+2,h:y1-y0+2};
         }catch(e){im._trim=null;}
       }
-      /* v236 contact shadow: props grounded on deck, real look */
-      g.save();g.fillStyle='rgba(0,0,0,.38)';g.beginPath();
-      g.ellipse(x,yBottom+3,h*.42,7,0,0,7);g.fill();g.restore();
+      var tw=im._trim?h*im._trim.w/im._trim.h:
+        h*im.naturalWidth/im.naturalHeight;
+      /* v247 contact: shadow + plinth sized to the prop's real
+         drawn width, centered under its base on the deck line */
+      g.save();g.fillStyle='rgba(0,0,0,.45)';g.beginPath();
+      g.ellipse(x,yBottom+3,tw*.52,7,0,0,7);g.fill();
+      g.fillStyle='rgba(0,0,0,.35)';
+      g.fillRect(x-tw*.46,yBottom-3,tw*.92,5);g.restore();
       if(alpha!=null){g.save();g.globalAlpha=alpha;}
       if(im._trim){
-        var tw=h*im._trim.w/im._trim.h;
         g.drawImage(im,im._trim.x,im._trim.y,im._trim.w,im._trim.h,
           x-tw/2,yBottom-h,tw,h);
       }else{
-        var w=h*im.naturalWidth/im.naturalHeight;
-        g.drawImage(im,x-w/2,yBottom-h,w,h);
+        g.drawImage(im,x-tw/2,yBottom-h,tw,h);
       }
       if(alpha!=null)g.restore();
       return true;}
@@ -4030,16 +4044,45 @@
          Layout shifts per roof so five roofs do not read as one
          repeated set; phone roof (si 5, 1000 wide) gets no props
          past its edge (crates/tower used to float over facade). */
-      var po=[0,150,-90,210,60][si%5];
+      var po=[0,60,-50,80,30][si%5];
+      var ps=[1,.96,1.04,.94,1.02][si%5]; /* slight per-roof scale */
       if(si<5){
-        if(si%2===0)roofImg('roof-water-tower',sx0+1520-po*.4,V.propBase,V.towerH);
-        else roofImg('roof-antenna',sx0+1520-po*.4,V.propBase,V.antennaH);}
-      if(!roofImg('roof-ac-unit',sx0+300+po,V.propBase,V.acH)){
-        g.fillStyle='#1b4a34';g.fillRect(sx0+300+po-62,V.propBase-V.acH,124,V.acH);}
-      if(!roofImg('roof-vent',sx0+760-po,V.propBase,V.ventH)){
-        g.fillStyle='#1b4a34';g.fillRect(sx0+760-po-38,V.propBase-V.ventH,76,V.ventH);}
-      if(si<5&&!roofImg('roof-crates',sx0+1180+po*.6,V.propBase,V.cratesH)){
-        g.fillStyle='#245c3e';g.fillRect(sx0+1180+po*.6-56,V.propBase-V.cratesH,112,V.cratesH);}
+        if(si%2===0)roofImg('roof-water-tower',sx0+1460-po*.4,V.bgBase,V.towerH*ps);
+        else roofImg('roof-antenna',sx0+1460-po*.4,V.bgBase,V.antennaH*ps);}
+      if(!roofImg('roof-ac-unit',sx0+300+po,V.acBase,V.acH*ps)){
+        g.fillStyle='#1b4a34';g.fillRect(sx0+300+po-86,V.acBase-V.acH*ps,172,V.acH*ps);}
+      if(!roofImg('roof-vent',sx0+700-po,V.ventBase,V.ventH*ps)){
+        g.fillStyle='#1b4a34';g.fillRect(sx0+700-po-30,V.ventBase-V.ventH*ps,60,V.ventH*ps);}
+      /* pipes: two varied heights, bases on deck */
+      (function(px){g.save();
+        g.fillStyle='rgba(0,0,0,.45)';g.beginPath();
+        g.ellipse(px,V.pipeBase+3,44,6,0,0,7);g.fill();
+        [[-22,V.pipeH*ps,17],[12,V.pipeH*.63*ps,13]].forEach(function(pp){
+          var pg2=g.createLinearGradient(px+pp[0],0,px+pp[0]+pp[2],0);
+          pg2.addColorStop(0,'#16241f');pg2.addColorStop(.45,'#4d6a5e');
+          pg2.addColorStop(1,'#101b17');g.fillStyle=pg2;
+          g.fillRect(px+pp[0],V.pipeBase-pp[1],pp[2],pp[1]);
+          g.fillStyle='#2c443a';
+          g.fillRect(px+pp[0]-3,V.pipeBase-pp[1]-7,pp[2]+6,9);});
+        g.restore();})(sx0+930+po*.5);
+      /* skylight: low flat, wide, on deck */
+      (function(px){g.save();
+        g.fillStyle='rgba(0,0,0,.45)';g.beginPath();
+        g.ellipse(px,V.skylightBase+3,86,7,0,0,7);g.fill();
+        g.fillStyle='#1d332a';g.beginPath();
+        g.moveTo(px-78,V.skylightBase);g.lineTo(px-58,V.skylightBase-V.skylightH*ps);
+        g.lineTo(px+58,V.skylightBase-V.skylightH*ps);
+        g.lineTo(px+78,V.skylightBase);g.closePath();g.fill();
+        g.fillStyle='rgba(120,230,255,.34)';g.beginPath();
+        g.moveTo(px-52,V.skylightBase-4);
+        g.lineTo(px-40,V.skylightBase-V.skylightH*ps+5);
+        g.lineTo(px+40,V.skylightBase-V.skylightH*ps+5);
+        g.lineTo(px+52,V.skylightBase-4);g.closePath();g.fill();
+        g.strokeStyle='rgba(170,255,205,.5)';g.lineWidth=2;
+        g.beginPath();g.moveTo(px,V.skylightBase-V.skylightH*ps+4);
+        g.lineTo(px,V.skylightBase-4);g.stroke();g.restore();})(sx0+1120-po*.5);
+      if(si<5&&!roofImg('roof-crates',sx0+1310+po*.6,V.cratesBase,V.cratesH*ps)){
+        g.fillStyle='#245c3e';g.fillRect(sx0+1310+po*.6-52,V.cratesBase-V.cratesH*ps,104,V.cratesH*ps);}
       if(si<5){
         var nx=ROOF.starts[si+1];
         /* gap: open air, city far below, building side-faces */
