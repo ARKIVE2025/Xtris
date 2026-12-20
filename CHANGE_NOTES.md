@@ -2995,3 +2995,17 @@ Not fixed until D.L. confirms.
   grounded, markers tied, workers turn at hide-door face
   and clear server/copier props. Gameplay untouched.
 - Tests v239. Phone verdict required, confirm v239 first.
+
+## Dec 20, 2026 — Cliff — v240 office grounded props + continuous city
+
+- D.L. correction: server height FINE, it was FLOATING. Root:
+  props based at FLOOR (wall seam), people feet at GROUND=
+  FLOOR+18. All prop/terminal/phone/elevator bases now on
+  GROUND with contact shadow under base; server height kept.
+- City: one continuous world-anchored panorama across panes
+  (no identical repeat), dimmer/desat + glass reflection.
+- Room labels front layer above props (no clip behind server),
+  desk bigger, copier repainted painted (feeder/paper/drawer),
+  markers smaller tied to prop tops.
+- Built on v239 6245af6, preserved Luna/main-chat work.
+  Tests v240-office-ground 10/10. Phone verdict required.

@@ -1,0 +1,13 @@
+const fs=require('fs');let p=0,f=0;const ok=(c,n)=>{c?p++:(f++,console.log('FAIL',n))};
+const g=fs.readFileSync('js/game.js','utf8'),idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+ok(g.includes("translate(x,FLOOR+18)"),'prop base grounded GROUND');
+ok(g.includes("drawServerSprite('normal',0,0,118)"),'server height kept 118 base 0');
+ok(g.includes("translate(tx2,FLOOR+18)"),'terminal grounded');
+ok(g.includes("booth,0,18,142"),'phone booth grounded');
+ok(g.includes("ex,FLOOR+18,214"),'elevator grounded');
+ok(g.includes('var phase=(wx||0)'),'city world-anchored continuous');
+ok(g.includes('globalAlpha=.62'),'city dimmer');
+ok(g.includes('room labels FRONT layer'),'labels front');
+ok(g.includes("s.kind==='desk'?86"),'desk bigger marker top');
+ok(idx.includes('v240')&&idx.includes('game.js?v=240')&&sw.includes('jack-in-v240'),'version');
+console.log(`v240 ${p}/${p+f}`);process.exit(f?1:0);

@@ -3136,3 +3136,12 @@ game.js?v=233 query. v239 cache-busts, preloads city sky,
 server 118/door 126/copier 72, workers turn at doors.
 Check/improve, report checked/changed/left alone.
 - Cliff
+
+## Dec 20, 2026 — Cliff — v240 office grounded (Luna check)
+
+Luna - D.L.: server height fine, floating. Prop bases moved
+FLOOR->GROUND (FLOOR+18, Runner feet) + contact shadows,
+city continuous/dimmer, labels front, desk/copier repainted.
+Built on v239, preserved. Tests 10/10. Check/improve,
+report checked/changed/left alone. D.L. phone verdict decides.
+- Cliff
