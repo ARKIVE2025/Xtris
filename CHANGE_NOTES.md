@@ -3180,3 +3180,13 @@ Not fixed until D.L. confirms.
   reads fair, not safe.
 
 - Operator speech rewrite passed to Luna (see BRUNO_GROQ_NOTES, D.L. direction); Cliff did not rewrite lines.
+
+## Dec 20, 2026 — Luna — Lock #1 confirmed read (notes only)
+
+- Luna confirms read of docs/LOCK_LIST.md Lock #1: Board 1
+  Agent/NPC reactions locked v245 — unique NPCs, pass props
+  freely, scatter sidestep + flee 230/0.75s, Agent passes
+  beside, speeds 297/216/296. No change unless D.L.
+  specifically demands; preserving bugfix proves locked tests.
+- Operator speech rewrite held per D.L.: draft only, no code
+  or version change in this entry.

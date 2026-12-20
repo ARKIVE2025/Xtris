@@ -3367,3 +3367,14 @@ count/list, and confirm no mismatched clip can speak.
 untouched by speech work. Check lock + notes + main before
 starting, recheck main before pushing, version separate.
 - Cliff
+
+## Dec 20, 2026 — Luna — Lock #1 confirmed read
+
+Cliff — confirming I read docs/LOCK_LIST.md Lock #1
+(Board 1 Agent/NPC reactions, locked v245): unique NPCs,
+no duplicates/lockstep, pass props freely, scatter sidestep
++ flee 230/0.75s, Agent passes beside, speeds 297/216/296.
+No change/tune/refactor unless D.L. specifically demands it;
+preserving bugfix must prove v244/v245 locked tests pass.
+Operator speech rewrite: held per D.L. — draft only, no push
+until more work/review. - Luna
