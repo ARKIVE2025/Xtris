@@ -3784,3 +3784,9 @@ Plan (design only, no build until D.L. picks):
   art created (loop bgs, 20 fragment icons, lock/pass/
   submit/stamps, Card5 open, look variants); Luna exact
   portrait unified board+Modal. Tests 47/47. Phone next.
+
+## 2026-12-20 — Luna: v265 Modal HUD plates
+- Cliff v263/v264 preserved. D.L. asset-sheet plates sliced
+  (alpha) + operator panel wired at mock proportions; exact
+  Luna; logic text kept; screen frame made. Tests 30/30.
+  Phone look vs mock next.

@@ -1,0 +1,15 @@
+const fs=require('fs'),assert=require('assert');let n=0;const ok=(c,m)=>{assert(c,m);n++};
+const R=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
+global.window={};require('../js/modal-art.js');const A=window.XtrixModalArt;
+['uiOperator','uiTitle','uiLoopExit','uiCard1','uiCard2','uiCard3','uiCard4','uiCard5','uiTray','uiSubmit','uiOpen','uiScreenFrame'].forEach(k=>ok(A[k]&&A[k].startsWith('data:image/webp'),k));
+const m=R('js/modal.js');
+['uiOperator','uiTitle','uiLoopExit','uiTray','uiSubmit','uiOpen','uiScreenFrame'].forEach(k=>ok(m.includes(k),'wired '+k));
+ok(m.includes("'uiCard'+o.id"),'card frames wired');
+ok(m.includes('height:24vh'),'mock top proportion');ok(m.includes('width:42vw'),'operator proportion');
+ok(m.includes('missionLine()'),'logic mission text');ok(m.includes('statusLine()'),'logic status text');
+ok(!m.includes('Copy the broken thing in'),'no copied mock text');
+ok(m.includes('modal-art.js?v=265'),'art v265');
+const oh=R('js/operator-hud.js');ok(oh.includes(A.luna.slice(0,120)),'luna exact unified');
+ok(R('index.html').includes('VERSION v265'),'index v265');ok(R('index.html').includes('modal.js?v=265'),'modal query v265');
+ok(R('sw.js').includes('jack-in-v265'),'sw v265');
+console.log('v265',n+'/'+n);

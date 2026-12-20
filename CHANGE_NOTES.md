@@ -3610,3 +3610,18 @@ Not fixed until D.L. confirms.
 - Art pack lazy on Modal open, never precached. Sandbox,
   Lock #1/#2, storyline HOLD untouched. Markers v264.
   Tests v264 47/47. Phone verdict pending.
+
+## v265 — Modal HUD asset-sheet plates (Luna, 20 Dec 2026)
+- D.L. uploaded HUD asset sheet + operator panel; sliced alpha
+  plates wired at mock proportions: operator plate (exact
+  mock-crop Luna in cell, baked waveform), MODAL title plate,
+  LOOP/EXIT plate, 5 card frames (cyan Animation, grey locked
+  Worlds), fragment tray with baked sockets, SUBMIT arrow
+  plate, flipped OPEN MODAL plate, screen edge frame (Luna-made).
+- Layout to mock: top band 24vh, cards header+art window (no
+  diagnosis text over art; logic text in Operator/status/loop),
+  bottom loop + tray/submit, entry terminal + OPEN plate +
+  tray. Background brighter (.68) — plates carry readability.
+- Mission/status text still game-logic derived, no copied mock
+  copy. Sandbox, Lock #1/#2, storyline HOLD untouched.
+  Markers v265 together. Tests v265 30/30. Phone verdict pending.

@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v264, loop sprites + full HUD art; v263 HUD layout matched to D.L. example image 20 Dec 2026).
+/* XTRIX MODAL shell (v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -118,6 +118,45 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-ic{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:6px}',
     '#xtrixModal .m-stamp{width:54px;height:28px;object-fit:contain;vertical-align:middle}',
     '#xtrixModal .m-title.long{font-size:clamp(14px,3.2vh,20px);letter-spacing:.18em;text-indent:.18em;padding:10px 20px}',
+    '#xtrixModal{padding:10px 14px;gap:4px;font-family:\'Arial Narrow\',\'Segoe UI\',system-ui,sans-serif}',
+    '#xtrixModal .m-screenframe{position:fixed;inset:0;background-size:100% 100%;pointer-events:none;z-index:2}',
+    '#xtrixModal .m-top{height:24vh;min-height:104px;align-items:flex-start;gap:8px}',
+    '#xtrixModal .m-op{position:relative;width:42vw;min-width:0;height:100%;border:0;background-size:100% 100%;background-repeat:no-repeat;clip-path:none;box-shadow:none;padding:0}',
+    '#xtrixModal .m-face{position:absolute;left:4.6%;top:18%;width:25.5%;height:64%;border:0;clip-path:polygon(12% 0,100% 0,100% 88%,88% 100%,0 100%,0 12%)}',
+    '#xtrixModal .m-wavebars{display:none}',
+    '#xtrixModal .m-opmain{position:absolute;left:34%;right:4%;top:5%;bottom:8%;justify-content:flex-start}',
+    '#xtrixModal .m-opmain b{font-size:clamp(13px,3vh,20px);letter-spacing:.18em;padding-top:1%}',
+    '#xtrixModal .m-opmain p{margin-top:13%;font-size:clamp(12px,2.9vh,19px);line-height:1.25;font-weight:600;text-shadow:0 2px 4px #000}',
+    '#xtrixModal .m-title{width:33vw;height:58%;display:flex;align-items:center;justify-content:center;border:0;background-size:100% 100%;background-repeat:no-repeat;clip-path:none;padding:0;font-size:clamp(24px,6.4vh,46px);font-weight:800;letter-spacing:.14em;text-indent:.14em}',
+    '#xtrixModal .m-title.long{font-size:clamp(13px,3.4vh,22px);letter-spacing:.06em;text-indent:.06em;padding:0 8%}',
+    '#xtrixModal .m-actions{width:21vw;height:42%;background-size:100% 100%;background-repeat:no-repeat;gap:0}',
+    '#xtrixModal .m-actions .m-btn{flex:1;background:transparent;border:0;clip-path:none;padding:0;font-size:clamp(12px,3vh,19px);font-weight:800;letter-spacing:.08em}',
+    '#xtrixModal .m-status{position:absolute;left:50%;transform:translateX(-50%);top:calc(24vh + 2px);z-index:3;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,1.8vh,12px)}',
+    '#xtrixModal .m-cards{gap:10px;padding-top:18px}',
+    '#xtrixModal .m-card{border:0;background-size:100% 100%;background-repeat:no-repeat;background-color:transparent;clip-path:none;text-align:center}',
+    '#xtrixModal .m-card .m-art{inset:35% 7% 5% 7%;filter:brightness(.92) saturate(1.02)}',
+    '#xtrixModal .m-card .m-pad{padding:5% 8% 8%;background:none;align-items:center}',
+    '#xtrixModal .m-card .n{font-size:clamp(20px,4.8vh,32px);color:#eafff0}',
+    '#xtrixModal .m-card b{font-size:clamp(12px,3vh,20px);letter-spacing:.04em;text-transform:uppercase}',
+    '#xtrixModal .m-card p{position:absolute;left:9%;right:9%;bottom:7%;margin:0;background:rgba(0,8,4,.78);padding:3px;font-size:clamp(10px,2.2vh,14px);font-weight:700;letter-spacing:.08em}',
+    '#xtrixModal .m-card.sel{filter:brightness(1.18) drop-shadow(0 0 14px rgba(43,255,154,.75));box-shadow:none}',
+    '#xtrixModal .m-card.locked .m-art{filter:brightness(.3) saturate(.4)}',
+    '#xtrixModal .m-bottom{flex:0 0 20vh;min-height:92px;gap:8px}',
+    '#xtrixModal .m-loop{flex:1 1 44%}',
+    '#xtrixModal .m-frags{position:relative;flex:1 1 56%;border:0;background-size:100% 100%;background-repeat:no-repeat;background-color:transparent;clip-path:none;padding:0;display:block}',
+    '#xtrixModal .m-frags>.m-note{position:absolute;left:2%;top:-17px;font-size:clamp(10px,2.2vh,15px);font-weight:800;letter-spacing:.14em}',
+    '#xtrixModal .m-chip{position:absolute;top:16%;width:13.5%;height:68%;border:0;background:transparent;clip-path:none;padding:0;color:#fff;font-size:clamp(8px,1.9vh,12px);font-weight:800;letter-spacing:.02em;text-shadow:0 2px 3px #000;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}',
+    '#xtrixModal .m-chip img{display:none}',
+    '#xtrixModal .m-chip.sel{box-shadow:none;filter:drop-shadow(0 0 10px #fff);color:#fff}',
+    '#xtrixModal .m-chip:disabled{opacity:.75}',
+    '#xtrixModal .m-submit{position:absolute;right:1%;top:14%;width:24%;height:72%;margin:0;border:0;background-size:100% 100%;background-repeat:no-repeat;background-color:transparent;clip-path:none;padding:0 4% 0 9%;font-size:clamp(12px,3.2vh,21px);font-weight:800;letter-spacing:.05em;color:#fff;text-shadow:0 2px 4px #063}',
+    '#xtrixModal .m-submit .m-ic{display:none}',
+    '#xtrixModal .m-bg{filter:brightness(.68) saturate(.95) contrast(1.05)}',
+    '#xtrixModal .m-shade{background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,8,4,.16) 45%,rgba(0,0,0,.48))}',
+    '#xtrixModal .m-entry{gap:0;justify-content:flex-end;padding-bottom:1vh}',
+    '#xtrixModal .m-term{max-height:46vh;max-width:min(420px,46vw)}',
+    '#xtrixModal .m-open{width:min(560px,58vw);height:15vh;min-height:64px;margin-top:-7vh;border:0;background-size:100% 100%;background-repeat:no-repeat;background-color:transparent;clip-path:none;padding:0 6% 0 2%;font-size:clamp(20px,5vh,34px);font-weight:800;letter-spacing:.08em;color:#fff;text-shadow:0 2px 5px #063;z-index:2}',
+    '#xtrixModal .m-ba img{height:9vh}',
     '@media (max-width:820px){#xtrixModal .m-op{width:42vw;min-width:258px}#xtrixModal .m-title{padding:8px 14px}#xtrixModal .m-btn{padding:9px 13px}}',
     '@media (orientation:portrait){#xtrixModal{overflow:auto}#xtrixModal .m-top{flex-wrap:wrap}#xtrixModal .m-op{width:100%}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);flex:none}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex:none;flex-direction:column}}'
     ].join('');
@@ -127,29 +166,30 @@ window.XtrixModal=(function(){
   function art(){return window.XtrixModalArt||{};}
   function loadArt(cb){
     if(window.XtrixModalArt)return cb();
-    var sc=document.createElement('script');sc.src='js/modal-art.js?v=264';
+    var sc=document.createElement('script');sc.src='js/modal-art.js?v=265';
     sc.onload=cb;sc.onerror=cb;document.head.appendChild(sc);
   }
   function render(root){
     root.innerHTML='';
     var A=art();
     if(A.bgEntry){var bg=el('div','m-bg');bg.style.backgroundImage='url('+(state.entered&&A.bgMenu?A.bgMenu:A.bgEntry)+')';root.appendChild(bg);root.appendChild(el('div','m-shade'));}
+    if(A.uiScreenFrame){var sf=el('div','m-screenframe');sf.style.backgroundImage='url('+A.uiScreenFrame+')';root.appendChild(sf);}
     if(A.coderain){['left:0','right:0;transform:scaleX(-1)'].forEach(function(p){var r=el('div','m-rain');r.style.cssText=p+';background-image:url('+A.coderain+')';root.appendChild(r);});}
     var top=el('div','m-top');
-    var op=el('div','m-op');
+    var op=el('div','m-op');if(A.uiOperator)op.style.backgroundImage='url('+A.uiOperator+')';
     var face=el('div','m-face');
     var img=document.createElement('img');img.className='m-portrait';img.alt='Luna, the Operator';
     img.src=art().luna||(window.OperatorHud&&window.OperatorHud.portrait)||'';
     face.appendChild(img);
     var wave=el('div','m-wavebars');
     [3,6,4,9,12,7,11,5,10,13,8,6,11,4,8,12,6,9,5,7].forEach(function(h){var bar=document.createElement('i');bar.style.height=h+'px';wave.appendChild(bar);});
-    face.appendChild(wave);
+    /* waveform baked into operator plate */
     var opMain=el('div','m-opmain');
     opMain.appendChild(el('b',null,'OPERATOR'));
     opMain.appendChild(el('p',null,missionLine()));
     op.appendChild(face);op.appendChild(opMain);
-    var title=el('div','m-title'+(state.option?' long':''),'MODAL'+(state.option?' · '+state.option.id+'. '+state.option.name:''));
-    var actions=el('div','m-actions');
+    var title=el('div','m-title'+(state.option?' long':''),'MODAL'+(state.option?' · '+state.option.id+'. '+state.option.name:''));if(A.uiTitle)title.style.backgroundImage='url('+A.uiTitle+')';
+    var actions=el('div','m-actions');if(A.uiLoopExit)actions.style.backgroundImage='url('+A.uiLoopExit+')';
     var loopBtn=el('button','m-btn','LOOP ▸');loopBtn.type='button';
     loopBtn.disabled=!state.option;
     loopBtn.addEventListener('click',function(){runLoop(root);});
@@ -161,7 +201,7 @@ window.XtrixModal=(function(){
     if(!state.entered){
       var entry=el('div','m-entry');
       if(art().terminal){var tm=document.createElement('img');tm.className='m-term';tm.alt='Modal terminal';tm.src=art().terminalGlow||art().terminal;entry.appendChild(tm);}
-      var ob=el('button','m-btn m-open','OPEN MODAL');ob.type='button';
+      var ob=el('button','m-btn m-open','OPEN MODAL');ob.type='button';if(A.uiOpen)ob.style.backgroundImage='url('+A.uiOpen+')';
       ob.addEventListener('click',function(){state.entered=true;render(root);});
       entry.appendChild(ob);
       root.appendChild(entry);
@@ -171,13 +211,13 @@ window.XtrixModal=(function(){
     OPTIONS.forEach(function(o){
       var locked=o.devOnly&&!devUnlocked();
       var c=el('button','m-card'+(state.option&&state.option.id===o.id?' sel':'')+(locked?' locked':''));
-      c.type='button';c.disabled=locked;
+      c.type='button';c.disabled=locked;if(art()['uiCard'+o.id])c.style.backgroundImage='url('+art()['uiCard'+o.id]+')';
       var artKey=(o.id===5&&!locked&&art().card5Open)?'card5Open':'card'+o.id;
       if(art()[artKey]){var ca=el('div','m-art');ca.style.backgroundImage='url('+art()[artKey]+')';c.appendChild(ca);}
       var pad=el('div','m-pad');
       pad.appendChild(el('div','n',String(o.id)));
       pad.appendChild(el('b',null,o.name));
-      var cp=el('p');if(locked&&art().lockIcon){var li=document.createElement('img');li.className='m-ic';li.alt='';li.src=art().lockIcon;cp.appendChild(li);}cp.appendChild(document.createTextNode(locked?'DEVELOPER ONLY — finish the developer path':o.diag(progress())));pad.appendChild(cp);
+      var cp=el('p');if(locked&&art().lockIcon){var li=document.createElement('img');li.className='m-ic';li.alt='';li.src=art().lockIcon;cp.appendChild(li);}cp.appendChild(document.createTextNode('DEVELOPER ONLY'));if(locked)pad.appendChild(cp);
       c.appendChild(pad);
       c.addEventListener('click',function(){
         state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;render(root);
@@ -185,7 +225,7 @@ window.XtrixModal=(function(){
       cards.appendChild(c);
     });
     root.appendChild(cards);
-    var bottom=el('div','m-bottom');if(!state.entered)bottom.style.display='none';
+    var bottom=el('div','m-bottom');
     var loop=el('div','m-loop');if(!state.entered)loop.style.display='none';loop.id='xtrixModalLoop';
     var lbg=state.option?art()['loopBg'+state.option.id]:null;if(lbg){var lb=el('div','m-loopbg');lb.style.backgroundImage='url('+lbg+')';loop.appendChild(lb);}var stage=document.createElement('canvas');stage.className='m-stage';stage.id='xtrixModalStage';loop.appendChild(stage);loop.appendChild(el('p','m-note',state.option?('LOOP TEST FLOOR — '+state.option.diag(progress())):statusLine()));
     if(state.option&&state.option.id===2&&art().lookBefore){
@@ -204,22 +244,22 @@ window.XtrixModal=(function(){
     if(state.loopPassed){var pp=el('p');if(art().passIcon){var pi=document.createElement('img');pi.className='m-ic';pi.alt='';pi.src=art().passIcon;pp.appendChild(pi);}pp.appendChild(document.createTextNode('LOOP PASSED — '+pickedList().join(' + ')+' held in the copy. Live game unchanged until review approves.'));loop.appendChild(pp);}
     if(state.submitted){var sp=el('p');if(art().stampPending){var si=document.createElement('img');si.className='m-stamp';si.alt='Pending';si.src=art().stampPending;sp.appendChild(si);}sp.appendChild(document.createTextNode(' SUBMITTED — '+progress().pending+' pending review. Approved fixes ship credited; nothing auto-applies.'));loop.appendChild(sp);}
     bottom.appendChild(loop);
-    var tray=el('div','m-frags');if(!state.entered)tray.style.display='none';
+    var tray=el('div','m-frags');if(!state.entered)tray.style.flex='1 1 100%';if(A.uiTray)tray.style.backgroundImage='url('+A.uiTray+')';
     tray.appendChild(el('span','m-note','FRAGMENT LIBRARY'));
     var frags=state.option?state.option.frags:['—','—','—','—'];
-    frags.forEach(function(f){
+    frags.forEach(function(f,fi2){
       var chip=el('button','m-chip'+(state.picked[f]?' sel':''));chip.type='button';
       var fi='frag_'+f.replace(/ /g,'');if(!art()[fi])fi=['fragChip','fragGrid','fragCube','fragWarn'][frags.indexOf(f)];
       if(art()[fi]){var ic=document.createElement('img');ic.alt='';ic.src=art()[fi];chip.appendChild(ic);}
       chip.appendChild(document.createTextNode(f));
-      chip.disabled=!state.option;
+      chip.disabled=!state.option;chip.style.left=(2+fi2*15)+'%';
       chip.addEventListener('click',function(){
         state.picked[f]=!state.picked[f];state.loopPassed=false;render(root);
       });
       tray.appendChild(chip);
     });
     var submit=el('button','m-btn m-submit');if(art().submitIcon){var subi=document.createElement('img');subi.className='m-ic';subi.alt='';subi.src=art().submitIcon;submit.appendChild(subi);}submit.appendChild(document.createTextNode(state.option&&state.option.id===5?'SUBMIT WORLD':'SUBMIT FIX'));
-    submit.type='button';submit.disabled=!state.loopPassed||state.submitted;
+    submit.type='button';submit.disabled=!state.loopPassed||state.submitted;if(A.uiSubmit)submit.style.backgroundImage='url('+A.uiSubmit+')';
     submit.addEventListener('click',function(){submitFix(root);});
     tray.appendChild(submit);
     bottom.appendChild(tray);
