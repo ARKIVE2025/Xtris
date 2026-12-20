@@ -3806,3 +3806,9 @@ Plan (design only, no build until D.L. picks):
   stage letterboxed, stage units replace vw/vh plate sizing,
   ratios identical both phones, operator text clamped.
   Tests 25/25. Phone verdict next. - Luna
+
+## 2026-12-20 — Luna: v268 Modal developers only
+- Cliff v267 preserved. D.L. locked whole Modal to
+  developers: entry hidden + open() refused unless Freed
+  developer mode or server admin. Entry rechecked on auth
+  resolve; access loss closes it. Tests 12/12. - Luna

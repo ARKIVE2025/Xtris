@@ -1,8 +1,8 @@
-/* XTRIX MODAL shell (v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
-   win: fragments can never break them. Option 5 developer-only. */
+   win: fragments can never break them. Whole Modal developers-only (D.L. 20 Dec): entry hidden and open() refused unless Freed developer mode or server-verified admin. */
 "use strict";
 window.XtrixModal=(function(){
   var OPTIONS=[
@@ -25,6 +25,16 @@ window.XtrixModal=(function(){
   var state={open:false,entered:false,option:null,picked:{},loopPassed:false,submitted:false};
   function devUnlocked(){
     try{return !!(window.XtrixFreed&&((window.XtrixFreed.developerMode&&window.XtrixFreed.developerMode())||(window.XtrixFreed.isAdmin&&window.XtrixFreed.isAdmin())));}catch(e){return false;}
+  }
+  /* Developers only: same predicate as Option 5. Guests, signed-in
+     non-Freed, and Freed with developer mode off get no entry and
+     open() refuses even if called directly. */
+  function canOpen(){return devUnlocked();}
+  function refreshEntry(){
+    var b=document.getElementById('modalBtn');
+    if(b)b.classList.toggle('hidden',!canOpen());
+    if(state.open&&!canOpen())close();
+    return canOpen();
   }
 
   function progress(){
@@ -342,10 +352,11 @@ window.XtrixModal=(function(){
     state.submitted=true;render(root);
   }
   function open(){
+    if(!canOpen()){refreshEntry();return false;}
     css();
     var root=document.getElementById('xtrixModal');
     if(!root){root=el('div');root.id='xtrixModal';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');document.body.appendChild(root);}
-    root.style.display='flex';state.open=true;render(root);loadArt(function(){if(state.open)render(root);});
+    root.style.display='flex';state.open=true;render(root);loadArt(function(){if(state.open)render(root);});return true;
   }
   function close(){
     var root=document.getElementById('xtrixModal');
@@ -354,7 +365,11 @@ window.XtrixModal=(function(){
   function wire(){
     var b=document.getElementById('modalBtn');
     if(b&&!b.dataset.wired){b.dataset.wired='1';b.addEventListener('click',open);}
+    refreshEntry();
+    /* Auth/profile resolves async (admin/Freed): re-check entry
+       visibility until it settles, and close if access is lost. */
+    if(!wire._poll)wire._poll=setInterval(refreshEntry,1000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
-  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,missionLine:missionLine,statusLine:statusLine,progress:progress};
+  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,statusLine:statusLine,progress:progress};
 })();

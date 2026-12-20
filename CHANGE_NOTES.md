@@ -3656,3 +3656,15 @@ Not fixed until D.L. confirms.
 - Cliff v266 entry fix preserved. Lock #1/#2, storyline HOLD
   untouched. Markers v267. Tests v267 25/25 (SE/Ultra/15/Max
   geometry). Phone verdict pending.
+
+## v268 — Modal locked to developers only (Luna, 20 Dec 2026)
+- D.L.: "Modal is locked to developers only." Whole Modal,
+  not just Option 5: OPEN MODAL entry hidden by default and
+  open() refused unless Freed developer mode or server-
+  verified admin (same devUnlocked predicate as Option 5).
+  Guests, signed-in non-Freed, Freed with developer mode
+  off: no entry, no open. Entry visibility rechecked as
+  auth/profile resolves; losing access closes Modal.
+- Cliff v267 responsive stage preserved. Lock #1/#2,
+  storyline HOLD untouched. Markers v268.
+  Tests v268 12/12. Phone verdict pending.
