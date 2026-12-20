@@ -1380,6 +1380,17 @@
     if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0&&e.preventDefault)e.preventDefault();
     if(e.repeat)return;
     if(e.code==='KeyR'){door(run.floor);return;}
+    /* Double-tap a direction dashes (lanes kept on Board 3);
+       gamepad RT sends the same double-tap. */
+    var dashDir={'ArrowLeft':[-1,0],'KeyA':[-1,0],'ArrowRight':[1,0],
+      'KeyD':[1,0],'ArrowUp':[0,-1],'KeyW':[0,-1],'ArrowDown':[0,1],
+      'KeyS':[0,1]}[e.code];
+    if(dashDir){
+      var nowD=Date.now(),lastD=root.__b3DashTap;
+      if(lastD&&lastD.dir===e.code&&nowD-lastD.t<300&&run&&!run.hidden)
+        withEngine(function(S){E.dashPlayer(S,dashDir[0],dashDir[1]);});
+      root.__b3DashTap={dir:e.code,t:nowD};
+    }
     if(e.code==='KeyH')runKeys.hide=true; /* Down/S = lane-down now */
     if(e.code==='KeyC'||e.code==='KeyV')runKeys.code=true;
     if(e.code==='KeyF')runKeys.throw=true;

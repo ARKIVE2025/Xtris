@@ -2679,3 +2679,32 @@ tests/v227-entry-flow.test.js 24/24 (fresh gate wait, splash
 wait, remembered skip, double execution, skip-entry).
 Phone verdict required: logo once, both skips land start page,
 fresh code path, PLAY starts game. Not fixed until D.L. confirms.
+
+## 2026-12-19 - Bruno - v228 gamepad + admin stats + guest gate + approved bypass
+D.L.: Xbox controller support; better admin tracking; guests stop
+at Board 3 (Board 4/5 Google sign-in, progress preserved);
+approved early-access players bypass the access code.
+- js/gamepad.js: standard/Xbox mapping via existing keyboard
+  input, all boards + menus. Stick/dpad move (Board 1 + illusion
+  stay left/right only), A jump/interact/hack-hold, X punch/
+  scramble, Y kick/hide, B grab-takedown/code, LB block/run,
+  RB scramble/burst, LT code, RT dash (double-tap direction;
+  running-board double-tap dash added controls.js/board3.js),
+  Start pause, Back/B back, menu focus nav + A confirm.
+  Howto card + connected status.
+- Admin stats aggregate only: active30d, new24h/7d, freed7d,
+  7-day last-seen trend, per-board completed/tracked/top/avg/
+  fastest, pending by source/category + oldest, early-access
+  pending/approved/rejected, accuracy (invalid scores excluded,
+  no-stamp accounts). No names/emails/ids. Backend lib/index +
+  freed.js render. NOTE: xtrixFreed redeploy needed for new
+  fields/checkEarlyAccess (deploy --only functions:xtrixFreed).
+- Guest gate: openBoard4 + Board5 start/rooftop require sign-in
+  with clear prompt; local progress union-merges into account.
+  Admin dev-test presets bypass.
+- Approved bypass: gate Google button; server checkEarlyAccess
+  verifies token email vs approved request, boolean only, code
+  never sent/shown. Admin also bypasses.
+Version/SW/queries v228. Test v228-gamepad-admin-guest 45/45.
+Phone/controller verdict: Xbox feel all boards, menu nav,
+guest prompt, approved bypass, admin breakdowns after deploy.

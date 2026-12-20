@@ -81,6 +81,8 @@
     b.addEventListener('click',fn);return b;}
   function start(){
     if(!unlocked())return false;
+    if(!devActive()&&root.XtrixFreed&&XtrixFreed.requireSignIn&&
+       !XtrixFreed.requireSignIn('BOARD 5 — RETURN TO PG'))return false;
     var art=root.XTRIX_BOARD5_ART||{};
     var o=overlay(),i=0;
     function show(){
@@ -157,6 +159,10 @@
     return true;
   }
   function rooftop(){
+    /* Guest gate (D.L. Dec 19): Board 5 needs Google sign-in,
+       progress preserved; admin dev-test presets bypass. */
+    if(!devActive()&&root.XtrixFreed&&XtrixFreed.requireSignIn&&
+       !XtrixFreed.requireSignIn('BOARD 5 — ROOFTOP RESCUE'))return false;
     /* Legacy save that cleared Board 4 before v191 sequence:
        Xtrix Arts was earned there, load it, never gate the roof. */
     if(!devActive()&&root.XtrixCapabilities&&XtrixCapabilities.claimFlow)

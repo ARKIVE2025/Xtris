@@ -110,34 +110,113 @@ function isAdminToken(token,adminEmail){
 function adminStats(users,now){
   const list=Array.isArray(users)?users:[];
   const at=Number(now)||Date.now(),day=86400000;
-  let freed=0,active24h=0,active7d=0,playersWithScores=0,highestScore=0,fastestTime=null;
+  let freed=0,active24h=0,active7d=0,active30d=0,playersWithScores=0,
+    highestScore=0,fastestTime=null,invalidScores=0,noActivityStamp=0,
+    new24h=0,new7d=0,freed7d=0;
+  /* Per-board aggregate: players with a tracked clear, boards
+     completed, top score, fastest clear, average best score.
+     Aggregate only — no per-player values leave this helper. */
+  const boards={};
+  for(const id of [1,2,3,4,5])
+    boards[id]={players:0,completed:0,highestScore:0,fastestTime:null,scoreSum:0};
+  /* Activity trend: last-seen buckets, newest first. */
+  const trend=[0,0,0,0,0,0,0]; /* today,1d,2d,3d,4d,5d,6d ago */
   for(const u of list){
     if(!u||typeof u!=="object")continue;
     if(u.freed)freed++;
-    /* Tracked signed-in scores: aggregate only (how many players
-       have a best, the top score, the fastest clear). Per-player
-       bests stay in that player's own save, never listed here. */
+    const created=Number(u.createdAt||0);
+    if(created&&created<=at+300000){
+      if(at-created<=day)new24h++;
+      if(at-created<=7*day)new7d++;
+    }
+    const freedAt=Number(u.freedAt||0);
+    if(freedAt&&at-freedAt<=7*day&&freedAt<=at+300000)freed7d++;
     const best=u.save&&u.save.best;
+    let has=false;
     if(best&&typeof best==="object"){
-      let has=false;
       for(const k of Object.keys(best)){
-        const b=best[k];
-        if(b&&isFinite(b.score)&&isFinite(b.time)&&b.time>0){
+        const b=best[k],id=Number(k);
+        if(b&&isFinite(b.score)&&isFinite(b.time)&&b.time>0&&b.score>=0){
           has=true;
           if(b.score>highestScore)highestScore=Math.round(b.score);
           if(fastestTime===null||b.time<fastestTime)fastestTime=b.time;
-        }
+          const bb=boards[id];
+          if(bb){bb.players++;bb.scoreSum+=Number(b.score);
+            if(b.score>bb.highestScore)bb.highestScore=Math.round(b.score);
+            if(bb.fastestTime===null||b.time<bb.fastestTime)bb.fastestTime=b.time;}
+        }else invalidScores++;
       }
-      if(has)playersWithScores++;
     }
+    if(has)playersWithScores++;
+    const done=u.save&&u.save.boards;
+    if(done&&typeof done==="object")
+      for(const k of Object.keys(done))
+        if(done[k]===true&&boards[Number(k)])boards[Number(k)].completed++;
     const seen=Number(u.lastSeen||u.updatedAt||0);
-    if(seen&&seen<=at+300000){
-      if(at-seen<=day)active24h++;
-      if(at-seen<=7*day)active7d++;
-    }
+    if(!seen)noActivityStamp++;
+    else if(seen<=at+300000){
+      const age=at-seen;
+      if(age<=day)active24h++;
+      if(age<=7*day)active7d++;
+      if(age<=30*day)active30d++;
+      const bucket=Math.floor(age/day);
+      if(bucket>=0&&bucket<7)trend[bucket]++;
+    }else noActivityStamp++;
   }
-  return {signedIn:list.length,freed,active24h,active7d,playersWithScores,highestScore,fastestTime};
+  for(const id of Object.keys(boards)){
+    const bb=boards[id];
+    bb.avgScore=bb.players?Math.round(bb.scoreSum/bb.players):0;
+    delete bb.scoreSum;
+  }
+  return {signedIn:list.length,freed,active24h,active7d,active30d,
+    new24h,new7d,freed7d,playersWithScores,highestScore,fastestTime,
+    boards,trend,
+    /* Data accuracy: what was excluded or could not be dated. */
+    accuracy:{invalidScores,noActivityStamp,
+      note:"Scores need a positive time; activity uses server lastSeen (updatedAt fallback). Guests are not counted — signed-in accounts only."}};
+}
+/* Pending queue breakdown by type/source/category/status.
+   Counts only: titles, names and emails never leave here. */
+function pendingBreakdown(suggestions,earlyAccess){
+  const byCategory={},bySource={},byStatus={};
+  let pending=0,oldestPendingAt=null;
+  for(const s of (Array.isArray(suggestions)?suggestions:[])){
+    if(!s||typeof s!=="object")continue;
+    const st=STATUSES.includes(s.status)?s.status:"other";
+    byStatus[st]=(byStatus[st]||0)+1;
+    if(st!=="pending")continue;
+    pending++;
+    const cat=CATEGORIES.includes(s.category)?s.category:"other";
+    byCategory[cat]=(byCategory[cat]||0)+1;
+    const src=s.source==="elevator-l4"?"elevator feedback":"freed suggestion";
+    bySource[src]=(bySource[src]||0)+1;
+    const c=Number(s.createdAt||0);
+    if(c&&(oldestPendingAt===null||c<oldestPendingAt))oldestPendingAt=c;
+  }
+  const early={pending:0,approved:0,rejected:0,other:0};
+  for(const r of (Array.isArray(earlyAccess)?earlyAccess:[])){
+    if(!r||typeof r!=="object")continue;
+    if(r.status==="pending")early.pending++;
+    else if(r.status==="approved")early.approved++;
+    else if(r.status==="rejected")early.rejected++;
+    else early.other++;
+  }
+  return {pending,byCategory,bySource,byStatus,oldestPendingAt,earlyAccess:early};
+}
+/* Approved early-access bypass: the verified token email must
+   match an approved request. Returns a boolean only — the access
+   code is never sent, stored here, or exposed to the client. */
+function earlyAccessId(email){
+  return String(email||"").trim().toLowerCase().replace(/[^a-z0-9]/g,"_");
+}
+function isApprovedAccess(token,doc){
+  if(!token||token.email_verified!==true||typeof token.email!=="string")
+    return false;
+  if(!doc||doc.status!=="approved")return false;
+  return typeof doc.email==="string"&&
+    doc.email.trim().toLowerCase()===token.email.trim().toLowerCase();
 }
 module.exports={CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
+  earlyAccessId,isApprovedAccess,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,
-  isAdminToken,adminStats};
+  isAdminToken,adminStats,pendingBreakdown};

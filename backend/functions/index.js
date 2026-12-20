@@ -91,6 +91,15 @@ exports.xtrixFreed=onRequest(
       const {ref,data}=await userRefAndData(uid);
       const now=Date.now();
 
+      if(body.action==="checkEarlyAccess"){
+        /* Approved players bypass the splash code: verified token
+           email vs approved request, boolean only, no code sent. */
+        if(isAdmin)return res.json({approved:true});
+        const doc=await db.collection("xtrixEarlyAccess")
+          .doc(L.earlyAccessId(token.email)).get();
+        return res.json({approved:L.isApprovedAccess(token,
+          doc.exists?doc.data():null)});
+      }
       if(body.action==="profile"){
         /* Server lastSeen touch: powers the aggregate recent-active
            count. No email, no location, nothing else recorded. */
@@ -101,11 +110,17 @@ exports.xtrixFreed=onRequest(
         if(!isAdmin)return res.status(403).json({error:"not_admin"});
         /* Beta scale: read only the count fields, return totals only. */
         const snap=await db.collection("xtrixUsers")
-          .select("freed","lastSeen","updatedAt","save").get();
-        const pending=await db.collection("xtrixSuggestions")
-          .where("status","==","pending").count().get();
+          .select("freed","freedAt","createdAt","lastSeen","updatedAt","save").get();
+        /* Pending breakdown: type fields only, never titles/names/
+           emails. Early access: status only, email not selected. */
+        const sugg=await db.collection("xtrixSuggestions")
+          .select("status","category","source","createdAt").get();
+        const early=await db.collection("xtrixEarlyAccess")
+          .select("status").get();
+        const breakdown=L.pendingBreakdown(
+          sugg.docs.map(d=>d.data()),early.docs.map(d=>d.data()));
         return res.json({...L.adminStats(snap.docs.map(d=>d.data()),now),
-          pendingSuggestions:pending.data().count});
+          pendingSuggestions:breakdown.pending,pending:breakdown});
       }
       if(body.action==="syncSave"){
         const merged=L.mergeSave(data&&data.save,body.save);

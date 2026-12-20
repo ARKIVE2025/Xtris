@@ -105,7 +105,7 @@
 <script defer src="js/save.js?v=220"></script>
 <script defer src="js/capabilities.js?v=220"></script>
 <script defer src="js/firebase-config.js"></script>
-<script defer src="js/freed.js?v=220"></script>
+<script defer src="js/freed.js?v=228"></script>
 <script defer src="js/devtools.js?v=220"></script>
 <script defer src="js/runner-art.js?v=220"></script>
 <script defer src="js/characters.js?v=220"></script>
@@ -130,11 +130,12 @@
 <script defer src="js/move-controller.js?v=220"></script>
 <script defer src="js/game.js?v=220"></script>
 <script defer src="js/controls.js"></script>
+<script defer src="js/gamepad.js?v=228"></script>
 <script defer src="js/pause.js"></script>
 <script defer src="js/levelselect.js"></script>
 <script defer src="js/intro.js?v=227"></script>
 <script defer src="js/comic.js?v=220"></script>
-<script defer src="js/main.js?v=227"></script>
+<script defer src="js/main.js?v=228"></script>
 <script defer src="js/board2-live.js?v=220"></script>
 <script defer src="js/capability-art.js?v=220"></script>
 <script defer src="js/board2-illusion.js?v=220"></script>
@@ -143,11 +144,11 @@
 <script defer src="js/runner-anim.js?v=220"></script>
 <script defer src="js/board3-grates.js?v=220"></script>
 <script defer src="js/board3-door.js?v=220"></script>
-<script defer src="js/board3.js?v=220"></script>
+<script defer src="js/board3.js?v=228"></script>
 <script defer src="js/story-art.js?v=220"></script>
 <script defer src="js/story.js?v=220"></script>
 <script defer src="js/board5-art.js?v=220"></script>
-<script defer src="js/board5.js?v=220"></script>
+<script defer src="js/board5.js?v=228"></script>
 <script defer src="js/music.js?v=220"></script>
 <script defer src="js/settings-sfx.js?v=220"></script>
 <script defer src="js/graphics-fx.js?v=220"></script>
@@ -174,6 +175,7 @@ setTimeout(finish,reduced?900:2500);setTimeout(finish,3400);})();</script>
 <div style="font-size:13px;color:#b9e8c8">Enter the access code to jack in.</div>
 <div style="display:flex;gap:8px"><input id="xtrixGateCode" type="password" placeholder="ACCESS CODE" style="background:rgba(0,20,8,.8);border:1px solid rgba(70,255,122,.6);color:#d6ffe0;padding:12px;font-family:inherit;letter-spacing:.2em;text-align:center">
 <button id="xtrixGateBtn" style="background:rgba(0,255,140,.18);border:1px solid rgba(70,255,122,.7);color:#46ff7a;padding:12px 18px;font-family:inherit;letter-spacing:.18em;cursor:pointer">ENTER</button></div>
+<button id="xtrixGateGoogle" style="background:transparent;border:1px solid rgba(70,255,122,.5);color:#9dffbe;padding:10px 16px;font-family:inherit;letter-spacing:.14em;cursor:pointer">APPROVED PLAYER? JACK IN WITH GOOGLE</button>
 <div style="max-width:520px;text-align:center;font-size:13px;line-height:1.55;color:#b9e8c8">A stealth-action browser game. Jack in, free the manifest, escape the Agent — and learn real computer skills in the Chair to rebuild the XTRIX.</div>
 <div style="letter-spacing:.18em;font-size:12px;color:#46ff7a">REQUEST EARLY ACCESS</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><input id="xtrixEarlyEmail" type="email" placeholder="YOUR EMAIL" style="background:rgba(0,20,8,.8);border:1px solid rgba(70,255,122,.6);color:#d6ffe0;padding:12px;font-family:inherit;text-align:center">
@@ -203,7 +205,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
     <div class="intro-jack">JACK IN</div>
     <div class="intro-rule"></div>
     <div class="intro-tagline">HE KNOWS YOU ARE INSIDE</div>
-    <div class="intro-version" id="introVersion">VERSION v227</div>
+    <div class="intro-version" id="introVersion">VERSION v228</div>
     <div class="intro-progress"><i id="bootBar"></i></div>
   </div>
   <div class="intro-skip">TAP TO SKIP</div>
@@ -230,7 +232,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
   <div class="title-screen">
     <div class="game-title">
       <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
-      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v227</span></p>
+      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v228</span></p>
       <h1>XTRIX</h1>
       <p class="subtitle">JACK IN</p>
       <p class="developer">DEVELOPER — <a href="https://arkive2025.github.io/HomeyStark/" target="_blank" rel="noopener">HOMEY STARK</a></p>
@@ -276,7 +278,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
       <p>Turn your phone sideways. Four floors down: <b>keycard → hack 3 terminals → take the drive → run to the ringing phone.</b></p>
     </div>
     <div class="howto-grid">
-      <article class="howto-card"><span>◀ ▶</span><h3>Move</h3><p>Drag the MOVE stick left/right, flick to dash. Board 1 is left/right only. Hold <b>RUN</b> to move faster — running is louder and raises Trace.</p><small>Keys: WASD/arrows · Shift = run · H = hide</small></article>
+      <article class="howto-card"><span>◀ ▶</span><h3>Move</h3><p>Drag the MOVE stick left/right, flick to dash. Board 1 is left/right only. Hold <b>RUN</b> to move faster — running is louder and raises Trace.</p><small>Keys: WASD/arrows · Shift = run · H = hide</small></article><article class="howto-card"><span>🎮</span><h3>Xbox controller</h3><p>Pair an Xbox controller and press any button. Left stick or d-pad moves — Board 1 stays left/right only. <b>A</b> jump / hold to search &amp; hack, <b>X</b> punch / scramble, <b>Y</b> kick / hide, <b>B</b> grab &amp; takedown / code vision, <b>LB</b> block / run, <b>RB</b> scramble, <b>RT</b> dash, <b>Start</b> pause. In menus the d-pad moves, <b>A</b> confirms, <b>B</b> goes back.</p><small id="padStatus">Controller: press any button to connect</small></article><article class="howto-card"><span>☎</span><h3>Guest or jacked in</h3><p>Guests play through <b>Board 3</b>. <b>Board 4 and Board 5</b> need a Google sign-in so your progress and scores track to your account — everything you earned as a guest carries over, nothing is lost.</p><small>Approved early-access players can jack in with Google at the gate — no access code needed</small></article>
       <article class="howto-card"><span>◎</span><h3>Hold, don’t tap</h3><p>Stand at a glowing spot or terminal and <b>hold SEARCH / HACK</b> until the bar fills.</p><small>Key: hold E</small></article>
       <article class="howto-card"><span>CODE</span><h3>See the system</h3><p><b>CODE</b> shows people, cameras and phones as code for about 4 seconds. The hidden host burns bright — but Trace rises, and the item is never marked.</p><small>Key: C · recharges over time</small></article>
       <article class="howto-card"><span>!</span><h3>Trust nobody</h3><p>One worker is the Agent’s host. He mostly sees where he is facing. <b>HIDE</b> behind a door — make it there and he has to walk past you. <b>THROW</b> the trace scrambler from level 1 — 2 per floor; it cuts your Trace and breaks his lock onto a false signal. Complete Board 1 and the Chair lets you choose one capability — the overclocked scrambler, or point-blank scrambling.</p><small>Keys: ↓/S = hide · F = throw</small></article>

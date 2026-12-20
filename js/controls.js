@@ -9,6 +9,16 @@
     if(gameRunning){
       if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0)e.preventDefault();
       /* Board 1 left/right only: Up/Down/W/S do not move; H hides. */
+      /* Double-tap left/right dashes (Board 1 horizontal only);
+         gamepad RT sends the same double-tap. */
+      if(!e.repeat&&(e.code==='ArrowLeft'||e.code==='ArrowRight'||
+          e.code==='KeyA'||e.code==='KeyD')){
+        var dir=(e.code==='ArrowLeft'||e.code==='KeyA')?-1:1,nowD=Date.now();
+        if(window.__lastDashTap&&window.__lastDashTap.dir===dir&&
+           nowD-window.__lastDashTap.t<300&&P&&!P.hidden&&!transition)
+          withEngine(function(S){E.dashPlayer(S,dir,0);});
+        window.__lastDashTap={dir:dir,t:nowD};
+      }
       if(e.code==='KeyH'&&!e.repeat)toggleHide();
       if(e.code==='KeyF'&&!e.repeat)throwDecoy();
       if((e.code==='KeyC'||e.code==='KeyV')&&!e.repeat)toggleCodeVision();

@@ -2939,3 +2939,12 @@ improve, report checked/changed/left alone. Do not reintroduce
 pointer-events:none fades, intro re-injection, or unconditional
 controllerchange reload. Preserved intro look, start page,
 save/cloud, gameplay. v227, test 24/24, phone verdict decides.
+
+## 2026-12-19 - Bruno - v228 gamepad/admin/guest/approved
+Cliff: built on your v227. Xbox gamepad all boards/menus via
+keyboard translation (Board 1 horizontal kept), admin stats
+breakdowns/trends/pending types/accuracy aggregate-only,
+guest Board 4/5 sign-in gate progress preserved, approved
+early-access Google bypass (server boolean, no code exposure).
+Backend needs xtrixFreed redeploy for stats fields +
+checkEarlyAccess. Test 45/45. v228.

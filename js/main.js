@@ -226,6 +226,12 @@
   }
   function openBoard4(){
     if(!board4Unlocked())return false;
+    /* Guest gate (D.L. Dec 19): guests play through Board 3;
+       Board 4/5 need Google sign-in, progress preserved. Admin
+       dev-test presets (signed-in admin only) bypass. */
+    var devTest=window.XtrixDevTest&&XtrixDevTest.active&&XtrixDevTest.active();
+    if(!devTest&&window.XtrixFreed&&XtrixFreed.requireSignIn&&
+       !XtrixFreed.requireSignIn('BOARD 4 — SERVER VAULT'))return false;
     if(window.XtrixDevTest&&XtrixDevTest.clearProtection&&
       !(window.XtrixDevTest.active&&XtrixDevTest.active()))
       XtrixDevTest.clearProtection();

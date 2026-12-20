@@ -165,6 +165,7 @@ window.XtrixFreed=(function(){
     if(!user){state.freed=false;state.freedName=null;state.isAdmin=false;
       state.suggestions=[];state.frozen=false;renderPanel();refreshHud();return;}
     restoreCachedProfile(user);renderPanel();refreshHud();
+    checkApprovedAccess();
     syncSave().then(function(d){
         if(!d)setTimeout(function(){if(state.user===user)syncSave().then(loadSuggestions);},4000);
         return loadSuggestions();})
@@ -210,6 +211,60 @@ window.XtrixFreed=(function(){
   function signOut(){
     if(auth)auth.signOut().catch(function(){});
     onUser(null);
+  }
+  function isSignedIn(){return !!state.user;}
+  /* Approved early-access players bypass the splash code (D.L.
+     Dec 19): server checks the verified Google email against
+     approved requests and returns a boolean only — the code is
+     never sent to or shown by the client. */
+  function checkApprovedAccess(){
+    if(!state.user||typeof document==='undefined')return;
+    if(!document.getElementById('xtrixGate'))return;
+    api('checkEarlyAccess').then(function(d){
+      if(d&&d.approved){
+        try{localStorage.setItem('xtrix-gate','1');
+          sessionStorage.setItem('xtrix-gate','1');}catch(e){}
+        ['xtrixGate','xtrixGateRain','xtrixGateBg'].forEach(function(id){
+          var el=document.getElementById(id);if(el)el.remove();});
+      }else{
+        var m=document.getElementById('xtrixGateMsg');
+        if(m)m.textContent='That Google account is not on the approved list yet.';
+      }
+    }).catch(function(){});
+  }
+  /* Guest gate (D.L. Dec 19): Boards 4/5 need a Google sign-in.
+     Clear prompt, progress preserved: the local save union-merges
+     into the account on sign-in (mergeSave), nothing is wiped. */
+  function requireSignIn(boardLabel){
+    if(isSignedIn())return true;
+    if(typeof document==='undefined')return false;
+    var old=document.getElementById('xtrixSignInGate');
+    if(old)old.remove();
+    var ov=document.createElement('div');
+    ov.id='xtrixSignInGate';ov.setAttribute('role','dialog');
+    ov.setAttribute('aria-label','Sign in required');
+    ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(2,8,6,.92);display:flex;align-items:center;justify-content:center;padding:20px';
+    ov.innerHTML='<div style="max-width:420px;text-align:center;color:#d6ffe0;'+
+      'border:1px solid rgba(70,255,122,.5);border-radius:14px;padding:26px;background:#04120a">'+
+      '<h2 style="margin:0 0 10px;letter-spacing:.12em">'+escapeHtml(boardLabel||'THIS BOARD')+
+      ' NEEDS A JACK-IN</h2>'+
+      '<p>Guests can play through Board 3. From here on, XTRIX tracks your '+
+      'progress to your account — sign in with Google to continue.</p>'+
+      '<p style="opacity:.8">Your progress so far is saved on this device and '+
+      'carries into your account. Nothing is lost.</p>'+
+      '<button type="button" id="xtrixGateSignIn" style="display:block;width:100%;'+
+      'padding:14px;margin:16px 0 10px;font:inherit;letter-spacing:.1em;cursor:pointer;'+
+      'background:rgba(70,255,122,.16);color:#d6ffe0;border:1px solid rgba(70,255,122,.7);'+
+      'border-radius:10px">JACK IN WITH GOOGLE</button>'+
+      '<button type="button" id="xtrixGateLater" style="display:block;width:100%;'+
+      'padding:12px;font:inherit;cursor:pointer;background:transparent;color:#9dffbe;'+
+      'border:1px solid rgba(157,255,190,.4);border-radius:10px">NOT NOW</button></div>';
+    document.body.appendChild(ov);
+    document.getElementById('xtrixGateLater').addEventListener('click',function(){ov.remove();});
+    document.getElementById('xtrixGateSignIn').addEventListener('click',function(){
+      ov.remove();signIn();
+    });
+    return false;
   }
 
   /* ---------- win / freed ---------- */
@@ -589,8 +644,42 @@ window.XtrixFreed=(function(){
       h+='<p><b>'+n(d.playersWithScores)+'</b> PLAYERS WITH TRACKED SCORES · '+
         '<b>'+n(d.highestScore)+'</b> HIGHEST SCORE'+
         (d.fastestTime?' · <b>'+(window.JackSave?JackSave.fmtTime(d.fastestTime):n(d.fastestTime)+'s')+'</b> FASTEST CLEAR':'')+'</p>';
+    if(d&&typeof d.active30d==='number')
+      h+='<p><b>'+n(d.active30d)+'</b> ACTIVE 30D · <b>'+n(d.new7d)+
+        '</b> NEW 7D · <b>'+n(d.new24h)+'</b> NEW 24H · <b>'+n(d.freed7d)+
+        '</b> FREED 7D</p>';
+    if(d&&Array.isArray(d.trend))
+      h+='<p class="freed-dim">Last seen by day (today → 6d ago): '+
+        d.trend.map(n).join(' · ')+'</p>';
+    if(d&&d.boards){
+      var names={1:'B1 OFFICE',2:'B2 CHAIR',3:'B3 SWITCHBOARD',4:'B4 VAULT',5:'B5 ROOF'};
+      h+=[1,2,3,4,5].map(function(id){
+        var b=d.boards[id]||d.boards[String(id)]||{};
+        return '<p>'+names[id]+' — <b>'+n(b.completed)+'</b> completed · <b>'+
+          n(b.players)+'</b> tracked · top <b>'+n(b.highestScore)+'</b> · avg <b>'+
+          n(b.avgScore)+'</b>'+
+          (b.fastestTime?' · fastest <b>'+(window.JackSave?JackSave.fmtTime(b.fastestTime):n(b.fastestTime)+'s')+'</b>':'')+'</p>';
+      }).join('');
+    }
+    if(d&&d.pending){
+      var p=d.pending,parts=[];
+      Object.keys(p.bySource||{}).forEach(function(k){parts.push(n(p.bySource[k])+' '+escapeHtml(k));});
+      Object.keys(p.byCategory||{}).forEach(function(k){parts.push(n(p.byCategory[k])+' '+escapeHtml(k));});
+      h+='<p><b>'+n(p.pending)+'</b> PENDING REVIEW'+
+        (parts.length?' — '+parts.join(' · '):'')+
+        (p.earlyAccess?' · early access <b>'+n(p.earlyAccess.pending)+
+          '</b> pending / <b>'+n(p.earlyAccess.approved)+'</b> approved / <b>'+
+          n(p.earlyAccess.rejected)+'</b> rejected':'')+'</p>';
+      if(p.oldestPendingAt)
+        h+='<p class="freed-dim">Oldest pending: '+
+          escapeHtml(new Date(p.oldestPendingAt).toLocaleDateString())+'</p>';
+    }
+    if(d&&d.accuracy&&(d.accuracy.invalidScores||d.accuracy.noActivityStamp))
+      h+='<p class="freed-dim">Data check: '+n(d.accuracy.invalidScores)+
+        ' invalid score entries excluded · '+n(d.accuracy.noActivityStamp)+
+        ' accounts with no activity stamp.</p>';
     return h+'<p class="freed-dim">Signed in = jacked in with Google at least once. '+
-      'Aggregate counts only — no player list, names or emails.</p>';
+      'Guests are not counted. Aggregate counts only — no player list, names or emails.</p>';
   }
   function renderPanel(){
     var box=el('freedPanel');if(!box)return;
@@ -760,6 +849,9 @@ window.XtrixFreed=(function(){
   }
   function init(){
     buildUI();
+    var gateBtn=document.getElementById('xtrixGateGoogle');
+    if(gateBtn)gateBtn.addEventListener('click',function(){
+      if(state.user)checkApprovedAccess();else signIn();});
     /* Returning registered players get their session back quietly;
        any failure simply leaves a working guest game. */
     ensureAuth().catch(function(){});
@@ -779,6 +871,7 @@ window.XtrixFreed=(function(){
        up right now (developerMode() is per-board). */
     terminalEligible:function(){
       return !!(state.freed&&state.mode&&state.freedBoard===1);},
+    isSignedIn:isSignedIn,requireSignIn:requireSignIn,
     codeLines:codeLines,onWin:onWin,openElevator:openElevator,
     closeElevator:closeElevator,refreshHud:refreshHud,signIn:signIn,terminalLockReason:terminalLockReason,
     signOut:signOut,syncSave:syncSave,
