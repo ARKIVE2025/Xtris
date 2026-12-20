@@ -3024,3 +3024,19 @@ Not fixed until D.L. confirms.
   Dust/mist/floor-light/CODE ring kept (not shadows).
 - Built on v240 a129e4a, preserved Luna/main-chat work.
   Tests v241-no-shadows 22/22. Phone verdict required.
+
+## Dec 20, 2026 — Cliff — v242 NPCs not blocked by props
+
+- D.L. screenshot: NPC stuck at printer. Root: v239 pushed
+  workers out of server/copier but left dir/target pointing
+  in - engine walked them back every frame, pinned at face.
+- Board 1: all props are turn blockers (desk 54, copier 46,
+  server 40, other spots 42, terminals 40, hide doors 46,
+  phones 44, elevator 74 half-widths); contact reverses
+  dir+target away. Stuck detector: target far but x frozen
+  >0.6s -> reverse+nudge. Transformed Agent exempt.
+- Board 3: same turn at terminals 46 / maintenance door 56 /
+  phone 44 + stuck detector (was no exclusion at all).
+- Player search/hack reach untouched. v241 no-shadows kept.
+- Built on v241 aee91b3. Tests v242-npc-props 13/13 incl.
+  sim: into printer/desk, spawned inside. Phone verdict req.

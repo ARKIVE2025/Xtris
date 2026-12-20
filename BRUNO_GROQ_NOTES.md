@@ -3155,3 +3155,13 @@ prop shadowBlur/glow pools gone (B1 phone/elevator, B3 door/
 phone/drone). Bases stay GROUND, server height unchanged,
 Board 5 shadows untouched. Built on v240 a129e4a, preserved
 your work. Tests v241-no-shadows 22/22. Phone verdict req.
+
+## Dec 20, 2026 — Cliff — v242 NPCs not blocked by props
+
+Luna - NPC stuck at printer: v239 exclusion pushed out but
+never reversed dir/target, engine pinned her at the face.
+Now Board 1 desk/copier/server/terminals/doors/phones/
+elevator all turn NPCs (dir+target reversed) + 0.6s stuck
+detector; Board 3 terminals/door/phone same. Transformed
+Agent exempt, player reach kept, v241 shadows stay removed.
+Built on v241 aee91b3. Tests 13/13. Phone verdict required.

@@ -323,10 +323,34 @@
   function farPatrolX(){return withEngine(function(S){return E.farPatrolX(S);});}
   function canSee(range){return withEngine(function(S){return E.canSee(S,range);});}
   function updateWorkers(dt){withEngine(function(S){E.updatePeople(S,dt);});
-    /* v239: workers never walk through hide doors/props - turn at door face */
+    /* v242: NPCs turn BEFORE props, never pin against them.
+       v239 pushed workers out of server/copier but left dir/
+       target pointing in, so the engine walked them back into
+       the printer every frame (stuck). Every blocker now
+       reverses dir+target; desk/terminals/phone/elevator added.
+       Player search/hack reach untouched; transformed Agent
+       exempt (chase path preserved). */
+    var blockers=[];
+    hides.forEach(function(h){blockers.push({x:h.x,hw:46});});
+    spots.forEach(function(sp){blockers.push({x:sp.x,
+      hw:sp.kind==='desk'?54:sp.kind==='copier'?46:sp.kind==='server'?40:42});});
+    terms.forEach(function(tm){blockers.push({x:tm.x,hw:40});});
+    if(LV.escapeX)blockers.push({x:LV.escapeX,hw:44});
+    if(LV.finalPhoneX)blockers.push({x:LV.finalPhoneX,hw:44});
+    if(LV.elevatorX)blockers.push({x:LV.elevatorX,hw:74});
     workers.forEach(function(w){if(A&&w===A.host&&A.transformed)return;
-      hides.forEach(function(h){if(Math.abs(w.x-h.x)<46){w.x=h.x+(w.x<h.x?-46:46);w.dir=w.x<h.x?-1:1;w.target=w.x+w.dir*260;}});
-      spots.forEach(function(sp){if((sp.kind==='server'||sp.kind==='copier')&&Math.abs(w.x-sp.x)<34){w.x=sp.x+(w.x<sp.x?-34:34);}});});}
+      for(var bi=0;bi<blockers.length;bi++){var b=blockers[bi];
+        if(Math.abs(w.x-b.x)<b.hw){var side=w.x<b.x?-1:1;
+          w.x=b.x+side*b.hw;w.dir=side;w.target=w.x+side*280;
+          w.pauseT=0;w._stuckT=0;}}
+      /* stuck detector: wants to move but x is not changing
+         (prop equilibrium) -> reverse and walk away */
+      if(w._px!=null&&Math.abs(w.target-w.x)>30&&Math.abs(w.x-w._px)<0.4){
+        w._stuckT=(w._stuckT||0)+dt;
+        if(w._stuckT>0.6){w.dir=w.dir<0?1:-1;w.target=w.x+w.dir*280;
+          w.x+=w.dir*6;w.pauseT=0;w._stuckT=0;}
+      }else w._stuckT=0;
+      w._px=w.x;});}
   function syncHost(){withEngine(function(S){E.syncHost(S);});}
   function updateBypass(dt){withEngine(function(S){E.updateBypass(S,dt);});}
   /* Sprint intercept lives in the shared engine; Board 1 opts in
@@ -942,7 +966,7 @@
       im.onerror=function(){im._failed=true;};im.src=src;citySky=im;};
     if(window.XTRIX_BOARD5_BG)done();
     else{var sc=document.createElement('script');
-      sc.src='assets/board5-background/bg-data.js?v=241';
+      sc.src='assets/board5-background/bg-data.js?v=242';
       sc.onload=done;document.head.appendChild(sc);}
   }
   function drawCity(cam,t,x0,y0,w,h,idx,wx){

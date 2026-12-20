@@ -345,7 +345,26 @@
        Board 1 keeps one Agent; the engine default is unchanged. */
     withEngine(function(S){E.spawnAgents(S,2);});
   }
-  function updateNpcs(dt){withEngine(function(S){E.updatePeople(S,dt);});}
+  function updateNpcs(dt){withEngine(function(S){E.updatePeople(S,dt);});
+    /* v242: same prop turn as Board 1 - NPCs reverse before
+       terminals/maintenance door/phone, never pin or walk
+       through. Transformed Agents exempt; player reach kept. */
+    var blockers=[];
+    run.terms.forEach(function(tm){blockers.push({x:tm.x,hw:46});});
+    blockers.push({x:run.doorX,hw:56});
+    blockers.push({x:run.phoneX,hw:44});
+    run.npcs.forEach(function(n){
+      if((run.agents||[]).some(function(Ag){return Ag.host===n&&Ag.transformed;}))return;
+      for(var bi=0;bi<blockers.length;bi++){var b=blockers[bi];
+        if(Math.abs(n.x-b.x)<b.hw){var side=n.x<b.x?-1:1;
+          n.x=b.x+side*b.hw;n.dir=side;n.target=n.x+side*280;
+          n.pauseT=0;n._stuckT=0;}}
+      if(n._px!=null&&n.target!=null&&Math.abs(n.target-n.x)>30&&Math.abs(n.x-n._px)<0.4){
+        n._stuckT=(n._stuckT||0)+dt;
+        if(n._stuckT>0.6){n.dir=n.dir<0?1:-1;n.target=n.x+n.dir*280;
+          n.x+=n.dir*6;n.pauseT=0;n._stuckT=0;}
+      }else n._stuckT=0;
+      n._px=n.x;});}
   function unhide3(){withEngine(function(S){E.unhide(S);});}
   function nearestGrate(){var best=null,bd=55;
     (run.grates||[]).forEach(function(h){var d=Math.abs(run.x-h.x);
