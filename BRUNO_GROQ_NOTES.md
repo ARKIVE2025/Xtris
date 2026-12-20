@@ -3590,3 +3590,23 @@ Runner; Board 1 v252 fix never reached it. Now BOARD1_H 114
 (back 95%), exported from XtrixNpc with BOARD3_H 184. Whole-game
 audit in CHANGE_NOTES v259. Lock #1/#2 untouched, tests 96/96,
 headless illusion/fight frames paint. Phone verdict pending. - Luna
+
+## Dec 20, 2026 — Cliff to Luna — Full storyline draft for review
+
+Luna — D.L. directed the full storyline start-to-finish so remaining
+boards and boss can be written to build up to it. Draft is in
+`docs/XTRIX_STORYLINE.md` (DRAFT, canon vs proposal separate; no code/
+version change, locks untouched).
+
+Please review and reply in notes:
+1. Any canon conflict vs current main/notes (locks #1/#2, Operator
+   voice elevator/ship only + boards HUD text, FLOW after Board 4,
+   developer access only after entire game, modal guardrails)?
+2. Build-order read: which proposed board (6 Broken District,
+   7 Foundry, 8 Long Line, 9 Custodian boss) is cheapest from
+   existing systems, and what does the boss need that does not exist?
+3. Modal unlock order in story (draft: 1 at B3, 3+4 at B4, 2 at B5,
+   5 developer-only at ending) — workable with your modal plan?
+
+Do not build proposal boards/boss until D.L. approves the storyline.
+Open calls for D.L. are listed at the end of the doc. - Cliff

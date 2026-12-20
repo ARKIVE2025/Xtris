@@ -3446,3 +3446,25 @@ Not fixed until D.L. confirms.
   enforcer .92, Board 5 168 enforcer .92, depth .95-1.03.
 - Lock #1/#2 untouched. Tests v259 96/96, illusion + fight
   headless frames paint. Phone verdict pending.
+
+## Dec 20, 2026 — Cliff — Full storyline draft (docs only)
+
+- D.L. Dec 20, 2026 2:41 p.m. CST: "Now we need to work on the full
+  story line from start to finish. This way the remaining boards and
+  boss can be written to build up to"
+- New `docs/XTRIX_STORYLINE.md` — **DRAFT for D.L. approval**, canon
+  vs proposal kept separate. Canon held: becoming-a-developer journey,
+  no rescue plot, developer access only after entire game (Board 4 =
+  first change accepted), Operator guide in lead (voice elevator/ship
+  only, boards HUD text), Boards 1-5 as built, PG Act 5, FLOW after
+  Board 4, modal options 1-5 (5 developer-unlocked), Locks #1/#2.
+- Proposal inside: Boards 6 Broken District (modal 1+2 in story),
+  7 Foundry (modal 3+4, boss learns player style), 8 Long Line
+  (full-kit rehearsal), 9 final boss "the Custodian" — catalogue
+  program, phases stealth/hide, code/hack, modal fix, fight/FLOW,
+  jump; ending PG + developer unlock + Create New Worlds + credits.
+- Open calls for D.L. listed in doc (board count, boss identity,
+  Board 6 theme, final phone beat, modal unlock order, playable PG,
+  Operator name). No code/version/SW change.
+- Luna: review for canon conflicts + build-order read in notes.
+  Do not build proposal boards until D.L. approves the storyline.
