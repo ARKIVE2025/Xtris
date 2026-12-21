@@ -608,7 +608,7 @@
         wireWallUsed:false,wireRegenT:0,wirePhase:'',wireT:0,
         wireTargetId:null,wireStartX:0,wireStartY:0,wireLandX:0,
         wireLandY:0,wireAnchorX:0,wireHangUsed:false,
-        wireCounterT:0,wireCrossed:false,wireWallPrompt:false,
+        wireCounterT:0,wireCrossed:false,wireWallPrompt:false,wireLandT:0,
         lastHitId:null}};
     S.mode='fight';S.board4=null;S.npcs=[];S.roof=null;
     if(opts.rooftop){
@@ -1598,6 +1598,7 @@
     p.parryT=Math.max(0,(p.parryT||0)-dt);
     p.landT=Math.max(0,(p.landT||0)-dt);
     p.wireCounterT=Math.max(0,(p.wireCounterT||0)-dt);
+    p.wireLandT=Math.max(0,(p.wireLandT||0)-dt);
     if(arenaOnly(S)&&p.mode==='free'){
       p.wireRegenT=Math.max(0,(p.wireRegenT||0)-dt);
       if(p.wireRegenT<=0)p.wireStamina=Math.min(WIRE_FU.max,
@@ -1792,7 +1793,7 @@
             ARENA_FRAME_DATA.jumpKick.landLagHit:
             ARENA_FRAME_DATA.jumpKick.landLagWhiff)/60;
         p.z=0;p.vz=0;p.attack=null;
-        if(p.wireFu)ev(S,'wireLand',p.x,p.y,{dir:p.wireDir});
+        if(p.wireFu){ev(S,'wireLand',p.x,p.y,{dir:p.wireDir});p.wireLandT=.45;}
         p.wireFu=false;p.wirePhase='';p.wireTargetId=null;
         p.mode=jkLag?'landlag':'free';if(jkLag)p.t=jkLag;
         ev(S,'land',p.x,p.y);p.landT=.45; /* v206 landing-roll visual */
@@ -3868,6 +3869,22 @@
       4+(pr-end)/Math.max(.01,1-end);
     return seg+Math.round(clamp(local,0,5));
   }
+  /* v285 D.L. Wire Fu sheets: dedicated pose per phase.
+     launch crouch -> tucked flip -> hang arms up -> dive kick;
+     wall plant on rebound, landing crouch on wire touchdown. */
+  function wirePoseFor(S,o){
+    if(!arenaOnly(S))return null;
+    if(o.wireFu){
+      if(o.wirePhase==='dive')return 'kick';
+      if(o.wirePhase==='hang')return 'hang';
+      if(o.wirePhase==='rebound')return 'wall';
+      var wp=clamp(Math.abs(o.x-o.wireStartX)/
+        Math.max(1,Math.abs(o.wireLandX-o.wireStartX)),0,1);
+      return wp<.16?'launch':'flip';
+    }
+    if(o.wireLandT>0&&o.mode==='free')return 'land';
+    return null;
+  }
   function klingFor(S,o,isPlayer){
     if(!root.XtrixKling)return null;
     var K=root.XtrixKling,ff=K.frameFor;
@@ -4035,6 +4052,8 @@
         g.textAlign='center';g.fillStyle='#bdf3ff';
         g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=6;
         g.fillText('WIRE VAULT',tx,ty-232);g.restore();
+        if(root.XtrixWireFuArt)
+          root.XtrixWireFuArt.drawAnchor(g,(p.x+pv.landX)/2,16,104,.55);
       }
       return;
     }
@@ -4046,18 +4065,23 @@
       p.wirePhase==='hang'?'KICK!':'LAND');
     /* twin harness wires to one overhead anchor: the action reads
        as wire-work, not a plain jump. Anchor travels with phase. */
-    var ax=p.wirePhase==='hang'?p.x:p.wireAnchorX,ay=58;
-    var sx=p.x,sy=p.y-p.z-178;
+    /* v285 D.L. anchor rig overhead; twin wires run from its
+       loops to the Runner hands (hang) / harness (vault/kick/wall) */
+    var ax=p.wirePhase==='hang'?p.x:p.wireAnchorX,ay=14;
+    var pose=wirePoseFor(S,p);
+    var sx=p.x,sy=p.y-p.z-(pose==='hang'?268:pose==='kick'?145:pose==='wall'?150:pose==='flip'?128:130);
+    var handOff=pose==='hang'?30:20;
+    if(root.XtrixWireFuArt)
+      root.XtrixWireFuArt.drawAnchor(g,ax,ay,118,1);
     g.save();g.lineCap='round';
     g.strokeStyle='rgba(189,243,255,.92)';g.lineWidth=2.5;
     g.shadowColor='rgba(55,224,255,.9)';g.shadowBlur=8;
-    [-20,20].forEach(function(off){
-      g.beginPath();g.moveTo(ax+off*.35,ay);
-      g.quadraticCurveTo((ax+sx)/2+off*.2,(ay+sy)/2-18,
-        sx+off,sy);g.stroke();});
-    g.fillStyle='#37e0ff';g.beginPath();g.arc(ax,ay,7,0,7);g.fill();
-    g.strokeStyle='rgba(55,224,255,.65)';g.lineWidth=2;
-    g.beginPath();g.moveTo(ax-34,ay);g.lineTo(ax+34,ay);g.stroke();
+    [-1,1].forEach(function(side){
+      g.beginPath();g.moveTo(ax+side*31,ay+82);
+      g.quadraticCurveTo((ax+sx)/2+side*10,(ay+82+sy)/2-14,
+        sx+side*handOff,sy);g.stroke();});
+    if(!root.XtrixWireFuArt||!root.XtrixWireFuArt.ready('anchor')){
+      g.fillStyle='#37e0ff';g.beginPath();g.arc(ax,ay+58,7,0,7);g.fill();}
     /* coat-speed trail behind the arc, never a ghost body */
     if(!U.reduced){g.strokeStyle='rgba(55,224,255,.5)';
       g.lineWidth=3;
@@ -4122,6 +4146,13 @@
       g.save();g.fillStyle='rgba(255,255,255,.14)';
       g.beginPath();g.ellipse(o.x,vy-o.z-h*.52,26*ds,h*.46,0,0,7);
       g.fill();g.restore();
+    }
+    /* v285 dedicated Wire Fu poses replace rotated placeholders */
+    if(isPlayer&&root.XtrixWireFuArt){
+      var wpose=wirePoseFor(S,o);
+      if(wpose&&root.XtrixWireFuArt.drawPose(g,
+          S.artRunner==='runnerF'?'female':'male',wpose,
+          o.x,vy-o.z,h,o.face)){g.restore();return;}
     }
     var kf=klingFor(S,o,isPlayer);
     /* v230: staged sheet contains a second Runner - draw it only

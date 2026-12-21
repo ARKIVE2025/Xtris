@@ -4013,3 +4013,27 @@ Not fixed until D.L. confirms.
   Tutorial teaches wire in order (vault/hang-kick/rebound/wall).
   Tests v284-wire-fu 33/33. Phone verdict pending: one-try
   clarity, hang length, kick timing, wire readability.
+
+## v285 — Wire Fu D.L. graphics (Cliff, 21 Dec 2026)
+- D.L. sent male/female Wire Fu sheets + wire anchor rig
+  (8:17 a.m. CST). Built on v284 fe5dcfe, no version mix.
+  Arena only, not a capability, Boards 4/5 refuse.
+  Lock #1/#2 + storyline HOLD untouched (no Luna send).
+- Magenta keyed true alpha + despill, six poses split each
+  Runner: launch crouch, tucked flip, hang arms up, dive
+  kick, wall plant, landing. White-keyed anchor rig.
+  Embedded webp js/wire-fu-art.js, precached, lazy-loaded
+  before dev-fight in main/devtools.
+- Phase map replaces rotated landing-roll placeholders:
+  vault launch->flip, hang, dive kick, wall rebound plant,
+  wire touchdown landing crouch (.45s). Body scale from
+  sheet vs Runner h234 (hang 1.20h arms-up, wall .97h,
+  kick .86h, launch .78h, land .64h, flip .60h), feet/
+  lowest-point anchor, facing flip both directions.
+- Anchor rig overhead (ghost in target preview), twin wires
+  from its loops to hands in hang, harness vault/kick/wall.
+- Mock 844x390 both Runners inspected launch/flip/hang/
+  kick/wall/land, no magenta fringe at game size.
+  Markers v285. Tests v285-wire-fu 49/49.
+  Phone verdict pending: pose size vs enforcer, wire
+  endpoints, hang hands, landing timing.

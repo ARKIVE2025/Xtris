@@ -1,4 +1,4 @@
-# XTRIX WIRE FU — arena prototype (v284)
+# XTRIX WIRE FU — arena prototype (v285)
 
 D.L. Dec 21, 2026 overnight: improve the Wire Fu concept, setup
 was not liked, action was not clear, new graphics may be needed.
@@ -35,23 +35,18 @@ a wall for a **WALL REBOUND** back across in the other lane.
 - Dive kick 16 dmg; rebound kick +7 dmg, +24 structure.
 - I-frames through the vault pass; soft landing, no lag.
 
-## Graphics in v284 / still needed
+## Graphics v285 (D.L. sheets Dec 21 2026)
 
-In: twin harness wires to an overhead anchor, dashed arc preview,
-target bracket, landing ring, speed trail, stamina pips,
-contextual button (WIRE VAULT 25 / KICK — DIVE! / KICK —
-REBOUND! / WIRE — REBOUND 15), existing landing-roll frames
-rotated through vault/hang/rebound poses.
-
-Still needed for final: dedicated male/female Runner frames —
-vault launch, tucked flip, hang (arms up to wires), dive kick,
-wall rebound plant, landing roll exit — full body, legs visible,
-coat flowing, same scale/anchor as fight art. Plus a harness
-anchor sprite if the procedural anchor reads weak on phone.
+In: dedicated male/female launch/flip/hang/kick/wall/land poses
+(magenta-keyed true alpha, embedded webp js/wire-fu-art.js),
+D.L. wire anchor rig overhead, twin wires to hands in hang /
+harness otherwise, dashed arc preview, target bracket, landing
+ring, speed trail, stamina pips, contextual button. Rotated
+landing-roll placeholders replaced.
 
 ## Phone test
 
-Confirm v284, test arena: bracket + arc + LAND ring before tap;
+Confirm v285, test arena: bracket + arc + LAND ring before tap;
 WIRE VAULT; hang steer; KICK dive; vault through a tell for
 REBOUND; second WIRE tap near wall. Judge: is the action clear
 in one try, hang length, kick timing, wire readability.

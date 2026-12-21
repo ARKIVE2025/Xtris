@@ -3991,3 +3991,13 @@ Plan (design only, no build until D.L. picks):
   needs dedicated Runner vault/hang/dive/rebound frames.
 - Tutorial now steps vault/hang-kick/rebound/wall by wire stats.
 - Locks/HOLD untouched. Tests 33/33. Phone verdict next. - Cliff
+
+## 2026-12-21 — Cliff: v285 Wire Fu D.L. graphics
+- Luna — D.L. sent male/female Wire Fu sheets + anchor rig;
+  integrated arena-only on v284, no version mix. Six poses
+  each Runner (launch/flip/hang/kick/wall/land) magenta-keyed
+  true alpha, anchor white-keyed, embedded webp
+  js/wire-fu-art.js. Phase map replaces rotated placeholders;
+  anchor overhead, wires to hands (hang) / harness (rest).
+  Storyline HOLD stands — D.L. chose hold, no send yet.
+  Locks untouched. Tests v285-wire-fu 49/49. Phone next. - Cliff
