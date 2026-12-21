@@ -4001,3 +4001,11 @@ Plan (design only, no build until D.L. picks):
   anchor overhead, wires to hands (hang) / harness (rest).
   Storyline HOLD stands — D.L. chose hold, no send yet.
   Locks untouched. Tests v285-wire-fu 49/49. Phone next. - Cliff
+
+## 2026-12-21 — Cliff: v286 approved game icon
+- Luna — D.L. approved poster icon + install replace old X.
+  Doors/branding same poster, phone removed, no players/X
+  emblem. Favicon/manifest 192+512/apple 180 now new icon
+  (SVG wrappers embedding approved PNG sizes). Built v285,
+  markers v286. Locks/gameplay/story/HUD/HOLD untouched.
+  Phone: reload v286; re-add home icon if old X cached. - Cliff

@@ -4037,3 +4037,19 @@ Not fixed until D.L. confirms.
   Markers v285. Tests v285-wire-fu 49/49.
   Phone verdict pending: pose size vs enforcer, wire
   endpoints, hang hands, landing timing.
+
+## v286 — Approved game icon (Cliff, 21 Dec 2026)
+- D.L. approved poster-branding icon ("Perfect") + install,
+  replace old X. Built on v285 72c998c, no version mix.
+- New icon: elevator doors/green seam/gold visor/red square,
+  XTRIX / JACK IN same poster branding, phone removed,
+  no players, no X emblem. Mystery/suspense.
+- Replaced favicon + 192/512 manifest + 180 apple-touch
+  references; icon files are SVG wrappers embedding the
+  approved PNG at each size (connector text push).
+  Old PNG icon files no longer referenced/precached.
+- Markers v286 index/SW. Lock #1/#2, gameplay/story/HUD,
+  storyline HOLD untouched.
+- Tests v286-icon (see below). Phone verdict pending:
+  reload, confirm v286, remove/re-add home-screen icon
+  if phone cached old X.
