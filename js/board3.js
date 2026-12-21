@@ -98,18 +98,23 @@
     try{var de=doc.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
       if(rf&&!doc.fullscreenElement){var p=rf.call(de);if(p&&p.catch)p.catch(function(){});}}catch(e){}
   }
-  var act3Shown=false;
+  var act3Shown=false,act3Playing=false;
   function open(){
     /* v133: normal entry clears DEV protection */
     if(root.XtrixDevTest&&XtrixDevTest.clearProtection)XtrixDevTest.clearProtection();
-    if(!unlocked())return;
-    showBox();
-    /* Act 3 start (D.L. Dec 19): story comic strip + XTRIX
-       LOADING once per session, no level hints; then the hub. */
+    if(!unlocked()||act3Playing)return;
+    /* Act 3 story FIRST (D.L. Dec 20): the strip + XTRIX LOADING
+       play prior to Board 3, once per session, and only then does
+       the hub/level select appear. It used to render the hub first
+       and pop the story over it. Jack-in seat already ran (entry
+       button), so order is seat -> story -> hub. Skip/Esc/final
+       tap all land on the hub via the comic callback. */
     if(!act3Shown&&root.XtrixComic&&XtrixComic.playAct3){
-      act3Shown=true;hub();
-      XtrixComic.playAct3(function(){});
-    }else hub();
+      act3Shown=true;act3Playing=true;
+      XtrixComic.playAct3(function(){
+        act3Playing=false;showBox();hub();
+      });
+    }else{showBox();hub();}
   }
   function close(){
     stopTimer();if(typeof stopRun==='function')stopRun();state=null;root.XTRIX_BOARD=1;

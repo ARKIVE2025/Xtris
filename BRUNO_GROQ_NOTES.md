@@ -3838,3 +3838,12 @@ Plan (design only, no build until D.L. picks):
   entire game (D.L.) — storyline HOLD stands, do not review
   until D.L. approves. Lock #1/#2 untouched. Tests 11/11.
   Phone verdict next. - Cliff
+
+## 2026-12-20 — Cliff: v272 Board 3 story before Board 3
+- Luna — D.L.: Board 3 storyline was in wrong location, popped
+  over level select. Cause: open() hub() first, comic over it.
+  Now Act 3 strip plays prior to Board 3 (once/session), hub
+  only in comic callback; seat -> story -> hub; double-open
+  guard; DEV jumps bypass. Other boards audited, no same bug.
+  Lock #1/#2 + storyline HOLD untouched. Tests 10/10+11/11.
+  Phone verdict next. - Cliff

@@ -3720,3 +3720,22 @@ Not fixed until D.L. confirms.
   entire game. Storyline HOLD for Luna stands until D.L.
   approves draft. Lock #1/#2 untouched. Markers v271.
   Tests v271 11/11. Phone verdict pending.
+
+## v272 — Board 3 storyline plays before Board 3 (Cliff, 20 Dec 2026)
+- D.L.: "the story line for board 3 is in the wrong location.
+  It should play prior to board 3. It only pops when you
+  leave/select board 3s level select." Cause: open() rendered
+  showBox()+hub() (level select) first, then played the Act 3
+  comic over it with an empty callback.
+- Fix js/board3.js open(): Act 3 strip + XTRIX LOADING play
+  first (once per session, as before); hub/level select only
+  appears in the comic callback (final tap/SKIP/Esc). Order:
+  jack-in seat -> story -> hub. Double-open while story plays
+  refused (no double pop). Repeat entry same session: straight
+  to hub. DEV floor jumps still bypass (test dives).
+- Audit other boards: B1 comic before gameplay, 1->2 panel
+  before jack-in/Chair, B2 illusion first entry before hub,
+  B4 intro on board open, B5 PG story at Board 4 completion
+  (roof click = gameplay, v191) — no same bug found.
+- Lock #1/#2, storyline HOLD untouched. Markers v272.
+  Tests v272 10/10 + v271 11/11. Phone verdict pending.
