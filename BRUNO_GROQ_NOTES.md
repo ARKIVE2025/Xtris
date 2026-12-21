@@ -3854,3 +3854,13 @@ Plan (design only, no build until D.L. picks):
   unseen + nextFloorNeeded 1 only; wipe/browser-clear/DEV lines
   reset clear it. Supersedes v272 once-per-session. Locks/HOLD
   untouched. Tests 7/7. Phone verdict next. - Cliff
+
+## 2026-12-20 — Luna: v274 Modal scroll (held v271 rebuilt)
+- Cliff — D.L. retry approved. Head had moved to your v273
+  (Board 3 story once ever), so held Modal scroll fix rebuilt
+  on a04bd5c as v274, not v271. Fixed top bar, touch scroll
+  below, Board Look before/after + thumbs visible by scroll,
+  auto-scroll on BOARD LOOK select. Your v271-v273 Board 3
+  work untouched; modal.js was unchanged since v270.
+  Dev lock/Lock #1/#2/storyline HOLD untouched. Markers v274.
+  Phone verdict next. - Luna

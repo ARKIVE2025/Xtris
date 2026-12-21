@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -262,7 +262,25 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-submit{right:2.5%;width:23.5%;top:20%;height:60%;box-sizing:border-box;padding:0 2% 0 11%;white-space:nowrap;font-size:clamp(10px,2.25vmin,17px);letter-spacing:.01em;line-height:1.1}',
     '#xtrixModal .m-term{max-height:46dvh;max-width:min(360px,44vw)}',
     '#xtrixModal .m-open{width:min(430px,52vw);height:clamp(50px,11dvh,84px);min-height:0;font-size:clamp(16px,4vmin,28px);white-space:nowrap}',
-    '@media (orientation:portrait){#xtrixModal{width:100vw;height:100dvh;overflow:auto}#xtrixModal .m-top{flex-wrap:wrap}#xtrixModal .m-op{width:100%}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);flex:none}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex:none;flex-direction:column}}'
+    /* v274 scroll areas (D.L.: no scroll, before/after cannot be seen) — top bar stays fixed, everything below scrolls; Board Look loop panel grows so before/after + thumbs are fully visible by scrolling, on every phone */
+    '#xtrixModal .m-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:1dvh;padding-right:4px;scrollbar-width:thin;scrollbar-color:#2bff9a rgba(0,20,12,.65)}',
+    '#xtrixModal .m-scroll::-webkit-scrollbar{width:6px}',
+    '#xtrixModal .m-scroll::-webkit-scrollbar-track{background:rgba(0,20,12,.65)}',
+    '#xtrixModal .m-scroll::-webkit-scrollbar-thumb{background:#2bff9a;border-radius:3px}',
+    '#xtrixModal .m-scrollhint{flex:0 0 auto;align-self:center;font-size:clamp(9px,1.9vmin,12px);font-weight:800;letter-spacing:.22em;color:#2bff9a;text-shadow:0 2px 3px #000}',
+    '#xtrixModal .m-entry{flex:0 0 auto;min-height:min(52dvh,420px)}',
+    '#xtrixModal .m-status{flex:0 0 auto}',
+    '#xtrixModal .m-cards{flex:0 0 auto;height:clamp(148px,34dvh,310px)}',
+    '#xtrixModal .m-bottom{flex:0 0 auto;min-height:clamp(96px,22dvh,170px);align-items:stretch}',
+    '#xtrixModal .m-loop{overflow:visible}',
+    '#xtrixModal .m-frags{height:clamp(96px,22dvh,170px);align-self:flex-start}',
+    '#xtrixModal .m-ba{margin-top:6px;position:relative;z-index:1}',
+    '#xtrixModal .m-ba figure figcaption{font-size:clamp(10px,2.2vmin,14px);font-weight:800;letter-spacing:.24em;color:#2bff9a;text-shadow:0 2px 3px #000;padding:2px 4px}',
+    '#xtrixModal .m-ba img{height:clamp(88px,25dvh,200px)}',
+    '#xtrixModal .m-thumbs{position:relative;z-index:1}',
+    '#xtrixModal .m-thumbs img{height:clamp(36px,9.5dvh,68px)}',
+    '#xtrixModal .m-thumbs figure{font-size:clamp(8px,1.8vmin,11px);font-weight:700;color:#c8ffd8;text-shadow:0 1px 2px #000}',
+    '@media (orientation:portrait){#xtrixModal{width:100vw;height:100dvh}#xtrixModal .m-top{flex-wrap:wrap;height:auto}#xtrixModal .m-op{width:100%;height:clamp(96px,18dvh,150px)}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);height:auto}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex-direction:column}#xtrixModal .m-ba img{height:clamp(90px,20dvh,180px)}#xtrixModal .m-frags{min-height:120px}}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -274,6 +292,8 @@ window.XtrixModal=(function(){
     sc.onload=cb;sc.onerror=cb;document.head.appendChild(sc);
   }
   function render(root){
+    var prevScroll=root.querySelector?root.querySelector('.m-scroll'):null;
+    if(prevScroll)state._scroll=prevScroll.scrollTop;
     root.innerHTML='';
     var A=art();
     if(A.bgEntry){var bg=el('div','m-bg');bg.style.backgroundImage='url('+(state.entered&&A.bgMenu?A.bgMenu:A.bgEntry)+')';root.appendChild(bg);root.appendChild(el('div','m-shade'));}
@@ -302,15 +322,22 @@ window.XtrixModal=(function(){
     actions.appendChild(loopBtn);actions.appendChild(exitBtn);
     top.appendChild(op);top.appendChild(title);top.appendChild(actions);
     root.appendChild(top);
+    /* v274: everything below the fixed top bar lives in one
+       touch scroll area, so cards, loop floor and Board Look
+       before/after are reachable on every phone size. */
+    var scroll=el('div','m-scroll');scroll.id='xtrixModalScroll';
+    scroll.appendChild(el('div','m-scrollhint','SCROLL \u25be'));
+    root.appendChild(scroll);
+    scroll.addEventListener('scroll',function(){state._scroll=scroll.scrollTop;},{passive:true});
     if(!state.entered){
       var entry=el('div','m-entry');
       if(art().terminal){var tm=document.createElement('img');tm.className='m-term';tm.alt='Modal terminal';tm.src=art().terminalGlow||art().terminal;entry.appendChild(tm);}
       var ob=el('button','m-btn m-open','OPEN MODAL');ob.type='button';if(A.uiOpen)ob.style.backgroundImage='url('+A.uiOpen+')';
       ob.addEventListener('click',function(){state.entered=true;render(root);});
       entry.appendChild(ob);
-      root.appendChild(entry);
+      scroll.appendChild(entry);
     }
-    root.appendChild(el('p','m-status',statusLine()));
+    scroll.appendChild(el('p','m-status',statusLine()));
     var cards=el('div','m-cards');if(!state.entered)cards.style.display='none';
     OPTIONS.forEach(function(o){
       var locked=o.devOnly&&!devUnlocked();
@@ -324,11 +351,11 @@ window.XtrixModal=(function(){
       var cp=el('p');if(locked&&art().lockIcon){var li=document.createElement('img');li.className='m-ic';li.alt='';li.src=art().lockIcon;cp.appendChild(li);}cp.appendChild(document.createTextNode('DEVELOPER ONLY'));if(locked)pad.appendChild(cp);
       c.appendChild(pad);
       c.addEventListener('click',function(){
-        state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;state.guideNote='';render(root);
+        state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;state.guideNote='';if(o.id===2)state._showBA=true;render(root);
       });
       cards.appendChild(c);
     });
-    root.appendChild(cards);
+    scroll.appendChild(cards);
     var bottom=el('div','m-bottom');if(!state.entered)bottom.style.display='none';
     var loop=el('div','m-loop');if(!state.entered)loop.style.display='none';loop.id='xtrixModalLoop';
     var lbg=state.option?art()['loopBg'+state.option.id]:null;if(lbg){var lb=el('div','m-loopbg');lb.style.backgroundImage='url('+lbg+')';loop.appendChild(lb);}var stage=document.createElement('canvas');stage.className='m-stage';stage.id='xtrixModalStage';loop.appendChild(stage);loop.appendChild(el('p','m-note',state.option?('LOOP TEST FLOOR — '+expertCheck()):statusLine()));
@@ -368,7 +395,10 @@ window.XtrixModal=(function(){
     submit.addEventListener('click',function(){submitFix(root);});
     tray.appendChild(submit);
     bottom.appendChild(tray);
-    root.appendChild(bottom);
+    scroll.appendChild(bottom);
+    scroll.scrollTop=state._scroll||0;
+    if(state._showBA){state._showBA=false;var baEl=scroll.querySelector('.m-ba');
+      if(baEl&&baEl.scrollIntoView)baEl.scrollIntoView({block:'nearest'});}
     drawStage(0);
   }
   function drawStage(t){
