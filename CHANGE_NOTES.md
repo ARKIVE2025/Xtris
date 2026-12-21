@@ -3795,3 +3795,15 @@ Not fixed until D.L. confirms.
   Capability intro. Voice elevator/ship only, boards text.
 - Lock #1/#2, storyline HOLD untouched. Markers v275.
   Tests v275 22/22 + v274 15/15 + v271 11/11. Phone verdict pending.
+
+## v276 — Operator phone popup sprite (Cliff, 20 Dec 2026)
+- D.L. supplied phone sprite (magenta bg, blank dark green
+  screen): keyed magenta to true alpha, despilled, cropped,
+  embedded webp in js/operator-hud.js (--op-phone).
+- Modal Operator HUD (portrait/waveform/text/tap dismiss) now
+  inside the phone screen entire game: boards phone right
+  side below Trace, comic + ship/Chair phone centered/right.
+  Capability HUD strip separate bottom-center, no overlap
+  (phone-size mock inspected).
+- Lock #1/#2, storyline HOLD untouched. Markers v276.
+  Tests v276 25/25. Phone verdict pending.

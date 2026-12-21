@@ -3877,3 +3877,10 @@ Plan (design only, no build until D.L. picks):
   OperatorHud.html like boards/Modal. Voice elevator/ship
   only. Lock #1/#2 + storyline HOLD untouched. Tests 22/22.
   Phone verdict next. - Cliff
+
+## 2026-12-20 — Cliff: v276 Operator phone popup
+- Luna — D.L. phone sprite keyed magenta true alpha/crop,
+  embedded in operator-hud.js; Operator HUD inside phone
+  screen entire game (boards right side, comic/ship/Chair),
+  capability strip separate no overlap. Locks/HOLD untouched.
+  Tests 25/25. Phone verdict next. - Cliff

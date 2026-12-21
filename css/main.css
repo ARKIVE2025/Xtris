@@ -763,3 +763,26 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   #comicBar.op-hud,.b2-operator.op-hud,.cap-line.op-hud{display:flex;gap:9px;align-items:stretch}
   .b2-opFrom{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:var(--green)}
   .b2-opBody{margin:3px 0 0;font-size:.85rem;line-height:1.4;color:#f2fff6}
+
+  /* v276 Operator phone popup (D.L. sprite): Modal Operator HUD
+     inside the phone screen, entire game. Boards: phone right
+     side below Trace, clear of capability strip + controls. */
+  .op-hud{background-image:var(--op-phone);background-size:100% 100%;background-repeat:no-repeat;
+    border:none!important;clip-path:none!important;box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 22px rgba(70,255,122,.22)!important;
+    flex-direction:column!important;box-sizing:border-box}
+  #phoneHud,.b3-phoneHud,.b2i-phoneHud,.df-opHud{left:auto;right:8px;top:48px;width:132px;height:252px;
+    padding:30px 15px 24px;gap:5px}
+  .op-hud .op-hud-cell{flex:0 0 auto;align-items:center}
+  .op-hud .op-portrait{width:52px;height:52px;border-radius:50%}
+  .op-hud .op-wave{width:72px}
+  .op-hud .op-hud-main{text-align:center;overflow:hidden}
+  #phoneBody,.b3-phoneBody,.b2i-phoneBody,.df-opBody{font-size:.66rem}
+  #comicBar.op-hud{left:auto;right:14px;bottom:12px;width:168px;height:322px;padding:38px 19px 30px}
+  #comicBar.op-hud #comicLine{font-size:.82rem;max-width:none}
+  .b2-operator.op-hud,.cap-line.op-hud{width:158px;height:302px;padding:36px 18px 28px;margin:0 auto}
+  @media (orientation:landscape) and (max-height:520px){
+    #phoneHud,.b3-phoneHud,.b2i-phoneHud,.df-opHud{width:118px;height:226px;padding:27px 13px 21px;top:44px}
+    .op-hud .op-portrait{width:44px;height:44px}
+    #comicBar.op-hud{width:142px;height:272px;padding:32px 16px 25px}
+    .b2-operator.op-hud,.cap-line.op-hud{width:138px;height:264px;padding:31px 15px 24px}
+  }
