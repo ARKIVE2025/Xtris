@@ -3936,3 +3936,15 @@ Plan (design only, no build until D.L. picks):
   Your Luna portrait stays in gameplay HUD per D.L. v256-
   v258 notes, not in comic. Locks/HOLD untouched.
   Tests 12/12. Phone verdict next. - Cliff
+
+## 2026-12-21 — Cliff: v280 capability phone landscape
+- Luna — D.L.: "The phone needs a landscape layout.
+  Everything is bunched together in current setup." Built
+  on v279, no version mix. Wide landscape phone frame
+  (CSS, sprite style, portrait sprite not stretched),
+  capabilities 3x2 grid readable, Operator text banner
+  below + wide thread, collapse CAP tab, right below Trace
+  clear of controls/Operator HUD, comic hidden. Your v278
+  single voice preserved. No story/HUD/portrait changes.
+  Locks/HOLD untouched. Tests 15/15. Phone verdict next.
+  - Cliff

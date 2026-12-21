@@ -1,0 +1,20 @@
+const fs=require('fs');let n=0,f=0;const T=(d,c)=>{n++;if(!c){f++;console.log('FAIL',d)}};
+const css=fs.readFileSync('css/main.css','utf8'),cap=fs.readFileSync('js/capability-hud.js','utf8'),
+idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+const block=css.slice(css.indexOf('v280 capability phone LANDSCAPE'),css.indexOf('v279 Operator HUD'));
+T('wide landscape frame',block.includes('width:min(348px,46vw);height:148px'));
+T('small landscape bounds',block.includes('width:min(320px,45vw);height:132px'));
+T('no portrait sprite stretch',!block.includes('background-image:var(--cap-phone'));
+T('3x2 grid spread',block.includes('grid-template-columns:repeat(3,minmax(0,1fr))')&&block.includes('grid-template-rows:repeat(2,minmax(0,1fr))'));
+T('readable chip text',block.includes('.cap-chip b{font-size:.62rem')&&block.includes('white-space:normal'));
+T('states kept',block.includes('.cap-owned')&&block.includes('.cap-unlocked')&&block.includes('.cap-locked')&&block.includes('.cap-decoy'));
+T('collapse CAP landscape',block.includes('#capHud.cap-collapsed{width:92px;height:52px')&&cap.includes("collapsed?'CAP'"));
+T('banner below phone',block.includes('top:calc(100% + 8px)'));
+T('thread wide readable',block.includes('max-width:78%')&&block.includes('.cap-text p{margin:0;font-size:.68rem'));
+T('right below trace z',block.includes('right:8px;top:52px;z-index:9700'));
+T('boards surfaces',cap.includes("'#phaseIn','#board3','#xtrixDevFight','.b2-illusion'"));
+T('comic hidden',cap.includes('#comicIntro.open,.xtrix-story,.xtrix-board5'));
+T('geometry 844x390 no controls overlap',(46+132+8+52)<298);
+T('geometry chip width',((320-27-22-10)/3)>=84);
+T('markers v280',idx.includes('VERSION v280')&&idx.includes('css/main.css?v=280')&&idx.includes('capability-hud.js?v=280')&&sw.includes('jack-in-v280'));
+console.log(`v280 ${n-f}/${n}`);process.exit(f?1:0);

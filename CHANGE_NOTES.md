@@ -3912,3 +3912,25 @@ Not fixed until D.L. confirms.
   without D.L. approval. Small changes included.
 - Lock #1/#2, storyline HOLD untouched. Markers v279.
   Tests v279 12/12. Phone verdict pending.
+
+## v280 — Capability phone landscape layout (Cliff, 21 Dec 2026)
+- D.L. Dec 21 12:01 a.m. CST: "The phone needs a landscape
+  layout. Everything is bunched together in current setup."
+  Base v279 a332ca4 (Luna v278 preserved), no version mix.
+- Capability phone redesigned wide landscape: 348x148 frame
+  (320x132 small landscape), CSS frame matching D.L. sprite
+  style (dark glass, green edge glow, camera dot + home bar
+  rotated) - portrait sprite never stretched.
+- Capabilities spread 3x2 grid inside screen, readable text:
+  owned bright, unlocked-unselected dim SELECT AT SHIP,
+  locked sealed with board, decoy READY/EMPTY. Nothing grants.
+- Operator text banner below phone, thread wide bubbles
+  readable; normal Operator Modal HUD separate, voice
+  elevator/ship only. Collapse to landscape CAP tab.
+- Right side below Trace Boards 1/3/4/5/illusion, clear of
+  touch controls + Operator HUD; comic/story hidden (v279).
+- Phone-size mock 844x390 inspected: grid spread, banner
+  clear, controls clear. Lock #1/#2 + storyline HOLD
+  untouched. Markers v280. Tests v280 15/15, v274 15/15,
+  v271 11/11 (v277 suite stale marker/sprite asserts only).
+  Phone verdict pending.

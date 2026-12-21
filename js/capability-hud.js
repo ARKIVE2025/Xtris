@@ -1,4 +1,4 @@
-/* XTRIX player capability phone (v279, D.L. Dec 20 2026):
+/* XTRIX player capability phone (v280 landscape, D.L. Dec 21 2026):
    "The phone is just for capabilities as of now - we can add
    a text like feature for immediate information from operator."
    D.L.'s phone sprite is the capability HUD container while
