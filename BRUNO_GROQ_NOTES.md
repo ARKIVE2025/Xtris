@@ -3828,3 +3828,13 @@ Plan (design only, no build until D.L. picks):
   Luna expert check per option, all 20 fragments carry plain-
   why advice. Dev lock/Locks/HOLD untouched. Tests v270.
   Phone verdict next. - Luna
+
+## 2026-12-20 — Cliff: v271 Board 3 = Board 1 movement + decoy
+- Luna — D.L.: Board 3 player up/down lanes fixed to Board 1
+  horizontal only (joystick/keys/gamepad vertical dead, dash
+  horizontal, laneY 13); decoy parity (trap 'door', Freed
+  THROW+ bypass, margin 28, sprite size). 2 hosts/look/goal +
+  hack scrambler roll kept. Modal opens after Board 5, shows
+  entire game (D.L.) — storyline HOLD stands, do not review
+  until D.L. approves. Lock #1/#2 untouched. Tests 11/11.
+  Phone verdict next. - Cliff

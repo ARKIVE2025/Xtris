@@ -38,6 +38,15 @@
      connect real lines, complete the real board or cloud-sync. */
   function devTest(){
     return (root.XtrixDevTest&&root.XtrixDevTest.active())?root.XtrixDevTest:null;}
+  /* THROW+ ownership exactly as Board 1 (js/game.js
+     throwUpgraded): earned capability, or Freed/developer
+     bypass; a developer capability preset is whole truth. */
+  function throwUpgraded3(){
+    var d=devTest(),preset=d?d.capability():null;
+    if(preset)return !!preset.throwPlus;
+    return !!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'))||
+      !!(root.XtrixFreed&&XtrixFreed.developerMode&&XtrixFreed.developerMode())||
+      !!(root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed());}
   function linesDone(){
     var d=devTest(),lines=d&&d.lines();
     if(lines)return lines;
@@ -254,9 +263,9 @@
       freed:!!(devTest()&&devTest().invulnerable()),
       /* Earned choice, same source as Board 1 (js/capabilities.js):
          the Capability program being done is not THROW+ ownership. */
-      upgraded:!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus')),
-      pointBlank:!!(root.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),fasterRun:!!(root.XtrixCapabilities&&XtrixCapabilities.has('faster')),trap:'place',
-      margin:40,peopleOnFloor:true,intercept:{finalX:run.phoneX},dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0,caught:false,
+      upgraded:throwUpgraded3(),
+      pointBlank:!!(root.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),fasterRun:!!(root.XtrixCapabilities&&XtrixCapabilities.has('faster')),trap:'door', /* Board 1 trap: feedback loop at nearest hide */
+      margin:28, /* Board 1 margin */peopleOnFloor:true,intercept:{finalX:run.phoneX},dash:run.dash||0,cooldown:run.cooldown||0,sprintT:run.sprintT||0,caught:false,
       onEvent:function(name,S,A){syncEngine(S);
         var both=(run.agents||[]).filter(function(X){return X.transformed;}).length>=2;
         if(name==='glitch'){run.msg='⚠ —';sfx('warn');}
@@ -405,9 +414,12 @@
       return true; /* frozen in his hand */
     }
     updateCode3(dt);updateGrateAnim(dt);
+    /* Board 3 plays as Board 1 (D.L. Dec 20): left/right only.
+       Joystick/keyboard/gamepad vertical never moves the player
+       up/down; laneY stays on the player line. Dash horizontal. */
     var mv=(inRight()?1:0)-(inLeft()?1:0);
-    var my=((kb.ArrowDown||kb.KeyS)?1:0)-((kb.ArrowUp||kb.KeyW)?1:0);
-    if(!mv&&!my){mv=runKeys.jx||0;my=runKeys.jy||0;}
+    var my=0;run.laneY=13;
+    if(!mv)mv=runKeys.jx||0;
     if(run.hidden&&(mv!==0||my!==0))startGrateExit();
     if(run.grateAnim){mv=0;my=0;runKeys.hide=false;runKeys.throw=false;}
     /* ENTER is contextual: hold-to-HACK near a terminal (2.4s, feet
@@ -516,7 +528,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
         '<div class="status b3-gameMsg" aria-live="polite"></div>'+
         '<div class="trace-wrap"><div class="val"><span>TRACE</span><span class="b3-tracePct">0%</span></div>'+
         '<div class="tracebar"><i class="b3-traceBar"></i></div></div>'+
-        '<div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · HOLD E ENTER/HACK · C CODE VISION · DOWN HIDE · F THROW · R RETRY · ESC PAUSE</div>'+
+        '<div class="key-legend mono" aria-hidden="true">MOVE · SHIFT RUN · HOLD E ENTER/HACK · C CODE VISION · H HIDE · F THROW · R RETRY · ESC PAUSE</div>'+
       '</div>'+
       '<div class="game-wrap b3-wrap">'+
         '<canvas class="b3-run" width="1100" height="420" aria-label="Hotel floor game"></canvas>'+
@@ -575,13 +587,13 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       b.addEventListener('click',function(){if(Date.now()-lastDown<600)return;runKeys[prop]=true;});
     }
     if(root.XtrixMove){var jz=q('#b3Joy');if(jz)root.__b3Joy=XtrixMove.attach(jz,{
-      onVector:function(x,y){runKeys.jx=x;runKeys.jy=y;},
-      onDash:function(x,y){if(run&&!run.hidden)withEngine(function(S){E.dashPlayer(S,x,y);});}});}
+      onVector:function(x,y){runKeys.jx=x;runKeys.jy=0;},
+      onDash:function(x,y){if(x&&run&&!run.hidden)withEngine(function(S){E.dashPlayer(S,x,0);});}});}
     bindHold('b3Spr','shift');bindHold('b3S','enter');
     bindTap('b3H','hide');bindTap('b3T','throw');bindTap('b3C','code');
     /* The button tells the truth about the chosen capability. */
     var tb=q('#b3T');
-    if(tb){var up=!!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));
+    if(tb){var up=throwUpgraded3();
       tb.textContent=up?'THROW+':'THROW';tb.classList.toggle('upgraded',up);
       tb.setAttribute('aria-label',up?'Throw THROW+ trace scrambler — feedback loop 4.5 seconds':'Throw trace scrambler — cuts Trace, breaks his lock');}
     runUi.phone.addEventListener('pointerdown',function(e){
@@ -1075,7 +1087,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       var ddx=run.decoy.x-cam,pr=(run.t*40)%50;
       g.strokeStyle='rgba(255,179,64,'+(1-pr/50)+')';g.lineWidth=2;
       g.beginPath();g.arc(ddx,ry-4,8+pr,0,7);g.stroke();
-      if(!drawProp(g,'decoy',ddx,ry+2,18,30)){
+      if(!drawProp(g,'decoy',ddx,ry+2,14,24)){
         g.fillStyle='#ffb340';g.beginPath();
         g.arc(ddx,ry-8,7+Math.sin(performance.now()/120)*2,0,7);g.fill();}
     }
@@ -1379,18 +1391,17 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0&&e.preventDefault)e.preventDefault();
     if(e.repeat)return;
     if(e.code==='KeyR'){door(run.floor);return;}
-    /* Double-tap a direction dashes (lanes kept on Board 3);
-       gamepad RT sends the same double-tap. */
+    /* Double-tap left/right dashes (Board 1 horizontal only);
+       gamepad RT sends the same double-tap. Up/Down/W/S: no move. */
     var dashDir={'ArrowLeft':[-1,0],'KeyA':[-1,0],'ArrowRight':[1,0],
-      'KeyD':[1,0],'ArrowUp':[0,-1],'KeyW':[0,-1],'ArrowDown':[0,1],
-      'KeyS':[0,1]}[e.code];
+      'KeyD':[1,0]}[e.code];
     if(dashDir){
       var nowD=Date.now(),lastD=root.__b3DashTap;
       if(lastD&&lastD.dir===e.code&&nowD-lastD.t<300&&run&&!run.hidden)
         withEngine(function(S){E.dashPlayer(S,dashDir[0],dashDir[1]);});
       root.__b3DashTap={dir:e.code,t:nowD};
     }
-    if(e.code==='KeyH')runKeys.hide=true; /* Down/S = lane-down now */
+    if(e.code==='KeyH')runKeys.hide=true; /* H hides, as Board 1 */
     if(e.code==='KeyC'||e.code==='KeyV')runKeys.code=true;
     if(e.code==='KeyF')runKeys.throw=true;
   });

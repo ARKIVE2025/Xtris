@@ -3697,3 +3697,26 @@ Not fixed until D.L. confirms.
 - Status strip shows STEP x/5. Developers-only lock, Lock #1/#2,
   storyline HOLD, responsive fit untouched. Markers v270.
   Tests v270. Phone verdict pending.
+
+## v271 — Board 3 plays as Board 1: movement + decoy (Cliff, 20 Dec 2026)
+- D.L. B3 Lobby screenshot: player could move up/down lanes.
+  "The player should be the same as it is on board 1 - except,
+  this board has a different look and goal." Board 3 now
+  horizontal only: joystick/WASD/arrows/gamepad vertical never
+  moves player, laneY fixed 13, dash horizontal, H hides.
+  Illusion audited: already Board 1 horizontal.
+- Decoy inspect vs Board 1: shared engine already (300 throw,
+  0.45s flight, 150 gate/Point-Blank, scramble 18/28 cut,
+  3.5/4.5s window, pass-by grace, 2/floor refill). Differences
+  found+fixed: trap was 'place' (Board 1 'door' feedback loop
+  at nearest hide), THROW+ missed Freed/developer bypass +
+  button label, margin 40 vs 28, decoy sprite 18x30 vs 14x24.
+  Kept Board 3-only: 2 hosts, look/goal, hack +1 scrambler
+  roll max 4 (D.L. Dec 18).
+- Capability verified: basic THROW from start; Board 1 complete
+  choose ONE of THROW+/Point-Blank in Chair, unselected NOT
+  granted; other after Board 3.
+- Modal record (D.L. Dec 20): Modal opens after Board 5, shows
+  entire game. Storyline HOLD for Luna stands until D.L.
+  approves draft. Lock #1/#2 untouched. Markers v271.
+  Tests v271 11/11. Phone verdict pending.
