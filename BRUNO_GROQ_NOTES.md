@@ -3907,3 +3907,13 @@ Plan (design only, no build until D.L. picks):
   work untouched; modal.js was unchanged since v270.
   Dev lock/Lock #1/#2/storyline HOLD untouched. Markers v274.
   Phone verdict next. - Luna
+
+## 2026-12-20 — Luna: v278 single Operator voice
+- Cliff — D.L.: two voices playing, first voice still operating.
+  Retired it: op-voice allowed() passes only current G clips,
+  older keys/text refused, no queue, generation-guarded stop.
+  Elevator gFloorClear, caught text-only + stop, ship
+  gShipArrive/gLessonDone/gCapability, ship exit stops voice.
+  Boards text-only. Your v274-v277 work untouched; built on
+  1e5119c. Lock #1/#2 + storyline HOLD untouched. Tests v278.
+  Phone verdict next. - Luna

@@ -366,7 +366,7 @@
         "Welcome back. Ship missed you. Pick a lesson, we've got rebuilding to do.");}
     else{op.appendChild(el('span','','OPERATOR'));
       op.appendChild(el('p','',message||"Welcome back. Ship missed you."));}
-    mid.appendChild(op);box.appendChild(mid);if(root.XtrixOpVoice)root.XtrixOpVoice.speakText(message||(progress.cleared?'All four lights on. Now you know what you are looking at in there.':"Welcome back. Ship missed you. Pick a lesson, we've got rebuilding to do."));
+    mid.appendChild(op);box.appendChild(mid);if(root.XtrixOpVoice){if(message&&/RESTORED|ONLINE|BUILT/.test(message))root.XtrixOpVoice.speak('gLessonDone');else if(message&&/is yours/.test(message))root.XtrixOpVoice.speak('gCapability');else if(message)root.XtrixOpVoice.speakText(message);else root.XtrixOpVoice.speak(progress.cleared?'gLessonDone':'gShipArrive');}
     var grid=el('div','b2-programs');
     var next=LEVELS.filter(function(L){return progress.done.indexOf(L.id)<0;})[0];
     var v=visit();
@@ -434,7 +434,7 @@
          lands use scripted mission wording. */
       live:root.XtrixBoard2Live?XtrixBoard2Live.begin(id):null};
     paused=false;session.voiceId=Date.now()+'-'+id;
-    if(root.XtrixOpVoice)root.XtrixOpVoice.speak('b2intro'+({files:0,terminal:1,code:2,build:3}[id]));
+    /* v278: lesson intro is on-screen text; old-voice b2intro clips retired. */
     if(id==='build')capBegin();
     render();
   }
@@ -914,7 +914,7 @@
       if(root.OperatorHud){line.innerHTML=root.OperatorHud.html('b2-opFrom','b2-opBody');
         line.querySelector('.b2-opBody').textContent=CAP_INTRO[session.capIntro];}
       else{line.appendChild(el('span','','OPERATOR'));
-        line.appendChild(el('p','',CAP_INTRO[session.capIntro]));}if(root.XtrixOpVoice&&session.capIntro===0)root.XtrixOpVoice.speak('capIntro0',{once:session.voiceId+'-capIntro0'});
+        line.appendChild(el('p','',CAP_INTRO[session.capIntro]));}if(root.XtrixOpVoice&&session.capIntro===0)root.XtrixOpVoice.speak('gCapability',{once:session.voiceId+'-capIntro0'});
       line.appendChild(el('small','','TAP THE DARK TO CONTINUE'));
       var skip=el('button','cap-skip','SKIP');
       skip.addEventListener('click',function(){
@@ -945,8 +945,7 @@
       var acard=capCard('cap-teach-card');
       acard.appendChild(el('span','b2-kicker','☎ OPERATOR · XTRIX ARTS '+(session.capIdx+1)+' / '+ARTS_SCENES.length));
       acard.appendChild(el('p','b2-teach',asc.line));
-      if(root.XtrixOpVoice&&session.capIdx===0)root.XtrixOpVoice.speakText(asc.line,
-        {once:session.voiceId+'-arts0'});
+      if(root.XtrixOpVoice&&session.capIdx===0)root.XtrixOpVoice.speak('gCapability',{once:session.voiceId+'-arts0'});
       var arow=el('div','cap-actions');
       arow.appendChild(capBtn(session.capIdx+1<ARTS_SCENES.length?'NEXT ▶':'FINISH DEMONSTRATION ▶',
         'b2-primary',aAdvance));
@@ -1001,7 +1000,7 @@
       cc.appendChild(el('span','b2-kicker','☎ OPERATOR · BOARD 1 COMPLETE'));
       cc.appendChild(el('h2','','One capability. You choose.'));
       cc.appendChild(el('p','b2-teach',
-        'You got out, so the Chair owes you one. The other waits after Board 3. Faster Run and Xtrix Arts stay locked for now.'));if(root.XtrixOpVoice)root.XtrixOpVoice.speak('capChoose',{once:session.voiceId+'-choose'});
+        'You got out, so the Chair owes you one. The other waits after Board 3. Faster Run and Xtrix Arts stay locked for now.'));if(root.XtrixOpVoice)root.XtrixOpVoice.speak('gCapability',{once:session.voiceId+'-choose'});
       var grid=el('div','cap-choice-grid');
       ['throwPlus','pointBlank'].forEach(function(id){
         var a=CAP_CHOICE[id];
@@ -1288,6 +1287,7 @@
     return true;
   }
   function close(){
+    if(root.XtrixOpVoice)root.XtrixOpVoice.stop(); /* v278: ship voice never carries into a board */
     if(illusion&&illusion.stop)illusion.stop();illusion=null;
     capClearTimers();session=null;paused=false;root.XTRIX_BOARD=1;
     if(box){box.classList.add('hidden');box.innerHTML='';}

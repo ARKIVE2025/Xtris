@@ -3852,3 +3852,20 @@ Not fixed until D.L. confirms.
   storyline HOLD untouched. Markers v274 together (modal.js
   query was stale v270, now v274). Tests v274 scroll.
   Phone verdict pending (SE + S25 Ultra).
+
+## v278 — Single Operator voice, first voice retired (Luna, 20 Dec 2026)
+- D.L.: "There are two voices playing during the game. The 1st
+  voice is still operating." Cause: op-voice kept every older
+  clip callable (elevator elev1-4/gotYou, ship b2intro/capIntro/
+  capChoose/hub text mappings) beside the v254 G voice, and
+  queued lines could carry over.
+- Fix: only current G clips pass op-voice allowed(); every older
+  key/text mapping refused at that door whoever calls it. No
+  queue — a new line stops/replaces the old, generation guard
+  kills a still-fetching clip. Elevator speaks gFloorClear;
+  caught is board text only and stops voice. Ship greeting/
+  lesson/capability speak gShipArrive/gLessonDone/gCapability;
+  lesson intros text. Leaving the ship stops voice, so nothing
+  carries into a board. Boards remain text-only HUD.
+- Lock #1/#2, dev-only Modal, storyline HOLD untouched.
+  Markers v278. Tests v278 single-voice. Phone verdict pending.
