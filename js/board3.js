@@ -683,6 +683,13 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     }
     var key=!run.patched?'start':run.rings?'ring':'patched';
     run.phoneKey=key;
+    /* v277: ringing phone is immediate info - Operator text on
+       capability phone once, not the normal Operator HUD. */
+    if(key==='ring'&&run.phoneTextKey!==key){
+      run.phoneTextKey=key;run.phoneOff=key;
+      if(window.XtrixCapabilityHud&&XtrixCapabilityHud.text)
+        XtrixCapabilityHud.text("There it is. Phone. Go — don't stop to celebrate yet.");
+    }
     if(run.phoneOff===key)u.phone.classList.add('hidden');
     else{
       u.phoneFrom.textContent='OPERATOR · TRACE '+Math.floor(run.trace)+'%';

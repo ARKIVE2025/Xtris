@@ -2997,12 +2997,20 @@
          punch/kick only (whiffs stay silent); kick is the same
          crop pitched down/heavier in settings-sfx.js. */
       /* v256: same beats, HUD text instead of voice. */
-      if(U.rooftop&&e.type==='clear')U.showOp&&U.showOp(U.S.wave>=5?"Last one. Phone's ringing for you. Jump.":"Roof's clear. Run, jump, next one. I've got you.");
+      /* v277: immediate Operator info = text on capability phone;
+         normal beats stay on separate Modal Operator HUD. */
+      var opText=function(t){
+        if(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.text)
+          root.XtrixCapabilityHud.text(t);
+        else if(U.showOp)U.showOp(t);};
+      if(U.rooftop&&e.type==='clear'){
+        if(U.S.wave>=5)opText("Last one. Phone's ringing for you. Jump.");
+        else if(U.showOp)U.showOp("Roof's clear. Run, jump, next one. I've got you.");}
       else if(U.rooftop&&e.type==='ledge')U.showOp&&U.showOp('Grabbed it — good hands. Run it up again.');
-      else if(U.rooftop&&e.type==='phone')U.showOp&&U.showOp("Last one. Phone's ringing for you. Jump.");
+      else if(U.rooftop&&e.type==='phone')opText("Last one. Phone's ringing for you. Jump.");
       else if(U.rooftop&&e.type==='win')U.showOp&&U.showOp("You brought them home. Hear that quiet? That's us winning.");
-      else if(U.board4&&e.type==='agent')U.showOp&&U.showOp("He's in. You can't beat him, hear me? Phone. Only the phone.");
-      else if(U.board4&&e.type==='win')U.showOp&&U.showOp("That's all of them — phone's ringing. Run, I'll hold the line open.");
+      else if(U.board4&&e.type==='agent')opText("He's in. You can't beat him, hear me? Phone. Only the phone.");
+      else if(U.board4&&e.type==='win')opText("That's all of them — phone's ringing. Run, I'll hold the line open.");
       if(/^punch/.test(e.kind||''))sfx('punchHit');
       else if(e.kind==='kick'||e.kind==='jumpKick')sfx('kickHit');
       else if(sounds[e.type])sfx(sounds[e.type]);

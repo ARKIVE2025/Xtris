@@ -548,7 +548,13 @@
       var text=root.JackPhone&&root.JackPhone.lineFor?
         root.JackPhone.lineFor(event,phoneCtx()):null;
       if(!text)return; /* v256: illusion beats text-only */
-      if(urgent){phoneQueue=[text];showPhone();return;}
+      if(urgent){
+        /* v277 immediate info = Operator text on capability phone */
+        phoneQueue=[];phoneHud.classList.add('hidden');phoneT=0;
+        if(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.text)
+          root.XtrixCapabilityHud.text(text);
+        else{phoneQueue=[text];showPhone();}
+        return;}
       if(phoneQueue.length>=2)phoneQueue.shift();
       phoneQueue.push(text);
       if(!phoneT)showPhone();

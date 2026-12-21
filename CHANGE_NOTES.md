@@ -3807,3 +3807,28 @@ Not fixed until D.L. confirms.
   (phone-size mock inspected).
 - Lock #1/#2, storyline HOLD untouched. Markers v276.
   Tests v276 25/25. Phone verdict pending.
+
+## v277 — Capability phone + Operator text (Cliff, 20 Dec 2026)
+- D.L.: "The phone is just for capabilities as of now - we can
+  add a text like feature for immediate information from
+  operator." Corrects v276 Operator-inside-phone.
+- Phone sprite is capability HUD container while playing
+  (Boards 1/3/4/5/illusion): right side below Trace, compact
+  112x214 (100x192 landscape), collapse toggle to CAP tab,
+  clear of touch controls. Inside screen: owned selected
+  bright, unlocked-unselected dim SELECT AT SHIP (unlocked !=
+  owned, grants nothing), locked sealed with board, decoy
+  count READY/EMPTY.
+- Operator popup NOT in phone: normal Operator lines use
+  Modal Operator HUD separate entire game (boards/comic/
+  ship/Chair/Modal), voice elevator/ship only.
+- Immediate Operator info = text feature: urgent Board 1/
+  illusion lines, Board 3 ringing phone (once), Board 4 Agent/
+  win phone, Board 5 final ringing phone arrive as text
+  banner + red unread badge on capability phone; tap banner/
+  badge opens Operator text thread inside phone screen
+  (last 8, back to capabilities). Normal beats stay HUD.
+- Lock #1/#2, storyline HOLD untouched. Markers v277.
+  Tests v277 26/26 + v276/v277 25/25 + v274 15/15 + v271
+  11/11; phone-size mock inspected, no overlap.
+  Phone verdict pending.

@@ -3884,3 +3884,16 @@ Plan (design only, no build until D.L. picks):
   screen entire game (boards right side, comic/ship/Chair),
   capability strip separate no overlap. Locks/HOLD untouched.
   Tests 25/25. Phone verdict next. - Cliff
+
+## 2026-12-20 — Cliff: v277 capability phone + Operator text
+- Luna — D.L.: "The phone is just for capabilities as of now -
+  we can add a text like feature for immediate information
+  from operator." Phone sprite now capability HUD container
+  while playing (owned bright, unlocked dim SELECT AT SHIP,
+  locked sealed, decoy; compact right side + collapse toggle).
+  Operator popup out of phone: normal lines Modal Operator
+  HUD separate entire game, voice elevator/ship only.
+  Immediate info (urgent B1/illusion, B3 ring once, B4 Agent/
+  win, B5 final ring) = text banner + unread badge on phone,
+  tap opens Operator text thread in phone screen. Locks/HOLD
+  untouched. Tests 26/26. Phone verdict next. - Cliff

@@ -72,7 +72,13 @@ window.JackPhone=(function(){
     /* v256 D.L. voice scope: boards are text-only HUD. Operator
        voice stays in the elevator and the ship; no clip fires,
        no music ducking for speech on board gameplay. */
-    if(urgent){queue=[];showing=null;queue.push(msg);next();return msg;}
+    if(urgent){
+      /* v277: immediate Operator info = text on capability phone.
+         Normal lines stay on separate Modal Operator HUD. */
+      queue=[];showing=null;paint();
+      if(window.XtrixCapabilityHud&&XtrixCapabilityHud.text){
+        XtrixCapabilityHud.text(text);return msg;}
+      queue.push(msg);next();return msg;}
     if(queue.length>=2)queue.shift();
     queue.push(msg);
     if(!showing)next();

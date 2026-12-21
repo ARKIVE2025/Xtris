@@ -741,48 +741,87 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
 .df-roof .df-hint{max-width:min(560px,88%);font-size:.68rem;background:rgba(2,10,6,.66)}
 .df-roof .df-health{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.5)}
 
-  /* v275 player capability HUD: bottom-center strip while playing,
-     between MOVE and action controls, clear of Operator HUD, never tappable. */
-  #capHud{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:8;display:flex;gap:4px;pointer-events:none;font-family:var(--mono)}
+  /* v277 capability phone (D.L. sprite): phone is just for
+     capabilities while playing + Operator text alerts. Compact
+     right side below Trace, collapse toggle clear of controls.
+     Operator popup is separate Modal HUD, never in this phone. */
+  #capHud{position:fixed;right:8px;top:52px;z-index:8;width:112px;height:214px;
+    background-image:var(--cap-phone,var(--op-phone));background-size:100% 100%;
+    background-repeat:no-repeat;font-family:var(--mono);
+    filter:drop-shadow(0 10px 24px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(70,255,122,.20));
+    transition:width .18s ease,height .18s ease}
   #capHud.hidden{display:none}
-  .cap-chip{display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 7px;background:rgba(2,10,6,.78);border:1px solid rgba(70,255,122,.35);clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))}
-  .cap-chip b{font-size:.56rem;letter-spacing:.08em;color:#eafff1;white-space:nowrap}
-  .cap-chip small{font-size:.44rem;letter-spacing:.14em;color:var(--muted);white-space:nowrap}
+  .cap-screen{position:absolute;inset:0;box-sizing:border-box;padding:25px 12px 20px;
+    display:flex;flex-direction:column;overflow:hidden}
+  .cap-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:5px}
+  .cap-head b{font-size:.42rem;letter-spacing:.07em;white-space:nowrap;color:var(--green);text-shadow:0 0 8px rgba(70,255,122,.7)}
+  .cap-toggle{flex:0 0 auto;min-width:18px;height:18px;padding:0 4px;background:rgba(2,10,6,.82);
+    border:1px solid rgba(70,255,122,.55);color:#eafff1;font-family:var(--mono);
+    font-size:.52rem;letter-spacing:.08em;cursor:pointer}
+  .cap-chips{display:flex;flex-direction:column;gap:3px;min-height:0}
+  .cap-chip{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:3px 6px;
+    background:rgba(2,10,6,.78);border:1px solid rgba(70,255,122,.35);
+    clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))}
+  .cap-chip b{font-size:.52rem;letter-spacing:.06em;color:#eafff1;white-space:nowrap}
+  .cap-chip small{font-size:.4rem;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
   .cap-owned{border-color:rgba(70,255,122,.85);box-shadow:0 0 10px rgba(70,255,122,.35)}
   .cap-owned small{color:var(--green)}
-  .cap-unlocked{opacity:.62;border-style:dashed;border-color:rgba(255,196,64,.7)}
+  .cap-unlocked{opacity:.72;border-style:dashed;border-color:rgba(255,196,64,.75)}
   .cap-unlocked small{color:#ffc440}
-  .cap-locked{opacity:.34;filter:grayscale(.8)}
+  .cap-locked{opacity:.36;filter:grayscale(.8)}
   .cap-decoy{border-color:rgba(55,224,255,.7)} .cap-decoy small{color:#37e0ff}
   .cap-empty{opacity:.45} .cap-empty small{color:#ff5a5a}
+  #capHud.cap-collapsed{width:48px;height:92px;cursor:pointer}
+  #capHud.cap-collapsed .cap-screen{padding:18px 6px 12px;align-items:center}
+  #capHud.cap-collapsed .cap-head{flex-direction:column}
+  #capHud.cap-collapsed .cap-head b{display:none}
+  #capHud.cap-collapsed .cap-chips,#capHud.cap-collapsed .cap-thread{display:none}
+  #capHud.cap-collapsed .cap-toggle{min-width:34px;height:30px}
+  .cap-badge{position:absolute;top:8px;right:2px;z-index:3;min-width:20px;height:20px;
+    box-sizing:border-box;padding:2px 5px;border-radius:999px;background:#ff3b30;color:#fff;
+    border:1px solid rgba(255,255,255,.75);font-size:.62rem;font-weight:700;text-align:center;
+    cursor:pointer;box-shadow:0 0 12px rgba(255,59,48,.65)}
+  .cap-badge.hidden{display:none}
+  .cap-text-banner{position:absolute;right:calc(100% + 8px);top:18px;z-index:4;width:min(230px,52vw);
+    box-sizing:border-box;padding:8px 10px;text-align:left;cursor:pointer;
+    background:rgba(3,16,10,.94);border:1px solid rgba(70,255,122,.75);color:#f2fff6;
+    font-family:var(--mono);box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 18px rgba(70,255,122,.28);
+    clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+    animation:phonein .2s ease-out}
+  .cap-text-banner.hidden{display:none}
+  .cap-text-banner b{display:block;font-size:.54rem;letter-spacing:.2em;color:var(--green);margin-bottom:3px}
+  .cap-text-banner span{display:block;font-size:.68rem;line-height:1.35}
+  .cap-thread{display:none;min-height:0;flex:1;flex-direction:column}
+  #capHud.cap-thread-open .cap-chips{display:none}
+  #capHud.cap-thread-open .cap-thread{display:flex}
+  .cap-thread-head{display:flex;align-items:center;gap:5px;margin-bottom:5px;color:#eafff1}
+  .cap-thread-head b{font-size:.52rem;letter-spacing:.16em;color:var(--green)}
+  .cap-thread-head small{font-size:.42rem;letter-spacing:.14em;color:var(--muted)}
+  .cap-back{width:20px;height:18px;padding:0;background:rgba(2,10,6,.82);
+    border:1px solid rgba(70,255,122,.55);color:#eafff1;font-family:var(--mono);cursor:pointer}
+  .cap-thread-body{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+  .cap-text{align-self:flex-start;max-width:96%;box-sizing:border-box;padding:5px 7px;
+    background:rgba(18,64,38,.88);border:1px solid rgba(70,255,122,.42);
+    border-radius:9px 9px 9px 2px;color:#f2fff6}
+  .cap-text small{display:block;font-size:.4rem;letter-spacing:.16em;color:var(--green);margin-bottom:2px}
+  .cap-text p{margin:0;font-size:.58rem;line-height:1.35;overflow-wrap:anywhere}
+  .cap-text-empty{opacity:.65}
   @media (orientation:landscape) and (max-height:520px){
-    #capHud{bottom:5px;gap:3px}.cap-chip{padding:2px 5px}.cap-chip b{font-size:.5rem}.cap-chip small{display:none}
-    .cap-unlocked small{display:block;font-size:.4rem}
+    #capHud{right:6px;top:46px;width:100px;height:192px}
+    .cap-screen{padding:22px 10px 17px}
+    .cap-chip{padding:2px 5px}.cap-chip b{font-size:.48rem}.cap-chip small{font-size:.37rem}
+    #capHud.cap-collapsed{width:44px;height:84px}
+    .cap-text-banner{width:min(210px,48vw)}
   }
-  /* v275 Operator HUD (Modal version) on comic + Chair surfaces */
-  #comicBar.op-hud,.b2-operator.op-hud,.cap-line.op-hud{display:flex;gap:9px;align-items:stretch}
+  /* v275/v277 Operator HUD (Modal version) entire game, separate
+     from capability phone: comic + ship/Chair + boards + Modal. */
+  #comicBar.op-hud,.b2-operator.op-hud,.cap-line.op-hud{display:flex;gap:9px;align-items:stretch;
+    background:linear-gradient(135deg,rgba(4,18,12,.92),rgba(2,8,10,.92));
+    border:1px solid rgba(70,255,122,.65);padding:7px 10px 7px 7px;
+    box-shadow:0 0 18px rgba(70,255,122,.28),0 0 34px rgba(55,224,255,.14),0 10px 30px rgba(0,0,0,.6);
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  #comicBar.op-hud{left:14px;right:auto;bottom:12px;width:min(360px,58vw)}
+  #comicBar.op-hud #comicLine{font-size:.82rem;max-width:none}
+  .b2-operator.op-hud,.cap-line.op-hud{width:min(360px,92%);margin:0 auto}
   .b2-opFrom{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:var(--green)}
   .b2-opBody{margin:3px 0 0;font-size:.85rem;line-height:1.4;color:#f2fff6}
-
-  /* v276 Operator phone popup (D.L. sprite): Modal Operator HUD
-     inside the phone screen, entire game. Boards: phone right
-     side below Trace, clear of capability strip + controls. */
-  .op-hud{background-image:var(--op-phone);background-size:100% 100%;background-repeat:no-repeat;
-    border:none!important;clip-path:none!important;box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 22px rgba(70,255,122,.22)!important;
-    flex-direction:column!important;box-sizing:border-box}
-  #phoneHud,.b3-phoneHud,.b2i-phoneHud,.df-opHud{left:auto;right:8px;top:48px;width:132px;height:252px;
-    padding:30px 15px 24px;gap:5px}
-  .op-hud .op-hud-cell{flex:0 0 auto;align-items:center}
-  .op-hud .op-portrait{width:52px;height:52px;border-radius:50%}
-  .op-hud .op-wave{width:72px}
-  .op-hud .op-hud-main{text-align:center;overflow:hidden}
-  #phoneBody,.b3-phoneBody,.b2i-phoneBody,.df-opBody{font-size:.66rem}
-  #comicBar.op-hud{left:auto;right:14px;bottom:12px;width:168px;height:322px;padding:38px 19px 30px}
-  #comicBar.op-hud #comicLine{font-size:.82rem;max-width:none}
-  .b2-operator.op-hud,.cap-line.op-hud{width:158px;height:302px;padding:36px 18px 28px;margin:0 auto}
-  @media (orientation:landscape) and (max-height:520px){
-    #phoneHud,.b3-phoneHud,.b2i-phoneHud,.df-opHud{width:118px;height:226px;padding:27px 13px 21px;top:44px}
-    .op-hud .op-portrait{width:44px;height:44px}
-    #comicBar.op-hud{width:142px;height:272px;padding:32px 16px 25px}
-    .b2-operator.op-hud,.cap-line.op-hud{width:138px;height:264px;padding:31px 15px 24px}
-  }
