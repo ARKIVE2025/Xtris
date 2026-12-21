@@ -1,4 +1,4 @@
-/* XTRIX player capability phone (v277, D.L. Dec 20 2026):
+/* XTRIX player capability phone (v279, D.L. Dec 20 2026):
    "The phone is just for capabilities as of now - we can add
    a text like feature for immediate information from operator."
    D.L.'s phone sprite is the capability HUD container while
@@ -62,16 +62,29 @@
   if(!root.document)return;
   var doc=root.document,phone=null,chipsEl=null,badgeEl=null,bannerEl=null,
       threadEl=null,lastHtml='',collapsed=false,threadOpen=false,bannerTimer=null;
-  var SURFACES=['#phaseIn','#board3','.xtrix-board5','#xtrixDevFight','.b2-illusion'];
+  var SURFACES=['#phaseIn','#board3','#xtrixDevFight','.b2-illusion'];
+  function visible(e){
+    if(!e||e.classList.contains('hidden'))return false;
+    /* offsetParent is null for position:fixed surfaces (Board 4/5
+       fight/roof, Board 3) in Android Chrome - that hid the phone
+       in real gameplay (D.L. Dec 20). Use computed style + rect. */
+    var cs=root.getComputedStyle?root.getComputedStyle(e):null;
+    if(cs&&(cs.display==='none'||cs.visibility==='hidden'))return false;
+    var r=e.getBoundingClientRect&&e.getBoundingClientRect();
+    return !r||(r.width>0&&r.height>0);
+  }
+  function storyOpen(){
+    /* v279 D.L.: no HUD/phone in comic stories. */
+    return !!doc.querySelector('#comicIntro.open,.xtrix-story,.xtrix-board5');
+  }
   function playing(){
-    return SURFACES.some(function(sel){
-      var e=doc.querySelector(sel);
-      return e&&!e.classList.contains('hidden')&&e.offsetParent!==null;});
+    if(storyOpen())return false;
+    return SURFACES.some(function(sel){return visible(doc.querySelector(sel));});
   }
   function decoyCount(){
     var els=doc.querySelectorAll('#objList,.b3-objList,.b2i-objList,.df-acts');
     for(var i=0;i<els.length;i++){
-      if(els[i].offsetParent===null)continue;
+      if(!visible(els[i]))continue;
       var n=parseDecoys(els[i].textContent);
       if(n!=null)return n;
     }

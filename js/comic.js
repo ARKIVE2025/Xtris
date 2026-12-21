@@ -8,15 +8,15 @@
 "use strict";
 window.XtrixComic=(function(){
   var PANELS=[
-    {art:'01-operator',line:"Easy. I am your Operator. I stay outside — and I watch every board you enter."},
-    {art:'02-chair',runner:true,line:"I read the code around you and talk you out. When my phone rings, listen."},
+    {art:'01-operator',line:"Easy. You're not fully in yet."},
+    {art:'02-chair',runner:true,line:"Signal's locking in. Listen to me before it does."},
     {art:'03-manifest',line:"Meridian has the manifest. Names. Locations. People we already freed."},
     {art:'04-four-floors',line:"Four floors down. Keycard. Security. Drive. Then run.",
      hint:"KEYCARD \u2192 HACK 3 TERMINALS \u2192 TAKE THE DRIVE \u2192 RINGING PHONE"},
     {art:'05-search-hack',runner:true,line:"At a glowing spot, hold. Don't tap. Let the bar fill.",
      hint:"HOLD SEARCH / HACK"},
     {art:'06-agent-host',line:"One of them isn't a person anymore. Watch who they're facing."},
-    {art:'07-hide-code',runner:true,line:"Hide. Throw the trace scrambler \u2014 it breaks his lock. CODE shows the system, but Trace rises.",
+    {art:'07-hide-code',runner:true,line:"Hide. Throw a decoy. CODE shows the system \u2014 but Trace rises.",
      hint:"HIDE \u00b7 THROW \u00b7 CODE"},
     {art:'08-phones',line:"Escape phone sends you back up. The ringing phone gets you out."},
     {art:'09-fully-in',runner:true,line:"Don't let him touch you. You're in. Find the keycard.",
@@ -81,14 +81,16 @@ window.XtrixComic=(function(){
     box=document.createElement('div');box.id='comicIntro';
     box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
     box.setAttribute('aria-label','Operator briefing. Tap to continue.');
-    /* v275: Modal Operator HUD (portrait + waveform) here too. */
+    /* v279 D.L.: HUD should not show in comic stories. Comic
+       keeps only its own text bar + SKIP/TAP, no Operator HUD
+       portrait/waveform and no capability phone (capability-hud
+       hides while #comicIntro.open). */
     box.innerHTML='<img alt="" /><div id="comicDots"></div>'+
       '<button type="button" id="comicSkip">SKIP \u25b8\u25b8</button>'+
-      '<div id="comicBar" class="op-hud">'+(window.OperatorHud?OperatorHud.html('','', 'comicFrom','comicLine'):
-        '<div id="comicFrom">OPERATOR</div><div id="comicLine"></div>')+'</div>'+
+      '<div id="comicBar"><div id="comicFrom">\u260e OPERATOR</div>'+
+      '<div id="comicLine"></div><div id="comicHint"></div>'+
+      '<div id="comicLoad"><i></i></div></div>'+
       '<div id="comicTap">TAP \u25b8</div>';
-    var _main=box.querySelector('.op-hud-main')||box.querySelector('#comicBar');
-    _main.insertAdjacentHTML('beforeend','<div id="comicHint"></div><div id="comicLoad"><i></i></div>');
     document.body.appendChild(box);
     img=box.querySelector('img');lineEl=box.querySelector('#comicLine');
     hintEl=box.querySelector('#comicHint');dots=box.querySelector('#comicDots');loadEl=box.querySelector('#comicLoad');

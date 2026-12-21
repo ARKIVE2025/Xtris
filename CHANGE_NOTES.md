@@ -3869,3 +3869,46 @@ Not fixed until D.L. confirms.
   carries into a board. Boards remain text-only HUD.
 - Lock #1/#2, dev-only Modal, storyline HOLD untouched.
   Markers v278. Tests v278 single-voice. Phone verdict pending.
+
+## v279 — Comic clean, Board 1 story restored, phone visible (Cliff, 20 Dec 2026)
+- D.L. screenshot 11:55pm CST: comic Operator full screen,
+  bottom Operator HUD cropped to woman eyes/forehead, no
+  text, no capability phone. "It is not showing. Also, board
+  1 story has been changed. A error has occurred" +
+  "The HUD should not show in the comic stories" +
+  "Luna has been making small changes" + "278v by luna".
+- Base Luna v278 75fbdf9 (single Operator voice, first voice
+  retired; voice/markers/notes only per her entry) preserved.
+  No version mix: this is v279.
+- Comic/story: Operator HUD portrait/waveform removed from
+  #comicBar (v275 put Modal HUD in comic, CSS width
+  min(360px,58vw) cropped it). Comic clean: own text bar,
+  SKIP, TAP, dots, hint/load. Capability phone also hidden
+  while comic/story open (#comicIntro.open/.xtrix-story/
+  Board 5 story overlay). HUD stays gameplay/ship/elevator/
+  Modal as directed.
+- Board 1 story restored to approved original lines:
+  "Easy. You're not fully in yet." / "Signal's locking in.
+  Listen to me before it does." / "Hide. Throw a decoy..."
+  Changed lines ("I am your Operator. I stay outside...",
+  "I read the code around you...", trace-scrambler line)
+  removed. Panels/order/art unchanged.
+- Capability phone not showing root: playing() required
+  offsetParent!==null, null for position:fixed board
+  surfaces in Android Chrome; z-index 8 sat under fight
+  board 9600. Now computed-style+rect visibility, surfaces
+  Board 1/3/4/5-fight/illusion, z 9700, right below Trace.
+- Luna audit (recent, vs notes): v254 G voice (notes: D.L.
+  approved sample G), v256 Luna Operator portrait + boards
+  text-only (notes: D.L. "Let's use Luna"), v257 gritty B
+  (notes: D.L. picked), v258 brown-hair Luna (notes: D.L.
+  "update with new luna"), v260-v270 Modal (D.L. mocks/
+  direction in notes), v274 Modal scroll, v278 single voice
+  (notes: D.L. two voices). Comic line changes predate
+  v224 snapshot, no D.L. approval found in notes for those
+  exact lines - restored above. Portrait itself stays as
+  D.L.-approved Luna in gameplay HUD, just not in comic.
+- RULE (D.L. Dec 20): Luna - no story/HUD/portrait changes
+  without D.L. approval. Small changes included.
+- Lock #1/#2, storyline HOLD untouched. Markers v279.
+  Tests v279 12/12. Phone verdict pending.

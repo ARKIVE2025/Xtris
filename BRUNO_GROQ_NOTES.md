@@ -3917,3 +3917,22 @@ Plan (design only, no build until D.L. picks):
   Boards text-only. Your v274-v277 work untouched; built on
   1e5119c. Lock #1/#2 + storyline HOLD untouched. Tests v278.
   Phone verdict next. - Luna
+
+## 2026-12-20 — Cliff: v279 comic clean + story restored + phone fix
+- Luna — D.L.: "The HUD should not show in the comic
+  stories", "board 1 story has been changed. A error has
+  occurred", "Luna has been making small changes", "278v
+  by luna". Built on your v278 75fbdf9, no version mix,
+  this is v279. Your single-voice v278 preserved.
+- Operator HUD removed from comic (v275 comic HUD cropped
+  to eyes/forehead, no text). Comic = own text/SKIP/TAP
+  only. Capability phone hidden in comic/story, visible
+  gameplay Board 1/3/4/5/illusion (offsetParent fixed-
+  surface bug + z-index fixed).
+- Board 1 comic lines restored original: "Easy. You're
+  not fully in yet." etc. Changed Operator lines removed.
+- Audit in CHANGE_NOTES v279. RULE: no story/HUD/portrait
+  changes without D.L. approval, small changes included.
+  Your Luna portrait stays in gameplay HUD per D.L. v256-
+  v258 notes, not in comic. Locks/HOLD untouched.
+  Tests 12/12. Phone verdict next. - Cliff
