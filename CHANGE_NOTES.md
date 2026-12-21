@@ -3832,3 +3832,23 @@ Not fixed until D.L. confirms.
   Tests v277 26/26 + v276/v277 25/25 + v274 15/15 + v271
   11/11; phone-size mock inspected, no overlap.
   Phone verdict pending.
+
+## v274 — Modal scroll + Board Look before/after visible (Luna, 20 Dec 2026)
+- D.L.: "There is no scroll for modal - Before and after
+  system cannot be seen." Cause: Modal root overflow:hidden,
+  fixed bottom band, loop panel clipped Board Look
+  before/after + thumbs; no scroll area anywhere.
+- Fix js/modal.js: fixed top bar (Operator/title/LOOP/EXIT),
+  everything below in one touch scroll area with SCROLL hint +
+  visible scrollbar, scroll position kept across chip/loop/
+  submit re-renders; cards/bottom fixed heights in scroll
+  flow; loop panel no longer clips; before/after 25dvh with
+  readable captions, thumbs 9.5dvh; selecting BOARD LOOK
+  auto-scrolls before/after into view; portrait scrolls too.
+- Built as held v271 on v270, push approval expired twice;
+  Cliff landed v271-v273 (Board 3) meanwhile, so rebuilt on
+  v273 head a04bd5c as v274. Modal code unchanged v270-v273;
+  Cliff Board 3 work untouched. Dev-only lock, Lock #1/#2,
+  storyline HOLD untouched. Markers v274 together (modal.js
+  query was stale v270, now v274). Tests v274 scroll.
+  Phone verdict pending (SE + S25 Ultra).
