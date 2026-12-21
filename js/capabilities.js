@@ -3,7 +3,7 @@
    of the abilities for completing the board 1" / "User should be
    able to choose").
 
-   HIDE, CODE VISION and basic THROW are starting tools. The two
+   CODE VISION is the only capability given at start (D.L. Dec 21 2026), shown in demonstration and listed STARTING OWNED. HIDE and basic THROW are tools, not capabilities. The two
    new capabilities are THROW+ (the full 4.5s trap, still needs
    150px) and POINT-BLANK (the basic decoy works at any distance,
    pass-by included, but no trap). Completing Board 1 earns ONE,
@@ -38,7 +38,8 @@
      what is coming. Internal id 'flow' is kept for save compat;
      its display name is XTRIX ARTS, the approved fighting style. */
   var ALL=[
-    {id:'throw',no:'LVL 1',name:'THROW',unlock:'YOURS FROM LEVEL 1'},
+    {id:'codeVision',no:'LVL 1',name:'CODE VISION',unlock:'STARTING OWNED'},
+    {id:'throw',no:'TOOL',name:'THROW',unlock:'TOOL · YOURS FROM LEVEL 1'},
     {id:'throwPlus',no:'LVL 2',name:'THROW+',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
     {id:'pointBlank',no:'LVL 3',name:'POINT-BLANK',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
     {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'CHAIR · LEARN AFTER BOARD 3'},
@@ -125,7 +126,7 @@
     var d=devTest(storage),ov=d?d.capability():null;
     var p=ov?clean(Object.assign({v:2},ov)):load(storage),b=boardsOf(boards);
     var missing=POOL.filter(function(id){return !p[id];});
-    return {throwPlus:p.throwPlus,pointBlank:p.pointBlank,faster:p.faster,flow:p.flow,
+    return {codeVision:true,throwPlus:p.throwPlus,pointBlank:p.pointBlank,faster:p.faster,flow:p.flow,
       selected:Object.assign({},p.selected),
       unlocked:{throwPlus:!!(b[1]||b[3]),pointBlank:!!(b[1]||b[3]),
         faster:!!b[3],flow:!!b[4]},

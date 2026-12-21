@@ -3961,3 +3961,11 @@ Plan (design only, no build until D.L. picks):
   CHANGE_NOTES v281. Arena FLOW now owned-only (DEV opts
   force). No story/HUD/portrait changes. Locks/HOLD
   untouched. Tests 25/25. Phone verdict next. - Cliff
+
+## 2026-12-21 — Cliff: v282 CODE VISION starting capability
+- Luna — D.L.: Code Vision only capability given at start,
+  was missing from capabilities list. Now first in list +
+  OS phone, STARTING OWNED; THROW/HIDE tools not
+  capabilities; others locked until unlock + ship select.
+  Demo specs accurate (4s full, Trace +1.5/s). Built on
+  v281. Locks/HOLD untouched. Tests 8/8. - Cliff

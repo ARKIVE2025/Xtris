@@ -134,8 +134,8 @@
     specs:['A DOOR IS POWER','BYPASS 4s+ · TRACE −35','EXIT GRACE 2.8s'],
     line:'Hide. Reach a door and he has to walk past you. You already know this one.'},
    {id:'code',no:'CAPABILITY 02',name:'CODE VISION',status:'THE WORLD, UNDERNEATH',after:'NODES LIT',
-    specs:['ABOUT 4s, FULL CHARGE','TRACE +1.5/s','THE ITEM IS NEVER MARKED'],
-    line:'Code vision. The world underneath, for about four seconds. The item stays hidden.'},
+    specs:['STARTING OWNED','ABOUT 4s, FULL CHARGE','TRACE +1.5/s','THE ITEM IS NEVER MARKED'],
+    line:'Code vision. Yours from the start. The world underneath, for about four seconds. The item stays hidden.'},
    {id:'throw',no:'CAPABILITY 03',name:'THROW',status:'TRACE SCRAMBLER',after:'YOURS FROM LEVEL 1',
     specs:['LEVEL 1 — FROM THE START','2 SCRAMBLERS A FLOOR','A TECHNICAL WEAPON, NOT A NOISE'],
     line:'Throw. Yours from level 1 — two trace scramblers a floor. A technical weapon: it lies to the system about where you are.'},
@@ -752,10 +752,11 @@
       canChoose:false,canClaimBoard3:false,board3Ability:null};
   }
   function capAllRows(st){
-    var owned={throw:true,throwPlus:!!st.throwPlus,
+    var owned={codeVision:true,throw:true,throwPlus:!!st.throwPlus,
       pointBlank:!!st.pointBlank,faster:!!st.faster,flow:!!st.flow};
     var all=(root.XtrixCapabilities&&root.XtrixCapabilities.ALL)||[
-      {id:'throw',no:'LVL 1',name:'THROW',unlock:'YOURS FROM LEVEL 1'},
+      {id:'codeVision',no:'LVL 1',name:'CODE VISION',unlock:'STARTING OWNED'},
+      {id:'throw',no:'TOOL',name:'THROW',unlock:'TOOL · YOURS FROM LEVEL 1'},
       {id:'throwPlus',no:'LVL 2',name:'THROW+',unlock:'CHAIR · BOARD 1 OR 3'},
       {id:'pointBlank',no:'LVL 3',name:'POINT-BLANK',unlock:'CHAIR · BOARD 1 OR 3'},
       {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'CHAIR · LEARN AFTER BOARD 3'},

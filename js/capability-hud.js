@@ -11,6 +11,8 @@
 "use strict";
 (function(root){
   var DEFS=[
+    {id:'codeVision',label:'CODE VISION',icon:'◎',
+     detail:'Starting capability, owned from the start. Full charge about 4s, Trace +1.5/s while on, needs 25 charge to start, recharges 8/s. Shows hosts/system underneath; the item is never marked.'},
     {id:'throw',label:'THROW',icon:'◉',
      detail:'Base tool. 2 decoys a floor, thrown 300px the way you face. Lands: Trace −18, scramble 3.5s, he checks the false signal and you can pass by. Needs 150px from a watching Agent.'},
     {id:'throwPlus',label:'THROW+',icon:'◎',
@@ -25,7 +27,8 @@
     st=st||{};
     return DEFS.map(function(d){
       var base={id:d.id,label:d.label,icon:d.icon,detail:d.detail};
-      if(d.id==='throw'){base.state='owned';base.note='OWNED';return base;}
+      if(d.id==='codeVision'){base.state='owned';base.note='STARTING';return base;}
+      if(d.id==='throw'){base.state='owned';base.note='TOOL';return base;}
       if(st[d.id]){base.state='owned';base.note='OWNED';return base;}
       var selectable=false;
       if(d.id==='throwPlus'||d.id==='pointBlank')
@@ -173,7 +176,7 @@
     if(!playing()){phone.classList.add('hidden');expanded=false;lastKey='';return;}
     phone.classList.remove('hidden');
     var st=root.XtrixCapabilities?root.XtrixCapabilities.status():{};
-    var n=decoyCount(),dots=chipStates(st).slice(1).map(function(c){
+    var n=decoyCount(),dots=chipStates(st).filter(function(c){return c.id!=='throw';}).map(function(c){
       return '<i class="os-dot os-'+c.state+'"></i>';}).join('');
     var key=[expanded,screen,detailId,inbox.unread,inbox.thread.length,n,
       tracePct(),modalUnlocked(),
