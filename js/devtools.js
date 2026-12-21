@@ -41,10 +41,10 @@
     board4:{boards:{1:true,3:true,4:true},chair:['files'],lines:[1,2,3,4]}
   };
   var CAPS={
-    none:{throwPlus:false,pointBlank:false,claimed:{}},
-    throwPlus:{throwPlus:true,pointBlank:false,claimed:{1:'throwPlus'}},
-    pointBlank:{throwPlus:false,pointBlank:true,claimed:{1:'pointBlank'}},
-    both:{throwPlus:true,pointBlank:true,claimed:{1:'throwPlus',3:'pointBlank'}}
+    none:{throwPlus:false,pointBlank:false,faster:false,flow:false,claimed:{},selected:{}},
+    throwPlus:{throwPlus:true,pointBlank:false,faster:false,flow:false,claimed:{1:'throwPlus'},selected:{throwPlus:true}},
+    pointBlank:{throwPlus:false,pointBlank:true,faster:false,flow:false,claimed:{1:'pointBlank'},selected:{pointBlank:true}},
+    both:{throwPlus:true,pointBlank:true,faster:false,flow:false,claimed:{1:'throwPlus',3:'pointBlank'},selected:{throwPlus:true,pointBlank:true}}
   };
   function copy(o){return o==null?o:JSON.parse(JSON.stringify(o));}
   var S={active:false,preset:null,boards:null,chair:null,lines:null,
@@ -92,8 +92,9 @@
     setLines:function(a){if(active())S.lines=(a||[]).slice();},
     capability:function(){return active()&&S.caps?copy(S.caps):null;},
     noteCapability:function(p){if(!active()||!p)return;
-      S.caps={throwPlus:!!p.throwPlus,pointBlank:!!p.pointBlank,flow:!!p.flow,
-        claimed:copy(p.claimed||{})};
+      S.caps={throwPlus:!!p.throwPlus,pointBlank:!!p.pointBlank,
+        faster:!!p.faster,flow:!!p.flow,
+        claimed:copy(p.claimed||{}),selected:copy(p.selected||{})};
       S.capName=S.caps.throwPlus&&S.caps.pointBlank?'both':
         S.caps.throwPlus?'throwPlus':S.caps.pointBlank?'pointBlank':'none';},
     runnerId:function(){return active()?S.runner:null;},

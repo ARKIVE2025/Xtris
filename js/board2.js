@@ -411,7 +411,7 @@
   function start(id){
     var L=level(id);if(!L)return;
     if(id==='build'&&pgLessonPending()&&!devTest()){
-      hub('Xtrix Arts is loaded. One lesson first — Files, Terminal or Code. Then back to gameplay.');
+      hub('Xtrix Arts is yours. One lesson first — Files, Terminal or Code. Then back to gameplay.');
       return;
     }
     var v=visit();
@@ -811,20 +811,19 @@
         session.capReward==='board3'?'claim':'summary';
     }else session.capPhase='teach';
   }
-  /* Demonstration finished: Xtrix Arts loads (claimed here, in the
-     Chair, after Board 4), a lesson is owed, hub shows the choice
-     of Files/Terminal/Code. Finishing the lesson auto-jacks to
-     the rooftop (nextStep). */
+  /* Demonstration finished: Xtrix Arts is UNLOCKED after Board 4
+     but not owned until the player explicitly selects LEARN
+     (D.L. Dec 20: no auto capabilities). Summary shows the LEARN
+     selection; already-owned goes straight to the owed lesson. */
   function artsDemoDone(){
     capClearTimers();
     if(!devTest())try{localStorage.setItem('xtrix-arts-demo','seen');}catch(e){}
     var st=capStatus();
-    if(st.canClaimFlow&&root.XtrixCapabilities)root.XtrixCapabilities.claimFlow();
-    capMarkDone();capSfx('success');
-    if(session&&session.pgFlow){
+    capSfx('success');
+    if(session&&session.pgFlow&&st.flow){capMarkDone();
       pgSetLesson('pending');
       setVisit({choice:null,from:4});
-      hub('Xtrix Arts is loaded. One lesson — Files, Terminal or Code — then we jack straight to the roof.');
+      hub('Xtrix Arts is yours. One lesson — Files, Terminal or Code — then we jack straight to the roof.');
     }else{
       session.capPhase='summary';render();
     }
@@ -862,8 +861,8 @@
       var pick=session.capPick,other=pick==='throwPlus'?'pointBlank':'throwPlus';
       if(session.capReward==='board3')
         devTest().noteCapability({throwPlus:true,pointBlank:true,
-          claimed:{1:other,3:pick}});
-      else{var caps={throwPlus:false,pointBlank:false,claimed:{1:pick}};
+          claimed:{1:other,3:pick},selected:{throwPlus:true,pointBlank:true}});
+      else{var caps={throwPlus:false,pointBlank:false,claimed:{1:pick},selected:{}};caps.selected[pick]=true;
         caps[pick]=true;devTest().noteCapability(caps);}
       ok=true;
     }
@@ -944,7 +943,7 @@
       if(root.XtrixOpVoice&&session.capIdx===0)root.XtrixOpVoice.speakText(asc.line,
         {once:session.voiceId+'-arts0'});
       var arow=el('div','cap-actions');
-      arow.appendChild(capBtn(session.capIdx+1<ARTS_SCENES.length?'NEXT ▶':'LOAD XTRIX ARTS ▶',
+      arow.appendChild(capBtn(session.capIdx+1<ARTS_SCENES.length?'NEXT ▶':'FINISH DEMONSTRATION ▶',
         'b2-primary',aAdvance));
       acard.appendChild(arow);amain.appendChild(acard);
       if(!root.XtrixFlowArt)loadFlowArt().then(function(){
@@ -1022,7 +1021,10 @@
         lb.appendChild(el('span','',lk[1]));
         grid.appendChild(lb);
       });
-      cc.appendChild(grid);main.appendChild(cc);
+      cc.appendChild(grid);
+      var crow=el('div','cap-actions');
+      crow.appendChild(capBtn('NOT NOW — SELECT LATER AT THE SHIP','b2-hintbtn',function(){hub('No capability selected. It stays unlocked — come back to the ship and choose when you are ready.');}));
+      cc.appendChild(crow);main.appendChild(cc);
       return;
     }
     if(phase==='claim'||phase==='confirm'){
@@ -1034,6 +1036,7 @@
           'Board 3 is done. This is the one that waited.'));
         acts.appendChild(capBtn('TAKE '+info.name+' ▶','b2-primary',function(){
           session.capPhase='confirm';render();}));
+        acts.appendChild(capBtn('NOT NOW — SELECT LATER AT THE SHIP','b2-hintbtn',function(){hub('No capability selected. It stays unlocked — come back to the ship and take it when you are ready.');}));
       }else{
         acts.appendChild(capBtn('CONFIRM — '+info.name,'b2-primary',capGrant));
         acts.appendChild(capBtn('BACK','b2-hintbtn',function(){
@@ -1103,7 +1106,7 @@
       sc2.appendChild(el('p','b2-teach',s2.faster?
         'FASTER RUN is yours — faster walk, sprint heat builds slower. He is still faster than your sprint.':
         s2.canClaimFaster?
-        'Board 3 is done. FASTER RUN is loaded: walk faster, sprint heat builds slower. Your sprint never beats him.':
+        'Board 3 is done. FASTER RUN is unlocked — select LEARN below to make it yours. Nothing is auto-provided.':
         'FASTER RUN waits after Board 3 — patch the hotel lines, then learn it here.'));
     }else if(s2.claimed[1]){
       sc2.appendChild(el('h2','',CAP_CHOICE[s2.claimed[1]].name+' is yours.'));
@@ -1117,14 +1120,14 @@
     if(s2.missing.length)sc2.appendChild(el('p','b2-teach',s2.faster?
       'FASTER RUN is yours — faster walk, sprint heat builds slower. He is still faster than your sprint.':
       s2.canClaimFaster?
-      'Board 3 is done. FASTER RUN is loaded: walk faster, sprint heat builds slower. Your sprint never beats him.':
+      'Board 3 is done. FASTER RUN is unlocked — select LEARN below to make it yours. Nothing is auto-provided.':
       'FASTER RUN waits after Board 3 — patch the hotel lines, then learn it here.'));
     /* XTRIX ARTS (v147 FLOW, renamed D.L. Dec 18): earned after
        Board 4, learned here. Parry, break structure, takedown. */
     sc2.appendChild(el('p','b2-teach',s2.flow?
       'XTRIX ARTS is yours — parry the strike, break their structure, take them down. It never works on the Agent.':
       s2.canClaimFlow?
-      'Board 4 is done. XTRIX ARTS is loaded: tap BLOCK as the strike lands to parry, fill their structure, then TAKEDOWN when they break.':
+      'Board 4 is done. XTRIX ARTS is unlocked — select LEARN below to make it yours. Nothing is auto-provided.':
       'XTRIX ARTS waits after Board 4 — hack every line and jack out, then learn it here.'));
     /* All capabilities always show (D.L. Dec 18), locked dim with
        unlock condition, owned marked yours - from the beginning. */
@@ -1143,7 +1146,11 @@
         capSfx('success');render();}}));
     if(s2.canClaimFlow)sa.appendChild(capBtn('LEARN XTRIX ARTS ▶','b2-primary',function(){
       if(root.XtrixCapabilities&&root.XtrixCapabilities.claimFlow()){
-        capSfx('success');render();}}));
+        capSfx('success');capMarkDone();
+        if(session&&session.pgFlow){pgSetLesson('pending');
+          setVisit({choice:null,from:4});
+          hub('Xtrix Arts is yours. One lesson — Files, Terminal or Code — then we jack straight to the roof.');}
+        else render();}}));
     sa.appendChild(capBtn('↺ REPLAY DEMONSTRATION','b2-hintbtn',function(){
       session.capReplay=true;session.capIntro=null;
       session.capIdx=0;session.capPhase='teach';render();}));

@@ -163,10 +163,9 @@
        progress preserved; admin dev-test presets bypass. */
     if(!devActive()&&root.XtrixFreed&&XtrixFreed.requireSignIn&&
        !XtrixFreed.requireSignIn('BOARD 5 — ROOFTOP RESCUE'))return false;
-    /* Legacy save that cleared Board 4 before v191 sequence:
-       Xtrix Arts was earned there, load it, never gate the roof. */
-    if(!devActive()&&root.XtrixCapabilities&&XtrixCapabilities.claimFlow)
-      try{XtrixCapabilities.claimFlow();}catch(e){}
+    /* No auto capability (D.L. Dec 20): Board 4 unlocks XTRIX
+       ARTS, the player selects it at the ship/Chair. Entering
+       Board 5 grants nothing and never gates the roof. */
     var door=chairDoor();
     if(!door||!door.ready)return false;
     var enter=function(){roof(1);};

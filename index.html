@@ -103,10 +103,10 @@
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
 <script defer src="js/save.js?v=235"></script>
-<script defer src="js/capabilities.js?v=220"></script>
+<script defer src="js/capabilities.js?v=274"></script>
 <script defer src="js/firebase-config.js"></script>
 <script defer src="js/freed.js?v=235"></script>
-<script defer src="js/devtools.js?v=273"></script>
+<script defer src="js/devtools.js?v=274"></script>
 <script defer src="js/runner-art.js?v=220"></script>
 <script defer src="js/characters.js?v=220"></script>
 <script defer src="js/runner-sprites.js?v=220"></script>
@@ -118,7 +118,7 @@
 <script defer src="js/cycle-sprites.js?v=252"></script>
 <script defer src="js/op-voice.js?v=254"></script>
 <script defer src="js/operator-hud.js?v=264"></script>
-<script defer src="js/modal.js?v=274"></script>
+<script defer src="js/modal.js?v=270"></script>
 <script defer src="js/phone.js?v=259"></script>
 <script defer src="js/operator-live.js?v=259"></script>
 <script defer src="levels/level1.js?v=220"></script>
@@ -131,7 +131,7 @@
 <script defer src="js/elevator-art.js?v=220"></script>
 <script defer src="js/kling-frames.js?v=251"></script>
 <script defer src="js/move-controller.js?v=220"></script>
-<script defer src="js/game.js?v=252"></script>
+<script defer src="js/game.js?v=274"></script>
 <script defer src="js/controls.js"></script>
 <script defer src="js/gamepad.js?v=228"></script>
 <script defer src="js/pause.js"></script>
@@ -142,16 +142,16 @@
 <script defer src="js/board2-live.js?v=220"></script>
 <script defer src="js/capability-art.js?v=220"></script>
 <script defer src="js/board2-illusion.js?v=259"></script>
-<script defer src="js/board2.js?v=254"></script>
+<script defer src="js/board2.js?v=274"></script>
 <script defer src="js/board3-art.js?v=220"></script>
 <script defer src="js/runner-anim.js?v=220"></script>
 <script defer src="js/board3-grates.js?v=220"></script>
 <script defer src="js/board3-door.js?v=220"></script>
-<script defer src="js/board3.js?v=273"></script>
+<script defer src="js/board3.js?v=274"></script>
 <script defer src="js/story-art.js?v=220"></script>
 <script defer src="js/story.js?v=259"></script>
 <script defer src="js/board5-art.js?v=220"></script>
-<script defer src="js/board5.js?v=254"></script>
+<script defer src="js/board5.js?v=274"></script>
 <script defer src="js/music.js?v=229"></script>
 <script defer src="js/settings-sfx.js?v=259"></script>
 <script defer src="js/graphics-fx.js?v=220"></script>
@@ -291,7 +291,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
 <main class="wrap">
 
   <section id="capladder" style="max-width:1100px;margin:18px auto;padding:0 14px;font-family:'Share Tech Mono',monospace;color:#d6ffe0"><div style="letter-spacing:.3em;color:#46ff7a;font-size:11px">PROGRESSION</div><h2 style="margin:4px 0 14px;font-size:22px;letter-spacing:.12em">CAPABILITIES</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="capcard" data-cap="throw" style="flex:1 1 150px;border:1px solid rgba(70,255,122,.7);background:linear-gradient(180deg,rgba(0,24,12,.8),rgba(0,12,6,.9));padding:14px;opacity:1"><div style="display:flex;justify-content:space-between"><span style="color:#46ff7a;border:1px solid rgba(70,255,122,.5);padding:2px 7px;font-size:11px">LVL 1</span><span class="capstate" style="color:#46ff7a;font-size:11px">✓ YOURS</span></div><div style="font-size:34px;margin:12px 0 6px;color:#46ff7a">◉</div><b style="letter-spacing:.14em">THROW</b><p style="font-size:13px;line-height:1.5;color:#b9e8c8">Trace scrambler. Cuts Trace, breaks his lock.</p><small style="color:#7fb894">RANGE 150px+</small></div><div class="capcard" data-cap="throwPlus" style="flex:1 1 150px;border:1px solid rgba(70,255,122,.35);background:linear-gradient(180deg,rgba(0,24,12,.8),rgba(0,12,6,.9));padding:14px;opacity:0.9"><div style="display:flex;justify-content:space-between"><span style="color:#46ff7a;border:1px solid rgba(70,255,122,.5);padding:2px 7px;font-size:11px">LVL 2</span><span class="capstate" style="color:#ffb340;font-size:11px">🔒 CHAIR</span></div><div style="font-size:34px;margin:12px 0 6px;color:#46ff7a">⬢</div><b style="letter-spacing:.14em">THROW+</b><p style="font-size:13px;line-height:1.5;color:#b9e8c8">Overclocked scrambler. Bigger cut; contact = feedback loop.</p><small style="color:#7fb894">TRACE −28 · LOOP 4.5s</small></div><div class="capcard" data-cap="pointBlank" style="flex:1 1 150px;border:1px solid rgba(70,255,122,.35);background:linear-gradient(180deg,rgba(0,24,12,.8),rgba(0,12,6,.9));padding:14px;opacity:0.9"><div style="display:flex;justify-content:space-between"><span style="color:#46ff7a;border:1px solid rgba(70,255,122,.5);padding:2px 7px;font-size:11px">LVL 3</span><span class="capstate" style="color:#ffb340;font-size:11px">🔒 CHAIR</span></div><div style="font-size:34px;margin:12px 0 6px;color:#46ff7a">◎</div><b style="letter-spacing:.14em">POINT-BLANK</b><p style="font-size:13px;line-height:1.5;color:#b9e8c8">Scrambler at full strength at any distance. Even face to face.</p><small style="color:#7fb894">RANGE ANY</small></div><div class="capcard" data-cap="faster" style="flex:1 1 150px;border:1px solid rgba(70,255,122,.2);background:linear-gradient(180deg,rgba(0,24,12,.8),rgba(0,12,6,.9));padding:14px;opacity:0.65"><div style="display:flex;justify-content:space-between"><span style="color:#46ff7a;border:1px solid rgba(70,255,122,.5);padding:2px 7px;font-size:11px">LVL 4</span><span class="capstate" style="color:#ffb340;font-size:11px">🔒 AFTER BOARD 3</span></div><div style="font-size:34px;margin:12px 0 6px;color:#46ff7a">»</div><b style="letter-spacing:.14em">FASTER RUN</b><p style="font-size:13px;line-height:1.5;color:#b9e8c8">Never faster than him. Faster walk, sprint heat builds slower.</p><small style="color:#7fb894">LEARN IN CHAIR · AFTER BOARD 3</small></div><div class="capcard" data-cap="flow" style="flex:1 1 150px;border:1px dashed rgba(70,255,122,.3);background:linear-gradient(180deg,rgba(0,24,12,.8),rgba(0,12,6,.9));padding:14px;opacity:0.55"><div style="display:flex;justify-content:space-between"><span style="color:#46ff7a;border:1px solid rgba(70,255,122,.5);padding:2px 7px;font-size:11px">LVL 5</span><span class="capstate" style="color:#ffb340;font-size:11px">🔒 AFTER BOARD 4</span></div><div style="font-size:34px;margin:12px 0 6px;color:#46ff7a">?</div><b style="letter-spacing:.14em">XTRIX ARTS</b><p style="font-size:13px;line-height:1.5;color:#b9e8c8">The fighting style. Parry. Break structure. Takedown.</p><small style="color:#7fb894">LEARN IN CHAIR · AFTER BOARD 4</small></div></div></section>
-<script>setInterval(function(){try{if(!window.XtrixCapabilities)return;['throwPlus','pointBlank','flow'].forEach(function(id){var c=document.querySelector('[data-cap="'+id+'"]');if(c&&XtrixCapabilities.has(id)){c.style.opacity='1';c.style.borderColor='rgba(70,255,122,.8)';var st=c.querySelector('.capstate');st.textContent='✓ YOURS';st.style.color='#46ff7a';}});}catch(e){}},1500);</script>
+<script>setInterval(function(){try{if(!window.XtrixCapabilities)return;['throwPlus','pointBlank','faster','flow'].forEach(function(id){var c=document.querySelector('[data-cap="'+id+'"]');if(c&&XtrixCapabilities.has(id)){c.style.opacity='1';c.style.borderColor='rgba(70,255,122,.8)';var st=c.querySelector('.capstate');st.textContent='✓ YOURS';st.style.color='#46ff7a';}});}catch(e){}},1500);</script>
 <!-- ============ HOW TO PLAY ============ -->
   <section id="howto" aria-labelledby="howto-h">
     <div class="sec-head">

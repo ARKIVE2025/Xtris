@@ -7,11 +7,19 @@
    new capabilities are THROW+ (the full 4.5s trap, still needs
    150px) and POINT-BLANK (the basic decoy works at any distance,
    pass-by included, but no trap). Completing Board 1 earns ONE,
-   chosen in the Chair; completing Board 3 earns the other. Both
-   together trap at any distance. FASTER RUN (D.L. Dec 18): plain
-   unlock - learn it in the Chair after Board 3, like XTRIX ARTS
+   chosen in the Chair; completing Board 3 unlocks selecting the
+   other. Both together trap at any distance. FASTER RUN (D.L.
+   Dec 18): learn it in the Chair after Board 3, like XTRIX ARTS
    after Board 4. Sprint never beats the Agent (296 vs his 297):
    walk 198, sprint heat grace 3.0s, heat rate 5.5.
+
+   D.L. Dec 20 2026: "No capabilities are auto provided. Must be
+   selected. User can always go to ship and select a capability
+   based on what is unlocked per board." Unlocked != owned: a
+   board completion only makes a capability selectable at the
+   ship/Chair; ownership requires the player's explicit selection
+   (choose / TAKE+CONFIRM / LEARN tap), recorded in claimed[] for
+   the decoy pool and selected{} for FASTER RUN / XTRIX ARTS.
 
    State is LOCAL to this device, on purpose. The cloud save
    (js/freed.js client merge and the deployed backend sanitizer)
@@ -36,20 +44,29 @@
     {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'CHAIR · LEARN AFTER BOARD 3'},
     {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · LEARN AFTER BOARD 4'}];
   function storageOf(s){return s||root.localStorage;}
-  function fresh(){return {v:1,throwPlus:false,pointBlank:false,faster:false,flow:false,claimed:{}};}
+  function fresh(){return {v:2,throwPlus:false,pointBlank:false,faster:false,flow:false,claimed:{},selected:{}};}
   function clean(d){
     var p=fresh();if(!d||typeof d!=='object')return p;
-    POOL.forEach(function(id){p[id]=d[id]===true;});p.faster=d.faster===true;p.flow=d.flow===true;
+    /* Decoy pool: claimed[board] IS the selection record. Owned
+       without a matching claimed record was never selected (the
+       old migration fabricated THROW+ from Chair 'build' done,
+       and clean() used to legitimize unrecorded ownership) - it
+       is stripped, and stays selectable at the ship. A claimed
+       record is a real selection, so it owns. */
     if(d.claimed&&typeof d.claimed==='object')[1,3].forEach(function(b){
       var id=d.claimed[b]||d.claimed[String(b)];
       if(POOL.indexOf(id)>=0&&p.claimed[1]!==id&&p.claimed[3]!==id){
-        p.claimed[b]=id;p[id]=true; /* a claimed reward is owned */
+        p.claimed[b]=id;p[id]=true;p.selected[id]=true;
       }});
-    /* Owned but unrecorded (hand-edited or partial save) still
-       counts as claimed, in board order - never a second reward. */
-    POOL.forEach(function(id){
-      if(p[id]&&p.claimed[1]!==id&&p.claimed[3]!==id)
-        p.claimed[!p.claimed[1]?1:3]=id;});
+    /* FASTER RUN / XTRIX ARTS: selected{} is the record from
+       v274. A pre-v274 owned flag is ambiguous (LEARN tap vs the
+       old auto-claims) - grandfather it as selected rather than
+       strip a legitimately learned capability. New grants only
+       happen through claimFaster/claimFlow explicit selection. */
+    ['faster','flow'].forEach(function(id){
+      var sel=d.selected&&d.selected[id]===true;
+      if(sel||(d.v!==2&&d[id]===true)){p[id]=true;p.selected[id]=true;}
+    });
     return p;
   }
   function persist(p,storage){
@@ -60,33 +77,34 @@
       /* Legacy key kept in step for any older reader; this file is
          the source of truth once KEY exists. */
       if(p.pointBlank)s.setItem('xtrix-cap-pointblank','1');
+      else if(s.removeItem)s.removeItem('xtrix-cap-pointblank');
     }catch(e){}
     return p;
   }
-  /* First load after the questionnaire: whatever a save already
-     earned is kept and its reward marked claimed, so nobody is
-     taken back and nobody can mint a second copy. The migrated
-     state is written at once, which also freezes it - finishing
-     the Capability chair later can never re-read 'build' done as
-     THROW+ ownership. */
+  /* Legacy migration (no xtrix-capabilities-v1 yet): Chair
+     'build' done is a LESSON record, not a capability selection -
+     it grants nothing (root cause of auto THROW+: build done was
+     read as THROW+ owned+claimed). Only the legacy point-blank
+     key, which was only ever set by owning POINT-BLANK, carries
+     over as a selection. Everything else stays selectable at
+     the ship based on boards completed. */
   function migrate(storage){
-    var s=storageOf(storage),p=fresh(),build=false,pb=false;
-    try{
-      var cp=JSON.parse(s.getItem('xtrix-board2-v1')||'{}');
-      build=!!(cp.done&&cp.done.indexOf('build')>=0);
-      pb=s.getItem('xtrix-cap-pointblank')==='1';
-    }catch(e){}
-    if(build&&pb){p.throwPlus=true;p.pointBlank=true;
-      p.claimed={1:'throwPlus',3:'pointBlank'};}
-    else if(build){p.throwPlus=true;p.claimed={1:'throwPlus'};}
-    else if(pb){p.pointBlank=true;p.claimed={1:'pointBlank'};}
+    var s=storageOf(storage),p=fresh(),pb=false;
+    try{pb=s.getItem('xtrix-cap-pointblank')==='1';}catch(e){}
+    if(pb){p.pointBlank=true;p.claimed={1:'pointBlank'};
+      p.selected={pointBlank:true};}
     return persist(p,storage);
   }
   function load(storage){
     try{
       var raw=storageOf(storage).getItem(KEY);
       if(raw==null)return migrate(storage);
-      return clean(JSON.parse(raw));
+      var parsed=JSON.parse(raw),cleaned=clean(parsed);
+      /* Freeze a strip (unselected ownership removed) so no
+         later reader resurrects it. */
+      if(JSON.stringify(cleaned)!==JSON.stringify(parsed))
+        return persist(cleaned,storage);
+      return cleaned;
     }catch(e){return fresh();}
   }
   function boardsOf(boards){
@@ -105,9 +123,12 @@
     return !storage&&root.XtrixDevTest&&root.XtrixDevTest.active()?root.XtrixDevTest:null;}
   function status(boards,storage){
     var d=devTest(storage),ov=d?d.capability():null;
-    var p=ov?clean(Object.assign({v:1},ov)):load(storage),b=boardsOf(boards);
+    var p=ov?clean(Object.assign({v:2},ov)):load(storage),b=boardsOf(boards);
     var missing=POOL.filter(function(id){return !p[id];});
     return {throwPlus:p.throwPlus,pointBlank:p.pointBlank,faster:p.faster,flow:p.flow,
+      selected:Object.assign({},p.selected),
+      unlocked:{throwPlus:!!(b[1]||b[3]),pointBlank:!!(b[1]||b[3]),
+        faster:!!b[3],flow:!!b[4]},
       canClaimFaster:!!(b[3]&&!p.faster),
       canClaimFlow:!!(b[4]&&!p.flow),
       claimed:{1:p.claimed[1]||null,3:p.claimed[3]||null},
@@ -120,7 +141,7 @@
     var st=status(boards,storage);
     if(!st.canChoose||POOL.indexOf(id)<0)return null;
     var d=devTest(storage),ov=d?d.capability():null;
-    var p=ov?clean(Object.assign({v:1},ov)):load(storage);p[id]=true;p.claimed[1]=id;
+    var p=ov?clean(Object.assign({v:2},ov)):load(storage);p[id]=true;p.claimed[1]=id;p.selected[id]=true;
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
@@ -129,28 +150,28 @@
     if(!st.canClaimBoard3)return null;
     var d=devTest(storage),ov=d?d.capability():null;
     var p=ov?clean(Object.assign({v:1},ov)):load(storage);
-    p[st.board3Ability]=true;p.claimed[3]=st.board3Ability;
+    p[st.board3Ability]=true;p.claimed[3]=st.board3Ability;p.selected[st.board3Ability]=true;
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
-  /* XTRIX ARTS (FLOW, D.L. Dec 17/18): earned after Board 4, learned in the
-     Chair. Separate from the Board1/3 choice pool. */
+  /* XTRIX ARTS (FLOW, D.L. Dec 17/18): unlocked after Board 4,
+     owned only when the player explicitly selects LEARN in the
+     Chair. Never auto-claimed by demo/board entry. */
   function claimFlow(boards,storage){
     var st=status(boards,storage);
     if(!st.canClaimFlow)return null;
     var d=devTest(storage),ov=d?d.capability():null;
-    var p=ov?clean(Object.assign({v:1},ov)):load(storage);p.flow=true;
+    var p=ov?clean(Object.assign({v:2},ov)):load(storage);p.flow=true;p.selected.flow=true;
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
-  /* FASTER RUN (D.L. Dec 18): earned after Board 3, learned in
-     the Chair. Separate from the Board1/3 decoy choice pool, so
-     claiming it never mints or blocks the other decoy. */
+  /* FASTER RUN (D.L. Dec 18): unlocked after Board 3, owned only
+     on explicit LEARN selection in the Chair. */
   function claimFaster(boards,storage){
     var st=status(boards,storage);
     if(!st.canClaimFaster)return null;
     var d=devTest(storage),ov=d?d.capability():null;
-    var p=ov?clean(Object.assign({v:1},ov)):load(storage);p.faster=true;
+    var p=ov?clean(Object.assign({v:2},ov)):load(storage);p.faster=true;p.selected.faster=true;
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }

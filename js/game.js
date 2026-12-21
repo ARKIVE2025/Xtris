@@ -292,8 +292,10 @@
      Chair (D.L., Dec 14 2026): THROW+ (the full 4.5s trap, still
      needs 150px) or POINT-BLANK (any distance, no trap); Board 3
      earns the other. js/capabilities.js owns ownership - the
-     Capability program being done no longer means THROW+.
-     Freed/developer keep their Board 1 trap bypass. Same 2 decoys
+     Capability program being done no longer means THROW+, and
+     Freed/developer status grants no capability (D.L. Dec 20:
+     no auto capabilities, must be selected at the ship).
+     Same 2 decoys
      a floor and facing throw at every tier. */
   function throwUpgraded(){
     /* A developer capability preset is the whole truth for the
@@ -301,9 +303,7 @@
        Freed/isFreed bypass below must not leak into it. */
     var d=devTest(),preset=d?d.capability():null;
     if(preset)return !!preset.throwPlus;
-    var cap=!!(window.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));
-    return cap||freedDev()||
-      !!(window.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed());
+    return !!(window.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));
   }
   function paintThrowBtn(){
     if(!tTBtn)return;

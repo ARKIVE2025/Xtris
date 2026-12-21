@@ -39,14 +39,12 @@
   function devTest(){
     return (root.XtrixDevTest&&root.XtrixDevTest.active())?root.XtrixDevTest:null;}
   /* THROW+ ownership exactly as Board 1 (js/game.js
-     throwUpgraded): earned capability, or Freed/developer
-     bypass; a developer capability preset is whole truth. */
+     throwUpgraded): selected capability only, no Freed/developer
+     bypass (D.L. Dec 20); dev preset is whole truth in tests. */
   function throwUpgraded3(){
     var d=devTest(),preset=d?d.capability():null;
     if(preset)return !!preset.throwPlus;
-    return !!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'))||
-      !!(root.XtrixFreed&&XtrixFreed.developerMode&&XtrixFreed.developerMode())||
-      !!(root.XtrixFreed&&XtrixFreed.isFreed&&XtrixFreed.isFreed());}
+    return !!(root.XtrixCapabilities&&XtrixCapabilities.has('throwPlus'));}
   function linesDone(){
     var d=devTest(),lines=d&&d.lines();
     if(lines)return lines;

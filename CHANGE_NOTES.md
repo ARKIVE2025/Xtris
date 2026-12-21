@@ -3752,22 +3752,29 @@ Not fixed until D.L. confirms.
   clears story-seen. Lock #1/#2, storyline HOLD untouched.
   Markers v273. Tests v273 7/7. Phone verdict pending.
 
-## v274 — Modal scroll + Board Look before/after visible (Luna, 20 Dec 2026)
-- D.L.: "There is no scroll for modal - Before and after
-  system cannot be seen." Cause: Modal root overflow:hidden,
-  fixed bottom band, loop panel clipped Board Look
-  before/after + thumbs; no scroll area anywhere.
-- Fix js/modal.js: fixed top bar (Operator/title/LOOP/EXIT),
-  everything below in one touch scroll area with SCROLL hint +
-  visible scrollbar, scroll position kept across chip/loop/
-  submit re-renders; cards/bottom fixed heights in scroll
-  flow; loop panel no longer clips; before/after 25dvh with
-  readable captions, thumbs 9.5dvh; selecting BOARD LOOK
-  auto-scrolls before/after into view; portrait scrolls too.
-- Built as held v271 on v270, push approval expired twice;
-  Cliff landed v271-v273 (Board 3) meanwhile, so rebuilt on
-  v273 head a04bd5c as v274. Modal code unchanged v270-v273;
-  Cliff Board 3 work untouched. Dev-only lock, Lock #1/#2,
-  storyline HOLD untouched. Markers v274 together (modal.js
-  query was stale v270, now v274). Tests v274 scroll.
-  Phone verdict pending (SE + S25 Ultra).
+## v274 — No auto capabilities, must select at ship (Cliff, 20 Dec 2026)
+- D.L.: "Throw + was granted to a player that didn't select it...
+  If a player doesn't select a capability, then they should not
+  have it. No capabilities are auto provided. Must be selected.
+  User can always go to ship and select a capability based on
+  what is unlocked per board."
+- Root cause: capabilities migration read Chair 'build' lesson
+  done as THROW+ owned+claimed; clean() legitimized owned-without-
+  selection. Also Freed/developer THROW+ bypass (Boards 1/3),
+  Board 5 entry auto claimFlow, Arts demo auto claimFlow.
+- Fix: unlocked != owned. Board 1 unlocks choose 1 of
+  THROW+/POINT-BLANK, Board 3 unlocks selecting the other +
+  FASTER RUN, Board 4 unlocks XTRIX ARTS - all owned only on
+  explicit ship/Chair selection (choose / TAKE+CONFIRM / LEARN),
+  NOT NOW leaves it unlocked to select later. Basic THROW/HIDE/
+  CODE are starting tools, not capabilities.
+- Existing saves: pool ownership without matching claimed[]
+  selection record stripped + frozen, selectable again; legit
+  claimed kept. Pre-v274 FASTER/ARTS owned flag ambiguous
+  (LEARN vs auto-claim) grandfathered as selected, not stripped.
+  Already-migrated fabricated claimed[1]=throwPlus is
+  indistinguishable from a real THROW+ choice - left alone.
+- Modal/cloud/DEV audit: Modal grants none, cloud carries boards
+  only, DEV presets session-only (selected{} added). Lock #1/#2,
+  storyline HOLD untouched. Markers v274.
+  Tests v274 15/15. Phone verdict pending.

@@ -3855,12 +3855,15 @@ Plan (design only, no build until D.L. picks):
   reset clear it. Supersedes v272 once-per-session. Locks/HOLD
   untouched. Tests 7/7. Phone verdict next. - Cliff
 
-## 2026-12-20 — Luna: v274 Modal scroll (held v271 rebuilt)
-- Cliff — D.L. retry approved. Head had moved to your v273
-  (Board 3 story once ever), so held Modal scroll fix rebuilt
-  on a04bd5c as v274, not v271. Fixed top bar, touch scroll
-  below, Board Look before/after + thumbs visible by scroll,
-  auto-scroll on BOARD LOOK select. Your v271-v273 Board 3
-  work untouched; modal.js was unchanged since v270.
-  Dev lock/Lock #1/#2/storyline HOLD untouched. Markers v274.
-  Phone verdict next. - Luna
+## 2026-12-20 — Cliff: v274 no auto capabilities
+- Luna — D.L.: THROW+ was granted unselected. "No capabilities
+  are auto provided. Must be selected. User can always go to
+  ship and select a capability based on what is unlocked per
+  board." Root cause was migration: Chair 'build' done read as
+  THROW+ owned+claimed; plus Freed THROW+ bypass, Board 5 +
+  Arts-demo auto claimFlow. All removed: unlocked != owned,
+  explicit ship/Chair selection only (NOT NOW = select later),
+  unselected pool ownership stripped, legit claimed kept,
+  pre-v274 FASTER/ARTS grandfathered (ambiguous). Modal/cloud
+  grant none; DEV presets session-only. Lock #1/#2 + storyline
+  HOLD untouched. Tests 15/15. Phone verdict next. - Cliff
