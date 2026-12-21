@@ -81,11 +81,14 @@ window.XtrixComic=(function(){
     box=document.createElement('div');box.id='comicIntro';
     box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
     box.setAttribute('aria-label','Operator briefing. Tap to continue.');
+    /* v275: Modal Operator HUD (portrait + waveform) here too. */
     box.innerHTML='<img alt="" /><div id="comicDots"></div>'+
       '<button type="button" id="comicSkip">SKIP \u25b8\u25b8</button>'+
-      '<div id="comicBar"><div id="comicFrom">\u260e OPERATOR</div>'+
-      '<div id="comicLine"></div><div id="comicHint"></div><div id="comicLoad"><i></i></div></div>'+
+      '<div id="comicBar" class="op-hud">'+(window.OperatorHud?OperatorHud.html('','', 'comicFrom','comicLine'):
+        '<div id="comicFrom">OPERATOR</div><div id="comicLine"></div>')+'</div>'+
       '<div id="comicTap">TAP \u25b8</div>';
+    var _main=box.querySelector('.op-hud-main')||box.querySelector('#comicBar');
+    _main.insertAdjacentHTML('beforeend','<div id="comicHint"></div><div id="comicLoad"><i></i></div>');
     document.body.appendChild(box);
     img=box.querySelector('img');lineEl=box.querySelector('#comicLine');
     hintEl=box.querySelector('#comicHint');dots=box.querySelector('#comicDots');loadEl=box.querySelector('#comicLoad');

@@ -3778,3 +3778,20 @@ Not fixed until D.L. confirms.
   only, DEV presets session-only (selected{} added). Lock #1/#2,
   storyline HOLD untouched. Markers v274.
   Tests v274 15/15. Phone verdict pending.
+
+## v275 — Capability HUD + Modal Operator HUD entire game (Cliff, 20 Dec 2026)
+- D.L.: "We need a player capability hud while playing. Also,
+  the operator hud from the modal should be used in entire
+  game. It's an improved version."
+- New js/capability-hud.js: bottom-center strip while playing
+  (Boards 1/3/4/5/illusion, pointer-events none, between MOVE
+  and action controls): owned selected bright, unlocked-
+  unselected dim dashed SELECT AT SHIP (unlocked != owned,
+  grants nothing), locked sealed with board, decoy count/
+  READY/EMPTY from board HUD. Pool member sealed until its
+  choice is actually open.
+- Operator HUD: Modal version (portrait + waveform) already on
+  boards/Modal; now also comic briefing + ship/Chair hub +
+  Capability intro. Voice elevator/ship only, boards text.
+- Lock #1/#2, storyline HOLD untouched. Markers v275.
+  Tests v275 22/22 + v274 15/15 + v271 11/11. Phone verdict pending.

@@ -3867,3 +3867,13 @@ Plan (design only, no build until D.L. picks):
   pre-v274 FASTER/ARTS grandfathered (ambiguous). Modal/cloud
   grant none; DEV presets session-only. Lock #1/#2 + storyline
   HOLD untouched. Tests 15/15. Phone verdict next. - Cliff
+
+## 2026-12-20 — Cliff: v275 capability HUD + Operator HUD everywhere
+- Luna — D.L.: player capability HUD while playing + Modal
+  Operator HUD entire game. New js/capability-hud.js strip
+  bottom-center all boards: owned bright, unlocked-unselected
+  dim SELECT AT SHIP (no auto-grant), locked sealed, decoy
+  count. Comic + ship/Chair hub + Capability intro now use
+  OperatorHud.html like boards/Modal. Voice elevator/ship
+  only. Lock #1/#2 + storyline HOLD untouched. Tests 22/22.
+  Phone verdict next. - Cliff

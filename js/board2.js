@@ -358,11 +358,14 @@
     box.appendChild(topBar('THE SHIP — THE CHAIR','BROADCAST DECK · NOT A BOARD'));
     var mid=el('div','b2-hub-mid');
     mid.appendChild(lightRow());
-    var op=el('div','b2-operator');
-    op.appendChild(el('span','','☎ OPERATOR'));
-    op.appendChild(el('p','',message||(progress.cleared?
-      'All four lights on. Now you know what you are looking at in there.':
-      "Welcome back. Ship missed you. Pick a lesson, we've got rebuilding to do.")));
+    var op=el('div','b2-operator op-hud');
+    /* v275: Modal Operator HUD on the ship/Chair too. */
+    if(root.OperatorHud){op.innerHTML=root.OperatorHud.html('b2-opFrom','b2-opBody');
+      op.querySelector('.b2-opBody').textContent=message||(progress.cleared?
+        'All four lights on. Now you know what you are looking at in there.':
+        "Welcome back. Ship missed you. Pick a lesson, we've got rebuilding to do.");}
+    else{op.appendChild(el('span','','OPERATOR'));
+      op.appendChild(el('p','',message||"Welcome back. Ship missed you."));}
     mid.appendChild(op);box.appendChild(mid);if(root.XtrixOpVoice)root.XtrixOpVoice.speakText(message||(progress.cleared?'All four lights on. Now you know what you are looking at in there.':"Welcome back. Ship missed you. Pick a lesson, we've got rebuilding to do."));
     var grid=el('div','b2-programs');
     var next=LEVELS.filter(function(L){return progress.done.indexOf(L.id)<0;})[0];
@@ -907,9 +910,11 @@
         render();
       });
       box.appendChild(intro);
-      var line=el('div','cap-line');
-      line.appendChild(el('span','','☎ OPERATOR'));
-      line.appendChild(el('p','',CAP_INTRO[session.capIntro]));if(root.XtrixOpVoice&&session.capIntro===0)root.XtrixOpVoice.speak('capIntro0',{once:session.voiceId+'-capIntro0'});
+      var line=el('div','cap-line op-hud');
+      if(root.OperatorHud){line.innerHTML=root.OperatorHud.html('b2-opFrom','b2-opBody');
+        line.querySelector('.b2-opBody').textContent=CAP_INTRO[session.capIntro];}
+      else{line.appendChild(el('span','','OPERATOR'));
+        line.appendChild(el('p','',CAP_INTRO[session.capIntro]));}if(root.XtrixOpVoice&&session.capIntro===0)root.XtrixOpVoice.speak('capIntro0',{once:session.voiceId+'-capIntro0'});
       line.appendChild(el('small','','TAP THE DARK TO CONTINUE'));
       var skip=el('button','cap-skip','SKIP');
       skip.addEventListener('click',function(){
