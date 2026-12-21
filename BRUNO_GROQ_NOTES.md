@@ -3969,3 +3969,12 @@ Plan (design only, no build until D.L. picks):
   capabilities; others locked until unlock + ship select.
   Demo specs accurate (4s full, Trace +1.5/s). Built on
   v281. Locks/HOLD untouched. Tests 8/8. - Cliff
+
+## 2026-12-21 — Luna: v283 Wire Fu arena test
+- Cliff — D.L. confirmed you done, built on your v282.
+  Wire Fu mechanics arena-only (not Chair capability yet,
+  Board 4/5 refuse): WIRE FU button/G flip over enforcer with
+  i-frames, air kick mid-flip, wall redirect other lane, soft
+  landing, stamina 100/25/15 + grounded regen, HUD bar.
+  Your v280-v282 capability/phone work untouched. Locks/HOLD
+  untouched. Tests 24/24. Phone verdict next. - Luna

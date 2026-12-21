@@ -3973,3 +3973,21 @@ Not fixed until D.L. confirms.
   Lock #1/#2 + storyline HOLD untouched. Markers v281.
   Tests v281 25/25, v274 15/15, v271 11/11.
   Phone verdict pending.
+
+## v283 — Wire Fu arena test mechanic (Luna, 21 Dec 2026)
+- D.L.: Matrix unorthodox fight movements = wire fu; build the
+  mechanics in the test arena first. Cliff done/sync confirmed,
+  built on v282 350ad21, no version mix.
+- ARENA ONLY, not a Chair capability yet; Board 4/5 refuse it.
+  WIRE FU button (right cluster) / G key: flip dodge over the
+  enforcer, i-frames through the pass, soft landing no lag.
+  PUNCH/KICK mid-flip = air kick connecting through the pass.
+  Flip into an arena wall = redirect back across, other lane.
+- Stamina 100: flip 25, wall redirect 15, regen 18/s grounded
+  after .8s; exhausted = plain banner tell. Cyan stamina bar
+  in arena HUD. Existing jump pose, no new art yet.
+- Lock #1/#2, dev-only Modal, storyline HOLD untouched.
+  Markers v283 (index/SW/dev-fight lazy queries).
+  Tests v283-wire-fu 24/24. Older suites fail stale markers /
+  pre-existing dev-fight harness setTimeout only.
+  Phone verdict pending: flip feel, air-kick timing, wall lane.
