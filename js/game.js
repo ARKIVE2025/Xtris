@@ -368,9 +368,7 @@
         !(window.JackSave&&JackSave.isUnlocked&&JackSave.isUnlocked(2)),
       /* a Freed ride lasts as long as the writing does; submit/skip ends it */
       dur:devRide?86400:(kind==='elevator'?3.0:1.2)};
-    /* v278: elevator speaks current G voice only; caught is board
-       text only, and any voice still playing stops here. */
-    if(window.XtrixOpVoice){if(kind==='elevator')XtrixOpVoice.speak('gFloorClear');else XtrixOpVoice.stop();}
+    if(window.XtrixOpVoice)XtrixOpVoice.speak(kind==='caught'?'gotYou':'elev'+LV.id,{urgent:kind==='caught'});
     P.searching=false;P.moving=false;searchWrap.classList.add('hidden');
     if(typeof clearInput==='function')clearInput();
     if(devRide){
@@ -1614,7 +1612,7 @@
   }
   function gameLoop(ts){
     if(!gameRunning)return;
-    if(rotateBlocking()||(window.JackPause&&JackPause.paused)){lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
+    if(rotateBlocking()||(window.JackPause&&JackPause.paused)||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
     var dt=Math.max(0,Math.min(0.05,(ts-lastT)/1000||0.016));lastT=ts;
     updateGame(dt);
     if(gameRunning)renderGame(elapsed);

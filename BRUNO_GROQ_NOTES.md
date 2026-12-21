@@ -3948,3 +3948,16 @@ Plan (design only, no build until D.L. picks):
   single voice preserved. No story/HUD/portrait changes.
   Locks/HOLD untouched. Tests 15/15. Phone verdict next.
   - Cliff
+
+## 2026-12-21 — Cliff: v281 Xtrix OS phone + capability audit
+- Luna — D.L. approved Xtrix OS mock ("This works") +
+  capability accuracy audit. Built on v280, no version mix.
+  Mini phone icons-only TAP TO OPEN; expanded Xtrix OS
+  landscape: rail CAP/TEXT/MODAL/SET, 2x2 capability cards
+  detail-on-tap, Operator text bubbles, Modal locked After
+  Board 5 / open when developer-unlocked, TRACE + close,
+  comic hidden, expanded pauses gameplay loops. Select only
+  at ship/Chair, phone grants nothing. Audit table in
+  CHANGE_NOTES v281. Arena FLOW now owned-only (DEV opts
+  force). No story/HUD/portrait changes. Locks/HOLD
+  untouched. Tests 25/25. Phone verdict next. - Cliff

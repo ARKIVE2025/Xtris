@@ -1,38 +1,41 @@
-/* XTRIX player capability phone (v280 landscape, D.L. Dec 21 2026):
-   "The phone is just for capabilities as of now - we can add
-   a text like feature for immediate information from operator."
-   D.L.'s phone sprite is the capability HUD container while
-   playing: owned selected capabilities bright, unlocked-but-
-   unselected dim with SELECT AT SHIP (unlocked != owned, v274 -
-   nothing here grants anything), locked sealed with its board,
-   decoy count/state. Compact with a collapse toggle so it never
-   sits on the touch controls. The Operator popup is NOT in the
-   phone: normal Operator lines use the Modal Operator HUD
-   separate, entire game. Immediate/urgent Operator information
-   arrives as a text-message banner + badge on this phone; tap
-   opens the Operator text thread inside the phone screen.
-   Voice stays elevator + ship only. */
+/* XTRIX OS phone (v281, D.L. Dec 21 2026 approved mock):
+   mini landscape phone while playing (icons only, TAP TO OPEN),
+   tap expands to Xtrix OS inside the landscape phone: left rail
+   CAP / TEXT (badge) / MODAL / SET thumb targets, capabilities
+   2x2 big cards (name + state, detail on tap), Operator text big
+   bubbles (immediate info only), Modal locked After Board 5 /
+   OPEN MODAL when developer-unlocked, top XTRIX OS + TRACE +
+   close. Comic/story hidden. Expanded pauses gameplay loops
+   (isOpen checks). Capabilities are selected ONLY at the ship/
+   Chair (v274 unlocked != owned) - this phone grants nothing. */
 "use strict";
 (function(root){
   var DEFS=[
-    {id:'throw',label:'THROW',icon:'◉'},
-    {id:'throwPlus',label:'THROW+',icon:'◎'},
-    {id:'pointBlank',label:'POINT-BLANK',icon:'✦'},
-    {id:'faster',label:'FASTER RUN',icon:'»'},
-    {id:'flow',label:'XTRIX ARTS',icon:'☯'}];
+    {id:'throw',label:'THROW',icon:'◉',
+     detail:'Base tool. 2 decoys a floor, thrown 300px the way you face. Lands: Trace −18, scramble 3.5s, he checks the false signal and you can pass by. Needs 150px from a watching Agent.'},
+    {id:'throwPlus',label:'THROW+',icon:'◎',
+     detail:'Unlock: Board 1 (choose 1) or Board 3 (the other). Select at ship/Chair. Effect: Trace −28, scramble 4.5s, contact traps him 4.5s. Still needs 150px alone; with POINT-BLANK traps at any distance.'},
+    {id:'pointBlank',label:'POINT-BLANK',icon:'✦',
+     detail:'Unlock: Board 1 (choose 1) or Board 3 (the other). Select at ship/Chair. Effect: decoy works at any distance, pass-by included. No trap alone; with THROW+ traps at any distance.'},
+    {id:'faster',label:'FASTER',icon:'»',
+     detail:'FASTER RUN. Unlock: Board 3. Select LEARN at ship/Chair. Effect: walk 198 (was 182), sprint heat grace 3.0s (was 1.5s), heat rate 5.5 (was 8.5). Sprint stays 296, Agent chase 297.'},
+    {id:'flow',label:'XTRIX ARTS',icon:'☯',
+     detail:'Unlock: Board 4. Select LEARN at ship/Chair. Effect: FLOW fighting on Boards 4/5 - parry, structure break, takedown. Never works on the Agent.'}];
   function chipStates(st){
     st=st||{};
     return DEFS.map(function(d){
-      if(d.id==='throw')return {id:d.id,label:d.label,icon:d.icon,state:'owned',note:'BASE'};
-      if(st[d.id])return {id:d.id,label:d.label,icon:d.icon,state:'owned',note:'SELECTED'};
+      var base={id:d.id,label:d.label,icon:d.icon,detail:d.detail};
+      if(d.id==='throw'){base.state='owned';base.note='OWNED';return base;}
+      if(st[d.id]){base.state='owned';base.note='OWNED';return base;}
       var selectable=false;
       if(d.id==='throwPlus'||d.id==='pointBlank')
         selectable=!!(st.canChoose||(st.canClaimBoard3&&st.board3Ability===d.id));
       else selectable=!!(st.unlocked&&st.unlocked[d.id]);
-      if(selectable)return {id:d.id,label:d.label,icon:d.icon,state:'unlocked',note:'SELECT AT SHIP'};
-      var board=(d.id==='faster')?'BOARD 3':(d.id==='flow')?'BOARD 4':
-        (st.boards&&st.boards[1])?'BOARD 3':'BOARD 1';
-      return {id:d.id,label:d.label,icon:d.icon,state:'locked',note:board};
+      if(selectable){base.state='unlocked';base.note='SHIP';return base;}
+      base.state='locked';
+      base.note=(d.id==='faster')?'LOCKED · B3':(d.id==='flow')?'LOCKED · B4':
+        (st.boards&&st.boards[1])?'LOCKED · B3':'LOCKED · B1';
+      return base;
     });
   }
   function parseDecoys(text){
@@ -47,34 +50,31 @@
     inbox.thread.push(msg);
     if(inbox.thread.length>8)inbox.thread.splice(0,inbox.thread.length-8);
     inbox.unread++;inbox.banner=msg;
-    if(root.document)paintText();
+    if(root.document)paint();
     return msg;
   }
+  var expanded=false,screen='cap',detailId=null;
   function openThread(){
-    inbox.unread=0;inbox.banner=null;
-    if(root.document){setCollapsed(false);setThreadOpen(true);paintText();}
+    inbox.unread=0;inbox.banner=null;expanded=true;screen='text';
+    if(root.document)paint();
   }
   var api={DEFS:DEFS,chipStates:chipStates,parseDecoys:parseDecoys,
     text:receiveText,openThread:openThread,
+    isOpen:function(){return expanded;},
     inbox:function(){return {thread:inbox.thread.slice(),unread:inbox.unread,banner:inbox.banner};}};
   root.XtrixCapabilityHud=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
-  var doc=root.document,phone=null,chipsEl=null,badgeEl=null,bannerEl=null,
-      threadEl=null,lastHtml='',collapsed=false,threadOpen=false,bannerTimer=null;
+  var doc=root.document,phone=null,lastKey='';
   var SURFACES=['#phaseIn','#board3','#xtrixDevFight','.b2-illusion'];
   function visible(e){
     if(!e||e.classList.contains('hidden'))return false;
-    /* offsetParent is null for position:fixed surfaces (Board 4/5
-       fight/roof, Board 3) in Android Chrome - that hid the phone
-       in real gameplay (D.L. Dec 20). Use computed style + rect. */
     var cs=root.getComputedStyle?root.getComputedStyle(e):null;
     if(cs&&(cs.display==='none'||cs.visibility==='hidden'))return false;
     var r=e.getBoundingClientRect&&e.getBoundingClientRect();
     return !r||(r.width>0&&r.height>0);
   }
   function storyOpen(){
-    /* v279 D.L.: no HUD/phone in comic stories. */
     return !!doc.querySelector('#comicIntro.open,.xtrix-story,.xtrix-board5');
   }
   function playing(){
@@ -90,92 +90,115 @@
     }
     return null;
   }
+  function tracePct(){
+    var els=doc.querySelectorAll('#tracePct,.b3-tracePct,.df-trace');
+    for(var i=0;i<els.length;i++){
+      if(!visible(els[i]))continue;
+      var m=String(els[i].textContent).match(/(\d+)\s*%/);
+      if(m)return m[1]+'%';
+    }
+    return '--%';
+  }
+  function modalUnlocked(){
+    try{return !!(root.XtrixModal&&root.XtrixModal.canOpen&&root.XtrixModal.canOpen());}
+    catch(e){return false;}
+  }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function setCollapsed(v){
-    collapsed=!!v;
-    if(phone)phone.classList.toggle('cap-collapsed',collapsed);
-    var t=phone&&phone.querySelector('.cap-toggle');
-    if(t){t.textContent=collapsed?'CAP':'–';
-      t.setAttribute('aria-label',collapsed?'Show capabilities':'Hide capabilities');}
-  }
-  function setThreadOpen(v){
-    threadOpen=!!v;
-    if(phone)phone.classList.toggle('cap-thread-open',threadOpen);
-  }
-  function paintText(){
-    if(!phone)return;
-    if(badgeEl){
-      badgeEl.textContent=inbox.unread>9?'9+':String(inbox.unread);
-      badgeEl.classList.toggle('hidden',!inbox.unread);
-    }
-    if(bannerEl){
-      if(inbox.banner&&!threadOpen){
-        bannerEl.innerHTML='<b>OPERATOR · TEXT</b><span>'+esc(inbox.banner.text)+'</span>';
-        bannerEl.classList.remove('hidden');
-        if(bannerTimer)clearTimeout(bannerTimer);
-        bannerTimer=setTimeout(function(){
-          inbox.banner=null;
-          if(bannerEl)bannerEl.classList.add('hidden');
-        },5200);
-      }else bannerEl.classList.add('hidden');
-    }
-    if(threadEl){
-      threadEl.innerHTML='<div class="cap-thread-head"><button type="button" class="cap-back" aria-label="Back to capabilities">‹</button><b>OPERATOR</b><small>TEXT</small></div>'+
-        '<div class="cap-thread-body">'+(inbox.thread.length?
-          inbox.thread.map(function(m){
-            return '<div class="cap-text"><small>'+esc(m.from)+'</small><p>'+esc(m.text)+'</p></div>';
-          }).join(''):'<div class="cap-text cap-text-empty"><p>No texts yet.</p></div>')+
-        '</div>';
-      var back=threadEl.querySelector('.cap-back');
-      if(back)back.addEventListener('click',function(e){
-        e.stopPropagation();setThreadOpen(false);paintText();});
-      var body=threadEl.querySelector('.cap-thread-body');
-      if(body)body.scrollTop=body.scrollHeight;
-    }
-  }
   function build(){
     phone=doc.createElement('div');phone.id='capHud';
-    phone.className='cap-phone';
-    phone.setAttribute('aria-label','Capability phone');
-    phone.innerHTML=
-      '<button type="button" class="cap-text-banner hidden" aria-label="Open Operator text"></button>'+
-      '<div class="cap-screen">'+
-        '<div class="cap-head"><b>CAPABILITIES</b>'+
-        '<button type="button" class="cap-toggle" aria-label="Hide capabilities">–</button></div>'+
-        '<div class="cap-chips"></div>'+
-        '<div class="cap-thread"></div>'+
-      '</div>'+
-      '<span class="cap-badge hidden">0</span>';
+    phone.className='cap-phone os-mini';
+    phone.setAttribute('aria-label','Xtrix OS phone');
     doc.body.appendChild(phone);
-    chipsEl=phone.querySelector('.cap-chips');
-    badgeEl=phone.querySelector('.cap-badge');
-    bannerEl=phone.querySelector('.cap-text-banner');
-    threadEl=phone.querySelector('.cap-thread');
-    phone.querySelector('.cap-toggle').addEventListener('click',function(e){
-      e.stopPropagation();setCollapsed(!collapsed);});
-    bannerEl.addEventListener('click',function(e){
-      e.stopPropagation();openThread();});
-    badgeEl.addEventListener('click',function(e){
-      e.stopPropagation();openThread();});
-    phone.addEventListener('click',function(){
-      if(collapsed)setCollapsed(false);});
-    paintText();
+    phone.addEventListener('click',function(e){
+      var t=e.target.closest?e.target.closest('[data-os]'):null;
+      if(!expanded){expanded=true;paint();return;}
+      if(!t)return;
+      var act=t.getAttribute('data-os');
+      if(act==='close'){expanded=false;detailId=null;}
+      else if(act==='cap'||act==='text'||act==='modal'){screen=act;detailId=null;
+        if(act==='text'){inbox.unread=0;inbox.banner=null;}}
+      else if(act==='set'){expanded=false;paint();
+        var b=doc.getElementById('xtrixSettingsBtn');if(b)b.click();return;}
+      else if(act==='card'){detailId=t.getAttribute('data-id');}
+      else if(act==='back'){detailId=null;}
+      else if(act==='openmodal'){expanded=false;paint();
+        if(root.XtrixModal)root.XtrixModal.open();return;}
+      paint();
+    });
   }
-  function render(){
+  function rail(){
+    function btn(id,icon,label,badge){
+      return '<button type="button" class="os-rail-btn'+(screen===id?' os-on':'')+
+        '" data-os="'+id+'"><span class="os-rail-icon">'+icon+'</span>'+label+
+        (badge?'<span class="os-badge">'+badge+'</span>':'')+'</button>';
+    }
+    return '<nav class="os-rail">'+btn('cap','▣','CAP')+
+      btn('text','✉','TEXT',inbox.unread?String(Math.min(9,inbox.unread)):'')+
+      btn('modal','⬡','MODAL')+btn('set','⚙','SET')+'</nav>';
+  }
+  function capScreen(st,n){
+    var cards=chipStates(st).filter(function(c){return c.id!=='throw';});
+    if(detailId){
+      var c=chipStates(st).filter(function(x){return x.id===detailId;})[0];
+      if(c)return '<div class="os-detail"><b>'+esc(c.label)+'</b>'+
+        '<span class="os-pill os-'+c.state+'">'+esc(c.note)+'</span>'+
+        '<p>'+esc(c.detail)+'</p>'+
+        (c.state==='unlocked'?'<p class="os-ship">Select at the ship.</p>':'')+
+        '<button type="button" class="os-big-btn" data-os="back">BACK</button></div>';
+    }
+    return '<div class="os-cards">'+cards.map(function(c){
+      return '<button type="button" class="os-card os-'+c.state+'" data-os="card" data-id="'+c.id+'">'+
+        '<b>'+esc(c.label)+'</b><span class="os-pill os-'+c.state+'">'+esc(c.note)+'</span></button>';
+    }).join('')+'</div>'+
+    '<div class="os-foot">THROW base · DECOY ×'+(n==null?'–':n)+
+    (n!=null?(n>0?' READY':' EMPTY'):'')+' · tap a card for detail</div>';
+  }
+  function textScreen(){
+    return '<div class="os-thread">'+(inbox.thread.length?
+      inbox.thread.map(function(m){
+        return '<div class="os-bubble">'+esc(m.text)+'</div>';}).join(''):
+      '<div class="os-bubble os-dim">No texts yet.</div>')+'</div>'+
+      '<button type="button" class="os-big-btn" data-os="cap">BACK TO CAPABILITIES</button>';
+  }
+  function modalScreen(){
+    return modalUnlocked()?
+      '<div class="os-modal"><b>MODAL</b><p>Developer access open.</p>'+
+      '<button type="button" class="os-big-btn" data-os="openmodal">OPEN MODAL →</button></div>':
+      '<div class="os-modal"><b>MODAL</b><p>LOCKED — After Board 5</p>'+
+      '<p class="os-dim">Developer access opens it.</p></div>';
+  }
+  function paint(){
     if(!phone)build();
-    if(!playing()){phone.classList.add('hidden');lastHtml='';return;}
-    var st=root.XtrixCapabilities?root.XtrixCapabilities.status():{};
-    var chips=chipStates(st).map(function(c){
-      return '<span class="cap-chip cap-'+c.state+'" title="'+c.label+' — '+c.note+'">'+
-        '<b>'+c.icon+' '+c.label+'</b><small>'+c.note+'</small></span>';}).join('');
-    var n=decoyCount();
-    if(n!=null)chips+='<span class="cap-chip cap-decoy'+(n<=0?' cap-empty':'')+'">'+
-      '<b>◉ DECOY ×'+n+'</b><small>'+(n>0?'READY':'EMPTY')+'</small></span>';
-    if(chips!==lastHtml){chipsEl.innerHTML=chips;lastHtml=chips;}
+    if(!playing()){phone.classList.add('hidden');expanded=false;lastKey='';return;}
     phone.classList.remove('hidden');
+    var st=root.XtrixCapabilities?root.XtrixCapabilities.status():{};
+    var n=decoyCount(),dots=chipStates(st).slice(1).map(function(c){
+      return '<i class="os-dot os-'+c.state+'"></i>';}).join('');
+    var key=[expanded,screen,detailId,inbox.unread,inbox.thread.length,n,
+      tracePct(),modalUnlocked(),
+      chipStates(st).map(function(c){return c.state;}).join(',')].join('|');
+    if(key===lastKey)return;lastKey=key;
+    phone.className='cap-phone '+(expanded?'os-open':'os-mini');
+    if(!expanded){
+      phone.innerHTML='<div class="os-screen os-mini-screen">'+
+        '<div class="os-mini-top"><b>XTRIX OS</b>'+
+        (inbox.unread?'<span class="os-badge">'+Math.min(9,inbox.unread)+'</span>':'')+'</div>'+
+        '<div class="os-mini-cap">CAP '+dots+'</div>'+
+        '<div class="os-mini-tap">TAP TO OPEN</div></div>';
+      return;
+    }
+    phone.innerHTML='<div class="os-screen">'+
+      '<header class="os-top"><b>XTRIX OS</b><span>TRACE '+tracePct()+'</span>'+
+      '<button type="button" class="os-close" data-os="close" aria-label="Close Xtrix OS">×</button></header>'+
+      '<div class="os-body">'+rail()+'<main class="os-main">'+
+      (screen==='text'?textScreen():screen==='modal'?modalScreen():capScreen(st,n))+
+      '</main></div></div>';
+    var th=phone.querySelector('.os-thread');
+    if(th)th.scrollTop=th.scrollHeight;
   }
-  function start(){render();setInterval(render,400);}
+  function render(){paint();}
+  function start(){paint();setInterval(paint,400);}
   if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',start);
   else start();
   api.render=render;

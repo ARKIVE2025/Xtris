@@ -3934,3 +3934,42 @@ Not fixed until D.L. confirms.
   untouched. Markers v280. Tests v280 15/15, v274 15/15,
   v271 11/11 (v277 suite stale marker/sprite asserts only).
   Phone verdict pending.
+
+## v281 — Xtrix OS phone + capability accuracy audit (Cliff, 21 Dec 2026)
+- D.L. Dec 21 12:34 a.m. CST approved Xtrix OS mock ("This
+  works") + "lets make sure capabilities system is accurate".
+  Base v280 584db95, no version mix.
+- Phone: mini landscape while playing (XTRIX OS, CAP dots,
+  text badge, TAP TO OPEN, icons only); tap expands Xtrix OS
+  landscape phone: left rail CAP/TEXT badge/MODAL/SET thumb
+  targets, capabilities 2x2 big cards name+state, detail on
+  tap, Operator text big bubbles immediate only, Modal LOCKED
+  After Board 5 / OPEN MODAL when developer-unlocked, top
+  XTRIX OS + TRACE + close. Comic/story hidden. Expanded
+  pauses Board 1/3/4/5/illusion loops (isOpen checks).
+  Select capabilities only at ship/Chair; phone grants none.
+- Capability audit (unlock / select / owned effect):
+  THROW base from start, 2 decoys/floor, 300px throw, Trace
+  -18, scramble 3.5s, 150px gate vs watching Agent.
+  THROW+ unlock Board 1 choose-1 or Board 3 other, select
+  ship/Chair: Trace -28, scramble 4.5s, trap 4.5s, 150px
+  alone, any-distance trap with POINT-BLANK.
+  POINT-BLANK same unlock/select: decoy any distance +
+  pass-by, no trap alone.
+  FASTER RUN unlock Board 3, LEARN ship/Chair: walk 198
+  (182), heat grace 3.0s (1.5), heat rate 5.5 (8.5), sprint
+  296 vs Agent 297.
+  XTRIX ARTS unlock Board 4, LEARN ship/Chair: FLOW parry/
+  structure/takedown Boards 4/5, never vs Agent.
+  Save: local xtrix-capabilities-v1, claimed[]/selected[]
+  records; cloud carries boards only (no union grant);
+  wipe/reset clears; DEV presets session-only; Freed grants
+  no capability. Unselected ownership stripped on load.
+- Accuracy fix: arena FLOW no longer on without owning
+  XTRIX ARTS (DEV opts can still force for testing).
+  Note: Modal open still developer-gated (v268); phone
+  shows LOCKED After Board 5 until developer-unlocked.
+- Mock 844x390 inspected mini+expanded, no bunching.
+  Lock #1/#2 + storyline HOLD untouched. Markers v281.
+  Tests v281 25/25, v274 15/15, v271 11/11.
+  Phone verdict pending.

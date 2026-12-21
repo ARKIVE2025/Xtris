@@ -776,7 +776,7 @@
     function frame(ts){
       if(stopped)return;
       if(!sized){sized=true;resize();}
-      if(rotateBlocking()||paused){last=ts;
+      if(rotateBlocking()||paused||(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.isOpen())){last=ts;
         raf=root.requestAnimationFrame?root.requestAnimationFrame(frame):null;return;}
       var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;
       if(msgT>0){msgT-=dt;if(msgT<=0&&S.phase==='run')msg.textContent='';}

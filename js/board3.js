@@ -635,7 +635,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     var last=performance.now();
     function loop(now){
       if(!run||gen!==runGen)return; /* a stopped/replaced run never revives */
-      if(runPaused){last=now;runRAF=requestAnimationFrame(loop);return;}
+      if(runPaused||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){last=now;runRAF=requestAnimationFrame(loop);return;}
       var dt=Math.min(0.05,(now-last)/1000);last=now;
       if(!updateRun(dt))return; /* handed over: its own loop/screen owns the frame */
       if(!run||gen!==runGen)return;

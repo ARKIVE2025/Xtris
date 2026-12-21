@@ -560,7 +560,7 @@
       /* FLOW (v147, D.L. approved): arena on unless
          opts.flow===false; Board 4 only when learned in the
          Chair (opts.flow===true passed by open()). */
-      flow:(opts.board4||opts.rooftop)?opts.flow===true:opts.flow!==false,rooftop:!!opts.rooftop,
+      flow:(opts.board4||opts.rooftop)?opts.flow===true:(opts.flow!==undefined?opts.flow===true:opts.flowLearned===true),rooftop:!!opts.rooftop,
       /* v183 D.L.: wave -> jump -> next roof. One wave per roof;
          roofWave n spawns wave n and clearing it wins the roof,
          Board 5 then runs the jump to roof n+1 (final: phone). */
@@ -3212,7 +3212,7 @@
     if(live!==U)return;
     if(!canUse()){U.dispose();return;} /* admin gone: fight gone */
     U.raf=root.requestAnimationFrame(function(t){loop(U,t);});
-    if(U.paused||rotateBlocking(U)){U.last=ts;return;}
+    if(U.paused||rotateBlocking(U)||(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.isOpen())){U.last=ts;return;}
     var dt=Math.max(0,Math.min(.05,(ts-U.last)/1000||.016));
     U.last=ts;
     if(U.hintT>0){
