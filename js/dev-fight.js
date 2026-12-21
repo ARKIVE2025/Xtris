@@ -195,14 +195,19 @@
     agentPunch:{windup:11,hitCheck:4,activeEnd:18,recovery:10,blockstun:11},
     agentKick:{windup:16,hitCheck:4,activeEnd:23,recovery:10,blockstun:13}};
   var ARENA_DASH={dur:.22,invuln:8/60,endLag:6/60,cd:.45};
-  /* v283 WIRE FU (D.L.): Matrix wire-work as a test mechanic,
-     ARENA ONLY - not a Chair capability yet, Board 4/5 untouched.
-     Flip dodge over the enforcer (i-frames through the pass),
-     KICK/PUNCH mid-flip = air kick, hitting an arena wall
-     redirects off it to the other lane, soft landing (no lag).
-     Stamina gates it so it is a read, not a walk. */
-  var WIRE_FU={max:100,cost:25,wallCost:15,speed:540,vz:620,
-    grav:2250,regen:18,regenDelay:.8};
+  /* v284 WIRE FU (D.L. overnight): one readable wire move, ARENA
+     ONLY - not a Chair capability, Board 4/5 untouched.
+     WIRE VAULT: twin wires pull the Runner in an arc OVER the
+     bracketed enforcer to a shown landing ring. At the apex the
+     wires HANG him for a beat: steer lane, KICK = dive kick.
+     Vault through a HIGH/LOW/GRAB tell = REBOUND counter window.
+     Second WIRE tap near a wall (or reaching it) = WALL REBOUND
+     back across in the other lane. Stamina pips gate every use. */
+  var WIRE_FU={max:100,cost:25,wallCost:15,speed:540,vz:660,
+    grav:2250,regen:18,regenDelay:.8,range:330,minRange:55,
+    lane:58,landPast:150,freeDist:260,hang:.32,hangGrav:170,
+    diveSpeed:690,counterWindow:1.15,counterDmg:7,
+    counterStructure:24,wallWindow:215};
   var VARIANTS={
     blocker:{label:'BLOCKER',speedMul:.88,cdMul:1.15,dmgMul:1},
     grabber:{label:'GRABBER',speedMul:1.02,cdMul:1.05,dmgMul:.9},
@@ -582,7 +587,8 @@
       flowStats:{parries:0,breaks:0,takedowns:0,switches:0,
         envThrows:0,guardBreaks:0,avoids:0,weaponHits:0,
         weaponThrows:0,wallHits:0,groundHits:0,focusSpends:0,
-        routes:0,buffered:0,wireFlips:0,wireWalls:0},
+        routes:0,buffered:0,wireFlips:0,wireWalls:0,wireHangs:0,
+        wireKicks:0,wireCounters:0},
       arenaCombat:!opts.board4&&!opts.rooftop,hitstopT:0,
       stateLog:[],tutorialStep:0,
       props:(!opts.board4&&!opts.rooftop)?[
@@ -599,7 +605,10 @@
         weapon:null,bufferAction:null,bufferT:0,avoidT:0,
         dashIFrameT:0,dashAvoided:false,
         wireStamina:WIRE_FU.max,wireFu:false,wireDir:1,
-        wireWallUsed:false,wireRegenT:0,
+        wireWallUsed:false,wireRegenT:0,wirePhase:'',wireT:0,
+        wireTargetId:null,wireStartX:0,wireStartY:0,wireLandX:0,
+        wireLandY:0,wireAnchorX:0,wireHangUsed:false,
+        wireCounterT:0,wireCrossed:false,wireWallPrompt:false,
         lastHitId:null}};
     S.mode='fight';S.board4=null;S.npcs=[];S.roof=null;
     if(opts.rooftop){
@@ -968,23 +977,107 @@
     updatePoses(S);
     return true;
   }
+  function wireTarget(S,dir){
+    if(!arenaOnly(S))return null;
+    var p=S.player,best=null,bestScore=1e9;
+    S.enemies.forEach(function(e){
+      if(!vulnerable(e)||e.z>35)return;
+      var dx=(e.x-p.x)*dir,dy=Math.abs(e.y-p.y);
+      if(dx<WIRE_FU.minRange||dx>WIRE_FU.range||dy>WIRE_FU.lane)
+        return;
+      var score=dx+dy*2-((e.mode==='windup'||e.mode==='attack')?90:0);
+      if(score<bestScore){bestScore=score;best=e;}
+    });
+    return best;
+  }
+  function wirePreview(S,dir){
+    if(!arenaOnly(S))return null;
+    var p=S.player;
+    dir=(dir===-1||dir===1)?dir:p.face;
+    var e=wireTarget(S,dir);
+    var landX=e?clamp(e.x+dir*WIRE_FU.landPast,ARENA.minX,ARENA.maxX)
+      :clamp(p.x+dir*WIRE_FU.freeDist,ARENA.minX,ARENA.maxX);
+    return {dir:dir,targetId:e?e.id:null,target:e||null,
+      landX:landX,landY:e?e.y:p.y,
+      anchorX:(p.x+landX)/2,
+      ready:p.mode==='free'&&!p.blocking&&
+        p.wireStamina>=WIRE_FU.cost,
+      stamina:p.wireStamina,cost:WIRE_FU.cost};
+  }
+  function wireWallRebound(S,manual){
+    var p=S.player;
+    if(!p.wireFu||p.wireWallUsed)return false;
+    if(p.wireStamina<WIRE_FU.wallCost){
+      if(manual)flowBanner(S,'WALL REBOUND NEEDS '+
+        WIRE_FU.wallCost+' WIRE STAMINA');
+      return false;
+    }
+    p.wireStamina-=WIRE_FU.wallCost;
+    p.wireRegenT=WIRE_FU.regenDelay;p.wireWallUsed=true;
+    p.wireDir*=-1;p.face=p.wireDir;p.wirePhase='rebound';
+    p.wireStartX=p.x;p.wireStartY=p.y;
+    p.wireLandX=clamp(p.x+p.wireDir*330,ARENA.minX,ARENA.maxX);
+    p.wireLandY=p.y<420?468:372;p.y=p.wireLandY;
+    p.wireAnchorX=(p.wireStartX+p.wireLandX)/2;
+    p.vx=p.wireDir*WIRE_FU.speed;p.vz=Math.max(p.vz,455);
+    p.invuln=Math.max(p.invuln,.5);S.flowStats.wireWalls++;
+    S.banner='WALL REBOUND — OTHER LANE';S.bannerT=.95;
+    ev(S,'wireWall',p.x,p.y,{dir:p.wireDir});updatePoses(S);
+    return true;
+  }
   function startWireFu(S,opts){
     var p=S.player;
     if(!arenaOnly(S))return flowBanner(S,
       'WIRE FU IS ARENA TEST ONLY FOR NOW');
+    if(p.wireFu){
+      var wallDist=p.wireDir>0?ARENA.maxX-p.x:p.x-ARENA.minX;
+      if(wallDist<=WIRE_FU.wallWindow)
+        return wireWallRebound(S,true);
+      return flowBanner(S,p.wirePhase==='hang'?
+        'HANGING — KICK TO DIVE, STEER LANE':'WIRE VAULT — KICK AT THE TOP');
+    }
     if(p.mode!=='free'||p.blocking)return flowBanner(S,
-      p.blocking?'RELEASE BLOCK TO FLIP':'FINISH YOUR MOVE FIRST');
+      p.blocking?'RELEASE BLOCK TO WIRE VAULT':'FINISH YOUR MOVE FIRST');
     if(p.wireStamina<WIRE_FU.cost)return flowBanner(S,
-      'WIRE FU STAMINA '+Math.floor(p.wireStamina)+'/'+
-      WIRE_FU.cost+' — IT RECOVERS ON THE GROUND');
+      'WIRE STAMINA '+Math.floor(p.wireStamina)+'/' +
+      WIRE_FU.cost+' — LAND AND LET IT RECOVER');
     var dir=(opts&&(opts.dir===-1||opts.dir===1))?opts.dir:p.face;
+    var pv=wirePreview(S,dir);
     p.wireStamina-=WIRE_FU.cost;p.wireRegenT=WIRE_FU.regenDelay;
-    p.mode='air';p.wireFu=true;p.wireDir=dir;p.wireWallUsed=false;
-    p.face=dir;p.z=1;p.vz=WIRE_FU.vz;p.vx=dir*WIRE_FU.speed;
-    p.invuln=Math.max(p.invuln,.55);
+    p.mode='air';p.wireFu=true;p.wirePhase='vault';p.wireT=0;
+    p.wireDir=dir;p.wireWallUsed=false;p.wireHangUsed=false;
+    p.wireTargetId=pv.targetId;p.wireStartX=p.x;p.wireStartY=p.y;
+    p.wireLandX=pv.landX;p.wireLandY=pv.landY;
+    p.wireAnchorX=pv.anchorX;p.wireCrossed=false;
+    p.wireWallPrompt=false;p.face=dir;p.z=1;p.vz=WIRE_FU.vz;
+    p.vx=dir*clamp(Math.abs(pv.landX-p.x)/.60,430,620);
+    p.invuln=Math.max(p.invuln,.62);
     p.combo=0;p.comboT=0;S.flowStats.wireFlips++;
-    ev(S,'wireFu',p.x,p.y,{dir:dir});updatePoses(S);
+    S.banner=pv.target?'WIRE VAULT — OVER HIM':'WIRE VAULT';
+    S.bannerT=.75;
+    ev(S,'wireFu',p.x,p.y,{dir:dir,targetId:pv.targetId});
+    updatePoses(S);
     return true;
+  }
+  function startWireKick(S){
+    var p=S.player;
+    if(!arenaOnly(S)||!p.wireFu||p.attack)return false;
+    var e=p.wireTargetId!=null?enemyById(S,p.wireTargetId):null;
+    if(e&&e.mode!=='dead')p.face=e.x>=p.x?1:-1;
+    var counter=p.wireCounterT>0;
+    var move=arenaMove(JUMPKICK);
+    move.name='wireKick';move.pose='jumpKick';move.dur=1;
+    move.hitAt=.02;move.hitEnd=.55;move.range=132;move.lane=46;
+    move.dmg=16+(counter?WIRE_FU.counterDmg:0);
+    move.knockback=counter?430:350;move.heavy=true;
+    move.wireCounter=counter;
+    p.wirePhase='dive';p.wireDir=p.face;
+    p.vx=p.face*WIRE_FU.diveSpeed;p.vz=Math.min(p.vz,-240);
+    p.invuln=Math.max(p.invuln,.35);S.flowStats.wireKicks++;
+    if(counter){S.flowStats.wireCounters++;p.wireCounterT=0;
+      S.banner='REBOUND KICK!';S.bannerT=.9;}
+    ev(S,'wireKick',p.x,p.y,{dir:p.face,heavy:counter});
+    return startAttack(S,move);
   }
   /* BURST: spends a full FOCUS meter to damage + knock back every
      enemy in range. Gives i-frames for the animation so it is a
@@ -1315,7 +1408,8 @@
       if((p.mode==='free'||p.mode==='air')&&!p.wireFu)autoFace(S,150,46);
       if(p.mode==='air'){
         if(p.attack)return false;
-        if(!p.wireFu)p.vx=p.face*305; /* commit to the jump kick */
+        if(p.wireFu)return startWireKick(S);
+        p.vx=p.face*305; /* commit to the jump kick */
         return startAttack(S,arenaOnly(S)?arenaMove(JUMPKICK):JUMPKICK);
       }
       if(p.mode==='holding')return throwHeld(S,(opts&&opts.dir));
@@ -1476,7 +1570,8 @@
       var isJuggle=!a.downPummel&&e.z>20;
       p.lastHitId=e.id;
       hurtEnemy(S,e,a.dmg,{dir:p.wireFu?(e.x>=p.x?1:-1):p.face,
-        structure:FLOW.hitStructure[a.frameName||a.name]||10,
+        structure:(FLOW.hitStructure[a.frameName||a.name]||10)+
+          (a.wireCounter?WIRE_FU.counterStructure:0),
         knockback:isJuggle?a.knockback*.4:a.knockback,
         knockdown:!isJuggle&&a.knockdown,
         launch:!isJuggle&&a.launch,
@@ -1502,6 +1597,7 @@
     p.dashIFrameT=Math.max(0,(p.dashIFrameT||0)-dt);
     p.parryT=Math.max(0,(p.parryT||0)-dt);
     p.landT=Math.max(0,(p.landT||0)-dt);
+    p.wireCounterT=Math.max(0,(p.wireCounterT||0)-dt);
     if(arenaOnly(S)&&p.mode==='free'){
       p.wireRegenT=Math.max(0,(p.wireRegenT||0)-dt);
       if(p.wireRegenT<=0)p.wireStamina=Math.min(WIRE_FU.max,
@@ -1636,21 +1732,48 @@
         if(Math.abs(mx)>.25)p.face=mx>0?1:-1;}
       else if(mx&&!p.wireFu){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;p.vx=mx*245;}
       if(p.wireFu){
-        p.vx=p.wireDir*WIRE_FU.speed;
+        p.wireT+=dt;
+        var wt=p.wireTargetId!=null?enemyById(S,p.wireTargetId):null;
+        if(wt&&!p.wireCrossed&&
+           (p.x-wt.x)*p.wireDir>=0&&Math.abs(p.y-wt.y)<=62){
+          p.wireCrossed=true;
+          if(wt.mode==='windup'||wt.mode==='attack'){
+            p.wireCounterT=WIRE_FU.counterWindow;
+            S.banner='REBOUND — KICK NOW';S.bannerT=1.0;
+            ev(S,'wireCounter',p.x,p.y,{dir:p.wireDir,heavy:true});
+          }
+        }
+        if(p.wirePhase==='vault'&&!p.wireHangUsed&&
+           p.vz<=85&&p.z>88){
+          p.wirePhase='hang';p.wireHangUsed=true;
+          p.wireT=0;S.flowStats.wireHangs++;
+          S.banner=p.wireCounterT>0?'REBOUND — KICK NOW':
+            'WIRE HANG — KICK OR STEER LANE';
+          S.bannerT=.95;ev(S,'wireHang',p.x,p.y,{dir:p.wireDir});
+        }
+        if(p.wirePhase==='hang'){
+          p.vx=p.wireDir*95;
+          if(my)p.y=clamp(p.y+my*165*dt,ARENA.minY,ARENA.maxY);
+          if(p.wireT>=WIRE_FU.hang){p.wirePhase='fall';
+            p.vx=p.wireDir*WIRE_FU.speed*.82;}
+        }else if(p.wirePhase!=='dive'){
+          /* steer the landing lane a little; arc stays committed */
+          if(my)p.y=clamp(p.y+my*72*dt,ARENA.minY,ARENA.maxY);
+          p.vx=p.wireDir*Math.max(430,Math.abs(p.vx));
+        }
+        var wallDist=p.wireDir>0?ARENA.maxX-p.x:p.x-ARENA.minX;
+        if(!p.wireWallUsed&&wallDist<=WIRE_FU.wallWindow&&
+           p.wirePhase!=='dive'&&!p.wireWallPrompt){
+          p.wireWallPrompt=true;
+          if(S.bannerT<=0){S.banner='TAP WIRE — WALL REBOUND';
+            S.bannerT=.8;}
+        }
         var nx=p.x+p.vx*dt;
-        if((nx<=bMin(S)||nx>=bMax(S))&&!p.wireWallUsed&&
-           p.wireStamina>=WIRE_FU.wallCost){
-          /* wall redirect: spend, flip back across, other lane */
-          p.wireStamina-=WIRE_FU.wallCost;
-          p.wireRegenT=WIRE_FU.regenDelay;p.wireWallUsed=true;
-          p.wireDir*=-1;p.face=p.wireDir;p.vx=p.wireDir*WIRE_FU.speed;
-          p.y=p.y<420?468:372;p.vz=Math.max(p.vz,430);
-          p.invuln=Math.max(p.invuln,.45);S.flowStats.wireWalls++;
-          S.banner='WIRE FU — WALL REDIRECT';S.bannerT=.9;
-          ev(S,'wireWall',p.x,p.y,{dir:p.wireDir});}
+        if((nx<=bMin(S)||nx>=bMax(S))&&p.wirePhase!=='dive')
+          wireWallRebound(S,false);
       }
       p.x=clamp(p.x+p.vx*dt,bMin(S),bMax(S));
-      var grav=p.wireFu?WIRE_FU.grav:
+      var grav=p.wireFu?(p.wirePhase==='hang'?WIRE_FU.hangGrav:WIRE_FU.grav):
         (S.rooftop&&S.roof&&S.roof.phase!=='fight')?
         (p.vz>0?ROOF.gravity:ROOF.fallGravity):GRAV;
       p.z+=p.vz*dt;p.vz-=grav*dt;
@@ -1668,7 +1791,9 @@
           jkLag=(Object.keys(p.attack.hitIds).length?
             ARENA_FRAME_DATA.jumpKick.landLagHit:
             ARENA_FRAME_DATA.jumpKick.landLagWhiff)/60;
-        p.z=0;p.vz=0;p.attack=null;p.wireFu=false; /* soft landing */
+        p.z=0;p.vz=0;p.attack=null;
+        if(p.wireFu)ev(S,'wireLand',p.x,p.y,{dir:p.wireDir});
+        p.wireFu=false;p.wirePhase='';p.wireTargetId=null;
         p.mode=jkLag?'landlag':'free';if(jkLag)p.t=jkLag;
         ev(S,'land',p.x,p.y);p.landT=.45; /* v206 landing-roll visual */
         if(wasRun&&p.x>=roofNext(S)-ROOF.ledgeTol){
@@ -1987,7 +2112,9 @@
       p.mode==='dash'?(flow?'dodge':DASH.pose):
       p.mode==='burst'?'punch3':
       p.mode==='takedown'?(flow?'takedown':'grab'):
-      p.mode==='air'?(p.attack?'jumpKick':'jump'):
+      p.mode==='air'?(p.wireFu?(p.attack?'jumpKick':
+        p.wirePhase==='hang'?'wireHang':'wireVault'):
+        p.attack?'jumpKick':'jump'):
       p.mode==='attack'&&p.attack?
         (p.attack.downPummel?(flow?'sweep':'kick'):
           flow&&p.attack.pose==='punch1'?'palm':
@@ -2115,9 +2242,11 @@
         S.player.y=clamp(l.y+30,ARENA.minY,ARENA.maxY);});
     updateProps(S,dt);
     if(arenaOnly(S)){
-      S.tutorialStep=S.flowStats.takedowns>0?5:
-        S.flowStats.breaks>0?4:S.flowStats.avoids>0?3:
-        S.flowStats.parries>0?2:1;
+      /* v284: tutorial teaches the wire move itself, in order:
+         vault -> hang kick -> rebound counter -> wall rebound. */
+      S.tutorialStep=S.flowStats.wireWalls>0?5:
+        S.flowStats.wireCounters>0?4:S.flowStats.wireKicks>0?3:
+        S.flowStats.wireFlips>0?2:1;
     }
     if(S.rooftop&&S.roof&&S.roof.phase!=='fight')
       S.enemies=S.enemies.filter(function(e){
@@ -2276,6 +2405,7 @@
     ENEMY_FRAME_DATA:ENEMY_FRAME_DATA,ARENA_DASH:ARENA_DASH,
     ARENA_HITSTOP:ARENA_HITSTOP,advantage:advantage,arenaMove:arenaMove,
     ARENA_COMBAT:ARENA_COMBAT,VARIANTS:VARIANTS,WIRE_FU:WIRE_FU,
+    wirePreview:wirePreview,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
   root.XtrixDevFight=api;
@@ -2431,8 +2561,11 @@
       'transition:width .08s linear;}',
       '.df-wire.low{border-color:#ff6b60;}',
       '.df-wire.low i{background:#ff6b60;}',
+      '.df-wire{background-image:repeating-linear-gradient(90deg,transparent 0 25px,rgba(0,0,0,.85) 25px 28px);}',
       '.df-arena .df-wire-btn{grid-column:span 2;height:48px;',
       'border-color:rgba(55,224,255,.8);color:#bdf3ff;}',
+      '.df-wire-btn.ready{box-shadow:0 0 14px rgba(55,224,255,.65);}',
+      '.df-wire-btn.low{opacity:.48;}',
       '.df-burst.ready{box-shadow:0 0 12px rgba(255,210,74,.55);',
       'border-color:#ffd24a;color:#ffd24a;}'
     ].join('');
@@ -2460,7 +2593,7 @@
     var structureBar=el('i','');structure.appendChild(structureBar);
     if(!board4&&!rooftop)hud.appendChild(structure);
     var wire=el('div','df-wire');
-    wire.setAttribute('aria-label','Wire Fu stamina — flip costs 25, wall redirect 15');
+    wire.setAttribute('aria-label','Wire Fu stamina pips — vault 25, wall rebound 15');
     wire.title='WIRE FU STAMINA';
     var wireBar=el('i','');wire.appendChild(wireBar);
     if(!board4&&!rooftop)hud.appendChild(wire);
@@ -2480,7 +2613,7 @@
       'Clear the wave \u2192 run \u2192 JUMP the gap. Final gap: the phone.':
       board4?
       'Hold HACK in the green zone \u00b7 knockdowns +1s \u00b7 SCRAMBLE breaks their lock \u00b7 timer out: reach the phone':
-      'WIRE FU flips over them \u00b7 KICK mid-flip \u00b7 wall flips you back \u00b7 tap BLOCK to parry');
+      '1 WIRE VAULT over the bracket \u00b7 2 hang at top: steer lane + KICK dive \u00b7 vault through his tell = REBOUND');
     var hintX=btn('df-hint-x','\u2715','Dismiss instructions');
     hintX.addEventListener('click',function(){hint.classList.add('hidden');});
     hint.appendChild(hintText);hint.appendChild(hintX);
@@ -2515,7 +2648,7 @@
       'HOLD E HACK · P PAUSE · R RESTART':
       'WASD/ARROWS MOVE · DOUBLE-TAP/FLICK DASH · J PUNCH · K KICK · '+
       'L GRAB/TAKEDOWN · SHIFT TAP PARRY / HOLD BLOCK · SPACE JUMP · '+
-      'F BURST WHEN READY · G WIRE FU FLIP · P PAUSE (MODE TOGGLE THERE) · R RESTART');
+      'F BURST · G WIRE VAULT / WALL REBOUND · K KICK AT HANG · P PAUSE · R RESTART');
     legend.setAttribute('aria-hidden','true');
     wrap.appendChild(legend);
     var rotate=el('div','df-rotate');rotate.setAttribute('aria-hidden','true');
@@ -2560,7 +2693,7 @@
     var flowBtn=btn('df-act df-flow','XTRIX ARTS','Toggle Xtrix Arts fighting style / basic fight');
     var takedownBtn=btn('df-act df-takedown','TAKEDOWN','Takedown — finish a structure-broken enforcer');
     var tapBtn=btn('df-act df-main df-tap','TAP TO FIGHT','Tap — automated fighter engages');
-    var wireBtn=btn('df-act df-wire-btn','WIRE FU','Wire Fu flip over them — KICK mid-flip, wall flips you back');
+    var wireBtn=btn('df-act df-wire-btn','WIRE VAULT','Wire Vault over the bracketed enforcer — hang at the top, KICK to dive, tap again near wall to rebound');
     /* v183 Cliff: mode toggle out of combat - lives in the HUD,
        only shown while paused. Context button appears only when
        relevant (arena: BURST ready; Board 4 keeps HACK/DECOY). */
@@ -2606,7 +2739,7 @@
     U.box=box;U.wrap=wrap;U.cv=cv;U.rotate=rotate;U.hint=hint;
     U.healthBar=healthBar;U.health=health;U.focusBar=focusBar;
     U.structureBar=structureBar;U.structureEl=structure;U.zoomT=0;
-    U.wireBar=wireBar;U.wireEl=wire;
+    U.wireBar=wireBar;U.wireEl=wire;U.wireBtn=wireBtn;
     U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;U.endNextBtn=endNextBtn;
     U.burstBtn=(board4||rooftop)?null:contextBtn;
@@ -3066,6 +3199,8 @@
       envThrow:'throwFx',guardBreak:'caught',flowSwitch:'click',
       avoid:'click',pickup:'click',weaponThrow:'throwFx',
       wallHit:'hide',groundBounce:'hide',enemyBlock:'click',
+      wireFu:'throwFx',wireHang:'click',wireWall:'click',
+      wireCounter:'warn',wireKick:'throwFx',wireLand:'click',
       timebonus:'click'};
     U.S.events.splice(0).forEach(function(e){
       /* v148 sampled impact replaces the synth thock on landed
@@ -3095,7 +3230,7 @@
          below, haptics follow their own setting. */
       var buzz={parry:35,structureBreak:[45,30,45],
         takedown:[70,40,120],guardBreak:[80,40,80],avoid:25,
-        wallHit:55,groundBounce:45,
+        wallHit:55,groundBounce:45,wireCounter:45,wireWall:35,
         envThrow:50,knockdown:40}[e.type]||
         (e.type==='hurt'&&e.heavy?70:0);
       if(buzz&&root.XtrixSfx&&root.XtrixSfx.buzz)
@@ -3142,6 +3277,11 @@
             vx:(Math.random()-.5)*220+dir*60,
             vy:-220-Math.random()*180,t:.42,color:'#9dffbe'});
         }
+      }else if(e.type==='wireFu'||e.type==='wireHang'||
+          e.type==='wireWall'||e.type==='wireCounter'||
+          e.type==='wireLand'){
+        spawnHitSparks(U,e,dir,e.type==='wireCounter'?14:7,
+          e.type==='wireCounter'?'#ffd24a':'#37e0ff');
       }else if(e.type==='burst'){
         if(!uiArena)U.hitstop=Math.max(U.hitstop,.10);
         U.shake=Math.max(U.shake,11);
@@ -3183,6 +3323,21 @@
     if(U.wireBar){U.wireBar.style.width=
       clamp((p.wireStamina||0)/WIRE_FU.max*100,0,100)+'%';
       U.wireEl.classList.toggle('low',(p.wireStamina||0)<WIRE_FU.cost);}
+    if(U.arena&&U.wireBtn){
+      var wallNear=p.wireFu&&!p.wireWallUsed&&
+        (p.wireDir>0?ARENA.maxX-p.x:p.x-ARENA.minX)<=WIRE_FU.wallWindow;
+      U.wireBtn.textContent=p.wireCounterT>0?'KICK — REBOUND!':
+        p.wirePhase==='hang'?'KICK — DIVE!':
+        wallNear?'WIRE — REBOUND 15':
+        p.wireFu?'WIRE VAULT…':
+        p.wireStamina>=WIRE_FU.cost?'WIRE VAULT 25':
+        'WIRE '+Math.floor(p.wireStamina)+'/25';
+      U.wireBtn.classList.toggle('ready',
+        p.wireCounterT>0||p.wirePhase==='hang'||wallNear||
+        (!p.wireFu&&p.wireStamina>=WIRE_FU.cost));
+      U.wireBtn.classList.toggle('low',
+        !p.wireFu&&p.wireStamina<WIRE_FU.cost);
+    }
     if(U.burstBtn){
       U.burstBtn.disabled=!ready||p.mode!=='free';
       U.burstBtn.classList.toggle('ready',ready);
@@ -3266,8 +3421,11 @@
     }
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':
-      U.arena?(['','1 PARRY A HIGH','2 DASH-AVOID LOW/GRAB',
-        '3 BREAK STRUCTURE','4 TAKEDOWN','5 BATON + FOCUS BURST']
+      U.arena?(['','1 WIRE VAULT — OVER THE BRACKET',
+        '2 AT THE HANG: STEER LANE + KICK DIVE',
+        '3 VAULT THROUGH HIS TELL = REBOUND KICK',
+        '4 TAP WIRE AT THE WALL = WALL REBOUND',
+        'WIRE FU LEARNED — BREAK HIM, TAKEDOWN']
         [S.tutorialStep||1]||''):'';
   }
   /* Board 1's resizeGame: full stage, DPR capped at 2, no letterbox */
@@ -3647,6 +3805,13 @@
      Returns {x: forward offset px, rot, scaleY} in facing space. */
   function animPose(S,o,isPlayer){
     var a={x:0,rot:0,scaleY:1};
+    if(isPlayer&&o.wireFu&&!o.attack){
+      if(o.wirePhase==='hang'){a.rot=-.34;a.scaleY=.98;return a;}
+      if(o.wirePhase==='rebound'){a.rot=.42;return a;}
+      var wp=clamp((o.x-o.wireStartX)/
+        Math.max(1,o.wireLandX-o.wireStartX),0,1);
+      a.rot=-.62+wp*1.05;a.scaleY=.97;return a;
+    }
     if(isPlayer&&o.attack&&(o.mode==='attack'||o.mode==='air')){
       var at=o.attack,t=at.t||0;
       if(t<at.hitAt){var w=at.hitAt?t/at.hitAt:1; /* windup: coil back */
@@ -3757,6 +3922,11 @@
            still named for Flow generation. */
         return {name:'female-hurt-down-getup',anchor:.5,
           frame:ff(clamp(1-o.t/.30,0,1),0,2)};
+      if(o.wireFu&&!o.attack)
+        return {name:g+'-landing-roll',anchor:.5,
+          frame:o.wirePhase==='hang'?5:o.wirePhase==='rebound'?7:
+            1+Math.round(clamp((o.x-o.wireStartX)/
+              Math.max(1,o.wireLandX-o.wireStartX),0,1)*5)};
       if(o.landT>0&&o.mode==='free')
         return {name:g+'-landing-roll',anchor:.5,
           frame:ff(1-o.landT/.45,g==='male'?2:0,9)};
@@ -3827,6 +3997,74 @@
         frame:Math.floor(Math.abs(o.x)/26)%10};
     /* v236 stationary enforcer: walk guard frame, no fallback pop */
     return {name:e+'-walk',anchor:.5,frame:0};
+  }
+  function drawWireFu(g,U){
+    if(!U.arena)return;
+    var S=U.S,p=S.player;
+    function ring(x,y,r,col,label){
+      g.save();g.strokeStyle=col;g.lineWidth=3;
+      g.beginPath();g.ellipse(x,y+3,r,r*.30,0,0,7);g.stroke();
+      g.beginPath();g.ellipse(x,y+3,r*.55,r*.17,0,0,7);g.stroke();
+      if(label){g.font='700 15px Rajdhani,system-ui,sans-serif';
+        g.textAlign='center';g.fillStyle=col;
+        g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=6;
+        g.fillText(label,x,y+30);}
+      g.restore();
+    }
+    function arc(x0,y0,x1,y1,col,dash){
+      g.save();g.strokeStyle=col;g.lineWidth=3;g.lineCap='round';
+      if(g.setLineDash)g.setLineDash(dash||[]);
+      g.beginPath();g.moveTo(x0,y0-8);
+      g.quadraticCurveTo((x0+x1)/2,Math.min(y0,y1)-245,x1,y1-8);
+      g.stroke();g.restore();
+    }
+    if(!p.wireFu&&p.mode==='free'&&!p.blocking&&
+       p.wireStamina>=WIRE_FU.cost){
+      var pv=wirePreview(S,p.face);
+      if(pv&&pv.target){
+        arc(p.x,p.y,pv.landX,pv.landY,'rgba(55,224,255,.55)',[9,8]);
+        ring(pv.landX,pv.landY,42,'rgba(55,224,255,.9)','LAND');
+        g.save();g.strokeStyle='#37e0ff';g.lineWidth=3;
+        var tx=pv.target.x,ty=pv.target.y;
+        [[-48,-218],[48,-218],[-48,-8],[48,-8]].forEach(function(c){
+          g.beginPath();
+          g.moveTo(tx+c[0],ty+c[1]+(c[1]<-100?24:-24));
+          g.lineTo(tx+c[0],ty+c[1]);
+          g.lineTo(tx+c[0]+(c[0]<0?24:-24),ty+c[1]);g.stroke();});
+        g.font='700 16px Rajdhani,system-ui,sans-serif';
+        g.textAlign='center';g.fillStyle='#bdf3ff';
+        g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=6;
+        g.fillText('WIRE VAULT',tx,ty-232);g.restore();
+      }
+      return;
+    }
+    if(!p.wireFu)return;
+    arc(p.wireStartX,p.wireStartY,p.wireLandX,p.wireLandY,
+      'rgba(55,224,255,.28)',[5,9]);
+    ring(p.wireLandX,p.wireLandY,44,
+      p.wireCounterT>0?'rgba(255,210,74,.95)':'rgba(55,224,255,.9)',
+      p.wirePhase==='hang'?'KICK!':'LAND');
+    /* twin harness wires to one overhead anchor: the action reads
+       as wire-work, not a plain jump. Anchor travels with phase. */
+    var ax=p.wirePhase==='hang'?p.x:p.wireAnchorX,ay=58;
+    var sx=p.x,sy=p.y-p.z-178;
+    g.save();g.lineCap='round';
+    g.strokeStyle='rgba(189,243,255,.92)';g.lineWidth=2.5;
+    g.shadowColor='rgba(55,224,255,.9)';g.shadowBlur=8;
+    [-20,20].forEach(function(off){
+      g.beginPath();g.moveTo(ax+off*.35,ay);
+      g.quadraticCurveTo((ax+sx)/2+off*.2,(ay+sy)/2-18,
+        sx+off,sy);g.stroke();});
+    g.fillStyle='#37e0ff';g.beginPath();g.arc(ax,ay,7,0,7);g.fill();
+    g.strokeStyle='rgba(55,224,255,.65)';g.lineWidth=2;
+    g.beginPath();g.moveTo(ax-34,ay);g.lineTo(ax+34,ay);g.stroke();
+    /* coat-speed trail behind the arc, never a ghost body */
+    if(!U.reduced){g.strokeStyle='rgba(55,224,255,.5)';
+      g.lineWidth=3;
+      for(var i=0;i<3;i++){var yy=p.y-p.z-70-i*42;
+        g.beginPath();g.moveTo(p.x-p.wireDir*24,yy);
+        g.lineTo(p.x-p.wireDir*(78+i*18),yy+10);g.stroke();}}
+    g.restore();
   }
   function drawFighter(g,U,o,isPlayer){
     var S=U.S;
@@ -4497,6 +4735,7 @@
          Math.abs(e.x-S.player.x)<190&&Math.abs(e.y-S.player.y)<70){
         U.stagedPlayerOk=true;U.stagedSkip.push(S.player);}
     });
+    drawWireFu(g,U);
     S.enemies.map(function(e){return {o:e,p:false};})
       .concat([{o:S.player,p:true}])
       .concat(S.board4?S.board4.lines.map(function(l,i){

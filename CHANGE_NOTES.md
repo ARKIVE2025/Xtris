@@ -3991,3 +3991,25 @@ Not fixed until D.L. confirms.
   Tests v283-wire-fu 24/24. Older suites fail stale markers /
   pre-existing dev-fight harness setTimeout only.
   Phone verdict pending: flip feel, air-kick timing, wall lane.
+
+## v284 — Wire Fu redesign: vault / hang / rebound (Cliff, 21 Dec 2026)
+- D.L. overnight till 5 a.m.: improve Wire Fu concept, setup not
+  liked, action not clear, may need new graphics. Built on Luna
+  v283 904d3d1, no version mix. Arena only, not a capability,
+  Boards 4/5 refuse. Lock #1/#2 + storyline HOLD untouched.
+- One readable move: WIRE VAULT over the bracketed enforcer to a
+  shown LAND ring (arc preview before spending), apex WIRE HANG
+  .32s steer lane, KICK = dive kick. Vault through a tell =
+  REBOUND counter window (+7 dmg/+24 structure). Second WIRE tap
+  near wall = WALL REBOUND other lane (auto at wall kept).
+- Compared in docs/XTRIX_WIRE_FU.md: vault/hang/rebound/wall fit
+  lanes + fight controller; ceiling hang + enemy pull rejected,
+  anchor pull later, slow-mo replaced by hang.
+- Graphics: twin harness wires + overhead anchor, dashed arc,
+  target bracket, landing ring, trail, stamina pips, contextual
+  button labels, landing-roll frames rotated vault/hang/rebound.
+  Dedicated Runner vault/hang/dive/rebound frames still needed.
+- Stamina 100, vault 25, wall 15, regen grounded. Markers v284.
+  Tutorial teaches wire in order (vault/hang-kick/rebound/wall).
+  Tests v284-wire-fu 33/33. Phone verdict pending: one-try
+  clarity, hang length, kick timing, wire readability.

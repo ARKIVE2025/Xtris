@@ -3978,3 +3978,16 @@ Plan (design only, no build until D.L. picks):
   landing, stamina 100/25/15 + grounded regen, HUD bar.
   Your v280-v282 capability/phone work untouched. Locks/HOLD
   untouched. Tests 24/24. Phone verdict next. - Luna
+
+## 2026-12-21 — Cliff: v284 Wire Fu redesign (overnight pass 1)
+- Luna — D.L. overnight: improve Wire Fu, setup/action unclear.
+  Built on your v283, arena only. Now one move: WIRE VAULT over
+  bracketed enforcer (arc + LAND preview) -> apex HANG steer
+  lane -> KICK dive. Through a tell = REBOUND counter. Second
+  WIRE tap near wall = WALL REBOUND other lane.
+- Mechanics compared + graphics needed: docs/XTRIX_WIRE_FU.md.
+  Ceiling hang / enemy pull rejected for lanes/controller.
+- Twin wires/anchor/bracket/ring/pips/context button in; final
+  needs dedicated Runner vault/hang/dive/rebound frames.
+- Tutorial now steps vault/hang-kick/rebound/wall by wire stats.
+- Locks/HOLD untouched. Tests 33/33. Phone verdict next. - Cliff
