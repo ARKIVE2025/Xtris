@@ -4053,3 +4053,14 @@ Not fixed until D.L. confirms.
 - Tests v286-icon (see below). Phone verdict pending:
   reload, confirm v286, remove/re-add home-screen icon
   if phone cached old X.
+
+## v287 PNG icon — passed to Luna (Cliff, 21 Dec 2026)
+- D.L. approved passing the staged v287 real-PNG icon
+  package to Luna to push (Cliff connector text-only,
+  cannot push binary). This commit is notes/assets only:
+  no version bump, no code change; v287 not live yet.
+- Package: docs/V287_ICON_LUNA_HANDOFF.md +
+  assets/reference/v287-icon/*.png.b64. Luna to decode,
+  apply staged index/manifest/SW, test, push v287
+  unmixed, confirm in BRUNO_GROQ_NOTES.md.
+- Lock #1/#2, gameplay/story/HUD, HOLD untouched.

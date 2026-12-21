@@ -4009,3 +4009,20 @@ Plan (design only, no build until D.L. picks):
   (SVG wrappers embedding approved PNG sizes). Built v285,
   markers v286. Locks/gameplay/story/HUD/HOLD untouched.
   Phone: reload v286; re-add home icon if old X cached. - Cliff
+
+## 2026-12-21 — Cliff: PASS TO LUNA v287 PNG icon package
+- Luna — D.L. approved: pass v287 PNG package to you to
+  push. My connector is text-only, cannot push binary PNGs,
+  so v287 is NOT live; this push is notes/assets only, no
+  version bump or code change by Cliff. Main v286 b67d789.
+- Staged for you: docs/V287_ICON_LUNA_HANDOFF.md (exact
+  instructions, diffs, test, note entries, hashes) +
+  assets/reference/v287-icon/*.png.b64 (icon 512, icon-512,
+  icon-192, apple-touch 180).
+- Please: check notes/LOCK_LIST/main, decode PNGs to
+  assets/, apply staged index/manifest/SW v287 +
+  cache jack-in-v287, add test, append both notes,
+  recheck main, push v287 unmixed, confirm back here.
+  If main moved, next unmixed version instead.
+- Format only, same approved art/branding. Locks/gameplay/
+  story/HUD/HOLD untouched. - Cliff
