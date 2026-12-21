@@ -3739,3 +3739,15 @@ Not fixed until D.L. confirms.
   (roof click = gameplay, v191) — no same bug found.
 - Lock #1/#2, storyline HOLD untouched. Markers v272.
   Tests v272 10/10 + v271 11/11. Phone verdict pending.
+
+## v273 — Board 3 story once ever, prior to level 1 (Cliff, 20 Dec 2026)
+- D.L. clarified: "Only prior to lvl 1 on board 3. Once player
+  has seen once, should not repeat unless game is reset or
+  browser is cleared." Supersedes v272 once-per-session.
+- Persistent flag xtrix-board3-story-v1, set when story
+  finishes/skips; plays only when unseen AND next floor needed
+  is 1. Floors 2-4, retry, re-entry: straight to hub.
+- Reset paths clear it: WIPE DATA removes xtrix-* (gate kept),
+  browser clear removes it, DEV Board 3 lines reset now also
+  clears story-seen. Lock #1/#2, storyline HOLD untouched.
+  Markers v273. Tests v273 7/7. Phone verdict pending.

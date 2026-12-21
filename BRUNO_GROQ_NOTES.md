@@ -3847,3 +3847,10 @@ Plan (design only, no build until D.L. picks):
   guard; DEV jumps bypass. Other boards audited, no same bug.
   Lock #1/#2 + storyline HOLD untouched. Tests 10/10+11/11.
   Phone verdict next. - Cliff
+
+## 2026-12-20 — Cliff: v273 Board 3 story once ever
+- Luna — D.L.: story only prior to lvl 1, once seen no repeat
+  unless reset/browser cleared. Persistent xtrix-board3-story-v1,
+  unseen + nextFloorNeeded 1 only; wipe/browser-clear/DEV lines
+  reset clear it. Supersedes v272 once-per-session. Locks/HOLD
+  untouched. Tests 7/7. Phone verdict next. - Cliff

@@ -30,7 +30,7 @@
     {id:'visit',label:'CHAIR VISIT LOCK',keys:['xtrix-chair-visit']},
     {id:'caps',label:'CAPABILITIES',keys:['xtrix-capabilities-v1','xtrix-cap-pointblank']},
     {id:'illusion',label:'ILLUSION SEEN FLAG',keys:['xtrix-board2-illusion-v1']},
-    {id:'lines',label:'BOARD 3 LINES',keys:['xtrix-board3-lines']},
+    {id:'lines',label:'BOARD 3 LINES + STORY SEEN',keys:['xtrix-board3-lines','xtrix-board3-story-v1']},
     {id:'story',label:'PEOPLE FREED COUNT',keys:['xtrix-story']}
   ];
   var PRESETS={

@@ -98,21 +98,32 @@
     try{var de=doc.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
       if(rf&&!doc.fullscreenElement){var p=rf.call(de);if(p&&p.catch)p.catch(function(){});}}catch(e){}
   }
-  var act3Shown=false,act3Playing=false;
+  var act3Playing=false;
+  /* Persistent seen flag (D.L. Dec 20): story plays only prior to
+     level 1 on Board 3, once ever. WIPE DATA removes every
+     xtrix-* key except the gate (js/settings-sfx.js), and clearing
+     the browser removes it too, so reset/wipe replays it. */
+  var ACT3_SEEN_KEY='xtrix-board3-story-v1';
+  function act3Seen(){
+    try{return localStorage.getItem(ACT3_SEEN_KEY)==='1';}catch(e){return false;}
+  }
+  function markAct3Seen(){
+    try{localStorage.setItem(ACT3_SEEN_KEY,'1');}catch(e){}
+  }
   function open(){
     /* v133: normal entry clears DEV protection */
     if(root.XtrixDevTest&&XtrixDevTest.clearProtection)XtrixDevTest.clearProtection();
     if(!unlocked()||act3Playing)return;
-    /* Act 3 story FIRST (D.L. Dec 20): the strip + XTRIX LOADING
-       play prior to Board 3, once per session, and only then does
-       the hub/level select appear. It used to render the hub first
-       and pop the story over it. Jack-in seat already ran (entry
-       button), so order is seat -> story -> hub. Skip/Esc/final
-       tap all land on the hub via the comic callback. */
-    if(!act3Shown&&root.XtrixComic&&XtrixComic.playAct3){
-      act3Shown=true;act3Playing=true;
+    /* Act 3 story FIRST (D.L. Dec 20): prior to level 1 only,
+       once seen never repeats (floors 2-4, retry, re-entry all
+       straight to hub). Hub/level select appears only in the
+       comic callback (final tap/SKIP/Esc). Order: jack-in seat
+       -> story -> hub. */
+    if(!act3Seen()&&nextFloorNeeded()===1&&
+       root.XtrixComic&&XtrixComic.playAct3){
+      act3Playing=true;
       XtrixComic.playAct3(function(){
-        act3Playing=false;showBox();hub();
+        act3Playing=false;markAct3Seen();showBox();hub();
       });
     }else{showBox();hub();}
   }
