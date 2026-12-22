@@ -4233,3 +4233,30 @@ Not fixed until D.L. confirms.
   workspace/proactivity/grab-size/grab-v294-proof.jpg
   Phone verdict pending: grab/throw/takedown female enforcer
   look + size vs player, SE + S25 Ultra.
+
+## v295 — Xtrix Arts pose scale audit (Luna, 21 Dec 2026)
+- D.L.: Xtrix Arts obtained sizes too large; audit all poses,
+  scale match player. Measured every FLOW pose visible body
+  (alpha bbox top above feet at drawn scale, arena): standing
+  Runner 230/231, enforcer 214 (.92x234). Flow uprights drew
+  225-257 (runnerM guardbreak 257, +12% over standing;
+  palm 242, flowstep 244, parry 237), lows 136-155.
+- Fix: FLOW_POSE_SCALE per character/pose in dev-fight,
+  targets upright .97x standing (spread stance), leaning
+  .92x, crouch .78x, low .60x, never upscale. Applied in
+  fallback draw when art is flow art (dodge/guardbreak/
+  flowstep live; palm/elbow/sweep/parry/takedown/strike
+  etc keep Kling scale when sheets ready, table governs
+  their fallback). Feet anchor unchanged.
+- Enforcer2 flow set is the shared MALE enforcer sheet:
+  gated off her in artPose (Kling/fight-art poses are her
+  own body). Same class as v294 staged grab gate.
+- Markers v295 index/SW/dev-fight+flow-art queries. v287
+  icon still held unmixed. Lock #1/#2, dev-only Modal,
+  storyline HOLD untouched.
+- Tests v295-xtrix-arts-pose-scale 83/83 (all 24 poses
+  measured vs target band, never over standing, enforcer2
+  gate functional, v294 gates intact, markers) + syntax.
+  Proof composite actual sprites corrected scale:
+  workspace/proactivity/xtrix-arts-scale/flow-v295-proof.jpg
+  Phone verdict pending Xtrix Arts pose sizes SE + Ultra.

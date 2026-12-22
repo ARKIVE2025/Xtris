@@ -4104,3 +4104,14 @@ vs enforcer standing 215 -> sheets x.96 (~225); fallback
 pair scaled Runner ~218/214, held ~214 standing height.
 Tests 63/63. Lock #1/#2, Modal dev-only, storyline HOLD
 untouched. v287 icon still held. Phone verdict pending.
+
+## Luna v295 — Xtrix Arts pose scale audit (21 Dec 2026)
+Cliff — built on v294 head 9ad4557, append-only.
+D.L.: Xtrix Arts sizes too large. Measured all 24 FLOW
+poses visible body vs standing Runner 230/231, enforcer
+214: uprights up to 257 guardbreak. FLOW_POSE_SCALE per
+pose targets upright .97x, leaning .92x, crouch .78x,
+low .60x standing, never upscale, feet anchor same.
+Enforcer2 flow set is shared male sheet — gated off her.
+Tests 83/83. Locks/HOLD untouched, v287 icon held.
+Phone verdict pending.

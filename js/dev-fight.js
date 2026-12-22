@@ -416,6 +416,28 @@
     S.events.push(o);
   }
 
+  /* v295 Xtrix Arts pose scale audit (D.L.: obtained sizes
+     too large). Measured every FLOW pose visible body
+     (alpha bbox top above feet at drawn scale, arena):
+     standing Runner 230/231, enforcer 214. Flow uprights
+     drew 225-257 (guardbreak 257 = +12% over standing),
+     lows 136-155. Per-pose correction targets upright
+     .97x standing (spread stance), leaning .92x, crouch
+     .78x, low .60x; never upscales. Kling-intercepted
+     poses (palm/elbow/sweep/parry/takedown/strike/etc)
+     keep Kling scale; this table governs flow-art draw
+     (dodge/guardbreak/flowstep + any Kling fallback). */
+  var FLOW_POSE_SCALE={
+    runnerM:{parry:.94,palm:.92,elbow:.96,sweep:1,dodge:1,
+      takedown:.94,guardbreak:.87,flowstep:.91},
+    runnerF:{parry:.95,palm:.97,elbow:1,sweep:.91,dodge:.90,
+      takedown:.99,guardbreak:.97,flowstep:.97},
+    enforcer:{guard:.96,strike:.97,broken:.99,kneel:.92,
+      stagger:.99,windupLow:.85,parried:.98,chase:1}};
+  function flowPoseScale(who,pose){
+    var t=FLOW_POSE_SCALE[who];
+    return t&&t[pose]!=null?t[pose]:1;
+  }
   /* ---------- art resolution (pure) ---------- */
   function artPose(art,who,pose){
     if(!canUse()||!art)return null;
@@ -424,8 +446,11 @@
       who==='runnerF'?'runnerM':who;
     if(!art[w])return null;
     var flow=root.XtrixFlowArt;
-    if(flow&&flow[w]&&flow[w][pose])
-      return {who:w,pose:pose,entry:flow[w][pose],
+    /* v295: enforcer2 flow set is the shared MALE enforcer
+       sheet — never draw it on her; Kling/fight-art poses
+       for enforcer2 are her own body at x.92 height. */
+    if(flow&&who!=='enforcer2'&&flow[w]&&flow[w][pose])
+      return {who:w,pose:pose,entry:flow[w][pose],flow:true,
         idle:art[w].idle||flow[w][pose]};
     var p=art[w][pose]?pose:'idle';
     if(!art[w][p])return null;
@@ -2409,6 +2434,7 @@
     ENEMY_FRAME_DATA:ENEMY_FRAME_DATA,ARENA_DASH:ARENA_DASH,
     ARENA_HITSTOP:ARENA_HITSTOP,advantage:advantage,arenaMove:arenaMove,
     ARENA_COMBAT:ARENA_COMBAT,VARIANTS:VARIANTS,WIRE_FU:WIRE_FU,
+    FLOW_POSE_SCALE:FLOW_POSE_SCALE,flowPoseScale:flowPoseScale,
     wirePreview:wirePreview,
     open:function(){return false;},close:function(){return false;},
     restart:function(){return false;},state:function(){return null;}};
@@ -4312,7 +4338,8 @@
       if(isPlayer&&(o.mode==='holding'||o.mode==='throw'))
         grabSc=S.artRunner==='runnerF'?.98:1.08;
       else if(!isPlayer&&o.mode==='held')grabSc=1.07;
-      var sc=h/base*grabSc;
+      var sc=h/base*grabSc*
+        (art.flow?flowPoseScale(art.who,art.pose):1);
       g.shadowColor=isPlayer?'rgba(70,255,170,.45)':
         o.mode==='windup'?'rgba(255,90,70,.8)':'rgba(255,90,70,.30)';
       g.shadowBlur=o.mode==='windup'?20:12;
