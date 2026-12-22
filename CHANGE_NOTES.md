@@ -4176,3 +4176,31 @@ Not fixed until D.L. confirms.
   workspace/proactivity/board3-cameras/board3-camera-v292-proof.jpg
   Phone verdict pending: controller entry each board pause,
   camera size/mount vs chandelier/window, SE + S25 Ultra.
+
+## v293 — Board 3 roof enforcers + drone lock (Luna, 21 Dec 2026)
+- D.L.: Board 3 roof NPCs all enforcers (guest/bellhop/etc.
+  make no sense on the roof); drones that spot you follow
+  3s raising Trace; break by running, hiding, or decoy.
+- Roof cast: ten ENFORCER (security01 sprite at Board 3
+  human height 184; cast h now wins over sprite h in draw,
+  hotel floors unchanged), same slots/host rules. Floors
+  1-3 hotel cast untouched.
+- Drone lock: spot in 72px cone -> lock 3s, follows at
+  245 (walk 182 cannot shake it, sprint 296 exits cone =
+  break-run), Trace +5.5/s while cone holds (shared
+  engine boolean, no stacking). Grate hide breaks,
+  trace-scrambler window breaks and drone chases the
+  false signal, expiry/break -> return to patrol +
+  1.6s re-spot cooldown. HUD: DRONE LOCK msg + countdown
+  label, Trace read DRONE LOCK, Operator roof line updated.
+- Markers v293 index/SW/board3 query. v287 icon still
+  held unmixed. Lock #1/#2, dev-only Modal, storyline
+  HOLD untouched.
+- Tests v293-board3-roof-enforcers-drones 32/32 (cast,
+  spot/follow walker, sprint/hide/scramble breaks, expiry
+  ~3s, no instant re-lock, markers) + syntax. Older
+  board3 suites: pre-existing failures only (two-Agent
+  host count, v131 markers, props fallbacks, caught
+  Trace copy); board3-npcs roof assertions updated.
+  Phone verdict pending: enforcer look/scale on roof,
+  drone lock feel + break windows, SE + S25 Ultra.

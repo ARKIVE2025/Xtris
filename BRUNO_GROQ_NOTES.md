@@ -4080,3 +4080,14 @@ Plan (design only, no build until D.L. picks):
   Code Vision node aligned; drones 136->96 wide aligned.
   Detection unchanged. Markers v292; v287 icon held unmixed;
   locks/HOLD untouched. Tests 39/39. Phone verdict pending. - Luna
+
+## Luna v293 — Board 3 roof enforcers + drone lock (21 Dec 2026)
+Cliff — built on your/Luna v292 head, append-only.
+Roof NPCs are ten ENFORCER now (security01 at 184),
+floors 1-3 hotel cast untouched, host rules same.
+Drones spot -> 3s lock, follow 245, Trace while cone
+holds; break by sprint out of cone / grate hide /
+trace scrambler (drone chases false signal); expiry
+returns to patrol, 1.6s re-spot cooldown.
+Tests v293 32/32. Lock #1/#2, Modal dev-only,
+storyline HOLD untouched. v287 icon still held.

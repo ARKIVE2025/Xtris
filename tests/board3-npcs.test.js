@@ -136,7 +136,7 @@ T('no clone sprites among hotel people present',
     return new Set(ks.map(k=>SPR[k].idle.src)).size===ks.length&&
            new Set(ks.map(k=>SPR[k].walk.src)).size===ks.length;})());
 T('draw uses each person own sprite and height, flat fallback kept',
-  b3src.includes('var hotelArt=[n.art,(spr&&spr.h)||n.h||180]')&&
+  b3src.includes('var hotelArt=[n.art,n.h||(spr&&spr.h)||180]')&&
   b3src.includes('XtrixNpc.draw(g,hotelArt[0]')&&
   b3src.includes("n.role==='HOUSEKEEPING'?'#274b63'"));
 
@@ -178,7 +178,7 @@ T('jitter is Board 1 +-60, spots shuffled',
     const r=game([1,2,3].slice(0,i-1),i).run();
     okAll=okAll&&r.npcs.length===10&&
       new Set(r.npcs.map(n=>n.id)).size===10&&
-      new Set(r.npcs.map(n=>n.art)).size===10&&
+      (i===4?r.npcs.every(n=>n.role==='ENFORCER'&&n.art==='security01'):new Set(r.npcs.map(n=>n.art)).size===10)&&
       r.npcs.filter(n=>n.host).length===1&&r.agent.state==='host'&&
       !r.agent.transformed;
     hostFar=hostFar&&Math.abs(r.agent.x-r.x)>520;
@@ -189,7 +189,7 @@ T('jitter is Board 1 +-60, spots shuffled',
       gaps(xs).every(g=>g>=219.5)&&xs[0]>=360&&xs[9]<=3900-140;
     ordinary=ordinary&&r.npcs.every(n=>n.speed>=42&&n.speed<=68&&
       n.target===n.x&&n.pauseT>=0&&n.pauseT<=2);
-    const c=r.npcs.find(n=>n.id==='concierge');
+    const c=r.npcs.find(n=>n.id===(i===4?'enforcer01':'concierge'));
     conciergeSlots.add(SLOTS[i].findIndex(s=>Math.abs(c.x-s)<=60));
   }
   T('B3 F'+i+' 16 spawns: 10 unique, one ordinary host',okAll);

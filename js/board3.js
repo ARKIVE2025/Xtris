@@ -189,7 +189,7 @@
   function b3Props(id){var L=b3Layout(id);return {
     terms:L.terms.map(function(x){return {x:x,hacked:false};}),
     cams:(L.cams||[]).map(function(c){return {x:c.x,ph:c.ph};}),
-    drones:(L.drones||[]).map(function(d){return {x:d.x,ph:d.ph};}),
+    drones:(L.drones||[]).map(function(d){return {x:d.x,ph:d.ph,cx:null,dir:1,mode:'patrol',lockT:0,coolT:0,returnX:null};}),
     grates:L.grates.map(function(x){return {x:x};})};}
   function camCentre(c,t){return root.XtrixRunner.cameraX(c,t);}
   /* v292 (D.L.): ceiling cameras were oversized and floating
@@ -210,12 +210,78 @@
      roof reads different without changing the numbers. Timing
      your pass under a patrol, or a roof grate, beats it. */
   var DRONE_RANGE=240,DRONE_RATE=0.45;
-  function droneX(d,t){return d.x+Math.sin(t*DRONE_RATE+d.ph)*DRONE_RANGE;}
-  function droneDir(d,t){return Math.cos(t*DRONE_RATE+d.ph)>=0?1:-1;}
+  /* v293 (D.L.): a roof drone that spots you LOCKS and follows
+     for 3s, Trace rising while its cone holds you. Break it by
+     running (sprint 296 outruns its 245 follow and exits the
+     72px cone), hiding in a grate, or throwing the trace
+     scrambler (scramble window jams the lock; the drone chases
+     the false signal instead). Lock expiry / break -> return to
+     patrol with a short re-spot cooldown, so the break is real
+     and one drone cannot instantly re-lock. Walk 182 cannot
+     shake it; that is the point. */
+  var DRONE_CONE=72,DRONE_LOCK=3,DRONE_FOLLOW=245,DRONE_RETURN=270,
+      DRONE_COOL=1.6;
+  function dronePatrolX(d,t){return d.x+Math.sin(t*DRONE_RATE+d.ph)*DRONE_RANGE;}
+  function droneX(d,t){return d.cx!=null?d.cx:dronePatrolX(d,t);}
+  function droneDir(d,t){return d.mode&&d.mode!=='patrol'?(d.dir||1):
+    (Math.cos(t*DRONE_RATE+d.ph)>=0?1:-1);}
   function onDrone(drones,x,t,hidden){
     if(hidden)return false;
     return (drones||[]).some(function(d){
-      return Math.abs(x-droneX(d,t))<72;});}
+      return Math.abs(x-droneX(d,t))<DRONE_CONE;});}
+  function droneLocked(drones){return (drones||[]).some(function(d){
+    return d.mode==='lock'&&d.lockT>0;});}
+  /* One drone step. P={x,hidden,scrambleT,noiseX}. Returns
+     'spot'|'break-hide'|'break-scramble'|'break-run'|'expire'|null. */
+  function stepDrone(d,P,dt,t){
+    if(d.cx==null)d.cx=dronePatrolX(d,t);
+    if(d.coolT>0)d.coolT=Math.max(0,d.coolT-dt);
+    if(d.mode==='lock'){
+      if(P.hidden){d.mode='return';d.lockT=0;d.coolT=DRONE_COOL;
+        d.returnX=null;return 'break-hide';}
+      if((P.scrambleT||0)>0){d.mode='return';d.lockT=0;
+        d.coolT=Math.max(d.coolT,DRONE_COOL);
+        d.returnX=P.noiseX!=null?P.noiseX:null;return 'break-scramble';}
+      d.lockT-=dt;
+      var dx=P.x-d.cx;
+      if(Math.abs(dx)>1)d.dir=dx>0?1:-1;
+      d.cx+=Math.max(-DRONE_FOLLOW*dt,Math.min(DRONE_FOLLOW*dt,dx));
+      if(Math.abs(P.x-d.cx)>=DRONE_CONE){d.mode='return';d.lockT=0;
+        d.coolT=DRONE_COOL;d.returnX=null;return 'break-run';}
+      if(d.lockT<=0){d.mode='return';d.lockT=0;d.coolT=DRONE_COOL;
+        d.returnX=null;return 'expire';}
+      return null;
+    }
+    if(d.mode==='return'){
+      var tx=d.returnX!=null?d.returnX:dronePatrolX(d,t),rdx=tx-d.cx;
+      if(Math.abs(rdx)>1)d.dir=rdx>0?1:-1;
+      d.cx+=Math.max(-DRONE_RETURN*dt,Math.min(DRONE_RETURN*dt,rdx));
+      if(Math.abs(tx-d.cx)<6&&d.returnX==null){d.mode='patrol';d.cx=null;}
+      else if(d.returnX!=null&&Math.abs(tx-d.cx)<6)d.returnX=null;
+      return null;
+    }
+    /* patrol: spot only unhidden, unscrambled, off cooldown */
+    d.cx=dronePatrolX(d,t);d.dir=droneDir(d,t);
+    if(!P.hidden&&!(P.scrambleT>0)&&d.coolT<=0&&
+       Math.abs(P.x-d.cx)<DRONE_CONE){
+      d.mode='lock';d.lockT=DRONE_LOCK;return 'spot';}
+    return null;
+  }
+  function updateDrones(dt){
+    if(!run||!run.drones||!run.drones.length)return;
+    var P={x:run.x,hidden:run.hidden,scrambleT:run.scrambleT||0,
+      noiseX:run.decoy?run.decoy.x:null};
+    run.drones.forEach(function(d){
+      var ev=stepDrone(d,P,dt,run.t);
+      if(ev==='spot'){run.msg='⚠ DRONE LOCK — RUN / HIDE / SCRAMBLE';
+        sfx('warn');}
+      else if(ev==='break-hide')run.msg='DRONE LOCK BROKEN — HIDDEN';
+      else if(ev==='break-scramble')run.msg='DRONE LOCK SCRAMBLED';
+      else if(ev==='break-run')run.msg='DRONE LOCK BROKEN — OUTRAN IT';
+      else if(ev==='expire')run.msg='DRONE LOCK LOST — MOVE';
+    });
+    run.droneLock=droneLocked(run.drones);
+  }
   function nearTerm(r){var best=null,bd=70;
     r.terms.forEach(function(tm){var d=Math.abs(r.x-tm.x);
       if(!tm.hacked&&d<bd){bd=d;best=tm;}});return best;}
@@ -363,9 +429,19 @@
     {id:'housekeeping01',role:'HOUSEKEEPING',art:'housekeeping',h:184},
     {id:'housekeeping02',role:'HOUSEKEEPING',art:'housekeeping02',h:184},
     {id:'maintenance01',role:'MAINTENANCE',art:'maintenance',h:184}];
+  /* v293 (D.L.): the roof is enforcers only — no guest, bellhop
+     or housekeeping up there. Same ten slots/host rules; the
+     security/enforcer sprite at Board 3 human height 184 (its
+     Board 1 h is 114, so the cast h wins in the draw below).
+     Uniformed cast: phase/dir/speed vary per person. */
+  var B3_ROOF_CAST=[];
+  for(var _ei=1;_ei<=10;_ei++)B3_ROOF_CAST.push(
+    {id:'enforcer'+(_ei<10?'0':'')+_ei,role:'ENFORCER',
+     art:'security01',h:184});
+  function castForFloor(id){return id===4?B3_ROOF_CAST:B3_CAST;}
   function spawnHotel(startX){
     var slots=shuffle(b3Layout(run.floor.id).slots.slice());
-    run.npcs=B3_CAST.map(function(c,i){
+    run.npcs=castForFloor(run.floor.id).map(function(c,i){
       var x=Math.max(360,Math.min(run.world-140,
         slots[i]+(Math.random()*120-60)));
       return {x:x,dir:Math.random()<0.5?-1:1,id:c.id,art:c.art,role:c.role,
@@ -518,6 +594,8 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     }
     /* Trace (Board 1): no decay, no near-people bonus. 0.5/s base,
        +1.7 hacking, +0.9 sprinting; 100 = hunted. */
+    var frozen0=!!(devTest()&&devTest().frozen());
+    if(!frozen0)updateDrones(dt);
     var onCam=withEngine(function(S){return E.onCamera(S,run.cams,run.t);});
     var onDr=onDrone(run.drones,run.x,run.t,run.hidden);
     run.onCam=onCam;run.onDrone=onDr;
@@ -525,7 +603,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     withEngine(function(S){E.updateTrace(S,dt,
       {working:run.hacking,onCam:onCam||onDr,frozen:frozen});});
     if((onCam||onDr)&&!frozen&&run.t-run.camWarnT>2.6){run.camWarnT=run.t;
-      run.msg=onDr?'⚠ DRONE':'⚠ CAM';sfx('warn');}
+      if(!run.droneLock)run.msg=onDr?'⚠ DRONE':'⚠ CAM';sfx('warn');}
     withEngine(function(S){E.updateDecoy(S,dt);});
     if(frozen){ /* the floor holds still; the developer walks it */
       run.npcs.forEach(function(n){n.moving=false;});
@@ -670,7 +748,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       ' ⏱'+Math.floor(run.clock/60)+':'+('0'+Math.floor(run.clock%60)).slice(-2);
     u.msg.textContent=run.msg||'';
     u.traceBar.style.width=run.trace+'%';
-    u.tracePct.textContent=Math.floor(run.trace)+'%'+(run.hunted?' ⚠':(run.onDrone?' DRONE':(run.onCam?' CAM':'')));
+    u.tracePct.textContent=Math.floor(run.trace)+'%'+(run.hunted?' ⚠':(run.droneLock?' DRONE LOCK':(run.onDrone?' DRONE':(run.onCam?' CAM':''))));
     u.codeBar.style.width=run.codeCharge+'%';
     u.enter.textContent=term?'HACK':'ENTER';
     u.enter.classList.toggle('ready',!!(!run.hidden&&(term||
@@ -708,7 +786,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
          level hints. Old b3start voice clips say the old words,
          so start lines are text-card only until re-recorded. */
       u.phoneBody.textContent=key==='start'?
-        (run.floor.id===1?"Bad news: two of them in this hotel. Good news: you've got me. Move.":run.floor.id===4?"Drones up here. Stay out of their cones, grates are your friend.":"Next floor. Lines are humming wrong up here — maintenance room's where we fix that."):
+        (run.floor.id===1?"Bad news: two of them in this hotel. Good news: you've got me. Move.":run.floor.id===4?"Enforcers and drones up here. A drone lock follows you — run, hide, or scramble it.":"Next floor. Lines are humming wrong up here — maintenance room's where we fix that."):
         key==='ring'?"There it is. Phone. Go — don't stop to celebrate yet.":
         "That's one. Hear that? Getting closer.";
       if(u.phone.classList.contains('hidden')&&window.OperatorHud)OperatorHud.pulse(u.phone);
@@ -775,7 +853,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       g.fillStyle='rgba(255,59,48,.10)';
       g.beginPath();g.moveTo(dx2-cam,B3_DRONE.cy+16);g.lineTo(dx2-cam-72,ground);
       g.lineTo(dx2-cam+72,ground);g.closePath();g.fill();
-      node(dx2,B3_DRONE.cy,'#ff3b30','DRONE',true);});
+      node(dx2,B3_DRONE.cy,'#ff3b30',d.mode==='lock'?'DRONE LOCK':'DRONE',true);});
     node(run.doorX,ground-124,run.patched?'#46ff7a':'rgba(255,179,64,.7)',
       'MAINTENANCE',!run.patched);
     node(run.phoneX,ground-94,'#ffb340',
@@ -917,7 +995,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       if(dx3<-280||dx3>W+280)return;
       var dir=droneDir(d,run.t);
       var bobY=Math.sin(run.t*2.1+d.ph*2)*5,cy=B3_DRONE.cy+bobY;
-      var hot=run.onDrone&&Math.abs(run.x-wx)<72;
+      var hot=(d.mode==='lock')||(run.onDrone&&Math.abs(run.x-wx)<72);
       g.fillStyle=hot?'rgba(255,59,48,.20)':'rgba(255,80,50,.08)';
       g.beginPath();g.moveTo(dx3,cy+16);g.lineTo(dx3-72,H-90);
       g.lineTo(dx3+72,H-90);g.closePath();g.fill();
@@ -936,7 +1014,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       g.fillStyle=(Math.floor(run.t*2+i)%2)?'#ff3b30':'#7a1d16';
       g.beginPath();g.arc(dx3,cy-24,3.5,0,7);g.fill();
       g.fillStyle='rgba(255,120,100,.85)';g.font='10px monospace';
-      g.textAlign='center';g.fillText('DRONE',dx3,cy-34);
+      g.textAlign='center';g.fillText(d.mode==='lock'?'DRONE LOCK '+Math.ceil(d.lockT):'DRONE',dx3,cy-34);
     });
     /* maintenance door (the switchboard objective, not a hide):
        D.L.-approved walnut/brass hotel service door (v169), hotel
@@ -1043,7 +1121,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
          five guests never read as numbered suspects. Missing or
          loading art still falls back flat. */
       var spr=root.XtrixNpcSprites&&root.XtrixNpcSprites[n.art];
-      var hotelArt=[n.art,(spr&&spr.h)||n.h||180];
+      var hotelArt=[n.art,n.h||(spr&&spr.h)||180];
       /* Walking (D.L. Dec 18 glitch): cycle frames were picked by
          wall clock, so every person stepped in sync and the frame
          fought the stride bob. Lock the frame to this person's own
@@ -1057,7 +1135,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       if(root.XtrixCycles)root.XtrixCycles.phase=null;
       if(!painted){
         g.save();g.translate(nx,H-90+(n.laneY!=null?n.laneY-13+(n.yOff||0):(n.yOff||0)));g.scale(n.dir*1.44,1.44); /* fallback at max NPC height */
-        g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':'#333a45';
+        g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':n.role==='ENFORCER'?'#1c2126':'#333a45';
         g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
         g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();
         g.fillStyle='#1a1a1a';g.fillRect(-11,-128,22,8);
@@ -1444,5 +1522,5 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     devOpenFloor:devOpenFloor,devSwitchboard:devSwitchboard,
     devSetTrace:devSetTrace,devRefill:devRefill,devCurrent:devCurrent,
     _state:function(){return state;},_run:function(){return run;},
-    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm,droneX:droneX,droneDir:droneDir,onDrone:onDrone,camGeom:B3_CAM,droneGeom:B3_DRONE},FLOORS:FLOORS};
+    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,roofCast:B3_ROOF_CAST,castForFloor:castForFloor,stepDrone:stepDrone,droneLocked:droneLocked,droneConsts:{cone:DRONE_CONE,lock:DRONE_LOCK,follow:DRONE_FOLLOW,cool:DRONE_COOL},nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm,droneX:droneX,droneDir:droneDir,onDrone:onDrone,camGeom:B3_CAM,droneGeom:B3_DRONE},FLOORS:FLOORS};
 })(typeof window!=='undefined'?window:globalThis);
