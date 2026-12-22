@@ -645,11 +645,11 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
             '<div id="b3Joy"></div>'+
             '<button id="b3C" class="pill" aria-label="Code vision — see the system">CODE</button>'+
           '</div>'+
-          '<div class="tc-cluster">'+
-            '<button id="b3Spr" class="pill" aria-label="Run — hold">RUN</button>'+
-            '<button id="b3S" class="pill" aria-label="Enter or hack — hold at a terminal">ENTER</button>'+
-            '<button id="b3H" class="pill" aria-label="Hide or come out">HIDE</button>'+
-            '<button id="b3T" class="pill upgraded" aria-label="Throw THROW+ trace scrambler — bigger Trace cut, feedback loop traps him 4.5 seconds">THROW+</button>'+
+          '<div class="tc-cluster tc-actions">'+
+            '<button id="b3Spr" class="pill gp gp-run" data-diamond="run" style="grid-area:bottom" aria-label="Run — hold">RUN</button>'+
+            '<button id="b3S" class="pill gp gp-search" data-diamond="search" style="grid-area:top" aria-label="Enter or hack — hold at a terminal">ENTER</button>'+
+            '<button id="b3H" class="pill gp gp-hide" data-diamond="hide" style="grid-area:left" aria-label="Hide or come out">HIDE</button>'+
+            '<button id="b3T" class="pill gp gp-throw upgraded" data-diamond="throw" style="grid-area:right" aria-label="Throw THROW+ trace scrambler — bigger Trace cut, feedback loop traps him 4.5 seconds">THROW+</button>'+
           '</div>'+
         '</div>'+
         '<div class="pause-menu b3-pauseMenu hidden" role="dialog" aria-label="Paused"><div class="pause-box">'+

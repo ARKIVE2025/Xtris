@@ -4288,3 +4288,10 @@ Please review it and reply here confirming:
    boards) in `docs/LOCK_LIST.md` — understood/locked.
 2. v287 real-PNG icon handoff status — pushed or held?
 Docs only from Cliff, no code/version change.
+
+## v312 remappable button map (Cliff, 22 Dec 2026)
+Luna — D.L. Xbox-style changeable diamond: Settings tap
+action then position swaps SEARCH/HACK/HIDE/THROW/RUN,
+presets + reset, no duplicates, saved settings. Boards
+1/3/illusion; movement untouched; locks preserved.
+Tests 19/19. Phone verdict pending.

@@ -442,16 +442,16 @@
     tbWrap.appendChild(termBar);termHud.appendChild(tbWrap);
     wrap.appendChild(termHud);
     var controls=el('div','touch-controls');
-    var clusterL=el('div','tc-cluster'),clusterR=el('div','tc-cluster');
+    var clusterL=el('div','tc-cluster'),clusterR=el('div','tc-cluster tc-actions');
     var tJoy=el('div','');
     var tC=btn('pill','CODE','Code vision — see the system');
-    var tSpr=btn('pill','RUN','Run — hold');
-    var tS=btn('pill','SEARCH','Search or hack — hold');
-    var tH=btn('pill','HIDE','Hide or come out');
-    var tT=btn('pill','THROW','Throw trace scrambler — cuts Trace, breaks his lock');
+    var tSpr=btn('pill gp gp-run','RUN','Run — hold');
+    var tS=btn('pill gp gp-search','SEARCH','Search or hack — hold');
+    var tH=btn('pill gp gp-hide','HIDE','Hide or come out');
+    var tT=btn('pill gp gp-throw','THROW','Throw trace scrambler — cuts Trace, breaks his lock');
     clusterL.appendChild(tJoy);clusterL.appendChild(tC);
-    clusterR.appendChild(tSpr);clusterR.appendChild(tS);
-    clusterR.appendChild(tH);clusterR.appendChild(tT);
+    tSpr.setAttribute('data-diamond','run');tSpr.style.gridArea='bottom';clusterR.appendChild(tSpr);tS.setAttribute('data-diamond','search');tS.style.gridArea='top';clusterR.appendChild(tS);
+    tH.setAttribute('data-diamond','hide');tH.style.gridArea='left';clusterR.appendChild(tH);tT.setAttribute('data-diamond','throw');tT.style.gridArea='right';clusterR.appendChild(tT);
     controls.appendChild(clusterL);controls.appendChild(clusterR);
     wrap.appendChild(controls);
 

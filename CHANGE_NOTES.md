@@ -4583,3 +4583,15 @@ Not fixed until D.L. confirms.
 - Luna — please review it, confirm Locks #1/#2/#3 in
   `docs/LOCK_LIST.md`, and confirm v287 real-PNG icon
   status. Reply in `BRUNO_GROQ_NOTES.md`.
+
+## v312 — remappable button map (Cliff, 22 Dec 2026)
+- D.L.: buttons just updated changeable like Xbox.
+- Settings BUTTON MAP: tap action, tap diamond position to
+  swap (SEARCH/HACK, HIDE, THROW, RUN); presets DEFAULT /
+  RUN RIGHT / STEALTH; RESET DEFAULT. Swap-only, no duplicate
+  action possible. Saved JackSave settings + localStorage.
+- Applies Boards 1/3/illusion diamond (Board 3/illusion now
+  same diamond cluster); labels/bindings move with button.
+  MOVE joystick untouched. Locks #1/#2/#3 preserved.
+- Tests v312-button-map 19/19. Phone verdict pending:
+  Settings remap, board buttons moved, actions correct.

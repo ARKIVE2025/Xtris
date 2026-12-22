@@ -875,18 +875,26 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
      HIDE          THROW
              RUN          */
 .touch-controls .tc-actions{display:grid;pointer-events:auto;
-  grid-template-areas:". search ." "hide . throw" ". run .";
+  grid-template-areas:". top ." "left . right" ". bottom .";
   grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);
   gap:6px;margin-right:34px}
 .touch-controls .tc-actions button.gp{width:72px;height:72px;min-width:64px;min-height:64px;
   border-radius:50%;padding:0;font-size:.72rem;font-weight:700;letter-spacing:.05em;
   background:rgba(7,16,9,.78);border:2px solid var(--line-bright);
   box-shadow:0 2px 10px rgba(0,0,0,.45)}
-.touch-controls .gp-search{grid-area:search}
-.touch-controls .gp-hide{grid-area:hide}
-.touch-controls .gp-throw{grid-area:throw}
-.touch-controls .gp-run{grid-area:run;border-color:var(--green)}
+.touch-controls .gp-run{border-color:var(--green)}
 @media (orientation:landscape) and (max-height:520px){
   .touch-controls .tc-actions{grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:5px}
   .touch-controls .tc-actions button.gp{width:64px;height:64px;font-size:.66rem}
 }
+
+/* v312 button map settings (readable/spaced, phone) */
+#xtrixSettings .xs-bm-title{margin:14px 0 4px;font-size:.8rem;letter-spacing:.14em;color:#46ff7a;border-top:1px solid rgba(70,255,122,.18);padding-top:12px}
+#xtrixSettings .xs-bm-actions,#xtrixSettings .xs-bm-presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#xtrixSettings .xs-bm-chip{min-height:44px;padding:9px 11px;background:none;border:1px solid rgba(70,255,122,.5);color:#d6ffe0;font-family:inherit;font-size:.78rem;letter-spacing:.06em;cursor:pointer}
+#xtrixSettings .xs-bm-chip.sel{background:rgba(70,255,122,.22);border-color:#46ff7a;color:#fff}
+#xtrixSettings .xs-bm-diamond{display:grid;grid-template-areas:". top ." "left . right" ". bottom .";grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#xtrixSettings .xs-bm-pos{min-height:58px;border-radius:50%;padding:6px 2px;background:rgba(7,16,9,.85);border:2px solid rgba(70,255,122,.55);color:#d6ffe0;font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
+#xtrixSettings .xs-bm-pos small{display:block;font-size:.58rem;letter-spacing:.18em;opacity:.75;margin-bottom:2px}
+#xtrixSettings .xs-bm-top{grid-area:top}#xtrixSettings .xs-bm-left{grid-area:left}
+#xtrixSettings .xs-bm-right{grid-area:right}#xtrixSettings .xs-bm-bottom{grid-area:bottom}

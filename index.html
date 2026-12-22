@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=310" />
+<link rel="stylesheet" href="css/main.css?v=312" />
 <link rel="stylesheet" href="css/board2.css?v=220" />
 <link rel="stylesheet" href="css/board3.css?v=220" />
 <link rel="stylesheet" href="css/graphics.css?v=220" />
@@ -160,19 +160,20 @@
 <script defer src="js/main.js?v=305"></script>
 <script defer src="js/board2-live.js?v=220"></script>
 <script defer src="js/capability-art.js?v=220"></script>
-<script defer src="js/board2-illusion.js?v=307"></script>
+<script defer src="js/board2-illusion.js?v=312"></script>
 <script defer src="js/board2.js?v=309"></script>
 <script defer src="js/board3-art.js?v=220"></script>
 <script defer src="js/runner-anim.js?v=220"></script>
 <script defer src="js/board3-grates.js?v=220"></script>
 <script defer src="js/board3-door.js?v=220"></script>
-<script defer src="js/board3.js?v=307"></script>
+<script defer src="js/board3.js?v=312"></script>
 <script defer src="js/story-art.js?v=220"></script>
 <script defer src="js/story.js?v=259"></script>
 <script defer src="js/board5-art.js?v=220"></script>
 <script defer src="js/board5.js?v=274"></script>
 <script defer src="js/music.js?v=229"></script>
-<script defer src="js/settings-sfx.js?v=302"></script>
+<script defer src="js/settings-sfx.js?v=312"></script>
+<script defer src="js/button-map.js?v=312"></script>
 <script defer src="js/graphics-fx.js?v=220"></script>
 <style>.xtrix-story{position:fixed;inset:0;z-index:600;overflow-y:auto;background:#010604;color:#d6ffe0;
 font-family:"Share Tech Mono",monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
@@ -244,7 +245,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
     <div class="intro-jack">JACK IN</div>
     <div class="intro-rule"></div>
     <div class="intro-tagline">HE KNOWS YOU ARE INSIDE</div>
-    <div class="intro-version" id="introVersion">VERSION v311</div>
+    <div class="intro-version" id="introVersion">VERSION v312</div>
     <div class="intro-progress"><i id="bootBar"></i></div>
   </div>
   <div class="intro-skip">TAP TO SKIP</div>
@@ -469,10 +470,10 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
             <button type="button" id="tC" class="pill" aria-label="Code vision — see the system">CODE</button>
           </div>
           <div class="tc-cluster tc-actions" aria-label="Action buttons">
-            <button type="button" id="tSpr" class="pill gp gp-run" aria-label="Run — hold">RUN</button>
-            <button type="button" id="tS" class="pill gp gp-search" aria-label="Search or hack — hold">SEARCH</button>
-            <button type="button" id="tH" class="pill gp gp-hide" aria-label="Hide or come out">HIDE</button>
-            <button type="button" id="tT" class="pill gp gp-throw" aria-label="Throw trace scrambler">THROW</button>
+            <button type="button" id="tSpr" class="pill gp gp-run" data-diamond="run" style="grid-area:bottom" data-diamond-pos="bottom" aria-label="Run — hold">RUN</button>
+            <button type="button" id="tS" class="pill gp gp-search" data-diamond="search" style="grid-area:top" data-diamond-pos="top" aria-label="Search or hack — hold">SEARCH</button>
+            <button type="button" id="tH" class="pill gp gp-hide" data-diamond="hide" style="grid-area:left" data-diamond-pos="left" aria-label="Hide or come out">HIDE</button>
+            <button type="button" id="tT" class="pill gp gp-throw" data-diamond="throw" style="grid-area:right" data-diamond-pos="right" aria-label="Throw trace scrambler">THROW</button>
           </div>
         </div>
       </div>
