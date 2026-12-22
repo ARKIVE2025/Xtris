@@ -246,30 +246,95 @@
          (surfing in lockstep). Now NPCs in his path step aside
          in depth + flee clear briefly, then resume patrol.
          Agent speed/capture untouched; he passes beside them. */
+      if(w._scatterCoolT>0)w._scatterCoolT-=dt;
       if(!(w.scatterT>0)){
         var ags=agentsOf(S);
         for(var ai=0;ai<ags.length;ai++){var A=ags[ai];
           if(!A.transformed||!A.moving||A.state==='trapped')continue;
+          /* v291 anti-herd (D.L. Dec 21, Lock #1 preserved):
+             flee 230 < Agent 297, so he caught fleeing NPCs and
+             retriggered scatter frame after frame — a snowplow
+             herd bunched ahead of him (simmed min gap 0px, 6 in
+             72px). One scatter per Agent pass: after scattering,
+             the same-direction pass cannot retrigger them until
+             he is clearly past (2.6s), and no scatter at all for
+             0.6s, so Board 3's two Agents cannot ping-pong them
+             frame to frame. A reversed Agent is a new pass and
+             scatters again once that beat passes.
+             Locked reaction unchanged: depth sidestep + flee
+             230 for 0.75s, Agent passes beside. */
+          if(w._scatterCoolT>0&&
+             ((A.dir||1)===(w._scatterPassDir||0)||
+              w._scatterCoolT>2.0))continue;
           var adx=w.x-A.x,ahead=adx*(A.dir||1);
           if(ahead>-34&&ahead<124){
             w.scatterT=0.75;
             w.scatterDir=adx>=0?1:-1;
+            w._scatterCoolT=2.6;w._scatterPassDir=A.dir||1;
+            w._scatterWall=false;
+            /* v291 slot: if the flee lane ahead is already
+               occupied, part around him the other way in depth
+               instead of landing merged on that person — the
+               crowd splits around the Agent. Only when the
+               flip side is clear and not edge-pinned. */
+            var blockedAhead=S.people.some(function(o){
+              return o!==w&&!isHostPerson(S,o)&&
+                (o.x-w.x)*w.scatterDir>0&&
+                (o.x-w.x)*w.scatterDir<70&&!(o.scatterT>0);});
+            var flipClear=!S.people.some(function(o){
+              return o!==w&&!isHostPerson(S,o)&&
+                Math.abs(o.x-(w.x-w.scatterDir*120))<56;})&&
+              w.x-w.scatterDir*172>90&&
+              w.x-w.scatterDir*172<S.world-90;
+            if(blockedAhead&&flipClear)w.scatterDir=-w.scatterDir;
             /* v253: never flee pinned into a floor edge — flip
-               past him in depth instead (same 230 / 0.75s). */
+               past him in depth instead (same 230 / 0.75s).
+               v291: if that flip lands in the following crowd,
+               hold at the wall in depth + cooldown instead of
+               flipping back into the herd. */
             if((w.x<140&&w.scatterDir<0)||
-               (w.x>S.world-140&&w.scatterDir>0))
-              w.scatterDir=-w.scatterDir;
+               (w.x>S.world-140&&w.scatterDir>0)){
+              var edgeFlipClear=!S.people.some(function(o){
+                return o!==w&&!isHostPerson(S,o)&&
+                  Math.abs(o.x-(w.x-w.scatterDir*120))<56;});
+              if(edgeFlipClear)w.scatterDir=-w.scatterDir;
+              else w._scatterWall=true;}
             var depth=w.lane===0?-13:13;
             w.scatterY=depth<=(A.laneY||0)?-12:12;
+            /* v291 depth slot: pick the offset whose TOTAL depth
+               (lane base + offset) sits farthest from nearby
+               scatterers' total depth and the Agent's lane, so
+               same-x scatterers read as separate people. */
+            var nearSc=S.people.filter(function(o){
+              return o!==w&&o.scatterT>0&&Math.abs(o.x-w.x)<110;});
+            if(nearSc.length){
+              var bestY=w.scatterY,bestScore=-1;
+              [-12,12,-6,6].forEach(function(cand){
+                var tot=depth+cand,score=Math.abs(tot-(A.laneY||0));
+                nearSc.forEach(function(o){
+                  var oTot=(o.lane===0?-13:13)+(o.scatterY||0);
+                  score=Math.min(score,Math.abs(tot-oTot));});
+                if(cand===w.scatterY)score+=2; /* keep Lock #1 side on ties */
+                if(score>bestScore){bestScore=score;bestY=cand;}});
+              w.scatterY=bestY;}
             w.pauseT=0;w._passT=0;break;}}
       }
       if(w.scatterT>0){
         w.scatterT-=dt;w.moving=true;w.dir=w.scatterDir||w.dir;
         w.x+=w.dir*230*dt;
-        w.x=S.peopleOnFloor?onFloorX(S,w.x)
+        w.x=w._scatterWall?Math.max(70,Math.min(S.world-70,w.x))
+          :S.peopleOnFloor?onFloorX(S,w.x)
           :Math.max(-80,Math.min(S.world+80,w.x));
         w.phase=(w.phase||0)+dt*(230/17.3)*(w.strideMul||1);
         w.yOff+=((w.scatterY||0)-w.yOff)*Math.min(1,dt*10);
+        if(w.scatterT<=0){
+          /* v291 resume deconflicted: varied pause + fresh
+             patrol target back the way the Agent came, instead
+             of the whole herd resuming old converging targets
+             together ahead of him. */
+          w.pauseT=0.2+((i*37)%5)*0.14;w.moving=false;
+          w.target=patrolTargetFor(S,w,-(w._scatterPassDir||1));
+          w._scatterWall=false;}
         return;
       }
       if(S.peopleOnFloor){w.x=onFloorX(S,w.x);
@@ -448,9 +513,14 @@
           Math.abs(a.x-A.host.x)<64;});
       if(hostStep)want=a.x<=agentsOf(S).filter(function(A){
         return A.transformed;})[0].host.x?-12:12;
+      /* v291: hold the scatter depth slot while the Agent
+         passes beside (cooldown), tapering back after. */
+      var scatterHold=a._scatterCoolT>0&&a.scatterY;
       if(a.scatterT>0)want=a.scatterY||want;
+      else if(scatterHold)
+        want=a.scatterY*(a._scatterCoolT>2.0?1:0.5);
       a.yOff+=(want-a.yOff)*Math.min(1,dt*(a.scatterT>0?10:5));
-      var yCap=(a.scatterT>0||hostStep)?14:6;
+      var yCap=(a.scatterT>0||hostStep||scatterHold)?14:6;
       if(a.yOff>yCap)a.yOff=yCap;else if(a.yOff<-yCap)a.yOff=-yCap;
       /* edge clamp after separation, or a pair at the wall is
          pushed out, clamped back, and stays merged (v253) */

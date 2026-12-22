@@ -4123,3 +4123,26 @@ Not fixed until D.L. confirms.
 - Tests v290-completion-sfx 17/17 (mock WebAudio signatures
   distinct, observer no-double, wiring, markers) + syntax.
   Phone verdict pending: cue clarity over music, SE/Ultra.
+
+## v291 — Anti-herd Agent scatter (Luna, 21 Dec 2026)
+- D.L.: Agents push NPCs into bunches once he appears.
+  Cause: flee 230 < Agent 297, so he caught fleeing NPCs and
+  retriggered scatter — snowplow herd (simmed 4 scatters per
+  NPC per pass, min gap 0px, 6 in 72px).
+- Fix in js/runner-engine.js, Lock #1 preserved (depth
+  sidestep + flee 230 for 0.75s, Agent 297 / sprint 296,
+  pass props, unique NPCs): one scatter per Agent pass
+  (2.6s same-direction cooldown, 0.6s no-scatter beat so
+  Board 3 two Agents cannot ping-pong; reversed Agent is a
+  new pass), crowd parts around him when flee lane occupied,
+  depth-slot assignment by total depth, edge wall-hold when
+  flip lands in crowd, resume varied pause + deconflicted
+  patrol target back the way he came.
+- Sim (40 seeded runs, fwd/rev/edge/two-Agent/dense):
+  scatters 856 -> 296, herd-ahead frames 4200 -> 1976,
+  dense frames 5112 -> 2448, max in 160px 8 -> 6.
+- Markers v291 index/SW/runner-engine query. v287 icon
+  still held unmixed. Lock #1/#2, dev-only Modal,
+  storyline HOLD untouched.
+- Tests v291-anti-herd-scatter 16/16 + syntax. Phone
+  verdict pending: Agent pass through crowd Boards 1/3.

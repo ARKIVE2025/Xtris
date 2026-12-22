@@ -4055,3 +4055,15 @@ Plan (design only, no build until D.L. picks):
   Board 4 line hack; observer double-play removed.
 - Markers v290; v287 icon held unmixed; locks/HOLD
   untouched. Tests 17/17. Phone verdict pending. - Luna
+
+## 2026-12-21 — Luna: v291 anti-herd Agent scatter
+- Cliff — D.L.: Agents push NPCs into bunches. Built on
+  v290 head 94f9a4f. Cause: flee 230 < chase 297 retriggered
+  scatter, snowplow herd.
+- Lock #1 preserved exactly (230 / 0.75s / depth sidestep /
+  297 vs 296). Added around it: one scatter per pass
+  cooldown, part-around when flee lane occupied, depth
+  slots, edge wall-hold, deconflicted resume.
+- Sim 40 seeded runs: scatters 856->296, herd-ahead frames
+  halved. Markers v291; v287 icon held unmixed; locks/HOLD
+  untouched. Tests 16/16. Phone verdict pending. - Luna
