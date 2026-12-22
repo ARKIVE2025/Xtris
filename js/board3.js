@@ -38,6 +38,10 @@
      connect real lines, complete the real board or cloud-sync. */
   function devTest(){
     return (root.XtrixDevTest&&root.XtrixDevTest.active())?root.XtrixDevTest:null;}
+  /* Freed standing exactly as Board 1 (js/game.js freedDev):
+     Agents cannot touch Freed. Board 3 omitted this, so its
+     Agents hunted/grabbed a Freed player Board 1 would ignore. */
+  function freedDev3(){return !!(root.XtrixFreed&&root.XtrixFreed.developerMode());}
   /* THROW+ ownership exactly as Board 1 (js/game.js
      throwUpgraded): selected capability only, no Freed/developer
      bypass (D.L. Dec 20); dev preset is whole truth in tests. */
@@ -346,10 +350,9 @@
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
       throws:run.decoys,scrambleT:run.scrambleT||0,code:{on:run.codeOn,charge:run.codeCharge},
       working:run.hacking,
-      /* Test protection only, never Freed standing: the engine's
-         freed flag is what makes him unable to touch you (it also
-         holds CODE open and skips the intercept, as for Freed). */
-      freed:!!(devTest()&&devTest().invulnerable()),
+      /* Freed standing (Board 1 parity) or test protection:
+         engine freed = cannot touch you, CODE held, no intercept. */
+      freed:freedDev3()||!!(devTest()&&devTest().invulnerable()),
       /* Earned choice, same source as Board 1 (js/capabilities.js):
          the Capability program being done is not THROW+ ownership. */
       upgraded:throwUpgraded3(),
@@ -403,9 +406,9 @@
      (Board 1 does not set it, so its walk-off patrol is exactly
      as before). id/art are internal only - the label over a
      person stays the role (GUEST, HOUSEKEEPING, MAINTENANCE),
-     never which guest. One lane, as before: lanes would change
-     who reads as reachable, and nothing here needs that fairness
-     change. h is only the fallback if a sprite entry carries no
+     never which guest. Two depth lanes like Board 1 (v306 parity: one lane made
+     every host/NPC front-lane, changing scatter/separation/host
+     profile vs Board 1). h is only the fallback if a sprite entry carries no
      height; the draw prefers the sprite's own h.
      Slots run about 420 to 3650, 340-370 apart (about three
      people per screen) with small per-floor offsets, shuffled so
@@ -445,7 +448,7 @@
       var x=Math.max(360,Math.min(run.world-140,
         slots[i]+(Math.random()*120-60)));
       return {x:x,dir:Math.random()<0.5?-1:1,id:c.id,art:c.art,role:c.role,
-        h:c.h,host:false,
+        h:c.h,host:false,lane:i%2, /* Board 1 two depth lanes */
         phase:Math.random()*6,target:x,pauseT:Math.random()*2,
         speed:42+Math.random()*26,moving:false};});
     /* Two secret hosts from floor start (D.L. Dec 18 2026 twist):
@@ -1121,7 +1124,8 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
          five guests never read as numbered suspects. Missing or
          loading art still falls back flat. */
       var spr=root.XtrixNpcSprites&&root.XtrixNpcSprites[n.art];
-      var hotelArt=[n.art,n.h||(spr&&spr.h)||180];
+      var laneBase=n.laneY!=null?n.laneY:(n.lane===0?-13:13);
+      var hotelArt=[n.art,((n.h||(spr&&spr.h)||180)*(n.lane===0?0.95:1))];
       /* Walking (D.L. Dec 18 glitch): cycle frames were picked by
          wall clock, so every person stepped in sync and the frame
          fought the stride bob. Lock the frame to this person's own
@@ -1129,12 +1133,12 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       if(root.XtrixCycles)root.XtrixCycles.phase=
         n.moving===false?null:(n.phase||0);
       var painted=root.XtrixNpc&&
-        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,H-90+(n.laneY!=null?n.laneY-13+(n.yOff||0):(n.yOff||0)),n.dir,hotelArt[1],0.92,
+        XtrixNpc.draw(g,hotelArt[0],n.moving===false?'idle':'walk',nx,H-90+laneBase-13+(n.yOff||0),n.dir,hotelArt[1],n.lane===0?0.78:0.92,
           run.codeOn?(n.host?'host':'green'):null,
           n.moving?-Math.abs(Math.sin(n.phase||0))*2:0);
       if(root.XtrixCycles)root.XtrixCycles.phase=null;
       if(!painted){
-        g.save();g.translate(nx,H-90+(n.laneY!=null?n.laneY-13+(n.yOff||0):(n.yOff||0)));g.scale(n.dir*1.44,1.44); /* fallback at max NPC height */
+        g.save();g.translate(nx,H-90+laneBase-13+(n.yOff||0));g.scale(n.dir*1.44*(n.lane===0?0.95:1),1.44*(n.lane===0?0.95:1)); /* fallback at max NPC height */
         g.fillStyle=n.role==='HOUSEKEEPING'?'#274b63':n.role==='MAINTENANCE'?'#39424a':n.role==='CONCIERGE'?'#5b2333':n.role==='ENFORCER'?'#1c2126':'#333a45';
         g.beginPath();g.moveTo(-11,-100);g.lineTo(11,-100);g.lineTo(16,-6);g.lineTo(-16,-6);g.closePath();g.fill();
         g.fillStyle='#c9a07a';g.beginPath();g.arc(0,-114,11,0,7);g.fill();

@@ -4465,3 +4465,23 @@ Not fixed until D.L. confirms.
   Tests v305 35/35; v304 23/24 + v303 28/29 (only old markers).
   Phone verdict pending: guest clear posts GUEST row with highest
   completed + BOARD/LEVEL + score; gamertag SHOW swaps name.
+
+## v306 — Board 3 Agent profile parity (Cliff, 22 Dec 2026)
+- D.L.: Board 3 Agent profile behavior seems different from
+  Board 1. Why: shared engine speeds/sight/scatter/hide-exit/
+  capture identical (297/216), but Board 3 cast had NO lane
+  (Board 1 lane i%2) so every NPC/host was front-lane — scatter,
+  separation and host lane profile differed; and Board 3 did not
+  pass Freed standing to the engine, so its Agents hunted/grabbed
+  a Freed player Board 1 ignores.
+- Fix: Board 3 cast lane i%2, back lane 95% height/0.78 alpha
+  draw like Board 1; freed = XtrixFreed.developerMode() or dev
+  test invulnerable. Intentional hotel differences kept: two
+  Agents (Dec 18), peopleOnFloor, lines/grates objective.
+- Lock #1/#2 preserved (no engine/speed change). Tests
+  v306-board3-agent-parity 7/7 + syntax. Backend deploy
+  xtrixFreed attempted 22 Dec: firebase-tools upload 411
+  Length Required on generateUploadUrl, old backend still live
+  (listPublicScores 401) — retry pending, not deployed.
+- Phone verdict pending: Board 3 hosts in both lanes, scatter/
+  separation reads like Board 1; Freed not touched.

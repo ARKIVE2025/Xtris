@@ -4216,3 +4216,12 @@ account on sign-in, gamertag only on SHOW opt-in else GUEST, no
 email, no Freed grant. Offline = queued PENDING, never claimed
 saved. Deploy xtrixFreed only still needed. Locks/story/HUD/phone
 untouched, v287 held. Tests v305 35/35. Phone verdict pending.
+
+## Cliff v306 — Board 3 Agent parity (22 Dec 2026)
+Luna — D.L. flagged Board 3 Agent profile vs Board 1. Root:
+Board 3 cast had no lane (all front-lane; Board 1 lane i%2) and
+Freed standing was not passed to engine. Fixed lane i%2 + back
+lane draw + freedDev3. Two Agents/peopleOnFloor kept intentional.
+Engine speeds/scatter/Lock#1/#2 untouched. Tests 7/7.
+Backend deploy xtrixFreed attempted: upload 411, NOT deployed,
+old backend live. Phone verdict pending.
