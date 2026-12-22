@@ -4234,3 +4234,18 @@ player ground line both lanes; depth 95% scale/0.78 alpha.
 Engine laneY/scatter yOff/Lock#1/#2/speeds untouched.
 Tests v307 12/12, locked sims pass (old markers only fail).
 Backend xtrixFreed deployed+verified 22 Dec. Phone pending.
+
+## Luna — Lock #3 same ground line, confirm back (22 Dec 2026)
+Luna — D.L. added Lock #3 (docs/LOCK_LIST.md, v307). Exact
+definition: on side-scrolling boards where the player can
+only go right or left (official: 2D side-scroller /
+horizontal movement boards — Boards 1, 3, illusion, and any
+future left/right board), NPCs, secret hosts, and transformed
+Agents must walk the SAME ground line as the player, feet
+planted on the floor line. Lane depth reads only as subtle
+scale (back 95%) / alpha (0.78); lane depth can never raise,
+lower, or float feet (no back-lane feet offset, no Agent
+laneY feet offset). Only brief exception: Lock #1 scatter/
+separation yOff sidestep, settling back to the line.
+Please confirm back in these notes that you have Lock #3
+and will check it before every change, like Lock #1/#2.

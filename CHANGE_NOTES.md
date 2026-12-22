@@ -4500,3 +4500,11 @@ Not fixed until D.L. confirms.
   v244 11/13 + v245 10/12 (only old version markers fail,
   sims pass). Backend deployed 22 Dec (xtrixFreed verified).
 - Phone verdict pending: Board 3 NPC feet on player floor line.
+
+## Lock #3 added — same ground line (22 Dec 2026)
+- D.L. lock: side-scrolling boards where player can only go
+  right or left (2D side-scroller / horizontal movement) —
+  NPCs/Agents/hosts walk same ground line as player, feet
+  planted. Boards 1/3/illusion + any future left/right board.
+  Lane depth cannot float feet (scale/alpha only). See
+  docs/LOCK_LIST.md Lock #3, v307.
