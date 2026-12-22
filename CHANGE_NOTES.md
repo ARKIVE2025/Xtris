@@ -4549,11 +4549,18 @@ Not fixed until D.L. confirms.
   untouched. Tests v309-pg-power 8/8, syntax clean.
 - Phone verdict pending: Chair POWER readable, numeric entry works.
 
-## v310 — PG power labels (Cliff, 22 Dec 2026)
-- D.L. call: keep 13 Wh/sq ft/day as the PG efficient-home
-  target, relabeled clearly — not a full-home average.
-  Essential 4 Wh/sq ft/day sizing unchanged (five panels).
-- 80% usable bank labeled lithium in lesson + docs.
-- Labels only: locks/gameplay/story/HUD/phone/scores/Freed/
-  capabilities untouched. Tests v310 labels + v309 suite.
-- Phone verdict pending: Chair POWER wording readable.
+## v310 — gamepad action cluster (Cliff, 22 Dec 2026)
+- D.L.: 2D side-scroller boards, jumping RUN/SEARCH-HACK/HIDE
+  hard, small buttons; make like gamepad, easy memorize.
+  Do not touch movement controls.
+- Right action buttons only: fixed diamond every board —
+  SEARCH/HACK top, HIDE left, THROW right, RUN bottom;
+  72px circles (64px landscape phones), readable labels,
+  margin clears phone tab. MOVE joystick position/size/
+  behavior and CODE unchanged; IDs/bindings/actions same.
+- Fight boards (.df-controls) untouched. Locks #1/#2/#3,
+  gameplay/story/HUD/phone/scores untouched.
+- Tests v310-gamepad-controls 19/19 (layout + functional
+  hold/tap simulation). Mock over Board 3 screenshot.
+- Phone verdict pending: thumb reaches all four, muscle
+  memory, nothing blocked.

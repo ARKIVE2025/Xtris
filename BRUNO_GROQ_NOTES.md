@@ -4264,9 +4264,9 @@ player proves numbers, wrong = sim lights-out, powerDone = build
 gate only (build later). Board 4 first-hack ration reveal.
 Locks/gameplay/HUD/phone/scores/Freed/capabilities untouched.
 Tests v309 8/8. Phone verdict pending.
-
-## v310 PG power labels (Cliff, 22 Dec 2026)
-Luna — D.L. kept 13 Wh/sq ft/day as PG efficient-home
-target (not full-home average), relabeled lesson/docs;
-80% usable bank labeled lithium. Essential sizing unchanged.
-Labels only, locks/gameplay untouched. Phone pending.
+## v310 gamepad action cluster (Cliff, 22 Dec 2026)
+Luna — D.L. side-scroller controls: right buttons fixed
+diamond SEARCH/HACK top, HIDE left, THROW right, RUN bottom,
+72/64px. MOVE joystick untouched per D.L. IDs/actions same,
+fight controls untouched, locks preserved. Tests 19/19.
+Phone verdict pending.
