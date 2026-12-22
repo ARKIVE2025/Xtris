@@ -4564,3 +4564,14 @@ Not fixed until D.L. confirms.
   hold/tap simulation). Mock over Board 3 screenshot.
 - Phone verdict pending: thumb reaches all four, muscle
   memory, nothing blocked.
+
+## v311 — PG power labels (Cliff, 22 Dec 2026)
+- Renumbered: Luna/Cliff v310 gamepad landed on same base;
+  PG labels shipped in 38f7116, markers bumped v311 here.
+- D.L. call: keep 13 Wh/sq ft/day as PG efficient-home
+  target, relabeled clearly — not a full-home average.
+  Essential 4 Wh/sq ft/day sizing unchanged (five panels).
+- 80% usable bank labeled lithium in lesson + docs.
+- Labels only: locks/gameplay/story/HUD/phone/scores/Freed/
+  capabilities untouched. Tests v310 labels 4/4, PG suite 8/8.
+- Phone verdict pending: Chair POWER wording readable, v311.

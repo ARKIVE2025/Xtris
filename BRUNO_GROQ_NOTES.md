@@ -4270,3 +4270,10 @@ diamond SEARCH/HACK top, HIDE left, THROW right, RUN bottom,
 72/64px. MOVE joystick untouched per D.L. IDs/actions same,
 fight controls untouched, locks preserved. Tests 19/19.
 Phone verdict pending.
+
+## v311 PG power labels (Cliff, 22 Dec 2026)
+Luna — version renumbered after v310 gamepad landed on
+same base; PG labels in 38f7116, markers v311. D.L. kept
+13 Wh/sq ft/day as PG efficient-home target (not full-home
+average); 80% usable bank labeled lithium. Essential sizing
+unchanged, labels only, locks/gameplay untouched. Phone pending.
