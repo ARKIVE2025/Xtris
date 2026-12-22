@@ -4416,3 +4416,25 @@ Not fixed until D.L. confirms.
   phone untouched, v287 icon held unmixed. Tests v303 29/29; freed harness pre-existing loadCitySky crash also on v302.
   Phone verdict pending: Board 1 clear signed-in = score captured,
   no Freed/SAVE NAME; all levels = Freed.
+
+## v304 — Meridian score list + optional gamertag (Cliff, 22 Dec 2026)
+- D.L.: cleared Board 1 Meridian, it did not show in his list; players
+  who want their gamertag shown for completed levels + score should be
+  able to. Root: Board 1 best was keyed by floor (best[4]) while YOUR
+  SCORES read board ids and ignored boards[] completion.
+- Board-keyed scores[1-5] recorded on full Meridian clear; legacy
+  cleared saves derive scores[1] from floor bests so existing clears
+  show immediately. List shows CLEARED + score/time per board, refreshes
+  on local save, sign-in and cloud merge (scores union-merged).
+- Optional gamertag: set/edit + SHOW MY GAMERTAG WITH MY COMPLETED
+  LEVELS + SCORE opt-in, default private/not shown. Persists local +
+  cloud merge (profile.updatedAt wins). Gamertag/Board 1 grant no
+  Freed/developer; Freed still Boards 1-5 only, admin unchanged.
+- Backend lib sanitizes/merges scores+profile; deploy still needed
+  for server persistence: firebase deploy --only functions:xtrixFreed
+  (never bare). Client list/gamertag work locally + against old backend.
+- Markers v304 index/SW/freed+save+main queries. Locks/gameplay/story/
+  HUD/phone untouched, v287 icon held unmixed. Tests v304 24/24;
+  v303 suite 28/29 (only v303 markers superseded).
+  Phone verdict pending: Meridian CLEARED + score in YOUR SCORES,
+  gamertag opt-in shows / opt-out hides.

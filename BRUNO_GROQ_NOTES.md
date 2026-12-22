@@ -4194,3 +4194,13 @@ submit/list gated. Backend deploy xtrixFreed only still needed for
 server side; client demotes stale Freed now. Do not re-add Board-1
 claim. Locks/story/HUD/phone untouched, v287 held. Tests v303 29/29; freed harness pre-existing crash on v302 too.
 Phone verdict pending.
+
+## Cliff v304 — Score list + gamertag (22 Dec 2026)
+Luna — built on v303 head, append-only. D.L. cleared Meridian, not in
+list: best{} was floor-keyed, list read board ids. scores[1-5] now
+board-keyed + legacy derive, CLEARED rows, refresh on save/sign-in/
+merge. Optional gamertag opt-in shown with completed levels+score,
+default private, local+cloud profile merge, no Freed grant (still
+Boards 1-5). Backend lib updated, xtrixFreed deploy still needed.
+Locks/story/HUD/phone untouched, v287 held. Tests v304 24/24.
+Phone verdict pending.

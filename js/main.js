@@ -10,9 +10,11 @@
        see this branch. */
     var testDive=!!(window.XtrixDevTest&&XtrixDevTest.active());
     var devDive=testDive||!!(window.XtrixFreed&&XtrixFreed.developerMode());
+    var runScore=null;
     if(ok&&window.JackSave&&window.JackLevels&&!devDive){
       var lvl=JackLevels.current();
       var score=Math.max(0,Math.round(1600-elapsed*2+totalHacks*60+throwsLeft*40-Math.floor(trace)));
+      runScore=score;
       var res=JackSave.recordWin(lvl,elapsed,score);
       text='Meridian Office clear · Score '+score+' · Time '+JackSave.fmtTime(elapsed)+' · Best '+JackSave.fmtTime(res.best.time)+(res.newBest?' ★':'')+(res.unlockedNext?' · L'+(lvl+1)+' unlocked':'');
       if(JackLevels.setCurrent)JackLevels.setCurrent(1); /* retry = the whole board */
@@ -46,7 +48,10 @@
       act2.classList.toggle('hidden',!fullBoard);
       /* Developer dives are unscored and mint nothing: no boards[1],
          so no capability choice can be farmed in developer mode. */
-      if(fullBoard&&!devDive&&window.JackSave&&JackSave.completeBoard)JackSave.completeBoard(1);
+      if(fullBoard&&!devDive&&window.JackSave&&JackSave.completeBoard){
+        JackSave.completeBoard(1);
+        /* v304: board-keyed score so Meridian shows in YOUR SCORES */
+        if(runScore!=null&&JackSave.recordBoardScore)JackSave.recordBoardScore(1,elapsed,runScore);}
       if(fullBoard&&!testDive&&window.XtrixStory&&!window.__xtrixFreed1){window.__xtrixFreed1=true;XtrixStory.freePeople(1,1);}
       if(fullBoard)document.getElementById('endText').textContent=
         (text?text+' · ':'')+'ACT 1 COMPLETE — the Chair is waiting.';

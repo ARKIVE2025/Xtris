@@ -42,8 +42,28 @@ function sanitizeSave(input){
     for(const k of Object.keys(d.flags))
       if(/^[a-zA-Z0-9_-]{1,48}$/.test(k)&&d.flags[k]===true)flags[k]=true;
   }
+  const scores={};
+  if(d.scores&&typeof d.scores==="object"){
+    for(const id of [1,2,3,4,5]){
+      const b=d.scores[id]||d.scores[String(id)];
+      if(b&&isFinite(b.time)&&isFinite(b.score)&&Number(b.time)>0){
+        scores[String(id)]={time:Math.min(86400,Number(b.time)),
+          score:Math.max(0,Math.min(100000,Math.round(Number(b.score))))};
+      }
+    }
+  }
+  if(boards["1"]&&!scores["1"]){
+    const cand=[best["4"],best["3"],best["2"],best["1"]].filter(Boolean);
+    if(cand.length)scores["1"]={time:Math.min(...cand.map(b=>b.time)),
+      score:Math.max(...cand.map(b=>b.score))};
+  }
+  const pp=(d.profile&&typeof d.profile==="object")?d.profile:{};
+  let gamertag=typeof pp.gamertag==="string"?pp.gamertag.replace(/\s+/g," ").trim().slice(0,24):"";
+  if(!/^[A-Za-z0-9 _-]{2,24}$/.test(gamertag))gamertag="";
+  const profile={gamertag,showGamertag:pp.showGamertag===true&&!!gamertag,
+    updatedAt:isFinite(pp.updatedAt)?Math.max(0,Number(pp.updatedAt)):0};
   const wipedAt=isFinite(d.wipedAt)?Math.max(0,Number(d.wipedAt)):0;
-  return {v:1,unlocked,best,boards,flags,wipedAt,settings};
+  return {v:1,unlocked,best,scores,boards,flags,wipedAt,settings,profile};
 }
 const ALL_BOARDS=[1,2,3,4,5];
 function allBoardsDone(save){
@@ -70,10 +90,16 @@ function mergeSave(existing,incoming){
     const x=a.best[id],y=b.best[id];
     best[id]=!x?y:!y?x:{time:Math.min(x.time,y.time),score:Math.max(x.score,y.score)};
   }
+  const scores={};
+  for(const id of new Set([...Object.keys(a.scores),...Object.keys(b.scores)])){
+    const x=a.scores[id],y=b.scores[id];
+    scores[id]=!x?y:!y?x:{time:Math.min(x.time,y.time),score:Math.max(x.score,y.score)};
+  }
+  const profile=(b.profile.updatedAt>=a.profile.updatedAt)?b.profile:a.profile;
   return {v:1,
     unlocked:[...new Set([...a.unlocked,...b.unlocked])].sort(),
-    best,boards:{...a.boards,...b.boards},flags:{...a.flags,...b.flags},
-    wipedAt:Math.max(a.wipedAt,b.wipedAt),
+    best,scores,boards:{...a.boards,...b.boards},flags:{...a.flags,...b.flags},
+    wipedAt:Math.max(a.wipedAt,b.wipedAt),profile,
     settings:{...a.settings,...b.settings}};
 }
 function sanitizeFreedName(v){

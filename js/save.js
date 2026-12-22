@@ -4,7 +4,7 @@
 "use strict";
 window.JackSave=(function(){
   var KEY='jackin-save-v1';
-  function defaults(){return {v:1,unlocked:[1],best:{},boards:{},flags:{},settings:{music:true},wipedAt:0};}
+  function defaults(){return {v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},settings:{music:true},wipedAt:0};}
   /* Completed boards (Act gate): only true flags, sane ids. */
   function cleanBoards(b){
     var out={};
@@ -23,6 +23,32 @@ window.JackSave=(function(){
   }
   /* One-time flags (e.g. elevator feedback asked once, D.L. Dec 18):
      only true flags, sane names, survive cloud merge. */
+  /* Board scores (v304): keyed by BOARD 1-5. Legacy best{} is
+     keyed by Board 1 FLOOR (recordWin(lvl)), so a Meridian clear
+     landed in best[4] and never showed on the Board 1 row. Derive
+     scores[1] for already-cleared saves from the floor bests. */
+  function cleanScores(d){
+    var out={},sc=d&&d.scores;
+    if(sc&&typeof sc==='object')Object.keys(sc).forEach(function(k){
+      var n=Number(k),v=sc[k];
+      if(Number.isInteger(n)&&n>=1&&n<=5&&v&&typeof v==='object'&&
+        isFinite(v.time)&&v.time>0&&isFinite(v.score)&&v.score>=0)
+        out[n]={time:+v.time,score:+v.score};});
+    var boards=cleanBoards(d&&d.boards),best=cleanBest(d&&d.best);
+    if(boards[1]&&!out[1]){
+      var cand=[best[4],best[3],best[2],best[1]].filter(Boolean);
+      if(cand.length)out[1]={time:Math.min.apply(null,cand.map(function(b){return b.time;})),
+        score:Math.max.apply(null,cand.map(function(b){return b.score;}))};}
+    return out;
+  }
+  /* Gamertag (v304): optional, private by default. Shown with
+     completed levels + score only when showGamertag is opted in. */
+  function cleanProfile(p){
+    var name=(p&&typeof p.gamertag==='string')?p.gamertag.replace(/\s+/g,' ').trim().slice(0,24):'';
+    if(!/^[A-Za-z0-9 _-]{2,24}$/.test(name))name='';
+    return {gamertag:name,showGamertag:!!(p&&p.showGamertag===true&&name),
+      updatedAt:isFinite(p&&p.updatedAt)?Math.max(0,+p.updatedAt):0};
+  }
   function cleanFlags(f){
     var out={};
     if(f&&typeof f==='object')Object.keys(f).forEach(function(k){
@@ -45,6 +71,8 @@ window.JackSave=(function(){
       var out=defaults();
       out.unlocked=cleanUnlocked(d.unlocked);
       out.best=cleanBest(d.best);
+      out.scores=cleanScores(d);
+      out.profile=cleanProfile(d.profile);
     out.boards=cleanBoards(d.boards);
     out.flags=cleanFlags(d.flags);
       if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
@@ -66,6 +94,8 @@ window.JackSave=(function(){
     var out=defaults();
     out.unlocked=cleanUnlocked(d.unlocked);
     out.best=cleanBest(d.best);
+    out.scores=cleanScores(d);
+    out.profile=cleanProfile(d.profile);
     out.boards=cleanBoards(d.boards);
     out.flags=cleanFlags(d.flags);
     if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
@@ -89,6 +119,19 @@ window.JackSave=(function(){
     if(id<4&&!isUnlocked(id+1)){data.unlocked.push(id+1);unlockedNext=true;}
     persist();
     return {newBest:newBest,unlockedNext:unlockedNext,best:data.best[id]};
+  }
+  function recordBoardScore(id,seconds,score){
+    if(dev())return null;
+    id=Number(id);if(!(id>=1&&id<=5)||!isFinite(seconds)||seconds<=0||!isFinite(score))return null;
+    if(!data.scores)data.scores={};
+    var prev=data.scores[id];
+    data.scores[id]={time:prev?Math.min(prev.time,seconds):seconds,
+      score:prev?Math.max(prev.score,score):score};
+    persist();return data.scores[id];
+  }
+  function setGamertag(name,show){
+    var p=cleanProfile({gamertag:name,showGamertag:!!show,updatedAt:Date.now()});
+    data.profile=p;persist();return p;
   }
   function completeBoard(id,forceReal){
     /* forceReal: a real clear reached through the DEV entry with
@@ -115,6 +158,6 @@ window.JackSave=(function(){
     return m+':'+(r<10?'0':'')+r;
   }
   return {data:function(){return data;},isUnlocked:isUnlocked,best:best,
-    recordWin:recordWin,unlock:unlock,completeBoard:completeBoard,boardDone:boardDone,getSetting:getSetting,setSetting:setSetting,
+    recordWin:recordWin,recordBoardScore:recordBoardScore,setGamertag:setGamertag,cleanScores:cleanScores,cleanProfile:cleanProfile,unlock:unlock,completeBoard:completeBoard,boardDone:boardDone,getSetting:getSetting,setSetting:setSetting,
     reset:reset,resetSettings:resetSettings,replace:replace,fmtTime:fmtTime,flag:flag,setFlag:setFlag};
 })();

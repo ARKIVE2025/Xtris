@@ -36,10 +36,8 @@ window.XtrixFreed=(function(){
     /* v235 wipe tombstone: newer wipe wins outright, union merge
        must never resurrect wiped progress (either direction). */
     var lw=+local.wipedAt||0,cw=+cloud.wipedAt||0;
-    if(lw>cw)return Object.assign({v:1,unlocked:[1],best:{},
-      boards:{},flags:{},settings:{}},local,{wipedAt:lw});
-    if(cw>lw)return Object.assign({v:1,unlocked:[1],best:{},
-      boards:{},flags:{},settings:{}},cloud,{wipedAt:cw});
+    if(lw>cw)return Object.assign({v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},settings:{}},local,{wipedAt:lw});
+    if(cw>lw)return Object.assign({v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},settings:{}},cloud,{wipedAt:cw});
     var unlocked=[1];
     [local.unlocked,cloud.unlocked].forEach(function(list){
       (Array.isArray(list)?list:[]).forEach(function(n){
@@ -54,11 +52,20 @@ window.XtrixFreed=(function(){
       if(b&&typeof b==='object')Object.keys(b).forEach(function(k){
         var n=Number(k);
         if(Number.isInteger(n)&&n>=1&&n<=20&&b[k]===true)boards[n]=true;});});
+    var scores={};
+    [local,cloud].forEach(function(sv){
+      var sc=window.JackSave&&JackSave.cleanScores?JackSave.cleanScores(sv):(sv&&sv.scores)||{};
+      Object.keys(sc).forEach(function(k){
+        var a=scores[k],b=sc[k];
+        scores[k]=!a?b:{time:Math.min(a.time,b.time),score:Math.max(a.score,b.score)};});});
+    var lp=window.JackSave&&JackSave.cleanProfile?JackSave.cleanProfile(local.profile):(local.profile||{});
+    var cp=window.JackSave&&JackSave.cleanProfile?JackSave.cleanProfile(cloud.profile):(cloud.profile||{});
+    var profile=(+lp.updatedAt||0)>=(+cp.updatedAt||0)?lp:cp;
     var flags={};
     [local.flags,cloud.flags].forEach(function(f){
       if(f&&typeof f==='object')Object.keys(f).forEach(function(k){
         if(/^[a-zA-Z0-9_-]{1,48}$/.test(k)&&f[k]===true)flags[k]=true;});});
-    return {v:1,unlocked:unlocked.sort(),best:best,boards:boards,flags:flags,
+    return {v:1,unlocked:unlocked.sort(),best:best,scores:scores,boards:boards,flags:flags,profile:profile,
       wipedAt:Math.max(lw,cw),
       settings:Object.assign({},cloud.settings||{},local.settings||{})};
   }
@@ -639,25 +646,51 @@ window.XtrixFreed=(function(){
      persisted to the player's account via cloud save (syncSave
      carries save.best per uid) and shown back to that player.
      Guests keep local-only records on the front screen. */
-  function playerScoresHTML(best){
-    var names={1:'BOARD 1 · MERIDIAN OFFICE',2:'BOARD 2 · THE CHAIR',
-      3:'BOARD 3 · THE SWITCHBOARD',4:'BOARD 4 · SERVER VAULT',
-      5:'BOARD 5 · ROOFTOP RESCUE'};
+  function playerScoresHTML(save){
+    var names={1:'BOARD 1 \u00b7 MERIDIAN OFFICE',2:'BOARD 2 \u00b7 THE CHAIR',
+      3:'BOARD 3 \u00b7 THE SWITCHBOARD',4:'BOARD 4 \u00b7 SERVER VAULT',
+      5:'BOARD 5 \u00b7 ROOFTOP RESCUE'};
+    var isSave=save&&(save.best||save.boards||save.scores||save.profile);
+    var best=isSave?(save.best||{}):(save||{});
+    var boards=isSave?(save.boards||{}):{};
+    var scores=isSave&&window.JackSave&&JackSave.cleanScores?JackSave.cleanScores(save)
+      :(isSave?(save.scores||{}):{});
+    var profile=isSave?(save.profile||{}):{};
+    var showTag=!!(profile.showGamertag&&profile.gamertag);
     var rows=[1,2,3,4,5].map(function(n){
-      var b=best&&(best[n]||best[String(n)]);
+      var b=scores[n]||scores[String(n)];
+      var cleared=!!(boards[n]||boards[String(n)]||b);
       var ok=b&&isFinite(b.score)&&isFinite(b.time)&&b.time>0;
       return '<div class="freed-score-row"><span>'+names[n]+'</span>'+
+        (cleared?'<b>CLEARED</b>':'')+
         (ok?'<b>'+Math.round(b.score)+'</b><span class="freed-dim">best score</span>'+
             '<b>'+(window.JackSave?JackSave.fmtTime(b.time):Math.round(b.time)+'s')+'</b>'+
             '<span class="freed-dim">fastest</span>'
+           :cleared?'<span class="freed-dim">score syncs on next clear</span>'
            :'<span class="freed-dim">no clear tracked yet</span>')+'</div>';
     }).join('');
     return '<section class="freed-section freed-scores" aria-label="Your tracked scores">'+
-      '<h3>YOUR SCORES</h3><p class="freed-dim">Tracked to your signed-in account — '+
-      'best score and fastest clear per board, synced across devices.</p>'+rows+'</section>';
+      '<h3>YOUR SCORES'+(showTag?' \u2014 '+escapeHtml(profile.gamertag):'')+'</h3>'+
+      '<p class="freed-dim">Completed levels and best score per board'+
+      (showTag?', shown with your gamertag <b>'+escapeHtml(profile.gamertag)+'</b>.'
+              :'. Your gamertag stays private unless you choose to show it.')+
+      '</p>'+rows+'</section>';
   }
   function ownScoresHTML(){
-    return playerScoresHTML(window.JackSave?JackSave.data().best:{});
+    return playerScoresHTML(window.JackSave?JackSave.data():{});
+  }
+  /* Gamertag (v304, D.L.): optional. Set/edit + choose whether it
+     is shown with completed levels and score. Default private.
+     Never grants Freed/developer. */
+  function gamertagHTML(){
+    var p=(window.JackSave&&JackSave.data().profile)||{};
+    return '<section class="freed-section" aria-label="Gamertag"><h3>GAMERTAG</h3>'+
+      '<p class="freed-dim">Optional. Shown with your completed levels and score only if you turn it on.</p>'+
+      '<label class="freed-dim">Gamertag '+
+      '<input id="gamertagInput" maxlength="24" autocomplete="off" value="'+escapeHtml(p.gamertag||'')+'" /></label> '+
+      '<label class="freed-toggle"><input type="checkbox" id="gamertagShow"'+
+      (p.showGamertag?' checked':'')+' /> SHOW MY GAMERTAG WITH MY COMPLETED LEVELS + SCORE</label> '+
+      '<button type="button" class="btn" id="gamertagSave">SAVE GAMERTAG</button></section>';
   }
   /* Admin areas are separate roomy sections (D.L. Dec 18): overview,
      suggestion review and player approval no longer bunch together. */
@@ -726,13 +759,14 @@ window.XtrixFreed=(function(){
     if(!state.user){
       h='<p class="freed-dim">Playing as a guest — free, local save only.</p>'+
         '<button type="button" class="btn" id="freedSignIn">JACK IN WITH GOOGLE — SAVE MY PROGRESS</button>'+
-        '<p class="freed-dim">Clear the whole board registered and you become Freed: an actual developer of XTRIX.</p>';
+        '<p class="freed-dim">Complete all levels (Boards 1-5) registered and you become Freed: an actual developer of XTRIX.</p>'+
+        ownScoresHTML()+gamertagHTML();
     }else if(!state.freed){
       h='<p>Jacked in.'+(state.cloudOk===false?
         ' Cloud save is not reachable yet — playing on local save.':
         ' Progress saves to your account.')+'</p>'+
         '<p class="freed-dim">Your score and progress are captured to this account. Complete all levels (Boards 1-5) to become Freed.</p>'+
-        ownScoresHTML()+adminHTML()+
+        ownScoresHTML()+gamertagHTML()+adminHTML()+
         '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }else{
       h='<p><b>FREED'+(state.freedName?' — '+escapeHtml(state.freedName):'')+'</b> · developer of XTRIX</p>';
@@ -743,7 +777,7 @@ window.XtrixFreed=(function(){
       h+='<label class="freed-toggle"><input type="checkbox" id="freedModeBox"'+
          (state.mode?' checked':'')+' /> DEVELOPER MODE — Agents cannot touch you, unlimited CODE, freeze, any floor, elevator terminal. Developer dives are unscored.</label>'+
          '<p class="freed-dim">Terminal: in Board 1 developer mode, ride any elevator (far right, objective or not) or tap an L1-L4 floor button — the coding terminal opens in the car.</p>'+
-         ownScoresHTML()+adminHTML()+
+         ownScoresHTML()+gamertagHTML()+adminHTML()+
          '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }
     if(state.message)h+='<p class="freed-msg">'+escapeHtml(state.message)+'</p>';
@@ -757,6 +791,17 @@ window.XtrixFreed=(function(){
       refreshHud();});
     if(state.isAdmin)renderAdmin();
     if(window.XtrixDevTools)XtrixDevTools.mount(); /* admin only; hides itself otherwise */
+    var gs=el('gamertagSave');
+    if(gs)gs.addEventListener('click',function(){
+      var name=el('gamertagInput').value,show=el('gamertagShow').checked;
+      if(window.JackSave&&JackSave.setGamertag){
+        var p=JackSave.setGamertag(name,show);
+        state.message=p.gamertag?(p.showGamertag?'Gamertag shown with your completed levels + score.':'Gamertag saved — private, not shown.')
+          :'Gamertag cleared — 2-24 letters, numbers, spaces, _ or -.';
+      }
+      renderPanel();
+      if(state.user)syncSave();
+    });
     var ns=el('freedNameSave');
     if(ns)ns.addEventListener('click',function(){
       api('setFreedName',{freedName:el('freedNameInput').value})
@@ -897,6 +942,7 @@ window.XtrixFreed=(function(){
   }
   if(typeof window!=='undefined'&&window.addEventListener)
     window.addEventListener('xtrix-save',function(){
+      if(!applyingCloud)renderPanel();
       if(applyingCloud||!state.user)return;
       clearTimeout(syncTimer);syncTimer=setTimeout(syncSave,1500);});
   if(typeof document!=='undefined'){
@@ -917,6 +963,6 @@ window.XtrixFreed=(function(){
     /* pure helpers, exported for the runtime tests */
     mergeSave:mergeSave,allBoardsDone:allBoardsDone,effectiveFreed:effectiveFreed,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
     suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
-    adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML,chatSuggestion:chatSuggestion,
+    adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML,gamertagHTML:gamertagHTML,chatSuggestion:chatSuggestion,
     guidedSummary:guidedSummary,GUIDED_QUESTIONS:GUIDED_QUESTIONS,feedbackAsked:feedbackAsked};
 })();
