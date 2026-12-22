@@ -4339,3 +4339,17 @@ Not fixed until D.L. confirms.
   story/HUD/capability accuracy untouched, v287 icon held
   unmixed. Tests v299 + mock. Phone verdict pending:
   header/foot fully inside, no clipping any screen.
+
+## v300 — Phone screen readable / usable (Cliff, 22 Dec 2026)
+- D.L.: cannot see message/capabilities, screen too small/
+  blank. Root: 52dvh device minus 2x2 push row, brand,
+  stacked header and wrapped foot left ~0px for CAP rows.
+- Device enlarged within window: 232-308px wide, 292-392px
+  tall (74dvh, below Trace, above controls, sidebar only).
+  Speaker/brand removed, header one line, push buttons one
+  row of 4 (44px), screen is majority of device. CAP rows
+  54px/15px, TEXT bubbles 15px, detail/modal 15-17px,
+  foot shortened. Content visible immediately, scrolls.
+- Markers v300. Locks/gameplay/story/HUD/capability
+  accuracy/no-text-select kept, v287 icon held unmixed.
+  Tests v300 + mock. Phone verdict pending readability.

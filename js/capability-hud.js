@@ -1,4 +1,4 @@
-/* XTRIX OS compact Nokia sliding sidebar phone (v297, D.L.
+/* XTRIX OS readable Nokia sliding sidebar phone (v297, D.L.
    Dec 21 2026): entire phone hidden off the right edge while
    playing, slim tab only (never blocks Board 3/Trace/controls).
    Tap tab: whole phone slides out fitted below HUD/Trace and
@@ -174,8 +174,8 @@
       return '<button type="button" class="os-card os-row os-'+c.state+'" data-os="card" data-id="'+c.id+'">'+
         '<b>'+esc(c.label)+'</b><span class="os-pill os-'+c.state+'">'+esc(c.note)+'</span></button>';
     }).join('')+'</div>'+
-    '<div class="os-foot">THROW base · DECOY ×'+(n==null?'–':n)+
-    (n!=null?(n>0?' READY':' EMPTY'):'')+' · tap a card for detail</div>';
+    '<div class="os-foot">THROW · DECOY ×'+(n==null?'–':n)+
+    (n!=null?(n>0?' READY':' EMPTY'):'')+'</div>';
   }
   function textScreen(){
     return '<div class="os-thread">'+(inbox.thread.length?

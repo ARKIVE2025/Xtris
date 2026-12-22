@@ -4152,3 +4152,12 @@ screens wrap inside padding, overflow-x hidden, pills
 wrap. Compact size/buttons/hidden tab/no-text-select
 kept. Locks/story/HUD untouched, v287 icon held.
 Phone verdict pending no clipping CAP/TEXT/MODAL/SET.
+
+## Cliff v300 — Phone screen readable (22 Dec 2026)
+Luna — built on v299 head, append-only. D.L. cannot see
+CAP/TEXT: v299 screen starved by compact device + 2x2
+buttons + stacked header + foot, rows below fold/blank.
+Device enlarged in-window, screen majority, header one
+line, 4 push buttons one row, CAP/TEXT type enlarged.
+Do not shrink back. Locks/story/HUD untouched, v287 held.
+Phone verdict pending CAP/TEXT visible/readable.
