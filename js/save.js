@@ -4,7 +4,7 @@
 "use strict";
 window.JackSave=(function(){
   var KEY='jackin-save-v1';
-  function defaults(){return {v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},settings:{music:true},wipedAt:0};}
+  function defaults(){return {v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},progress:{board:1,level:1,highestCompleted:0},settings:{music:true},wipedAt:0};}
   /* Completed boards (Act gate): only true flags, sane ids. */
   function cleanBoards(b){
     var out={};
@@ -49,6 +49,26 @@ window.JackSave=(function(){
     return {gamertag:name,showGamertag:!!(p&&p.showGamertag===true&&name),
       updatedAt:isFinite(p&&p.updatedAt)?Math.max(0,+p.updatedAt):0};
   }
+  /* Progress (v305): highest board completed + current/highest
+     level reached in the board being played (BOARD 3 - LEVEL 2).
+     Monotonic: merges keep the furthest progress, never rewind. */
+  function cleanProgress(d){
+    var boards=cleanBoards(d&&d.boards),scores=cleanScores(d||{}),highest=0;
+    [1,2,3,4,5].forEach(function(n){if(boards[n]||scores[n])highest=Math.max(highest,n);});
+    var cur=1;while(cur<=5&&(boards[cur]||scores[cur]))cur++;
+    if(cur>5)cur=5;
+    var lvl=1;
+    if(cur===1){var un=cleanUnlocked(d&&d.unlocked);lvl=Math.max.apply(null,un);}
+    if(highest===5){cur=5;lvl=5;}
+    var p=(d&&d.progress&&typeof d.progress==='object')?d.progress:{};
+    var pb=Number(p.board),pl=Number(p.level),ph=Number(p.highestCompleted);
+    if(Number.isInteger(ph))highest=Math.max(highest,Math.min(5,Math.max(0,ph)));
+    if(Number.isInteger(pb)&&pb>=1&&pb<=5&&Number.isInteger(pl)&&pl>=1){
+      pl=Math.min(9,pl);
+      if(pb>cur||(pb===cur&&pl>lvl)){cur=pb;lvl=pl;}}
+    if(highest===5){cur=5;lvl=Math.max(lvl,5);}
+    return {board:cur,level:lvl,highestCompleted:highest};
+  }
   function cleanFlags(f){
     var out={};
     if(f&&typeof f==='object')Object.keys(f).forEach(function(k){
@@ -73,6 +93,7 @@ window.JackSave=(function(){
       out.best=cleanBest(d.best);
       out.scores=cleanScores(d);
       out.profile=cleanProfile(d.profile);
+    out.progress=cleanProgress(d);
     out.boards=cleanBoards(d.boards);
     out.flags=cleanFlags(d.flags);
       if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
@@ -96,6 +117,7 @@ window.JackSave=(function(){
     out.best=cleanBest(d.best);
     out.scores=cleanScores(d);
     out.profile=cleanProfile(d.profile);
+    out.progress=cleanProgress(d);
     out.boards=cleanBoards(d.boards);
     out.flags=cleanFlags(d.flags);
     if(d.settings&&typeof d.settings==='object')out.settings=Object.assign(out.settings,d.settings);
@@ -117,6 +139,7 @@ window.JackSave=(function(){
     }
     var unlockedNext=false;
     if(id<4&&!isUnlocked(id+1)){data.unlocked.push(id+1);unlockedNext=true;}
+    updateProgress(1,Math.max.apply(null,data.unlocked));
     persist();
     return {newBest:newBest,unlockedNext:unlockedNext,best:data.best[id]};
   }
@@ -133,11 +156,28 @@ window.JackSave=(function(){
     var p=cleanProfile({gamertag:name,showGamertag:!!show,updatedAt:Date.now()});
     data.profile=p;persist();return p;
   }
+  function updateProgress(board,level){
+    var cur=data.progress||{board:1,level:1,highestCompleted:0};
+    board=Math.min(5,Math.max(1,Number(board)||1));level=Math.min(9,Math.max(1,Number(level)||1));
+    if(board>cur.board||(board===cur.board&&level>cur.level)){cur.board=board;cur.level=level;}
+    data.progress=cur;return cur;
+  }
+  function recordProgress(board,level){
+    if(dev())return null;
+    var before=JSON.stringify(data.progress);updateProgress(board,level);
+    if(JSON.stringify(data.progress)!==before)persist();
+    return data.progress;
+  }
   function completeBoard(id,forceReal){
     /* forceReal: a real clear reached through the DEV entry with
        no test preset (Board 4, v147) still earns progression. */
     var d=forceReal?null:dev();if(d){d.noteBoardDone(id,data.boards);return;}
-    if(!data.boards)data.boards={};data.boards[id]=true;persist();}
+    if(!data.boards)data.boards={};data.boards[id]=true;
+    if(!data.progress)data.progress={board:1,level:1,highestCompleted:0};
+    data.progress.highestCompleted=Math.max(data.progress.highestCompleted||0,Number(id)||0);
+    if(Number(id)>=5)updateProgress(5,5);
+    else if(data.progress.board<=Number(id))updateProgress(Number(id)+1,1);
+    persist();}
   function boardDone(id){
     var d=dev(),o=d?d.boardDone(id):null;
     return o==null?!!(data.boards&&data.boards[id]):o;}
@@ -158,6 +198,6 @@ window.JackSave=(function(){
     return m+':'+(r<10?'0':'')+r;
   }
   return {data:function(){return data;},isUnlocked:isUnlocked,best:best,
-    recordWin:recordWin,recordBoardScore:recordBoardScore,setGamertag:setGamertag,cleanScores:cleanScores,cleanProfile:cleanProfile,unlock:unlock,completeBoard:completeBoard,boardDone:boardDone,getSetting:getSetting,setSetting:setSetting,
+    recordWin:recordWin,recordBoardScore:recordBoardScore,setGamertag:setGamertag,cleanScores:cleanScores,cleanProfile:cleanProfile,cleanProgress:cleanProgress,recordProgress:recordProgress,progress:function(){return data.progress;},unlock:unlock,completeBoard:completeBoard,boardDone:boardDone,getSetting:getSetting,setSetting:setSetting,
     reset:reset,resetSettings:resetSettings,replace:replace,fmtTime:fmtTime,flag:flag,setFlag:setFlag};
 })();

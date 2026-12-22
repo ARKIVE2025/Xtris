@@ -17,7 +17,8 @@
 window.XtrixFreed=(function(){
   var SDK='https://www.gstatic.com/firebasejs/10.14.1/';
   var state={user:null,freed:false,freedBoard:1,freedName:null,isAdmin:false,
-    mode:false,frozen:false,suggestions:[],message:'',busy:false,cloudOk:null,streamOk:null};
+    mode:false,frozen:false,suggestions:[],message:'',busy:false,cloudOk:null,streamOk:null,
+    publicScores:null,publicStatus:'idle'};
   /* v133 sprint-through root fix (D.L. phone Dec 17): developer
      mode used to default ON for every Freed account, so a normal
      Board 1 dive silently ran immune - no intercept, no touch,
@@ -36,8 +37,8 @@ window.XtrixFreed=(function(){
     /* v235 wipe tombstone: newer wipe wins outright, union merge
        must never resurrect wiped progress (either direction). */
     var lw=+local.wipedAt||0,cw=+cloud.wipedAt||0;
-    if(lw>cw)return Object.assign({v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},settings:{}},local,{wipedAt:lw});
-    if(cw>lw)return Object.assign({v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},settings:{}},cloud,{wipedAt:cw});
+    if(lw>cw)return Object.assign({v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},progress:{board:1,level:1,highestCompleted:0},settings:{}},local,{wipedAt:lw});
+    if(cw>lw)return Object.assign({v:1,unlocked:[1],best:{},scores:{},boards:{},flags:{},profile:{gamertag:'',showGamertag:false,updatedAt:0},progress:{board:1,level:1,highestCompleted:0},settings:{}},cloud,{wipedAt:cw});
     var unlocked=[1];
     [local.unlocked,cloud.unlocked].forEach(function(list){
       (Array.isArray(list)?list:[]).forEach(function(n){
@@ -65,7 +66,13 @@ window.XtrixFreed=(function(){
     [local.flags,cloud.flags].forEach(function(f){
       if(f&&typeof f==='object')Object.keys(f).forEach(function(k){
         if(/^[a-zA-Z0-9_-]{1,48}$/.test(k)&&f[k]===true)flags[k]=true;});});
-    return {v:1,unlocked:unlocked.sort(),best:best,scores:scores,boards:boards,flags:flags,profile:profile,
+    var progress=window.JackSave&&JackSave.cleanProgress?JackSave.cleanProgress(
+      {boards:boards,scores:scores,unlocked:unlocked,
+       progress:((local.progress&&cloud.progress)?
+         ((local.progress.board*100+local.progress.level)>=(cloud.progress.board*100+cloud.progress.level)?local.progress:cloud.progress)
+         :(local.progress||cloud.progress))})
+      :(local.progress||cloud.progress||{board:1,level:1,highestCompleted:0});
+    return {v:1,unlocked:unlocked.sort(),best:best,scores:scores,boards:boards,flags:flags,profile:profile,progress:progress,
       wipedAt:Math.max(lw,cw),
       settings:Object.assign({},cloud.settings||{},local.settings||{})};
   }
@@ -142,6 +149,132 @@ window.XtrixFreed=(function(){
       });
     });
   }
+  /* ---------- public high-score list (v305) ----------
+     D.L.: guest scores also on the public list. One entry per
+     player: gamertag only when set + SHOW opted in, otherwise
+     GUEST; highest board completed; BOARD x - LEVEL y reached;
+     best score + per-board completed scores. Stable anonymous
+     device id dedupes guests; signing in merges the guest row
+     into the account row server-side. Backend unavailable =
+     queued on device and shown PENDING, never claimed saved.
+     Scores grant no Freed/developer. */
+  var publicTimer=null,publicSig='';
+  function guestId(){
+    try{
+      var id=localStorage.getItem('xtrix-guest-id-v1');
+      if(!id||!/^[A-Za-z0-9_-]{16,64}$/.test(id)){
+        id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,'')
+          :'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,14);
+        localStorage.setItem('xtrix-guest-id-v1',id);}
+      return id;
+    }catch(e){return 'guest-device-unknown';}
+  }
+  function deriveProgress(save){
+    save=save||(window.JackSave?JackSave.data():{});
+    var p=window.JackSave&&JackSave.cleanProgress?JackSave.cleanProgress(save)
+      :(save.progress||{board:1,level:1,highestCompleted:0});
+    /* Level inside the current board from each board's own
+       persisted progress, where it exists. */
+    try{
+      if(p.board===2){
+        var chair=JSON.parse(localStorage.getItem('xtrix-board2-v1')||'{}');
+        var done=Array.isArray(chair.done)?chair.done.length:0;
+        p={board:2,level:Math.max(p.level,Math.min(4,done+1)),highestCompleted:p.highestCompleted};}
+      if(p.board===3){
+        var lines=JSON.parse(localStorage.getItem('xtrix-board3-lines')||'[]');
+        var next=1;while(next<=4&&lines.indexOf(next)>=0)next++;
+        p={board:3,level:Math.max(p.level,Math.min(4,next)),highestCompleted:p.highestCompleted};}
+    }catch(e){}
+    return p;
+  }
+  function publicPayloadFor(save){
+    save=save||(window.JackSave?JackSave.data():{});
+    var progress=deriveProgress(save);
+    return {playerId:guestId(),save:{scores:save.scores||{},boards:save.boards||{},
+      best:save.best||{},unlocked:save.unlocked||[1],profile:save.profile||{},
+      progress:progress}};
+  }
+  function hasPublicProgress(payload){
+    var sv=payload.save,p=sv.progress;
+    return !!(Object.keys(sv.scores||{}).length||Object.keys(sv.boards||{}).length||
+      p.highestCompleted>0||p.board>1||p.level>1);
+  }
+  function publicApi(action,payload){
+    var send=function(tok){
+      var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+      var timer=ctl?setTimeout(function(){ctl.abort();},9000):null;
+      var headers={'Content-Type':'application/json'};
+      if(tok)headers.Authorization='Bearer '+tok;
+      return fetch(window.XTRIX_FREED_ENDPOINT,{method:'POST',headers:headers,
+        body:JSON.stringify(Object.assign({action:action},payload||{})),
+        signal:ctl?ctl.signal:undefined}).then(function(r){
+        if(timer)clearTimeout(timer);
+        return r.json().catch(function(){return {};}).then(function(d){
+          if(!r.ok)throw new Error(d.error||('http_'+r.status));return d;});});
+    };
+    if(state.user&&state.user.getIdToken)
+      return state.user.getIdToken().then(send);
+    return send(null);
+  }
+  function loadPublicScores(){
+    return publicApi('listPublicScores',{playerId:guestId()}).then(function(d){
+      state.publicScores=Array.isArray(d.scores)?d.scores:[];
+      if(state.publicStatus!=='pending')state.publicStatus='saved';
+      renderPanel();return state.publicScores;
+    }).catch(function(){
+      if(state.publicScores==null)state.publicScores=[];
+      renderPanel();return state.publicScores;});
+  }
+  function submitPublicScore(force){
+    if(window.XtrixDevTest&&XtrixDevTest.active())return Promise.resolve(null);
+    if(developerMode())return Promise.resolve(null);
+    var payload=publicPayloadFor();
+    if(!hasPublicProgress(payload))return loadPublicScores();
+    var sig=JSON.stringify(payload.save)+(state.user?'|signed':'|guest');
+    if(!force&&sig===publicSig&&state.publicStatus==='saved')
+      return Promise.resolve(null);
+    return publicApi('submitPublicScore',payload).then(function(d){
+      publicSig=sig;state.publicStatus='saved';
+      try{localStorage.removeItem('xtrix-public-score-pending');}catch(e){}
+      return loadPublicScores().then(function(){return d;});
+    }).catch(function(){
+      /* Queue/retry: shown PENDING, never claimed public-saved. */
+      state.publicStatus='pending';
+      try{localStorage.setItem('xtrix-public-score-pending',
+        JSON.stringify({payload:payload,queuedAt:Date.now()}));}catch(e){}
+      renderPanel();return null;});
+  }
+  function retryPublicScore(){
+    var pending=null;
+    try{pending=JSON.parse(localStorage.getItem('xtrix-public-score-pending')||'null');}catch(e){}
+    if(pending&&pending.payload){state.publicStatus='pending';return submitPublicScore(true);}
+    return submitPublicScore(false);
+  }
+  function publicScoresHTML(list,status){
+    list=Array.isArray(list)?list:state.publicScores;
+    var head='<section class="freed-section freed-scores" aria-label="Public high scores">'+
+      '<h3>PUBLIC HIGH SCORES</h3>'+
+      '<p class="freed-dim">Guests and signed-in players. Gamertag shows only if the player '+
+      'turned SHOW on — otherwise GUEST. Highest board completed, level reached, best score.</p>';
+    if(status==='pending'||state.publicStatus==='pending')
+      head+='<p class="freed-dim"><b>Your score is PENDING</b> — saved on this device, '+
+        'it will post to the public list when the ship is reachable.</p>';
+    if(!list)return head+'<p class="freed-dim">Loading the public list…</p></section>';
+    if(!list.length)return head+'<p class="freed-dim">No public scores yet — clear a level and be first.</p></section>';
+    var rows=list.map(function(e,i){
+      var chips=(Array.isArray(e.completed)?e.completed:[]).map(function(n){
+        var sc=e.scores&&(e.scores[n]||e.scores[String(n)]);
+        return 'B'+n+(sc&&isFinite(sc.score)?' · '+Math.round(sc.score):' CLEARED');}).join(' &nbsp; ');
+      return '<div class="freed-score-row"><span><b>#'+(i+1)+' '+escapeHtml(e.name||'GUEST')+'</b>'+
+        (e.mine?' <span class="freed-dim">(you)</span>':'')+'</span>'+
+        '<span>'+(e.highestCompleted>0?'HIGHEST COMPLETED <b>BOARD '+e.highestCompleted+'</b>'
+          :'<span class="freed-dim">no board completed yet</span>')+'</span>'+
+        '<span>BOARD <b>'+e.board+'</b> · LEVEL <b>'+e.level+'</b></span>'+
+        '<span><b>'+Math.round(e.topScore||0)+'</b> <span class="freed-dim">best score</span></span>'+
+        (chips?'<span class="freed-dim">'+chips+'</span>':'')+'</div>';
+    }).join('');
+    return head+rows+'</section>';
+  }
   function applyProfile(d){
     if(!d)return;
     if(typeof d.isAdmin==='boolean')state.isAdmin=d.isAdmin;
@@ -210,11 +343,12 @@ window.XtrixFreed=(function(){
   function onUser(user){
     state.user=user||null;
     if(!user){state.freed=false;state.freedName=null;state.isAdmin=false;
-      state.suggestions=[];state.frozen=false;renderPanel();refreshHud();return;}
+      state.suggestions=[];state.frozen=false;renderPanel();refreshHud();loadPublicScores();return;}
     restoreCachedProfile(user);renderPanel();refreshHud();
     checkApprovedAccess();
     syncSave().then(function(d){
         if(!d)setTimeout(function(){if(state.user===user)syncSave().then(loadSuggestions);},4000);
+        submitPublicScore(true);
         return loadSuggestions();})
       .then(function(){renderPanel();refreshHud();});
   }
@@ -321,11 +455,14 @@ window.XtrixFreed=(function(){
     if(developerMode())
       return Promise.resolve('Developer dive — unscored. The Agents could not touch you.');
     if(!state.user)
-      return Promise.resolve('Guest dive. Jack in with Google to capture your score to your account. Freed comes only after completing all levels (Boards 1-5).');
+      return submitPublicScore(true).then(function(d){
+        return d?'Guest score posted to the public high-score list. Jack in with Google to also capture it to your account. Freed comes only after completing all levels (Boards 1-5).'
+          :'Guest score saved on this device — public list PENDING until the ship is reachable. Freed comes only after completing all levels (Boards 1-5).';});
     /* Board 1 clear captures score/progress to the account. It
        never claims Freed/developer/SAVE NAME by itself. syncSave
        grants Freed server-side only when Boards 1-5 are all done. */
     return syncSave().then(function(d){
+      submitPublicScore(true);
       if(state.freed)return 'YOU ARE FREED. All levels complete — you are a developer of XTRIX now. A human reviews every suggestion; nothing changes by itself.';
       return d?'Score captured to your account. Freed comes only after completing all levels (Boards 1-5).'
         :'Score saved on this device. Sign-in sync could not reach the ship — it will capture on the next sync. Freed comes only after completing all levels (Boards 1-5).';
@@ -757,16 +894,16 @@ window.XtrixFreed=(function(){
     var box=el('freedPanel');if(!box)return;
     var h='';
     if(!state.user){
-      h='<p class="freed-dim">Playing as a guest — free, local save only.</p>'+
+      h='<p class="freed-dim">Playing as a guest — free. Your completed-level scores post to the public list as GUEST unless you show a gamertag.</p>'+
         '<button type="button" class="btn" id="freedSignIn">JACK IN WITH GOOGLE — SAVE MY PROGRESS</button>'+
         '<p class="freed-dim">Complete all levels (Boards 1-5) registered and you become Freed: an actual developer of XTRIX.</p>'+
-        ownScoresHTML()+gamertagHTML();
+        ownScoresHTML()+gamertagHTML()+publicScoresHTML();
     }else if(!state.freed){
       h='<p>Jacked in.'+(state.cloudOk===false?
         ' Cloud save is not reachable yet — playing on local save.':
         ' Progress saves to your account.')+'</p>'+
         '<p class="freed-dim">Your score and progress are captured to this account. Complete all levels (Boards 1-5) to become Freed.</p>'+
-        ownScoresHTML()+gamertagHTML()+adminHTML()+
+        ownScoresHTML()+gamertagHTML()+publicScoresHTML()+adminHTML()+
         '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }else{
       h='<p><b>FREED'+(state.freedName?' — '+escapeHtml(state.freedName):'')+'</b> · developer of XTRIX</p>';
@@ -777,7 +914,7 @@ window.XtrixFreed=(function(){
       h+='<label class="freed-toggle"><input type="checkbox" id="freedModeBox"'+
          (state.mode?' checked':'')+' /> DEVELOPER MODE — Agents cannot touch you, unlimited CODE, freeze, any floor, elevator terminal. Developer dives are unscored.</label>'+
          '<p class="freed-dim">Terminal: in Board 1 developer mode, ride any elevator (far right, objective or not) or tap an L1-L4 floor button — the coding terminal opens in the car.</p>'+
-         ownScoresHTML()+gamertagHTML()+adminHTML()+
+         ownScoresHTML()+gamertagHTML()+publicScoresHTML()+adminHTML()+
          '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }
     if(state.message)h+='<p class="freed-msg">'+escapeHtml(state.message)+'</p>';
@@ -800,6 +937,7 @@ window.XtrixFreed=(function(){
           :'Gamertag cleared — 2-24 letters, numbers, spaces, _ or -.';
       }
       renderPanel();
+      submitPublicScore(true);
       if(state.user)syncSave();
     });
     var ns=el('freedNameSave');
@@ -939,11 +1077,15 @@ window.XtrixFreed=(function(){
     /* Returning registered players get their session back quietly;
        any failure simply leaves a working guest game. */
     ensureAuth().catch(function(){});
+    loadPublicScores().then(function(){retryPublicScore();});
+    if(window.addEventListener)window.addEventListener('online',function(){retryPublicScore();});
   }
   if(typeof window!=='undefined'&&window.addEventListener)
     window.addEventListener('xtrix-save',function(){
       if(!applyingCloud)renderPanel();
-      if(applyingCloud||!state.user)return;
+      if(applyingCloud)return;
+      clearTimeout(publicTimer);publicTimer=setTimeout(function(){submitPublicScore(false);},1800);
+      if(!state.user)return;
       clearTimeout(syncTimer);syncTimer=setTimeout(syncSave,1500);});
   if(typeof document!=='undefined'){
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
@@ -964,5 +1106,6 @@ window.XtrixFreed=(function(){
     mergeSave:mergeSave,allBoardsDone:allBoardsDone,effectiveFreed:effectiveFreed,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
     suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
     adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML,gamertagHTML:gamertagHTML,chatSuggestion:chatSuggestion,
+    publicScoresHTML:publicScoresHTML,publicPayloadFor:publicPayloadFor,deriveProgress:deriveProgress,submitPublicScore:submitPublicScore,loadPublicScores:loadPublicScores,guestId:guestId,
     guidedSummary:guidedSummary,GUIDED_QUESTIONS:GUIDED_QUESTIONS,feedbackAsked:feedbackAsked};
 })();

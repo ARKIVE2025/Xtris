@@ -63,8 +63,30 @@ function sanitizeSave(input){
   const profile={gamertag,showGamertag:pp.showGamertag===true&&!!gamertag,
     updatedAt:isFinite(pp.updatedAt)?Math.max(0,Number(pp.updatedAt)):0};
   const wipedAt=isFinite(d.wipedAt)?Math.max(0,Number(d.wipedAt)):0;
-  return {v:1,unlocked,best,scores,boards,flags,wipedAt,settings,profile};
+  const progress=cleanProgress({boards,scores,unlocked,progress:d.progress});
+  return {v:1,unlocked,best,scores,boards,flags,wipedAt,settings,profile,progress};
 }
+/* Progress (v305): highest board completed + level reached in
+   the current board. Monotonic, derived from boards/scores so
+   legacy saves show real progress immediately. */
+function cleanProgress(d){
+  const boards=(d&&d.boards)||{},scores=(d&&d.scores)||{};
+  let highest=0;
+  for(const n of [1,2,3,4,5])if(boards[n]===true||boards[String(n)]===true||scores[n]||scores[String(n)])highest=Math.max(highest,n);
+  let cur=1;while(cur<=5&&(boards[cur]===true||boards[String(cur)]===true||scores[cur]||scores[String(cur)]))cur++;
+  if(cur>5)cur=5;
+  let lvl=1;
+  if(cur===1&&Array.isArray(d&&d.unlocked)&&d.unlocked.length)
+    lvl=Math.max(1,...d.unlocked.filter(n=>Number.isInteger(n)&&n>=1&&n<=4));
+  const p=(d&&d.progress&&typeof d.progress==="object")?d.progress:{};
+  if(Number.isInteger(p.highestCompleted))highest=Math.max(highest,Math.min(5,Math.max(0,p.highestCompleted)));
+  if(Number.isInteger(p.board)&&p.board>=1&&p.board<=5&&Number.isInteger(p.level)&&p.level>=1){
+    const pl=Math.min(9,p.level);
+    if(p.board>cur||(p.board===cur&&pl>lvl)){cur=p.board;lvl=pl;}}
+  if(highest===5){cur=5;lvl=Math.max(lvl,5);}
+  return {board:cur,level:lvl,highestCompleted:highest};
+}
+function progressRank(p){return (p?p.board*100+p.level:0);}
 const ALL_BOARDS=[1,2,3,4,5];
 function allBoardsDone(save){
   const b=save&&save.boards;
@@ -96,10 +118,13 @@ function mergeSave(existing,incoming){
     scores[id]=!x?y:!y?x:{time:Math.min(x.time,y.time),score:Math.max(x.score,y.score)};
   }
   const profile=(b.profile.updatedAt>=a.profile.updatedAt)?b.profile:a.profile;
+  const progress=cleanProgress({boards:{...a.boards,...b.boards},scores,
+    unlocked:[...a.unlocked,...b.unlocked],
+    progress:progressRank(b.progress)>=progressRank(a.progress)?b.progress:a.progress});
   return {v:1,
     unlocked:[...new Set([...a.unlocked,...b.unlocked])].sort(),
     best,scores,boards:{...a.boards,...b.boards},flags:{...a.flags,...b.flags},
-    wipedAt:Math.max(a.wipedAt,b.wipedAt),profile,
+    wipedAt:Math.max(a.wipedAt,b.wipedAt),profile,progress,
     settings:{...a.settings,...b.settings}};
 }
 function sanitizeFreedName(v){
@@ -251,7 +276,56 @@ function isApprovedAccess(token,doc){
   return typeof doc.email==="string"&&
     doc.email.trim().toLowerCase()===token.email.trim().toLowerCase();
 }
-module.exports={CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
+/* Public high-score list (v305, D.L.: guest scores also on the
+   public list). One entry per player: gamertag only when set +
+   SHOW opted in, otherwise GUEST. No email/private data ever.
+   Entry: highest board completed, BOARD x - LEVEL y reached,
+   best score, per-board completed scores. Best per board wins,
+   progress never rewinds, so resubmits dedupe instead of spam. */
+function sanitizePublicScore(input){
+  const d=(input&&typeof input==="object")?input:{};
+  const save=sanitizeSave(d.save||d);
+  const completed=[1,2,3,4,5].filter(n=>save.boards[String(n)]===true||!!save.scores[String(n)]);
+  const topScore=Object.values(save.scores).reduce((m,b)=>Math.max(m,b.score),0);
+  const p=save.progress;
+  if(!completed.length&&!topScore&&p.board===1&&p.level<=1)return {error:"no_progress"};
+  const name=(save.profile.showGamertag&&save.profile.gamertag)?save.profile.gamertag:"GUEST";
+  return {value:{name,highestCompleted:p.highestCompleted,board:p.board,level:p.level,
+    topScore,scores:save.scores,completed}};
+}
+function mergePublicEntry(existing,incoming,now){
+  const a=(existing&&typeof existing==="object")?existing:null,b=incoming;
+  const scores={};
+  for(const id of new Set([...Object.keys((a&&a.scores)||{}),...Object.keys(b.scores||{})])){
+    const x=a&&a.scores&&a.scores[id],y=b.scores&&b.scores[id];
+    scores[id]=!x?y:!y?x:{time:Math.min(x.time,y.time),score:Math.max(x.score,y.score)};}
+  const completed=[...new Set([...((a&&a.completed)||[]),...(b.completed||[])])]
+    .filter(n=>Number.isInteger(n)&&n>=1&&n<=5).sort();
+  const prog=(a&&progressRank(a)>=progressRank(b))?a:b;
+  return {name:b.name, /* latest opt-in state wins: opt-out returns to GUEST */
+    highestCompleted:Math.max((a&&a.highestCompleted)||0,b.highestCompleted||0,...completed,0),
+    board:prog.board,level:prog.level,
+    topScore:Object.values(scores).reduce((m,x)=>Math.max(m,x.score),0),
+    scores,completed,updatedAt:now};
+}
+function publicEntryView(e,mine){
+  if(!e||typeof e!=="object")return null;
+  const name=(typeof e.name==="string"&&/^[A-Za-z0-9 _-]{2,24}$/.test(e.name))?e.name:"GUEST";
+  return {name,highestCompleted:Math.min(5,Math.max(0,Number(e.highestCompleted)||0)),
+    board:Math.min(5,Math.max(1,Number(e.board)||1)),
+    level:Math.min(9,Math.max(1,Number(e.level)||1)),
+    topScore:Math.max(0,Math.min(100000,Math.round(Number(e.topScore)||0))),
+    scores:e.scores||{},completed:Array.isArray(e.completed)?e.completed:[],mine:!!mine};
+}
+function sortPublicEntries(list){
+  return (Array.isArray(list)?list:[]).slice().sort((x,y)=>
+    progressRank(y)-progressRank(x)||
+    (y.highestCompleted||0)-(x.highestCompleted||0)||
+    (y.topScore||0)-(x.topScore||0)||
+    (x.updatedAt||0)-(y.updatedAt||0));
+}
+function validPlayerId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{16,64}$/.test(v);}
+module.exports={cleanProgress,progressRank,sanitizePublicScore,mergePublicEntry,publicEntryView,sortPublicEntries,validPlayerId,CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
   earlyAccessId,isApprovedAccess,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,allBoardsDone,effectiveFreed,ALL_BOARDS,
   isAdminToken,adminStats,pendingBreakdown};

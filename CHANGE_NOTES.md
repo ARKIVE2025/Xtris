@@ -4438,3 +4438,30 @@ Not fixed until D.L. confirms.
   v303 suite 28/29 (only v303 markers superseded).
   Phone verdict pending: Meridian CLEARED + score in YOUR SCORES,
   gamertag opt-in shows / opt-out hides.
+
+## v305 — Guest public high-score list (Cliff, 22 Dec 2026)
+- D.L.: guest scores also on the public list; each entry shows
+  gamertag/GUEST, highest board completed, level in the board
+  (e.g. BOARD 3 · LEVEL 2), and score.
+- Progress tracked monotonic in save (board/level/highestCompleted,
+  derived for legacy saves; Board 2 level from Chair lessons,
+  Board 3 level from connected lines) and union-merged on sign-in.
+- Public list in account panel for guest + signed-in: rank, name
+  (gamertag only when set + SHOW opted in, otherwise GUEST, no
+  email/private data), HIGHEST COMPLETED BOARD n, BOARD x · LEVEL y,
+  best score + per-board completed scores, sorted progress/score.
+- Backend xtrixPublicScores via xtrixFreed submitPublicScore/
+  listPublicScores (no sign-in needed): stable anonymous device id
+  dedupes guests, best-per-board + furthest progress win, sanitize/
+  caps, 5s cooldown + 60/day per player. Signing in merges the
+  guest row into the account row and deletes the guest row.
+  Scores grant no Freed/developer (still Boards 1-5 only).
+- Backend unavailable: score queues on device, panel shows PENDING,
+  retries on load/online/save — never claimed public-saved.
+- Deploy still needed: firebase deploy --only functions:xtrixFreed
+  (never bare). Until then guest submits queue PENDING.
+- Markers v305 index/SW/save+freed+main queries. Locks/gameplay/
+  story/HUD/phone untouched, v287 icon held unmixed.
+  Tests v305 35/35; v304 23/24 + v303 28/29 (only old markers).
+  Phone verdict pending: guest clear posts GUEST row with highest
+  completed + BOARD/LEVEL + score; gamertag SHOW swaps name.

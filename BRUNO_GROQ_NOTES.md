@@ -4204,3 +4204,15 @@ default private, local+cloud profile merge, no Freed grant (still
 Boards 1-5). Backend lib updated, xtrixFreed deploy still needed.
 Locks/story/HUD/phone untouched, v287 held. Tests v304 24/24.
 Phone verdict pending.
+
+## Cliff v305 — Guest public high scores (22 Dec 2026)
+Luna — built on v304 head, append-only. D.L.: guest scores also
+public; entry = gamertag/GUEST, highest board completed,
+BOARD x · LEVEL y, score. save.progress monotonic + legacy derive
+(B2 Chair lessons, B3 lines), sign-in union merge. Backend
+xtrixPublicScores submit/list pre-auth in xtrixFreed: device-id
+dedupe, best-per-board, caps/cooldown/daily, guest row merges into
+account on sign-in, gamertag only on SHOW opt-in else GUEST, no
+email, no Freed grant. Offline = queued PENDING, never claimed
+saved. Deploy xtrixFreed only still needed. Locks/story/HUD/phone
+untouched, v287 held. Tests v305 35/35. Phone verdict pending.

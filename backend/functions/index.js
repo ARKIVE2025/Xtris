@@ -10,6 +10,11 @@
    only ever written here, and no email is stored in any document.
    Collections (all xtrix-prefixed, the project may serve another app):
      xtrixUsers/{uid}        save, freed, freedName, submit counters
+     xtrixPublicScores/{id}  public high-score list, guests included:
+                             gamertag only on SHOW opt-in, else GUEST,
+                             highest board completed + BOARD/LEVEL +
+                             best score. No email/private data, and a
+                             score never grants Freed/developer.
      xtrixSuggestions/{id}   reviewed pipeline; pending is visible to
                              Freed players (the code), never auto-applied
      Admin review is NOT a collection: one verified Google account,
@@ -78,6 +83,61 @@ exports.xtrixFreed=onRequest(
         status:"pending",mine:true},
         note:"Queued for review. Nothing changes in the game until a human approves and ships it."});
     }
+    /* Public high scores (v305): guests included, no sign-in
+       needed to submit or read. Signed-in submits carry the
+       token and land on the account entry; the guest entry on
+       the same device merges in and is removed, so one player
+       never holds two rows. Best-per-board + furthest progress
+       win, per-player cooldown/daily cap, scores sanitized and
+       capped in lib. Nothing here grants Freed/developer. */
+    if(earlyBody.action==="listPublicScores"||earlyBody.action==="submitPublicScore"){try{
+      let uid=null;
+      const am=/^Bearer (.+)$/.exec(req.get("authorization")||"");
+      if(am){
+        try{uid=(await admin.auth().verifyIdToken(am[1])).uid;}
+        catch(e){return res.status(401).json({error:"bad_token"});}
+      }
+      const guestId=L.validPlayerId(earlyBody.playerId)?earlyBody.playerId:null;
+      const myId=uid||guestId;
+      if(earlyBody.action==="listPublicScores"){
+        const snap=await db.collection("xtrixPublicScores")
+          .orderBy("topScore","desc").limit(100).get();
+        const rows=L.sortPublicEntries(snap.docs.map(d=>({id:d.id,...d.data()})))
+          .slice(0,50).map(e=>L.publicEntryView(e,!!myId&&e.id===myId));
+        return res.json({scores:rows});
+      }
+      if(!myId)return res.status(400).json({error:"bad_player"});
+      const v=L.sanitizePublicScore(earlyBody);
+      if(v.error)return res.status(400).json({error:v.error});
+      const nowP=Date.now(),dayP=new Date(nowP).toISOString().slice(0,10);
+      const refP=db.collection("xtrixPublicScores").doc(myId);
+      const guestRef=(uid&&guestId&&guestId!==uid)
+        ?db.collection("xtrixPublicScores").doc(guestId):null;
+      const entry=await db.runTransaction(async tx=>{
+        const snap=await tx.get(refP),cur=snap.exists?snap.data():null;
+        let base=cur;
+        if(guestRef){
+          const g=await tx.get(guestRef);
+          if(g.exists)base=L.mergePublicEntry(g.data(),base||v.value,nowP);
+        }
+        const merged=L.mergePublicEntry(base,v.value,nowP);
+        const unchanged=cur&&JSON.stringify(L.publicEntryView(cur))===
+          JSON.stringify(L.publicEntryView(merged));
+        if(unchanged){if(guestRef)tx.delete(guestRef);return merged;}
+        if(cur&&cur.lastSubmitAt&&nowP-cur.lastSubmitAt<5000)
+          throw Object.assign(new Error("too_fast"),{code:429});
+        const count=cur&&cur.submitDay===dayP?(cur.submitCount||0):0;
+        if(count>=60)throw Object.assign(new Error("daily_limit"),{code:429});
+        tx.set(refP,{...merged,lastSubmitAt:nowP,submitDay:dayP,submitCount:count+1});
+        if(guestRef)tx.delete(guestRef);
+        return merged;
+      }).catch(e=>{throw e;});
+      return res.json({ok:true,entry:L.publicEntryView(entry,true)});
+    }catch(e){
+      if(e&&e.code)return res.status(e.code).json({error:e.message});
+      console.error("xtrixPublicScores",e&&e.message);
+      return res.status(500).json({error:"server_error"});
+    }}
     const m=/^Bearer (.+)$/.exec(req.get("authorization")||"");
     if(!m)return res.status(401).json({error:"sign_in_required"});
     let token;
