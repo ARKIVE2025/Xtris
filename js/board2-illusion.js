@@ -1235,7 +1235,7 @@
     var t=S.t,P=S.player,GW=V.w,GH=V.h,FLOOR=V.floor;
     var cam=Math.max(0,Math.min(S.world-GW,P.x-GW/2));
     if(S.code.on)drawCodeField(gx,S,V,cam,t);else drawOffice(gx,S,V,cam,t);
-    var BACK=FLOOR+5,GROUND=FLOOR+18;var pGround=GROUND+((P.laneY==null?13:P.laneY)-13);
+    var GROUND=FLOOR+18,BACK=GROUND; /* v307 same ground line both lanes */var pGround=GROUND+((P.laneY==null?13:P.laneY)-13);
     /* v206 Kling illusion reveal: staged three-character sheet
        during freeze, Agents close in and stop before touch.
        Suppresses separate Agent/player bodies while it draws.
@@ -1263,8 +1263,8 @@
             (root.XtrixAgentSprites[pose]||root.XtrixAgentSprites.idle));
           var jit=S.phase==='glitch'&&!S.reduced?(Math.random()-0.5)*10:0;
           var bob=pose==='chase'?(mf?-Math.abs(Math.sin(w.phase))*0.8:-5-Math.abs(Math.sin(w.phase))*3):0;
-          if(!drawAnchored(gx,d,x+jit,GROUND+((w.laneY==null?13:w.laneY)-13),w.dir,bob))
-            drawFigure(gx,x+jit,GROUND+((w.laneY==null?13:w.laneY)-13),w.dir,w.phase,
+          if(!drawAnchored(gx,d,x+jit,GROUND /* v307 Agent feet player line */,w.dir,bob))
+            drawFigure(gx,x+jit,GROUND /* v307 Agent feet player line */,w.dir,w.phase,
               {coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
                agent:true,moving:w.moving,crouch:false});
           if(S.phase==='glitch'){

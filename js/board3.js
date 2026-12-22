@@ -1124,7 +1124,8 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
          five guests never read as numbered suspects. Missing or
          loading art still falls back flat. */
       var spr=root.XtrixNpcSprites&&root.XtrixNpcSprites[n.art];
-      var laneBase=n.laneY!=null?n.laneY:(n.lane===0?-13:13);
+      /* v307: same ground line as player both lanes; depth = 95% scale/0.78 alpha only, no lane feet offset (was back -26, front 0). yOff scatter/separation preserved (Lock #1). */
+      var laneBase=13;
       var hotelArt=[n.art,((n.h||(spr&&spr.h)||180)*(n.lane===0?0.95:1))];
       /* Walking (D.L. Dec 18 glitch): cycle frames were picked by
          wall clock, so every person stepped in sync and the frame
@@ -1175,13 +1176,13 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       }
       if(aImg){
         var asc=0.78;
-        g.save();g.translate(ax,H-90+((agent.laneY==null?13:agent.laneY)-13));g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
+        g.save();g.translate(ax,H-90) /* v307 Agent feet on player ground line */;g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.75)';g.shadowBlur=18;
         g.drawImage(run.codeOn?tintedImg(aImgKey,aImg,'rgba(255,70,50,.92)'):aImg,-aSpr.ax*asc,-aSpr.ay*asc,
           aImg.naturalWidth*asc,aImg.naturalHeight*asc);
         g.restore();
       }else{
-        g.save();g.translate(ax,H-90+((agent.laneY==null?13:agent.laneY)-13));g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
+        g.save();g.translate(ax,H-90) /* v307 Agent feet on player ground line */;g.scale(agent.dir<0?-1:1,1) /* facing = movement, not the player */;
         g.shadowColor='rgba(255,60,60,.8)';g.shadowBlur=18;
         g.fillStyle='#050507';
         g.beginPath();g.moveTo(-14,-112);g.lineTo(14,-112);g.lineTo(20,-6);g.lineTo(-20,-6);g.closePath();g.fill();

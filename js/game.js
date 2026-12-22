@@ -1492,10 +1492,10 @@
     var cam=Math.max(0,Math.min(WORLD-GW,P.x-GW/2));
     if(codeVision.on)drawCodeField(cam,t);else drawOffice(cam,t);
     /* Ground lines: FLOOR is the wall/floor seam, not where feet go.
-       People stand IN the 64px floor strip below it — back lane just
-       inside it, front lane / player / Agent on one shared line.
+       People stand IN the 64px floor strip below it — NPCs both lanes,
+       player and Agent on one shared ground line (v307, D.L. screenshot).
        (Workers used to draw at FLOOR-24/FLOOR-8, up on the wall.) */
-    var BACK_GROUND=FLOOR+5,GROUND=FLOOR+18;var pGround=GROUND+((P.laneY==null?13:P.laneY)-13);var aGround=GROUND+(((A&&A.laneY)!=null?A.laneY:13)-13);
+    var GROUND=FLOOR+18,BACK_GROUND=GROUND;var pGround=GROUND+((P.laneY==null?13:P.laneY)-13);var aGround=GROUND; /* v307 NPC/host/Agent feet on player ground line; lane depth scale/alpha only */
     /* office workers, two depth lanes — one of them is not a worker */
     var laneOrder=[0,1];
     for(var li2=0;li2<2;li2++){

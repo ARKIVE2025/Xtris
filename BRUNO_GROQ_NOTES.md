@@ -4225,3 +4225,12 @@ lane draw + freedDev3. Two Agents/peopleOnFloor kept intentional.
 Engine speeds/scatter/Lock#1/#2 untouched. Tests 7/7.
 Backend deploy xtrixFreed attempted: upload 411, NOT deployed,
 old backend live. Phone verdict pending.
+
+## Cliff v307 — NPC ground line (22 Dec 2026)
+Luna — D.L. screenshot Board 3: NPC feet above player line.
+Root lane feet offsets (B3 back -26, B1/illusion back -13,
+Agent laneY -26). Render-only pin: NPC/host/Agent feet =
+player ground line both lanes; depth 95% scale/0.78 alpha.
+Engine laneY/scatter yOff/Lock#1/#2/speeds untouched.
+Tests v307 12/12, locked sims pass (old markers only fail).
+Backend xtrixFreed deployed+verified 22 Dec. Phone pending.

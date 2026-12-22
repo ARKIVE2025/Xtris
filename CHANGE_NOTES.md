@@ -4485,3 +4485,18 @@ Not fixed until D.L. confirms.
   (listPublicScores 401) — retry pending, not deployed.
 - Phone verdict pending: Board 3 hosts in both lanes, scatter/
   separation reads like Board 1; Freed not touched.
+
+## v307 — NPC ground line = player line (Cliff, 22 Dec 2026)
+- D.L. Board 3 Penthouse screenshot: NPCs not walking on same
+  line as player. Root: lane feet offsets — Board 3 back lane
+  H-116 vs player/front H-90 (-26, double Board 1's -13);
+  Board 1/illusion back lane FLOOR+5 vs player FLOOR+18;
+  transformed Agent laneY could sit -26 above player line.
+- Fix render-only: NPC/host/Agent feet pinned to player ground
+  line both lanes (B3 H-90, B1/illusion GROUND); lane depth is
+  subtle 95% scale / 0.78 alpha only. Engine laneY, scatter/
+  separation yOff (Lock #1), speeds, Lock #2, gameplay/story/
+  HUD/phone untouched. Tests v307-ground-line 12/12; locked
+  v244 11/13 + v245 10/12 (only old version markers fail,
+  sims pass). Backend deployed 22 Dec (xtrixFreed verified).
+- Phone verdict pending: Board 3 NPC feet on player floor line.
