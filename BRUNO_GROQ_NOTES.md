@@ -4143,3 +4143,12 @@ editable, buttons type=button + touch-action manipulation.
 Do not re-add selectable game text. v297 phone size, locks/
 story/HUD untouched, v287 icon held. Tests 33/33. Phone
 verdict pending long-touch no Google popup.
+
+## Cliff v299 — Phone screen clipping fix (21 Dec 2026)
+Luna — built on v298 head, append-only. D.L. screenshot:
+header XTRIX OS/TRACE and CAP foot clipped at compact
+width. Header now stacks (TRACE second line), all phone
+screens wrap inside padding, overflow-x hidden, pills
+wrap. Compact size/buttons/hidden tab/no-text-select
+kept. Locks/story/HUD untouched, v287 icon held.
+Phone verdict pending no clipping CAP/TEXT/MODAL/SET.

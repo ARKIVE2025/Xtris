@@ -4324,3 +4324,18 @@ Not fixed until D.L. confirms.
   with input exception, button types, markers); v297 phone
   test 35/37, only its v297 markers superseded. Phone verdict
   pending: long-touch word buttons, no Google popup.
+
+## v299 — Phone screen clipping fix (Cliff, 21 Dec 2026)
+- D.L. v298 screenshot: compact phone OK but screen header
+  "XTRIX OS TRACE" clipped right, CAP foot "THROW base ·"
+  clipped, content not spaced inside device.
+- Header stacks: XTRIX OS + close row 1, TRACE% row 2.
+  All screens (CAP/TEXT/MODAL/SET) min-width:0, box-sizing,
+  overflow-x hidden, text overflow-wrap anywhere; rows/foot/
+  detail/bubbles/modal wrap inside screen padding, pills
+  wrap instead of pushing out. Compact size, 2x2 push
+  buttons, hidden tab, v298 no-text-select kept.
+- Markers v299 index/SW/main.css query. Locks/gameplay/
+  story/HUD/capability accuracy untouched, v287 icon held
+  unmixed. Tests v299 + mock. Phone verdict pending:
+  header/foot fully inside, no clipping any screen.
