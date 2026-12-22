@@ -7,6 +7,16 @@
     --mono:"Share Tech Mono",ui-monospace,monospace; --cond:"Rajdhani",system-ui,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent} html{scroll-behavior:smooth}
+  /* v298: Android long-touch on word buttons selected text -> Google sheet.
+     Game UI is not selectable anywhere; only real text fields are. */
+  html,body,body *:not(input):not(textarea):not(select):not([contenteditable="true"]){
+    -webkit-user-select:none!important;user-select:none!important;
+    -webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+  button,[role="button"]{touch-action:manipulation}
+  canvas{touch-action:none}
+  input,textarea,select,[contenteditable="true"]{
+    -webkit-user-select:text!important;user-select:text!important;
+    -webkit-touch-callout:default!important;touch-action:auto}
   .overlay,.overlay *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
   .touch-controls button,#game,.b2i-canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
   .game-wrap{touch-action:none}
@@ -451,7 +461,7 @@
 .freed-btns{display:flex;gap:.5rem;flex-wrap:wrap}
 .freed-btns .btn{min-height:44px}
 @media (max-height:480px){.freed-stream{max-height:30%}.freed-terminal{inset:0}}
-.freed-terminal,.freed-hud{touch-action:auto;-webkit-user-select:text;user-select:text}
+.freed-terminal,.freed-hud{touch-action:auto} /* v298: no text select (Google popup); form fields keep it via input rule */
 
   /* ship screen polish: match comic-panel grade */
   .chair-photo{box-shadow:0 0 0 1px rgba(70,255,122,.18),0 18px 50px rgba(0,0,0,.65),0 0 44px rgba(70,255,122,.10)}

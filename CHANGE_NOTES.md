@@ -4303,3 +4303,24 @@ Not fixed until D.L. confirms.
   DEV state). Locks/gameplay/story/HUD/capability accuracy
   untouched, v287 icon held unmixed. Tests v297 + mock.
   Phone verdict pending fit/readability.
+
+## v298 — No Android text selection / Google sheet (Cliff, 21 Dec 2026)
+- D.L.: touching word buttons/areas throughout game brings
+  up Google (screenshot: selected "open" -> Google sheet).
+  Root: only overlay/touch controls had user-select:none;
+  HUD/phone/menu word buttons were selectable on long-touch.
+- Game-wide guard in css/main.css + critical inline style in
+  index (covers board CSS + dynamic UI): user-select none,
+  -webkit-touch-callout none, tap-highlight transparent on
+  everything except input/textarea/select/contenteditable;
+  buttons touch-action manipulation, canvas none. Freed
+  terminal text-select removed (form fields keep it).
+- Capture handlers preventDefault contextmenu/selectstart/
+  dragstart except in editable fields; passcode/email inputs
+  intact. All static buttons type="button".
+- Markers v298 index/SW/main.css query. v297 compact phone
+  size kept; locks/gameplay/story/HUD, v287 icon held unmixed.
+- Tests v298-no-text-select 33/33 (CSS, handlers functional
+  with input exception, button types, markers); v297 phone
+  test 35/37, only its v297 markers superseded. Phone verdict
+  pending: long-touch word buttons, no Google popup.

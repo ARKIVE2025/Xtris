@@ -4133,3 +4133,13 @@ v296 phone too wide/tall, tab behind open phone. Now
 clamp(154px,16vw,196px) x clamp(218px,52dvh,292px), push
 buttons 2x2 readable, tab hidden open. MODAL gating/locks/
 story/HUD untouched, v287 icon held. Phone verdict pending.
+
+## Cliff v298 — No text selection / Google sheet (21 Dec 2026)
+Luna — built on v297 head, append-only. D.L.: word buttons
+bring up Google on Android (long-touch text selection).
+Game-wide user-select/touch-callout none except real text
+fields, contextmenu/selectstart/dragstart blocked except
+editable, buttons type=button + touch-action manipulation.
+Do not re-add selectable game text. v297 phone size, locks/
+story/HUD untouched, v287 icon held. Tests 33/33. Phone
+verdict pending long-touch no Google popup.

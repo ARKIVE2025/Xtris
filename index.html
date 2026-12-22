@@ -35,10 +35,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=282" />
+<link rel="stylesheet" href="css/main.css?v=298" />
 <link rel="stylesheet" href="css/board2.css?v=220" />
 <link rel="stylesheet" href="css/board3.css?v=220" />
 <link rel="stylesheet" href="css/graphics.css?v=220" />
+<style id="xtrix-no-select">
+  /* v298 critical: no Android text selection / Google sheet on game words */
+  html,body,body *:not(input):not(textarea):not(select):not([contenteditable="true"]){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+  button,[role="button"]{touch-action:manipulation} canvas{touch-action:none}
+  input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;touch-action:auto}
+</style>
+<script id="xtrix-no-select-js">
+(function(){
+  function editable(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]');}
+  ['contextmenu','selectstart','dragstart'].forEach(function(ev){
+    document.addEventListener(ev,function(e){if(!editable(e.target))e.preventDefault();},true);
+  });
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('button:not([type])').forEach(function(b){b.type='button';});
+  });
+})();
+</script>
 <style id="xtrix-start-fit">
   /* Critical title + intro: game first at every width, even if CSS is cached */
   .topbar,.hud-frame{display:none!important}
@@ -196,12 +213,12 @@ document.addEventListener('click',function(e){
 <div style="letter-spacing:.18em;font-size:12px;color:#9fd8b2">HE KNOWS YOU ARE INSIDE · LAUNCH TBA</div>
 <div style="font-size:13px;color:#b9e8c8">Enter the access code to jack in.</div>
 <div style="display:flex;gap:8px"><input id="xtrixGateCode" type="password" placeholder="ACCESS CODE" style="background:rgba(0,20,8,.8);border:1px solid rgba(70,255,122,.6);color:#d6ffe0;padding:12px;font-family:inherit;letter-spacing:.2em;text-align:center">
-<button id="xtrixGateBtn" style="background:rgba(0,255,140,.18);border:1px solid rgba(70,255,122,.7);color:#46ff7a;padding:12px 18px;font-family:inherit;letter-spacing:.18em;cursor:pointer">ENTER</button></div>
-<button id="xtrixGateGoogle" style="background:transparent;border:1px solid rgba(70,255,122,.5);color:#9dffbe;padding:10px 16px;font-family:inherit;letter-spacing:.14em;cursor:pointer">APPROVED PLAYER? JACK IN WITH GOOGLE</button>
+<button type="button" id="xtrixGateBtn" style="background:rgba(0,255,140,.18);border:1px solid rgba(70,255,122,.7);color:#46ff7a;padding:12px 18px;font-family:inherit;letter-spacing:.18em;cursor:pointer">ENTER</button></div>
+<button type="button" id="xtrixGateGoogle" style="background:transparent;border:1px solid rgba(70,255,122,.5);color:#9dffbe;padding:10px 16px;font-family:inherit;letter-spacing:.14em;cursor:pointer">APPROVED PLAYER? JACK IN WITH GOOGLE</button>
 <div style="max-width:520px;text-align:center;font-size:13px;line-height:1.55;color:#b9e8c8">A stealth-action browser game. Jack in, free the manifest, escape the Agent — and learn real computer skills in the Chair to rebuild the XTRIX.</div>
 <div style="letter-spacing:.18em;font-size:12px;color:#46ff7a">REQUEST EARLY ACCESS</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><input id="xtrixEarlyEmail" type="email" placeholder="YOUR EMAIL" style="background:rgba(0,20,8,.8);border:1px solid rgba(70,255,122,.6);color:#d6ffe0;padding:12px;font-family:inherit;text-align:center">
-<button id="xtrixEarlyBtn" style="background:rgba(0,255,140,.18);border:1px solid rgba(70,255,122,.7);color:#46ff7a;padding:12px 18px;font-family:inherit;letter-spacing:.14em;cursor:pointer">REQUEST</button></div>
+<button type="button" id="xtrixEarlyBtn" style="background:rgba(0,255,140,.18);border:1px solid rgba(70,255,122,.7);color:#46ff7a;padding:12px 18px;font-family:inherit;letter-spacing:.14em;cursor:pointer">REQUEST</button></div>
 <div id="xtrixEarlyMsg" style="color:#46ff7a;font-size:12px;min-height:16px"></div>
 <div id="xtrixGateMsg" style="color:#ff5c5c;font-size:12px;min-height:16px"></div></div>
 <script>(function(){function unlockGate(){['xtrixGate','xtrixGateRain','xtrixGateBg'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove();});}try{if(localStorage.getItem('xtrix-gate')==='1'||sessionStorage.getItem('xtrix-gate')==='1'){try{localStorage.setItem('xtrix-gate','1');}catch(e2){}unlockGate();return;}}catch(e){}
@@ -227,7 +244,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
     <div class="intro-jack">JACK IN</div>
     <div class="intro-rule"></div>
     <div class="intro-tagline">HE KNOWS YOU ARE INSIDE</div>
-    <div class="intro-version" id="introVersion">VERSION v297</div>
+    <div class="intro-version" id="introVersion">VERSION v298</div>
     <div class="intro-progress"><i id="bootBar"></i></div>
   </div>
   <div class="intro-skip">TAP TO SKIP</div>
@@ -254,7 +271,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
   <div class="title-screen">
     <div class="game-title">
       <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
-      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v297</span></p>
+      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v298</span></p>
       <h1>XTRIX</h1>
       <p class="subtitle">JACK IN</p>
       <p class="developer">DEVELOPER — <a href="https://arkive2025.github.io/HomeyStark/" target="_blank" rel="noopener">HOMEY STARK</a></p>
@@ -268,7 +285,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
       <p class="start-step"><b>1</b> CHOOSE YOUR RUNNER</p>
       <div id="runnerSelect" class="runner-select" role="group" aria-label="Choose your Runner"></div>
       <p class="start-step"><b>2</b> START</p>
-      <button class="jackin play-btn" data-jackin>▶ PLAY — JACK IN</button>
+      <button type="button" class="jackin play-btn" data-jackin>▶ PLAY — JACK IN</button>
       <button class="jackin board2-entry" id="board2Btn" type="button">THE SHIP — THE CHAIR</button>
       <button class="jackin board2-entry" id="board3Btn" type="button">BOARD 3 — THE SWITCHBOARD</button>
       <button class="jackin board2-entry hidden" id="board4Btn" type="button">BOARD 4 — SERVER VAULT</button>
@@ -282,8 +299,8 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
         <summary>FLOOR SELECT · CAMERA</summary>
         <div id="levelSelect" class="level-select" role="group" aria-label="Select level"></div>
         <div class="viewswitch" role="group" aria-label="Camera view">
-          <button id="viewBridge" aria-pressed="true">◉ BROADCAST DECK</button>
-          <button id="viewChair" aria-pressed="false">◎ OPERATOR CHAIR</button>
+          <button type="button" id="viewBridge" aria-pressed="true">◉ BROADCAST DECK</button>
+          <button type="button" id="viewChair" aria-pressed="false">◎ OPERATOR CHAIR</button>
         </div>
       </details>
     </div>
@@ -308,7 +325,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
       <article class="howto-card"><span>☎</span><h3>Phones</h3><p>When the Agent is on you, the escape phone at the far left sends you back up a floor. The ringing lobby phone is the only real exit.</p><small>Operator messages don’t pause play — tap to dismiss</small></article>
       <article class="howto-card danger"><span>✕</span><h3>Don’t get touched</h3><p>Caught costs: back up a floor (Floor 14 resets), Trace 85, +30s on the clock. The escape phone is cheaper.</p><small>Keys: Esc/P = pause · R = retry</small></article>
     </div>
-    <button class="jackin howto-play" data-jackin>▶ PLAY — JACK IN</button>
+    <button type="button" class="jackin howto-play" data-jackin>▶ PLAY — JACK IN</button>
   </section>
 
   <!-- ============ CHAIR BAY ============ -->
@@ -321,10 +338,10 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
     <div class="chair-grid">
       <figure class="chair-photo" style="margin:0">
         <img src="assets/operator-chair.svg" alt="Close-up of the operator chair — fully reclined, torn black padding, metal armrest consoles with dials and buttons, and the glowing green neural jack in the headrest" />
-        <button class="hotspot" style="top:16%;right:14%" data-part="jack" aria-pressed="true" aria-label="Neural jack detail">1</button>
-        <button class="hotspot" style="top:44%;left:30%" data-part="arms" aria-pressed="false" aria-label="Armrest consoles detail">2</button>
-        <button class="hotspot" style="bottom:26%;left:46%" data-part="frame" aria-pressed="false" aria-label="Recline frame detail">3</button>
-        <button class="hotspot" style="bottom:12%;right:16%" data-part="loom" aria-pressed="false" aria-label="Cable loom detail">4</button>
+        <button type="button" class="hotspot" style="top:16%;right:14%" data-part="jack" aria-pressed="true" aria-label="Neural jack detail">1</button>
+        <button type="button" class="hotspot" style="top:44%;left:30%" data-part="arms" aria-pressed="false" aria-label="Armrest consoles detail">2</button>
+        <button type="button" class="hotspot" style="bottom:26%;left:46%" data-part="frame" aria-pressed="false" aria-label="Recline frame detail">3</button>
+        <button type="button" class="hotspot" style="bottom:12%;right:16%" data-part="loom" aria-pressed="false" aria-label="Cable loom detail">4</button>
         <figcaption><span>FIG. 01 — CHAIR, RECLINED &amp; LIVE</span><span>ACCESS PNL 12B · NEURAL INTERFACE</span></figcaption>
       </figure>
 
@@ -339,10 +356,10 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
           </ul>
         </article>
         <div class="part-list" role="group" aria-label="Chair parts">
-          <button data-part="jack" aria-pressed="true">1 · Neural jack <small>HEADREST</small></button>
-          <button data-part="arms" aria-pressed="false">2 · Armrest consoles <small>DATA LINK / POWER</small></button>
-          <button data-part="frame" aria-pressed="false">3 · Recline frame <small>FULL FLAT</small></button>
-          <button data-part="loom" aria-pressed="false">4 · Cable loom <small>TO THE CORE</small></button>
+          <button type="button" data-part="jack" aria-pressed="true">1 · Neural jack <small>HEADREST</small></button>
+          <button type="button" data-part="arms" aria-pressed="false">2 · Armrest consoles <small>DATA LINK / POWER</small></button>
+          <button type="button" data-part="frame" aria-pressed="false">3 · Recline frame <small>FULL FLAT</small></button>
+          <button type="button" data-part="loom" aria-pressed="false">4 · Cable loom <small>TO THE CORE</small></button>
         </div>
       </div>
     </div>
@@ -392,7 +409,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
           <li>Caught: back up a floor, Trace 85, +30s — the escape phone is cheaper</li>
           <li>The ringing phone at the end of the lobby is the only real way out</li>
         </ul>
-        <button class="jackin" data-jackin>Jack in</button>
+        <button type="button" class="jackin" data-jackin>Jack in</button>
       </div>
 
     </div>
@@ -417,7 +434,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
       <p id="seatText" class="hidden"></p>
       <div class="progress"><i id="seatBar"></i></div>
       <div class="status" id="seatPct">0%</div>
-      <div class="btnrow"><button class="btn" id="abortBtn">✕ ABORT</button></div>
+      <div class="btnrow"><button type="button" class="btn" id="abortBtn">✕ ABORT</button></div>
     </div>
 
     <!-- Phase B: inside — LEVEL 1 -->
@@ -425,9 +442,9 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
       <div class="game-hud">
         <div class="hud-top">
           <div class="status" id="hudLevel" style="color:var(--amber)">L1</div>
-          <button class="btn panic" id="pauseBtn" aria-label="Pause">❚❚</button>
-          <button class="btn panic" id="restartBtn" aria-label="Restart level">RESTART</button>
-          <button class="btn panic" id="panicBtn" aria-label="Hard disconnect — exit game">EXIT</button>
+          <button type="button" class="btn panic" id="pauseBtn" aria-label="Pause">❚❚</button>
+          <button type="button" class="btn panic" id="restartBtn" aria-label="Restart level">RESTART</button>
+          <button type="button" class="btn panic" id="panicBtn" aria-label="Hard disconnect — exit game">EXIT</button>
         </div>
         <p id="objText" class="mono">◎ FIND KEYCARD</p>
         <div id="objList" class="mono" aria-label="Progress"></div>
@@ -449,24 +466,24 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
         <div class="touch-controls">
           <div class="tc-cluster">
             <div id="moveJoy"></div>
-            <button id="tC" class="pill" aria-label="Code vision — see the system">CODE</button>
+            <button type="button" id="tC" class="pill" aria-label="Code vision — see the system">CODE</button>
           </div>
           <div class="tc-cluster">
-            <button id="tSpr" class="pill" aria-label="Run — hold">RUN</button>
-            <button id="tS" class="pill" aria-label="Search or hack — hold">SEARCH</button>
-            <button id="tH" class="pill" aria-label="Hide or come out">HIDE</button>
-            <button id="tT" class="pill" aria-label="Throw trace scrambler">THROW</button>
+            <button type="button" id="tSpr" class="pill" aria-label="Run — hold">RUN</button>
+            <button type="button" id="tS" class="pill" aria-label="Search or hack — hold">SEARCH</button>
+            <button type="button" id="tH" class="pill" aria-label="Hide or come out">HIDE</button>
+            <button type="button" id="tT" class="pill" aria-label="Throw trace scrambler">THROW</button>
           </div>
         </div>
       </div>
       <div id="pauseMenu" class="pause-menu hidden" role="dialog" aria-label="Paused">
         <div class="pause-box">
           <div class="status">❚❚ PAUSED</div>
-          <button class="btn primary" id="pauseResume">▶ RESUME</button>
+          <button type="button" class="btn primary" id="pauseResume">▶ RESUME</button>
           <button class="btn" id="pauseHowto" type="button" aria-haspopup="dialog" aria-controls="howtoBrief">☎ OPERATOR // HOW TO PLAY</button>
           <button class="btn" type="button" data-padmap>🎮 CONTROLLER</button>
-          <button class="btn" id="pauseRestart">RESTART</button>
-          <button class="btn" id="pauseQuit">QUIT TO SHIP</button>
+          <button type="button" class="btn" id="pauseRestart">RESTART</button>
+          <button type="button" class="btn" id="pauseQuit">QUIT TO SHIP</button>
         </div>
       </div>
       <div id="howtoBrief" class="hidden" role="dialog" aria-modal="true" aria-labelledby="howtoBriefTitle">
@@ -497,8 +514,8 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
       <p id="endText"></p>
       <div class="btnrow">
         <button class="btn primary hidden" id="act2Btn" type="button">ACT 2 — THE SHIP ▸</button>
-        <button class="btn primary" id="againBtn">RETRY</button>
-        <button class="btn" id="closeBtn">SHIP</button>
+        <button type="button" class="btn primary" id="againBtn">RETRY</button>
+        <button type="button" class="btn" id="closeBtn">SHIP</button>
       </div>
     </div>
   </div>
