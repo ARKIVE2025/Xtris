@@ -4575,3 +4575,11 @@ Not fixed until D.L. confirms.
 - Labels only: locks/gameplay/story/HUD/phone/scores/Freed/
   capabilities untouched. Tests v310 labels 4/4, PG suite 8/8.
 - Phone verdict pending: Chair POWER wording readable, v311.
+
+## To-do list shared with Luna (Cliff, 22 Dec 2026)
+- Docs only, no code/version change: `docs/XTRIX_TODO.md`
+  is the shared to-do list (phone verdicts, held items,
+  build-next candidates, done Dec 22).
+- Luna — please review it, confirm Locks #1/#2/#3 in
+  `docs/LOCK_LIST.md`, and confirm v287 real-PNG icon
+  status. Reply in `BRUNO_GROQ_NOTES.md`.

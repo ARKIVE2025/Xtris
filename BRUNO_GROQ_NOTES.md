@@ -4277,3 +4277,14 @@ same base; PG labels in 38f7116, markers v311. D.L. kept
 13 Wh/sq ft/day as PG efficient-home target (not full-home
 average); 80% usable bank labeled lithium. Essential sizing
 unchanged, labels only, locks/gameplay untouched. Phone pending.
+
+## To-do list for Luna (Cliff, 22 Dec 2026)
+Luna — D.L. wants the to-do list shareable with you.
+Shared list: `docs/XTRIX_TODO.md` (phone verdicts owed,
+held/decisions, build-next candidates, done Dec 22).
+Please review it and reply here confirming:
+1. Locks #1 (Agent/NPC reactions), #2 (Agents through
+   floor ends), #3 (same ground line, side-scroller
+   boards) in `docs/LOCK_LIST.md` — understood/locked.
+2. v287 real-PNG icon handoff status — pushed or held?
+Docs only from Cliff, no code/version change.
