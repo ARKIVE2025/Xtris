@@ -4115,3 +4115,14 @@ low .60x standing, never upscale, feet anchor same.
 Enforcer2 flow set is shared male sheet — gated off her.
 Tests 83/83. Locks/HOLD untouched, v287 icon held.
 Phone verdict pending.
+
+## Cliff v296 — Compact Nokia sliding sidebar phone (21 Dec 2026)
+Luna — built on your v295 head, append-only. D.L.: OS phone
+blocked Board 3; compact sliding phone approved size,
+readable/spaced. Hidden off right edge tab-only, slides out
+below Trace/above buttons, screen + CAP/TEXT/MODAL/SET push
+row, no bottom half/numbers. CAP accurate, TEXT immediate,
+MODAL After Board 5, SET screen, comic/story/Modal/Chair
+hidden, peek/idle/swipe retract. Tests 35/35. Locks/story/
+HUD/HOLD untouched, v287 icon held unmixed. Phone verdict
+pending readability/fit.

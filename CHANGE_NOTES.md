@@ -4260,3 +4260,31 @@ Not fixed until D.L. confirms.
   Proof composite actual sprites corrected scale:
   workspace/proactivity/xtrix-arts-scale/flow-v295-proof.jpg
   Phone verdict pending Xtrix Arts pose sizes SE + Ultra.
+
+## v296 — Compact Nokia sliding sidebar phone (Cliff, 21 Dec 2026)
+- D.L.: XTRIX OS cellphone UI blocked Board 3 (screenshots:
+  Housekeeping/Suite, Agent/Guest, Trace side). Build compact
+  sliding phone at approved size; everything readable and
+  properly spaced, no crowding/overlap.
+- Entire phone hidden off right edge while playing, slim
+  30px tab + arrow/status dot only. Tap: whole phone slides
+  out sidebar fitted below HUD/Trace, above RUN/ENTER/HIDE/
+  THROW. Nokia sliding design, original, no logo/numbers:
+  screen + one row physical push buttons CAP/TEXT/MODAL/SET,
+  no bottom keypad half.
+- Readable: 284px device, screen title 16px, capability rows
+  54px/15px spaced + scroll (never shrink), push buttons
+  50px/13px gap 8, Operator text/detail 15px/1.5.
+- CAP accurate (CODE VISION starting owned, unlocked !=
+  owned, select at ship, phone grants nothing), TEXT
+  immediate Operator, MODAL locked After Board 5, SET screen
+  -> Settings. Hidden comic/story/Modal/Chair; alert peek
+  3s, idle retract 9s, swipe-right/tab/close hide.
+- Markers v296 index/SW/capability-hud query. Built on Luna
+  v295; v287 icon held unmixed. Lock #1/#2, gameplay/story/
+  HUD/portrait, storyline HOLD untouched.
+- Tests v296-sliding-phone 35/35 + syntax. Landscape mock
+  (schematic over D.L. Board 3 screenshot, not live frame):
+  workspace/xtrix-assets/phone/mock-v296-open.jpg +
+  mock-v296-closed.jpg. Phone verdict pending: tab findable,
+  slide fit/readability/spacing, buttons, SE + S25 Ultra.
