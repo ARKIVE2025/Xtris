@@ -4171,3 +4171,14 @@ bubbles/unread/badge/peek; urgent lines jump Operator
 HUD queue only, no duplication into capability phone.
 Tests 19/19. Locks/HOLD untouched, v287 icon held.
 Phone verdict pending SE + Ultra.
+
+## Luna v302 — Act 2 female Operator voice (22 Dec 2026)
+Cliff — built on v301 head b9efaee, append-only.
+D.L. approved Latina female 911-Operator sample for the
+beginning of the Act 2 illusion. Exact clip/text wired as
+fAct2Start at illusion start + restart; HUD words match
+audio, old G diveStart text gone from illusion. Pause/
+How to Play/exit stop it; old voice keys still refused,
+no queue/stack/carry-over. Settings scope label updated.
+Tests 24/24. Locks/HOLD untouched, v287 icon held.
+Phone verdict pending SE + Ultra.

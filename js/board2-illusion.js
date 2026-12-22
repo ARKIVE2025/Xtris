@@ -35,6 +35,7 @@
   /* People herding offsets: ordinary office spacing that keeps all
      seven within reach of the reveal wherever the player goes. */
   var HOMES=[-170,-90,150,300,480,680,900];
+  var ACT2_START_LINE='Runner, this is your Operator. Stay calm and listen to my voice. Keep moving, and do exactly as I tell you. I can see what\'s happening around you, and I will guide you out. Stay with me.';
   var LINES=[
     'Stop. Breathe. None of that was real.',
     'That was a simulation I loaded for you. No Agent in there could touch you.',
@@ -561,6 +562,14 @@
       phoneQueue.push(text);
       if(!phoneT)showPhone();
     }
+    /* v302 D.L.: Act 2 illusion beginning is where the Operator
+       speaks audio - approved Latina female 911-Operator tone.
+       Text on her HUD is exactly what she says; no phone TEXT copy. */
+    function beginOperator(){
+      phoneQueue=[ACT2_START_LINE];phoneT=0;showPhone();
+      phoneT=13.2; /* approved clip is 12.6s; keep her words up with it */
+      if(root.XtrixOpVoice)root.XtrixOpVoice.speak('fAct2Start',{urgent:true});
+    }
     phoneHud.addEventListener('pointerdown',function(e){
       if(e&&e.preventDefault)e.preventDefault();showPhone();});
     function drainEvents(){
@@ -609,12 +618,14 @@
     function setPaused(on){
       if(stopped||explained||S.phase==='done')on=false;
       paused=!!on;clearInput();
+      if(paused&&root.XtrixOpVoice)root.XtrixOpVoice.stop();
       pauseMenu.classList.toggle('hidden',!paused||howtoOpen);
     }
     function openHowto(){
       if(howtoOpen||stopped||explained||S.phase==='done')return;
       howtoWasPaused=paused;
       howtoOpen=true;paused=true;clearInput();
+      if(root.XtrixOpVoice)root.XtrixOpVoice.stop();
       howtoBtn.classList.remove('howto-cue');
       pauseMenu.classList.add('hidden'); /* one dialog at a time */
       brief.classList.remove('hidden');
@@ -633,10 +644,11 @@
       howtoOpen=false;brief.classList.add('hidden');
       paused=false;pauseMenu.classList.add('hidden');clearInput();
       flashUi(S.level.name.toUpperCase(),'var(--green)');
-      sendPhone('diveStart');paintHud();render();
+      beginOperator();paintHud();render();
     }
     function dispose(){
       stopped=true;
+      if(root.XtrixOpVoice)root.XtrixOpVoice.stop(); /* voice never carries out of Act 2 */
       if(raf&&root.cancelAnimationFrame)root.cancelAnimationFrame(raf);
       if(doc.removeEventListener){
         doc.removeEventListener('keydown',kd);doc.removeEventListener('keyup',ku);
@@ -796,7 +808,7 @@
     }
     resize();
     flashUi(S.level.name.toUpperCase(),'var(--green)');
-    sendPhone('diveStart');
+    beginOperator();
     paintHud();render();
     if(root.requestAnimationFrame)raf=root.requestAnimationFrame(frame);
     var handle={get state(){return S;},stop:dispose,explain:explain,

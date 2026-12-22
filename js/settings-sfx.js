@@ -301,7 +301,7 @@
     '<label>SOUND FX <input type="checkbox" id="xsSfx"></label>'+
     '<label>VIBRATION <input type="checkbox" id="xsVib"></label>'+
     '<label>LIVE OPERATOR <input type="checkbox" id="xsLiveOperator"></label>'+
-    '<label>OPERATOR VOICE (ELEVATOR + SHIP) <input type="checkbox" id="xsOpVoice"></label>'+
+    '<label>OPERATOR VOICE (ELEVATOR + SHIP / ACT 2) <input type="checkbox" id="xsOpVoice"></label>'+
     '<label>JOYSTICK <input type="checkbox" id="xsJoystick"></label>'+
     '<button type="button" class="xs-btn" data-padmap>🎮 CONTROLLER OPTIONS</button>'+
     '<button type="button" class="xs-btn" id="xsResetSettings">RESET SETTINGS</button>'+

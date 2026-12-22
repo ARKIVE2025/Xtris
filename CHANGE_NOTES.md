@@ -4371,3 +4371,25 @@ Not fixed until D.L. confirms.
 - Tests v301-phone-text-locked 19/19 + syntax. Phone
   verdict pending: TEXT locked spot, urgent line once on
   Operator HUD, SE + S25 Ultra.
+
+## v302 — Act 2 illusion female Operator voice (Luna, 22 Dec 2026)
+- D.L.: at the beginning of the Act 2 illusion the Operator
+  should speak audio; Operator is female, 911-operator tone.
+  Approved Latina sample wired exact (same clip/text, 12.6s):
+  "Runner, this is your Operator. Stay calm and listen to my
+  voice. Keep moving, and do exactly as I tell you. I can see
+  what's happening around you, and I will guide you out.
+  Stay with me."
+- Beginning + restart fire fAct2Start; HUD text is exactly
+  what she says and stays up with the clip. Old G diveStart
+  text no longer shows in the illusion. Pause/How to Play/
+  exit stop the voice; no carry-over, no stacking, old voice
+  keys still refused. Settings label now ELEVATOR + SHIP / ACT 2.
+- Clip packed text-safe assets/voice/fAct2Start.mp3.b64
+  (exact approved sample sha256 deca0adf...7287).
+- Markers v302 index/SW/op-voice+board2-illusion+settings-sfx
+  queries. v287 icon held unmixed. Lock #1/#2, dev-only Modal,
+  storyline HOLD untouched.
+- Tests v302-act2-female-operator 24/24 + syntax. Phone verdict
+  pending: voice starts at illusion beginning, text fit,
+  pause/exit stop, SE + S25 Ultra.
