@@ -1,0 +1,18 @@
+"use strict";
+const assert=require('assert'),fs=require('fs'),path=require('path');
+const B=require('../js/board2.js');let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',name);};
+t('power program exists',()=>{const L=B.level('power');assert(L&&L.no===5&&L.steps.length===7);});
+t('real numbers',()=>{assert.strictEqual(B.POWER.tankWh,48*200);assert.strictEqual(B.POWER.usableWh,7680);
+ assert.strictEqual(B.POWER.loadWh,1500*4);assert.strictEqual(B.POWER.panelWh,350*4.5*0.8);
+ assert(Math.abs(B.POWER.arrayW-6000/(4.5*0.8))<1);assert.strictEqual(B.POWER.panels,5);});
+t('numeric proof accepts commas',()=>{assert(B.validate('power',0,'9,600').ok);assert(B.validate('power',4,'1667').ok);});
+t('wrong sizing sim consequence',()=>{const r=B.validate('power',5,'4');assert(!r.ok&&/lights out|short/.test(r.hint));});
+t('all steps provable',()=>{B.level('power').steps.forEach((s,i)=>assert(B.validate('power',i,String(s.answer)).ok,i));});
+t('cleared stays original four, power gate separate',()=>{let p=B.clean({done:['files','terminal','code','build']});
+ assert(p.cleared&&!p.powerDone);p=B.complete(p,'power');assert(p.cleared&&p.powerDone);});
+t('power alone does not clear board2 or grant capability',()=>{const p=B.complete(B.fresh(),'power');assert(!p.cleared&&p.powerDone);});
+t('board4 reveal + v309 markers',()=>{const d=fs.readFileSync(path.join(__dirname,'../js/dev-fight.js'),'utf8');
+ assert(/Xtrix rations PG power/.test(d));
+ assert(/VERSION v309/.test(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')));
+ assert(/jack-in-v309/.test(fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8')));});
+console.log('v309-pg-power',n+'/'+n);

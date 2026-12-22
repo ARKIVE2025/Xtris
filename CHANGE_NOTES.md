@@ -4532,3 +4532,19 @@ Not fixed until D.L. confirms.
   version markers fail, sims pass.
 - Phone verdict pending: Board 3 decoy pulls Agent, he
   checks/releases and hunts again; no run-through/hide-at-feet.
+
+## v309 — PG POWER ship lessons (Cliff, 22 Dec 2026)
+- D.L. approved storyline + PG power: PG wants self-sufficient
+  energy, Xtrix rations power. Learn first, build later.
+- Chair Program 05 POWER beside Files/Terminal/Code/Capability:
+  battery 48V×200Ah=9,600Wh, usable 7,680; average PG home
+  1,500 sq ft × 4 Wh/sq ft/day = 6,000Wh/day essential (full
+  13 shown); panel 350W×4.5 sun×0.8=1,260Wh; array ≈1,667W =
+  five panels to fully charge; cloudy/battery-generator backup.
+  Player enters/proves numbers; wrong sizing shows sim lights-out.
+  Passing sets powerDone build gate only — no PG build board yet,
+  Board 2 cleared still original four, no capability grant.
+- Board 4 first hack reveal: Xtrix rations PG power.
+- Locks #1/#2/#3, gameplay/HUD/phone/scores/Freed/capabilities
+  untouched. Tests v309-pg-power 8/8, syntax clean.
+- Phone verdict pending: Chair POWER readable, numeric entry works.

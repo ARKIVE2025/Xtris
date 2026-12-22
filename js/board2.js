@@ -8,7 +8,7 @@
 "use strict";
 (function(root){
   var KEY='xtrix-board2-v1';
-  var ART={shipM:'ship-male',shipF:'ship-female',files:'files',terminal:'terminal',code:'code',build:'build'};
+  var ART={shipM:'ship-male',shipF:'ship-female',files:'files',terminal:'terminal',code:'code',build:'build',power:'terminal'};
   function S(o){return o;}
   var LEVELS=[
    {id:'files',no:1,name:'FILES',art:'files',accent:'#59b7ff',
@@ -109,7 +109,19 @@
        questionnaire"). The black room below SHOWS the abilities
        working, then the player chooses one earned capability.
        Files, Terminal and Code keep their lessons untouched. */
-    steps:[]}
+    steps:[]},
+   {id:'power',no:5,name:'POWER',art:'power',accent:'#ffd23f',
+    intro:'OPERATOR: PG wants its own power. Xtrix rations it. Learn first — know what solar fully charges the batteries. Build later.',
+    done:'POWER PROVEN ✓ You know what PG needs to charge its own batteries. Build gate open — build later, from your numbers.',
+    steps:[
+     S({numeric:true,answer:9600,tol:1,unit:'Wh',teach:'PG battery bank: 48 volts × 200 amp-hours. Volts × amp-hours = watt-hours — the size of the tank.',q:'How big is the tank, in Wh? Enter the number.',hint:'48 × 200.',sim:'SIM: tank size wrong — PG plans on energy that is not there.',out:'48 × 200 = 9,600 Wh tank.'}),
+     S({numeric:true,answer:7680,tol:1,unit:'Wh',teach:'You do not drain a bank to zero. Usable is about 80% of 9,600 Wh.',q:'Usable energy, in Wh?',hint:'9,600 × 0.8.',sim:'SIM: bank drained past safe — lights out before sunrise.',out:'9,600 × 0.8 = 7,680 Wh usable.'}),
+     S({numeric:true,answer:6000,tol:1,unit:'Wh/day',teach:'Size from the home. Average PG home 1,500 sq ft. Essential load (fridge, lights, pump, radio, fans) is about 4 Wh per sq ft per day. Full-home is about 13 — PG starts essential.',q:'Essential daily load: 1,500 × 4 = ? Wh/day',hint:'Square feet × Wh/sq ft/day.',sim:'SIM: load undersized — bank short at sunrise.',out:'1,500 × 4 = 6,000 Wh/day to put back. Full-home would be 19,500.'}),
+     S({numeric:true,answer:1260,tol:1,unit:'Wh/day',teach:'A 350W panel is a peak rating. 4.5 peak sun hours, then about 20% losses (heat, wiring, controller, inverter): 350 × 4.5 × 0.8.',q:'One panel really gives how many Wh/day?',hint:'350 × 4.5 = 1,575, then × 0.8.',sim:'SIM: one panel does not refill PG — bank falls every day.',out:'350 × 4.5 × 0.8 = 1,260 Wh/day per panel.'}),
+     S({numeric:true,answer:1667,tol:40,unit:'W',teach:'Size the array to fully charge: daily Wh ÷ (peak sun hours × 0.8) = 6,000 ÷ (4.5 × 0.8).',q:'Panel watts needed, about?',hint:'6,000 ÷ 3.6.',sim:'SIM: array too small — bank never reaches full, lights out at 2 a.m.',out:'6,000 ÷ 3.6 ≈ 1,667W of panels needed.'}),
+     S({numeric:true,answer:5,tol:0,unit:'panels',teach:'Panels come in 350W units. Four give 1,400W — short. Round UP to fully charge.',q:'How many 350W panels?',hint:'1,667 ÷ 350 = 4.76 — round up.',sim:'SIM: four panels — bank short every day, slowly dies.',out:'Five 350W panels = 1,750W. Bank reaches full.'}),
+     S({numeric:true,answer:1,tol:0,unit:'hours',teach:'Two cloudy days at 30% sun: array gives 3,780 Wh, homes spend 12,000, usable bank 7,680 — short 540 Wh. Battery generator charges at 1,000W. Backup, not main source.',q:'Generator run time to cover the shortfall, in whole hours?',hint:'540 ÷ 1,000, round up.',sim:'SIM: no backup — second cloudy night goes dark.',out:'1 hour of generator covers 540 Wh. PG survives the clouds.'})
+    ]}
   ];
   /* CAPABILITY black room (D.L., 2026-12-13: black, not white, so
      the AR colours and graphics show up). Every number here is
@@ -192,7 +204,7 @@
   function sanitizeText(v,max){
     return String(v==null?'':v).replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,max||80);
   }
-  function fresh(){return {v:1,done:[],signal:null,cleared:false};}
+  function fresh(){return {v:1,done:[],signal:null,cleared:false,powerDone:false};}
   function clean(d){
     var p=fresh();if(!d||typeof d!=='object')return p;
     if(Array.isArray(d.done))p.done=d.done.filter(function(id){return !!level(id);});
@@ -202,7 +214,8 @@
         line:sanitizeText(d.signal.line,80),button:sanitizeText(d.signal.button,20)||'JACK IN',
         color:/^#[0-9a-f]{6}$/i.test(d.signal.color||'')?d.signal.color:'#46ff7a',localOnly:true};
     }
-    p.cleared=LEVELS.every(function(L){return p.done.indexOf(L.id)>=0;});
+    p.cleared=['files','terminal','code','build'].every(function(id){return p.done.indexOf(id)>=0;});
+    p.powerDone=p.done.indexOf('power')>=0; /* v309 PG build gate: lessons proven, build later */
     return p;
   }
   /* Admin developer test mode (js/devtools.js, D.L. Dec 15 2026):
@@ -239,9 +252,10 @@
     var ok;
     if(st.sequence)ok=Array.isArray(value)&&value.length===st.sequence.length&&
       st.sequence.every(function(v,i){return value[i]===v;});
+    else if(st.numeric){var n=parseFloat(String(value).replace(/[,\s]/g,''));ok=isFinite(n)&&Math.abs(n-st.answer)<=(st.tol||0);}
     else if(st.any)ok=st.options.indexOf(value)>=0;
     else ok=value===st.answer;
-    return {ok:ok,hint:st.hint,out:ok?st.out:'',step:st};
+    return {ok:ok,hint:ok?st.hint:(st.sim?st.sim+' '+st.hint:st.hint),out:ok?st.out:'',step:st};
   }
   function complete(p,id,choices,runnerName){
     p=clean(p);
@@ -258,7 +272,7 @@
     save:save,validate:validate,complete:complete,lights:lights,
     sanitizeText:sanitizeText,board2Powers:board2Powers,
     CAP_INTRO:CAP_INTRO,CAP_SCENES:CAP_SCENES,ARTS_SCENES:ARTS_SCENES,CAP_LOCKED:CAP_LOCKED,
-    CAP_CHOICE:CAP_CHOICE};
+    CAP_CHOICE:CAP_CHOICE,POWER:{bankV:48,bankAh:200,tankWh:9600,usableWh:7680,homeSqFt:1500,essentialWhSqFt:4,fullWhSqFt:13,loadWh:6000,panelW:350,sunHours:4.5,lossFactor:0.8,panelWh:1260,arrayW:1667,panels:5}};
   root.XtrixBoard2=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
@@ -453,6 +467,13 @@
       var pre=el('pre','b2-term',session.log.length?session.log.join('\n'):'$ ');
       d.appendChild(pre);
       d.appendChild(el('div','b2-gates','GATE '+(Math.min(session.idx+1,L.steps.length))+' / '+L.steps.length));
+    }else if(L.id==='power'){
+      var pct=[0,100,80,22,35,100,100,62][Math.min(session.idx+(session.feedback?1:0),7)];
+      d.appendChild(el('div','b2-path','PG HOME · 1,500 SQ FT · ESSENTIAL 6,000 Wh/DAY'));
+      var bar=el('div','b2-powerbar');var fill=el('i','');fill.style.width=pct+'%';
+      bar.appendChild(fill);d.appendChild(bar);
+      d.appendChild(el('div','b2-gates','BATTERY '+pct+'% · LEARN FIRST · BUILD LATER'));
+      d.appendChild(el('pre','b2-term',session.log.length?session.log.join('\n'):'Xtrix rations PG power. Prove the numbers.'));
     }else if(L.id==='code'){
       var room=el('div','b2-coderoom');var n=session.idx+(session.feedback?1:0);
       if(n>=1)room.appendChild(el('h3','','SIGNAL'));
@@ -498,7 +519,7 @@
       backToGameplay();
       return;
     }
-    var msg=L.done+(progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
+    var msg=L.done+(L.id!=='power'&&progress.cleared?' All four lights on. Board 3 returns to the previous style.':'');
     hub(msg);
   }
   function lessonCard(L,st,onOption,extraCls){
@@ -517,9 +538,20 @@
       if(st.sequence){
         card.appendChild(el('div','b2-seq',session.seq.length?session.seq.join('  →  '):'Tap two commands in order'));
       }
+      if(st.numeric){
+        var nrow=el('div','b2-numrow');
+        var inp=el('input','b2-num');inp.type='number';inp.inputMode='decimal';
+        inp.placeholder='Enter number'+(st.unit?' ('+st.unit+')':'');
+        inp.setAttribute('aria-label',st.q);
+        var prove=el('button','b2-primary b2-prove','PROVE IT');
+        var go=function(){if(inp.value!=='')answer(inp.value);};
+        prove.addEventListener('click',go);
+        inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+        nrow.appendChild(inp);nrow.appendChild(prove);card.appendChild(nrow);
+      }
       var opts=el('div','b2-options');
       (root.XtrixBoard2Live&&session.live?
-        XtrixBoard2Live.options(session.live,session.idx,st):st.options).forEach(function(o){
+        XtrixBoard2Live.options(session.live,session.idx,st):(st.options||[])).forEach(function(o){
         var b=el('button','b2-option'+(session.seq.indexOf(o)>=0?' picked':''),o);
         if(/^#[0-9a-f]{6}$/i.test(o)){b.classList.add('b2-swatch');b.style.setProperty('--sw',o);}
         b.addEventListener('click',function(){

@@ -4257,3 +4257,10 @@ distracted forever. Fix: per-Agent distraction, far host not
 required to spend noise, decoy-state recovery to seek.
 Board 1 unchanged, Lock #1/#2/#3 preserved. Tests v308
 11/11, locked sims pass (old markers only). Phone pending.
+## v309 PG POWER (Cliff, 22 Dec 2026)
+Luna — D.L. approved PG power storyline. Chair Program 05 POWER:
+real-number solar/battery sizing per average PG home sq ft,
+player proves numbers, wrong = sim lights-out, powerDone = build
+gate only (build later). Board 4 first-hack ration reveal.
+Locks/gameplay/HUD/phone/scores/Freed/capabilities untouched.
+Tests v309 8/8. Phone verdict pending.

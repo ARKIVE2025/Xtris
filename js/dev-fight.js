@@ -3265,6 +3265,7 @@
       else if(U.rooftop&&e.type==='ledge')U.showOp&&U.showOp('Grabbed it — good hands. Run it up again.');
       else if(U.rooftop&&e.type==='phone')opText("Last one. Phone's ringing for you. Jump.");
       else if(U.rooftop&&e.type==='win')U.showOp&&U.showOp("You brought them home. Hear that quiet? That's us winning.");
+      else if(U.board4&&e.type==='hack'&&!U.pgPowerReveal){U.pgPowerReveal=true;opText('See that draw? Xtrix rations PG power to run itself. Ship lessons — learn what solar fully charges their batteries.');}
       else if(U.board4&&e.type==='agent')opText("He's in. You can't beat him, hear me? Phone. Only the phone.");
       else if(U.board4&&e.type==='win')opText("That's all of them — phone's ringing. Run, I'll hold the line open.");
       if(/^punch/.test(e.kind||''))sfx('punchHit');

@@ -29,7 +29,7 @@
 .b2-operator{max-width:680px;text-align:center;background:rgba(0,0,0,.68);border-left:3px solid #ffb340;padding:7px 14px}
 .b2-operator span{font-family:"Share Tech Mono",monospace;color:#ffb340;font-size:.66rem;letter-spacing:.18em}
 .b2-operator p{margin:2px 0 0;font-size:1.05rem;font-weight:600;line-height:1.2}
-.b2-programs{position:relative;z-index:2;margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;
+.b2-programs{position:relative;z-index:2;margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:9px;
   padding:10px max(14px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}
 .b2-program{text-align:left;min-height:104px;padding:11px 12px;color:#fff;cursor:pointer;
   background:linear-gradient(180deg,rgba(5,10,14,.82),rgba(5,10,14,.94));border:1px solid rgba(255,255,255,.28);
@@ -593,3 +593,10 @@
 .cap-arts-flash{position:absolute;left:58%;top:30%;z-index:6;color:#ffd24a;font:700 clamp(18px,4vw,34px) Rajdhani,system-ui,sans-serif;letter-spacing:.22em;text-shadow:0 0 18px rgba(255,210,74,.8);animation:capArtsFlash 1.8s ease-out both}
 @keyframes capArtsFlash{0%,40%{opacity:0;transform:scale(.8)}55%{opacity:1;transform:scale(1.08)}100%{opacity:.95;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.cap-arts-enforcer,.cap-arts-runner,.cap-arts-fill,.cap-arts-flash{animation:none!important}}
+
+/* v309 PG POWER */
+.b2-powerbar{height:26px;border:1px solid rgba(255,210,63,.7);background:rgba(0,0,0,.7)}
+.b2-powerbar i{display:block;height:100%;background:linear-gradient(90deg,#46ff7a,#ffd23f);transition:width .4s}
+.b2-numrow{display:flex;gap:8px;margin:4px 0 8px}
+.b2-num{flex:1;min-width:0;min-height:52px;padding:9px 12px;background:#000;color:#7dff9d;border:1px solid var(--a);font-family:"Share Tech Mono",monospace;font-size:1.1rem}
+.b2-prove{width:auto;margin:0;padding:0 18px}
