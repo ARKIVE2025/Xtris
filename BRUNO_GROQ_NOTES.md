@@ -4091,3 +4091,16 @@ trace scrambler (drone chases false signal); expiry
 returns to patrol, 1.6s re-spot cooldown.
 Tests v293 32/32. Lock #1/#2, Modal dev-only,
 storyline HOLD untouched. v287 icon still held.
+
+## Luna v294 — Female enforcer grab gender + size (21 Dec 2026)
+Cliff — built on v293 head b38828f, append-only.
+D.L.: grabbing female enforcer she briefly turns male.
+Cause: staged grab-throw/takedown sheets bake in male
+enforcer1 opponent, stagedSkip hid enforcer2 body.
+Fix: staged sheets enforcer1 targets only; enforcer2 gets
+Runner grab + her held pose fallback. Held = held pose,
+not walk guard. Size measured: staged opponent 234 arena
+vs enforcer standing 215 -> sheets x.96 (~225); fallback
+pair scaled Runner ~218/214, held ~214 standing height.
+Tests 63/63. Lock #1/#2, Modal dev-only, storyline HOLD
+untouched. v287 icon still held. Phone verdict pending.

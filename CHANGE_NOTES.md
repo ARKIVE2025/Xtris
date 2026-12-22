@@ -4204,3 +4204,32 @@ Not fixed until D.L. confirms.
   Trace copy); board3-npcs roof assertions updated.
   Phone verdict pending: enforcer look/scale on roof,
   drone lock feel + break windows, SE + S25 Ultra.
+
+## v294 — Female enforcer grab gender + size (Luna, 21 Dec 2026)
+- D.L.: grabbing the female enforcer, she briefly turns to
+  the male; also grab size. Cause: grab-throw/takedown staged
+  Kling sheets bake in the MALE enforcer1 opponent, and
+  stagedSkip suppressed enforcer2's real body for the whole
+  hold/throw/takedown.
+- Fix: staged sheets gated to enforcer1 targets only
+  (holding via heldId, throw/takedown remember target kind).
+  Enforcer2 targets use single-body fallback pair: Runner
+  grab/throwPose + her own held pose. Held enemy now falls
+  to fight-art held pose instead of Kling walk guard frame.
+- Size measured visible bodies (alpha bbox, arena): staged
+  holding Runner 220/208, baked opponent 234 = player height,
+  +9% over enforcer standing 215 (.92x234). Staged grab/
+  takedown sheets x.96 (opponent ~225). Fallback pair was
+  Runner 202/218 + held 200 (crouch/lean shrink pop); per-pose
+  scale Runner x1.08/x.98, held x1.07 -> Runner ~218/214,
+  held ~214 = her standing height, feet anchor unchanged.
+- Markers v294 index/SW/dev-fight+kling queries. v287 icon
+  still held unmixed. Lock #1/#2, dev-only Modal, storyline
+  HOLD untouched.
+- Tests v294-female-enforcer-grab 63/63 (gate, held pose,
+  measured scale math, functional grab/throw enforcer2,
+  markers) + syntax. Proof composite (actual sprites at
+  drawn scale, not a live frame):
+  workspace/proactivity/grab-size/grab-v294-proof.jpg
+  Phone verdict pending: grab/throw/takedown female enforcer
+  look + size vs player, SE + S25 Ultra.

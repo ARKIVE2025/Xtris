@@ -1115,6 +1115,7 @@
        distance for height so a thrown enforcer clears the pack and
        lands behind them - a positioning throw, not just a finisher. */
     dir=(dir===-1||dir===0||dir===1)?dir:p.face;
+    p.throwKind=e.kind; /* v294 staged-sheet gender gate */
     p.heldId=null;p.holdT=0;p.mode='throw';p.t=.36;
     var vx=dir===0?p.face*180:dir*545;
     var vz=dir===0?560:365;
@@ -1213,6 +1214,7 @@
     p.face=e.x>=p.x?1:-1;
     p.x=clamp(e.x-p.face*46,bMin(S),bMax(S));p.y=e.y;
     var tdDur=arenaOnly(S)?ARENA_COMBAT.takedownDur:FLOW.takedownDur;
+    p.takedownKind=e.kind; /* v294 staged-sheet gender gate */
     p.mode='takedown';p.t=tdDur;
     p.invuln=Math.max(p.invuln,tdDur+.15);
     if(arenaOnly(S)){S.banner='TAKEDOWN';S.bannerT=1.0;}
@@ -2112,7 +2114,8 @@
       p.mode==='holding'?'grab':
       p.mode==='dash'?(flow?'dodge':DASH.pose):
       p.mode==='burst'?'punch3':
-      p.mode==='takedown'?(flow?'takedown':'grab'):
+      p.mode==='takedown'?(flow&&p.takedownKind!=='enforcer2'?
+        'takedown':'grab'):
       p.mode==='air'?(p.wireFu?(p.attack?'jumpKick':
         p.wirePhase==='hang'?'wireHang':'wireVault'):
         p.attack?'jumpKick':'jump'):
@@ -3906,6 +3909,25 @@
     var K=root.XtrixKling,ff=K.frameFor;
     if(isPlayer){
       var g=S.artRunner==='runnerF'?'female':'male';
+      /* v294 D.L.: grabbing the female enforcer (enforcer2)
+         briefly turned her male. Cause: grab-throw/takedown
+         staged sheets bake in the MALE enforcer1 opponent and
+         stagedSkip suppressed her real body. Gate staged
+         sheets to enforcer1 targets only; enforcer2 targets
+         use the single-body fallback pair (Runner grab pose +
+         her own held pose, both at the shared human height,
+         enforcer x.92) so gender and scale never pop.
+         Measured visible bodies (arena h234): staged holding
+         frame Runner 220/208, baked opponent 234 (=player,
+         +9% over enforcer standing 215); fallback pair scaled
+         in drawFighter to Runner ~218/214, held ~214. */
+      var stagedKind=o.mode==='holding'?
+        (enemyById(S,o.heldId)||{}).kind:
+        o.mode==='throw'?o.throwKind:
+        o.mode==='takedown'?o.takedownKind:null;
+      if(stagedKind==='enforcer2'&&
+        (o.mode==='holding'||o.mode==='throw'||
+         o.mode==='takedown'))return null;
       if(o.mode==='takedown')
         return {name:g+'-takedown',frame:ff(1-o.t/.72),anchor:.34,staged:true};
       if(o.mode==='holding'||o.mode==='throw')
@@ -3972,6 +3994,12 @@
       return null;
     }
     var e=o.kind==='enforcer2'?'enforcer2':'enforcer1';
+    /* v294: held body is the fight-art held pose (same gender,
+       x.92 height). Kling has no held clip; falling through
+       drew the walk guard frame standing upright. When the
+       staged grab sheet is active this body is suppressed
+       anyway; when gated off / not decoded, held pose shows. */
+    if(o.mode==='held')return null;
     /* v220 D.L. gameplay video: hurt/juggle used kneel frame 3
        (e1 giant hunched close-up), broken played through to
        standing recovery, down/dead was standing frame 9 shrunk
@@ -4273,7 +4301,18 @@
     g.rotate(ap2.rot*o.face);g.scale(o.face,ap2.scaleY);
     if(img&&img.complete&&img.naturalWidth){
       var base=art.idle.ay||art.entry.ay||img.naturalHeight;
-      var sc=h/base;
+      /* v294 grab size, measured visible bodies (alpha bbox):
+         fallback grab/held poses crouch/lean, so at plain
+         h/idle-ay they drew Runner 202/218 and held 200 vs
+         standing 234/215 (arena) — a shrink pop on grab.
+         Per-pose correction lands Runner ~218/214 and held
+         ~214 = enforcer standing height (.92 of Runner),
+         feet anchor unchanged. */
+      var grabSc=1;
+      if(isPlayer&&(o.mode==='holding'||o.mode==='throw'))
+        grabSc=S.artRunner==='runnerF'?.98:1.08;
+      else if(!isPlayer&&o.mode==='held')grabSc=1.07;
+      var sc=h/base*grabSc;
       g.shadowColor=isPlayer?'rgba(70,255,170,.45)':
         o.mode==='windup'?'rgba(255,90,70,.8)':'rgba(255,90,70,.30)';
       g.shadowBlur=o.mode==='windup'?20:12;

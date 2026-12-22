@@ -71,7 +71,19 @@
     'enforcer1-hurt-broken':[.70,.70,.70,.70,.70,.70,.70,.70,.70,.70],
     'enforcer2-hurt-broken':[1,1.08,1.08,1.12,1.18,1.18,1.15,1.18,1.08,1],
     'enforcer1-flow-punch':[1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06,1.06],
-    'male-block-parry':[1.05,1.05,1.05,1.05,1.05,1.05,1.05,1.05,1,1]};
+    'male-block-parry':[1.05,1.05,1.05,1.05,1.05,1.05,1.05,1.05,1,1],
+    /* v294 grab size: staged grab/takedown opponent measured
+       330-345 cell px visible vs Runner 302-334 in the same
+       frame, drawn at player height = opponent 234 arena,
+       +9% over enforcer standing 215 (.92 rule). Whole-sheet
+       x.96 is the compromise one sheet allows: opponent
+       ~225, Runner holding ~211/200 (crouch pose). Female
+       enforcer targets never use these sheets (dev-fight
+       gate) — baked opponent is the male enforcer1. */
+    'male-grab-throw':[.96,.96,.96,.96,.96,.96,.96,.96,.96,.96],
+    'female-grab-throw':[.96,.96,.96,.96,.96,.96,.96,.96,.96,.96],
+    'male-takedown':[.96,.96,.96,.96,.96,.96,.96,.96,.96,.96],
+    'female-takedown':[.96,.96,.96,.96,.96,.96,.96,.96,.96,.96]};
   function safeFrame(name,frame){
     var f=clamp(Math.round(frame||0),0,(FRAMES[name]||10)-1),t=REMAP[name];
     return t?t[f]:f;
