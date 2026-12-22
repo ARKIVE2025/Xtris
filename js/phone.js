@@ -73,12 +73,10 @@ window.JackPhone=(function(){
        voice stays in the elevator and the ship; no clip fires,
        no music ducking for speech on board gameplay. */
     if(urgent){
-      /* v277: immediate Operator info = text on capability phone.
-         Normal lines stay on separate Modal Operator HUD. */
-      queue=[];showing=null;paint();
-      if(window.XtrixCapabilityHud&&XtrixCapabilityHud.text){
-        XtrixCapabilityHud.text(text);return msg;}
-      queue.push(msg);next();return msg;}
+      /* v301 D.L.: Operator line lives on Operator HUD only.
+         Phone TEXT spot is locked/reserved - never duplicated
+         there. Urgent jumps this HUD queue instead. */
+      queue=[msg];showing=null;next();return msg;}
     if(queue.length>=2)queue.shift();
     queue.push(msg);
     if(!showing)next();

@@ -4161,3 +4161,13 @@ Device enlarged in-window, screen majority, header one
 line, 4 push buttons one row, CAP/TEXT type enlarged.
 Do not shrink back. Locks/story/HUD untouched, v287 held.
 Phone verdict pending CAP/TEXT visible/readable.
+
+## Luna v301 — Phone TEXT locked (22 Dec 2026)
+Cliff — built on your v300 head bb0c403, append-only.
+D.L.: Operator text is what she says, not needed in the
+phone; leave the spot locked for a later replacement.
+TEXT button/screen kept LOCKED/reserved, no thread/
+bubbles/unread/badge/peek; urgent lines jump Operator
+HUD queue only, no duplication into capability phone.
+Tests 19/19. Locks/HOLD untouched, v287 icon held.
+Phone verdict pending SE + Ultra.

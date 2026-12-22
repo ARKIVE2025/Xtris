@@ -7,7 +7,10 @@
    half, no numbers, original sliding design, no logo.
    Readable first: big spaced screen text/rows, 48px+ push
    buttons, screen scrolls instead of shrinking type.
-   Operator text = immediate info, Modal locked After Board 5,
+   TEXT spot LOCKED/reserved (v301 D.L.: Operator lines are
+   what the Operator says/shows on her HUD - not duplicated
+   in this phone; spot kept for a future replacement),
+   Modal locked After Board 5,
    comic/story/Modal/Chair hidden, alert peek + idle retract.
    Capabilities selected ONLY at ship/Chair (unlocked != owned,
    CODE VISION starting owned) - this phone grants nothing. */
@@ -49,17 +52,11 @@
     var m=String(text).match(/◉\s*(\d+)/)||String(text).match(/SCRAMBLE\s*×\s*(\d+)/);
     return m?parseInt(m[1],10):null;
   }
+  /* v301: TEXT locked. Operator spoken/HUD lines never enter
+     this phone (no thread, unread, badge or peek). API kept
+     so callers stay safe; spot reserved for future use. */
   var inbox={thread:[],unread:0,banner:null};
-  function receiveText(text){
-    text=String(text||'').trim();if(!text)return null;
-    var msg={from:'OPERATOR',text:text,at:Date.now()};
-    inbox.thread.push(msg);
-    if(inbox.thread.length>8)inbox.thread.splice(0,inbox.thread.length-8);
-    inbox.unread++;inbox.banner=msg;
-    if(!expanded)peekUntil=Date.now()+3000;
-    if(root.document)paint();
-    return msg;
-  }
+  function receiveText(){return null;}
   var expanded=false,screen='cap',detailId=null,peekUntil=0,lastTouch=0;
   function touch(){lastTouch=Date.now();}
   function openThread(){
@@ -152,7 +149,7 @@
         (badge?'<span class="os-badge">'+badge+'</span>':'')+'</button>';
     }
     return '<nav class="os-pushrow" aria-label="Phone controls">'+btn('cap','CAP')+
-      btn('text','TEXT',inbox.unread?String(Math.min(9,inbox.unread)):'')+
+      btn('text','TEXT')+
       btn('modal','MODAL')+btn('set','SET')+'</nav>';
   }
   function setScreen(){
@@ -178,10 +175,9 @@
     (n!=null?(n>0?' READY':' EMPTY'):'')+'</div>';
   }
   function textScreen(){
-    return '<div class="os-thread">'+(inbox.thread.length?
-      inbox.thread.map(function(m){
-        return '<div class="os-bubble">'+esc(m.text)+'</div>';}).join(''):
-      '<div class="os-bubble os-dim">No texts yet.</div>')+'</div>'+
+    return '<div class="os-modal"><b>TEXT</b>'+
+      '<p>\uD83D\uDD12 LOCKED</p>'+
+      '<p class="os-dim">Reserved. The Operator speaks for herself.</p></div>'+
       '<button type="button" class="os-big-btn" data-os="cap">BACK TO CAPABILITIES</button>';
   }
   function modalScreen(){

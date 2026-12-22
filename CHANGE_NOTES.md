@@ -4353,3 +4353,21 @@ Not fixed until D.L. confirms.
 - Markers v300. Locks/gameplay/story/HUD/capability
   accuracy/no-text-select kept, v287 icon held unmixed.
   Tests v300 + mock. Phone verdict pending readability.
+
+## v301 — Phone TEXT locked, Operator line not duplicated (Luna, 22 Dec 2026)
+- D.L. review: the text is what the Operator says, so it is
+  not needed in the XTRIX OS phone; leave the spot locked
+  because it may be replaced with something later.
+- TEXT push-button/screen spot kept as LOCKED/reserved
+  placeholder. No Operator thread, bubbles, unread, badge
+  or peek in the capability phone; receiveText API kept as
+  a safe no-op for callers.
+- Urgent Operator lines now jump the Operator HUD queue
+  (single place she speaks/shows); phone.js no longer
+  routes them into the capability phone.
+- Markers v301 index/SW/capability-hud+phone queries.
+  v287 icon held unmixed. Lock #1/#2, dev-only Modal,
+  storyline HOLD, CAP/MODAL/SET phone untouched.
+- Tests v301-phone-text-locked 19/19 + syntax. Phone
+  verdict pending: TEXT locked spot, urgent line once on
+  Operator HUD, SE + S25 Ultra.
