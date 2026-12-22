@@ -4508,3 +4508,27 @@ Not fixed until D.L. confirms.
   planted. Boards 1/3/illusion + any future left/right board.
   Lane depth cannot float feet (scale/alpha only). See
   docs/LOCK_LIST.md Lock #3, v307.
+
+## v308 — Board 3 Agent/decoy passive fix (Cliff, 22 Dec 2026)
+- D.L. video: Agent transforms then passive, player runs
+  through, hides at his feet, Trace 0, decoy no reaction.
+  Root: two-Agent noise latch — decoyDistracted was global
+  and noise.pull stayed live until BOTH Board 3 Agents
+  checked it; the far host never did, so the transformed
+  Agent who had checked/released stayed distracted forever
+  (no capture/sight). Sim reproduced: Agent stands on player.
+- Fix engine-only: distraction per Agent
+  (decoyDistractedFor); checked/released Agent hunts again;
+  far untransformed host (>1100px) not required to spend
+  noise and does not trek across floor; 'decoy' state with
+  spent/expired signal resumes seek, never stands passive.
+  Board 1 single-Agent unchanged. Lock #1 scatter/speeds
+  297/216, Lock #2 ends, Lock #3 ground line preserved;
+  story/HUD/phone/scores untouched.
+- Tests v308-board3-agent-decoy 11/11 (video sequence,
+  sprint-through capture, transform chase, hide-exit,
+  Board 1 parity, Freed untouched); locked v244 11/13,
+  v245 10/12, v255 16/18, v307 11/12, v306 6/7 — only old
+  version markers fail, sims pass.
+- Phone verdict pending: Board 3 decoy pulls Agent, he
+  checks/releases and hunts again; no run-through/hide-at-feet.

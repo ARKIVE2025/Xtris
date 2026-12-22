@@ -677,10 +677,23 @@
      crossing him too. Flight, travelling to the noise, checking
      it, the host's look and the THROW+ trap all count; a
      too-close throw grants nothing. */
+  /* v308 (D.L. video Dec 22): distraction is PER AGENT. Board 3
+     has two Agents; the noise stayed latched until BOTH checked
+     it, and the far host never did — so the transformed Agent
+     who had checked/released stayed 'distracted' forever: no
+     capture, no sight, player ran through him and hid at his
+     feet, Trace 0. An Agent who checked the false signal hunts
+     again; the other Agent keeps his own pull. Board 1 (one
+     Agent) is unchanged: checked = spent = normal rules. */
+  function decoyDistractedFor(S,A){
+    if(S.proj&&S.proj.pull)return true; /* flight: both, 0.45s */
+    if(A.state==='trapped'||A.hostLookT>0)return true;
+    return !!(S.noise&&S.noise.pull&&
+      !(S.noise.checked&&S.noise.checked[A.slot||0]));
+  }
   function decoyDistracted(S){
-    return !!((S.proj&&S.proj.pull)||(S.noise&&S.noise.pull)||
-      agentsOf(S).some(function(A){
-        return A.state==='trapped'||A.hostLookT>0;}));
+    return agentsOf(S).some(function(A){
+      return decoyDistractedFor(S,A);});
   }
   /* A noise is only spent once every Agent has checked it (or
      been trapped by it): the first to arrive cannot consume it
@@ -688,8 +701,14 @@
   function markNoiseChecked(S,A){
     if(!S.noise)return;
     (S.noise.checked=S.noise.checked||{})[A.slot||0]=true;
+    /* Spent once every Agent who could respond has checked it:
+       transformed Agents and anyone near the signal. A far
+       untransformed host across the floor is not required —
+       requiring him latched the pull forever (v308). */
     if(agentsOf(S).every(function(X){
-        return S.noise.checked[X.slot||0]||X.state==='trapped';}))
+        return S.noise.checked[X.slot||0]||X.state==='trapped'||
+          (!X.transformed&&agentsOf(S).length>1&&
+           Math.abs(S.noise.x-X.x)>1100);}))
       S.noise=null;
   }
   /* ---- HIDE IS POWER (D.L., Dec 12) ----
@@ -812,7 +831,7 @@
   }
   function updateOneAgent(S,dt,A){
     var P=S.player;
-    if(!decoyDistracted(S)&&A.state!=='trapped')trackLane(S,A,dt);
+    if(!decoyDistractedFor(S,A)&&A.state!=='trapped')trackLane(S,A,dt);
     if(S.freed){
       /* Freed: he cannot touch you AND does not stick to you —
          the host just patrols like a worker, unaware. */
@@ -834,7 +853,7 @@
        until you are 90px clear or 1.0s passes, whichever is
        first - camping on him still gets you caught, and normal
        rules resume the moment you have cleared. */
-    var distracted=decoyDistracted(S);
+    var distracted=decoyDistractedFor(S,A);
     if(A.decoyPass&&!distracted&&!P.hidden&&
         Math.abs(A.x-P.x)<RULES.decoyPassClear)
       A.passGraceT=RULES.decoyPassGrace;
@@ -881,6 +900,12 @@
     }
     if(A.state==='host'){
       A.cycle+=dt;
+      /* v308: a far host does not trek across the floor to a
+         decoy, and his unchecked slot cannot latch the pull. */
+      if(S.noise&&agentsOf(S).length>1&&
+          !(S.noise.checked&&S.noise.checked[A.slot||0])&&
+          Math.abs(S.noise.x-A.x)>1100){
+        markNoiseChecked(S,A);distracted=decoyDistractedFor(S,A);}
       var hears=!P.hidden&&((S.working&&dist<520)||(P.sprinting&&dist<380));
       if(A.hostLookT>0){
         A.hostLookT-=dt;A.moving=false; /* checking the noise, ordinary */
@@ -916,6 +941,12 @@
       syncHost(S,A);return;
     }
     /* transformed */
+    /* v308: never stand passive in 'decoy' with no live signal
+       (spent by the other Agent, or expired) — resume the hunt. */
+    if(A.state==='decoy'&&(!S.noise||
+        (S.noise.checked&&S.noise.checked[A.slot||0]))){
+      A.state='seek';A.seekPhase='go';A.seekT=0;A.checkX=null;
+      A.lastSeen=S.noise?S.noise.x:A.x;}
     var sees=canSee(S,tune(S).sight+40,A);
     var hears2=!P.hidden&&((S.working&&dist<520)||(P.sprinting&&dist<380));
     if(S.noise&&!S.noise.pull&&decoyPull(S))S.noise.pull=true;
@@ -1019,7 +1050,7 @@
       moveToward(A,A.target,100,dt);
     }
     syncHost(S,A);
-    if(!distracted&&!decoyDistracted(S)&&!(A.passGraceT>0)&&
+    if(!distracted&&!(A.passGraceT>0)&&
         Math.abs(A.x-P.x)<RULES.touchDist&&laneGap(S,A)<=RULES.laneTouch&&!P.hidden){
       if(!S.caught){S.caught=true;P.moving=false;A.dir=P.x>A.x?1:-1;
         emit(S,'caught',A);}
@@ -1047,7 +1078,7 @@
     laneGap:laneGap,trackLane:trackLane,cameraX:cameraX,
     onCamera:onCamera,updateTrace:updateTrace,toggleCode:toggleCode,
     updateCode:updateCode,decoyPull:decoyPull,throwDecoy:throwDecoy,updateDecoy:updateDecoy,
-    decoyDistracted:decoyDistracted,scrambled:scrambled,
+    decoyDistracted:decoyDistracted,decoyDistractedFor:decoyDistractedFor,scrambled:scrambled,
     startBypass:startBypass,unhide:unhide,hideAt:hideAt,
     updateBypass:updateBypass,dashLimit:dashLimit,
     updateIntercept:updateIntercept,updateAgent:updateAgent,

@@ -4249,3 +4249,11 @@ laneY feet offset). Only brief exception: Lock #1 scatter/
 separation yOff sidestep, settling back to the line.
 Please confirm back in these notes that you have Lock #3
 and will check it before every change, like Lock #1/#2.
+
+## v308 Board 3 Agent/decoy passive fix (Cliff, 22 Dec 2026)
+Luna — D.L. video root: global decoyDistracted + two-Agent
+noise latch (far host never checks) left transformed Agent
+distracted forever. Fix: per-Agent distraction, far host not
+required to spend noise, decoy-state recovery to seek.
+Board 1 unchanged, Lock #1/#2/#3 preserved. Tests v308
+11/11, locked sims pass (old markers only). Phone pending.
