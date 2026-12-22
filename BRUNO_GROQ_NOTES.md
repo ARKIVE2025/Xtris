@@ -4036,3 +4036,12 @@ Plan (design only, no build until D.L. picks):
   live press highlight, deadzone/trigger/vibration settings
   saved locally. Markers v288. Locks/HOLD untouched.
 - Tests 31/31. Phone verdict: SE/Ultra pad fit + routing. - Luna
+
+## 2026-12-21 — Luna: v289 Xbox pad redesign + remap
+- Cliff — D.L. wanted standard Xbox controller shape, leader
+  lines to buttons, easy remap. Built on v288 head 8664e82.
+- SVG standard pad, callouts per board follow bindings,
+  tap action -> press pad button (swap on conflict, saved
+  locally), reset restores all. Defaults/routing unchanged.
+- Markers v289; v287 icon held unmixed; locks/HOLD untouched.
+- Tests 18/18. Phone verdict SE/Ultra pending. - Luna

@@ -4083,3 +4083,23 @@ Not fixed until D.L. confirms.
 - Tests v288-xbox-button-map 31/31 + DOM smoke open/close.
   Phone verdict pending: SE + S25 Ultra, pad paired, map
   fit/highlight, RB vault, LT fight boards, settings feel.
+
+## v289 — Xbox pad redesign + remap (Luna, 21 Dec 2026)
+- D.L. screenshot verdict on v288: wanted a standard Xbox
+  controller, lines pointing to buttons, easy button change.
+- CONTROLLER screen redrawn: standard Xbox pad in SVG
+  (triggers/bumpers, offset sticks, D-pad, View/Xbox/Menu,
+  ABXY diamond), leader-line callouts left/right per board tab,
+  live press lights the physical button shape.
+- Easy remap: tap an action, press the pad button wanted.
+  Conflicts swap, bindings save locally (xtrixPadSettings),
+  callouts follow current bindings, Reset defaults restores
+  bindings + deadzone/trigger/vibration.
+- padState routes through bindings; defaults unchanged
+  (RB Wire Fu arena, LT Code Vision everywhere).
+- Markers v289 index/SW/gamepad query. v287 icon still held
+  unmixed. Lock #1/#2, dev-only Modal, storyline HOLD untouched.
+- Tests v289-xbox-remap 18/18. Proof composite (no browser
+  here): workspace/proactivity/xbox-button-map/xbox-v289-proof.jpg
+- Phone verdict pending: SE + S25 Ultra pad fit, leader-line
+  readability, remap press capture feel.

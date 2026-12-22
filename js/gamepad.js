@@ -12,12 +12,26 @@
 (function(root){
   var DEAD=0.35;
   var DEFAULTS={deadzone:0.35,trigger:0.4,vibration:true};
+  /* Remappable actions -> default standard-mapping button index.
+     Tap an action on the CONTROLLER screen, press a pad button:
+     bindings swap on conflict, save locally, reset restores. */
+  var ACTIONS=[['confirm','Confirm / Jump / Hack'],['punch','Punch / Scrambler'],
+    ['kick','Kick / Hide'],['grab','Grab / Code Vision'],['block','Block / Run'],
+    ['scramble','Scramble / Wire Fu'],['code','Code Vision'],['dash','Dash'],
+    ['back','Back'],['pause','Pause']];
+  var DEFAULT_BINDINGS={confirm:0,grab:1,punch:2,kick:3,block:4,scramble:5,
+    code:6,dash:7,back:8,pause:9};
+  function normBindings(o){o=o||{};var out={},used={};
+    ACTIONS.forEach(function(a){var v=o[a[0]];
+      if(typeof v!=='number'||v<0||v>9||used[v])v=DEFAULT_BINDINGS[a[0]];
+      if(used[v]){for(var i=0;i<10;i++)if(!used[i]){v=i;break;}}
+      out[a[0]]=v;used[v]=1;});return out;}
   function clamp(v,lo,hi){v=Number(v);if(!isFinite(v))return lo;
     return Math.max(lo,Math.min(hi,v));}
   function normSettings(o){o=o||{};return {
     deadzone:clamp(o.deadzone==null?DEFAULTS.deadzone:o.deadzone,0.15,0.5),
     trigger:clamp(o.trigger==null?DEFAULTS.trigger:o.trigger,0.1,0.9),
-    vibration:o.vibration!==false};}
+    vibration:o.vibration!==false,bindings:normBindings(o.bindings)};}
   var settings=normSettings(null);
   try{var raw=root.localStorage&&root.localStorage.getItem('xtrixPadSettings');
     if(raw)settings=normSettings(JSON.parse(raw));}catch(e){}
@@ -25,6 +39,11 @@
     'xtrixPadSettings',JSON.stringify(settings));}catch(e){}}
   function setSettings(o){settings=normSettings(Object.assign({},settings,o));
     saveSettings();return settings;}
+  function remap(action,btn){btn=Number(btn);
+    if(!DEFAULT_BINDINGS.hasOwnProperty(action)||!(btn>=0&&btn<=9))return null;
+    var b=Object.assign({},settings.bindings),old=b[action];
+    ACTIONS.forEach(function(a){if(b[a[0]]===btn)b[a[0]]=old;});
+    b[action]=btn;setSettings({bindings:b});return settings.bindings;}
   /* Per-board button map shown on the CONTROLLER screen. */
   var MAP={
     menus:{label:'MENUS',rows:[['Stick / D-pad','Move focus'],['A','Confirm'],
@@ -73,11 +92,11 @@
     var d=axisDir(pad.axes&&pad.axes[0]||0,pad.axes&&pad.axes[1]||0,st.deadzone);
     if(b(14))d.left=true;if(b(15))d.right=true;
     if(b(12))d.up=true;if(b(13))d.down=true;
-    var acts={};
-    for(var i in BUTTONS)acts[BUTTONS[i]]=b(Number(i));
+    var acts={},bind=st.bindings;
+    ACTIONS.forEach(function(a){acts[a[0]]=b(bind[a[0]]);});
     return {dir:d,acts:acts};
   }
-  root.XtrixGamepad={BUTTONS:BUTTONS,axisDir:axisDir,padState:padState,DEAD:DEAD,MAP:MAP,route:route,DEFAULTS:DEFAULTS,normSettings:normSettings,getSettings:function(){return Object.assign({},settings);},setSettings:setSettings};
+  root.XtrixGamepad={BUTTONS:BUTTONS,axisDir:axisDir,padState:padState,DEAD:DEAD,MAP:MAP,route:route,DEFAULTS:DEFAULTS,normSettings:normSettings,getSettings:function(){return Object.assign({},settings);},setSettings:setSettings,ACTIONS:ACTIONS,DEFAULT_BINDINGS:DEFAULT_BINDINGS,normBindings:normBindings,remap:remap,getBindings:function(){return Object.assign({},settings.bindings);}};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.XtrixGamepad;
   var doc=root.document;
   if(!doc)return;
@@ -178,6 +197,12 @@
     var s=padState(pad),game=inGame(),fight=!!fightOpen();
     if(mapOpen()){
       highlight(pad);
+      if(listening){
+        for(var bi=0;bi<=9;bi++){var bv=pad.buttons[bi];
+          var bon=!!(bv&&(bv.pressed||bv.value>settings.trigger));
+          if(bon&&!prevRaw[bi]){remap(listening,bi);listening=null;paintMap();break;}}
+        prevRaw=rawButtons(pad);prev=s;return;}
+      prevRaw=rawButtons(pad);
       var wasM=prev||{dir:{},acts:{}};
       var nowM=Date.now();
       if(nowM>navCooldown){
@@ -228,56 +253,135 @@
     prev=s;
   }
 
-  /* CONTROLLER button-map screen: board tabs, live press highlight,
-     deadzone/trigger/vibration settings. Code-drawn, no art. */
-  var mapEl=null,mapTab='board1';
+  /* CONTROLLER screen: standard Xbox pad drawn in SVG, leader
+     lines to callout labels per board tab, live press highlight,
+     tap-an-action remap (press pad button, swaps, saves),
+     deadzone/trigger/vibration settings. No art assets. */
+  var mapEl=null,mapTab='board1',listening=null,prevRaw={};
   var BTN_LABEL={0:'A',1:'B',2:'X',3:'Y',4:'LB',5:'RB',6:'LT',7:'RT',
     8:'VIEW',9:'MENU',12:'▲',13:'▼',14:'◀',15:'▶'};
+  /* What each action does on each board (callout text). */
+  var ACTION_TEXT={
+    menus:{confirm:'Confirm',grab:'Back',punch:'—',kick:'—',block:'—',
+      scramble:'—',code:'Code Vision (in game)',dash:'—',back:'Back',pause:'Pause'},
+    board1:{confirm:'Search / hack (hold)',grab:'Code Vision',punch:'Trace scrambler',
+      kick:'Hide',block:'Run (hold)',scramble:'Trace scrambler',code:'Code Vision',
+      dash:'Dash',back:'Back',pause:'Pause'},
+    board3:{confirm:'Search / hack (hold)',grab:'Code Vision',punch:'Trace scrambler',
+      kick:'Hide',block:'Run (hold)',scramble:'Trace scrambler',code:'Code Vision',
+      dash:'Dash',back:'Back',pause:'Pause'},
+    board4:{confirm:'Hack terminal (hold)',grab:'Grab / takedown',punch:'Punch',
+      kick:'Kick',block:'Block (hold)',scramble:'Scramble',code:'Code Vision',
+      dash:'Dash',back:'Back',pause:'Pause'},
+    board5:{confirm:'Jump',grab:'Grab / takedown',punch:'Punch',kick:'Kick',
+      block:'Block (hold)',scramble:'Burst',code:'Code Vision',dash:'Dash',
+      back:'Back',pause:'Pause'},
+    arena:{confirm:'Jump',grab:'Grab / takedown',punch:'Punch',kick:'Kick',
+      block:'Block (hold)',scramble:'Wire Fu vault',code:'Code Vision',
+      dash:'Dash',back:'Back',pause:'Pause'}};
+  function rawButtons(pad){var o={};for(var i=0;i<=15;i++){var v=pad&&pad.buttons[i];
+    o[i]=!!(v&&(v.pressed||v.value>settings.trigger));}return o;}
   function mapOpen(){return !!(mapEl&&!mapEl.classList.contains('hidden'));}
+  /* Standard Xbox pad, viewBox 1000x520. Callouts left/right with
+     leader lines ending on the physical button. */
+  function padSvg(){
+    var call=function(btn,x,y,anchor,pts){
+      return '<g class="pm-call"><polyline points="'+pts+'"/>'+
+      '<circle class="pm-dot" cx="'+pts.split(' ').pop().split(',')[0]+
+      '" cy="'+pts.split(' ').pop().split(',')[1]+'" r="4"/>'+
+      '<text id="pmCall'+btn+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'"></text></g>';};
+    return '<svg id="pmSvg" viewBox="0 0 1000 520" role="img" '+
+    'aria-label="Standard Xbox controller diagram">'+
+    /* triggers + bumpers */
+    '<rect class="pm-shape" data-btn="6" x="338" y="38" width="92" height="42" rx="14"/>'+
+    '<rect class="pm-shape" data-btn="7" x="570" y="38" width="92" height="42" rx="14"/>'+
+    '<text class="pm-cap" x="384" y="65">LT</text><text class="pm-cap" x="616" y="65">RT</text>'+
+    '<rect class="pm-shape" data-btn="4" x="330" y="86" width="104" height="30" rx="14"/>'+
+    '<rect class="pm-shape" data-btn="5" x="566" y="86" width="104" height="30" rx="14"/>'+
+    '<text class="pm-cap" x="382" y="107">LB</text><text class="pm-cap" x="618" y="107">RB</text>'+
+    /* body with grips */
+    '<path class="pm-body" d="M322 128 Q322 92 384 92 L616 92 Q678 92 678 128 '+
+    'L718 322 Q728 388 676 388 Q646 388 616 346 L588 308 L412 308 L384 346 '+
+    'Q354 388 324 388 Q272 388 282 322 Z"/>'+
+    /* left stick, d-pad, right stick */
+    '<circle class="pm-stick" cx="398" cy="186" r="44"/><circle class="pm-stickin" cx="398" cy="186" r="29"/>'+
+    '<path class="pm-shape" data-btn="12" d="M448 238 h28 v28 h28 v28 h-28 v28 h-28 v-28 h-28 v-28 h28 Z"/>'+
+    '<circle class="pm-stick" cx="542" cy="288" r="36"/><circle class="pm-stickin" cx="542" cy="288" r="23"/>'+
+    /* view / xbox / menu / share */
+    '<circle class="pm-shape" data-btn="8" cx="462" cy="158" r="15"/>'+
+    '<circle class="pm-xbox" cx="500" cy="140" r="21"/><text class="pm-cap" x="500" y="147">X</text>'+
+    '<circle class="pm-shape" data-btn="9" cx="538" cy="158" r="15"/>'+
+    '<circle class="pm-share" cx="500" cy="196" r="12"/>'+
+    /* ABXY diamond */
+    '<circle class="pm-shape pm-y" data-btn="3" cx="628" cy="158" r="27"/><text class="pm-cap" x="628" y="165">Y</text>'+
+    '<circle class="pm-shape pm-x" data-btn="2" cx="578" cy="208" r="27"/><text class="pm-cap" x="578" y="215">X</text>'+
+    '<circle class="pm-shape pm-b" data-btn="1" cx="678" cy="208" r="27"/><text class="pm-cap" x="678" y="215">B</text>'+
+    '<circle class="pm-shape pm-a" data-btn="0" cx="628" cy="258" r="27"/><text class="pm-cap" x="628" y="265">A</text>'+
+    /* leader-line callouts: left LT/LB/stick/view, right RT/RB/Y/X/B/A/menu */
+    call(6,252,58,'end','262,52 336,56')+
+    call(4,252,118,'end','262,112 328,104')+
+    '<g class="pm-call"><polyline points="262,190 352,190"/><circle class="pm-dot" cx="352" cy="190" r="4"/>'+
+    '<text x="252" y="196" text-anchor="end">Stick / D-pad — Move'+
+    '</text></g>'+
+    call(8,252,262,'end','262,256 446,168')+
+    call(7,748,58,'start','738,52 664,56')+
+    call(5,748,118,'start','738,112 672,104')+
+    call(9,748,178,'start','738,172 556,162')+
+    call(3,748,238,'start','738,232 658,166')+
+    call(2,748,298,'start','738,292 608,212')+
+    call(1,748,358,'start','738,352 704,216')+
+    call(0,748,418,'start','738,412 652,268')+
+    '</svg>';
+  }
   function buildMap(){
     if(mapEl)return mapEl;
     var st=doc.createElement('style');
     st.textContent='#padMap{position:fixed;inset:0;z-index:900;overflow-y:auto;'+
-    'background:rgba(1,10,6,.96);color:#d6ffe0;font-family:inherit;'+
-    'padding:calc(10px + env(safe-area-inset-top)) 14px 18px;box-sizing:border-box}'+
-    '#padMap.hidden{display:none}#padMap h2{margin:0;font-size:5vmin;letter-spacing:.08em}'+
-    '#padMap .pm-status{color:#19d3ff;font-size:3.2vmin;margin:2px 0 8px}'+
-    '#padMap .pm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}'+
+    'background:rgba(1,10,6,.97);color:#d6ffe0;font-family:inherit;'+
+    'padding:calc(8px + env(safe-area-inset-top)) 12px 16px;box-sizing:border-box}'+
+    '#padMap.hidden{display:none}#padMap h2{margin:0;font-size:4.6vmin;letter-spacing:.08em}'+
+    '#padMap .pm-status{color:#19d3ff;font-size:3vmin;margin:2px 0 6px}'+
+    '#padMap .pm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}'+
     '#padMap button{background:#062015;color:#d6ffe0;border:1px solid #2bff6a;'+
-    'border-radius:8px;padding:8px 12px;font-size:3.4vmin;cursor:pointer}'+
+    'border-radius:8px;padding:7px 11px;font-size:3.2vmin;cursor:pointer}'+
     '#padMap button.on{background:#2bff6a;color:#02140a;font-weight:700}'+
     '#padMap button:focus{outline:2px solid #19d3ff}'+
-    '#padMap .pm-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start}'+
-    '@media(max-width:640px){#padMap .pm-grid{grid-template-columns:1fr}}'+
-    '#padMap .pm-rows{font-size:3.6vmin;line-height:1.55}'+
-    '#padMap .pm-rows b{color:#2bff6a}'+
-    '#padMap .pm-pad{position:relative;width:min(62vmin,340px);aspect-ratio:1.55;'+
-    'border:2px solid #19d3ff;border-radius:46% 46% 38% 38%/60% 60% 34% 34%;'+
-    'background:radial-gradient(ellipse at 50% 40%,#0a2a1a,#03130b)}'+
-    '#padMap .pm-btn{position:absolute;transform:translate(-50%,-50%);'+
-    'min-width:9vmin;padding:4px 6px;border-radius:999px;font-size:3vmin;text-align:center}'+
-    '#padMap .pm-btn.lit{background:#19d3ff;color:#02140a;font-weight:800;'+
-    'box-shadow:0 0 18px #19d3ff}'+
-    '#padMap .pm-set{display:flex;flex-wrap:wrap;gap:14px;align-items:center;'+
-    'margin-top:14px;font-size:3.6vmin}#padMap input[type=range]{width:34vmin}'+
-    '#padMap .pm-close{margin-top:14px}';
+    '#padMap #pmSvg{width:100%;max-height:52vh;display:block}'+
+    '#padMap .pm-body{fill:#0a2417;stroke:#19d3ff;stroke-width:2.5}'+
+    '#padMap .pm-shape{fill:#10351f;stroke:#2bff6a;stroke-width:2}'+
+    '#padMap .pm-shape.lit{fill:#19d3ff;stroke:#fff;filter:drop-shadow(0 0 9px #19d3ff)}'+
+    '#padMap .pm-a{stroke:#2bff6a}#padMap .pm-b{stroke:#ff5a5a}'+
+    '#padMap .pm-x{stroke:#4aa8ff}#padMap .pm-y{stroke:#ffd24a}'+
+    '#padMap .pm-stick{fill:#071a10;stroke:#2bff6a;stroke-width:2}'+
+    '#padMap .pm-stickin{fill:#123d24;stroke:#19d3ff}'+
+    '#padMap .pm-xbox{fill:#0d3;stroke:#fff;stroke-width:2}'+
+    '#padMap .pm-share{fill:#10351f;stroke:#2bff6a}'+
+    '#padMap .pm-cap{fill:#eafff0;font-size:19px;font-weight:700;text-anchor:middle;pointer-events:none}'+
+    '#padMap .pm-call polyline{fill:none;stroke:#19d3ff;stroke-width:2}'+
+    '#padMap .pm-call text{fill:#d6ffe0;font-size:23px;font-weight:600}'+
+    '#padMap .pm-dot{fill:#19d3ff}'+
+    '#padMap .pm-live{font-size:3.2vmin;color:#19d3ff;min-height:4vmin}'+
+    '#padMap .pm-remap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;margin-top:6px}'+
+    '#padMap .pm-remap button{text-align:left}'+
+    '#padMap .pm-remap button.listening{background:#19d3ff;color:#02140a;font-weight:800}'+
+    '#padMap .pm-remap b{color:#2bff6a}#padMap .pm-remap button.listening b{color:#02140a}'+
+    '#padMap .pm-set{display:flex;flex-wrap:wrap;gap:12px;align-items:center;'+
+    'margin-top:12px;font-size:3.4vmin}#padMap input[type=range]{width:30vmin}'+
+    '#padMap .pm-close{margin-top:12px}';
     doc.head.appendChild(st);
     mapEl=doc.createElement('div');mapEl.id='padMap';mapEl.className='hidden';
-    mapEl.setAttribute('role','dialog');mapEl.setAttribute('aria-label','Xbox controller button map');
-    var pos={6:[16,8],7:[84,8],4:[16,24],5:[84,24],14:[24,52],15:[38,52],
-      12:[31,38],13:[31,66],8:[44,42],9:[56,42],3:[78,34],2:[66,48],
-      1:[90,48],0:[78,62]};
-    var btns=Object.keys(pos).map(function(i){
-      return '<button type="button" class="pm-btn" data-btn="'+i+'" style="left:'+
-        pos[i][0]+'%;top:'+pos[i][1]+'%">'+BTN_LABEL[i]+'</button>';}).join('');
+    mapEl.setAttribute('role','dialog');mapEl.setAttribute('aria-label','Xbox controller button map and remap');
     var tabs=Object.keys(MAP).map(function(k){
       return '<button type="button" data-tab="'+k+'">'+MAP[k].label+'</button>';}).join('');
+    var remapBtns=ACTIONS.map(function(a){
+      return '<button type="button" data-remap="'+a[0]+'"></button>';}).join('');
     mapEl.innerHTML='<h2>XBOX CONTROLLER</h2>'+
       '<div class="pm-status" id="pmStatus">Press any button to connect</div>'+
-      '<div class="pm-tabs">'+tabs+'</div>'+
-      '<div class="pm-grid"><div class="pm-rows" id="pmRows"></div>'+
-      '<div class="pm-pad">'+btns+'</div>'+
-      '<div class="pm-rows" id="pmLive">Press a button — it lights up here.</div></div>'+
+      '<div class="pm-tabs">'+tabs+'</div>'+padSvg()+
+      '<div class="pm-live" id="pmLive">Press a button — it lights up on the pad.</div>'+
+      '<div class="pm-live">Change a button: tap an action, then press the pad button you want. '+
+      'Conflicts swap. Saved on this device.</div>'+
+      '<div class="pm-remap">'+remapBtns+'</div>'+
       '<div class="pm-set"><label>Deadzone <input id="pmDead" type="range" min="0.15" max="0.5" step="0.01"> <span id="pmDeadV"></span></label>'+
       '<label>Trigger <input id="pmTrig" type="range" min="0.1" max="0.9" step="0.05"> <span id="pmTrigV"></span></label>'+
       '<button type="button" id="pmVib"></button>'+
@@ -286,6 +390,10 @@
     doc.body.appendChild(mapEl);
     mapEl.querySelectorAll('[data-tab]').forEach(function(b){
       b.addEventListener('click',function(){mapTab=b.getAttribute('data-tab');paintMap();});});
+    mapEl.querySelectorAll('[data-remap]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var a=b.getAttribute('data-remap');
+        listening=(listening===a)?null:a;paintMap();});});
     doc.getElementById('pmClose').addEventListener('click',closeMap);
     var dead=doc.getElementById('pmDead'),trig=doc.getElementById('pmTrig');
     dead.addEventListener('input',function(){setSettings({deadzone:Number(dead.value)});paintMap();});
@@ -293,15 +401,32 @@
     doc.getElementById('pmVib').addEventListener('click',function(){
       setSettings({vibration:!settings.vibration});paintMap();});
     doc.getElementById('pmReset').addEventListener('click',function(){
-      setSettings(DEFAULTS);paintMap();});
+      listening=null;
+      setSettings(Object.assign({},DEFAULTS,{bindings:Object.assign({},DEFAULT_BINDINGS)}));
+      paintMap();});
     return mapEl;
   }
+  function actionForButton(btn){
+    for(var i=0;i<ACTIONS.length;i++)
+      if(settings.bindings[ACTIONS[i][0]]===btn)return ACTIONS[i][0];
+    return null;}
   function paintMap(){
     if(!mapEl)return;
     mapEl.querySelectorAll('[data-tab]').forEach(function(b){
       b.classList.toggle('on',b.getAttribute('data-tab')===mapTab);});
-    doc.getElementById('pmRows').innerHTML=MAP[mapTab].rows.map(function(r){
-      return '<div><b>'+r[0]+'</b> — '+r[1]+'</div>';}).join('');
+    /* Callouts follow current bindings: label = action now on
+       that physical button, described for this board. */
+    [0,1,2,3,4,5,6,7,8,9].forEach(function(btn){
+      var t=doc.getElementById('pmCall'+btn);if(!t)return;
+      var act=actionForButton(btn);
+      t.textContent=BTN_LABEL[btn]+' — '+(act?ACTION_TEXT[mapTab][act]:'—');});
+    mapEl.querySelectorAll('[data-remap]').forEach(function(b){
+      var a=b.getAttribute('data-remap');
+      var meta=ACTIONS.filter(function(x){return x[0]===a;})[0];
+      var on=listening===a;
+      b.classList.toggle('listening',on);
+      b.innerHTML=on?('Press a pad button for <b>'+meta[1]+'</b>… (tap to cancel)'):
+        (meta[1]+' — <b>'+BTN_LABEL[settings.bindings[a]]+'</b> · tap to change');});
     var dead=doc.getElementById('pmDead'),trig=doc.getElementById('pmTrig');
     dead.value=settings.deadzone;trig.value=settings.trigger;
     doc.getElementById('pmDeadV').textContent=settings.deadzone.toFixed(2);
@@ -309,23 +434,24 @@
     doc.getElementById('pmVib').textContent='Vibration '+(settings.vibration?'ON':'OFF');
   }
   function openMap(){buildMap();mapTab=boardId()==='menus'?'board1':boardId();
-    mapEl.classList.remove('hidden');paintMap();
+    listening=null;mapEl.classList.remove('hidden');paintMap();
     var c=doc.getElementById('pmClose');if(c)c.focus();}
-  function closeMap(){if(mapEl)mapEl.classList.add('hidden');}
+  function closeMap(){listening=null;if(mapEl)mapEl.classList.add('hidden');}
   root.XtrixGamepad.openMap=openMap;root.XtrixGamepad.closeMap=closeMap;
   function highlight(pad){
     if(!mapOpen())return;
     var stEl=doc.getElementById('pmStatus');
     if(stEl)stEl.textContent=pad?('● Connected: '+pad.id):'Press any button to connect';
     var live=[];
-    mapEl.querySelectorAll('.pm-btn').forEach(function(el){
+    mapEl.querySelectorAll('.pm-shape').forEach(function(el){
       var i=Number(el.getAttribute('data-btn')),v=pad&&pad.buttons[i];
       var on=!!(v&&(v.pressed||v.value>settings.trigger));
       el.classList.toggle('lit',on);
       if(on)live.push(BTN_LABEL[i]);});
     var lv=doc.getElementById('pmLive');
-    if(lv)lv.textContent=live.length?('Pressed: '+live.join(' + ')):
-      'Press a button — it lights up here.';
+    if(lv)lv.textContent=listening?'Listening — press the pad button you want…':
+      (live.length?('Pressed: '+live.join(' + ')):
+      'Press a button — it lights up on the pad.');
   }
   doc.addEventListener('click',function(e){
     if(e.target&&e.target.closest&&e.target.closest('[data-padmap]'))openMap();});
