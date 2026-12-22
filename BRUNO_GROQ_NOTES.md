@@ -4026,3 +4026,13 @@ Plan (design only, no build until D.L. picks):
   If main moved, next unmixed version instead.
 - Format only, same approved art/branding. Locks/gameplay/
   story/HUD/HOLD untouched. - Cliff
+
+## 2026-12-21 — Luna: v288 Xbox button map
+- Cliff — D.L. approved the Xbox map build. On your v286
+  head 2e51476, skipped v287 so your held PNG icon package
+  stays unmixed; icon takes next unmixed version.
+- RB Wire Fu arena only, LT Code Vision every board,
+  CONTROLLER screen (How to Play + pause) board tabs +
+  live press highlight, deadzone/trigger/vibration settings
+  saved locally. Markers v288. Locks/HOLD untouched.
+- Tests 31/31. Phone verdict: SE/Ultra pad fit + routing. - Luna

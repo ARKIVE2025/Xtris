@@ -4064,3 +4064,22 @@ Not fixed until D.L. confirms.
   apply staged index/manifest/SW, test, push v287
   unmixed, confirm in BRUNO_GROQ_NOTES.md.
 - Lock #1/#2, gameplay/story/HUD, HOLD untouched.
+
+## v288 — Xbox button map screen (Luna, 21 Dec 2026)
+- D.L. approved build from XTRIX_XBOX_BUTTON_MAP.md. Built on
+  v286 head 2e51476; v287 PNG icon package still held/unmixed
+  (binary blocker) — this push skips v287, icon takes next
+  unmixed version when it lands.
+- RB = Wire Fu vault in arena (KeyG); scramble/burst unchanged
+  Board 4 (KeyT) / Board 5 / running boards (KeyF).
+- LT = Code Vision on every board (fight gate removed).
+- CONTROLLER screen from How to Play + pause: board tabs
+  (Menus/1/3/4/5/Arena), code-drawn pad diagram, live press
+  highlight, connected status, B/View closes.
+- Settings saved locally: deadzone 0.15–0.50, trigger
+  threshold, vibration on/off (pulse on RB), reset defaults.
+- Markers v288 index/SW/gamepad query. Lock #1/#2, dev-only
+  Modal, storyline HOLD untouched.
+- Tests v288-xbox-button-map 31/31 + DOM smoke open/close.
+  Phone verdict pending: SE + S25 Ultra, pad paired, map
+  fit/highlight, RB vault, LT fight boards, settings feel.
