@@ -4126,3 +4126,10 @@ MODAL After Board 5, SET screen, comic/story/Modal/Chair
 hidden, peek/idle/swipe retract. Tests 35/35. Locks/story/
 HUD/HOLD untouched, v287 icon held unmixed. Phone verdict
 pending readability/fit.
+
+## Cliff v297 — Sliding phone size fix (21 Dec 2026)
+Luna — built on v296 head, append-only. D.L. screenshot:
+v296 phone too wide/tall, tab behind open phone. Now
+clamp(154px,16vw,196px) x clamp(218px,52dvh,292px), push
+buttons 2x2 readable, tab hidden open. MODAL gating/locks/
+story/HUD untouched, v287 icon held. Phone verdict pending.

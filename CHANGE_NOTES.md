@@ -4288,3 +4288,18 @@ Not fixed until D.L. confirms.
   workspace/xtrix-assets/phone/mock-v296-open.jpg +
   mock-v296-closed.jpg. Phone verdict pending: tab findable,
   slide fit/readability/spacing, buttons, SE + S25 Ultra.
+
+## v297 — Sliding phone size fix (Cliff, 21 Dec 2026)
+- D.L. screenshot: v296 phone far too wide/tall on phone
+  (~27-31% width, covers desk/right play area, tab visible
+  behind open phone, bottom near controls).
+- Device now viewport-clamped: width clamp(154px,16vw,196px),
+  height clamp(218px,52dvh,292px), top below Trace; landscape
+  short screens 54dvh max. Push buttons CAP/TEXT/MODAL/SET
+  2x2 grid so labels stay readable/tappable at narrow width;
+  rows 46px/13px spaced + scroll, screen text 13px.
+- Tab hidden while open/peek; device shifts to edge.
+- MODAL gating unchanged (DEV access in screenshot is D.L.
+  DEV state). Locks/gameplay/story/HUD/capability accuracy
+  untouched, v287 icon held unmixed. Tests v297 + mock.
+  Phone verdict pending fit/readability.
