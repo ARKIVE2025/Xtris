@@ -3195,7 +3195,7 @@
       throw:'throwFx',grab:'click',wave:'warn',clear:'success',
       win:'success',lose:'caught',dash:'click',burst:'throwFx',
       decoy:'throwFx',noise:'warn',tooClose:'deny',noDecoys:'deny',
-      launch:'deny',hack:'success',agent:'caught',phone:'warn',
+      launch:'deny',hack:'hackDone',agent:'caught',phone:'warn',
       parry:'click',structureBreak:'warn',takedown:'hide',
       envThrow:'throwFx',guardBreak:'caught',flowSwitch:'click',
       avoid:'click',pickup:'click',weaponThrow:'throwFx',

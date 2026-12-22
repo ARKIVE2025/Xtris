@@ -463,10 +463,10 @@
         P.searching=false;P.searchP=0;P.searchTarget=null;searchWrap.classList.add('hidden');
         if(spot){
           spot.searched=true;
-          if(LV.objective==='search'&&!P.hasObj&&spots.indexOf(spot)===objIdx){P.hasObj=true;flash(LV.item+' ✓ → ELEVATOR ▶','var(--green)');phone('objective');}
-          else flash('EMPTY','var(--amber)');
+          if(LV.objective==='search'&&!P.hasObj&&spots.indexOf(spot)===objIdx){P.hasObj=true;if(window.XtrixSfx)XtrixSfx.play('searchDone');flash(LV.item+' ✓ → ELEVATOR ▶','var(--green)');phone('objective');}
+          else{if(window.XtrixSfx)XtrixSfx.play('searchEmpty');flash('EMPTY','var(--amber)');}
         }else if(term){
-          term.hacked=true;hacks++;totalHacks++;
+          term.hacked=true;hacks++;totalHacks++;if(window.XtrixSfx)XtrixSfx.play('hackDone');
           trace=Math.max(0,trace-(LV.hackTraceCut||22));
           if(hunted&&trace<100){hunted=false;flash('TRACE CUT ✓','var(--green)');}
           else if(LV.objective==='search'&&!P.hasObj)flash(LV.item+' → '+roomName(spots[objIdx].x),'var(--green)');

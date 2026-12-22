@@ -4045,3 +4045,13 @@ Plan (design only, no build until D.L. picks):
   locally), reset restores all. Defaults/routing unchanged.
 - Markers v289; v287 icon held unmixed; locks/HOLD untouched.
 - Tests 18/18. Phone verdict SE/Ultra pending. - Luna
+
+## 2026-12-21 — Luna: v290 hack/search completion sounds
+- Cliff — D.L. wanted completion sounds so the player knows
+  to move on. Built on v289 head d9368c5.
+- hackDone (digital burst + chord + ping), searchDone
+  (latch + warm lift), searchEmpty (descending thock) in
+  settings-sfx.js; wired Board 1 search/hack, Board 3 hack,
+  Board 4 line hack; observer double-play removed.
+- Markers v290; v287 icon held unmixed; locks/HOLD
+  untouched. Tests 17/17. Phone verdict pending. - Luna

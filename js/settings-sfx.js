@@ -144,11 +144,30 @@
         tone(f,0.42,'triangle',0.13,i*0.075,null,{pan:-0.3+i*0.2,wet:0.55,echo:0.35,sustain:0.5});
         tone(f*2,0.25,'sine',0.035,i*0.075,null,{wet:0.6});});
       tone(130.8,0.5,'sine',0.14,0,null,{sustain:0.6,wet:0.3});},
-    hack:function(){ /* keystrokes into an access chord */
-      for(var i=0;i<5;i++)noise(0.035,0.05,i*0.055,2600+i*500,{q:3,pan:-0.3+i*0.15});
-      [440,554.37,659.25].forEach(function(f,i){
-        tone(f,0.5,'triangle',0.11,0.3,null,{pan:-0.25+i*0.25,wet:0.5,sustain:0.55});});
-      tone(110,0.55,'sine',0.16,0.3,null,{sustain:0.6,wet:0.25});},
+    hackDone:function(){ /* v290 HACK COMPLETE — move on:
+         fast data burst, access chord, final high confirm ping.
+         Digital/bright so it cannot be mistaken for search. */
+      for(var i=0;i<6;i++)noise(0.03,0.055,i*0.045,2800+i*650,{q:3.5,pan:-0.35+i*0.14,echo:0.25});
+      [523.25,659.25,783.99].forEach(function(f,i){
+        tone(f,0.46,'triangle',0.12,0.28,null,{pan:-0.25+i*0.25,wet:0.5,echo:0.35,sustain:0.55});});
+      tone(1568,0.34,'sine',0.09,0.46,null,{pan:0.3,wet:0.65,echo:0.5,sustain:0.5});
+      tone(130.8,0.55,'sine',0.17,0.28,null,{sustain:0.6,wet:0.25});
+      buzz([35,30,70]);},
+    hack:function(){FX.hackDone();},
+    searchDone:function(){ /* v290 SEARCH COMPLETE / FOUND — move on:
+         physical latch + warm pickup lift, no digital burst. */
+      noise(0.07,0.09,0,650,{filterType:'lowpass',q:0.8});
+      noise(0.025,0.06,0.07,3400,{q:4,pan:0.25,wet:0.35});
+      tone(659.25,0.34,'triangle',0.14,0.1,null,{pan:-0.18,wet:0.45,sustain:0.55});
+      tone(987.77,0.48,'triangle',0.15,0.24,null,{pan:0.18,wet:0.55,echo:0.3,sustain:0.6});
+      tone(1975.5,0.28,'sine',0.04,0.24,null,{pan:0.18,wet:0.65});
+      buzz(55);},
+    searchEmpty:function(){ /* v290 SEARCH COMPLETE / EMPTY — move on:
+         soft descending double-thock, clearly not found/hacked. */
+      tone(392,0.2,'triangle',0.11,0,null,{pan:-0.15,wet:0.3,sustain:0.45});
+      tone(293.66,0.34,'triangle',0.12,0.17,null,{pan:0.15,wet:0.35,sustain:0.5});
+      noise(0.05,0.045,0.17,520,{filterType:'lowpass'});
+      buzz(30);},
     warn:function(){ /* two soft sonar pings, wide */
       [0,0.24].forEach(function(w,i){
         tone(987.77,0.32,'sine',0.11,w,null,{pan:i?0.45:-0.45,wet:0.7,echo:0.4});
@@ -199,12 +218,13 @@
     if(/CAUGHT/.test(t))FX.caught();
     else if(/AGENT|FOUND/.test(t))FX.agent();
     else if(/⚠|CAM/.test(t))FX.warn();
-    else if(/HACKED|TRACE CUT|SECURITY DOWN|ACCESS/.test(t))FX.hack();
+    else if(/HACKED|TRACE CUT|SECURITY DOWN|✓ → ELEVATOR|^EMPTY$/.test(t))return; /* v290 direct completion cue already fired */
+    else if(/ACCESS/.test(t))FX.hackDone();
     else if(/✓|ELEVATOR/.test(t))FX.success();
     else if(/CODE VISION/.test(t)&&!/RECHARG/.test(t))FX.code();
     else if(/HIDDEN/.test(t))FX.hide();
     else if(/NOISE/.test(t))FX.throwFx();
-    else if(/NO |NOTHING|EMPTY|RECHARGING/.test(t))FX.deny();
+    else if(/NO |NOTHING|RECHARGING/.test(t))FX.deny();
   }
   function observe(id,fn){
     var el=document.getElementById(id);if(!el||!window.MutationObserver)return;

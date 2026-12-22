@@ -4103,3 +4103,23 @@ Not fixed until D.L. confirms.
   here): workspace/proactivity/xbox-button-map/xbox-v289-proof.jpg
 - Phone verdict pending: SE + S25 Ultra pad fit, leader-line
   readability, remap press capture feel.
+
+## v290 — Hack/search completion sounds (Luna, 21 Dec 2026)
+- D.L.: distinct sounds when hacking/searching completes so
+  the player knows to move on.
+- New synth cues in js/settings-sfx.js (existing WebAudio,
+  no new files): hackDone = fast data burst + access chord +
+  high confirm ping; searchDone = latch + warm pickup lift;
+  searchEmpty = soft descending double-thock. Distinct buzz
+  per cue. Old hack name aliases hackDone.
+- Wired at real completion: Board 1 search found/empty +
+  every terminal hack variant (including the hint-text
+  variant that played nothing), Board 3 terminal hack,
+  Board 4 each hacked line. HUD observer no longer
+  double-plays those completion messages.
+- Markers v290 index/SW + game/board3/settings-sfx/dev-fight
+  queries. v287 icon still held unmixed. Lock #1/#2,
+  dev-only Modal, storyline HOLD untouched.
+- Tests v290-completion-sfx 17/17 (mock WebAudio signatures
+  distinct, observer no-double, wiring, markers) + syntax.
+  Phone verdict pending: cue clarity over music, SE/Ultra.

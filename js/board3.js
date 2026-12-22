@@ -455,7 +455,7 @@
 run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
                       :'HACKED ✓ TRACE CUT ✓';
         run.hackDoneT=run.t+1.6;
-        if(root.XtrixSfx)XtrixSfx.play('success');
+        if(root.XtrixSfx)XtrixSfx.play('hackDone');
       }
     }else if(run.hackP>0){ /* released: progress decays, Board 1 style */
       run.hackP=Math.max(0,run.hackP-dt*E.RULES.workDecay);
