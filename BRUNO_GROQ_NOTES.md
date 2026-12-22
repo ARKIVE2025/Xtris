@@ -4067,3 +4067,16 @@ Plan (design only, no build until D.L. picks):
 - Sim 40 seeded runs: scatters 856->296, herd-ahead frames
   halved. Markers v291; v287 icon held unmixed; locks/HOLD
   untouched. Tests 16/16. Phone verdict pending. - Luna
+
+## 2026-12-21 — Luna: v292 controller every board + B3 cameras
+- Cliff — D.L.: controller options on every board; Board 3
+  cameras too large/misaligned (screenshot overlap chandelier).
+  Built on v291 head bdb0edf.
+- CONTROLLER in Board 3 pause, fight pause menu (4/5/arena,
+  was bare toggle), Ship + illusion pause, global Settings;
+  Board 1 pause/howto already had it. Map open halts loops.
+- B3 cameras 52px floating y98 -> 30px ceiling mount y4-34,
+  bracket+stem, cone apex lens y30, floor ±72 = detection,
+  Code Vision node aligned; drones 136->96 wide aligned.
+  Detection unchanged. Markers v292; v287 icon held unmixed;
+  locks/HOLD untouched. Tests 39/39. Phone verdict pending. - Luna

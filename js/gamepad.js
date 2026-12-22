@@ -336,7 +336,7 @@
   function buildMap(){
     if(mapEl)return mapEl;
     var st=doc.createElement('style');
-    st.textContent='#padMap{position:fixed;inset:0;z-index:900;overflow-y:auto;'+
+    st.textContent='#padMap{position:fixed;inset:0;z-index:10001;overflow-y:auto;'+
     'background:rgba(1,10,6,.97);color:#d6ffe0;font-family:inherit;'+
     'padding:calc(8px + env(safe-area-inset-top)) 12px 16px;box-sizing:border-box}'+
     '#padMap.hidden{display:none}#padMap h2{margin:0;font-size:4.6vmin;letter-spacing:.08em}'+
@@ -438,6 +438,7 @@
     var c=doc.getElementById('pmClose');if(c)c.focus();}
   function closeMap(){listening=null;if(mapEl)mapEl.classList.add('hidden');}
   root.XtrixGamepad.openMap=openMap;root.XtrixGamepad.closeMap=closeMap;
+  root.XtrixGamepad.isOpen=mapOpen;
   function highlight(pad){
     if(!mapOpen())return;
     var stEl=doc.getElementById('pmStatus');

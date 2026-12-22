@@ -2733,6 +2733,19 @@
       if(cb)cb();
       else if(root.XtrixBoard5&&XtrixBoard5.start)XtrixBoard5.start();
     });
+    /* v292 (D.L.): controller options on every board - fight
+       pause (Board 4/5/arena) gets a real pause menu with
+       RESUME + CONTROLLER, same padMap as Board 1/3/settings. */
+    var pauseMenu=el('div','pause-menu df-pauseMenu hidden');
+    pauseMenu.setAttribute('role','dialog');pauseMenu.setAttribute('aria-label','Paused');
+    var pauseBox=el('div','pause-box');
+    pauseBox.appendChild(el('div','status','❚❚ PAUSED'));
+    var resumeBtn=btn('btn primary','▶ RESUME','Resume');
+    var padBtn=btn('btn','🎮 CONTROLLER','Xbox controller options');
+    padBtn.setAttribute('data-padmap','');
+    pauseBox.appendChild(resumeBtn);pauseBox.appendChild(padBtn);
+    pauseMenu.appendChild(pauseBox);wrap.appendChild(pauseMenu);
+    U.pauseMenu=pauseMenu;
     endRow.appendChild(endNextBtn);
     endRow.appendChild(retryBtn);endRow.appendChild(endExitBtn);
     end.appendChild(endRow);wrap.appendChild(end);
@@ -2780,6 +2793,7 @@
     function setPaused(v){
       U.paused=!!v;clearInput();
       pauseBtn.textContent=U.paused?'▶':'❚❚';
+      if(U.pauseMenu)U.pauseMenu.classList.toggle('hidden',!U.paused);
       if(U.arena)autoBtn.style.display=U.paused?'':'none';
       render(U);
     }
@@ -2791,6 +2805,7 @@
         flow:U.S?U.S.flow:undefined,flowLearned:U.flowLearned});U.sparks=[];U.cam=null;
       U.endShown=false;U.hintT=7;hint.classList.remove('hidden');
       end.classList.add('hidden');U.paused=false;
+      if(U.pauseMenu)U.pauseMenu.classList.add('hidden');
       pauseBtn.textContent='❚❚';clearInput();drain();paintHud(U);
       render(U);return true;
     }
@@ -2823,6 +2838,7 @@
     restartBtn.addEventListener('click',function(){restart();});
     retryBtn.addEventListener('click',function(){restart();});
     pauseBtn.addEventListener('click',function(){setPaused(!U.paused);});
+    resumeBtn.addEventListener('click',function(){setPaused(false);});
 
     /* --- floating joystick --- */
     function joySetting(){
@@ -3449,7 +3465,7 @@
     if(live!==U)return;
     if(!canUse()){U.dispose();return;} /* admin gone: fight gone */
     U.raf=root.requestAnimationFrame(function(t){loop(U,t);});
-    if(U.paused||rotateBlocking(U)||(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.isOpen())){U.last=ts;return;}
+    if(U.paused||rotateBlocking(U)||(root.XtrixGamepad&&root.XtrixGamepad.isOpen&&root.XtrixGamepad.isOpen())||(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.isOpen())){U.last=ts;return;}
     var dt=Math.max(0,Math.min(.05,(ts-U.last)/1000||.016));
     U.last=ts;
     if(U.hintT>0){

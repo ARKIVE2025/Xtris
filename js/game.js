@@ -1612,7 +1612,7 @@
   }
   function gameLoop(ts){
     if(!gameRunning)return;
-    if(rotateBlocking()||(window.JackPause&&JackPause.paused)||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
+    if(rotateBlocking()||(window.JackPause&&JackPause.paused)||(window.XtrixGamepad&&XtrixGamepad.isOpen&&XtrixGamepad.isOpen())||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
     var dt=Math.max(0,Math.min(0.05,(ts-lastT)/1000||0.016));lastT=ts;
     updateGame(dt);
     if(gameRunning)renderGame(elapsed);

@@ -192,6 +192,15 @@
     drones:(L.drones||[]).map(function(d){return {x:d.x,ph:d.ph};}),
     grates:L.grates.map(function(x){return {x:x};})};}
   function camCentre(c,t){return root.XtrixRunner.cameraX(c,t);}
+  /* v292 (D.L.): ceiling cameras were oversized and floating
+     mid-wall (52px tall, bottom y98, CAM label over the sprite,
+     cone apex y84, Code Vision node y30). One shared mount now:
+     34px tall at the ceiling line (top y6, lens y34), cone apex
+     at the lens, floor half-width = detection range 72, Code
+     Vision node on the same mount. Drone detectors (roof camera
+     replacements) shrink 136->108 wide, node/cone aligned too. */
+  var B3_CAM={top:4,h:30,maxW:36,bottom:34,lensY:30,half:72};
+  var B3_DRONE={cy:80,w:96};
   /* Roof drone detectors (D.L. Dec 18: "On the roof of board 3.
      We don't need cameras. We need drone like detectors."):
      each drone patrols +-240px around its post at a slow hover
@@ -565,6 +574,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
         '<div class="pause-menu b3-pauseMenu hidden" role="dialog" aria-label="Paused"><div class="pause-box">'+
           '<div class="status">❚❚ PAUSED</div>'+
           '<button class="btn primary" id="b3PauseResume">▶ RESUME</button>'+
+          '<button class="btn" type="button" data-padmap>🎮 CONTROLLER</button>'+
           '<button class="btn" id="b3PauseRestart">RESTART</button>'+
           '<button class="btn" id="b3PauseQuit">QUIT TO FLOORS</button>'+
         '</div></div>'+
@@ -635,7 +645,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     var last=performance.now();
     function loop(now){
       if(!run||gen!==runGen)return; /* a stopped/replaced run never revives */
-      if(runPaused||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){last=now;runRAF=requestAnimationFrame(loop);return;}
+      if(runPaused||(window.XtrixGamepad&&XtrixGamepad.isOpen&&XtrixGamepad.isOpen())||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){last=now;runRAF=requestAnimationFrame(loop);return;}
       var dt=Math.min(0.05,(now-last)/1000);last=now;
       if(!updateRun(dt))return; /* handed over: its own loop/screen owns the frame */
       if(!run||gen!==runGen)return;
@@ -757,15 +767,15 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     run.cams.forEach(function(c2){
       var ctr=camCentre(c2,t);
       g.fillStyle='rgba(255,59,48,.10)';
-      g.beginPath();g.moveTo(c2.x-cam,26);g.lineTo(ctr-cam-78,ground);
-      g.lineTo(ctr-cam+78,ground);g.closePath();g.fill();
-      node(c2.x,30,'#ff3b30','CAM');});
+      g.beginPath();g.moveTo(c2.x-cam,B3_CAM.lensY);g.lineTo(ctr-cam-B3_CAM.half,ground);
+      g.lineTo(ctr-cam+B3_CAM.half,ground);g.closePath();g.fill();
+      node(c2.x,B3_CAM.lensY,'#ff3b30','CAM');});
     (run.drones||[]).forEach(function(d){
       var dx2=droneX(d,t);
       g.fillStyle='rgba(255,59,48,.10)';
-      g.beginPath();g.moveTo(dx2-cam,64);g.lineTo(dx2-cam-78,ground);
-      g.lineTo(dx2-cam+78,ground);g.closePath();g.fill();
-      node(dx2,52,'#ff3b30','DRONE',true);});
+      g.beginPath();g.moveTo(dx2-cam,B3_DRONE.cy+16);g.lineTo(dx2-cam-72,ground);
+      g.lineTo(dx2-cam+72,ground);g.closePath();g.fill();
+      node(dx2,B3_DRONE.cy,'#ff3b30','DRONE',true);});
     node(run.doorX,ground-124,run.patched?'#46ff7a':'rgba(255,179,64,.7)',
       'MAINTENANCE',!run.patched);
     node(run.phoneX,ground-94,'#ffb340',
@@ -886,15 +896,18 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     run.cams.forEach(function(c){
       var cx=c.x-cam;if(cx<-260||cx>W+260)return;
       var ctr=camCentre(c,run.t)-cam;
-      g.fillStyle='rgba(255,80,50,.07)';
-      g.beginPath();g.moveTo(cx,84);g.lineTo(ctr-78,H-90);g.lineTo(ctr+78,H-90);
+      var hotC=Math.abs(run.x-(ctr+cam))<B3_CAM.half&&!run.hidden;
+      g.fillStyle=hotC?'rgba(255,59,48,.16)':'rgba(255,80,50,.07)';
+      g.beginPath();g.moveTo(cx,B3_CAM.lensY);g.lineTo(ctr-B3_CAM.half,H-90);g.lineTo(ctr+B3_CAM.half,H-90);
       g.closePath();g.fill();
-      if(!drawProp(g,'cameraCeiling',cx,98,52,64)){
-        g.fillStyle='#22282a';g.fillRect(cx-14,62,28,16);}
+      /* ceiling mount stem so the unit hangs from the layout's
+         ceiling line instead of floating on the wall */
+      g.fillStyle='rgba(20,28,24,.92)';g.fillRect(cx-9,0,18,5);
+      g.fillRect(cx-2,0,4,B3_CAM.top+4);
+      if(!drawProp(g,'cameraCeiling',cx,B3_CAM.bottom,B3_CAM.h,B3_CAM.maxW)){
+        g.fillStyle='#22282a';g.fillRect(cx-11,B3_CAM.top+8,22,13);}
       g.fillStyle=(Math.floor(run.t*2)%2)?'#ff3b30':'#7a1d16';
-      g.beginPath();g.arc(cx,88,3.5,0,7);g.fill();
-      g.fillStyle='rgba(255,120,100,.8)';g.font='10px monospace';g.textAlign='center';
-      g.fillText('CAM',cx,58);
+      g.beginPath();g.arc(cx,B3_CAM.lensY,3,0,7);g.fill();
     });
     /* Roof drone detectors: sprite patrols with its cone, hover
        bob + tilt into travel, red eye leading. Cone brightens
@@ -903,13 +916,13 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       var wx=droneX(d,run.t),dx3=wx-cam;
       if(dx3<-280||dx3>W+280)return;
       var dir=droneDir(d,run.t);
-      var bobY=Math.sin(run.t*2.1+d.ph*2)*5,cy=80+bobY;
+      var bobY=Math.sin(run.t*2.1+d.ph*2)*5,cy=B3_DRONE.cy+bobY;
       var hot=run.onDrone&&Math.abs(run.x-wx)<72;
       g.fillStyle=hot?'rgba(255,59,48,.20)':'rgba(255,80,50,.08)';
-      g.beginPath();g.moveTo(dx3,cy+16);g.lineTo(dx3-78,H-90);
-      g.lineTo(dx3+78,H-90);g.closePath();g.fill();
+      g.beginPath();g.moveTo(dx3,cy+16);g.lineTo(dx3-72,H-90);
+      g.lineTo(dx3+72,H-90);g.closePath();g.fill();
       var dim=propImg('droneDetector');
-      if(dim){var dw=136,dh=dw*dim.naturalHeight/dim.naturalWidth;
+      if(dim){var dw=B3_DRONE.w,dh=dw*dim.naturalHeight/dim.naturalWidth;
         g.save();g.translate(dx3,cy);g.rotate(dir*0.045);g.scale(dir,1);
         g.drawImage(dim,-dw/2,-dh/2,dw,dh);g.restore();}
       else{g.save();g.translate(dx3,cy);g.scale(dir,1);
@@ -1431,5 +1444,5 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     devOpenFloor:devOpenFloor,devSwitchboard:devSwitchboard,
     devSetTrace:devSetTrace,devRefill:devRefill,devCurrent:devCurrent,
     _state:function(){return state;},_run:function(){return run;},
-    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm,droneX:droneX,droneDir:droneDir,onDrone:onDrone},FLOORS:FLOORS};
+    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm,droneX:droneX,droneDir:droneDir,onDrone:onDrone,camGeom:B3_CAM,droneGeom:B3_DRONE},FLOORS:FLOORS};
 })(typeof window!=='undefined'?window:globalThis);

@@ -4146,3 +4146,33 @@ Not fixed until D.L. confirms.
   storyline HOLD untouched.
 - Tests v291-anti-herd-scatter 16/16 + syntax. Phone
   verdict pending: Agent pass through crowd Boards 1/3.
+
+## v292 — Controller every board + Board 3 cameras (Luna, 21 Dec 2026)
+- D.L.: controller options should be on every board; Board 3
+  cameras too large and misaligned from the board layout
+  (screenshot: huge camera overlapping chandelier/window).
+- CONTROLLER entry now everywhere: Board 1 pause + How to Play
+  (existing), Board 3 pause, fight pause menu (Board 4/5/arena
+  pause was a bare toggle — now RESUME + CONTROLLER overlay),
+  Ship pause, illusion pause, and global Settings gear
+  (CONTROLLER OPTIONS) on every screen. Same padMap/remap.
+- Opening the map halts Board 1/3, fight and illusion loops
+  (XtrixGamepad.isOpen gate, like Capability HUD); padMap
+  z-index above Settings so nothing covers it.
+- Board 3 cameras: one shared ceiling mount B3_CAM — 30px tall
+  (was 52), top y4/bottom y34 with ceiling bracket plate + stem
+  (was floating bottom y98, CAM label over sprite), cone apex
+  at lens y30 (was y84), cone floor half-width 72 = detection
+  range (was 78), cone brightens when it has you, Code Vision
+  CAM node/cone on the same mount (was y30/y26 vs sprite y98).
+  Roof drone detectors 136->96 wide, Code Vision node/cone
+  aligned to hover centre. Detection numbers unchanged.
+- Markers v292 index/SW + gamepad/board3/dev-fight(lazy)/
+  settings-sfx/game/board2/board2-illusion/main queries.
+  v287 icon still held unmixed. Lock #1/#2, dev-only Modal,
+  storyline HOLD untouched.
+- Tests v292-controller-cameras 39/39 + syntax. Geometry proof
+  (exact B3_CAM + sprite, schematic wall, not a live frame):
+  workspace/proactivity/board3-cameras/board3-camera-v292-proof.jpg
+  Phone verdict pending: controller entry each board pause,
+  camera size/mount vs chandelier/window, SE + S25 Ultra.

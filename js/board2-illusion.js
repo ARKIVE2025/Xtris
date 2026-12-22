@@ -464,7 +464,9 @@
     pauseHowto.setAttribute('aria-haspopup','dialog');
     var pauseRestart=btn('btn','RESTART');
     var pauseQuit=btn('btn','QUIT TO SHIP');
-    pauseBox.appendChild(resumeBtn);pauseBox.appendChild(pauseHowto);
+    var pausePad=btn('btn','🎮 CONTROLLER');
+    pausePad.setAttribute('data-padmap','');
+    pauseBox.appendChild(resumeBtn);pauseBox.appendChild(pausePad);pauseBox.appendChild(pauseHowto);
     pauseBox.appendChild(pauseRestart);pauseBox.appendChild(pauseQuit);
     pauseMenu.appendChild(pauseBox);game.appendChild(pauseMenu);
 
@@ -776,7 +778,7 @@
     function frame(ts){
       if(stopped)return;
       if(!sized){sized=true;resize();}
-      if(rotateBlocking()||paused||(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.isOpen())){last=ts;
+      if(rotateBlocking()||paused||(root.XtrixGamepad&&root.XtrixGamepad.isOpen&&root.XtrixGamepad.isOpen())||(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.isOpen())){last=ts;
         raf=root.requestAnimationFrame?root.requestAnimationFrame(frame):null;return;}
       var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;
       if(msgT>0){msgT-=dt;if(msgT<=0&&S.phase==='run')msg.textContent='';}

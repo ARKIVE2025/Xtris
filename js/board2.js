@@ -1170,6 +1170,8 @@
     if(paused||!session)return;paused=true;
     var m=el('div','b2-pause');var c=el('div','b2-pausebox');
     c.appendChild(el('b','','❚❚ PAUSED'));
+    var padB=el('button','b2-primary','🎮 CONTROLLER');
+    padB.setAttribute('data-padmap','');c.appendChild(padB);
     [['▶ RESUME',function(){paused=false;m.remove();}],
      ['RESTART PROGRAM',function(){start(session.id);}],
      ['BACK TO CHAIR',hub],['EXIT',close]].forEach(function(x){
