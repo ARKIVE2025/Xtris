@@ -15,20 +15,18 @@ T('lib merge never wipes',JSON.stringify(lib.mergeSave(
   {unlocked:[1,2],best:{4:{time:300,score:900}},settings:{runner:'runnerF'}},
   {unlocked:[1,3],best:{4:{time:250,score:800}},settings:{music:false}}))
   ===JSON.stringify({v:1,unlocked:[1,2,3],best:{4:{time:250,score:900}},boards:{},
-    settings:{runner:'runnerF',music:false}}));
+    flags:{},wipedAt:0,settings:{runner:'runnerF',music:false}}));
 T('lib merge keeps completed boards',lib.mergeSave(
   {unlocked:[1],best:{},settings:{}},
   {unlocked:[1],best:{},boards:{1:true},settings:{}}).boards[1]===true);
 T('lib save clamps junk',lib.sanitizeSave({unlocked:[1,99,'x'],best:{9:{time:1,score:1}},
   settings:{runner:'hax',evil:1}}).unlocked.join()==='1');
-T('claim full board ok',lib.validateFreedClaim({startFloor:1,visited:[1,2,3,4],
-  elapsed:240,totalHacks:4,trace:40,runner:'runnerM'})===null);
-T('claim lobby-only rejected',lib.validateFreedClaim({startFloor:4,visited:[4],
-  elapsed:240,totalHacks:4,trace:40,runner:'runnerM'})==='not_full_board');
-T('claim dev mode rejected',lib.validateFreedClaim({startFloor:1,visited:[1,2,3,4],
-  elapsed:240,totalHacks:4,trace:40,runner:'runnerM',developerMode:true})==='developer_mode');
-T('claim impossible time rejected',lib.validateFreedClaim({startFloor:1,visited:[1,2,3,4],
-  elapsed:9,totalHacks:4,trace:40,runner:'runnerM'})==='implausible_time');
+T('claim Board 1 only rejected',lib.validateFreedClaim({boards:{1:true}})==='not_all_levels');
+T('claim Boards 1-4 rejected',lib.validateFreedClaim({boards:{1:true,2:true,3:true,4:true}})==='not_all_levels');
+T('claim all levels ok',lib.validateFreedClaim({boards:{1:true,2:true,3:true,4:true,5:true}})===null);
+T('old Board-1 freed not effective',!lib.effectiveFreed({freed:true,save:{boards:{1:true}}},false));
+T('all-levels freed effective',lib.effectiveFreed({freed:true,save:{boards:{1:true,2:true,3:true,4:true,5:true}}},false));
+T('admin freed unchanged',lib.effectiveFreed({freed:true,save:{boards:{1:true}}},true));
 T('suggestion ok + context',(()=>{const v=lib.validateSuggestion({category:'agent',
   title:'Agent should hesitate at doors',details:'A beat of dread before he commits.',
   context:{floorId:2,room:'SECURITY',spot:'Monitor bank',runner:'runnerF'}});
@@ -178,7 +176,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       const body=JSON.parse(init.body);calls.push(body.action);
       const reply=(ok,d)=>Promise.resolve({ok,json:()=>Promise.resolve(d)});
       if(body.action==='syncSave')return reply(true,{freed:true,freedName:'DL-TEST',
-        save:{v:1,unlocked:[1,2,3,4],best:{4:{time:280,score:1000}},settings:{music:true}}});
+        save:{v:1,unlocked:[1,2,3,4],best:{4:{time:280,score:1000}},boards:{1:true,2:true,3:true,4:true,5:true},settings:{music:true}}});
       if(body.action==='listSuggestions')return reply(true,{suggestions});
       if(body.action==='submitSuggestion'){
         if(!body.title||body.title.length<3)return reply(false,{error:'title_too_short'});
@@ -288,7 +286,7 @@ function collect(label,r){pass+=r.pass;r.fail.forEach(f=>fail.push(label+': '+f)
       T('offline not falsely freed',!XtrixFreed.isFreed());
       const note=await XtrixFreed.onWin({startFloor:1,visited:[1,2,3,4],
         elapsed:300,totalHacks:4,trace:10,runner:'runnerM'});
-      T('offline claim fails soft',/could not reach/.test(note));
+      T('offline score sync fails soft',/could not reach/.test(note)&&/all levels/.test(note));
     `));
   }
 

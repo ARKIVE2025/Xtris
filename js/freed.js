@@ -2,8 +2,10 @@
    Play free as a guest, always: if Firebase, the network or this file's
    backend fails for any reason, the board still plays and local save
    still works. Registering (Google) is jacking in — it saves progress
-   per user. Reaching the ringing phone on a full registered board
-   makes you Freed: an actual developer of XTRIX, whose suggestions
+   per user. Sign-in captures the local score/progress into the
+   account (union merge, never a wipe). A player is NOT Freed for
+   clearing Board 1: Freed/developer comes only after completing
+   ALL levels (Boards 1-5), whose suggestions
    are REVIEWED by a human. Nothing a player submits ever changes the
    game by itself; the elevator terminal only feels like it might.
    Freed players see each other's suggestions — that stream IS the code.
@@ -60,6 +62,18 @@ window.XtrixFreed=(function(){
       wipedAt:Math.max(lw,cw),
       settings:Object.assign({},cloud.settings||{},local.settings||{})};
   }
+  var ALL_BOARDS=[1,2,3,4,5];
+  function allBoardsDone(save){
+    var b=save&&save.boards;
+    return !!(b&&ALL_BOARDS.every(function(n){return b[n]===true||b[String(n)]===true;}));}
+  function localAllBoardsDone(){
+    return allBoardsDone(window.JackSave&&JackSave.data?JackSave.data():null);}
+  /* Effective Freed: server flag alone is not enough. Accounts
+     granted Freed for Board 1 under the old rule are repaired
+     here (and server-side on sync) until every board is done.
+     Server-verified admin keeps developer access regardless. */
+  function effectiveFreed(flag,save,isAdmin){
+    return !!(flag&&(isAdmin||allBoardsDone(save)));}
   function codeLineFor(s){
     return '// ['+String(s.status||'pending').toUpperCase()+'] '+
       String(s.freedName||'FREED')+': '+String(s.title||'').slice(0,64);
@@ -86,7 +100,7 @@ window.XtrixFreed=(function(){
     /* Freed is per-board (D.L. Dec 12): freed on this board only.
        Board 2 recycles — it must be cleared to become Freed there. */
     var board=(window.XTRIX_BOARD||1);
-    return !!(state.freed&&state.mode&&state.freedBoard===board);}
+    return !!(state.freed&&state.mode&&(state.isAdmin||localAllBoardsDone())&&state.freedBoard===board);}
   function normalizeFreedBoard(v){
     /* Pre-v35 profiles have freed:true with freedBoard missing (and a
        stray 0 must never lock Board 1 out): that Freed WAS Board 1. */
@@ -94,7 +108,7 @@ window.XtrixFreed=(function(){
   function terminalLockReason(){
     if(developerMode())return null;
     if(!state.user)return 'DEVELOPER TERMINAL DARK — JACK IN WITH GOOGLE';
-    if(!state.freed)return 'DEVELOPER TERMINAL DARK — CLEAR BOARD 1 REGISTERED TO BECOME FREED';
+    if(!state.freed)return 'DEVELOPER TERMINAL DARK — COMPLETE ALL LEVELS (BOARDS 1-5) TO BECOME FREED';
     if(!state.mode)return 'DEVELOPER TERMINAL DARK — DEVELOPER MODE IS OFF (TITLE SCREEN)';
     return 'DEVELOPER TERMINAL DARK — YOU ARE FREED ON BOARD '+state.freedBoard+', NOT THIS BOARD';}
   function frozen(){return !!(developerMode()&&state.frozen);}
@@ -123,17 +137,27 @@ window.XtrixFreed=(function(){
   }
   function applyProfile(d){
     if(!d)return;
-    if(typeof d.freed==='boolean')state.freed=d.freed;
-    state.freedBoard=normalizeFreedBoard(d.freedBoard);
-    if('freedName' in d)state.freedName=d.freedName;
     if(typeof d.isAdmin==='boolean')state.isAdmin=d.isAdmin;
+    state.freedBoard=normalizeFreedBoard(d.freedBoard);
+    var merged=null;
     if(d.save&&window.JackSave){
+      merged=mergeSave(JackSave.data(),d.save);
       applyingCloud=true;
-      try{JackSave.replace(mergeSave(JackSave.data(),d.save));}catch(e){}
+      try{JackSave.replace(merged);}catch(e){}
       applyingCloud=false;
       if(window.JackLevels)JackLevels.refresh();
       if(window.XtrixCharacters)XtrixCharacters.refresh();
     }
+    var saveForGate=merged||(window.JackSave&&JackSave.data?JackSave.data():d.save);
+    if(typeof d.freed==='boolean')
+      state.freed=effectiveFreed(d.freed,saveForGate,state.isAdmin);
+    /* Wrongly-granted Board-1 Freed: no developer panel, no SAVE
+       NAME, mode forced off. Name stays stored server-side and
+       returns when the player legitimately completes all levels. */
+    if(d.freed===true&&!state.freed){
+      state.mode=false;state.frozen=false;
+      try{localStorage.setItem('xtrix-freed-mode-v2','off');}catch(e){}}
+    state.freedName=state.freed&&('freedName' in d)?d.freedName:null;
     /* Remember the last SERVER-confirmed profile for this uid, so a
        cold/slow/offline backend on the next load cannot silently
        demote a Freed player for the whole session (Dec 13 bug: the
@@ -141,16 +165,24 @@ window.XtrixFreed=(function(){
        server-side; this cache grants nothing on the backend. */
     if(state.user&&state.user.uid){try{
       if(state.freed)localStorage.setItem('xtrix-freed-profile',JSON.stringify(
-        {uid:state.user.uid,freed:true,freedBoard:state.freedBoard,freedName:state.freedName}));
+        {uid:state.user.uid,freed:true,freedBoard:state.freedBoard,freedName:state.freedName,
+         isAdmin:!!state.isAdmin,allBoards:localAllBoardsDone()}));
       else localStorage.removeItem('xtrix-freed-profile');
     }catch(e){}}
     renderPanel();refreshHud();
   }
   function restoreCachedProfile(user){
     try{var d=JSON.parse(localStorage.getItem('xtrix-freed-profile')||'null');
-      if(d&&user&&d.uid===user.uid&&d.freed===true){
+      if(d&&user&&d.uid===user.uid&&d.freed===true&&
+         (d.isAdmin===true||localAllBoardsDone())){
         state.freed=true;state.freedBoard=normalizeFreedBoard(d.freedBoard);
-        state.freedName=d.freedName||null;}
+        state.freedName=d.freedName||null;
+        if(d.isAdmin===true)state.isAdmin=true;}
+      else if(d&&user&&d.uid===user.uid&&d.freed===true){
+        /* stale Board-1 Freed cache: repair, never restore it */
+        state.freed=false;state.freedName=null;state.mode=false;
+        try{localStorage.removeItem('xtrix-freed-profile');
+          localStorage.setItem('xtrix-freed-mode-v2','off');}catch(e){}}
     }catch(e){}}
   function syncSave(){
     /* Admin test mode is session-only: fake progression never
@@ -282,16 +314,14 @@ window.XtrixFreed=(function(){
     if(developerMode())
       return Promise.resolve('Developer dive — unscored. The Agents could not touch you.');
     if(!state.user)
-      return Promise.resolve('Guest dive. Jack in with Google and clear the whole board registered to become Freed.');
-    if(state.freed)return syncSave().then(function(){return 'Freed. The elevator terminal is yours on the next dive.';});
-    return api('claimFreed',{run:run}).then(function(d){
-      applyProfile(d);return loadSuggestions();
-    }).then(function(){
-      return 'YOU ARE FREED. You are a developer of XTRIX now — write code in the elevator. A human reviews every suggestion; nothing changes by itself.';
-    }).catch(function(e){
-      return (e&&e.message==='not_full_board')
-        ? 'Out — but Freed takes the whole board, floor 1 to the ringing phone, in one registered dive.'
-        : 'Out. The Freed claim could not reach the ship (offline?) — clear it again while signed in.';
+      return Promise.resolve('Guest dive. Jack in with Google to capture your score to your account. Freed comes only after completing all levels (Boards 1-5).');
+    /* Board 1 clear captures score/progress to the account. It
+       never claims Freed/developer/SAVE NAME by itself. syncSave
+       grants Freed server-side only when Boards 1-5 are all done. */
+    return syncSave().then(function(d){
+      if(state.freed)return 'YOU ARE FREED. All levels complete — you are a developer of XTRIX now. A human reviews every suggestion; nothing changes by itself.';
+      return d?'Score captured to your account. Freed comes only after completing all levels (Boards 1-5).'
+        :'Score saved on this device. Sign-in sync could not reach the ship — it will capture on the next sync. Freed comes only after completing all levels (Boards 1-5).';
     });
   }
 
@@ -611,8 +641,9 @@ window.XtrixFreed=(function(){
      Guests keep local-only records on the front screen. */
   function playerScoresHTML(best){
     var names={1:'BOARD 1 · MERIDIAN OFFICE',2:'BOARD 2 · THE CHAIR',
-      3:'BOARD 3 · THE SWITCHBOARD',4:'BOARD 4 · SERVER VAULT'};
-    var rows=[1,2,3,4].map(function(n){
+      3:'BOARD 3 · THE SWITCHBOARD',4:'BOARD 4 · SERVER VAULT',
+      5:'BOARD 5 · ROOFTOP RESCUE'};
+    var rows=[1,2,3,4,5].map(function(n){
       var b=best&&(best[n]||best[String(n)]);
       var ok=b&&isFinite(b.score)&&isFinite(b.time)&&b.time>0;
       return '<div class="freed-score-row"><span>'+names[n]+'</span>'+
@@ -700,7 +731,7 @@ window.XtrixFreed=(function(){
       h='<p>Jacked in.'+(state.cloudOk===false?
         ' Cloud save is not reachable yet — playing on local save.':
         ' Progress saves to your account.')+'</p>'+
-        '<p class="freed-dim">Clear the whole board — floor 1 to the ringing phone — to become Freed.</p>'+
+        '<p class="freed-dim">Your score and progress are captured to this account. Complete all levels (Boards 1-5) to become Freed.</p>'+
         ownScoresHTML()+adminHTML()+
         '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }else{
@@ -878,13 +909,13 @@ window.XtrixFreed=(function(){
     /* Really eligible for the Board 1 terminal, whichever board is
        up right now (developerMode() is per-board). */
     terminalEligible:function(){
-      return !!(state.freed&&state.mode&&state.freedBoard===1);},
+      return !!(state.freed&&state.mode&&(state.isAdmin||localAllBoardsDone())&&state.freedBoard===1);},
     isSignedIn:isSignedIn,requireSignIn:requireSignIn,
     codeLines:codeLines,onWin:onWin,openElevator:openElevator,
     closeElevator:closeElevator,refreshHud:refreshHud,signIn:signIn,terminalLockReason:terminalLockReason,
     signOut:signOut,syncSave:syncSave,
     /* pure helpers, exported for the runtime tests */
-    mergeSave:mergeSave,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
+    mergeSave:mergeSave,allBoardsDone:allBoardsDone,effectiveFreed:effectiveFreed,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
     suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
     adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML,chatSuggestion:chatSuggestion,
     guidedSummary:guidedSummary,GUIDED_QUESTIONS:GUIDED_QUESTIONS,feedbackAsked:feedbackAsked};

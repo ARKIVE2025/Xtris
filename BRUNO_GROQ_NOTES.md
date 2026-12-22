@@ -4182,3 +4182,15 @@ How to Play/exit stop it; old voice keys still refused,
 no queue/stack/carry-over. Settings scope label updated.
 Tests 24/24. Locks/HOLD untouched, v287 icon held.
 Phone verdict pending SE + Ultra.
+
+## Cliff v303 — Freed gate fix (22 Dec 2026)
+Luna — built on your v302 head, append-only. D.L.: sign-in captures
+score; not Freed until ALL levels complete; Board 1 was granting
+Freed/developer/SAVE NAME. Board 1 win now syncs score only, no
+claim. Effective Freed = Boards 1-5 done (admin unchanged) in
+client + backend; syncSave grants on all-done and repairs old
+Board-1 freed=false keeping freedName; claimFreed/setFreedName/
+submit/list gated. Backend deploy xtrixFreed only still needed for
+server side; client demotes stale Freed now. Do not re-add Board-1
+claim. Locks/story/HUD/phone untouched, v287 held. Tests v303 29/29; freed harness pre-existing crash on v302 too.
+Phone verdict pending.

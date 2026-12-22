@@ -32,9 +32,10 @@ async function userRefAndData(uid){
   return {ref,data:snap.exists?snap.data():null};
 }
 function publicProfile(data,isAdmin){
-  return {freed:!!(data&&data.freed),
+  const freed=L.effectiveFreed(data,isAdmin);
+  return {freed,
     freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,
-    freedName:(data&&data.freedName)||null,
+    freedName:freed?(data&&data.freedName)||null:null,
     save:data&&data.save?L.sanitizeSave(data.save):null,
     isAdmin:!!isAdmin};
 }
@@ -123,44 +124,57 @@ exports.xtrixFreed=onRequest(
           pendingSuggestions:breakdown.pending,pending:breakdown});
       }
       if(body.action==="syncSave"){
+        /* Sign-in score capture: union-merge local score/progress
+           into the account. Freed is granted here only when the
+           merged save has ALL levels (Boards 1-5) complete; a
+           Board-1-only freed flag from the old rule is repaired
+           to false (freedName kept for legitimate completion).
+           Admin keeps access and is never demoted. */
         const merged=L.mergeSave(data&&data.save,body.save);
-        await ref.set({save:merged,updatedAt:now,lastSeen:now,
-          createdAt:(data&&data.createdAt)||now},{merge:true});
-        return res.json({save:merged,freed:!!(data&&data.freed),
+        const allDone=L.allBoardsDone(merged);
+        const freed=!!(isAdmin&&data&&data.freed)||allDone;
+        const patch={save:merged,updatedAt:now,lastSeen:now,
+          createdAt:(data&&data.createdAt)||now};
+        if(allDone&&!(data&&data.freed)){
+          patch.freed=true;patch.freedBoard=1;patch.freedAt=now;
+        }else if(!allDone&&data&&data.freed&&!isAdmin){
+          patch.freed=false;
+        }
+        await ref.set(patch,{merge:true});
+        return res.json({save:merged,freed,
           freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,
-          freedName:(data&&data.freedName)||null,isAdmin});
+          freedName:freed?(data&&data.freedName)||null:null,isAdmin});
       }
       if(body.action==="claimFreed"){
-        if(data&&data.freed)return res.json(publicProfile(data,isAdmin));
-        const bad=L.validateFreedClaim(body.run);
+        if(L.effectiveFreed(data,isAdmin))return res.json(publicProfile(data,isAdmin));
+        const merged=L.mergeSave(data&&data.save,body.save);
+        const bad=L.validateFreedClaim(merged);
         if(bad)return res.status(400).json({error:bad});
-        await ref.set({freed:true,freedBoard:1,freedAt:now,updatedAt:now,
-          freedRun:{elapsed:Math.round(body.run.elapsed),
-            totalHacks:body.run.totalHacks,runner:body.run.runner},
+        await ref.set({save:merged,freed:true,freedBoard:1,freedAt:now,updatedAt:now,
           createdAt:(data&&data.createdAt)||now},{merge:true});
         const fresh=(await ref.get()).data();
         return res.json(publicProfile(fresh,isAdmin));
       }
       if(body.action==="setFreedName"){
-        if(!(data&&data.freed))return res.status(403).json({error:"not_freed"});
+        if(!L.effectiveFreed(data,isAdmin))return res.status(403).json({error:"not_freed"});
         const name=L.sanitizeFreedName(body.freedName);
         if(!name)return res.status(400).json({error:"bad_name"});
         await ref.set({freedName:name,updatedAt:now},{merge:true});
-        return res.json({freed:true,freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,freedName:name});
+        return res.json({freed:true,freedBoard:(data&&typeof data.freedBoard==="number")?data.freedBoard:1,freedName:name,isAdmin});
       }
       if(body.action==="submitSuggestion"){
         /* Signed-in players may also write from the Level 4 elevator
            feedback ride before becoming Freed (D.L. Dec 18); the
            per-user cooldown/daily cap below still applies. */
         const feedbackRide=!!(body.context&&body.context.feedbackElevator);
-        if(!(data&&data.freed)&&!feedbackRide)
+        if(!L.effectiveFreed(data,isAdmin)&&!feedbackRide)
           return res.status(403).json({error:"not_freed"});
         const v=L.validateSuggestion(body);
         if(v.error)return res.status(400).json({error:v.error});
         const day=new Date(now).toISOString().slice(0,10);
         const doc=await db.runTransaction(async tx=>{
           const snap=await tx.get(ref), u=snap.data()||{};
-          if(!u.freed&&!feedbackRide)
+          if(!L.effectiveFreed(u,isAdmin)&&!feedbackRide)
             throw Object.assign(new Error("not_freed"),{code:403});
           if(u.lastSubmitAt&&now-u.lastSubmitAt<COOLDOWN_MS)
             throw Object.assign(new Error("too_fast"),{code:429});
@@ -169,7 +183,7 @@ exports.xtrixFreed=onRequest(
             throw Object.assign(new Error("daily_limit"),{code:429});
           const sRef=db.collection("xtrixSuggestions").doc();
           const entry={...v.value,uid,
-            freedName:u.freedName||(feedbackRide?"RUNNER":"FREED"),
+            freedName:(L.effectiveFreed(u,isAdmin)&&u.freedName)||(feedbackRide?"RUNNER":"FREED"),
             ...(feedbackRide?{source:"elevator-l4"}:{}),
             status:"pending",createdAt:now,updatedAt:now};
           tx.set(sRef,entry);
@@ -182,7 +196,7 @@ exports.xtrixFreed=onRequest(
           note:"Queued for review. Nothing changes in the game until a human approves and ships it."});
       }
       if(body.action==="listSuggestions"){
-        if(!(data&&data.freed)&&!isAdmin)
+        if(!L.effectiveFreed(data,isAdmin)&&!isAdmin)
           return res.status(403).json({error:"not_freed"});
         const snap=await db.collection("xtrixSuggestions")
           .orderBy("createdAt","desc").limit(50).get();

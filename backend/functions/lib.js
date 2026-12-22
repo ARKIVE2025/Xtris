@@ -17,7 +17,7 @@ function sanitizeSave(input){
   unlocked.sort();
   const best={};
   if(d.best&&typeof d.best==="object"){
-    for(const id of [1,2,3,4]){
+    for(const id of [1,2,3,4,5]){
       const b=d.best[id]||d.best[String(id)];
       if(b&&isFinite(b.time)&&isFinite(b.score)){
         best[String(id)]={time:Math.max(0,Math.min(86400,Number(b.time))),
@@ -37,12 +37,34 @@ function sanitizeSave(input){
       if(Number.isInteger(n)&&n>=1&&n<=20&&d.boards[k]===true)boards[String(n)]=true;
     }
   }
-  return {v:1,unlocked,best,boards,settings};
+  const flags={};
+  if(d.flags&&typeof d.flags==="object"){
+    for(const k of Object.keys(d.flags))
+      if(/^[a-zA-Z0-9_-]{1,48}$/.test(k)&&d.flags[k]===true)flags[k]=true;
+  }
+  const wipedAt=isFinite(d.wipedAt)?Math.max(0,Number(d.wipedAt)):0;
+  return {v:1,unlocked,best,boards,flags,wipedAt,settings};
+}
+const ALL_BOARDS=[1,2,3,4,5];
+function allBoardsDone(save){
+  const b=save&&save.boards;
+  return !!(b&&ALL_BOARDS.every(n=>b[n]===true||b[String(n)]===true));
+}
+/* Freed/developer only after ALL levels. A stored freed flag from
+   the old Board-1 rule is not effective until Boards 1-5 are done;
+   server-verified admin keeps access. Name is preserved in the
+   doc and returns on legitimate completion. */
+function effectiveFreed(data,isAdmin){
+  return !!(data&&data.freed&&(isAdmin||allBoardsDone(data.save)));
 }
 /* Union merge: never wipes progress from either side. `incoming`
    settings win (the device the player is on right now). */
 function mergeSave(existing,incoming){
   const a=sanitizeSave(existing),b=sanitizeSave(incoming);
+  /* Wipe tombstone wins outright (client v235 parity): a sign-in
+     score capture must never resurrect wiped progress. */
+  if(a.wipedAt>b.wipedAt)return a;
+  if(b.wipedAt>a.wipedAt)return b;
   const best={};
   for(const id of new Set([...Object.keys(a.best),...Object.keys(b.best)])){
     const x=a.best[id],y=b.best[id];
@@ -50,7 +72,8 @@ function mergeSave(existing,incoming){
   }
   return {v:1,
     unlocked:[...new Set([...a.unlocked,...b.unlocked])].sort(),
-    best,boards:{...a.boards,...b.boards},
+    best,boards:{...a.boards,...b.boards},flags:{...a.flags,...b.flags},
+    wipedAt:Math.max(a.wipedAt,b.wipedAt),
     settings:{...a.settings,...b.settings}};
 }
 function sanitizeFreedName(v){
@@ -59,26 +82,12 @@ function sanitizeFreedName(v){
   if(!/^[\p{L}\p{N} _.\-]+$/u.test(n))return null;
   return n;
 }
-/* Honest limits: the run is client-reported. This checks the claim is
-   a plausible FULL board (started floor 1, saw 1-4, security hacks
-   done, time a human could do it in) and that the caller is signed in.
-   It is not server replay — a determined cheater calling the API by
-   hand can still forge a plausible run. Real anti-cheat needs the
-   server simulating the board, which V1 does not do. */
-function validateFreedClaim(run){
-  if(!run||typeof run!=="object")return "no_run";
-  if(run.startFloor!==1)return "not_full_board";
-  const visited=Array.isArray(run.visited)?run.visited:[];
-  for(const f of [1,2,3,4])if(!visited.includes(f))return "not_full_board";
-  if(run.developerMode) return "developer_mode";
-  const e=Number(run.elapsed);
-  if(!isFinite(e)||e<45||e>14400)return "implausible_time";
-  const h=Number(run.totalHacks);
-  if(!Number.isInteger(h)||h<3||h>30)return "implausible_hacks";
-  const t=Number(run.trace);
-  if(!isFinite(t)||t<0||t>100)return "implausible_trace";
-  if(run.runner!=="runnerM"&&run.runner!=="runnerF")return "bad_runner";
-  return null;
+/* Freed claim = completed ALL levels (Boards 1-5) in the merged
+   account save. Board 1 alone never claims. Honest limit: board
+   completion is client-reported (no server replay), same as the
+   rest of progress; this gate stops the Board-1 grant path. */
+function validateFreedClaim(save){
+  return allBoardsDone(save)?null:"not_all_levels";
 }
 function validateSuggestion(input){
   const d=(input&&typeof input==="object")?input:{};
@@ -123,7 +132,7 @@ function adminStats(users,now){
   const trend=[0,0,0,0,0,0,0]; /* today,1d,2d,3d,4d,5d,6d ago */
   for(const u of list){
     if(!u||typeof u!=="object")continue;
-    if(u.freed)freed++;
+    if(effectiveFreed(u,false))freed++;
     const created=Number(u.createdAt||0);
     if(created&&created<=at+300000){
       if(at-created<=day)new24h++;
@@ -218,5 +227,5 @@ function isApprovedAccess(token,doc){
 }
 module.exports={CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
   earlyAccessId,isApprovedAccess,
-  mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,
+  mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,allBoardsDone,effectiveFreed,ALL_BOARDS,
   isAdminToken,adminStats,pendingBreakdown};

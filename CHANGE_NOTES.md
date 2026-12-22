@@ -4393,3 +4393,26 @@ Not fixed until D.L. confirms.
 - Tests v302-act2-female-operator 24/24 + syntax. Phone verdict
   pending: voice starts at illusion beginning, text fit,
   pause/exit stop, SE + S25 Ultra.
+
+## v303 — Freed only after all levels; sign-in captures score (Cliff, 22 Dec 2026)
+- D.L.: sign-in should capture score; player is not Freed until
+  all levels complete. Board 1 clear was granting Freed/developer
+  + SAVE NAME — fixed.
+- Board 1 win now only syncs score/progress to the account
+  (union merge, cloud best never lowered, Board 5 best + flags +
+  wipe tombstone preserved in backend merge). No claimFreed on
+  Board 1. Guest note says sign in to capture score.
+- Freed/developer/SAVE NAME/terminal/Modal-dev effective only
+  when Boards 1-5 are all complete in the merged save (or
+  server-verified admin, unchanged). Backend syncSave grants on
+  all-done, repairs old Board-1 freed flag to false (freedName
+  kept, returns on legitimate completion); claimFreed validates
+  all levels; setFreedName/submit/list effective-gated. Client
+  demotes stale server/cache Board-1 Freed and forces mode off.
+- Backend deploy needed for server grant/repair:
+  firebase deploy --only functions:xtrixFreed (never bare).
+  Client gate works against the old backend immediately.
+- Markers v303 index/SW/freed query. Locks/gameplay/story/HUD/
+  phone untouched, v287 icon held unmixed. Tests v303 29/29; freed harness pre-existing loadCitySky crash also on v302.
+  Phone verdict pending: Board 1 clear signed-in = score captured,
+  no Freed/SAVE NAME; all levels = Freed.
