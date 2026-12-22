@@ -11,8 +11,8 @@ t('all steps provable',()=>{B.level('power').steps.forEach((s,i)=>assert(B.valid
 t('cleared stays original four, power gate separate',()=>{let p=B.clean({done:['files','terminal','code','build']});
  assert(p.cleared&&!p.powerDone);p=B.complete(p,'power');assert(p.cleared&&p.powerDone);});
 t('power alone does not clear board2 or grant capability',()=>{const p=B.complete(B.fresh(),'power');assert(!p.cleared&&p.powerDone);});
-t('board4 reveal + v309 markers',()=>{const d=fs.readFileSync(path.join(__dirname,'../js/dev-fight.js'),'utf8');
+t('board4 reveal + v310 markers',()=>{const d=fs.readFileSync(path.join(__dirname,'../js/dev-fight.js'),'utf8');
  assert(/Xtrix rations PG power/.test(d));
- assert(/VERSION v309/.test(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')));
- assert(/jack-in-v309/.test(fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8')));});
-console.log('v309-pg-power',n+'/'+n);
+ assert(/VERSION v310/.test(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')));
+ assert(/jack-in-v310/.test(fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8')));});
+console.log('v310-pg-power',n+'/'+n);

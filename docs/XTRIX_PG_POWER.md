@@ -1,5 +1,5 @@
 # XTRIX — PG POWER
-### Learn first. Build later. Approved by D.L. Dec 22, 2026 — v309 ship lessons live; PG build later
+### Learn first. Build later. Approved by D.L. Dec 22, 2026 — v310 labels; v309 ship lessons live; PG build later
 Dec 22, 2026
 
 ## The narrative thread
@@ -20,15 +20,15 @@ Dec 22, 2026
 
 ### 1. What a battery actually holds
 - Real knowledge: **volts × amp-hours = watt-hours (Wh)**. That is the size of the tank.
-- Mission: PG battery bank is 48V, 200Ah. How big is the tank? → 48 × 200 = **9,600 Wh**.
-- Twist taught in play: you do not drain it to zero. Usable is about 80% → **7,680 Wh** you can really spend.
+- Mission: PG lithium battery bank is 48V, 200Ah. How big is the tank? → 48 × 200 = **9,600 Wh**.
+- Twist taught in play: you do not drain it to zero. Usable is about 80% for lithium → **7,680 Wh** you can really spend.
 
 ### 2. What an average PG home spends in a day — per square foot
 - Real knowledge: size from the home, not a guess. **Daily load (Wh) = home square feet × Wh per sq ft per day.** Every load is watts × hours; lights, fridge, pumps, radios add up inside that rate.
 - Two honest tiers, taught side by side:
   - **Essential load** (fridge, lights, pump, radio, fans): about **4 Wh/sq ft/day** design target.
-  - **Full-home load** (everything electric, average-home intensity): about **13 Wh/sq ft/day**.
-- Mission (example numbers, PG average still D.L.'s call): average PG home **1,500 sq ft** × 4 = **6,000 Wh/day essential** — that is what must be put back every day. Full-home would be 1,500 × 13 = **19,500 Wh/day**; PG starts essential and grows.
+  - **PG efficient-home target** (what PG aims for — **not** a full-home average): about **13 Wh/sq ft/day**.
+- Mission (example numbers, PG average still D.L.'s call): average PG home **1,500 sq ft** × 4 = **6,000 Wh/day essential** — that is what must be put back every day. At the PG efficient-home target, 1,500 × 13 = **19,500 Wh/day**; PG starts essential and grows toward that target.
 - Scale rule the whole build uses: **one home → one street (× homes) → PG (× streets)**. Same formula at every scale, so building teaches planning, not guessing.
 
 ### 3. What the sun actually gives

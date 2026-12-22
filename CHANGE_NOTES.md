@@ -4548,3 +4548,12 @@ Not fixed until D.L. confirms.
 - Locks #1/#2/#3, gameplay/HUD/phone/scores/Freed/capabilities
   untouched. Tests v309-pg-power 8/8, syntax clean.
 - Phone verdict pending: Chair POWER readable, numeric entry works.
+
+## v310 — PG power labels (Cliff, 22 Dec 2026)
+- D.L. call: keep 13 Wh/sq ft/day as the PG efficient-home
+  target, relabeled clearly — not a full-home average.
+  Essential 4 Wh/sq ft/day sizing unchanged (five panels).
+- 80% usable bank labeled lithium in lesson + docs.
+- Labels only: locks/gameplay/story/HUD/phone/scores/Freed/
+  capabilities untouched. Tests v310 labels + v309 suite.
+- Phone verdict pending: Chair POWER wording readable.
