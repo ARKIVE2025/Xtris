@@ -257,7 +257,7 @@
      lines to callout labels per board tab, live press highlight,
      tap-an-action remap (press pad button, swaps, saves),
      deadzone/trigger/vibration settings. No art assets. */
-  var mapEl=null,mapTab='board1',listening=null,prevRaw={};
+  var mapEl=null,mapTab='board1',listening=null,prevRaw={},padMsg='';
   var BTN_LABEL={0:'A',1:'B',2:'X',3:'Y',4:'LB',5:'RB',6:'LT',7:'RT',
     8:'VIEW',9:'MENU',12:'▲',13:'▼',14:'◀',15:'▶'};
   /* What each action does on each board (callout text). */
@@ -342,8 +342,9 @@
     '#padMap.hidden{display:none}#padMap h2{margin:0;font-size:4.6vmin;letter-spacing:.08em}'+
     '#padMap .pm-status{color:#19d3ff;font-size:3vmin;margin:2px 0 6px}'+
     '#padMap .pm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}'+
-    '#padMap button{background:#062015;color:#d6ffe0;border:1px solid #2bff6a;'+
-    'border-radius:8px;padding:7px 11px;font-size:3.2vmin;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}'+
+    '#padMap .pm-shape{cursor:pointer;touch-action:none}'+
+    '#padMap button{min-height:56px;background:#062015;color:#d6ffe0;border:1px solid #2bff6a;'+
+    'border-radius:8px;padding:10px 12px;font-size:3.4vmin;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}'+
     '#padMap button.on{background:#2bff6a;color:#02140a;font-weight:700}'+
     '#padMap button:focus{outline:2px solid #19d3ff}'+
     '#padMap #pmSvg{width:100%;max-height:52vh;display:block}'+
@@ -379,8 +380,7 @@
       '<div class="pm-status" id="pmStatus">Press any button to connect</div>'+
       '<div class="pm-tabs">'+tabs+'</div>'+padSvg()+
       '<div class="pm-live" id="pmLive">Press a button — it lights up on the pad.</div>'+
-      '<div class="pm-live">Change a button: tap an action, then press the pad button you want. '+
-      'Conflicts swap. Saved on this device.</div>'+
+      '<div class="pm-live" id="pmStep">STEP 1 — tap an action below. STEP 2 — tap a button on the pad picture (or press it on a real controller). No controller needed to set this up. Conflicts swap. Saved on this device.</div>'+
       '<div class="pm-remap">'+remapBtns+'</div>'+
       '<div class="pm-set"><label>Deadzone <input id="pmDead" type="range" min="0.15" max="0.5" step="0.01"> <span id="pmDeadV"></span></label>'+
       '<label>Trigger <input id="pmTrig" type="range" min="0.1" max="0.9" step="0.05"> <span id="pmTrigV"></span></label>'+
@@ -409,13 +409,16 @@
        screen, so taps never landed and nothing lit. Activate on
        pointerdown (touch-action:none in style), dedupe click. */
     var lastTap={};
-    mapEl.addEventListener('pointerdown',function(e){
+    function mapBtnTap(e){
       var b=e.target&&e.target.closest?e.target.closest('button'):null;
       if(!b)return;
       e.stopPropagation();e.preventDefault();
       var k=b.getAttribute('data-remap')||b.getAttribute('data-tab')||b.id;
+      if(Date.now()-(lastTap[k]||0)<700)return;
       lastTap[k]=Date.now();b.click();
-    });
+    }
+    mapEl.addEventListener('pointerdown',mapBtnTap);
+    mapEl.addEventListener('touchstart',mapBtnTap,{passive:false});
     mapEl.addEventListener('click',function(e){
       var b=e.target&&e.target.closest?e.target.closest('button'):null;
       if(!b)return;
@@ -425,6 +428,42 @@
       if(e.detail>0&&Date.now()-(lastTap[k]||0)<700){
         e.stopPropagation();e.preventDefault();}
     },true);
+    /* v319 (D.L. phone): the pad picture itself is tappable.
+       Before, configuring required pressing a physical controller
+       while listening, and tapping the diagram did nothing / never
+       lit — on the phone alone it could not be configured at all.
+       Tap a shape: it lights; if an action is listening (buttons
+       0-9) it assigns/swaps + saves; otherwise it names the
+       action currently on that button. */
+    function shapeTap(e){
+      var s=e.target&&e.target.closest?e.target.closest('.pm-shape'):null;
+      if(!s)return;
+      e.stopPropagation();if(e.preventDefault)e.preventDefault();
+      var btn=Number(s.getAttribute('data-btn'));
+      if(shapeTap._b===btn&&Date.now()-(shapeTap._t||0)<700)return;
+      shapeTap._b=btn;shapeTap._t=Date.now();
+      mapEl.querySelectorAll('.pm-shape').forEach(function(el){
+        el.classList.toggle('lit',el===s);});
+      var lv=doc.getElementById('pmLive');
+      if(listening&&btn>=0&&btn<=9){
+        var meta=ACTIONS.filter(function(x){return x[0]===listening;})[0];
+        remap(listening,btn);listening=null;
+        padMsg='✓ SAVED: '+meta[1]+' is now '+(BTN_LABEL[btn]||btn);
+        paintMap();
+        if(lv)lv.textContent=padMsg;
+        s.classList.add('lit');
+      }else if(listening){
+        if(lv)lv.textContent='That part cannot be remapped — tap A/B/X/Y, LB/RB, LT/RT, VIEW or MENU.';
+      }else{
+        var act=actionForButton(btn);
+        var meta2=act?ACTIONS.filter(function(x){return x[0]===act;})[0]:null;
+        if(lv)lv.textContent=(BTN_LABEL[btn]||'Stick / D-pad')+
+          (meta2?(' = '+meta2[1]+'. STEP 1 — tap an action below to move it.')
+                :' — movement, fixed. STEP 1 — tap an action below.');
+      }
+    }
+    mapEl.addEventListener('pointerdown',shapeTap);
+    mapEl.addEventListener('touchstart',shapeTap,{passive:false});
     return mapEl;
   }
   function actionForButton(btn){
@@ -446,7 +485,7 @@
       var meta=ACTIONS.filter(function(x){return x[0]===a;})[0];
       var on=listening===a;
       b.classList.toggle('listening',on);
-      b.innerHTML=on?('Press a pad button for <b>'+meta[1]+'</b>… (tap to cancel)'):
+      b.innerHTML=on?('STEP 2 — tap a button on the pad picture for <b>'+meta[1]+'</b>… (tap here to cancel)'): 
         (meta[1]+' — <b>'+BTN_LABEL[settings.bindings[a]]+'</b> · tap to change');});
     var dead=doc.getElementById('pmDead'),trig=doc.getElementById('pmTrig');
     dead.value=settings.deadzone;trig.value=settings.trigger;
@@ -476,12 +515,22 @@
       el.classList.toggle('lit',on);
       if(on)live.push(BTN_LABEL[i]||(i===16?'L-STICK':i===17?'R-STICK':'D-PAD'));});
     var lv=doc.getElementById('pmLive');
-    if(lv)lv.textContent=listening?'Listening — press the pad button you want…':
-      (live.length?('Pressed: '+live.join(' + ')):
-      'Press a button — it lights up on the pad.');
+    if(lv&&(live.length||!mapEl.querySelector('.pm-shape.lit')))
+      lv.textContent=listening?'STEP 2 — tap a button on the pad picture, or press it on a real controller…':
+      (live.length?('Pressed: '+live.join(' + ')):(padMsg||
+      'Tap a button on the pad picture — it lights up.'));
   }
-  doc.addEventListener('click',function(e){
-    if(e.target&&e.target.closest&&e.target.closest('[data-padmap]'))openMap();});
+  var padOpenFired=0;
+  function padOpenGo(e){
+    if(!(e.target&&e.target.closest&&e.target.closest('[data-padmap]')))return;
+    if(Date.now()-padOpenFired<700)return;padOpenFired=Date.now();
+    openMap();
+  }
+  /* v319: CONTROLLER OPTIONS sits in the scrollable Settings
+     panel; click-only could be eaten by Android scroll takeover. */
+  doc.addEventListener('pointerdown',padOpenGo);
+  doc.addEventListener('touchstart',padOpenGo,{passive:true});
+  doc.addEventListener('click',padOpenGo);
   root.addEventListener('gamepadconnected',function(){
     var el=doc.getElementById('padStatus');
     if(el)el.textContent='🎮 Controller connected — left stick moves, A confirms, Start pauses.';

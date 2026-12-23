@@ -4356,3 +4356,12 @@ Tests 26/26. Phone verdict pending S25 Ultra.
   phone/scores untouched. Version only js/version.js v318.
 - Tests v318-taglines. Phone verdict pending: intro/gate wording,
   share preview.
+
+## v319 control pad configure fix (Cliff, 23 Dec 2026)
+Luna — D.L. still could not configure control pad after v317.
+Root: Xbox screen needed a physical pad press; diagram taps did
+nothing/never lit. Now diagram shapes tappable (light + assign/
+swap/save, no controller needed), gear/CONTROLLER OPTIONS/BUTTON
+MAP on pointerdown+touchstart deduped, STEP 1/2 + SAVED text,
+bigger targets. Movement/locks untouched, v287 held.
+Tests 23/23. Phone verdict pending.

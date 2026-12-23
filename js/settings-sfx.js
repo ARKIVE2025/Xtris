@@ -256,13 +256,13 @@
   /* ---------- settings UI ---------- */
   var style=document.createElement('style');
   style.textContent=
-    '#xtrixSettingsBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:19px;line-height:1;cursor:pointer}'+
-    '#xtrixSettings{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:min(280px,88vw);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(2,14,7,.96);border:1px solid rgba(70,255,122,.5);color:#d6ffe0;padding:14px;font-family:"Share Tech Mono",monospace}'+
+    '#xtrixSettingsBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:52px;height:52px;touch-action:none;border-radius:50%;border:1px solid rgba(0,255,140,.65);background:rgba(0,12,6,.72);color:#00ff8c;font-size:19px;line-height:1;cursor:pointer}'+
+    '#xtrixSettings{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:9999;width:min(340px,94vw);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(2,14,7,.96);border:1px solid rgba(70,255,122,.5);color:#d6ffe0;padding:14px;font-family:"Share Tech Mono",monospace}'+
     '#xtrixSettings h3{margin:0 0 10px;font-size:.8rem;letter-spacing:.24em;color:#46ff7a}'+
     '#xtrixSettings label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(70,255,122,.18);font-size:.82rem;letter-spacing:.08em;cursor:pointer}'+
     '#xtrixSettings input{width:22px;height:22px;accent-color:#46ff7a}'+
     '#xtrixSettings .hidden{display:none}'+
-    '#xtrixSettings .xs-btn{display:block;width:100%;min-height:44px;margin-top:10px;padding:10px;background:none;border:1px solid rgba(70,255,122,.5);color:#d6ffe0;font-family:inherit;font-size:.8rem;letter-spacing:.1em;cursor:pointer}'+
+    '#xtrixSettings .xs-btn{display:block;width:100%;min-height:56px;touch-action:none;margin-top:10px;padding:10px;background:none;border:1px solid rgba(70,255,122,.5);color:#d6ffe0;font-family:inherit;font-size:.8rem;letter-spacing:.1em;cursor:pointer}'+
     '#xtrixSettings .xs-danger{border-color:rgba(255,90,80,.7);color:#ffb3ab}'+
     '#xtrixSettings .xs-note{font-size:.75rem;line-height:1.5;opacity:.85;margin:10px 0 0}';
   document.head.appendChild(style);
@@ -328,10 +328,18 @@
       document.body.style.overflow=open?'hidden':'';
       if(open)panel.scrollTop=0;
     }
-    btn.addEventListener('click',function(e){
-      e.stopPropagation();syncMusic();
-      setOpen(panel.classList.contains('hidden'));
-    });
+    var gearFired=0;
+    function gearGo(e){
+      if(e&&e.stopPropagation)e.stopPropagation();
+      if(Date.now()-gearFired<700)return;gearFired=Date.now();
+      if(e&&e.preventDefault)e.preventDefault();
+      syncMusic();setOpen(panel.classList.contains('hidden'));
+    }
+    /* v319: press itself opens Settings; click-only could be eaten
+       by Android scroll takeover before it ever fired. */
+    btn.addEventListener('pointerdown',gearGo);
+    btn.addEventListener('touchstart',gearGo,{passive:false});
+    btn.addEventListener('click',gearGo);
     document.addEventListener('pointerdown',function(e){
       if(!panel.classList.contains('hidden')&&!panel.contains(e.target)&&e.target!==btn){
         setOpen(false);

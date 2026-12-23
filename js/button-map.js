@@ -54,7 +54,7 @@
     var cur=POSITIONS.filter(function(p){return out[p]===action;})[0];
     var other=out[pos];out[pos]=action;out[cur]=other;return out;
   }
-  var map=norm(null),selected=null;
+  var map=norm(null),selected=null,lastMsg='';
   function load(){
     try{
       var v=root.JackSave&&JackSave.getSetting?JackSave.getSetting('buttonMap'):null;
@@ -77,7 +77,7 @@
     }
   }
   function setMap(m){map=norm(m);save();apply();paint();return Object.assign({},map);}
-  var fmap=normFor(F_ACTIONS,null),fselected=null;
+  var fmap=normFor(F_ACTIONS,null),fselected=null,flastMsg='';
   function fload(){
     try{
       var v=root.JackSave&&JackSave.getSetting?JackSave.getSetting('fightButtonMap'):null;
@@ -130,16 +130,20 @@
        itself, so the selection lights instantly. Trailing
        pointerup/click are deduped; keyboard click still works. */
     el.addEventListener('pointerdown',go);
+    /* v319: touchstart fallback — some Android WebViews/PWA shells
+       drop pointer events inside scroll panels; dedupe in go()
+       stops touchstart+pointerdown double-firing one tap. */
+    el.addEventListener('touchstart',go,{passive:false});
     el.addEventListener('click',go);
   }
   function paintFightOnly(doc){
     var fbox=doc.getElementById('xsFightButtonMap');
     if(fbox){
-      var fsig=JSON.stringify(fmap)+'|'+fselected;
+      var fsig=JSON.stringify(fmap)+'|'+fselected+'|'+flastMsg;
       if(fbox.getAttribute('data-bm-sig')!==fsig){
         fbox.setAttribute('data-bm-sig',fsig);
         var fh='<div class="xs-bm-title">🥊 BUTTON MAP — FIGHTING</div>'+
-          '<p class="xs-note">Boards 4/5/arena. Tap an action, then a diamond position to swap. BLOCK / SCRAMBLE / WIRE VAULT stay on the shoulder pills, like LB/RB.</p><div class="xs-bm-actions">';
+          '<p class="xs-note xs-bm-step">'+(fselected?('STEP 2 — tap a diamond position for '+F_LABELS[fselected]):'STEP 1 — tap an action')+'</p><p class="xs-note">Boards 4/5/arena. BLOCK / SCRAMBLE / WIRE VAULT stay on the shoulder pills, like LB/RB.</p><div class="xs-bm-actions">';
         F_ACTIONS.forEach(function(a){
           fh+='<button type="button" class="xs-bm-chip'+(fselected===a?' sel':'')+'" data-fbm-action="'+a+'" aria-pressed="'+(fselected===a)+'">'+F_LABELS[a]+'</button>';
         });
@@ -152,27 +156,27 @@
           fh+='<button type="button" class="xs-bm-chip" data-fbm-preset="'+name+'">'+name+'</button>';
         });
         fh+='<button type="button" class="xs-bm-chip" data-fbm-reset="1">RESET DEFAULT</button></div>'+
-          '<p class="xs-note" aria-live="polite">'+(fselected?('Now tap a position for '+F_LABELS[fselected]+'.'):'Saved on this device/account settings. Touch map only — Xbox pad map is separate.')+'</p>';
+          '<p class="xs-note" aria-live="polite">'+(fselected?('Now tap a position for '+F_LABELS[fselected]+'.'):(flastMsg||'Saved on this device/account settings. Touch map only — Xbox pad map is separate.'))+'</p>';
         fbox.innerHTML=fh;
         fbox.querySelectorAll('[data-fbm-action]').forEach(function(b){
           bindTap(b,function(){fselected=b.getAttribute('data-fbm-action');paint();});});
         fbox.querySelectorAll('[data-fbm-pos]').forEach(function(b){
           bindTap(b,function(){
             if(!fselected){fselected=fmap[b.getAttribute('data-fbm-pos')];paint();return;}
-            fsetMap(swapFor(F_ACTIONS,fmap,fselected,b.getAttribute('data-fbm-pos')));fselected=null;paint();});});
+            var fp=b.getAttribute('data-fbm-pos');fsetMap(swapFor(F_ACTIONS,fmap,fselected,fp));flastMsg='✓ SAVED: '+F_LABELS[fselected]+' is now '+fp.toUpperCase();fselected=null;paint();});});
         fbox.querySelectorAll('[data-fbm-preset]').forEach(function(b){
-          bindTap(b,function(){fselected=null;fsetMap(F_PRESETS[b.getAttribute('data-fbm-preset')]);});});
+          bindTap(b,function(){fselected=null;fsetMap(F_PRESETS[b.getAttribute('data-fbm-preset')]);flastMsg='✓ SAVED: '+b.getAttribute('data-fbm-preset')+' preset';paint();});});
         fbox.querySelectorAll('[data-fbm-reset]').forEach(function(b){
-          bindTap(b,function(){fselected=null;fsetMap(F_DEFAULTS);});});
+          bindTap(b,function(){fselected=null;fsetMap(F_DEFAULTS);flastMsg='✓ SAVED: fighting defaults restored';paint();});});
       }
     }
   }
   function paint(){
     var doc=root.document;if(!doc)return;
     var box=doc.getElementById('xsButtonMap');if(!box){paintFightOnly(doc);return;}
-    var sig=JSON.stringify(map)+'|'+selected;if(box.getAttribute('data-bm-sig')===sig){paintFightOnly(doc);return;}box.setAttribute('data-bm-sig',sig);
+    var sig=JSON.stringify(map)+'|'+selected+'|'+lastMsg;if(box.getAttribute('data-bm-sig')===sig){paintFightOnly(doc);return;}box.setAttribute('data-bm-sig',sig);
     var html='<div class="xs-bm-title">🎮 BUTTON MAP — SIDE-SCROLLER</div>'+
-      '<p class="xs-note">Tap an action, then tap a diamond position to swap. Movement stays as-is.</p><div class="xs-bm-actions">';
+      '<p class="xs-note xs-bm-step">'+(selected?('STEP 2 — tap a diamond position for '+LABELS[selected]):'STEP 1 — tap an action')+'</p><p class="xs-note">Movement stays as-is.</p><div class="xs-bm-actions">';
     ACTIONS.forEach(function(a){
       html+='<button type="button" class="xs-bm-chip'+(selected===a?' sel':'')+'" data-bm-action="'+a+'" aria-pressed="'+(selected===a)+'">'+LABELS[a]+'</button>';
     });
@@ -185,18 +189,18 @@
       html+='<button type="button" class="xs-bm-chip" data-bm-preset="'+name+'">'+name+'</button>';
     });
     html+='<button type="button" class="xs-bm-chip" data-bm-reset="1">RESET DEFAULT</button></div>'+
-      '<p class="xs-note" id="xsBmMsg" aria-live="polite">'+(selected?('Now tap a position for '+LABELS[selected]+'.'):'Saved on this device/account settings.')+'</p>';
+      '<p class="xs-note" id="xsBmMsg" aria-live="polite">'+(selected?('Now tap a position for '+LABELS[selected]+'.'):(lastMsg||'Saved on this device/account settings.'))+'</p>';
     box.innerHTML=html;
     box.querySelectorAll('[data-bm-action]').forEach(function(b){
       bindTap(b,function(){selected=b.getAttribute('data-bm-action');paint();});});
     box.querySelectorAll('[data-bm-pos]').forEach(function(b){
       bindTap(b,function(){
         if(!selected){selected=map[b.getAttribute('data-bm-pos')];paint();return;}
-        setMap(swap(map,selected,b.getAttribute('data-bm-pos')));selected=null;paint();});});
+        var bp=b.getAttribute('data-bm-pos');setMap(swap(map,selected,bp));lastMsg='✓ SAVED: '+LABELS[selected]+' is now '+bp.toUpperCase();selected=null;paint();});});
     box.querySelectorAll('[data-bm-preset]').forEach(function(b){
-      bindTap(b,function(){selected=null;setMap(PRESETS[b.getAttribute('data-bm-preset')]);});});
+      bindTap(b,function(){selected=null;setMap(PRESETS[b.getAttribute('data-bm-preset')]);lastMsg='✓ SAVED: '+b.getAttribute('data-bm-preset')+' preset';paint();});});
     box.querySelectorAll('[data-bm-reset]').forEach(function(b){
-      bindTap(b,function(){selected=null;setMap(DEFAULTS);});});
+      bindTap(b,function(){selected=null;setMap(DEFAULTS);lastMsg='✓ SAVED: defaults restored';paint();});});
     paintFightOnly(doc);
   }
   load();fload();

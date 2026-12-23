@@ -4718,3 +4718,26 @@ Not fixed until D.L. confirms.
   phone/scores untouched. Version only js/version.js v318.
 - Tests v318-taglines. Phone verdict pending: intro/gate wording,
   share preview.
+
+## v319 — control pad configure fix (Cliff, 23 Dec 2026)
+- D.L. phone after v317/v318: still not able to configure the
+  control pad. Root found: Xbox CONTROLLER screen required
+  pressing a PHYSICAL controller while listening — tapping the
+  pad picture did nothing and never lit, so phone-only setup
+  was impossible. Gear + CONTROLLER OPTIONS were also click-only
+  inside the scrollable Settings panel (Android scroll takeover).
+- Fix: pad diagram shapes tappable — tap lights the button; with
+  an action listening, tap A/B/X/Y/LB/RB/LT/RT/VIEW/MENU to
+  assign/swap + save (sticks/D-pad stay movement, refused with
+  message); no controller needed, real pad press still works.
+  Gear, CONTROLLER OPTIONS, BUTTON MAP chips/positions/presets
+  activate on pointerdown AND touchstart (deduped, one tap =
+  one action). STEP 1/STEP 2 banner + "✓ SAVED: RUN is now TOP"
+  confirmation. Bigger targets: gear 52px, panel 340px, chips
+  56px, diamond positions 72px, Xbox rows 56px.
+- Movement controls untouched. Locks #1/#2/#3, gameplay/story/
+  HUD/phone/scores/Freed untouched. v287 icon held unmixed.
+- Version only js/version.js (v319); changed asset queries v319.
+- Tests v319-controller-configure 23/23 (touchstart-only,
+  pointerdown+touchstart pair dedupe, step/saved, diagram
+  assign/swap/refuse) + syntax. Phone verdict pending.
