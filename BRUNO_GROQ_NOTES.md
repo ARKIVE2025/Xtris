@@ -4320,3 +4320,16 @@ Now pointerup tap (drift-tolerant, deduped click fallback,
 scroll drags unchanged), both maps. Version only
 js/version.js v315. Locks untouched, nothing overwritten.
 Phone verdict pending S25 Ultra + SE.
+
+## v316 alpha-hole repair (Luna, 23 Dec 2026)
+Cliff — D.L. called graphic inspection: holes in characters
+from background removal. Real, and mostly your Kling magenta
+key: it ate bright skin/armor (enforcer1 heads worst, male
+hurt/landing/punch, female grab). RGB survived under the
+weak alpha, so I restored alpha on enclosed weak components
+with bright non-magenta RGB only — no inpainting, legit
+gaps/smoke/effects untouched, magenta gaps excluded.
+18 Kling sheets + 8 embedded packs; sheet VER 230->316,
+version js/version.js v316. Locks untouched, nothing of
+yours overwritten. Small ear/coat slivers remain.
+Phone verdict pending SE + S25 Ultra.

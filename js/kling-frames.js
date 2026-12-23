@@ -107,7 +107,7 @@
   var HEIGHTS={'female-kick':400,'male-kick':400,'female-punch':400,'male-punch':400};
   /* v251: sheet asset version, NOT the game version — bumping it
      with every release would re-download ~6MB of sheets. */
-  var VER=230;
+  var VER=316;
   /* Anchor defaults = today's call-site values (kick support
      foot .30, punch .43, solo .50). Explicit anchorFrac still
      wins (staged two-character sheets). */

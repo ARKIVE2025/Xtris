@@ -4654,3 +4654,27 @@ Not fixed until D.L. confirms.
   dedupe, scroll drag, click preset, both maps) + syntax.
   Phone verdict pending: Android (S25 Ultra) change both
   maps mid-game; SE check no regression.
+
+## v316 — character alpha-hole repair (Luna, 23 Dec 2026)
+- D.L.: graphic inspection — characters have holes from
+  background removal. Confirmed: magenta keying ate bright
+  skin/armor highlights. Worst Kling sheets: enforcer1
+  punch-kick (heads/shoulders), male hurt-reaction, male
+  landing-roll, male punch, female grab-throw, enforcer1
+  hurt-broken, illusion-reveal, male grab-throw.
+- Repair: alpha restored only on enclosed weak components
+  (alpha<200, or fully-eaten compact alpha<128) whose
+  retained RGB is bright and non-magenta — original color
+  kept, no inpainting. Legit arm/leg/coat gaps, smoke and
+  blast effects untouched (magenta-RGB gaps excluded).
+- 18 Kling sheets repaired (~128k px), 8 embedded packs
+  (capability/fight/runner/motion/agent/npc/runner-art/
+  wire-fu, ~9k px). Clean sheets/packs untouched:
+  enforcer1-flow-punch, cycle-sprites, flow-art, board3/5.
+- Kling sheet VER 230->316 so phones fetch repaired
+  sheets; changed-file queries v316; version only
+  js/version.js. Locks #1/#2/#3, gameplay/story/HUD/phone
+  untouched. v287 icon held unmixed.
+- Residual: small ear/coat slivers remain on a few frames.
+  Phone verdict pending SE + S25 Ultra: enforcer heads,
+  male punch/hurt/landing, female grab, capability art.
