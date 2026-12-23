@@ -200,7 +200,8 @@
       if(listening){
         for(var bi=0;bi<=9;bi++){var bv=pad.buttons[bi];
           var bon=!!(bv&&(bv.pressed||bv.value>settings.trigger));
-          if(bon&&!prevRaw[bi]){remap(listening,bi);listening=null;paintMap();break;}}
+          if(bon&&!prevRaw[bi]){var la=listening;remap(la,bi);listening=null;
+          padMsg='\u2713 SAVED'+(root.XtrixButtonMap&&XtrixButtonMap.syncFromPad?' '+XtrixButtonMap.syncFromPad(la,bi):'');paintMap();break;}}
         prevRaw=rawButtons(pad);prev=s;return;}
       prevRaw=rawButtons(pad);
       var wasM=prev||{dir:{},acts:{}};
@@ -447,8 +448,10 @@
       var lv=doc.getElementById('pmLive');
       if(listening&&btn>=0&&btn<=9){
         var meta=ACTIONS.filter(function(x){return x[0]===listening;})[0];
-        remap(listening,btn);listening=null;
-        padMsg='✓ SAVED: '+meta[1]+' is now '+(BTN_LABEL[btn]||btn);
+        var la2=listening;remap(la2,btn);listening=null;
+        padMsg='✓ SAVED: '+meta[1]+' is now '+(BTN_LABEL[btn]||btn)+
+          (root.XtrixButtonMap&&XtrixButtonMap.syncFromPad?
+            ' '+XtrixButtonMap.syncFromPad(la2,btn):'');
         paintMap();
         if(lv)lv.textContent=padMsg;
         s.classList.add('lit');

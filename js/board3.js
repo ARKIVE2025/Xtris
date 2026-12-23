@@ -661,6 +661,9 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
         '</div></div>'+
       '</div>';
     box.appendChild(wrap);
+    /* v321: apply saved remap to this board's diamond now, not
+       only via MutationObserver — labels/positions live on entry */
+    if(root.XtrixButtonMap&&XtrixButtonMap.apply)XtrixButtonMap.apply(wrap);
     var q=function(sel){return wrap.querySelector(sel);};
     var cv=q('.b3-run');
     runUi={obj:q('.b3-objText'),list:q('.b3-objList'),msg:q('.b3-gameMsg'),

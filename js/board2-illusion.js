@@ -454,6 +454,8 @@
     tH.setAttribute('data-diamond','hide');tH.style.gridArea='left';clusterR.appendChild(tH);tT.setAttribute('data-diamond','throw');tT.style.gridArea='right';clusterR.appendChild(tT);
     controls.appendChild(clusterL);controls.appendChild(clusterR);
     wrap.appendChild(controls);
+    /* v321: saved remap applied on entry, buttons live */
+    if(root.XtrixButtonMap&&XtrixButtonMap.apply)XtrixButtonMap.apply(wrap);
 
     /* Pause menu, Board 1 buttons in Board 1 order */
     var pauseMenu=el('div','pause-menu b2i-pauseMenu hidden');

@@ -4754,3 +4754,25 @@ Not fixed until D.L. confirms.
   kept. In-game earned Freed/developer content unchanged;
   historical notes unchanged. Locks/gameplay untouched.
 - Version only js/version.js (v320); asset queries v320.
+
+## v321 — remap translates to gameplay (Cliff, 23 Dec 2026)
+- D.L.: change works in settings but does not translate to
+  gameplay; UI did not change, button inactive. Roots: Xbox
+  pad remap and touch diamond were separate maps (pad change
+  never moved on-screen buttons), and cloud-sync replace()
+  could persist stale/absent buttonMap into JackSave which
+  load() read before the device copy, reverting on reload.
+- Fix: pad <-> touch sync both ways for changed actions only
+  (A bottom/B right/X left/Y top; search=confirm, hide=kick,
+  throw=punch, run=block; fighting context=confirm). Pad
+  screen says "Touch diamond updated: RUN now TOP" or
+  pad-only for shoulders. Device localStorage map wins on
+  load; xtrix-save (cloud merge) reloads + re-applies.
+  Board 3/illusion apply saved map explicitly on entry;
+  apply() force-enables diamond buttons (never disabled).
+- Movement controls untouched. Locks #1/#2/#3, gameplay/
+  story/HUD/phone/scores/Freed untouched. v287 held.
+- Version only js/version.js (v321); changed queries v321.
+- Tests v321-remap-gameplay 21/21 (settings RUN->TOP moves
+  board button, tap fires RUN, SEARCH bottom fires, pad
+  sync both ways, reload persistence). Phone verdict pending.

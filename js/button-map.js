@@ -1,4 +1,4 @@
-/* XTRIX v312/v314/v315/v317 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
+/* XTRIX v312/v314/v315/v317/v321 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
    Side-scroller (1/3/illusion): SEARCH/HACK, HIDE, THROW, RUN.
    Fighting (Board 4/5/arena, v314 Option A Xbox parity):
    KICK top, PUNCH left, GRAB right, HACK/JUMP/BURST bottom;
@@ -57,8 +57,11 @@
   var map=norm(null),selected=null,lastMsg='';
   function load(){
     try{
-      var v=root.JackSave&&JackSave.getSetting?JackSave.getSetting('buttonMap'):null;
-      if(!v&&root.localStorage)v=JSON.parse(localStorage.getItem('xtrix-buttonMap')||'null');
+      /* v321: device copy wins. Cloud sync replace() can persist
+         a stale/absent buttonMap into JackSave; reading that first
+         reverted D.L.'s change on reload (UI never changed). */
+      var v=root.localStorage?JSON.parse(localStorage.getItem('xtrix-buttonMap')||'null'):null;
+      if(!v&&root.JackSave&&JackSave.getSetting)v=JackSave.getSetting('buttonMap');
       map=norm(v);
     }catch(e){map=norm(null);}
     return map;
@@ -73,15 +76,40 @@
     for(var i=0;i<els.length;i++){
       var a=els[i].getAttribute('data-diamond');
       var pos=POSITIONS.filter(function(p){return map[p]===a;})[0];
-      if(pos){els[i].style.gridArea=pos;els[i].setAttribute('data-diamond-pos',pos);}
+      if(pos){els[i].style.gridArea=pos;els[i].setAttribute('data-diamond-pos',pos);
+        /* v321: remapped button must stay live in gameplay */
+        els[i].disabled=false;els[i].removeAttribute&&els[i].removeAttribute('aria-disabled');
+        if(els[i].style)els[i].style.pointerEvents='auto';}
     }
   }
-  function setMap(m){map=norm(m);save();apply();paint();return Object.assign({},map);}
+  /* v321: Xbox pad <-> touch diamond translation (D.L.: change
+     worked in settings but did not translate to gameplay, UI did
+     not change, button inactive). Diamond position = Xbox face
+     button: A bottom, B right, X left, Y top. Side actions map
+     to pad actions search=confirm, hide=kick, throw=punch,
+     run=block; fighting context=confirm, punch/kick/grab same.
+     Only actions whose position changed sync, so the differing
+     side-scroller/Xbox defaults survive until D.L. moves one. */
+  var POS_BTN={bottom:0,right:1,left:2,top:3};
+  var BTN_POS={0:'bottom',1:'right',2:'left',3:'top'};
+  var SIDE_PAD={search:'confirm',hide:'kick',throw:'punch',run:'block'};
+  var FIGHT_PAD={context:'confirm',punch:'punch',kick:'kick',grab:'grab'};
+  var syncing=false;
+  function syncToPad(padMap,oldMap,newMap){
+    if(syncing||!root.XtrixGamepad||!XtrixGamepad.remap)return;
+    syncing=true;
+    try{POSITIONS.forEach(function(p){
+      var a=newMap[p];
+      if(oldMap[p]!==a&&padMap[a])XtrixGamepad.remap(padMap[a],POS_BTN[p]);});}
+    finally{syncing=false;}
+  }
+  function setMap(m){var old=map;map=norm(m);save();apply();paint();
+    syncToPad(SIDE_PAD,old,map);return Object.assign({},map);}
   var fmap=normFor(F_ACTIONS,null),fselected=null,flastMsg='';
   function fload(){
     try{
-      var v=root.JackSave&&JackSave.getSetting?JackSave.getSetting('fightButtonMap'):null;
-      if(!v&&root.localStorage)v=JSON.parse(localStorage.getItem('xtrix-fightButtonMap')||'null');
+      var v=root.localStorage?JSON.parse(localStorage.getItem('xtrix-fightButtonMap')||'null'):null;
+      if(!v&&root.JackSave&&JackSave.getSetting)v=JackSave.getSetting('fightButtonMap');
       fmap=normFor(F_ACTIONS,v);
     }catch(e){fmap=normFor(F_ACTIONS,null);}
     return fmap;
@@ -96,10 +124,38 @@
     for(var i=0;i<els.length;i++){
       var a=els[i].getAttribute('data-fight-diamond');
       var pos=POSITIONS.filter(function(p){return fmap[p]===a;})[0];
-      if(pos){els[i].style.gridArea=pos;els[i].setAttribute('data-fight-diamond-pos',pos);}
+      if(pos){els[i].style.gridArea=pos;els[i].setAttribute('data-fight-diamond-pos',pos);
+        els[i].disabled=false;els[i].removeAttribute&&els[i].removeAttribute('aria-disabled');
+        if(els[i].style)els[i].style.pointerEvents='auto';}
     }
   }
-  function fsetMap(m){fmap=normFor(F_ACTIONS,m);fsave();fapply();paint();return Object.assign({},fmap);}
+  function fsetMap(m){var old=fmap;fmap=normFor(F_ACTIONS,m);fsave();fapply();paint();
+    syncToPad(FIGHT_PAD,old,fmap);return Object.assign({},fmap);}
+  /* Pad remap -> touch: move the matching on-screen button to
+     that face-button position (swap), save + apply immediately,
+     so entering a board shows the new layout and the button at
+     that spot is the live action. Shoulder/trigger/view/menu
+     have no diamond spot: touch layout stays, said plainly. */
+  function syncFromPad(padAction,btn){
+    var pos=BTN_POS[btn],msgs=[];
+    if(!pos)return 'Pad-only button — on-screen diamond unchanged, its buttons stay live.';
+    if(syncing)return '';
+    syncing=true;
+    try{
+      Object.keys(SIDE_PAD).forEach(function(a){
+        if(SIDE_PAD[a]===padAction&&map[pos]!==a){
+          map=swap(map,a,pos);save();apply();
+          lastMsg='\u2713 SAVED: '+LABELS[a]+' is now '+pos.toUpperCase();
+          msgs.push(LABELS[a]+' now '+pos.toUpperCase()+' on screen');}});
+      Object.keys(FIGHT_PAD).forEach(function(a){
+        if(FIGHT_PAD[a]===padAction&&fmap[pos]!==a){
+          fmap=swapFor(F_ACTIONS,fmap,a,pos);fsave();fapply();
+          flastMsg='\u2713 SAVED: '+F_LABELS[a]+' is now '+pos.toUpperCase();
+          msgs.push(F_LABELS[a]+' now '+pos.toUpperCase()+' (fighting)');}});
+      paint();
+    }finally{syncing=false;}
+    return msgs.length?('Touch diamond updated: '+msgs.join('; ')+'.'):'';
+  }
   /* ---------- settings UI ---------- */
   /* v315 Android fix (D.L.): remap buttons listened for click
      only. Inside the scrollable Settings panel on Android
@@ -213,11 +269,16 @@
       }};
     if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',boot);
     else boot();
+    /* v321: cloud merge/replace persists + fires xtrix-save; reload
+       the device map and re-apply so a board already open (or the
+       next one entered) always shows the saved layout, live. */
+    if(root.addEventListener)root.addEventListener('xtrix-save',function(){
+      load();fload();apply();fapply();paint();});
   }
   root.XtrixButtonMap={ACTIONS:ACTIONS,POSITIONS:POSITIONS,LABELS:LABELS,DEFAULTS:DEFAULTS,
     PRESETS:PRESETS,norm:norm,swap:swap,apply:apply,paint:paint,
     getMap:function(){return Object.assign({},map);},
-    setMap:setMap,reset:function(){selected=null;return setMap(DEFAULTS);}};
+    setMap:setMap,syncFromPad:syncFromPad,reset:function(){selected=null;return setMap(DEFAULTS);}};
   root.XtrixFightButtonMap={ACTIONS:F_ACTIONS,POSITIONS:POSITIONS,LABELS:F_LABELS,
     DEFAULTS:F_DEFAULTS,PRESETS:F_PRESETS,
     norm:function(m){return normFor(F_ACTIONS,m);},

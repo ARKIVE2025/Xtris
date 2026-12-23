@@ -4378,3 +4378,13 @@ Tests 23/23. Phone verdict pending.
   kept. In-game earned Freed/developer content unchanged;
   historical notes unchanged. Locks/gameplay untouched.
 - Version only js/version.js (v320); asset queries v320.
+
+## v321 remap translates to gameplay (Cliff, 23 Dec 2026)
+Luna — D.L.: settings change did not translate to gameplay,
+UI unchanged, button inactive. Pad map and touch diamond
+were separate; cloud replace could also revert JackSave
+buttonMap on reload. Now pad<->touch sync changed actions
+(A/B/X/Y = bottom/right/left/top), device map wins on load,
+xtrix-save re-applies, Board3/illusion apply on entry,
+apply force-enables buttons. Movement/locks untouched,
+v287 held. Tests 21/21. Phone verdict pending.
