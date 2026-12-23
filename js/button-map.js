@@ -1,4 +1,4 @@
-/* XTRIX v312/v314 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
+/* XTRIX v312/v314/v315 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
    Side-scroller (1/3/illusion): SEARCH/HACK, HIDE, THROW, RUN.
    Fighting (Board 4/5/arena, v314 Option A Xbox parity):
    KICK top, PUNCH left, GRAB right, HACK/JUMP/BURST bottom;
@@ -101,6 +101,39 @@
   }
   function fsetMap(m){fmap=normFor(F_ACTIONS,m);fsave();fapply();paint();return Object.assign({},fmap);}
   /* ---------- settings UI ---------- */
+  /* v315 Android fix (D.L.): remap buttons listened for click
+     only. Inside the scrollable Settings panel on Android
+     Chrome, a tap with any finger drift is taken over as a
+     panel scroll (pointercancel) and the click never fires,
+     so the configuration could not be changed while playing.
+     Fire on pointerup for a short, near-still tap instead,
+     stop the tap leaking to game/outside-close handlers, and
+     keep click as the keyboard/mouse path with dedupe so one
+     tap can never swap twice. A real scroll drag (>18px or
+     held) still scrolls the panel and changes nothing. */
+  function bindTap(el,fn){
+    var sx=0,sy=0,st=0,fired=0;
+    el.addEventListener('pointerdown',function(e){
+      sx=e.clientX||0;sy=e.clientY||0;st=Date.now();
+      if(e.stopPropagation)e.stopPropagation();
+    });
+    el.addEventListener('pointerup',function(e){
+      if(e.stopPropagation)e.stopPropagation();
+      var dx=(e.clientX||0)-sx,dy=(e.clientY||0)-sy;
+      if(st&&Date.now()-st<700&&dx*dx+dy*dy<=18*18){
+        fired=Date.now();
+        if(e.preventDefault)e.preventDefault();
+        fn();
+      }
+      st=0;
+    });
+    el.addEventListener('pointercancel',function(){st=0;});
+    el.addEventListener('click',function(e){
+      if(e.stopPropagation)e.stopPropagation();
+      if(Date.now()-fired<700)return; /* pointerup already fired */
+      fn();
+    });
+  }
   function paintFightOnly(doc){
     var fbox=doc.getElementById('xsFightButtonMap');
     if(fbox){
@@ -124,15 +157,15 @@
           '<p class="xs-note" aria-live="polite">'+(fselected?('Now tap a position for '+F_LABELS[fselected]+'.'):'Saved on this device/account settings. Touch map only — Xbox pad map is separate.')+'</p>';
         fbox.innerHTML=fh;
         fbox.querySelectorAll('[data-fbm-action]').forEach(function(b){
-          b.addEventListener('click',function(){fselected=b.getAttribute('data-fbm-action');paint();});});
+          bindTap(b,function(){fselected=b.getAttribute('data-fbm-action');paint();});});
         fbox.querySelectorAll('[data-fbm-pos]').forEach(function(b){
-          b.addEventListener('click',function(){
+          bindTap(b,function(){
             if(!fselected){fselected=fmap[b.getAttribute('data-fbm-pos')];paint();return;}
             fsetMap(swapFor(F_ACTIONS,fmap,fselected,b.getAttribute('data-fbm-pos')));fselected=null;paint();});});
         fbox.querySelectorAll('[data-fbm-preset]').forEach(function(b){
-          b.addEventListener('click',function(){fselected=null;fsetMap(F_PRESETS[b.getAttribute('data-fbm-preset')]);});});
+          bindTap(b,function(){fselected=null;fsetMap(F_PRESETS[b.getAttribute('data-fbm-preset')]);});});
         fbox.querySelectorAll('[data-fbm-reset]').forEach(function(b){
-          b.addEventListener('click',function(){fselected=null;fsetMap(F_DEFAULTS);});});
+          bindTap(b,function(){fselected=null;fsetMap(F_DEFAULTS);});});
       }
     }
   }
@@ -157,15 +190,15 @@
       '<p class="xs-note" id="xsBmMsg" aria-live="polite">'+(selected?('Now tap a position for '+LABELS[selected]+'.'):'Saved on this device/account settings.')+'</p>';
     box.innerHTML=html;
     box.querySelectorAll('[data-bm-action]').forEach(function(b){
-      b.addEventListener('click',function(){selected=b.getAttribute('data-bm-action');paint();});});
+      bindTap(b,function(){selected=b.getAttribute('data-bm-action');paint();});});
     box.querySelectorAll('[data-bm-pos]').forEach(function(b){
-      b.addEventListener('click',function(){
+      bindTap(b,function(){
         if(!selected){selected=map[b.getAttribute('data-bm-pos')];paint();return;}
         setMap(swap(map,selected,b.getAttribute('data-bm-pos')));selected=null;paint();});});
     box.querySelectorAll('[data-bm-preset]').forEach(function(b){
-      b.addEventListener('click',function(){selected=null;setMap(PRESETS[b.getAttribute('data-bm-preset')]);});});
+      bindTap(b,function(){selected=null;setMap(PRESETS[b.getAttribute('data-bm-preset')]);});});
     box.querySelectorAll('[data-bm-reset]').forEach(function(b){
-      b.addEventListener('click',function(){selected=null;setMap(DEFAULTS);});});
+      bindTap(b,function(){selected=null;setMap(DEFAULTS);});});
     paintFightOnly(doc);
   }
   load();fload();

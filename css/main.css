@@ -891,7 +891,7 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   .touch-controls .tc-actions button.gp{width:64px;height:64px;font-size:.66rem}
 }
 
-/* v312 button map settings (readable/spaced, phone) */
+/* v312 button map settings (readable/spaced, phone); v315 Android tap fix */
 #xtrixSettings .xs-bm-title{margin:14px 0 4px;font-size:.8rem;letter-spacing:.14em;color:#46ff7a;border-top:1px solid rgba(70,255,122,.18);padding-top:12px}
 #xtrixSettings .xs-bm-actions,#xtrixSettings .xs-bm-presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #xtrixSettings .xs-bm-chip{min-height:44px;padding:9px 11px;background:none;border:1px solid rgba(70,255,122,.5);color:#d6ffe0;font-family:inherit;font-size:.78rem;letter-spacing:.06em;cursor:pointer}
@@ -901,3 +901,7 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
 #xtrixSettings .xs-bm-pos small{display:block;font-size:.58rem;letter-spacing:.18em;opacity:.75;margin-bottom:2px}
 #xtrixSettings .xs-bm-top{grid-area:top}#xtrixSettings .xs-bm-left{grid-area:left}
 #xtrixSettings .xs-bm-right{grid-area:right}#xtrixSettings .xs-bm-bottom{grid-area:bottom}
+
+/* v315: remap taps must not become panel scrolls on Android */
+#xtrixSettings .xs-bm-chip,#xtrixSettings .xs-bm-pos{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#xtrixSettings .xs-bm-chip:active,#xtrixSettings .xs-bm-pos:active{background:rgba(70,255,122,.35);color:#fff}

@@ -4634,3 +4634,23 @@ Not fixed until D.L. confirms.
   pending: diamond reach/cover on SE + S25 Ultra, remap
   moves actions, Board 4 HACK hold + SCRAMBLE pill,
   Board 5 traversal JUMP, arena WIRE/TAP pills.
+
+## v315 — Android button-map tap fix (Luna, 23 Dec 2026)
+- D.L. on Android: could not change button configuration
+  while playing. Root: Settings BUTTON MAP (side-scroller +
+  fighting) listened for click only; inside the scrollable
+  Settings panel, Android Chrome takes a drifting tap over
+  as a panel scroll and the click never fires.
+- Fix: remap chips/positions/presets/reset fire on
+  pointerup for a short near-still tap (<=18px, <700ms),
+  stopPropagation so taps cannot leak to game/outside-close,
+  click kept for keyboard/mouse with dedupe (no double
+  swap). Real scroll drags still scroll, change nothing.
+  touch-action:manipulation + active feedback on buttons.
+- Version bumped only js/version.js (v315); changed asset
+  queries v315. Locks #1/#2/#3, gameplay/story/HUD/phone/
+  scores/Freed untouched. v287 icon held unmixed.
+- Tests v315-android-button-map 15/15 (pointerup-only tap,
+  dedupe, scroll drag, click preset, both maps) + syntax.
+  Phone verdict pending: Android (S25 Ultra) change both
+  maps mid-game; SE check no regression.

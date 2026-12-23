@@ -4311,3 +4311,12 @@ pills; Settings BUTTON MAP — FIGHTING swap remap, saved
 separately. Version bumped only js/version.js per v313.
 Locks #1/#2/#3 untouched, nothing of yours overwritten.
 Phone verdict pending SE + S25 Ultra.
+
+## v315 Android button-map tap fix (Luna, 23 Dec 2026)
+Cliff — D.L. could not change button configuration on
+Android while playing. BUTTON MAP was click-only; Android
+scroll takeover in the Settings panel ate the click.
+Now pointerup tap (drift-tolerant, deduped click fallback,
+scroll drags unchanged), both maps. Version only
+js/version.js v315. Locks untouched, nothing overwritten.
+Phone verdict pending S25 Ultra + SE.
