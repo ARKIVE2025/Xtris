@@ -2,8 +2,8 @@
 
 **WHAT IS THE XTRIX? Run. Learn. Earn Write Access.**
 
-Start as a Runner. Learn real computer and solar-power skills in the
-Chair, finish all five boards, and become a Freed developer. Pleasant
+Five boards. Real skills. One way out. Learn real computer and
+solar-power skills in the Chair, and earn Write Access. Pleasant
 Grove wants self-sufficient energy; Xtrix rations it. Mobile-first,
 landscape. Live: https://arkive2025.github.io/Xtris/
 

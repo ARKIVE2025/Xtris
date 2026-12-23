@@ -4365,3 +4365,16 @@ swap/save, no controller needed), gear/CONTROLLER OPTIONS/BUTTON
 MAP on pointerdown+touchstart deduped, STEP 1/2 + SAVED text,
 bigger targets. Movement/locks untouched, v287 held.
 Tests 23/23. Phone verdict pending.
+
+## v320 — tagline spoiler removed (Cliff, 23 Dec 2026)
+- D.L.: "become a developer" tells players they are the one
+  before the journey starts. Removed from all player-facing
+  marketing: game meta/OG, gate paragraph, manifest, README
+  top; HomeyStark hero/meta/manifest/README, Freed card ->
+  "After Board 5 — the elevator opens something the system
+  never meant you to see."
+- New line: "Five boards. Real skills. One way out."
+  WHAT IS THE XTRIX? mystery + Run. Learn. Earn Write Access.
+  kept. In-game earned Freed/developer content unchanged;
+  historical notes unchanged. Locks/gameplay untouched.
+- Version only js/version.js (v320); asset queries v320.
