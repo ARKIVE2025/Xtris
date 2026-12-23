@@ -4704,3 +4704,17 @@ Not fixed until D.L. confirms.
   Phone verdict pending: Settings BUTTON MAP tap RUN (lights),
   tap TOP (swaps, saved), preset/reset; CONTROLLER OPTIONS
   tap action lights listening, pad press remaps.
+
+## v318 — storyline taglines (Cliff, 23 Dec 2026)
+- D.L.: change "he knows you are inside" taglines — actual storyline
+  and narrative now. Replaced everywhere player-facing: meta/OG/
+  Twitter, gate splash (WHAT IS THE XTRIX?), intro tagline + trace
+  (RUN · LEARN · EARN WRITE ACCESS), manifest, README, og-card.svg
+  (mystery doors, WHAT IS THE XTRIX? · PLAY FREE; old og-card.jpg
+  removed). HomeyStark showcase copy updated same pass.
+- Storyline: Runner -> real computer/solar skills -> Write Access ->
+  Freed developer after all five boards; PG power Xtrix rations.
+  WHAT IS THE XTRIX? mystery poster kept. Locks/gameplay/story/HUD/
+  phone/scores untouched. Version only js/version.js v318.
+- Tests v318-taglines. Phone verdict pending: intro/gate wording,
+  share preview.

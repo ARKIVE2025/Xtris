@@ -1,0 +1,14 @@
+const fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++;};
+const index=read('index.html'),intro=read('js/intro.js'),man=read('manifest.webmanifest'),readme=read('README.md'),og=read('og-card.svg'),ver=read('js/version.js');
+const all=index+intro+man+readme+og;
+T('old tagline gone player-facing',!/he knows you are inside/i.test(all));
+T('mystery kept',index.includes('WHAT IS THE XTRIX?')&&og.includes('WHAT IS THE XTRIX?'));
+T('intro storyline tagline',index.includes('RUN · LEARN · EARN WRITE ACCESS')&&intro.includes('RUN · LEARN · EARN WRITE ACCESS'));
+T('Freed after five boards',/finish all five boards to become a Freed developer/.test(index));
+T('solar skills',index.includes('solar-power skills'));
+T('og svg wired',index.includes('og-card.svg')&&!index.includes('og-card.jpg'));
+T('version v318',ver.includes("'v318'"));
+console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);

@@ -68,7 +68,7 @@ window.XtrixIntro=(function(){
       phase('signal','SIGNAL FOUND'); phase('logo'); phase('title'); phase('jack','LINK READY');
     }else{
       later(function(){phase('signal','SIGNAL FOUND');},180);
-      later(function(){if(trace)trace.textContent='HE KNOWS YOU ARE INSIDE';},760);
+      later(function(){if(trace)trace.textContent='RUN · LEARN · EARN WRITE ACCESS';},760);
       later(function(){phase('logo');},900);
       later(function(){phase('title','STEALTH · ACTION · SURVIVAL');},1500);
       later(function(){phase('jack','LINK READY');},2250);

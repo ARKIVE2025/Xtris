@@ -1,8 +1,11 @@
 # XTRIX — Jack In
 
-Matrix-style browser game. Jack in from the ship, go down through the
-Meridian Office, and get the manifest out before the Agent lays a hand
-on you. Mobile-first, landscape. Live: https://arkive2025.github.io/Xtris/
+**WHAT IS THE XTRIX? Run. Learn. Earn Write Access.**
+
+Start as a Runner. Learn real computer and solar-power skills in the
+Chair, finish all five boards, and become a Freed developer. Pleasant
+Grove wants self-sufficient energy; Xtrix rations it. Mobile-first,
+landscape. Live: https://arkive2025.github.io/Xtris/
 
 A short, skippable theatrical intro — black screen, letterbox, signal
 trace and code rain into the original XTRIX logo — cuts to the title
