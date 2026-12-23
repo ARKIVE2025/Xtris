@@ -1,7 +1,7 @@
 # XTRIX To-Do — Dec 22, 2026
 
 ## Phone verdicts owed (D.L.)
-- [ ] v311 current: gamepad diamond, PG POWER labels
+- [ ] v313 current: version display/update, remappable buttons, gamepad, PG POWER
 - [ ] v309 Program 05 POWER readable/spaced, numbers flow
 - [ ] v308 Board 3 decoy pull/release/hunt, no run-through
 - [ ] v307 NPC feet ground line Board 3

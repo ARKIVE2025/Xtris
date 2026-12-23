@@ -1,0 +1,15 @@
+const fs=require('fs'),assert=require('assert');
+const read=p=>fs.readFileSync(p,'utf8');
+const ver=read('js/version.js'),idx=read('index.html'),sw=read('sw.js'),main=read('js/main.js');
+let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',name)};
+t('single source v313',()=>assert.match(ver,/XTRIX_VERSION='v313'/));
+t('intro uses source',()=>assert.match(idx,/id="introVersion" data-xtrix-version="label"/));
+t('title uses source',()=>assert.match(idx,/id="titleVersion" data-xtrix-version/));
+t('no stale v303/v312 display',()=>assert.doesNotMatch(idx,/v303|VERSION v312/));
+t('version script loaded',()=>assert.match(idx,/js\/version\.js\?v=313/));
+t('sw cache from source',()=>{assert.match(sw,/importScripts\('js\/version\.js'\)/);assert.match(sw,/jack-in-'\+self\.XTRIX_VERSION/);assert.doesNotMatch(sw,/jack-in-v\d+/)});
+t('sw precaches version',()=>assert.match(sw,/'js\/version\.js'/));
+t('updateViaCache none',()=>assert.match(main,/updateViaCache:'none'/));
+t('update check load+visible',()=>{assert.match(main,/visibilitychange/);assert.match(main,/r\.update\(\)/)});
+t('safe reload entry only',()=>assert.match(main,/inEntry/));
+console.log(n+'/'+n);

@@ -348,8 +348,18 @@ if('serviceWorker' in navigator){
     window.location.reload();
   });
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js').then(function(r){
-      if(r&&r.update)r.update();
+    /* updateViaCache none: sw.js itself never served stale, so a
+       new build is seen on next load without clearing data. */
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
+      if(!r)return;
+      var check=function(){try{r.update();}catch(e){}};
+      check();
+      document.addEventListener('visibilitychange',function(){
+        if(document.visibilityState==='visible')check();
+      });
+      /* Update found while past entry: do not yank the dive.
+         It controls next load; entry reload above is the safe path. */
+      r.addEventListener('updatefound',function(){});
     }).catch(function(){});
   });
 }

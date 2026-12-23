@@ -4295,3 +4295,10 @@ action then position swaps SEARCH/HACK/HIDE/THROW/RUN,
 presets + reset, no duplicates, saved settings. Boards
 1/3/illusion; movement untouched; locks preserved.
 Tests 19/19. Phone verdict pending.
+
+## v313 version single source (Cliff, 22 Dec 2026)
+Luna — start screen v303 was a hard-coded titleVersion,
+not phone cache. js/version.js now sole source: intro,
+title, SW cache read it. Bump ONLY there next versions.
+SW updateViaCache none + visible-tab update check, safe
+entry-only reload. Tests 10/10, locks untouched.

@@ -120,6 +120,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
+<script defer src="js/version.js?v=313"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=282"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -157,7 +158,7 @@
 <script defer src="js/levelselect.js"></script>
 <script defer src="js/intro.js?v=235"></script>
 <script defer src="js/comic.js?v=279"></script>
-<script defer src="js/main.js?v=305"></script>
+<script defer src="js/main.js?v=313"></script>
 <script defer src="js/board2-live.js?v=220"></script>
 <script defer src="js/capability-art.js?v=220"></script>
 <script defer src="js/board2-illusion.js?v=312"></script>
@@ -245,7 +246,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
     <div class="intro-jack">JACK IN</div>
     <div class="intro-rule"></div>
     <div class="intro-tagline">HE KNOWS YOU ARE INSIDE</div>
-    <div class="intro-version" id="introVersion">VERSION v312</div>
+    <div class="intro-version" id="introVersion" data-xtrix-version="label"></div>
     <div class="intro-progress"><i id="bootBar"></i></div>
   </div>
   <div class="intro-skip">TAP TO SKIP</div>
@@ -272,7 +273,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
   <div class="title-screen">
     <div class="game-title">
       <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
-      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion">v303</span></p>
+      <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion" data-xtrix-version></span></p>
       <h1>XTRIX</h1>
       <p class="subtitle">JACK IN</p>
       <p class="developer">DEVELOPER — <a href="https://arkive2025.github.io/HomeyStark/" target="_blank" rel="noopener">HOMEY STARK</a></p>

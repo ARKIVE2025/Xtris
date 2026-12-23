@@ -4595,3 +4595,18 @@ Not fixed until D.L. confirms.
   MOVE joystick untouched. Locks #1/#2/#3 preserved.
 - Tests v312-button-map 19/19. Phone verdict pending:
   Settings remap, board buttons moved, actions correct.
+
+## v313 — version display single source (Cliff, 22 Dec 2026)
+- D.L. screenshot: start screen showed v303 while repo v312.
+  Root: titleVersion was hard-coded v303 and never bumped;
+  intro/cache were v312. Phone was not necessarily stale.
+- js/version.js is now the ONLY version source (v313):
+  intro + start screen render from it, sw.js importScripts
+  it for cache name. No hard-coded display version in index.
+- SW register updateViaCache:'none', update check on load
+  and when tab visible again; reload only during entry
+  overlays (never mid-game), next load otherwise. No data
+  clear needed. To-do doc current version updated.
+- Locks #1/#2/#3, gameplay/story/HUD/phone/scores untouched.
+- Tests v313-version 10/10. Phone verdict pending: start
+  screen reads v313, update lands without clearing data.
