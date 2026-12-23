@@ -303,7 +303,7 @@
     '<label>LIVE OPERATOR <input type="checkbox" id="xsLiveOperator"></label>'+
     '<label>OPERATOR VOICE (ELEVATOR + SHIP / ACT 2) <input type="checkbox" id="xsOpVoice"></label>'+
     '<label>JOYSTICK <input type="checkbox" id="xsJoystick"></label>'+
-     '<button type="button" class="xs-btn" data-padmap>🎮 CONTROLLER OPTIONS</button>'+'<div id="xsButtonMap"></div>'+
+     '<button type="button" class="xs-btn" data-padmap>🎮 CONTROLLER OPTIONS</button>'+'<div id="xsButtonMap"></div><div id="xsFightButtonMap"></div>'+
     '<button type="button" class="xs-btn" id="xsResetSettings">RESET SETTINGS</button>'+
     '<button type="button" class="xs-btn xs-danger" id="xsWipe">WIPE DATA — START FRESH</button>'+
     '<div id="xsWipeConfirm" class="hidden"><p class="xs-note">This is irreversible. All played data, progress, scores and capabilities on this device are wiped and you start fresh (basic THROW, boards locked). Signed-in cloud progress is overwritten by the wipe and will not come back. Your entered code stays, so you land on the selection screen.</p>'+
@@ -370,6 +370,7 @@
       syncMusic();
       try{window.dispatchEvent(new CustomEvent('xtrix-joystick'));}catch(e){}
       if(window.XtrixButtonMap)XtrixButtonMap.reset();
+      if(window.XtrixFightButtonMap)XtrixFightButtonMap.reset();
       if(msg)msg.textContent='Settings reset to defaults.';
     });
     var wipeBox=panel.querySelector('#xsWipeConfirm');

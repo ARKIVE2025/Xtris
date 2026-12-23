@@ -4610,3 +4610,27 @@ Not fixed until D.L. confirms.
 - Locks #1/#2/#3, gameplay/story/HUD/phone/scores untouched.
 - Tests v313-version 10/10. Phone verdict pending: start
   screen reads v313, update lands without clearing data.
+
+## v314 — fighting diamond + remap (Luna, 22 Dec 2026)
+- D.L. pick Option A Xbox parity, like v310/v312 side-scroller:
+  Boards 4/5/arena right-thumb diamond KICK top (Y), PUNCH
+  left (X), GRAB->TAKEDOWN right (B), context bottom (A) =
+  HACK Board 4 / JUMP Board 5 / BURST-baton arena.
+- Shoulder pills fixed (LB/RB mirror): BLOCK everywhere,
+  SCRAMBLE own always-visible pill Board 4 (count shown,
+  context no longer doubles as scramble), WIRE VAULT + TAP
+  TO FIGHT arena. Board 5 traversal: fight buttons fade,
+  JUMP stays in its diamond spot.
+- Settings BUTTON MAP — FIGHTING: tap action, tap position
+  to swap, presets DEFAULT / PUNCH BOTTOM / KICK RIGHT,
+  reset; swap-only no duplicates; saved fightButtonMap
+  settings + localStorage, independent of side-scroller map
+  and Xbox pad map. Only grid-area moves; bindings follow.
+- Version bumped only in js/version.js (v314, Cliff v313
+  rule); changed-file asset queries v314.
+- Locks #1/#2/#3, movement joystick, gameplay/story/HUD/
+  phone/scores/Freed untouched. v287 icon held unmixed.
+- Tests v314-fight-diamond 23/23 + syntax. Phone verdict
+  pending: diamond reach/cover on SE + S25 Ultra, remap
+  moves actions, Board 4 HACK hold + SCRAMBLE pill,
+  Board 5 traversal JUMP, arena WIRE/TAP pills.

@@ -2717,6 +2717,11 @@
     var burstBtn=btn('df-act df-burst','BURST','Focus burst — when the meter is full');
     var decoyBtn=btn('df-act','SCRAMBLE ×2',
       'Throw trace scrambler — breaks their lock onto a false signal, jams targeting, builds structure');
+    /* v314 Option A: Board 4 SCRAMBLE is its own shoulder pill
+       (RB mirror), always visible with count; diamond bottom
+       is HACK only. */
+    var scrambleBtn=btn('df-act df-shoulder','SCRAMBLE ×2',
+      'Throw trace scrambler — breaks their lock onto a false signal, jams targeting, builds structure');
     var hackBtn=btn('df-act df-main','HACK','Hack — hold at a terminal');
     var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
@@ -2738,13 +2743,32 @@
        BROKEN, flick/double-tap dash (no DASH button). Board 4
        context button = HACK near terminal (hold), else DECOY.
        Board 5 traversal keeps JUMP only. */
-    (rooftop?[blockBtn,grabBtn,jumpBtn,punchBtn,kickBtn]:
-      board4?[contextBtn,blockBtn,grabBtn,punchBtn,kickBtn]
-      /* v183 arena: 4 big buttons only (BLOCK GRAB / PUNCH KICK),
-         GRAB becomes TAKEDOWN when BROKEN, context + TAP span top.
-         No DASH/JUMP buttons - flick/double-tap dash, SPACE jump. */
-      :[contextBtn,tapBtn,wireBtn,blockBtn,grabBtn,punchBtn,kickBtn])
-      .forEach(function(b){acts.appendChild(b);});
+    /* v314 Option A Xbox-parity diamond (D.L. pick): KICK top (Y),
+       PUNCH left (X), GRAB->TAKEDOWN right (B), context bottom (A):
+       HACK Board 4 / JUMP Board 5 / BURST-baton arena. BLOCK +
+       SCRAMBLE/WIRE VAULT fixed shoulder pills (LB/RB mirror);
+       TAP TO FIGHT small arena pill, AUTO only. Diamond positions
+       remappable in Settings BUTTON MAP — FIGHTING (swap-only);
+       only grid-area moves, IDs/bindings/labels follow action.
+       Board 5 traversal: fight buttons fade, JUMP stays in place. */
+    blockBtn.classList.add('df-shoulder');
+    wireBtn.classList.add('df-shoulder');tapBtn.classList.add('df-shoulder');
+    var shoulders=el('div','df-shoulders');
+    (rooftop?[blockBtn]:board4?[blockBtn,scrambleBtn]
+      :[blockBtn,wireBtn,tapBtn])
+      .forEach(function(b){shoulders.appendChild(b);});
+    acts.appendChild(shoulders);
+    var diamond=el('div','df-diamond');
+    [[kickBtn,'kick','top'],[punchBtn,'punch','left'],
+     [grabBtn,'grab','right'],
+     [rooftop?jumpBtn:contextBtn,'context','bottom']]
+     .forEach(function(d){
+       d[0].classList.add('df-diamond-btn');
+       d[0].setAttribute('data-fight-diamond',d[1]);
+       d[0].style.gridArea=d[2];diamond.appendChild(d[0]);});
+    acts.appendChild(diamond);
+    if(root.XtrixFightButtonMap&&XtrixFightButtonMap.apply)
+      XtrixFightButtonMap.apply(acts);
     controls.appendChild(acts);
     wrap.appendChild(controls);
 
@@ -2792,7 +2816,7 @@
     U.roofFightBtns=rooftop?[blockBtn,grabBtn,punchBtn,kickBtn]:[];
     U.manualBtns=board4||rooftop?[]:[blockBtn,punchBtn,kickBtn];
     U.takedownBtn=null; /* v193 GRAB spot is TAKEDOWN */
-    U.decoyBtn=null;U.hackBtn=null; /* v193 context button */
+    U.decoyBtn=board4?scrambleBtn:null;U.hackBtn=null; /* v314 scramble shoulder */
     if(board4||rooftop)focus.style.display='none'; /* no BURST, no dead meter */
     doc.body.appendChild(box);
     live=U;
@@ -3053,12 +3077,13 @@
         (U.keys.ArrowRight||U.keys.KeyD)?1:U.S.player.face;
       doAction('wirefu',{dir:d});paintHud(U);});
     if(board4){
-      /* context: hold = HACK near terminal, tap elsewhere = DECOY */
+      bindTap(scrambleBtn,function(){doAction('decoy');paintHud(U);});
+      /* v314 diamond bottom: hold = HACK near terminal only;
+         SCRAMBLE lives on its shoulder pill. */
       contextBtn.addEventListener('pointerdown',function(e){
         if(e&&e.preventDefault)e.preventDefault();
         var ha=hackAlignment(U.S);
-        if(ha&&ha.near){U.touch.hack=true;contextBtn.classList.add('held');}
-        else doAction('decoy');});
+        if(ha&&ha.near){U.touch.hack=true;contextBtn.classList.add('held');}});
       ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){
         contextBtn.addEventListener(ev,function(){
           U.touch.hack=false;contextBtn.classList.remove('held');});});
@@ -3426,11 +3451,13 @@
     if(U.board4&&U.contextBtn){
       var ha2=hackAlignment(S),near=!!(ha2&&ha2.near);
       U.contextBtn.style.display='';
-      U.contextBtn.textContent=near?(ha2.aligned?'HACK!':'HACK'):
-        'SCRAMBLE ×'+(S.board4?S.board4.decoys:0);
+      U.contextBtn.textContent=(near&&ha2.aligned)?'HACK!':'HACK';
       U.contextBtn.classList.toggle('ready',near&&ha2.aligned);
-      U.contextBtn.classList.toggle('unavailable',
-        !near&&S.board4&&S.board4.decoys<=0);
+      U.contextBtn.classList.toggle('unavailable',!near);
+      if(U.decoyBtn){U.decoyBtn.textContent='SCRAMBLE ×'+
+        (S.board4?S.board4.decoys:0);
+        U.decoyBtn.classList.toggle('unavailable',
+          !!(S.board4&&S.board4.decoys<=0));}
     }
     if(U.arena&&U.contextBtn){
       var nearProp=(S.props||[]).some(function(pr){

@@ -632,8 +632,15 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   border:1px solid rgba(70,255,122,.55);color:#d6ffe0;cursor:pointer;
   touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;
   -webkit-user-select:none}
-.df-acts{display:grid;pointer-events:auto;gap:6px;margin-left:auto;
-  grid-template-columns:repeat(3,68px)}
+/* v314 Option A: shoulder pills over Xbox-parity diamond */
+.df-acts{display:flex;flex-direction:column;align-items:flex-end;
+  pointer-events:auto;gap:6px;margin-left:auto}
+.df-shoulders{display:flex;gap:6px;justify-content:flex-end}
+.df-shoulder{height:44px;min-height:44px;padding:0 14px;border-radius:999px}
+.df-diamond{display:grid;gap:5px;
+  grid-template-areas:". top ." "left . right" ". bottom .";
+  grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px)}
+.df-diamond-btn{width:64px;height:64px;border-radius:50%;padding:0 2px}
 .df-act{height:52px;border-radius:999px;font-family:var(--mono);
   font-size:.7rem;letter-spacing:.05em;background:rgba(7,16,9,.82);
   border:1px solid rgba(55,224,255,.6);color:#c9f4ff;cursor:pointer;
@@ -642,7 +649,6 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
 .df-act.df-main{grid-column:span 1;height:60px;font-size:.78rem;
   border-color:rgba(70,255,122,.9);color:#d6ffe0;
   background:rgba(8,34,17,.88)}
-.df-acts .df-punch{grid-column:2}
 .df-act.ready{border-color:#46ff7a;color:#021206;background:#46ff7a;
   box-shadow:0 0 16px rgba(70,255,122,.75)}
 .df-act.unavailable{opacity:.55}
@@ -671,15 +677,16 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   .df-hint{font-size:.66rem;padding:4px 9px}
   .df-pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
   .df-pad button{width:44px;height:44px}
-  .df-acts{grid-template-columns:repeat(3,64px)}
-  .df-act{height:48px}.df-act.df-main{height:56px}
+  .df-diamond{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
+  .df-diamond-btn{width:56px;height:56px;font-size:.62rem}
+  .df-shoulder{height:44px;font-size:.64rem;padding:0 10px}
 }
 /* Board 4 controls (D.L. Dec 17): smaller + translucent so the
    end phone/desk and hacking servers stay visible; camera safe
    zone in dev-fight does the rest. 44px tap floor kept. */
-.df-board4 .df-acts{grid-template-columns:repeat(3,58px);gap:5px}
-.df-board4 .df-act{height:44px;font-size:.62rem}
-.df-board4 .df-act.df-main{height:50px;font-size:.7rem}
+.df-board4 .df-diamond{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px)}
+.df-board4 .df-diamond-btn{width:56px;height:56px;font-size:.6rem}
+.df-board4 .df-shoulder{height:44px;font-size:.62rem}
 .df-board4 .df-controls button{
   background:radial-gradient(120% 120% at 50% 28%,rgba(38,80,50,.52),rgba(5,16,9,.48) 70%);
   border-color:rgba(70,255,122,.45)}
@@ -726,16 +733,12 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   font-family:var(--mono);font-size:.6rem;letter-spacing:.28em;
   color:rgba(214,255,224,.65)}
 
-/* v183 Cliff arena: 4 big buttons, context/TAP span top. */
-.df-arena .df-acts{grid-template-columns:repeat(2,88px);gap:10px}
-.df-arena .df-act{height:74px;font-size:.82rem}
-.df-arena .df-act.df-main{height:82px;font-size:.9rem}
-.df-arena .df-context,.df-arena .df-tap{grid-column:span 2;height:56px}
-.df-arena .df-acts .df-punch{grid-column:auto}
+/* v314 arena: same diamond, slightly larger circles */
+.df-arena .df-diamond{grid-template-columns:repeat(3,68px);grid-template-rows:repeat(3,68px)}
+.df-arena .df-diamond-btn{width:68px;height:68px;font-size:.74rem}
 @media (orientation:landscape) and (max-height:520px){
-  .df-arena .df-acts{grid-template-columns:repeat(2,80px);gap:8px}
-  .df-arena .df-act{height:62px}.df-arena .df-act.df-main{height:68px}
-  .df-arena .df-context,.df-arena .df-tap{height:48px}
+  .df-arena .df-diamond{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px)}
+  .df-arena .df-diamond-btn{width:58px;height:58px;font-size:.64rem}
 }
 
 /* v190: start titles only - no description sublines, buttons shrink */

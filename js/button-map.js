@@ -1,6 +1,8 @@
-/* XTRIX v312 — remappable gamepad diamond (D.L. Dec 22, Xbox-style).
-   Side-scroller boards (1/3/illusion) action buttons only:
-   SEARCH/HACK, HIDE, THROW, RUN swap diamond positions.
+/* XTRIX v312/v314 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
+   Side-scroller (1/3/illusion): SEARCH/HACK, HIDE, THROW, RUN.
+   Fighting (Board 4/5/arena, v314 Option A Xbox parity):
+   KICK top, PUNCH left, GRAB right, HACK/JUMP/BURST bottom;
+   BLOCK/SCRAMBLE/WIRE VAULT are fixed shoulder pills (LB/RB).
    MOVE joystick untouched. Buttons keep their IDs/bindings/labels;
    only grid-area moves, so action follows the label. Swap-only =
    no duplicate action can ever be assigned. */
@@ -15,6 +17,14 @@
     'RUN RIGHT':{top:'throw',left:'hide',right:'run',bottom:'search'},
     'STEALTH':{top:'search',left:'run',right:'throw',bottom:'hide'}
   };
+  var F_ACTIONS=['kick','punch','grab','context'];
+  var F_LABELS={kick:'KICK',punch:'PUNCH',grab:'GRAB',context:'HACK/JUMP'};
+  var F_DEFAULTS={top:'kick',left:'punch',right:'grab',bottom:'context'};
+  var F_PRESETS={
+    'DEFAULT':{top:'kick',left:'punch',right:'grab',bottom:'context'},
+    'PUNCH BOTTOM':{top:'kick',left:'grab',right:'context',bottom:'punch'},
+    'KICK RIGHT':{top:'punch',left:'grab',right:'kick',bottom:'context'}
+  };
   function norm(m){
     var out={},used={};
     POSITIONS.forEach(function(p){
@@ -27,6 +37,20 @@
   }
   function swap(m,action,pos){
     var out=norm(m);if(ACTIONS.indexOf(action)<0||POSITIONS.indexOf(pos)<0)return out;
+    var cur=POSITIONS.filter(function(p){return out[p]===action;})[0];
+    var other=out[pos];out[pos]=action;out[cur]=other;return out;
+  }
+  function normFor(actions,m){
+    var out={},used={};
+    POSITIONS.forEach(function(p){var a=m&&m[p];
+      if(actions.indexOf(a)>=0&&!used[a]){out[p]=a;used[a]=1;}});
+    var missing=actions.filter(function(a){return !used[a];});
+    POSITIONS.forEach(function(p){if(!out[p])out[p]=missing.shift();});
+    return out;
+  }
+  function swapFor(actions,m,action,pos){
+    var out=normFor(actions,m);
+    if(actions.indexOf(action)<0||POSITIONS.indexOf(pos)<0)return out;
     var cur=POSITIONS.filter(function(p){return out[p]===action;})[0];
     var other=out[pos];out[pos]=action;out[cur]=other;return out;
   }
@@ -53,11 +77,69 @@
     }
   }
   function setMap(m){map=norm(m);save();apply();paint();return Object.assign({},map);}
+  var fmap=normFor(F_ACTIONS,null),fselected=null;
+  function fload(){
+    try{
+      var v=root.JackSave&&JackSave.getSetting?JackSave.getSetting('fightButtonMap'):null;
+      if(!v&&root.localStorage)v=JSON.parse(localStorage.getItem('xtrix-fightButtonMap')||'null');
+      fmap=normFor(F_ACTIONS,v);
+    }catch(e){fmap=normFor(F_ACTIONS,null);}
+    return fmap;
+  }
+  function fsave(){
+    try{if(root.JackSave&&JackSave.setSetting)JackSave.setSetting('fightButtonMap',fmap);}catch(e){}
+    try{if(root.localStorage)localStorage.setItem('xtrix-fightButtonMap',JSON.stringify(fmap));}catch(e){}
+  }
+  function fapply(scope){
+    var doc=root.document;if(!doc)return;
+    var els=(scope||doc).querySelectorAll?(scope||doc).querySelectorAll('[data-fight-diamond]'):[];
+    for(var i=0;i<els.length;i++){
+      var a=els[i].getAttribute('data-fight-diamond');
+      var pos=POSITIONS.filter(function(p){return fmap[p]===a;})[0];
+      if(pos){els[i].style.gridArea=pos;els[i].setAttribute('data-fight-diamond-pos',pos);}
+    }
+  }
+  function fsetMap(m){fmap=normFor(F_ACTIONS,m);fsave();fapply();paint();return Object.assign({},fmap);}
   /* ---------- settings UI ---------- */
+  function paintFightOnly(doc){
+    var fbox=doc.getElementById('xsFightButtonMap');
+    if(fbox){
+      var fsig=JSON.stringify(fmap)+'|'+fselected;
+      if(fbox.getAttribute('data-bm-sig')!==fsig){
+        fbox.setAttribute('data-bm-sig',fsig);
+        var fh='<div class="xs-bm-title">🥊 BUTTON MAP — FIGHTING</div>'+
+          '<p class="xs-note">Boards 4/5/arena. Tap an action, then a diamond position to swap. BLOCK / SCRAMBLE / WIRE VAULT stay on the shoulder pills, like LB/RB.</p><div class="xs-bm-actions">';
+        F_ACTIONS.forEach(function(a){
+          fh+='<button type="button" class="xs-bm-chip'+(fselected===a?' sel':'')+'" data-fbm-action="'+a+'" aria-pressed="'+(fselected===a)+'">'+F_LABELS[a]+'</button>';
+        });
+        fh+='</div><div class="xs-bm-diamond" role="group" aria-label="Fighting diamond positions">';
+        POSITIONS.forEach(function(p){
+          fh+='<button type="button" class="xs-bm-pos xs-bm-'+p+'" data-fbm-pos="'+p+'" aria-label="'+p+' position: '+F_LABELS[fmap[p]]+'"><small>'+p.toUpperCase()+'</small>'+F_LABELS[fmap[p]]+'</button>';
+        });
+        fh+='</div><div class="xs-bm-presets">';
+        Object.keys(F_PRESETS).forEach(function(name){
+          fh+='<button type="button" class="xs-bm-chip" data-fbm-preset="'+name+'">'+name+'</button>';
+        });
+        fh+='<button type="button" class="xs-bm-chip" data-fbm-reset="1">RESET DEFAULT</button></div>'+
+          '<p class="xs-note" aria-live="polite">'+(fselected?('Now tap a position for '+F_LABELS[fselected]+'.'):'Saved on this device/account settings. Touch map only — Xbox pad map is separate.')+'</p>';
+        fbox.innerHTML=fh;
+        fbox.querySelectorAll('[data-fbm-action]').forEach(function(b){
+          b.addEventListener('click',function(){fselected=b.getAttribute('data-fbm-action');paint();});});
+        fbox.querySelectorAll('[data-fbm-pos]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(!fselected){fselected=fmap[b.getAttribute('data-fbm-pos')];paint();return;}
+            fsetMap(swapFor(F_ACTIONS,fmap,fselected,b.getAttribute('data-fbm-pos')));fselected=null;paint();});});
+        fbox.querySelectorAll('[data-fbm-preset]').forEach(function(b){
+          b.addEventListener('click',function(){fselected=null;fsetMap(F_PRESETS[b.getAttribute('data-fbm-preset')]);});});
+        fbox.querySelectorAll('[data-fbm-reset]').forEach(function(b){
+          b.addEventListener('click',function(){fselected=null;fsetMap(F_DEFAULTS);});});
+      }
+    }
+  }
   function paint(){
     var doc=root.document;if(!doc)return;
-    var box=doc.getElementById('xsButtonMap');if(!box)return;
-    var sig=JSON.stringify(map)+'|'+selected;if(box.getAttribute('data-bm-sig')===sig)return;box.setAttribute('data-bm-sig',sig);
+    var box=doc.getElementById('xsButtonMap');if(!box){paintFightOnly(doc);return;}
+    var sig=JSON.stringify(map)+'|'+selected;if(box.getAttribute('data-bm-sig')===sig){paintFightOnly(doc);return;}box.setAttribute('data-bm-sig',sig);
     var html='<div class="xs-bm-title">🎮 BUTTON MAP — SIDE-SCROLLER</div>'+
       '<p class="xs-note">Tap an action, then tap a diamond position to swap. Movement stays as-is.</p><div class="xs-bm-actions">';
     ACTIONS.forEach(function(a){
@@ -84,13 +166,14 @@
       b.addEventListener('click',function(){selected=null;setMap(PRESETS[b.getAttribute('data-bm-preset')]);});});
     box.querySelectorAll('[data-bm-reset]').forEach(function(b){
       b.addEventListener('click',function(){selected=null;setMap(DEFAULTS);});});
+    paintFightOnly(doc);
   }
-  load();
+  load();fload();
   if(root.document){
-    var boot=function(){apply();paint();
+    var boot=function(){apply();fapply();paint();
       if(root.MutationObserver&&root.document.body){
         new MutationObserver(function(muts){
-          for(var i=0;i<muts.length;i++)if(muts[i].addedNodes.length){apply();paint();break;}
+          for(var i=0;i<muts.length;i++)if(muts[i].addedNodes.length){apply();fapply();paint();break;}
         }).observe(root.document.body,{childList:true,subtree:true});
       }};
     if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',boot);
@@ -100,4 +183,11 @@
     PRESETS:PRESETS,norm:norm,swap:swap,apply:apply,paint:paint,
     getMap:function(){return Object.assign({},map);},
     setMap:setMap,reset:function(){selected=null;return setMap(DEFAULTS);}};
+  root.XtrixFightButtonMap={ACTIONS:F_ACTIONS,POSITIONS:POSITIONS,LABELS:F_LABELS,
+    DEFAULTS:F_DEFAULTS,PRESETS:F_PRESETS,
+    norm:function(m){return normFor(F_ACTIONS,m);},
+    swap:function(m,a,p){return swapFor(F_ACTIONS,m,a,p);},
+    apply:fapply,paint:paint,
+    getMap:function(){return Object.assign({},fmap);},
+    setMap:fsetMap,reset:function(){fselected=null;return fsetMap(F_DEFAULTS);}};
 })(typeof window!=='undefined'?window:globalThis);

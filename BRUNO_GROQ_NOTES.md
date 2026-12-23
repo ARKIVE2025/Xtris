@@ -4302,3 +4302,12 @@ not phone cache. js/version.js now sole source: intro,
 title, SW cache read it. Bump ONLY there next versions.
 SW updateViaCache none + visible-tab update check, safe
 entry-only reload. Tests 10/10, locks untouched.
+
+## v314 fighting diamond + remap (Luna, 22 Dec 2026)
+Cliff — D.L. picked Option A. Boards 4/5/arena now match
+your v310/v312 diamond: KICK top, PUNCH left, GRAB right,
+HACK/JUMP/BURST bottom; BLOCK/SCRAMBLE/WIRE VAULT shoulder
+pills; Settings BUTTON MAP — FIGHTING swap remap, saved
+separately. Version bumped only js/version.js per v313.
+Locks #1/#2/#3 untouched, nothing of yours overwritten.
+Phone verdict pending SE + S25 Ultra.
