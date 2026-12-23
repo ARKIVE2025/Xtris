@@ -1,4 +1,4 @@
-/* XTRIX v312/v314/v315 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
+/* XTRIX v312/v314/v315/v317 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
    Side-scroller (1/3/illusion): SEARCH/HACK, HIDE, THROW, RUN.
    Fighting (Board 4/5/arena, v314 Option A Xbox parity):
    KICK top, PUNCH left, GRAB right, HACK/JUMP/BURST bottom;
@@ -112,27 +112,25 @@
      tap can never swap twice. A real scroll drag (>18px or
      held) still scrolls the panel and changes nothing. */
   function bindTap(el,fn){
-    var sx=0,sy=0,st=0,fired=0;
-    el.addEventListener('pointerdown',function(e){
-      sx=e.clientX||0;sy=e.clientY||0;st=Date.now();
-      if(e.stopPropagation)e.stopPropagation();
-    });
-    el.addEventListener('pointerup',function(e){
-      if(e.stopPropagation)e.stopPropagation();
-      var dx=(e.clientX||0)-sx,dy=(e.clientY||0)-sy;
-      if(st&&Date.now()-st<700&&dx*dx+dy*dy<=18*18){
-        fired=Date.now();
-        if(e.preventDefault)e.preventDefault();
-        fn();
-      }
-      st=0;
-    });
-    el.addEventListener('pointercancel',function(){st=0;});
-    el.addEventListener('click',function(e){
-      if(e.stopPropagation)e.stopPropagation();
-      if(Date.now()-fired<700)return; /* pointerup already fired */
+    var fired=0;
+    function go(e){
+      if(e&&e.stopPropagation)e.stopPropagation();
+      if(Date.now()-fired<700)return;
+      fired=Date.now();
+      if(e&&e.preventDefault)e.preventDefault();
       fn();
-    });
+    }
+    /* v317 (D.L. phone): fire on pointerdown, not pointerup.
+       The Settings panel is touch-action:pan-y and the buttons
+       were touch-action:manipulation (= pan-x pan-y), so Android
+       still claimed the tap as a panel scroll, fired
+       pointercancel, and neither pointerup nor click arrived:
+       nothing lit up, configuration never changed. Buttons are
+       now touch-action:none (css) and activate on the press
+       itself, so the selection lights instantly. Trailing
+       pointerup/click are deduped; keyboard click still works. */
+    el.addEventListener('pointerdown',go);
+    el.addEventListener('click',go);
   }
   function paintFightOnly(doc){
     var fbox=doc.getElementById('xsFightButtonMap');
@@ -147,7 +145,7 @@
         });
         fh+='</div><div class="xs-bm-diamond" role="group" aria-label="Fighting diamond positions">';
         POSITIONS.forEach(function(p){
-          fh+='<button type="button" class="xs-bm-pos xs-bm-'+p+'" data-fbm-pos="'+p+'" aria-label="'+p+' position: '+F_LABELS[fmap[p]]+'"><small>'+p.toUpperCase()+'</small>'+F_LABELS[fmap[p]]+'</button>';
+          fh+='<button type="button" class="xs-bm-pos xs-bm-'+p+(fselected?' target':'')+(fselected&&fmap[p]===fselected?' selpos':'')+'" data-fbm-pos="'+p+'" aria-label="'+p+' position: '+F_LABELS[fmap[p]]+'"><small>'+p.toUpperCase()+'</small>'+F_LABELS[fmap[p]]+'</button>';
         });
         fh+='</div><div class="xs-bm-presets">';
         Object.keys(F_PRESETS).forEach(function(name){
@@ -180,7 +178,7 @@
     });
     html+='</div><div class="xs-bm-diamond" role="group" aria-label="Diamond positions">';
     POSITIONS.forEach(function(p){
-      html+='<button type="button" class="xs-bm-pos xs-bm-'+p+'" data-bm-pos="'+p+'" aria-label="'+p+' position: '+LABELS[map[p]]+'"><small>'+p.toUpperCase()+'</small>'+LABELS[map[p]]+'</button>';
+      html+='<button type="button" class="xs-bm-pos xs-bm-'+p+(selected?' target':'')+(selected&&map[p]===selected?' selpos':'')+'" data-bm-pos="'+p+'" aria-label="'+p+' position: '+LABELS[map[p]]+'"><small>'+p.toUpperCase()+'</small>'+LABELS[map[p]]+'</button>';
     });
     html+='</div><div class="xs-bm-presets">';
     Object.keys(PRESETS).forEach(function(name){

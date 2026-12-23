@@ -304,9 +304,9 @@
     'L718 322 Q728 388 676 388 Q646 388 616 346 L588 308 L412 308 L384 346 '+
     'Q354 388 324 388 Q272 388 282 322 Z"/>'+
     /* left stick, d-pad, right stick */
-    '<circle class="pm-stick" cx="398" cy="186" r="44"/><circle class="pm-stickin" cx="398" cy="186" r="29"/>'+
+     '<circle class="pm-shape pm-stick" data-btn="16" cx="398" cy="186" r="44"/><circle class="pm-stickin" cx="398" cy="186" r="29"/>'+
     '<path class="pm-shape" data-btn="12" d="M448 238 h28 v28 h28 v28 h-28 v28 h-28 v-28 h-28 v-28 h28 Z"/>'+
-    '<circle class="pm-stick" cx="542" cy="288" r="36"/><circle class="pm-stickin" cx="542" cy="288" r="23"/>'+
+     '<circle class="pm-shape pm-stick" data-btn="17" cx="542" cy="288" r="36"/><circle class="pm-stickin" cx="542" cy="288" r="23"/>'+
     /* view / xbox / menu / share */
     '<circle class="pm-shape" data-btn="8" cx="462" cy="158" r="15"/>'+
     '<circle class="pm-xbox" cx="500" cy="140" r="21"/><text class="pm-cap" x="500" y="147">X</text>'+
@@ -343,7 +343,7 @@
     '#padMap .pm-status{color:#19d3ff;font-size:3vmin;margin:2px 0 6px}'+
     '#padMap .pm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}'+
     '#padMap button{background:#062015;color:#d6ffe0;border:1px solid #2bff6a;'+
-    'border-radius:8px;padding:7px 11px;font-size:3.2vmin;cursor:pointer}'+
+    'border-radius:8px;padding:7px 11px;font-size:3.2vmin;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}'+
     '#padMap button.on{background:#2bff6a;color:#02140a;font-weight:700}'+
     '#padMap button:focus{outline:2px solid #19d3ff}'+
     '#padMap #pmSvg{width:100%;max-height:52vh;display:block}'+
@@ -404,6 +404,27 @@
       listening=null;
       setSettings(Object.assign({},DEFAULTS,{bindings:Object.assign({},DEFAULT_BINDINGS)}));
       paintMap();});
+    /* v317 (D.L. phone): same Android scroll-takeover as BUTTON
+       MAP — overlay buttons were click-only inside a scrollable
+       screen, so taps never landed and nothing lit. Activate on
+       pointerdown (touch-action:none in style), dedupe click. */
+    var lastTap={};
+    mapEl.addEventListener('pointerdown',function(e){
+      var b=e.target&&e.target.closest?e.target.closest('button'):null;
+      if(!b)return;
+      e.stopPropagation();e.preventDefault();
+      var k=b.getAttribute('data-remap')||b.getAttribute('data-tab')||b.id;
+      lastTap[k]=Date.now();b.click();
+    });
+    mapEl.addEventListener('click',function(e){
+      var b=e.target&&e.target.closest?e.target.closest('button'):null;
+      if(!b)return;
+      var k=b.getAttribute('data-remap')||b.getAttribute('data-tab')||b.id;
+      /* pointerdown already clicked it; swallow only the real
+         trailing click, which arrives as a second trusted click */
+      if(e.detail>0&&Date.now()-(lastTap[k]||0)<700){
+        e.stopPropagation();e.preventDefault();}
+    },true);
     return mapEl;
   }
   function actionForButton(btn){
@@ -447,8 +468,13 @@
     mapEl.querySelectorAll('.pm-shape').forEach(function(el){
       var i=Number(el.getAttribute('data-btn')),v=pad&&pad.buttons[i];
       var on=!!(v&&(v.pressed||v.value>settings.trigger));
+      if(pad&&i===12)on=[12,13,14,15].some(function(d){
+        var dv=pad.buttons[d];return !!(dv&&(dv.pressed||dv.value>settings.trigger));});
+      if(pad&&(i===16||i===17)){var ax=i===16?0:2;
+        on=Math.abs(pad.axes[ax]||0)>settings.deadzone||
+           Math.abs(pad.axes[ax+1]||0)>settings.deadzone;}
       el.classList.toggle('lit',on);
-      if(on)live.push(BTN_LABEL[i]);});
+      if(on)live.push(BTN_LABEL[i]||(i===16?'L-STICK':i===17?'R-STICK':'D-PAD'));});
     var lv=doc.getElementById('pmLive');
     if(lv)lv.textContent=listening?'Listening — press the pad button you want…':
       (live.length?('Pressed: '+live.join(' + ')):

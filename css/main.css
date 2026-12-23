@@ -902,6 +902,12 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
 #xtrixSettings .xs-bm-top{grid-area:top}#xtrixSettings .xs-bm-left{grid-area:left}
 #xtrixSettings .xs-bm-right{grid-area:right}#xtrixSettings .xs-bm-bottom{grid-area:bottom}
 
-/* v315: remap taps must not become panel scrolls on Android */
-#xtrixSettings .xs-bm-chip,#xtrixSettings .xs-bm-pos{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#xtrixSettings .xs-bm-chip:active,#xtrixSettings .xs-bm-pos:active{background:rgba(70,255,122,.35);color:#fff}
+/* v317: remap buttons own their taps — touch-action:none so
+   Android cannot claim the press as a panel scroll (manipulation
+   still allowed pan-y, which ate the tap: no light, no change) */
+#xtrixSettings .xs-bm-chip,#xtrixSettings .xs-bm-pos{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#xtrixSettings .xs-bm-chip:active,#xtrixSettings .xs-bm-pos:active{background:rgba(70,255,122,.45);color:#fff}
+/* selected action lights bright; diamond targets glow while choosing */
+#xtrixSettings .xs-bm-chip.sel{background:#46ff7a;border-color:#fff;color:#02140a;font-weight:800;box-shadow:0 0 14px rgba(70,255,122,.85)}
+#xtrixSettings .xs-bm-pos.target{border-color:#37e0ff;box-shadow:0 0 10px rgba(55,224,255,.55)}
+#xtrixSettings .xs-bm-pos.selpos{background:#37e0ff;border-color:#fff;color:#02140a;box-shadow:0 0 16px rgba(55,224,255,.9)}

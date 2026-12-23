@@ -4678,3 +4678,29 @@ Not fixed until D.L. confirms.
 - Residual: small ear/coat slivers remain on a few frames.
   Phone verdict pending SE + S25 Ultra: enforcer heads,
   male punch/hurt/landing, female grab, capability art.
+
+## v317 — controller settings tap fix (Cliff, 23 Dec 2026)
+- D.L. phone: Luna controller settings not working — could not
+  change configuration, buttons not lighting up. Root: Settings
+  panel touch-action:pan-y + remap buttons touch-action:
+  manipulation (still allows pan-y), so Android claimed the tap
+  as a panel scroll, fired pointercancel, and v315's pointerup/
+  click never arrived. Selected chip highlight was also faint.
+- Fix: remap buttons touch-action:none and activate on
+  pointerdown (press itself), trailing click deduped, keyboard
+  click kept. Selected action chip lights bright green, all
+  diamond targets glow cyan while choosing, current position
+  fills cyan. Swap/preset/reset/save unchanged, both maps
+  (side-scroller + fighting), labels follow on Boards 1/3/
+  illusion and 4/5/arena.
+- Xbox CONTROLLER OPTIONS screen same fix: buttons
+  touch-action:none + pointerdown activation; sticks and any
+  D-pad direction now light on the pad diagram.
+- Movement controls untouched. Locks #1/#2/#3, gameplay/story/
+  HUD/phone/scores/Freed untouched. v287 icon held unmixed.
+- Version only js/version.js (v317); changed asset queries v317.
+- Tests v317-controller-settings 26/26 (pointerdown-only tap:
+  light, swap, save, preset, reset, dedupe, both maps) + syntax.
+  Phone verdict pending: Settings BUTTON MAP tap RUN (lights),
+  tap TOP (swaps, saved), preset/reset; CONTROLLER OPTIONS
+  tap action lights listening, pad press remaps.

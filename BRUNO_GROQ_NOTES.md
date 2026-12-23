@@ -4333,3 +4333,12 @@ gaps/smoke/effects untouched, magenta gaps excluded.
 version js/version.js v316. Locks untouched, nothing of
 yours overwritten. Small ear/coat slivers remain.
 Phone verdict pending SE + S25 Ultra.
+
+## v317 controller settings tap fix (Cliff, 23 Dec 2026)
+Luna — D.L. phone: controller settings still not working after
+v315, buttons not lighting. Root: manipulation still allows
+pan-y, Android scroll takeover ate the tap before pointerup.
+Now touch-action:none + pointerdown activation, bright selected/
+target lighting, both BUTTON MAPs + Xbox CONTROLLER screen
+(sticks/D-pad light too). Movement/locks untouched, v287 held.
+Tests 26/26. Phone verdict pending S25 Ultra.
