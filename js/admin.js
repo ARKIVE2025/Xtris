@@ -181,7 +181,13 @@
         'exit '+(b.exit||'—'),'length '+n(b.length),n(b.floors)+' floor(s)',
         n(b.npcs)+' NPCs',n(b.enforcers)+' enforcers',
         'Agent '+(b.agent?'hunts':'off'),
-        (b.props&&b.props.length?'props: '+b.props.join(', '):'no props')]
+        (b.props&&b.props.length?'props: '+b.props.join(', '):'no props'),
+        ((pkg.mechanics||[]).length?'mechanics: '+pkg.mechanics.map(function(m){
+          return m.id==='firearm'?('FIREARM holder '+m.holder+' · dmg '+m.damage+
+            ' · fire '+m.fireRateMs+'ms · mag '+m.magazine+' · reload '+
+            m.reloadMs+'ms · range '+m.range+' · projectile '+m.projectileSpeed+
+            ' · Agent unkillable · NPCs not targets'):m.id;}).join('; ')
+          :'no mechanics')]
         .filter(Boolean).join(' · ');
       return '<div class="item'+(isPending?' pending':'')+'"><div class="item-main">'+
         '<b>'+escapeHtml(pkg.title||'UNTITLED BOARD')+'</b>'+
@@ -269,6 +275,35 @@
     g.beginPath();g.moveTo(exitX-26,ground-32);g.lineTo(exitX-18,ground-32);
     g.lineTo(exitX-24,ground-38);g.moveTo(exitX-18,ground-32);
     g.lineTo(exitX-24,ground-26);g.stroke();g.textAlign='left';
+    var gun=(pkg.mechanics||[]).filter(function(m){return m.id==='firearm';})[0];
+    if(gun){
+      var gy=ground-36,shot=(t*3)%1;
+      if(gun.holder==='player'||gun.holder==='both'){
+        g.strokeStyle='#ffd166';g.lineWidth=3;
+        g.beginPath();g.moveTo(rx+10,gy);g.lineTo(rx+32,gy);g.stroke();
+        var tx=rx+36+shot*Math.min(W*0.34,(gun.range||520)*0.45);
+        g.strokeStyle='rgba(255,209,102,.95)';g.lineWidth=2;
+        g.beginPath();g.moveTo(tx-18,gy);g.lineTo(tx,gy);g.stroke();
+        g.fillStyle='#ffd166';g.beginPath();g.arc(tx,gy,3,0,Math.PI*2);g.fill();
+        if(shot>0.92){g.strokeStyle='#7dffb0';
+          g.strokeRect(tx+4,gy-16,14,32);}
+      }
+      if((gun.holder==='enforcer'||gun.holder==='both')&&enfs>0){
+        var ex0=W*0.45;
+        g.strokeStyle='#ff8a5c';g.lineWidth=3;
+        g.beginPath();g.moveTo(ex0-10,gy);g.lineTo(ex0-32,gy);g.stroke();
+        var etx=ex0-36-shot*Math.min(W*0.3,(gun.range||520)*0.4);
+        g.strokeStyle='rgba(255,138,92,.95)';g.lineWidth=2;
+        g.beginPath();g.moveTo(etx+18,gy);g.lineTo(etx,gy);g.stroke();
+      }
+      var spent=Math.min(gun.magazine||8,Math.floor(t*3)+1);
+      g.fillStyle='#ffd166';g.font='700 11px monospace';
+      g.fillText('FIREARM '+String(gun.holder||'player').toUpperCase()+
+        ' · DMG '+(gun.damage||12)+' · AMMO '+
+        Math.max(0,(gun.magazine||8)-spent)+'/'+(gun.magazine||8)+
+        (spent>=(gun.magazine||8)?' · RELOADING '+(gun.reloadMs||1200)+'ms':'')+
+        (b.agent?' · AGENT UNHARMED':''),12,58);
+    }
     g.fillStyle='#eafff0';g.font='700 15px monospace';
     g.fillText(String(pkg.title||'UNTITLED BOARD').slice(0,42),12,22);
     g.fillStyle='rgba(216,255,226,.8)';g.font='11px monospace';

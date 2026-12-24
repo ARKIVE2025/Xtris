@@ -504,6 +504,10 @@ window.XtrixModal=(function(){
       'objective '+pkg.board.objective,'exit '+pkg.board.exit,
       pkg.board.npcs+' npcs',pkg.board.enforcers+' enforcers',
       'agent '+(pkg.board.agent?'yes':'no'),
+      ((pkg.mechanics||[]).length?'mechanics '+pkg.mechanics.map(function(m){
+        return m.id==='firearm'?('firearm holder '+m.holder+' damage '+m.damage+
+          ' magazine '+m.magazine+' reload '+m.reloadMs+'ms range '+m.range):m.id;
+      }).join(', '):'no mechanics'),
       'fragments '+(pkg.fragments.join('+')||'none')].join(' · ').slice(0,300)):'';
     var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
     var timer=ctl?setTimeout(function(){ctl.abort();},9000):null;
@@ -584,6 +588,47 @@ window.XtrixModal=(function(){
       cb.addEventListener('change',function(){c[2](cb.checked);state.loopPassed=false;render(root);});
       lab.appendChild(cb);lab.appendChild(document.createTextNode(' '+c[0]));checks.appendChild(lab);});
     box.appendChild(checks);
+    /* v344 MECHANICS: developer freedom on their own board. Firearm
+       as bounded data; Agent unkillable, NPCs never targets, core
+       boards and Locks untouched, Admin approval still required. */
+    if(!Array.isArray(p.mechanics))p.mechanics=[];
+    var gun=p.mechanics.filter(function(m){return m.id==='firearm';})[0]||null;
+    box.appendChild(el('h3',null,'MECHANICS — YOUR BOARD, YOUR RULES'));
+    box.appendChild(el('p',null,'Freed developers may add new mechanics to their own board. Firearms are bounded data, loop-proofed and Admin-approved. They never change Boards 1–5 or the Locks, can never kill or break the Agent, and NPCs are never targets.'));
+    var mechRow=el('div','m-devrow');
+    var gunLab=el('label');var gunCb=document.createElement('input');
+    gunCb.type='checkbox';gunCb.checked=!!gun;
+    gunCb.addEventListener('change',function(){
+      p.mechanics=gunCb.checked?[a.firearm()]:[];
+      state.loopPassed=false;state.submitted=false;render(root);});
+    gunLab.appendChild(gunCb);
+    gunLab.appendChild(document.createTextNode(' FIREARM'));
+    mechRow.appendChild(gunLab);box.appendChild(mechRow);
+    if(gun){
+      var mgrid=el('div','m-devgrid');
+      function mfield(label,value,apply,options){
+        var lab=el('label',null,label),input;
+        if(options){input=document.createElement('select');
+          options.forEach(function(o){var op=document.createElement('option');
+            op.value=o;op.textContent=o.toUpperCase();input.appendChild(op);});}
+        else{input=document.createElement('input');input.type='number';}
+        input.value=value;
+        input.addEventListener('change',function(){apply(input.value);
+          state.loopPassed=false;state.submitted=false;state.pkgMsg='';render(root);});
+        lab.appendChild(input);mgrid.appendChild(lab);
+      }
+      mfield('FIREARM HOLDER',gun.holder,function(v){gun.holder=v;},a.FIREARM_HOLDERS);
+      mfield('DAMAGE (1–40)',gun.damage,function(v){gun.damage=Number(v);});
+      mfield('FIRE RATE MS (150–1500)',gun.fireRateMs,function(v){gun.fireRateMs=Number(v);});
+      mfield('MAGAZINE (1–30)',gun.magazine,function(v){gun.magazine=Number(v);});
+      mfield('RELOAD MS (300–4000)',gun.reloadMs,function(v){gun.reloadMs=Number(v);});
+      mfield('RANGE (120–900)',gun.range,function(v){gun.range=Number(v);});
+      mfield('PROJECTILE SPEED (240–1400)',gun.projectileSpeed,function(v){gun.projectileSpeed=Number(v);});
+      box.appendChild(mgrid);
+      box.appendChild(el('p','m-pkgmsg','FIREARM: '+gun.holder.toUpperCase()+
+        ' · DMG '+gun.damage+' · MAG '+gun.magazine+' · RELOAD '+gun.reloadMs+
+        'ms · RANGE '+gun.range+' — LOOP shows firing, ammo and reload.'));
+    }
     var check=pkgCheck();
     box.appendChild(el('p','m-pkgmsg',check.ok?'PACKAGE VALID — load SHELL + LAYOUT + OBJECTIVE + EXIT, then LOOP.':'PACKAGE NEEDS: '+check.errors.join(' ')));
     var importLab=el('label',null,'IMPORT PACKAGE JSON (FROM YOUR MUSE)');
@@ -637,6 +682,23 @@ window.XtrixModal=(function(){
       spr('runnerM','idle',W*.3,1);spr('runnerM','run',W*.52,1);spr('runnerF','run',W*.74,1);
     }else if(id===5){
       spr('runnerM','walk',W*(.2+p*.5),1);
+      var pkg5=state.pkg,gun5=pkg5&&Array.isArray(pkg5.mechanics)?
+        pkg5.mechanics.filter(function(m){return m.id==='firearm';})[0]:null;
+      if(gun5){
+        var rx5=W*(.2+p*.5),gy=feet-h*.62;
+        g.strokeStyle='#ffd166';g.lineWidth=3;
+        g.beginPath();g.moveTo(rx5+8,gy);g.lineTo(rx5+30,gy);g.stroke();
+        var shot=(p*3)%1,tx=rx5+34+shot*Math.min(W*.3,gun5.range*.45);
+        g.strokeStyle='rgba(255,209,102,.9)';g.lineWidth=2;
+        g.beginPath();g.moveTo(tx-16,gy);g.lineTo(tx,gy);g.stroke();
+        g.fillStyle='#ffd166';g.beginPath();g.arc(tx,gy,3,0,Math.PI*2);g.fill();
+        var spent=Math.min(gun5.magazine,Math.floor(p*3)+1);
+        g.font='700 11px monospace';g.fillStyle='#ffd166';
+        g.fillText('FIREARM '+gun5.holder.toUpperCase()+' · AMMO '+
+          Math.max(0,gun5.magazine-spent)+'/'+gun5.magazine+
+          (spent>=gun5.magazine?' · RELOADING '+gun5.reloadMs+'ms':''),
+          10,16);
+      }
       g.strokeStyle='rgba(43,255,154,.8)';g.lineWidth=2;
       for(var i=0;i<4;i++)g.strokeRect(W*(.55+i*.1),feet-h*(.4+i*.14),W*.08,h*(.4+i*.14));
     }

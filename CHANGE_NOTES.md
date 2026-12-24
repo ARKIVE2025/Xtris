@@ -5222,3 +5222,16 @@ Not fixed until D.L. confirms.
   source identical to deployed v342). Phone verdicts for
   Wire Fu/Board 5 kept as separate pending items. Docs
   only, no code/version change; Locks #1/#2/#3 untouched.
+
+## v344 Developer firearms mechanic (Luna, 24 Dec 2026)
+- D.L. tested Modal: Luna correctly refused firearms under old rules,
+  but Developer access should allow them on a developer's own board.
+- RAG: new developer-firearms chunk says yes with guardrails; package
+  mechanics schema (bounded firearm data, both validators), Modal
+  MECHANICS controls + LOOP firing/ammo/reload, Admin preview tracers
+  + settings + AGENT UNHARMED. Core Boards 1-5/Locks untouched;
+  Agent unkillable, NPCs never targets, approval never auto-applies.
+- On Cliff to-do cleanup head (v343 + docs). Version js/version.js
+  v344 only; modal/package/admin queries v344. v287 held.
+- Tests v344-developer-firearms 26/26. Redeploy xtrixFreed +
+  xtrixOperator (never bare) for server/RAG halves. Phone pending.

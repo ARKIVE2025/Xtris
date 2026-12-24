@@ -417,6 +417,25 @@ const MODAL_OBJECTIVES=["escape","hack","rescue","survive","retrieve"];
 const MODAL_EXITS=["phone","door","elevator","roof-jump"];
 const MODAL_FRAGMENTS=["SHELL","LAYOUT","OBJECTIVE","EXIT"];
 const MODAL_STATUSES=["pending","approved","rejected","needs-changes","shipped"];
+const MODAL_MECHANIC_IDS=["firearm"];
+const MODAL_FIREARM_HOLDERS=["player","enforcer","both"];
+function modalMechanics(list){
+  if(!Array.isArray(list))return [];
+  const out=[],seen={};
+  for(const m of list){
+    if(!m||typeof m!=="object"||Array.isArray(m))continue;
+    if(!MODAL_MECHANIC_IDS.includes(m.id)||seen[m.id])continue;
+    seen[m.id]=1;
+    if(m.id==="firearm")out.push({id:"firearm",
+      holder:MODAL_FIREARM_HOLDERS.includes(m.holder)?m.holder:"player",
+      damage:modalNum(m.damage,1,40,12),
+      fireRateMs:modalNum(m.fireRateMs,150,1500,350),
+      magazine:modalNum(m.magazine,1,30,8),
+      reloadMs:modalNum(m.reloadMs,300,4000,1200),
+      range:modalNum(m.range,120,900,520),
+      projectileSpeed:modalNum(m.projectileSpeed,240,1400,720)});
+  }
+  return out.slice(0,4);}
 function modalUnsafe(v,depth){
   if(depth>8)return true;
   if(typeof v==="string")return /<\s*\/?\s*[a-z!]|javascript:|data:text\/html|https?:\/\//i.test(v);
@@ -450,6 +469,7 @@ function validateModalPackage(input){
       agent:b.agent!==false,
       props:Array.isArray(b.props)?b.props.map(modalSlug).filter(Boolean).slice(0,24):[],
       notes:clampStr(b.notes,600)},
+    mechanics:modalMechanics(input.mechanics),
     fragments:Array.isArray(input.fragments)?MODAL_FRAGMENTS.filter(f=>input.fragments.includes(f)):[],
     proof:{creatorCompleted:proof.creatorCompleted===true},
     rights:{original:rights.original===true,notes:clampStr(rights.notes,300)}};
@@ -460,6 +480,23 @@ function validateModalPackage(input){
   if(pkg.board.type!=="side-scroller"&&pkg.board.enforcers<1)return {error:"enforcers_required"};
   if(pkg.board.notes.length<12)return {error:"notes_required"};
   if(!pkg.rights.original)return {error:"rights_required"};
+  if(input.mechanics!==undefined&&!Array.isArray(input.mechanics))
+    return {error:"bad_mechanic"};
+  if(Array.isArray(input.mechanics)){
+    if(input.mechanics.length>4)return {error:"bad_mechanic"};
+    const seenMech={};
+    for(const m of input.mechanics){
+      if(!m||typeof m!=="object"||!MODAL_MECHANIC_IDS.includes(m.id)||seenMech[m.id])
+        return {error:"bad_mechanic"};
+      seenMech[m.id]=1;
+      if(m.id==="firearm"&&m.holder!==undefined&&
+         !MODAL_FIREARM_HOLDERS.includes(m.holder))
+        return {error:"bad_mechanic"};
+    }
+  }
+  const gun=pkg.mechanics.find(m=>m.id==="firearm");
+  if(gun&&(gun.holder==="enforcer"||gun.holder==="both")&&pkg.board.enforcers<1)
+    return {error:"enforcers_required"};
   if(!pkg.proof.creatorCompleted)return {error:"loop_proof_required"};
   return {value:pkg};}
 function modalSubmissionView(d,mine){

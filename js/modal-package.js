@@ -11,6 +11,34 @@
   var OBJECTIVES=['escape','hack','rescue','survive','retrieve'];
   var EXITS=['phone','door','elevator','roof-jump'];
   var FRAGMENTS=['SHELL','LAYOUT','OBJECTIVE','EXIT'];
+  /* v344 developer mechanics: Freed developers may add new mechanics
+     to THEIR boards as bounded data. Firearm first. Core Boards 1-5
+     and Locks #1/#2/#3 never change; the Agent can never be killed,
+     grabbed or structure-broken by a firearm; NPCs are never targets. */
+  var MECHANIC_IDS=['firearm'];
+  var FIREARM_HOLDERS=['player','enforcer','both'];
+  var FIREARM_DEFAULTS={id:'firearm',holder:'player',damage:12,fireRateMs:350,
+    magazine:8,reloadMs:1200,range:520,projectileSpeed:720};
+  function firearm(){return {id:'firearm',holder:FIREARM_DEFAULTS.holder,
+    damage:FIREARM_DEFAULTS.damage,fireRateMs:FIREARM_DEFAULTS.fireRateMs,
+    magazine:FIREARM_DEFAULTS.magazine,reloadMs:FIREARM_DEFAULTS.reloadMs,
+    range:FIREARM_DEFAULTS.range,projectileSpeed:FIREARM_DEFAULTS.projectileSpeed};}
+  function normMechanics(list){
+    if(!Array.isArray(list))return [];
+    var out=[],seen={};
+    list.forEach(function(m){
+      if(!m||typeof m!=='object'||Array.isArray(m))return;
+      if(MECHANIC_IDS.indexOf(m.id)<0||seen[m.id])return;
+      seen[m.id]=1;
+      if(m.id==='firearm')out.push({id:'firearm',
+        holder:FIREARM_HOLDERS.indexOf(m.holder)>=0?m.holder:'player',
+        damage:num(m.damage,1,40,12),fireRateMs:num(m.fireRateMs,150,1500,350),
+        magazine:num(m.magazine,1,30,8),reloadMs:num(m.reloadMs,300,4000,1200),
+        range:num(m.range,120,900,520),
+        projectileSpeed:num(m.projectileSpeed,240,1400,720)});
+    });
+    return out.slice(0,4);
+  }
   var INVITE={code:'MW9U6L',url:'https://muse.ai/join',
     text:'Check out Muse, your personal AI agent. Redeem my code in Settings within 48 hours of joining and we\'ll both get 1 billion Muse tokens.\n\nCode: MW9U6L\nhttps://muse.ai/join'};
   function str(v,max){return typeof v==='string'?v.trim().slice(0,max):'';}
@@ -30,6 +58,7 @@
       board:{type:'side-scroller',theme:'office',length:2600,floors:1,
         objective:'escape',exit:'phone',npcs:10,enforcers:0,agent:true,
         props:['desk','plant','terminal'],notes:'One clear route. Start left, exit right.'},
+      mechanics:[],
       fragments:FRAGMENTS.slice(),
       proof:{creatorCompleted:false},
       rights:{original:true,notes:'Original work. No copied art, music or text.'}};
@@ -52,6 +81,7 @@
         exit:EXITS.indexOf(b.exit)>=0?b.exit:'phone',
         npcs:num(b.npcs,0,40,10),enforcers:num(b.enforcers,0,24,0),
         agent:b.agent!==false,props:props,notes:str(b.notes,600)},
+      mechanics:normMechanics(p.mechanics),
       fragments:frags,
       proof:{creatorCompleted:proof.creatorCompleted===true},
       rights:{original:rights.original===true,notes:str(rights.notes,300)}};
@@ -73,6 +103,24 @@
     if(p.board.type!=='side-scroller'&&p.board.enforcers<1)errors.push('Fight/rooftop boards need at least 1 enforcer.');
     if(!p.board.notes||p.board.notes.length<12)errors.push('Board notes must explain the route (12+ characters).');
     if(!p.rights.original)errors.push('Confirm the work is original.');
+    if(input.mechanics!==undefined&&!Array.isArray(input.mechanics))
+      errors.push('mechanics must be a list.');
+    if(Array.isArray(input.mechanics)){
+      if(input.mechanics.length>4)errors.push('At most 4 mechanics per board.');
+      var seenMech={};
+      input.mechanics.forEach(function(m){
+        if(!m||typeof m!=='object'||MECHANIC_IDS.indexOf(m.id)<0)
+          errors.push('Unknown mechanic. Supported: firearm.');
+        else if(seenMech[m.id])errors.push('Duplicate mechanic: '+m.id+'.');
+        else seenMech[m.id]=1;
+        if(m&&m.id==='firearm'&&m.holder!==undefined&&
+           FIREARM_HOLDERS.indexOf(m.holder)<0)
+          errors.push('Firearm holder must be player, enforcer or both.');
+      });
+    }
+    var gun=p.mechanics.filter(function(m){return m.id==='firearm';})[0];
+    if(gun&&(gun.holder==='enforcer'||gun.holder==='both')&&p.board.enforcers<1)
+      errors.push('Enforcer firearms need at least 1 enforcer on the board.');
     return {ok:errors.length===0,errors:errors,package:p};
   }
   function parse(text){
@@ -82,5 +130,6 @@
   }
   g.XtrixModalPackage={SCHEMA:SCHEMA,VERSION:VERSION,MAX_BYTES:MAX_BYTES,
     TYPES:TYPES,THEMES:THEMES,OBJECTIVES:OBJECTIVES,EXITS:EXITS,FRAGMENTS:FRAGMENTS,
+    MECHANIC_IDS:MECHANIC_IDS,FIREARM_HOLDERS:FIREARM_HOLDERS,firearm:firearm,
     INVITE:INVITE,sample:sample,normalize:normalize,validate:validate,parse:parse};
 })(typeof self!=='undefined'?self:this);

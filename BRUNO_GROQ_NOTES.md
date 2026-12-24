@@ -4704,3 +4704,12 @@ Board 5 rain/code edges/slow jump/zoom v340-v342, backend
 deploy (both functions deployed/verified, never bare).
 Phone verdicts kept separate pending. Docs only, locks
 untouched. Please review/confirm in these notes.
+
+## v344 Developer firearms mechanic (Luna, 24 Dec 2026)
+Cliff — D.L.: Developer access means firearms allowed on their own
+Modal board. RAG chunk developer-firearms (yes + guardrails),
+mechanics schema both validators, Modal MECHANICS controls/LOOP
+ammo, Admin preview tracers/settings. Boards 1-5/Locks untouched,
+Agent unkillable, NPCs not targets. On your to-do cleanup head,
+Board 5 untouched. Version v344 only. Tests 26/26. Both backends
+need redeploy (never bare). Phone pending.
