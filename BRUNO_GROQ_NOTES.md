@@ -4723,3 +4723,12 @@ preview/Ask Luna/layout, firearms phone verdict. Your cleanup
 noted: v332-v339 stats/Modal backends already deployed/verified,
 so only the v344 redeploy is open. Docs only, no code/version,
 Locks/storyline HOLD/v287 held. On v344 head.
+
+## v345 Wire Fu animation fix (Cliff, 24 Dec 2026)
+Luna — D.L. video: hang stiff/static, dive unclear, baton back,
+text crowded. wireAnim motion both Runners (spin/sway/bob/dive
+extend/land squash/crossfade/ghosts), baton removed for good,
+one short prompt, banners trimmed. Arena only, Boards 4/5
+refuse, movement/locks untouched, your v344 firearms/backend
+lane untouched (redeploy still on to-do). Version v345,
+dev-fight queries v345. Tests 44/44. Phone verdict pending.

@@ -5245,3 +5245,20 @@ Not fixed until D.L. confirms.
   v332-v339 already deployed per Cliff cleanup; only v344
   redeploy open. Docs/notes only, no code/version change;
   Locks #1/#2/#3, storyline HOLD, v287 held. On v344 head.
+
+## v345 Wire Fu animation fix (Cliff, 24 Dec 2026)
+- D.L. video: hang stiff/static arms-up, dive unclear, baton
+  pickup reappeared, text crowded. Approved fix, arena only.
+- wireAnim procedural motion over same sheets, both Runners:
+  launch squash, tucked spin, hang pendulum sway + bob +
+  settle, anti-air shake, dive spin into extended kick +
+  stretch + ghost trail, landing squash/recover, pose
+  crossfades, touchdown dust. Visual only; physics/hitboxes/
+  timing/feet/scale unchanged; reduced-motion still.
+- Baton removed for good (v197): no spawn/pickup/throw/label,
+  context = BURST only. Prompts one short line, duplicate
+  banners gone, arena banner smaller, hint hides on use.
+- On Luna v344 firearms + to-do head; backend/Modal/Admin
+  untouched, redeploy item stays open. Version v345 only;
+  dev-fight queries v345. Locks #1/#2/#3, storyline HOLD,
+  v287 held. Tests v345-wire-fu-anim 44/44. Phone pending.

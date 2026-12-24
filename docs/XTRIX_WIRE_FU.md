@@ -87,3 +87,33 @@ Runners, punch-no-dive, facing target, no-target, close dive,
 cycle, wall rebound, anti-air, recharge, Board 4 refuse).
 Phone verdict pending: one-try clarity of the step prompt,
 KICK dive timing, hang feel, select speed.
+
+## v345 animation fix (Cliff, 24 Dec 2026)
+
+D.L. video: hang pose stiff/static arms-up, dive/kick unclear,
+baton pickup reappeared, text crowded over the fight. Approved
+animation fix. Arena only, Boards 4/5 refuse, movement/locks
+untouched, physics/hitboxes/timing/feet/scale unchanged.
+
+- Procedural motion over the same D.L. sheets, both Runners
+  (`wireAnim` in js/dev-fight.js): launch squash -> tucked spin
+  -> hang pendulum sway + bob + entry settle wobble, shake as
+  anti-air closes -> dive spin into extended kick with stretch
+  and ghost trail -> landing squash/spring recover. Pose
+  crossfades hide the cuts; rotation around body centre in the
+  air, feet anchor on landing; reduced-motion draws still.
+  Touchdown dust burst + thump.
+- Baton removed for good (D.L. v197): no props spawn, no
+  pickup/throw/label, context button is BURST only, grab never
+  picks anything up, punch gets no weapon bonus.
+- One short prompt at a time (READY / FLIP… KICK = DIVE /
+  ◀▶ SELECT · KICK = DIVE / ANTI-AIR — KICK NOW! / RECHARGE
+  x.xs); duplicate banners over the fight removed, arena
+  banner smaller/higher, hint shorter and hides on Wire Fu
+  use, bracket/charge labels trimmed (gold bracket + red zone
+  read alone; DMG stays on KICK button + charge bar).
+
+Tests tests/v345-wire-fu-anim.test.js 44/44 (both Runners
+spin/sway/bob/dive/land, baton gone every verb, concise
+prompts, rebound, Board 4 refuse). Phone verdict pending:
+hang sway, dive read, landing, text clear of the fight.

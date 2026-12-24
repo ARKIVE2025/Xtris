@@ -79,7 +79,7 @@
    into our canvas engine. HIGH/LOW/GRAB tells, true dash
    avoid distinct from parry, directional/held combo routes
    with input buffer/cancels, blocker/grabber/rusher/armor
-   variants, baton prop pickup/throw, wall splat + ground
+   variants, wall splat + ground
    bounce, focus partial spend, Runner structure UI/recovery,
    tutorial steps, grab vs takedown split. Existing poses /
    procedural only - no new art. Buttons unchanged. */
@@ -692,11 +692,9 @@
         wireKicks:0,wireCounters:0},
       arenaCombat:!opts.board4&&!opts.rooftop,hitstopT:0,
       stateLog:[],tutorialStep:0,
-      props:(!opts.board4&&!opts.rooftop)?[
-        {id:'baton1',kind:'baton',x:430,y:464,state:'ground',
-         vx:0,vz:0,z:0,hitIds:{}},
-        {id:'baton2',kind:'baton',x:850,y:404,state:'ground',
-         vx:0,vz:0,z:0,hitIds:{}}]:[],
+      /* v345: baton removed for good (D.L. v197, reappeared in
+         arena video) - no props spawn, no pickup/throw/label. */
+      props:[],
       player:{x:640,y:438,z:0,vx:0,vz:0,face:1,hp:100,maxHp:100,
         mode:'free',t:0,attack:null,buffer:null,combo:0,comboT:0,
         heldId:null,holdT:0,invuln:0,blocking:false,blockT:0,
@@ -710,7 +708,7 @@
         wireTargetId:null,wireStartX:0,wireStartY:0,wireLandX:0,
         wireLandY:0,wireHangUsed:false,
         wireCounterT:0,wireCrossed:false,wireWallPrompt:false,wireLandT:0,
-        wireSelectLatch:0,wireAntiAirId:null,wireChargeT:0,
+        wireSelectLatch:0,wireAntiAirId:null,wireChargeT:0,wireDiveT:0,
         armCatchId:null,armCatchT:0,armCatchPerfect:false,
         armCounter:null,armCounterT:0,counterBuffer:null,
         counterBufferT:0,
@@ -1238,7 +1236,7 @@
     p.wireLandY=p.y<420?468:372;p.y=p.wireLandY;
     p.vx=p.wireDir*WIRE_FU.speed;p.vz=Math.max(p.vz,455);
     p.invuln=Math.max(p.invuln,.5);S.flowStats.wireWalls++;
-    S.banner='WALL REBOUND — KICK TO DIVE';S.bannerT=.95;
+    S.banner='WALL REBOUND — KICK!';S.bannerT=.8;
     ev(S,'wireWall',p.x,p.y,{dir:p.wireDir});updatePoses(S);
     return true;
   }
@@ -1250,13 +1248,13 @@
       /* hanging: the button cycles the selected enforcer */
       if(p.wirePhase==='hang'){
         if(cycleWireTarget(S,1))
-          return flowBanner(S,'TARGET SELECTED — KICK TO DIVE');
-        return flowBanner(S,'NO TARGET IN RANGE — KICK OR LAND');
+          return flowBanner(S,'KICK = DIVE');
+        return flowBanner(S,'NO TARGET — KICK TO LAND');
       }
       var wallDist=p.wireDir>0?ARENA.maxX-p.x:p.x-ARENA.minX;
       if(wallDist<=WIRE_FU.wallWindow)
         return wireWallRebound(S,true);
-      return flowBanner(S,'WIRE FU — KICK AT THE TOP');
+      return flowBanner(S,'KICK AT THE TOP');
     }
     if(p.mode!=='free'||p.blocking)return flowBanner(S,
       p.blocking?'RELEASE BLOCK TO WIRE FU':'FINISH YOUR MOVE FIRST');
@@ -1277,10 +1275,8 @@
     p.vx=dir*clamp(Math.abs(pv.landX-p.x)/.60,300,460);
     p.invuln=Math.max(p.invuln,.62);
     p.combo=0;p.comboT=0;S.flowStats.wireFlips++;
-    S.banner=pv.targetId!=null?
-      'WIRE FU — HANG, SELECT, KICK':
-      'WIRE FU — NO TARGET IN RANGE';
-    S.bannerT=.95;
+    S.banner=pv.targetId!=null?'':'NO TARGET IN RANGE';
+    S.bannerT=pv.targetId!=null?0:.8;
     ev(S,'wireFu',p.x,p.y,{dir:dir,targetId:pv.targetId});
     updatePoses(S);
     return true;
@@ -1302,7 +1298,7 @@
     move.knockdown=ch.knockdown;
     move.knockback=ch.knockdown?460:350;move.heavy=true;
     move.wireCounter=counter;
-    p.wirePhase='dive';p.wireDir=p.face;
+    p.wirePhase='dive';p.wireDir=p.face;p.wireDiveT=0;
     /* dive AT the selected enforcer, not straight ahead */
     /* v338: close target = short dive onto him. The old forced
        300px/s minimum overshot a man already under the hang. */
@@ -1313,9 +1309,9 @@
     p.vz=Math.min(p.vz,-260);
     p.invuln=Math.max(p.invuln,.35);S.flowStats.wireKicks++;
     if(counter){S.flowStats.wireCounters++;p.wireCounterT=0;
-      S.banner='REBOUND KICK — '+move.dmg+' DMG';S.bannerT=.9;}
-    else{S.banner='WIRE FU — '+move.dmg+' DMG'+
-      (ch.knockdown?' · KNOCKDOWN':'');S.bannerT=.8;}
+      S.banner='REBOUND KICK!';S.bannerT=.7;}
+    else{S.banner=ch.knockdown?'KNOCKDOWN!':'';
+      S.bannerT=ch.knockdown?.7:0;}
     ev(S,'wireKick',p.x,p.y,{dir:p.face,heavy:counter});
     return startAttack(S,move);
   }
@@ -1545,57 +1541,12 @@
     else if(name==='kick'&&opts.dir===-1){m.name='sweep';
       m.pose='kick';m.dur=.46;m.hitAt=.14;m.hitEnd=.28;m.cancelAt=.46;
       m.dmg=12;m.range=104;m.knockdown=true;S.flowStats.routes++;}
-    if(p.weapon&&name==='punch'){
-      m.range+=ARENA_COMBAT.weaponRange;m.dmg+=ARENA_COMBAT.weaponDmg;
-      m.weapon=true;}
     return arenaMove(m);
   }
-  function nearProp(S){
-    if(!arenaOnly(S))return null;var p=S.player,best=null;
-    (S.props||[]).forEach(function(pr){
-      if(pr.state!=='ground')return;
-      if(Math.abs(pr.x-p.x)<=70&&Math.abs(pr.y-p.y)<=42)best=pr;});
-    return best;
-  }
-  function pickupWeapon(S){
-    var pr=nearProp(S),p=S.player;
-    if(!pr)return flowBanner(S,'NO PROP IN REACH — GRAB AN ENFORCER');
-    pr.state='held';p.weapon={kind:pr.kind,id:pr.id,
-      durability:ARENA_COMBAT.weaponDurability};
-    S.banner='BATON — PUNCH REACHES FURTHER · GRAB THROWS IT';
-    S.bannerT=1.2;ev(S,'pickup',p.x,p.y-120);
-    updatePoses(S);return true;
-  }
-  function throwWeapon(S){
-    var p=S.player;if(!p.weapon)return false;
-    var pr=null;(S.props||[]).forEach(function(x){
-      if(x.id===p.weapon.id)pr=x;});
-    if(!pr){p.weapon=null;return false;}
-    pr.state='thrown';pr.x=p.x+p.face*40;pr.y=p.y;pr.z=90;
-    pr.vx=p.face*620;pr.vz=120;pr.hitIds={};
-    p.weapon=null;p.mode='throw';p.t=.30;
-    S.flowStats.weaponThrows++;
-    S.banner='BATON THROWN';S.bannerT=.8;
-    ev(S,'weaponThrow',pr.x,pr.y-100,{dir:p.face,heavy:true});
-    updatePoses(S);return true;
-  }
-  function updateProps(S,dt){
-    if(!arenaOnly(S))return;
-    (S.props||[]).forEach(function(pr){
-      if(pr.state!=='thrown')return;
-      pr.x+=pr.vx*dt;pr.z+=pr.vz*dt;pr.vz-=GRAV*dt;
-      S.enemies.forEach(function(e){
-        if(pr.hitIds[e.id]||!vulnerable(e))return;
-        if(Math.abs(e.x-pr.x)<46&&Math.abs(e.y-pr.y)<=36){
-          pr.hitIds[e.id]=true;
-          hurtEnemy(S,e,13,{dir:pr.vx<0?-1:1,knockback:320,
-            knockdown:true,byPlayer:true,heavy:true,structure:34,
-            attack:'kick'});}});
-      if(pr.z<=0||pr.x<=ARENA.minX||pr.x>=ARENA.maxX){
-        pr.state='ground';pr.z=0;pr.vx=0;
-        pr.x=clamp(pr.x,ARENA.minX+20,ARENA.maxX-20);}
-    });
-  }
+  function nearProp(S){return null;} /* v345 baton removed */
+  function pickupWeapon(S){return false;}
+  function throwWeapon(S){return false;}
+  function updateProps(S,dt){}
   function simAllowed(S){
     return canUse()||(S&&((S.rooftop&&rooftopUnlocked())||
       (S.board4&&board4Unlocked())));
@@ -1667,7 +1618,7 @@
           /* v338: KICK is the dive verb, exactly as prompted.
              PUNCH used to dive too, undocumented. */
           if(name!=='kick')return flowBanner(S,
-            'KICK = DIVE — TAP KICK');
+            'KICK = DIVE');
           return startWireKick(S);}
         p.vx=p.face*305; /* commit to the jump kick */
         return startAttack(S,arenaOnly(S)?arenaMove(JUMPKICK):JUMPKICK);
@@ -1762,9 +1713,6 @@
         if(d<bestD){bestD=d;best=e;}
       });
       if(!best){
-        if(arenaOnly(S)&&nearProp(S)&&!p.weapon)
-          return pickupWeapon(S);
-        if(arenaOnly(S)&&p.weapon)return throwWeapon(S);
         if(arenaOnly(S))return flowBanner(S,
           'GRAB NEEDS THEM CLOSE + SAME LANE — OR A PROP AT YOUR FEET');
         return false;}
@@ -1817,16 +1765,6 @@
       if(dx<(p.wireFu?-70:10)||dx>a.range||
          Math.abs(e.y-p.y)>a.lane)return;
       a.hitIds[e.id]=true;
-      if(arenaOnly(S)&&a.weapon&&p.weapon){
-        S.flowStats.weaponHits++;
-        if(--p.weapon.durability<=0){
-          (S.props||[]).forEach(function(pr){
-            if(pr.id===p.weapon.id){pr.state='ground';
-              pr.x=clamp(e.x+p.face*60,ARENA.minX,ARENA.maxX);
-              pr.y=e.y;}});
-          p.weapon=null;S.banner='BATON DOWN — GRAB IT AGAIN';
-          S.bannerT=.9;ev(S,'weaponDrop',e.x,e.y-100);
-        }}
       var isJuggle=!a.downPummel&&e.z>20;
       p.lastHitId=e.id;
       hurtEnemy(S,e,a.dmg,{dir:p.wireFu?(e.x>=p.x?1:-1):p.face,
@@ -1997,13 +1935,14 @@
       else if(mx&&!p.wireFu){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;p.vx=mx*245;}
       if(p.wireFu){
         p.wireT+=dt;
+        if(p.wirePhase==='dive')p.wireDiveT=(p.wireDiveT||0)+dt;
         var wt=p.wireTargetId!=null?enemyById(S,p.wireTargetId):null;
         if(wt&&!p.wireCrossed&&
            (p.x-wt.x)*p.wireDir>=0&&Math.abs(p.y-wt.y)<=62){
           p.wireCrossed=true;
           if(wt.mode==='windup'||wt.mode==='attack'){
             p.wireCounterT=WIRE_FU.counterWindow;
-            S.banner='REBOUND — KICK NOW';S.bannerT=1.0;
+            S.banner='REBOUND — KICK!';S.bannerT=.8;
             ev(S,'wireCounter',p.x,p.y,{dir:p.wireDir,heavy:true});
           }
         }
@@ -2015,11 +1954,8 @@
           if(p.wireTargetId==null||!enemyById(S,p.wireTargetId)){
             var c0=wireCandidates(S)[0];
             p.wireTargetId=c0?c0.id:null;}
-          S.banner=p.wireCounterT>0?'REBOUND — SELECT + KICK':
-            p.wireTargetId!=null?
-            'HANGING — ◀▶ SELECT · KICK = DIVE':
-            'HANGING — NO TARGET · KICK TO LAND';
-          S.bannerT=1.1;ev(S,'wireHang',p.x,p.y,{dir:p.wireDir});
+          S.banner=p.wireCounterT>0?'REBOUND — KICK!':'';
+          S.bannerT=p.wireCounterT>0?.8:0;ev(S,'wireHang',p.x,p.y,{dir:p.wireDir});
         }
         if(p.wirePhase==='hang'){
           /* suspended: no rig holds him, gravity waits */
@@ -2748,7 +2684,7 @@
     FLOW_POSE_SCALE:FLOW_POSE_SCALE,flowPoseScale:flowPoseScale,
     wirePreview:wirePreview,wireCandidates:wireCandidates,
     wireCharge:wireCharge,wireRechargeLeft:wireRechargeLeft,
-    wirePrompt:wirePrompt,RAIN_FX:RAIN_FX,
+    wirePrompt:wirePrompt,wireAnim:wireAnim,wirePoseFor:wirePoseFor,RAIN_FX:RAIN_FX,
     rainFreezeTarget:rainFreezeTarget,rainStep:rainStep,edgeCode:edgeCode,
     JUMP_FX:JUMP_FX,roofJumpFx:roofJumpFx,
     cycleWireTarget:cycleWireTarget,
@@ -2968,11 +2904,11 @@
       'Clear the wave \u2192 run \u2192 JUMP the gap. Final gap: the phone.':
       board4?
       'Hold HACK in the green zone \u00b7 knockdowns +1s \u00b7 SCRAMBLE breaks their lock \u00b7 timer out: reach the phone':
-      'WIRE FU: TAP WIRE FU \u2192 HANG \u2192 stick \u2190\u2192 select \u2192 KICK dive \u00b7 longer hang = harder, anti-air at 1s');
+      'WIRE FU \u2192 HANG \u2192 \u25c0\u25b6 SELECT \u2192 KICK DIVE');
     var hintX=btn('df-hint-x','\u2715','Dismiss instructions');
     hintX.addEventListener('click',function(){hint.classList.add('hidden');});
     hint.appendChild(hintText);hint.appendChild(hintX);
-    setTimeout(function(){hint.classList.add('hidden');},7000);
+    setTimeout(function(){hint.classList.add('hidden');},4000);
     wrap.appendChild(hint);
     /* v256 Operator HUD (Luna portrait): Board 4/5 beats are
        text-only; voice stays elevator + ship. */
@@ -3070,7 +3006,7 @@
        Board 5 traversal keeps JUMP only. */
     /* v314 Option A Xbox-parity diamond (D.L. pick): KICK top (Y),
        PUNCH left (X), GRAB->TAKEDOWN right (B), context bottom (A):
-       HACK Board 4 / JUMP Board 5 / BURST-baton arena. BLOCK +
+       HACK Board 4 / JUMP Board 5 / BURST arena. BLOCK +
        SCRAMBLE/WIRE FU fixed shoulder pills (LB/RB mirror);
        TAP TO FIGHT small arena pill, AUTO only. Diamond positions
        remappable in Settings BUTTON MAP — FIGHTING (swap-only);
@@ -3133,7 +3069,7 @@
     U.structureBar=structureBar;U.structureEl=structure;U.zoomT=0;U.jumpZoom=1;
     U.wireBar=wireBar;U.wireEl=wire;U.wireBtn=wireBtn;
     U.wireLabel=wireLabel;
-    U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
+    U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;U.hint=hint;
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;U.endNextBtn=endNextBtn;
     U.burstBtn=(board4||rooftop)?null:contextBtn;
     U.flowBtn=(board4||rooftop)?null:autoBtn;U.tapBtn=(board4||rooftop)?null:tapBtn;
@@ -3437,13 +3373,7 @@
     }
     else if(!rooftop)bindTap(contextBtn,function(){
       var pp=U.S.player;
-      var near=(U.S.props||[]).some(function(pr){
-        return pr.state==='ground'&&Math.abs(pr.x-pp.x)<=70&&
-          Math.abs(pr.y-pp.y)<=42;});
-      if(near&&!pp.weapon)doAction('grab');
-      else if(pp.weapon&&pp.focus<ARENA_COMBAT.focusSpend)
-        doAction('grab');
-      else doAction('burst');
+      doAction('burst'); /* v345: no baton pickup/throw */
       paintHud(U);});
     function flashBtn(b){
       b.classList.add('tap-flash');
@@ -3696,9 +3626,17 @@
             vx:(Math.random()-.5)*220+dir*60,
             vy:-220-Math.random()*180,t:.42,color:'#9dffbe'});
         }
+      }else if(e.type==='wireLand'){
+        /* v345 touchdown: dust burst along the floor + thump */
+        U.shake=Math.max(U.shake,4);
+        for(var li=0;li<14;li++){
+          var la=li/14*Math.PI*2;
+          U.sparks.push({x:e.x,y:e.y-4,
+            vx:Math.cos(la)*(90+Math.random()*130),
+            vy:-Math.abs(Math.sin(la))*46,t:.38,
+            color:li%2?'#37e0ff':'#9dffbe'});}
       }else if(e.type==='wireFu'||e.type==='wireHang'||
-          e.type==='wireWall'||e.type==='wireCounter'||
-          e.type==='wireLand'){
+          e.type==='wireWall'||e.type==='wireCounter'){
         spawnHitSparks(U,e,dir,e.type==='wireCounter'?14:7,
           e.type==='wireCounter'?'#ffd24a':'#37e0ff');
       }else if(e.type==='burst'){
@@ -3730,17 +3668,17 @@
      so hang/select/dive had to be remembered, not read. */
   function wirePrompt(S){
     var p=S.player;
+    /* v345: one short prompt; dmg lives on KICK button + charge
+       bar, banners no longer stack over the fight (D.L. video). */
     if(p.wirePhase==='hang')return p.wireTargetId!=null?
-      'HANGING — ◀▶ SELECT · KICK = DIVE '+
-        wireCharge(p.wireT).dmg+' DMG'+
-        (p.wireT>=WIRE_FU.antiAirAt?' · ANTI-AIR — DIVE NOW!':
-         ' · ANTI-AIR AT 1s'):
-      'HANGING — NO TARGET · KICK TO LAND';
-    if(p.wirePhase==='vault')return 'FLIPPING — HANG AT THE TOP · KICK NOW = 18 DMG';
-    if(p.wirePhase==='rebound')return 'WALL REBOUND — KICK = DIVE';
+      (p.wireT>=WIRE_FU.antiAirAt?'ANTI-AIR — KICK NOW!':
+       '◀▶ SELECT · KICK = DIVE'):
+      'NO TARGET · KICK TO LAND';
+    if(p.wirePhase==='vault')return 'FLIP… KICK = DIVE';
+    if(p.wirePhase==='rebound')return 'WALL REBOUND — KICK!';
     if(p.wirePhase==='dive')return 'WIRE FU DIVE';
-    if(p.wireStamina>=WIRE_FU.cost)return 'WIRE FU READY — TAP WIRE FU: FLIP + HANG';
-    return 'WIRE FU RECHARGING '+wireRechargeLeft(p).toFixed(1)+'s — FIGHT TO STAY SAFE';
+    if(p.wireStamina>=WIRE_FU.cost)return 'WIRE FU READY';
+    return 'RECHARGE '+wireRechargeLeft(p).toFixed(1)+'s';
   }
   function paintHud(U){
     var S=U.S,p=S.player;
@@ -3842,14 +3780,9 @@
           !!(S.board4&&S.board4.decoys<=0));}
     }
     if(U.arena&&U.contextBtn){
-      var nearProp=(S.props||[]).some(function(pr){
-        return pr.state==='ground'&&Math.abs(pr.x-p.x)<=70&&
-          Math.abs(pr.y-p.y)<=42;});
       var ctxReady=p.focus>=ARENA_COMBAT.focusSpend;
-      U.contextBtn.style.display=(ctxReady||nearProp||p.weapon)?'':'none';
-      U.contextBtn.textContent=nearProp&&!p.weapon?'PICK UP BATON':
-        p.weapon&&!ctxReady?'THROW BATON':'BURST! ('+
-          Math.floor(p.focus)+')';
+      U.contextBtn.style.display=ctxReady?'':'none';
+      U.contextBtn.textContent='BURST! ('+Math.floor(p.focus)+')';
       U.contextBtn.classList.toggle('ready',true);
     }
     if(U.grabBtn){ /* v193 all boards */
@@ -3875,6 +3808,7 @@
       U.roofFightBtns.forEach(function(b){b.style.display=trav?'none':'';});
       if(U.jumpBtn)U.jumpBtn.style.display='';
     }
+    if(U.hint&&p.wireFu)U.hint.classList.add('hidden');
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':
       U.arena?wirePrompt(S):'';
@@ -4269,11 +4203,8 @@
   function animPose(S,o,isPlayer){
     var a={x:0,rot:0,scaleY:1};
     if(isPlayer&&o.wireFu&&!o.attack){
-      if(o.wirePhase==='hang'){a.rot=-.34;a.scaleY=.98;return a;}
-      if(o.wirePhase==='rebound'){a.rot=.42;return a;}
-      var wp=clamp((o.x-o.wireStartX)/
-        Math.max(1,o.wireLandX-o.wireStartX),0,1);
-      a.rot=-.62+wp*1.05;a.scaleY=.97;return a;
+      var wa2=wireAnim(S,o); /* v345 same motion on fallback art */
+      a.rot=wa2.rot/(o.face||1);a.scaleY=wa2.scaleY;return a;
     }
     if(isPlayer&&o.attack&&(o.mode==='attack'||o.mode==='air')){
       var at=o.attack,t=at.t||0;
@@ -4346,6 +4277,66 @@
     }
     if(o.wireLandT>0&&o.mode==='free')return 'land';
     return null;
+  }
+  /* v345 Wire Fu animation (D.L. video Dec 24): single poses
+     read stiff/static - arms-up hang froze, dive unclear.
+     Procedural motion over the same D.L. sheets, both Runners:
+     launch squash -> tucked spin -> hang pendulum sway + bob +
+     settle wobble -> dive spin into extended kick, stretch and
+     ghost trail -> landing squash/recover. Pose crossfades hide
+     the cuts. Visual only: physics, hitboxes, timing, feet
+     anchor and scale unchanged; reduced-motion draws still. */
+  function wireAnim(S,o){
+    var a={rot:0,bob:0,scaleX:1,scaleY:1,blend:null,blendA:0,
+      ghost:0};
+    if(!arenaOnly(S))return a;
+    var f=o.face||1,t=o.wireT||0;
+    function ease(x){x=clamp(x,0,1);return x*x*(3-2*x);}
+    if(o.wireFu&&o.wirePhase==='vault'){
+      var vp=ease(t/.30);
+      a.rot=f*(-.18+vp*5.55); /* tucked spin, ends leaned back */
+      a.scaleY=1-.10*Math.sin(Math.min(1,t/.12)*Math.PI)+
+        .06*vp;a.scaleX=2-a.scaleY>1.12?1.12:2-a.scaleY;
+      a.ghost=vp>.25?2:0;
+      if(t<.14){a.blend='launch';a.blendA=1-t/.14;}
+      else if(t>.20){a.blend='hang';a.blendA=(t-.20)/.10;}
+    }else if(o.wireFu&&o.wirePhase==='hang'){
+      /* pendulum sway + breathing bob + entry settle; sway
+         tightens into a shake as anti-air closes in */
+      var danger=clamp((t-.75)/.45,0,1);
+      a.rot=f*(-.16+Math.sin(t*2.7)*(.19-.07*danger)+
+        Math.sin(t*9.5)*.16*Math.exp(-t*3.6)+
+        Math.sin(t*26)*.035*danger);
+      a.bob=Math.sin(t*3.4)*9-3+Math.sin(t*7)*1.6;
+      a.scaleY=1+Math.sin(t*3.4+1.2)*.022;
+      a.scaleX=1-Math.sin(t*3.4+1.2)*.014;
+      if(t<.18){a.blend='flip';a.blendA=(1-t/.18)*.85;}
+    }else if(o.wireFu&&o.wirePhase==='dive'){
+      var dt2=o.wireDiveT||0,dp=ease(dt2/.34);
+      /* spin out of the hang, then lock into the extended kick
+         angled down at the target; stretch sells the speed */
+      a.rot=f*(Math.sin(Math.min(1,dt2/.20)*Math.PI)*-.85+
+        dp*.42);
+      a.scaleX=1+.10*dp;a.scaleY=1-.07*dp;
+      a.ghost=3;
+      if(dt2<.13){a.blend='hang';a.blendA=(1-dt2/.13)*.9;}
+    }else if(o.wireFu&&o.wirePhase==='rebound'){
+      var rp=ease(t/.38);
+      a.rot=f*(.38-rp*.85);a.scaleX=1+.07*Math.sin(rp*Math.PI);
+      a.scaleY=1-.05*Math.sin(rp*Math.PI);a.ghost=2;
+      if(t<.15){a.blend='flip';a.blendA=(1-t/.15)*.8;}
+    }else if(o.wireFu){ /* fall after full hang */
+      a.rot=f*(.25+Math.min(.8,t*.9));a.ghost=2;
+      a.scaleY=1.04;a.scaleX=.97;
+    }else if(o.wireLandT>0&&o.mode==='free'){
+      /* touchdown squash then spring back to standing */
+      var lp=1-clamp(o.wireLandT/.45,0,1);
+      var sq=Math.sin(Math.min(1,lp*1.15)*Math.PI);
+      a.scaleY=1-.20*sq*(1-lp*.55);a.scaleX=1+.13*sq*(1-lp*.55);
+      a.rot=f*.05*sq;
+    }
+    a.blendA=clamp(a.blendA,0,1);
+    return a;
   }
   function klingFor(S,o,isPlayer){
     if(!root.XtrixKling)return null;
@@ -4539,15 +4530,13 @@
          p.wireStamina>=WIRE_FU.cost){
         var pv0=wirePreview(S,p.face);
         wireCandidates(S).forEach(function(e){
-          bracket(e,pv0&&e.id===pv0.targetId,
-            pv0&&e.id===pv0.targetId?'WIRE FU TARGET':null);});
+          bracket(e,pv0&&e.id===pv0.targetId,null);});
       }
       return;
     }
     if(p.wirePhase==='hang'||p.wirePhase==='vault'){
       wireCandidates(S).forEach(function(e){
-        bracket(e,e.id===p.wireTargetId,
-          e.id===p.wireTargetId?'TARGET':null);});
+        bracket(e,e.id===p.wireTargetId,null);});
     }
     if(p.wirePhase==='hang'){
       var ch=wireCharge(p.wireT);
@@ -4565,10 +4554,6 @@
         110*(1-WIRE_FU.antiAirAt/WIRE_FU.hang),12);
       g.fillStyle='#fff';
       g.fillRect(bx+110*WIRE_FU.knockdownAt/WIRE_FU.hang-1,by-3,2,18);
-      g.font='700 11px Rajdhani,system-ui,sans-serif';
-      g.textAlign='center';g.fillStyle='#ff9a8a';
-      g.fillText('ANTI-AIR',bx+110*(WIRE_FU.antiAirAt/WIRE_FU.hang+
-        (1-WIRE_FU.antiAirAt/WIRE_FU.hang)/2),by+24);
       g.font='700 16px Rajdhani,system-ui,sans-serif';
       g.textAlign='center';g.fillStyle='#ffe9a8';
       g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=6;
@@ -4645,24 +4630,30 @@
     if(isPlayer&&root.XtrixWireFuArt){
       var wpose=wirePoseFor(S,o);
       if(wpose){
-        /* v338: single poses per phase read frozen; small tilt/
-           sway sells flip, hang and dive. Airborne only, feet
-           anchor unchanged, reduced-motion stays still. */
-        var wrot=0;
-        if(!U.reduced&&o.z>0){
-          if(o.wirePhase==='hang')
-            wrot=Math.sin(S.time*3.2)*.05*o.face;
-          else if(o.wirePhase==='dive')wrot=.16*o.face;
-          else if(o.wirePhase==='rebound')wrot=-.12*o.face;
-          else if(o.wireFu)wrot=
-            (clamp(Math.abs(o.x-o.wireStartX)/
-              Math.max(1,Math.abs(o.wireLandX-o.wireStartX)),0,1)
-              -.5)*.5*o.face;}
-        g.save();g.translate(o.x,vy-o.z);g.rotate(wrot);
-        var wdrew=root.XtrixWireFuArt.drawPose(g,
-          S.artRunner==='runnerF'?'female':'male',wpose,
-          0,0,h,o.face);
-        g.restore();
+        /* v345: full procedural Wire Fu motion (wireAnim) -
+           spin/sway/bob/stretch/crossfade/ghost trail over the
+           same sheets. Rotation is around body centre in the
+           air, feet anchor on landing; reduced-motion still. */
+        var wa=U.reduced?{rot:0,bob:0,scaleX:1,scaleY:1,
+          blend:null,blendA:0,ghost:0}:wireAnim(S,o);
+        var wsex=S.artRunner==='runnerF'?'female':'male';
+        var drawWire=function(pose,alpha,ox,oy){
+          g.save();g.globalAlpha=alpha;
+          g.translate(o.x+ox,vy-o.z+wa.bob+oy);
+          if(o.z>0){g.translate(0,-h*.48);g.rotate(wa.rot);
+            g.scale(wa.scaleX,wa.scaleY);g.translate(0,h*.48);}
+          else g.scale(wa.scaleX,wa.scaleY);
+          var ok=root.XtrixWireFuArt.drawPose(g,wsex,pose,
+            0,0,h,o.face);
+          g.restore();return ok;};
+        var wdrew=false;
+        if(wa.ghost&&o.z>0){
+          for(var gi=wa.ghost;gi>=1;gi--)
+            drawWire(wpose,.10/gi,-o.vx*.028*gi,
+              Math.max(-26,-o.vz*.02*gi));}
+        if(wa.blend&&wa.blendA>0)
+          drawWire(wa.blend,wa.blendA,0,0);
+        wdrew=drawWire(wpose,1-(wa.blend?wa.blendA*.55:0),0,0);
         if(wdrew){g.restore();return;}}
     }
     var kf=klingFor(S,o,isPlayer);
@@ -5308,22 +5299,6 @@
           g.fillStyle='rgba(70,255,122,.06)';
           g.fillRect(px+fx+40,60,150,ARENA.horizon-60);}
         g.restore();}}
-    if(S.arenaCombat)(S.props||[]).forEach(function(pr){
-      if(pr.state==='held')return;
-      g.save();
-      g.fillStyle='rgba(0,0,0,.5)';
-      g.beginPath();g.ellipse(pr.x,pr.y+4,30,7,0,0,7);g.fill();
-      g.translate(pr.x,pr.y-(pr.z||0)-8);
-      g.rotate(pr.state==='thrown'?S.time*14:-.5);
-      g.strokeStyle='#ffd24a';g.lineWidth=7;g.lineCap='round';
-      g.beginPath();g.moveTo(-24,0);g.lineTo(24,0);g.stroke();
-      g.restore();
-      if(pr.state==='ground'&&Math.abs(pr.x-S.player.x)<=90){
-        g.font='700 14px Rajdhani,system-ui,sans-serif';
-        g.textAlign='center';g.fillStyle='#ffd24a';
-        g.fillText('BATON — GRAB',pr.x,pr.y-34);
-      }
-    });
     /* v206 staged Kling sheets contain the opponent: suppress
        that enemy's own body (and the player for Agent grab). */
     U.stagedSkip=[];
@@ -5431,10 +5406,11 @@
       g.save();
       g.globalAlpha=clamp(S.bannerT/.35,0,1);
       g.textAlign='center';
-      g.font='700 46px Rajdhani,system-ui,sans-serif';
+      g.font='700 '+(S.arenaCombat?32:46)+
+        'px Rajdhani,system-ui,sans-serif';
       g.shadowColor='rgba(70,255,122,.8)';g.shadowBlur=22;
       g.fillStyle='#d6ffe0';
-      g.fillText(S.banner,U.cam+viewW/2,120);
+      g.fillText(S.banner,U.cam+viewW/2,S.arenaCombat?92:120);
       g.restore();
     }
     /* on-screen combo counter: pops in for COMBO.min hits and

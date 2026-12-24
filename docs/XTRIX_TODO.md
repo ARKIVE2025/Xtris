@@ -5,8 +5,9 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] Wire Fu v338 clarity: live prompt, KICK dive on press,
-  facing target, anti-air warning — arena, both Runners
+- [ ] Wire Fu v345 animation: flip spin, hang sway/bob, dive
+  extension, landing squash, no baton, text clear — arena,
+  both Runners (v338 clarity work done, removed)
 - [ ] Board 5 v340-v342: rain freeze, code edges, slow
   edge-to-edge jump, dense code rain, zoom only 3rd jump
 - [ ] Current build on phone: intro video full play (first visit /
