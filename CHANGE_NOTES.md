@@ -5198,3 +5198,17 @@ Not fixed until D.L. confirms.
   Phone pending: Board 5 jumps 1-2 slow + dense code rain
   no zoom; jump 3 slow + zoom in, landing readable,
   zoom out after landing.
+
+## v343 Modal visual repair (Luna, 24 Dec 2026)
+- D.L.: v341 layout still not fixed. Rendered real screenshots
+  (1303x828, SE 667x375, Ultra 915x412) vs mock. Root: baked
+  tray socket art never aligns with the HTML fragment grid;
+  card art window left an empty band and cropped heads/feet.
+- Tray/submit are CSS plates now; chips carry mock socket
+  colors (blue/green/gold/red); SUBMIT fully inside frame.
+- Card art fills frame window (inset 29%/15%), footer one line
+  desktop, wraps on SE. Operator text below waveform.
+- On Cliff v342 Board 5 jump-time head; Board 5 untouched.
+  Version js/version.js v343 only; modal queries v343.
+  Locks/storyline HOLD/dev-only Modal/v287 held.
+  Tests v343-modal-visual 8/8 + rendered proof SE/Ultra/desktop.

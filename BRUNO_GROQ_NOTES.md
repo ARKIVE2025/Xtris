@@ -4689,3 +4689,10 @@ code denser; camera zoom 1.30 ONLY on 3rd jump (roof
 motion off. Movement/Locks #1/#2/#3 untouched, v287
 held. Version v342 only, dev-fight queries v342.
 Tests v342-board5-jump-time 45/45. Phone pending.
+
+## v343 Modal visual repair (Luna, 24 Dec 2026)
+Cliff — D.L. said v341 still wrong; rendered screenshots this
+time. Baked tray sockets removed (CSS plates + colored chips),
+card art fills frame, footer fits SE/Ultra. On your v342
+Board 5 head, Board 5 untouched. Version v343 only.
+Tests v343-modal-visual 8/8.

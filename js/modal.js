@@ -326,6 +326,26 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-chip{position:static;width:auto;height:auto;min-width:0;white-space:normal;overflow:visible;overflow-wrap:break-word;line-height:1.12;padding:6px 3px}',
     '#xtrixModal .m-chip span{display:block;max-width:100%}',
     '#xtrixModal .m-submit{position:static;width:auto;height:auto;min-width:0;padding:6px 4px;white-space:normal;overflow-wrap:break-word;line-height:1.12}',
+    /* v343 visual repair (rendered proof): baked tray sockets never
+       align with the HTML grid, so tray/submit are CSS plates and
+       chips carry the mock socket colors themselves; card art fills
+       the frame window; Operator text sits below the waveform. */
+    '#xtrixModal .m-top{grid-template-columns:minmax(0,46fr) minmax(0,31fr) minmax(0,21fr)}',
+    '#xtrixModal .m-opmain{top:9%}',
+    '#xtrixModal .m-opmain p{margin-top:7%}',
+    '#xtrixModal .m-card .m-art{inset:29% 7% 15% 7%;background-size:cover;background-position:center 18%}',
+    '#xtrixModal .m-card b{min-height:1.1em}',
+    '#xtrixModal .m-card p{left:5%;right:5%;bottom:5%;min-height:1.5em;font-size:clamp(8px,1.75vmin,12px);letter-spacing:.02em;white-space:nowrap}',
+    '#xtrixModal .m-frags{background-image:none!important;background-color:rgba(0,16,10,.96)!important;background-image:linear-gradient(180deg,rgba(0,26,16,.96),rgba(0,8,4,.98))!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}',
+    '#xtrixModal .m-chip{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);border:0;color:#fff;justify-content:center}',
+    '#xtrixModal .m-chip:nth-of-type(1){background:linear-gradient(180deg,rgba(0,90,130,.95),rgba(0,30,60,.95));box-shadow:inset 0 0 0 2px #19d3ff,0 0 14px rgba(25,211,255,.45)}',
+    '#xtrixModal .m-chip:nth-of-type(2){background:linear-gradient(180deg,rgba(0,110,40,.95),rgba(0,40,14,.95));box-shadow:inset 0 0 0 2px #2bff6a,0 0 14px rgba(43,255,106,.45)}',
+    '#xtrixModal .m-chip:nth-of-type(3){background:linear-gradient(180deg,rgba(130,90,0,.95),rgba(60,38,0,.95));box-shadow:inset 0 0 0 2px #ffb020,0 0 14px rgba(255,176,32,.45)}',
+    '#xtrixModal .m-chip:nth-of-type(4){background:linear-gradient(180deg,rgba(140,10,20,.95),rgba(60,0,8,.95));box-shadow:inset 0 0 0 2px #ff3040,0 0 14px rgba(255,48,64,.45)}',
+    '#xtrixModal .m-chip.sel{filter:brightness(1.35)}',
+    '#xtrixModal .m-submit{background-image:none!important;background:linear-gradient(180deg,#0a8a34,#04501c);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%);box-shadow:inset 0 0 0 2px #2bff6a,0 0 18px rgba(43,255,106,.5);font-size:clamp(12px,2.6vmin,19px);white-space:nowrap}',
+    '#xtrixModal .m-submit:disabled{opacity:.65;filter:grayscale(.6)}',
+    '@media (max-width:820px){#xtrixModal .m-card p{white-space:normal;font-size:7.5px;line-height:1.15;bottom:4%}}',
     '@media (orientation:portrait){#xtrixModal{width:100vw;height:100dvh}#xtrixModal .m-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:auto}#xtrixModal .m-op{grid-column:1/-1}#xtrixModal .m-title{height:84px}#xtrixModal .m-actions{height:64px}#xtrixModal .m-frags{grid-template-columns:repeat(4,minmax(0,1fr))}#xtrixModal .m-submit{grid-column:1/-1;min-height:52px}#xtrixModal .m-op{width:100%;height:clamp(96px,18dvh,150px)}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);height:auto}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex-direction:column}#xtrixModal .m-ba img{height:clamp(90px,20dvh,180px)}#xtrixModal .m-frags{min-height:120px}}'
     ].join('');
     document.head.appendChild(s);
@@ -421,7 +441,7 @@ window.XtrixModal=(function(){
     if(state.loopPassed){var pp=el('p');if(art().passIcon){var pi=document.createElement('img');pi.className='m-ic';pi.alt='';pi.src=art().passIcon;pp.appendChild(pi);}pp.appendChild(document.createTextNode('LOOP PASSED — '+pickedList().join(' + ')+' held in the copy. Live game unchanged until review approves.'));loop.appendChild(pp);}
     if(state.submitted){var sp=el('p');if(art().stampPending){var si=document.createElement('img');si.className='m-stamp';si.alt='Pending';si.src=art().stampPending;sp.appendChild(si);}sp.appendChild(document.createTextNode(' '+(state.submitMsg||('SUBMITTED — '+progress().pending+' pending review. Approved fixes ship credited; nothing auto-applies.'))));loop.appendChild(sp);}
     bottom.appendChild(loop);
-    var tray=el('div','m-frags');if(!state.entered)tray.style.flex='1 1 100%';if(A.uiTray)tray.style.backgroundImage='url('+A.uiTray+')';
+    var tray=el('div','m-frags');if(!state.entered)tray.style.flex='1 1 100%';/* v343: baked tray sockets misalign with grid; CSS plate instead */
     tray.appendChild(el('span','m-note','FRAGMENT LIBRARY'));
     var frags=state.option?state.option.frags:[];
     if(!state.option)tray.appendChild(el('span','m-fraghint','PICK A MODE ABOVE'));
@@ -437,7 +457,7 @@ window.XtrixModal=(function(){
       tray.appendChild(chip);
     });
     var submit=el('button','m-btn m-submit');if(art().submitIcon){var subi=document.createElement('img');subi.className='m-ic';subi.alt='';subi.src=art().submitIcon;submit.appendChild(subi);}submit.appendChild(document.createTextNode(state.option&&state.option.id===5?'SUBMIT WORLD':'SUBMIT FIX'));
-    submit.type='button';submit.disabled=!state.loopPassed||state.submitted;if(A.uiSubmit)submit.style.backgroundImage='url('+A.uiSubmit+')';
+    submit.type='button';submit.disabled=!state.loopPassed||state.submitted;/* v343: CSS submit plate */
     submit.addEventListener('click',function(){submitFix(root);});
     tray.appendChild(submit);
     bottom.appendChild(tray);

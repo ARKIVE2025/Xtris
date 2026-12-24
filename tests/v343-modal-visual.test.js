@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert');let n=0;const ok=(c,m)=>{assert(c,m);n++};
+const m=fs.readFileSync('js/modal.js','utf8'),idx=fs.readFileSync('index.html','utf8');
+ok(!m.includes("tray.style.backgroundImage='url('+A.uiTray"),'baked tray sockets not used');
+ok(!m.includes("submit.style.backgroundImage='url('+A.uiSubmit"),'baked submit plate not used');
+ok(m.includes('inset:29% 7% 15% 7%'),'card art fills frame window');
+ok(m.includes('.m-chip:nth-of-type(4)'),'mock socket colors on chips');
+ok(m.includes('background:linear-gradient(180deg,#0a8a34,#04501c)'),'CSS submit plate');
+ok(m.includes('@media (max-width:820px)'),'SE footer wrap');
+ok(fs.readFileSync('js/version.js','utf8').includes("'v343'"),'version v343');
+ok(idx.includes('js/modal.js?v=343'),'modal query v343');
+console.log('v343-modal-visual '+n+'/'+n);
