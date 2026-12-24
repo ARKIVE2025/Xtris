@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>XTRIX — Admin Console</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#020604;color:#d8ffe2;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    padding:1rem;max-width:980px;margin-inline:auto}
+  h1{font-size:1.25rem;letter-spacing:.22em;color:#46ff7a;margin:.4rem 0}
+  h2{font-size:1rem;letter-spacing:.16em;color:#46ff7a;margin:0 0 .6rem}
+  h3{font-size:.85rem;letter-spacing:.14em;color:#7dffb0;margin:1.1rem 0 .45rem}
+  .dim{color:rgba(216,255,226,.62);font-size:.85rem}
+  .hidden{display:none!important}
+  section{border:1px solid rgba(70,255,122,.35);padding:.9rem;margin:.9rem 0;
+    background:rgba(4,18,10,.65)}
+  .btn{min-height:44px;padding:.55rem 1rem;background:#06280f;color:#b6ffcb;
+    border:1px solid rgba(70,255,122,.6);font:inherit;letter-spacing:.08em;
+    cursor:pointer}
+  .btn:hover,.btn:focus-visible{background:#0a3d18}
+  .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:.6rem}
+  .card{border:1px solid rgba(55,224,255,.35);padding:.65rem}
+  .card-v{font-size:1.45rem;color:#fff}
+  .card-l{font-size:.68rem;letter-spacing:.12em;color:#46ff7a;margin-top:.2rem}
+  .card-s{font-size:.68rem;color:rgba(216,255,226,.55);margin-top:.25rem}
+  table{border-collapse:collapse;width:100%;font-size:.85rem}
+  th,td{border-bottom:1px solid rgba(70,255,122,.22);padding:.4rem .5rem;
+    text-align:left}
+  .item{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:flex-start;
+    padding:.65rem 0;border-top:1px solid rgba(70,255,122,.22)}
+  .item:first-child{border-top:0}
+  .item-main{flex:1 1 260px;display:grid;gap:.3rem;min-width:0;
+    overflow-wrap:anywhere}
+  .item-main p{margin:0;white-space:pre-wrap}
+  .item-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+  a{color:#55e6ff}
+</style>
+</head>
+<body>
+  <h1>XTRIX ADMIN CONSOLE</h1>
+  <p class="dim">Player-admin controls live here, separate from the game.
+    Only approved admins can access or change anything: Google sign-in is
+    verified by the server, and every action re-checks admin server-side.
+    Tracking is aggregate only — logins, activity, scores and levels
+    completed as counts, never a player list.
+    <span data-xtrix-version></span></p>
+  <p id="adminStatus" aria-live="polite">Loading…</p>
+  <div class="row">
+    <span id="adminSignInBox">
+      <button type="button" class="btn" id="adminSignIn">SIGN IN WITH GOOGLE — ADMIN</button>
+    </span>
+    <button type="button" class="btn hidden" id="adminSignOut">SIGN OUT</button>
+    <a href="./index.html">← BACK TO GAME</a>
+  </div>
+
+  <main id="adminConsole" class="hidden">
+    <section aria-label="Admin overview">
+      <h2>OVERVIEW — TRACKING (AGGREGATE)</h2>
+      <div class="row">
+        <button type="button" class="btn" id="adminRefresh">REFRESH</button>
+      </div>
+      <div id="adminStats"><p class="dim">Counting signals…</p></div>
+    </section>
+    <section aria-label="Player approval">
+      <h2>PLAYER APPROVAL</h2>
+      <p class="dim">Early access requests. Approve or reject each player.</p>
+      <div id="adminEarlyList"><p class="dim">Loading…</p></div>
+    </section>
+    <section aria-label="Suggestion review">
+      <h2>SUGGESTION REVIEW</h2>
+      <p class="dim">Pending Freed suggestions. Approve or reject — nothing ships by itself.</p>
+      <div id="adminSuggestionList"><p class="dim">Loading…</p></div>
+    </section>
+    <section aria-label="Developer test">
+      <h2>DEVELOPER TEST</h2>
+      <p class="dim">Board jumps, presets and test state live inside the game
+        because they manipulate the live session. Launch the game signed in
+        as admin and use OPEN DEVELOPER OPTIONS / the DEV button there.</p>
+      <p><a href="./index.html">LAUNCH GAME →</a></p>
+    </section>
+  </main>
+
+  <script src="js/version.js?v=332"></script>
+  <script src="js/firebase-config.js?v=332"></script>
+  <script src="js/admin.js?v=332"></script>
+</body>
+</html>

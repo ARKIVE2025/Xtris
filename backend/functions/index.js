@@ -17,8 +17,9 @@
                              score never grants Freed/developer.
      xtrixSuggestions/{id}   reviewed pipeline; pending is visible to
                              Freed players (the code), never auto-applied
-     Admin review is NOT a collection: one verified Google account,
-     configured as XTRIX_ADMIN_EMAIL at deploy time (never in the
+     Admin review is NOT a collection: approved verified Google accounts,
+     configured as XTRIX_ADMIN_EMAIL at deploy time, comma-separated
+     for more than one approved admin (never in the
      repo). The old xtrixAdmins doc / custom-claim path is retired.
      Admin stats are aggregate counts only — no user list. */
 "use strict";
@@ -178,10 +179,15 @@ exports.xtrixFreed=onRequest(
           .select("status","category","source","createdAt").get();
         const early=await db.collection("xtrixEarlyAccess")
           .select("status").get();
+        /* Public list totals (guests included): count fields only,
+           gamertags counted, never returned. */
+        const pub=await db.collection("xtrixPublicScores")
+          .select("name","updatedAt","completed","topScore").get();
         const breakdown=L.pendingBreakdown(
           sugg.docs.map(d=>d.data()),early.docs.map(d=>d.data()));
         return res.json({...L.adminStats(snap.docs.map(d=>d.data()),now),
-          pendingSuggestions:breakdown.pending,pending:breakdown});
+          pendingSuggestions:breakdown.pending,pending:breakdown,
+          publicScores:L.publicStats(pub.docs.map(d=>d.data()),now)});
       }
       if(body.action==="syncSave"){
         /* Sign-in score capture: union-merge local score/progress
@@ -288,7 +294,7 @@ exports.xtrixFreed=onRequest(
         if(!["pending","approved","rejected"].includes(body.status))
           return res.status(400).json({error:"bad_review"});
         await db.collection("xtrixEarlyAccess").doc(String(body.id).slice(0,140))
-          .set({status:body.status,updatedAt:now},{merge:true});
+          .set({status:body.status,updatedAt:now,reviewedAt:now},{merge:true});
         return res.json({ok:true});
       }
       return res.status(400).json({error:"unknown_action"});

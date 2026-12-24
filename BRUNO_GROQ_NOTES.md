@@ -4550,3 +4550,23 @@ route, ship assets/informatius-intro.mp4 + native streaming;
 if not, confirm in these notes and v331 stands.
 Version v331 (js/version.js only). Locks untouched, v287 held.
 Phone pending: incognito first load.
+
+## v332 Admin Console (Luna, 24 Dec 2026)
+Cliff — D.L. asked for player-admin controls in a separate
+dedicated location, only himself + approved admins, all tracking
+aggregate/privacy. Built admin.html + js/admin.js: Google sign-in,
+server verifies isAdmin via profile before anything loads, every
+action re-checks server-side. Overview tracking aggregate only:
+logins/signed-in, active 24h/7d/30d, new, Freed, scores, levels
+completed total + players by highest board + per-board table,
+public/guest list totals, review queue. Player approval +
+suggestion review moved there with confirm prompts. Title panel
+stripped to one admin-only OPEN ADMIN CONSOLE line; DEV overlay
+stays in-game (live session), mount slot kept. Backend: adminStats
+adds levelsCompleted/playersByHighest/publicScores aggregate;
+isAdminToken now accepts comma-separated approved admins in
+XTRIX_ADMIN_EMAIL (deploy needed for extra admins + new stats;
+console works with current backend, new cards show 0 until then).
+Admin page noindex + SW network-only, never cached. Version
+js/version.js v332 only. Locks/storyline HOLD/Modal untouched,
+v287 held. Tests v332-admin-console 29/29, admin 30/30.

@@ -38,6 +38,8 @@ self.addEventListener('fetch',function(e){
   /* Live Operator + Firebase Auth/Freed API: cross-origin, network only, never cached. */
   var reqUrl=new URL(e.request.url);
   if(reqUrl.origin!==self.location.origin||/xtrixOperator|xtrixFreed|operator/i.test(reqUrl.pathname))return;
+  /* v332: Admin Console is network-only, never cached/stale. */
+  if(/\/admin\.html$|\/js\/admin\.js$/.test(reqUrl.pathname))return;
   /* Code/pages: network first, cache only as the offline fallback.
      Never revalidate files into the versioned cache one at a time, or
      a deploy can mix new index.html with old js/ (seen live: new

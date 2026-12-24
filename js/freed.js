@@ -12,7 +12,8 @@
    Dec 18 (D.L.): the elevator ride into Board 1 Level 4 opens the
    Operator feedback CLI for every player who reaches it; feedback
    queues PENDING for the same human admin review.
-   No email is stored or shown anywhere in here. */
+   No email is stored or shown anywhere in here; player-admin
+   controls live in admin.html (v332), aggregate tracking only. */
 "use strict";
 window.XtrixFreed=(function(){
   var SDK='https://www.gstatic.com/firebasejs/10.14.1/';
@@ -829,66 +830,18 @@ window.XtrixFreed=(function(){
       (p.showGamertag?' checked':'')+' /> SHOW MY GAMERTAG WITH MY COMPLETED LEVELS + SCORE</label> '+
       '<button type="button" class="btn" id="gamertagSave">SAVE GAMERTAG</button></section>';
   }
-  /* Admin areas are separate roomy sections (D.L. Dec 18): overview,
-     suggestion review and player approval no longer bunch together. */
+  /* v332 (D.L.): player-admin controls moved OUT of the title
+     panel into the dedicated Admin Console (admin.html) — stats,
+     player approval, suggestion review. Here an admin sees one
+     line only. The DEV test overlay stays in-game (it drives the
+     live session); its mount slot lives in this section. */
   function adminHTML(){
-    return state.isAdmin?'<div class="freed-admin">'+
-      '<section class="freed-section" aria-label="Admin overview"><h3>ADMIN</h3>'+
-      '<div id="freedDevTools"></div>'+
-      '<div id="freedAdminStats"><p class="freed-dim">Counting signals…</p></div></section>'+
-      '<section class="freed-section" aria-label="Suggestion review"><h3>SUGGESTION REVIEW</h3>'+
-      '<p class="freed-dim">Pending Freed suggestions. Approve or reject — nothing ships by itself.</p>'+
-      '<div id="freedAdminList"><p class="freed-dim">Loading…</p></div></section>'+
-      '<section class="freed-section" aria-label="Player approval"><h3>PLAYER APPROVAL</h3>'+
-      '<p class="freed-dim">Early access requests. Approve or reject each player.</p>'+
-      '<div id="freedEarlyList"><p class="freed-dim">Loading…</p></div></section></div>':'';
-  }
-  function adminStatsHTML(d){
-    function n(v){return Number.isFinite(Number(v))?Math.max(0,Math.round(Number(v))):0;}
-    var h='<p><b>'+n(d&&d.signedIn)+'</b> SIGNED IN · <b>'+n(d&&d.freed)+
-      '</b> FREED · <b>'+n(d&&d.active24h)+'</b> ACTIVE 24H · <b>'+
-      n(d&&d.active7d)+'</b> ACTIVE 7D · <b>'+n(d&&d.pendingSuggestions)+
-      '</b> PENDING</p>';
-    if(d&&typeof d.playersWithScores==='number')
-      h+='<p><b>'+n(d.playersWithScores)+'</b> PLAYERS WITH TRACKED SCORES · '+
-        '<b>'+n(d.highestScore)+'</b> HIGHEST SCORE'+
-        (d.fastestTime?' · <b>'+(window.JackSave?JackSave.fmtTime(d.fastestTime):n(d.fastestTime)+'s')+'</b> FASTEST CLEAR':'')+'</p>';
-    if(d&&typeof d.active30d==='number')
-      h+='<p><b>'+n(d.active30d)+'</b> ACTIVE 30D · <b>'+n(d.new7d)+
-        '</b> NEW 7D · <b>'+n(d.new24h)+'</b> NEW 24H · <b>'+n(d.freed7d)+
-        '</b> FREED 7D</p>';
-    if(d&&Array.isArray(d.trend))
-      h+='<p class="freed-dim">Last seen by day (today → 6d ago): '+
-        d.trend.map(n).join(' · ')+'</p>';
-    if(d&&d.boards){
-      var names={1:'B1 OFFICE',2:'B2 CHAIR',3:'B3 SWITCHBOARD',4:'B4 VAULT',5:'B5 ROOF'};
-      h+=[1,2,3,4,5].map(function(id){
-        var b=d.boards[id]||d.boards[String(id)]||{};
-        return '<p>'+names[id]+' — <b>'+n(b.completed)+'</b> completed · <b>'+
-          n(b.players)+'</b> tracked · top <b>'+n(b.highestScore)+'</b> · avg <b>'+
-          n(b.avgScore)+'</b>'+
-          (b.fastestTime?' · fastest <b>'+(window.JackSave?JackSave.fmtTime(b.fastestTime):n(b.fastestTime)+'s')+'</b>':'')+'</p>';
-      }).join('');
-    }
-    if(d&&d.pending){
-      var p=d.pending,parts=[];
-      Object.keys(p.bySource||{}).forEach(function(k){parts.push(n(p.bySource[k])+' '+escapeHtml(k));});
-      Object.keys(p.byCategory||{}).forEach(function(k){parts.push(n(p.byCategory[k])+' '+escapeHtml(k));});
-      h+='<p><b>'+n(p.pending)+'</b> PENDING REVIEW'+
-        (parts.length?' — '+parts.join(' · '):'')+
-        (p.earlyAccess?' · early access <b>'+n(p.earlyAccess.pending)+
-          '</b> pending / <b>'+n(p.earlyAccess.approved)+'</b> approved / <b>'+
-          n(p.earlyAccess.rejected)+'</b> rejected':'')+'</p>';
-      if(p.oldestPendingAt)
-        h+='<p class="freed-dim">Oldest pending: '+
-          escapeHtml(new Date(p.oldestPendingAt).toLocaleDateString())+'</p>';
-    }
-    if(d&&d.accuracy&&(d.accuracy.invalidScores||d.accuracy.noActivityStamp))
-      h+='<p class="freed-dim">Data check: '+n(d.accuracy.invalidScores)+
-        ' invalid score entries excluded · '+n(d.accuracy.noActivityStamp)+
-        ' accounts with no activity stamp.</p>';
-    return h+'<p class="freed-dim">Signed in = jacked in with Google at least once. '+
-      'Guests are not counted. Aggregate counts only — no player list, names or emails.</p>';
+    return state.isAdmin?'<section class="freed-section" aria-label="Admin console">'+
+      '<h3>ADMIN</h3>'+
+      '<p class="freed-dim">Stats, player approval and suggestion review '+
+      'live in the Admin Console.</p>'+
+      '<p><a class="btn" href="admin.html">OPEN ADMIN CONSOLE</a></p>'+
+      '<div id="freedDevTools"></div></section>':'';
   }
   function renderPanel(){
     var box=el('freedPanel');if(!box)return;
@@ -926,7 +879,6 @@ window.XtrixFreed=(function(){
       state.mode=mb.checked;state.frozen=false;
       try{localStorage.setItem('xtrix-freed-mode-v2',state.mode?'on':'off');}catch(e){}
       refreshHud();});
-    if(state.isAdmin)renderAdmin();
     if(window.XtrixDevTools)XtrixDevTools.mount(); /* admin only; hides itself otherwise */
     var gs=el('gamertagSave');
     if(gs)gs.addEventListener('click',function(){
@@ -946,54 +898,6 @@ window.XtrixFreed=(function(){
         .then(applyProfile)
         .catch(function(){state.message='That name did not save — 2-24 letters, numbers, spaces.';renderPanel();});
     });
-  }
-  function renderAdmin(){
-    var box=el('freedAdminList');if(!box)return;
-    var stats=el('freedAdminStats');
-    if(stats)api('adminStats').then(function(d){
-      if(el('freedAdminStats')===stats)stats.innerHTML=adminStatsHTML(d);
-    }).catch(function(){ if(el('freedAdminStats')===stats)
-      stats.innerHTML='<p class="freed-dim">Counts arrive with the next backend deploy.</p>'; });
-    api('listEarlyAccess').then(function(d){
-      var eb=el('freedEarlyList');if(!eb)return;
-      var reqs=d.requests||[];
-      eb.innerHTML=reqs.length?reqs.map(function(x){
-        return '<div class="freed-admin-item"><div class="freed-admin-main"><b>'+
-        escapeHtml(x.email)+'</b><span class="freed-dim">'+escapeHtml(x.status)+'</span></div>'+
-        '<div class="freed-admin-actions">'+
-        '<button type="button" class="btn" data-early-approve="'+escapeHtml(x.id)+'">APPROVE</button>'+
-        '<button type="button" class="btn" data-early-reject="'+escapeHtml(x.id)+'">REJECT</button></div></div>';
-      }).join(''):'<p class="freed-dim">No early access requests yet.</p>';
-      eb.querySelectorAll('[data-early-approve]').forEach(function(b){
-        b.addEventListener('click',function(){api('reviewEarlyAccess',{id:b.getAttribute('data-early-approve'),status:'approved'}).then(renderAdmin);});});
-      eb.querySelectorAll('[data-early-reject]').forEach(function(b){
-        b.addEventListener('click',function(){api('reviewEarlyAccess',{id:b.getAttribute('data-early-reject'),status:'rejected'}).then(renderAdmin);});});
-    }).catch(function(){var eb=el('freedEarlyList');if(eb)eb.innerHTML='<p class="freed-dim">Arrives with the next backend deploy.</p>';});
-    api('listSuggestions').then(function(d){
-      var items=(d.suggestions||[]).filter(function(x){return x.status==='pending';});
-      if(!items.length){box.innerHTML='<p class="freed-dim">No pending suggestions.</p>';return;}
-      box.innerHTML=items.map(function(x){
-        return '<div class="freed-admin-item"><div class="freed-admin-main">'+
-          '<b>'+escapeHtml(x.title)+'</b>'+
-          '<span class="freed-dim">'+escapeHtml(x.category||'')+' · by '+
-          escapeHtml(x.freedName||'FREED')+
-          ((x.context&&(x.context.floorId||x.context.room))?
-            ' · '+escapeHtml(x.context.floorId||'')+' '+escapeHtml(x.context.room||''):'')+
-          '</span><p>'+escapeHtml(x.details)+'</p></div>'+
-          '<div class="freed-admin-actions">'+
-          '<button type="button" class="btn" data-review="approved" data-id="'+x.id+'">APPROVE</button>'+
-          '<button type="button" class="btn" data-review="rejected" data-id="'+x.id+'">REJECT</button></div></div>';
-      }).join('');
-      box.querySelectorAll('[data-review]').forEach(function(b){
-        b.addEventListener('click',function(){
-          api('reviewSuggestion',{id:b.getAttribute('data-id'),
-            status:b.getAttribute('data-review')})
-            .then(renderAdmin)
-            .catch(function(){state.message='Review failed — admin only.';renderPanel();});
-        });
-      });
-    }).catch(function(){
-      box.innerHTML='<p class="freed-dim">Could not load suggestions.</p>';});
   }
   function refreshHud(){
     var hud=el('freedHud');if(!hud)return;
@@ -1105,7 +1009,7 @@ window.XtrixFreed=(function(){
     /* pure helpers, exported for the runtime tests */
     mergeSave:mergeSave,allBoardsDone:allBoardsDone,effectiveFreed:effectiveFreed,escapeHtml:escapeHtml,codeLineFor:codeLineFor,
     suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
-    adminStatsHTML:adminStatsHTML,playerScoresHTML:playerScoresHTML,gamertagHTML:gamertagHTML,chatSuggestion:chatSuggestion,
+playerScoresHTML:playerScoresHTML,gamertagHTML:gamertagHTML,chatSuggestion:chatSuggestion,
     publicScoresHTML:publicScoresHTML,publicPayloadFor:publicPayloadFor,deriveProgress:deriveProgress,submitPublicScore:submitPublicScore,loadPublicScores:loadPublicScores,guestId:guestId,
     guidedSummary:guidedSummary,GUIDED_QUESTIONS:GUIDED_QUESTIONS,feedbackAsked:feedbackAsked};
 })();

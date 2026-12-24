@@ -155,12 +155,16 @@ function validateSuggestion(input){
     room:clampStr(c.room,40)||null,spot:clampStr(c.spot,60)||null,
     runner:(c.runner==="runnerM"||c.runner==="runnerF")?c.runner:null}}};
 }
-/* Admin is one verified Google account, configured at deploy time.
-   The address itself is never in the repo and is never stored. */
+/* Admin = approved verified Google accounts, configured at deploy
+   time as XTRIX_ADMIN_EMAIL (one address, or comma-separated for
+   more approved admins). Addresses are never in the repo and are
+   never stored. v332: multi-admin list support. */
 function isAdminToken(token,adminEmail){
-  const want=String(adminEmail||"").trim().toLowerCase();
-  return !!want&&!!token&&token.email_verified===true&&
-    typeof token.email==="string"&&token.email.toLowerCase()===want;
+  if(!token||token.email_verified!==true||typeof token.email!=="string")
+    return false;
+  const have=token.email.trim().toLowerCase();
+  return String(adminEmail||"").split(",")
+    .map(x=>x.trim().toLowerCase()).filter(Boolean).includes(have);
 }
 /* Aggregate admin counts only: no ids, names, emails or user list
    ever leave this helper. "Signed in" = an account document exists
@@ -170,7 +174,7 @@ function isAdminToken(token,adminEmail){
 function adminStats(users,now){
   const list=Array.isArray(users)?users:[];
   const at=Number(now)||Date.now(),day=86400000;
-  let freed=0,active24h=0,active7d=0,active30d=0,playersWithScores=0,
+  let freed=0,active24h=0,active7d=0,active30d=0,playersWithScores=0,levelsCompleted=0,
     highestScore=0,fastestTime=null,invalidScores=0,noActivityStamp=0,
     new24h=0,new7d=0,freed7d=0;
   /* Per-board aggregate: players with a tracked clear, boards
@@ -181,6 +185,8 @@ function adminStats(users,now){
     boards[id]={players:0,completed:0,highestScore:0,fastestTime:null,scoreSum:0};
   /* Activity trend: last-seen buckets, newest first. */
   const trend=[0,0,0,0,0,0,0]; /* today,1d,2d,3d,4d,5d,6d ago */
+  /* Players by highest board completed (0 = none yet). Aggregate. */
+  const playersByHighest={0:0,1:0,2:0,3:0,4:0,5:0};
   for(const u of list){
     if(!u||typeof u!=="object")continue;
     if(effectiveFreed(u,false))freed++;
@@ -209,9 +215,16 @@ function adminStats(users,now){
     }
     if(has)playersWithScores++;
     const done=u.save&&u.save.boards;
+    let highest=0;
     if(done&&typeof done==="object")
       for(const k of Object.keys(done))
-        if(done[k]===true&&boards[Number(k)])boards[Number(k)].completed++;
+        if(done[k]===true&&boards[Number(k)]){
+          boards[Number(k)].completed++;levelsCompleted++;
+          if(Number(k)>highest)highest=Number(k);}
+    const prog=u.save&&u.save.progress;
+    if(prog&&Number.isFinite(Number(prog.highestCompleted)))
+      highest=Math.max(highest,Math.min(5,Math.max(0,Math.round(Number(prog.highestCompleted)))));
+    playersByHighest[highest]++;
     const seen=Number(u.lastSeen||u.updatedAt||0);
     if(!seen)noActivityStamp++;
     else if(seen<=at+300000){
@@ -230,6 +243,7 @@ function adminStats(users,now){
   }
   return {signedIn:list.length,freed,active24h,active7d,active30d,
     new24h,new7d,freed7d,playersWithScores,highestScore,fastestTime,
+    levelsCompleted,playersByHighest,
     boards,trend,
     /* Data accuracy: what was excluded or could not be dated. */
     accuracy:{invalidScores,noActivityStamp,
@@ -324,8 +338,30 @@ function sortPublicEntries(list){
     (y.topScore||0)-(x.topScore||0)||
     (x.updatedAt||0)-(y.updatedAt||0));
 }
+/* Public-list aggregate (guests included): row counts + activity
+   + levels done. Names/gamertags are counted (guest vs shown),
+   never returned. */
+function publicStats(entries,now){
+  const list=Array.isArray(entries)?entries:[];
+  const at=Number(now)||Date.now(),day=86400000;
+  let guestRows=0,active7d=0,active30d=0,levelsCompleted=0,highestScore=0;
+  for(const e of list){
+    if(!e||typeof e!=="object")continue;
+    if(e.name==="GUEST"||!e.name)guestRows++;
+    const seen=Number(e.updatedAt||0);
+    if(seen&&seen<=at+300000){
+      if(at-seen<=7*day)active7d++;
+      if(at-seen<=30*day)active30d++;}
+    if(Array.isArray(e.completed))
+      levelsCompleted+=e.completed.filter(x=>Number.isInteger(x)&&x>=1&&x<=5).length;
+    if(isFinite(e.topScore)&&e.topScore>highestScore)
+      highestScore=Math.round(e.topScore);
+  }
+  return {players:list.length,guestRows,active7d,active30d,
+    levelsCompleted,highestScore};
+}
 function validPlayerId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{16,64}$/.test(v);}
 module.exports={cleanProgress,progressRank,sanitizePublicScore,mergePublicEntry,publicEntryView,sortPublicEntries,validPlayerId,CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
   earlyAccessId,isApprovedAccess,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,allBoardsDone,effectiveFreed,ALL_BOARDS,
-  isAdminToken,adminStats,pendingBreakdown};
+  isAdminToken,adminStats,pendingBreakdown,publicStats};

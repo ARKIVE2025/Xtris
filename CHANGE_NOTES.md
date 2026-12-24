@@ -4995,3 +4995,20 @@ Not fixed until D.L. confirms.
   Locks #1/#2/#3 untouched, v287 held.
   Tests v331-intro-first-visit. Phone pending: incognito first
   load, slow connection, deliberate skip.
+
+## v332 Admin Console (Luna, 24 Dec 2026)
+- Dedicated admin.html console: overview aggregate tracking
+  (logins, activity, scores, levels completed, per-board,
+  public/guest totals), player approval, suggestion review,
+  developer-test launch. Server-verified admin only; nothing
+  loads before verification.
+- Title-screen account panel: admin sections removed, one
+  OPEN ADMIN CONSOLE line for admins. DEV overlay stays in-game.
+- Backend lib: levelsCompleted, playersByHighest, publicStats
+  aggregate; multi-admin comma list in XTRIX_ADMIN_EMAIL.
+  Backend deploy (--only functions:xtrixFreed) needed for the
+  new stats + extra admins; console itself works now.
+- Admin page noindex, service-worker network-only.
+- Version js/version.js v332 only; freed/admin queries v332.
+- Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
+  Tests v332-admin-console 29/29, admin 30/30.

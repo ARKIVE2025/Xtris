@@ -17,9 +17,9 @@ T('no token',!L.isAdminToken(null,mail));
 
 /* counts: total accounts, Freed, 24h/7d, legacy updatedAt fallback */
 const stats=L.adminStats([
-  {freed:true,lastSeen:now-3600000},
+  {freed:true,lastSeen:now-3600000,save:{boards:{1:true,2:true,3:true,4:true,5:true}}},
   {freed:false,lastSeen:now-3*day},
-  {freed:true,updatedAt:now-2*3600000},   /* before lastSeen existed */
+  {freed:true,updatedAt:now-2*3600000,save:{boards:{1:true,2:true,3:true,4:true,5:true}}},   /* before lastSeen existed */
   {freed:false,updatedAt:now-30*day},
   {}
 ],now);
@@ -28,7 +28,8 @@ T('freed count',stats.freed===2);
 T('active 24h',stats.active24h===2);
 T('active 7d',stats.active7d===3);
 T('aggregate only, no ids/names/emails',
-  Object.keys(stats).sort().join()===['active24h','active7d','fastestTime','freed','highestScore','playersWithScores','signedIn'].sort().join());
+  !JSON.stringify(stats).match(/@|uid|email|gamertag/i)&&
+  ['signedIn','freed','active24h','levelsCompleted','playersByHighest'].every(k=>k in stats));
 /* tracked signed-in scores: aggregate top/fastest, no per-player list */
 const scored=L.adminStats([
   {save:{best:{1:{time:300,score:900},3:{time:240,score:1200}}}},
@@ -45,22 +46,24 @@ const idx=fs.readFileSync(path.join(R,'backend/functions/index.js'),'utf8');
 const freed=fs.readFileSync(path.join(R,'js/freed.js'),'utf8');
 T('stats action admin-gated',/adminStats"\)\{\s*\n\s*if\(!isAdmin\)return res\.status\(403\)/.test(idx));
 T('review still admin-gated',idx.includes('reviewSuggestion')&&idx.includes('not_admin'));
-T('count+score fields only read',idx.includes('.select("freed","lastSeen","updatedAt","save")'));
+T('count+score fields only read',idx.includes('.select("freed","freedAt","createdAt","lastSeen","updatedAt","save")'));
 T('lastSeen server touch',idx.includes('lastSeen:now,createdAt')&&idx.includes('updatedAt:now,lastSeen:now'));
 T('no email stored or hardcoded',!/email\s*:\s*token|XTRIX_ADMIN_EMAIL\s*=\s*"/.test(idx));
 T('retired admin doc path gone from code',!idx.includes('xtrixAdmins")')&&!idx.includes('token.admin'));
-T('admin in Freed and non-Freed panels',(freed.match(/adminHTML\(\)\+/g)||[]).length===2);
+/* v332: admin controls moved to dedicated admin.html console;
+   title panel keeps one admin-only link. */
+const adm=fs.readFileSync(path.join(R,'js/admin.js'),'utf8');
+T('admin link in Freed and non-Freed panels',(freed.match(/adminHTML\(\)\+/g)||[]).length===2);
 T('admin only when server says so',freed.includes("return state.isAdmin?"));
-T('counts labelled plainly',freed.includes('SIGNED IN')&&freed.includes('ACTIVE 24H')&&
-  freed.includes('Aggregate counts only'));
-T('old backend degrades quietly',freed.includes('Counts arrive with the next backend deploy'));
-T('suggestion review kept',freed.includes('SUGGESTION REVIEW')&&freed.includes('data-review'));
-/* v161 separate roomy sections + own tracked scores */
-T('admin sections separate',freed.includes('aria-label="Admin overview"')&&
-  freed.includes('aria-label="Suggestion review"')&&freed.includes('aria-label="Player approval"')&&
-  freed.includes('PLAYER APPROVAL'));
+T('counts labelled plainly in console',adm.includes('SIGNED IN (LOGINS)')&&
+  adm.includes('ACTIVE 24H')&&adm.includes('Aggregate counts only'));
+T('old backend degrades quietly',adm.includes('Counts arrive with the next backend deploy'));
+T('suggestion review kept in console',adm.includes('data-review')&&
+  fs.readFileSync(path.join(R,'admin.html'),'utf8').includes('SUGGESTION REVIEW'));
+T('admin sections out of title panel',!freed.includes('SUGGESTION REVIEW')&&
+  !freed.includes('PLAYER APPROVAL')&&freed.includes('OPEN ADMIN CONSOLE'));
 T('own scores section signed-in',freed.includes('YOUR SCORES')&&
-  (freed.match(/ownScoresHTML\(\)\+adminHTML\(\)/g)||[]).length===2);
+  (freed.match(/ownScoresHTML\(\)\+gamertagHTML\(\)\+publicScoresHTML\(\)\+adminHTML\(\)/g)||[]).length===2);
 T('scores persist via cloud save best',freed.includes("api('syncSave',{save:JackSave.data()})"));
 const css=fs.readFileSync(path.join(R,'css/main.css'),'utf8');
 T('roomy section css',css.includes('.freed-section{')&&css.includes('.freed-admin-actions .btn{min-height:44px'));

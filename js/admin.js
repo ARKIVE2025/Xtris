@@ -1,0 +1,229 @@
+/* XTRIX Admin Console (v332, D.L. 24 Dec 2026).
+   Dedicated page: player-admin controls live here, not on the
+   title screen. This page is public code and grants nothing by
+   itself — Google sign-in + the xtrixFreed backend decide who is
+   admin (verified email configured server-side at deploy time,
+   never in this repo). No stats, emails or buttons load until
+   the server confirms admin; every action re-checks server-side.
+   Tracking is aggregate only: logins/activity, scores, levels
+   completed — counts, never a player list, names or emails
+   (early-access emails appear only here, only for admin, because
+   approving a request means seeing who asked). */
+"use strict";
+(function(){
+  var SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+  var user=null,isAdmin=false,auth=null;
+  function el(id){return document.getElementById(id);}
+  function escapeHtml(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function n(v){return Number.isFinite(Number(v))?Math.max(0,Math.round(Number(v))):0;}
+  function fmtTime(s){s=Math.round(Number(s)||0);
+    return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+
+  /* ---------- aggregate tracking render (pure, unit-tested) ---------- */
+  function card(label,value,sub){
+    return '<div class="card"><div class="card-v">'+escapeHtml(value)+'</div>'+
+      '<div class="card-l">'+escapeHtml(label)+'</div>'+
+      (sub?'<div class="card-s">'+escapeHtml(sub)+'</div>':'')+'</div>';}
+  function statsHTML(d){
+    d=d||{};
+    var h='<div class="cards">'+
+      card('SIGNED IN (LOGINS)',n(d.signedIn),'jacked in with Google at least once')+
+      card('ACTIVE 24H',n(d.active24h))+card('ACTIVE 7D',n(d.active7d))+
+      card('ACTIVE 30D',n(d.active30d))+
+      card('NEW 24H',n(d.new24h))+card('NEW 7D',n(d.new7d))+
+      card('FREED',n(d.freed),'all Boards 1-5 complete')+
+      card('FREED 7D',n(d.freed7d))+
+      card('PLAYERS WITH SCORES',n(d.playersWithScores))+
+      card('HIGHEST SCORE',n(d.highestScore))+
+      card('FASTEST CLEAR',d.fastestTime?fmtTime(d.fastestTime):'—')+
+      card('LEVELS COMPLETED',n(d.levelsCompleted),'board completions, all players')+
+      card('PENDING REVIEW',n(d.pendingSuggestions))+
+      '</div>';
+    if(Array.isArray(d.trend))
+      h+='<p class="dim">Last seen by day (today → 6d ago): '+d.trend.map(n).join(' · ')+'</p>';
+    if(d.publicScores){
+      var p=d.publicScores;
+      h+='<h3>PUBLIC LIST (GUESTS INCLUDED)</h3><div class="cards">'+
+        card('PUBLIC PLAYERS',n(p.players),'guest + signed-in score rows')+
+        card('GUEST ROWS',n(p.guestRows),'no gamertag shown')+
+        card('PUBLIC ACTIVE 7D',n(p.active7d))+
+        card('PUBLIC ACTIVE 30D',n(p.active30d))+
+        card('PUBLIC LEVELS DONE',n(p.levelsCompleted))+'</div>';
+    }
+    if(d.playersByHighest){
+      h+='<h3>PLAYERS BY HIGHEST BOARD COMPLETED</h3><p>'+
+        [0,1,2,3,4,5].map(function(b){
+          return (b===0?'NONE':'BOARD '+b)+' <b>'+n(d.playersByHighest[b])+'</b>';
+        }).join(' · ')+'</p>';
+    }
+    if(d.boards){
+      var names={1:'B1 OFFICE',2:'B2 CHAIR',3:'B3 SWITCHBOARD',4:'B4 VAULT',5:'B5 ROOF'};
+      h+='<h3>PER BOARD</h3><table><thead><tr><th>BOARD</th><th>COMPLETED</th>'+
+        '<th>TRACKED</th><th>TOP SCORE</th><th>AVG SCORE</th><th>FASTEST</th></tr></thead><tbody>'+
+        [1,2,3,4,5].map(function(id){
+          var b=d.boards[id]||d.boards[String(id)]||{};
+          return '<tr><td>'+names[id]+'</td><td><b>'+n(b.completed)+'</b></td><td>'+
+            n(b.players)+'</td><td>'+n(b.highestScore)+'</td><td>'+n(b.avgScore)+
+            '</td><td>'+(b.fastestTime?fmtTime(b.fastestTime):'—')+'</td></tr>';
+        }).join('')+'</tbody></table>';
+    }
+    if(d.pending){
+      var pp=d.pending,parts=[];
+      Object.keys(pp.bySource||{}).forEach(function(k){parts.push(n(pp.bySource[k])+' '+k);});
+      Object.keys(pp.byCategory||{}).forEach(function(k){parts.push(n(pp.byCategory[k])+' '+k);});
+      h+='<h3>REVIEW QUEUE</h3><p><b>'+n(pp.pending)+'</b> PENDING'+
+        (parts.length?' — '+escapeHtml(parts.join(' · ')):'')+
+        (pp.earlyAccess?' · early access <b>'+n(pp.earlyAccess.pending)+
+          '</b> pending / <b>'+n(pp.earlyAccess.approved)+'</b> approved / <b>'+
+          n(pp.earlyAccess.rejected)+'</b> rejected':'')+'</p>';
+      if(pp.oldestPendingAt)
+        h+='<p class="dim">Oldest pending: '+
+          escapeHtml(new Date(pp.oldestPendingAt).toLocaleDateString())+'</p>';
+    }
+    if(d.accuracy&&(d.accuracy.invalidScores||d.accuracy.noActivityStamp))
+      h+='<p class="dim">Data check: '+n(d.accuracy.invalidScores)+
+        ' invalid score entries excluded · '+n(d.accuracy.noActivityStamp)+
+        ' accounts with no activity stamp.</p>';
+    return h+'<p class="dim">Aggregate counts only — no player list, names or emails. '+
+      'Signed-in tracking counts Google accounts; guests appear only in the public-list totals.</p>';
+  }
+  function earlyHTML(reqs){
+    if(!reqs||!reqs.length)return '<p class="dim">No early access requests yet.</p>';
+    return reqs.map(function(x){
+      return '<div class="item"><div class="item-main"><b>'+escapeHtml(x.email)+'</b>'+
+        '<span class="dim">'+escapeHtml(x.status)+
+        (x.createdAt?' · '+escapeHtml(new Date(x.createdAt).toLocaleDateString()):'')+
+        '</span></div><div class="item-actions">'+
+        '<button type="button" class="btn" data-early-approve="'+escapeHtml(x.id)+'">APPROVE</button>'+
+        '<button type="button" class="btn" data-early-reject="'+escapeHtml(x.id)+'">REJECT</button>'+
+        '</div></div>';}).join('');
+  }
+  function suggestionsHTML(items){
+    var pending=(items||[]).filter(function(x){return x.status==='pending';});
+    if(!pending.length)return '<p class="dim">No pending suggestions.</p>';
+    return pending.map(function(x){
+      return '<div class="item"><div class="item-main"><b>'+escapeHtml(x.title)+'</b>'+
+        '<span class="dim">'+escapeHtml(x.category||'')+' · by '+
+        escapeHtml(x.freedName||'FREED')+
+        ((x.context&&(x.context.floorId||x.context.room))?
+          ' · '+escapeHtml(x.context.floorId||'')+' '+escapeHtml(x.context.room||''):'')+
+        '</span><p>'+escapeHtml(x.details)+'</p></div>'+
+        '<div class="item-actions">'+
+        '<button type="button" class="btn" data-review="approved" data-id="'+escapeHtml(x.id)+'">APPROVE</button>'+
+        '<button type="button" class="btn" data-review="rejected" data-id="'+escapeHtml(x.id)+'">REJECT</button>'+
+        '</div></div>';}).join('');
+  }
+
+  /* ---------- backend (server decides admin, every call) ---------- */
+  function api(action,payload){
+    if(!user)return Promise.reject(new Error('sign_in_required'));
+    return user.getIdToken().then(function(tok){
+      return fetch(window.XTRIX_FREED_ENDPOINT,{method:'POST',
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
+        body:JSON.stringify(Object.assign({action:action},payload||{}))
+      }).then(function(r){
+        return r.json().catch(function(){return {};}).then(function(d){
+          if(!r.ok)throw new Error(d.error||('http_'+r.status));
+          return d;});});
+    });
+  }
+  function loadScript(src){
+    return new Promise(function(resolve,reject){
+      var s=document.createElement('script');s.src=src;s.async=true;
+      s.onload=resolve;s.onerror=reject;setTimeout(reject,8000);
+      document.head.appendChild(s);});
+  }
+  function ensureAuth(){
+    if(auth)return Promise.resolve(auth);
+    var ready=(window.firebase&&window.firebase.auth)?Promise.resolve()
+      :loadScript(SDK+'firebase-app-compat.js')
+        .then(function(){return loadScript(SDK+'firebase-auth-compat.js');});
+    return ready.then(function(){
+      if(!window.firebase||!window.XTRIX_FIREBASE_CONFIG)throw new Error('no_firebase');
+      if(!firebase.apps||!firebase.apps.length)
+        firebase.initializeApp(window.XTRIX_FIREBASE_CONFIG);
+      auth=firebase.auth();auth.onAuthStateChanged(onUser);return auth;});
+  }
+  function show(id,on){var e=el(id);if(e)e.classList.toggle('hidden',!on);}
+  function setStatus(msg){var e=el('adminStatus');if(e)e.textContent=msg||'';}
+  function onUser(u){
+    user=u||null;isAdmin=false;
+    show('adminConsole',false);show('adminSignInBox',!user);
+    show('adminSignOut',!!user);
+    if(!user){setStatus('Sign in with the approved admin Google account.');return;}
+    setStatus('Verifying admin access with the server…');
+    /* profile returns the server-decided isAdmin and nothing else
+       is loaded until it confirms. */
+    api('profile').then(function(d){
+      isAdmin=d&&d.isAdmin===true;
+      if(!isAdmin){
+        setStatus('This account is not an approved admin. No controls are available.');
+        return;}
+      setStatus('Admin verified by server.');
+      show('adminConsole',true);refresh();
+    }).catch(function(){
+      setStatus('Could not verify with the server — try again.');});
+  }
+  function refresh(){
+    if(!isAdmin)return;
+    var stats=el('adminStats');
+    if(stats)api('adminStats').then(function(d){
+      if(el('adminStats')===stats)stats.innerHTML=statsHTML(d);
+    }).catch(function(){if(el('adminStats')===stats)
+      stats.innerHTML='<p class="dim">Counts arrive with the next backend deploy.</p>';});
+    api('listEarlyAccess').then(function(d){
+      var eb=el('adminEarlyList');if(!eb)return;
+      eb.innerHTML=earlyHTML(d.requests||[]);
+      eb.querySelectorAll('[data-early-approve]').forEach(function(b){
+        b.addEventListener('click',function(){
+          if(!window.confirm('Approve this player for access?'))return;
+          api('reviewEarlyAccess',{id:b.getAttribute('data-early-approve'),
+            status:'approved'}).then(refresh)
+            .catch(function(){setStatus('Approval failed — admin only.');});});});
+      eb.querySelectorAll('[data-early-reject]').forEach(function(b){
+        b.addEventListener('click',function(){
+          if(!window.confirm('Reject this access request?'))return;
+          api('reviewEarlyAccess',{id:b.getAttribute('data-early-reject'),
+            status:'rejected'}).then(refresh)
+            .catch(function(){setStatus('Rejection failed — admin only.');});});});
+    }).catch(function(){var eb=el('adminEarlyList');
+      if(eb)eb.innerHTML='<p class="dim">Arrives with the next backend deploy.</p>';});
+    api('listSuggestions').then(function(d){
+      var box=el('adminSuggestionList');if(!box)return;
+      box.innerHTML=suggestionsHTML(d.suggestions||[]);
+      box.querySelectorAll('[data-review]').forEach(function(b){
+        b.addEventListener('click',function(){
+          var status=b.getAttribute('data-review');
+          if(!window.confirm((status==='approved'?'Approve':'Reject')+
+            ' this suggestion? Nothing ships by itself either way.'))return;
+          api('reviewSuggestion',{id:b.getAttribute('data-id'),status:status})
+            .then(refresh)
+            .catch(function(){setStatus('Review failed — admin only.');});});});
+    }).catch(function(){var box=el('adminSuggestionList');
+      if(box)box.innerHTML='<p class="dim">Could not load suggestions.</p>';});
+  }
+  function init(){
+    var si=el('adminSignIn');
+    if(si)si.addEventListener('click',function(){
+      setStatus('Opening Google sign-in…');
+      ensureAuth().then(function(a){
+        return a.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      }).catch(function(){setStatus('Sign-in did not complete.');});});
+    var so=el('adminSignOut');
+    if(so)so.addEventListener('click',function(){
+      if(auth)auth.signOut().catch(function(){});});
+    var rf=el('adminRefresh');
+    if(rf)rf.addEventListener('click',refresh);
+    ensureAuth().catch(function(){
+      setStatus('Sign-in service unreachable — reload to retry.');});
+  }
+  if(typeof document!=='undefined'){
+    if(document.readyState==='loading')
+      document.addEventListener('DOMContentLoaded',init);
+    else init();
+  }
+  /* pure helpers for tests */
+  window.XtrixAdmin={statsHTML:statsHTML,earlyHTML:earlyHTML,
+    suggestionsHTML:suggestionsHTML,escapeHtml:escapeHtml};
+})();
