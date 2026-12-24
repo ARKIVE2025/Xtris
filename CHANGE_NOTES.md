@@ -4902,3 +4902,24 @@ Not fixed until D.L. confirms.
   untouched, v287 held. Tests v326-access-email-og 25/25.
   Phone verdict pending SE + S25 Ultra; share preview
   cache may lag on some apps.
+
+## v327 intro video first-play buffer (Luna, 24 Dec 2026)
+- D.L.: video stops and goes on first play; after refresh the
+  entire video plays smooth.
+- Root cause: start on canplay raced first-load script parse and
+  service-worker install precaching ~70 assets in parallel with
+  cache reload (including re-downloading informatius b64),
+  starving decode. Refresh = all cached = smooth.
+- Buffer gate: preload link + high-priority fetch, chunked base64
+  decode yielding between chunks, play only at canplaythrough
+  with buffered end at duration, reveal on playing event, splash
+  hold timed from actual play start, hard exit 23s / intro waiter
+  24s. 6s buffer timeout: start only if readyState>=3, else
+  logo-only splash finishes — never traps, never stutter-starts.
+- SW: registration deferred until company splash gone + idle;
+  precache concurrency 4 instead of parallel burst; big mp4/mp3
+  b64 assets use HTTP cache (default) not reload.
+- Version js/version.js v327 only; version/main/intro queries
+  v327. Locks/storyline HOLD/Modal untouched, v287 held.
+  Tests v327-intro-buffer 25/25 + syntax. Phone verdict pending
+  clear-cache first play SE + S25 Ultra.

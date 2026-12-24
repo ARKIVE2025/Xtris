@@ -348,6 +348,17 @@ if('serviceWorker' in navigator){
     window.location.reload();
   });
   window.addEventListener('load',function(){
+    /* v327: first install precaches the whole game; starting that
+       during the Informatius intro starved video decode on first
+       play (smooth after refresh, when all was cached). Register
+       only once the company splash is gone, then on idle. */
+    (function waitSplash(){
+      if(document.getElementById('companySplash')){setTimeout(waitSplash,250);return;}
+      var go=function(){registerSW();};
+      if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2000});else setTimeout(go,1200);
+    })();
+  });
+  function registerSW(){
     /* updateViaCache none: sw.js itself never served stale, so a
        new build is seen on next load without clearing data. */
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
@@ -361,5 +372,5 @@ if('serviceWorker' in navigator){
          It controls next load; entry reload above is the safe path. */
       r.addEventListener('updatefound',function(){});
     }).catch(function(){});
-  });
+  }
 }

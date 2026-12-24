@@ -34,6 +34,7 @@
 <link rel="icon" sizes="192x192" href="assets/icon-192.svg" type="image/svg+xml" />
 <link rel="icon" sizes="512x512" href="assets/icon-512.svg" type="image/svg+xml" />
 <link rel="preload" as="image" href="assets/company-logo.svg" />
+<link rel="preload" as="fetch" href="assets/informatius-intro.mp4.b64" crossorigin />
 <link rel="preload" as="image" href="assets/ship-bridge.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,7 +131,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=326"></script>
+<script defer src="js/version.js?v=327"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=282"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -166,9 +167,9 @@
 <script defer src="js/gamepad.js?v=321"></script>
 <script defer src="js/pause.js"></script>
 <script defer src="js/levelselect.js"></script>
-<script defer src="js/intro.js?v=325"></script>
+<script defer src="js/intro.js?v=327"></script>
 <script defer src="js/comic.js?v=279"></script>
-<script defer src="js/main.js?v=313"></script>
+<script defer src="js/main.js?v=327"></script>
 <script defer src="js/board2-live.js?v=220"></script>
 <script defer src="js/capability-art.js?v=316"></script>
 <script defer src="js/board2-illusion.js?v=321"></script>
@@ -195,7 +196,7 @@ font-family:"Share Tech Mono",monospace;display:flex;flex-direction:column;align
 .xtrix-story-btn{background:rgba(0,255,140,.16);color:#46ff7a;border:1px solid rgba(70,255,122,.6);
 font-family:inherit;padding:14px 34px;cursor:pointer;letter-spacing:.18em;margin-top:8px}</style></head>
 <body>
-<div id="companySplash" role="status" aria-label="Company logo. Tap to skip."><video id="informatiusIntro" muted playsinline autoplay preload="auto" aria-hidden="true" tabindex="-1"></video><img src="assets/company-logo.svg" alt="Company logo" /><div class="company-skip">TAP TO SKIP</div></div>
+<div id="companySplash" role="status" aria-label="Company logo. Tap to skip."><video id="informatiusIntro" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video><img src="assets/company-logo.svg" alt="Company logo" /><div class="company-skip">TAP TO SKIP</div></div>
 <script>(function(){var el=document.getElementById('companySplash');if(!el)return;try{if(sessionStorage.getItem('xtrix-skip-entry')==='1'){el.parentNode.removeChild(el);return;}}catch(e){}var done=false,reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 function finish(){if(done)return;done=true;if(window.__xtrixGuardEntry)window.__xtrixGuardEntry(900);el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},reduced?60:650);}
 el.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();finish();});el.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();},true);
@@ -209,20 +210,48 @@ var vid=document.getElementById('informatiusIntro'),vidUrl=null,holdUntil=Date.n
 function cleanupVid(){try{if(vid){vid.pause();vid.removeAttribute('src');vid.load();}}catch(e){}if(vidUrl){try{URL.revokeObjectURL(vidUrl);}catch(e){}vidUrl=null;}}
 var origFinish=finish;finish=function(){cleanupVid();origFinish();};
 if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
-  holdUntil=Date.now()+11500; /* cover fetch + 10s clip */
-  fetch('assets/informatius-intro.mp4.b64').then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(b64){
+  /* v327 (D.L. first-play stutter): logo holds while the clip
+     fully buffers; playback starts only at canplaythrough with
+     the whole blob buffered, and the video is revealed on the
+     first actually-playing frame. Starting on canplay raced the
+     first-load script parse + SW precache and stopped/started;
+     after a refresh everything was cached, so it played smooth. */
+  holdUntil=Date.now()+12000; /* buffer window; extended on play */
+  fetch('assets/informatius-intro.mp4.b64',{priority:'high'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(b64){
     if(done)return;
-    var bin=atob(b64.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    vidUrl=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
-    vid.src=vidUrl;
-    vid.addEventListener('canplay',function(){holdUntil=Math.max(holdUntil,Date.now()+10200);el.classList.add('video-on');var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});});
-    vid.addEventListener('ended',finish);
-    vid.addEventListener('error',function(){el.classList.remove('video-on');});
-  }).catch(function(){/* logo-only splash still finishes below */});
+    var bin=atob(b64.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length),i=0;
+    (function decodeChunk(){ /* yield between chunks: no long task */
+      if(done)return;
+      var end=Math.min(bin.length,i+262144);
+      for(;i<end;i++)bytes[i]=bin.charCodeAt(i);
+      if(i<bin.length){setTimeout(decodeChunk,0);return;}
+      vidUrl=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+      var started=false;
+      function bufferedAll(){
+        try{return vid.buffered.length&&vid.duration&&vid.buffered.end(vid.buffered.length-1)>=vid.duration-0.25;}catch(e){return false;}
+      }
+      function start(){
+        if(done||started)return;started=true;
+        holdUntil=Date.now()+((vid.duration||10)*1000)+600;
+        var pr=vid.play();
+        if(pr&&pr.catch)pr.catch(function(){el.classList.remove('video-on');holdUntil=Math.min(holdUntil,Date.now()+900);});
+      }
+      function maybeStart(){if(vid.readyState>=4&&bufferedAll())start();}
+      vid.addEventListener('canplaythrough',maybeStart);
+      vid.addEventListener('progress',maybeStart);
+      vid.addEventListener('loadeddata',maybeStart);
+      vid.addEventListener('playing',function(){el.classList.add('video-on');});
+      vid.addEventListener('ended',finish);
+      vid.addEventListener('error',function(){el.classList.remove('video-on');holdUntil=Math.min(holdUntil,Date.now()+900);});
+      vid.preload='auto';vid.src=vidUrl;vid.load();
+      /* Never trap, never stutter-start: if it cannot fully buffer
+         in 6s, start only from a healthy readyState, else logo-only. */
+      setTimeout(function(){if(!started&&!done){if(vid.readyState>=3)start();else holdUntil=Math.min(holdUntil,Date.now()+600);}},6000);
+    })();
+  }).catch(function(){holdUntil=Math.min(holdUntil,Date.now()+900);});
 }
 (function splashTimer(){if(done)return;var left=holdUntil-Date.now();if(left<=0){finish();return;}setTimeout(splashTimer,Math.min(left,500));})();
-setTimeout(finish,15000);})();</script>
+setTimeout(finish,23000);})();</script>
 <script>/* v236 entry guard (D.L.): skip tap must land on selection
 only. Board-start buttons ignore clicks while entry overlays are
 up and for 900ms after the last one leaves, so a skip/gate tap

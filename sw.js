@@ -14,9 +14,16 @@ self.addEventListener('install',function(e){
      a mix of new index with old board code/art. One failed asset
      must not block activation (that left phones on the old SW). */
   e.waitUntil(caches.open(CACHE).then(function(c){
-    return Promise.all(ASSETS.map(function(a){
-      return c.add(new Request(a,{cache:'reload'})).catch(function(){});
-    }));
+    /* v327: precache 4 at a time, not ~70 parallel reloads — the
+       burst competed with first-play intro video decode. Big b64
+       assets reuse the HTTP cache instead of re-downloading. */
+    var queue=ASSETS.slice();
+    function worker(){
+      var a=queue.shift();if(!a)return Promise.resolve();
+      var big=/\.mp4\.b64$|\.mp3\.b64$/.test(a);
+      return c.add(new Request(a,{cache:big?'default':'reload'})).catch(function(){}).then(worker);
+    }
+    return Promise.all([worker(),worker(),worker(),worker()]);
   }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener('activate',function(e){

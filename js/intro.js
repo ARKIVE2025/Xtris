@@ -116,9 +116,9 @@ window.XtrixIntro=(function(){
     if(!splash&&!gate){begin();return;}
     waited+=100;
     /* Splash has its own hard exit; v325 Informatius video runs
-       ~10s behind the logo, so only drop a stuck splash past 16s
+       ~10s behind the logo, so only drop a stuck splash past 24s
        rather than trap. The gate waits for the player, no cap. */
-    if(splash&&waited>=16000&&splash.parentNode)splash.parentNode.removeChild(splash);
+    if(splash&&waited>=24000&&splash.parentNode)splash.parentNode.removeChild(splash);
     setTimeout(waitEntry,100);
   })();
   return api;

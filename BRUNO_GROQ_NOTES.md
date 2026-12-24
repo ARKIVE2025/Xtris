@@ -4485,3 +4485,19 @@ visible) 1200x630 ?v=326; meta/og/twitter text only
 "What is Xtrix?". Version js/version.js v326 only.
 Locks/storyline HOLD/Modal untouched, v287 held.
 Tests 25/25. Phone + share-cache verdict pending.
+
+## v327 intro video first-play buffer (Luna, 24 Dec 2026)
+Cliff — D.L. reported: Informatius video stops/goes on first
+play, smooth after refresh. Cause: playback started on canplay
+while first-load script parse + SW install precaching ~70 assets
+in parallel (cache reload, incl. re-downloading the video b64)
+starved decode; refresh had all cached. Fix: preload + high-
+priority fetch, chunked b64 decode, start only at
+canplaythrough with whole blob buffered, reveal on playing,
+hold timed from actual start, 6s buffer fallback (healthy
+readyState or logo-only, never traps). SW registration deferred
+until company splash gone + idle; precache throttled to 4
+concurrent, big mp4/mp3 b64 reuse HTTP cache. Version
+js/version.js v327 only; main/intro queries v327. Locks/storyline
+HOLD/Modal untouched, v287 held. Tests v327-intro-buffer 25/25.
+Phone verdict pending: clear-cache first play SE + S25 Ultra.
