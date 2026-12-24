@@ -334,9 +334,50 @@
     x+=ROOF.roofW+ROOF.gaps[i];}
     ROOF.starts.push(x);ROOF.worldW=x+1000;
     ROOF.trappedX=x+430;ROOF.phoneX=x+660;})();
+  /* v346 BOARD 5 STORY + LEVEL 2 (D.L. Dec 24): the end of
+     Board 5 read as waves + a trapped figure with no reason.
+     The dots, Boards 1-4: escaped the office (1), learned in
+     the Chair (2), hid the signal through the switchboard (3),
+     hacked the lines + earned Write Access and learned Xtrix
+     rations PG's power (4). Board 5: the PG power-route signal
+     is trapped in the rooftop relay - CARRY it roof to roof to
+     the ringing phone and transmit it to the ship/PG. Waves are
+     Xtrix stopping the transmission. HUD/text only on the board
+     (Operator voice stays elevator/ship); no developer spoiler.
+     LEVEL 2 is the same board, longer gaps no normal jump can
+     cross: Wire Fu (unlocked by clearing Level 1, selected by
+     the player - unlocked != owned) hangs mid-gap, then dives. */
+  var ROOF_L2_GAPS=[380,430,480,530,580];
+  function roofGeo(level){
+    var gaps=level===2?ROOF_L2_GAPS:ROOF.gaps,starts=[],x=0;
+    for(var i=0;i<5;i++){starts.push(x);x+=ROOF.roofW+gaps[i];}
+    starts.push(x);
+    return {level:level===2?2:1,gaps:gaps,starts:starts,
+      worldW:x+1000,trappedX:x+430,phoneX:x+660};}
+  function geoOf(S){return (S&&S.roof&&S.roof.geo)||roofGeo(1);}
+  var ROOF_STORY=[
+    'SIGNAL TRAPPED IN THE RELAY — CARRY IT TO THE PHONE',
+    'THEY KNOW YOU HAVE IT — KEEP THE SIGNAL MOVING',
+    'HALFWAY. PG IS LISTENING FOR THIS ROUTE',
+    'XTRIX IS JAMMING THE ROOFS — DO NOT STOP',
+    'LAST ROOF — GET THE SIGNAL TO THE PHONE'];
+  function roofObjective(S){
+    if(!S||!S.rooftop||!S.roof)return '';
+    var lv=S.roof.level===2?' · LEVEL 2':'';
+    if(S.status==='won')return 'SIGNAL SENT — PG HAS THE POWER ROUTE';
+    if(S.roof.phase==='phone')
+      return 'PHONE RINGING — TRANSMIT THE SIGNAL'+lv;
+    if(S.roof.phase==='run')
+      return (S.roof.level===2?
+        'GAP TOO WIDE — JUMP, WIRE FU HANG, KICK TO DIVE':
+        'ROOF CLEAR — CARRY THE SIGNAL ACROSS')+lv;
+    return ROOF_STORY[Math.min(S.wave,5)-1]+lv;}
+  function roofBanner(S,n){
+    return 'ROOF '+n+' / 5 — '+(n===1?
+      'CARRY THE SIGNAL':n===5?'LAST ROOF':'STOP THE TRANSMISSION');}
   function roofSeg(S){return S&&S.roof?S.roof.seg:0;}
-  function roofEdge(S){return ROOF.starts[roofSeg(S)]+ROOF.roofW;}
-  function roofNext(S){return ROOF.starts[roofSeg(S)+1];}
+  function roofEdge(S){return geoOf(S).starts[roofSeg(S)]+ROOF.roofW;}
+  function roofNext(S){return geoOf(S).starts[roofSeg(S)+1];}
   /* BOARD 5 RAIN (v340, D.L. Dec 24): viewing experience only.
      Rain falls over the roofs and FREEZES mid-air at clear time
      moments - impact hitstop, arm-catch/counter, takedown,
@@ -360,12 +401,13 @@
     if(!S||!S.rooftop||!S.roof||S.roof.phase!=='run')return off;
     var p=S.player||{};
     if(p.mode!=='air')return off;
+    var l2=S.roof.level===2;
     var jumpNo=roofSeg(S)+1;
     var crossing=p.x>=roofEdge(S)-24&&p.x<=roofNext(S)+24;
     var reduced=!!S.reduced;
     return {active:true,slowActive:crossing&&!reduced,
       jumpNo:jumpNo,
-      timeScale:crossing&&!reduced?JUMP_FX.slow:1,
+      timeScale:crossing&&!reduced?(l2?.34:JUMP_FX.slow):1,
       zoom:crossing&&!reduced&&jumpNo===JUMP_FX.zoomJump?
         JUMP_FX.zoom:1,
       rainBoost:reduced?0:1};}
@@ -401,7 +443,7 @@
         a:.55*(1-rise)*(y<top?.75:1)});}
     return out;}
   function worldW(S){return S&&S.board4?BOARD4.worldW:
-    S&&S.rooftop?ROOF.worldW:ARENA.w;}
+    S&&S.rooftop?geoOf(S).worldW:ARENA.w;}
   /* Board 4 hack alignment (D.L. Dec 17): one source of truth for
      sim, floor marker, terminal highlight and HACK button, so what
      the player sees is exactly what the hack accepts. Assist range
@@ -422,7 +464,7 @@
     return best;
   }
   function bMin(S){return S&&S.rooftop?
-    ROOF.starts[roofSeg(S)]+70:ARENA.minX;}
+    geoOf(S).starts[roofSeg(S)]+70:ARENA.minX;}
   function bMax(S){
     if(S&&S.rooftop){
       if(S.roof&&S.roof.phase==='fight')return roofEdge(S)-70;
@@ -561,7 +603,7 @@
          left specs clamped then flipped onto right specs (~20px
          apart, materialising in camera). Rooftop waves now spawn
          from spread roof-relative slots ahead of the landing. */
-      var x=S.rooftop?clamp(ROOF.starts[Math.min(n,5)-1]+
+      var x=S.rooftop?clamp(geoOf(S).starts[Math.min(n,5)-1]+
         [780,1140,1440,980][i%4],bMin(S),bMax(S)-70):
         clamp(S.player.x+s.dx,bMin(S),bMax(S));
       /* never materialise on the Runner, even camped at a wall */
@@ -587,7 +629,7 @@
         if(e.role==='rusher')e.cooldown*=.7;
       });
     }
-    S.wave=n;S.banner=S.rooftop?('ROOF '+n+' / 5 — WAVE '+n):'WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
+    S.wave=n;S.banner=S.rooftop?roofBanner(S,n):'WAVE '+n;S.bannerT=1.4;S.attackGap=.9;
     if(S.rooftop)S.npcs=[]; /* v184: enforcers only, no witnesses */
     ev(S,'wave',S.player.x,S.player.y);
   }
@@ -679,6 +721,9 @@
          roofWave n spawns wave n and clearing it wins the roof,
          Board 5 then runs the jump to roof n+1 (final: phone). */
       roofWave:opts.rooftop?clamp(opts.roofWave||1,1,5):0,
+      roofLevel:opts.rooftop&&opts.roofLevel===2?2:1,
+      wireFuOwned:opts.wireFu===true||!!(root.XtrixCapabilities&&
+        XtrixCapabilities.has&&XtrixCapabilities.has('wireFu')),
       maxWave:opts.rooftop?5:2,
       /* AUTO fighter test (v156, D.L.): arena only, default on.
          Tap engages; specials stay manual buttons. */
@@ -717,11 +762,12 @@
     if(opts.rooftop){
       var seg=(S.roofWave||1)-1;
       S.roof={phase:opts.runPhase?'run':'fight',seg:seg,
+        level:S.roofLevel,geo:roofGeo(S.roofLevel),
         attempts:1,runSpeed:ROOF.runStart,coyote:0,buffer:0};
-      S.player.x=ROOF.starts[seg]+(opts.runPhase?ROOF.roofW-620:420);
+      S.player.x=S.roof.geo.starts[seg]+(opts.runPhase?ROOF.roofW-620:420);
       S.player.y=438;
       if(opts.runPhase){S.wave=seg+1;S.enemies=[];
-        S.banner='ROOF '+(seg+1)+' CLEAR \u2014 RUN. JUMP THE GAP';
+        S.banner=S.roofLevel===2?'WIRE FU GAP — JUMP, HANG, DIVE':'ROOF '+(seg+1)+' CLEAR \u2014 CARRY THE SIGNAL ACROSS';
         S.bannerT=2.2;}
     }
     if(opts.board4)setupBoard4(S,opts);
@@ -1240,9 +1286,40 @@
     ev(S,'wireWall',p.x,p.y,{dir:p.wireDir});updatePoses(S);
     return true;
   }
+  /* v346: Board 5 Level 2 traversal Wire Fu. Run phase only,
+     owned capability only. Airborne: hang in the gap (gravity
+     waits), then KICK/JUMP/WIRE FU dives across. Grounded at
+     the edge: vault out into the same hang. Combat Wire Fu
+     stays arena-only; Board 4 / Level 1 / fight phase refuse. */
+  function roofWireFu(S){
+    var p=S.player;
+    if(!S.wireFuOwned)return flowBanner(S,
+      'WIRE FU NOT SELECTED — CHOOSE IT AT THE SHIP');
+    if(p.wireFu&&p.wirePhase==='roofHang'){
+      p.wirePhase='roofDive';p.vx=640;p.vz=380;p.face=1;
+      S.banner='WIRE FU DIVE';S.bannerT=.7;
+      ev(S,'wireKick',p.x,p.y,{dir:1,heavy:true});return true;}
+    if(p.wireFu)return false;
+    if(p.mode==='air'){
+      p.wireFu=true;p.wirePhase='roofHang';p.wireT=0;
+      p.vx=40;p.vz=0;p.face=1;p.invuln=Math.max(p.invuln,.4);
+      S.flowStats.wireHangs++;
+      S.banner='HANGING — KICK TO DIVE ACROSS';S.bannerT=1.0;
+      ev(S,'wireHang',p.x,p.y,{dir:1});updatePoses(S);return true;}
+    if(p.mode==='free'&&!p.blocking){
+      p.mode='air';p.z=1;p.wireFu=true;p.wirePhase='vault';
+      p.wireT=0;p.wireDir=1;p.face=1;p.vz=WIRE_FU.vz;p.vx=430;
+      p.wireHangUsed=false;p.invuln=Math.max(p.invuln,.5);
+      S.flowStats.wireFlips++;
+      S.banner='WIRE FU — HANG, THEN KICK TO DIVE';S.bannerT=1.0;
+      ev(S,'wireFu',p.x,p.y,{dir:1});updatePoses(S);return true;}
+    return false;}
   function startWireFu(S,opts){
     var p=S.player;
+    if(S.rooftop&&S.roof&&S.roof.level===2&&
+       S.roof.phase==='run')return roofWireFu(S);
     if(!arenaOnly(S))return flowBanner(S,
+      S.rooftop?'WIRE FU JUMPS ARE BOARD 5 LEVEL 2':
       'WIRE FU IS ARENA TEST ONLY FOR NOW');
     if(p.wireFu){
       /* hanging: the button cycles the selected enforcer */
@@ -1614,6 +1691,7 @@
       if((p.mode==='free'||p.mode==='air')&&!p.wireFu)autoFace(S,150,46);
       if(p.mode==='air'){
         if(p.attack)return false;
+        if(p.wireFu&&p.wirePhase==='roofHang')return roofWireFu(S);
         if(p.wireFu){
           /* v338: KICK is the dive verb, exactly as prompted.
              PUNCH used to dive too, undocumented. */
@@ -1683,6 +1761,7 @@
       return startAttack(S,arenaOnly(S)?arenaMove(PUNCHES[n]):PUNCHES[n]);
     }
     if(name==='jump'){
+      if(p.wireFu&&p.wirePhase==='roofHang')return roofWireFu(S);
       if(p.blocking)return false;
       if(S.rooftop&&S.roof&&S.roof.phase!=='fight'){
         if(p.mode==='air'&&S.roof.coyote>0){
@@ -1929,11 +2008,24 @@
       if(p.attack){
         p.attack.t+=dt;playerHits(S);
         if(p.attack.t>=p.attack.dur)p.attack=null;
-      }else if(mx&&S.rooftop&&S.roof&&S.roof.phase!=='fight'){
+      }else if(mx&&!p.wireFu&&S.rooftop&&S.roof&&S.roof.phase!=='fight'){
         /* capped air steer */ p.vx=clamp(p.vx+mx*300*dt,-ROOF.runMax,ROOF.runMax);
         if(Math.abs(mx)>.25)p.face=mx>0?1:-1;}
       else if(mx&&!p.wireFu){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;p.vx=mx*245;}
-      if(p.wireFu){
+      if(p.wireFu&&(p.wirePhase==='roofHang'||
+         p.wirePhase==='roofDive'||S.rooftop)){
+        p.wireT+=dt;
+        if(p.wirePhase==='vault'&&S.rooftop&&p.vz<=85&&p.z>88){
+          p.wirePhase='roofHang';p.wireT=0;p.vz=0;p.vx=40;
+          S.flowStats.wireHangs++;
+          S.banner='HANGING — KICK TO DIVE ACROSS';S.bannerT=1.0;
+          ev(S,'wireHang',p.x,p.y,{dir:1});}
+        else if(p.wirePhase==='roofHang'){
+          p.vx=40;p.vz=0;
+          if(p.wireT>=.95){p.wirePhase='roofDive';
+            p.vx=640;p.vz=380;
+            S.banner='WIRE FU DIVE';S.bannerT=.7;}}
+      }else if(p.wireFu){
         p.wireT+=dt;
         if(p.wirePhase==='dive')p.wireDiveT=(p.wireDiveT||0)+dt;
         var wt=p.wireTargetId!=null?enemyById(S,p.wireTargetId):null;
@@ -2022,7 +2114,7 @@
           wireWallRebound(S,false);
       }
       p.x=clamp(p.x+p.vx*dt,bMin(S),bMax(S));
-      var grav=p.wireFu?(p.wirePhase==='hang'?WIRE_FU.hangGrav:WIRE_FU.grav):
+      var grav=p.wireFu?((p.wirePhase==='hang'||p.wirePhase==='roofHang')?WIRE_FU.hangGrav:WIRE_FU.grav):
         (S.rooftop&&S.roof&&S.roof.phase!=='fight')?
         (p.vz>0?ROOF.gravity:ROOF.fallGravity):GRAV;
       p.z+=p.vz*dt;p.vz-=grav*dt;
@@ -2030,8 +2122,11 @@
          p.x>roofEdge(S)&&p.x<roofNext(S)-ROOF.ledgeTol){
         if(p.z<-170){
           S.roof.attempts++;p.x=roofEdge(S)-620;p.z=0;p.vz=0;p.vx=0;
-          p.mode='free';p.attack=null;S.roof.runSpeed=ROOF.runStart;
-          S.banner='LEDGE \u2014 RUN IT AGAIN. MORE SPEED';
+          p.mode='free';p.attack=null;p.wireFu=false;p.wirePhase='';
+          S.roof.runSpeed=ROOF.runStart;
+          S.banner=S.roof.level===2?
+            'LEDGE — JUMP, WIRE FU HANG, KICK TO DIVE':
+            'LEDGE \u2014 RUN IT AGAIN. MORE SPEED';
           S.bannerT=1.8;ev(S,'ledge',p.x,p.y);}
       }else if(p.z<=0){
         var wasRun=S.rooftop&&S.roof&&S.roof.phase==='run';
@@ -2055,8 +2150,8 @@
           if(p.x<roofNext(S))p.x=roofNext(S)+24;
           S.roof.seg++;S.roof.runSpeed=ROOF.runStart;
           if(S.roof.seg>=5){S.roof.phase='phone';
-            S.banner='THE PHONE IS RINGING \u2014 GO';
-            S.bannerT=2.4;ev(S,'phone',ROOF.phoneX,p.y);}
+            S.banner='PHONE RINGING — TRANSMIT THE SIGNAL';
+            S.bannerT=2.4;ev(S,'phone',geoOf(S).phoneX,p.y);}
           else{S.roof.phase='fight';
             spawnWave(S,S.roof.seg+1);}
         }
@@ -2611,16 +2706,17 @@
         S.bannerT=2.2;ev(S,'win',ph.x,ph.y);
       }
     }else if(S.rooftop&&S.roof&&S.roof.phase==='phone'&&
-      Math.abs(p.x-ROOF.phoneX)<=58&&Math.abs(p.y-438)<=60){
-      S.status='won';S.endT=0;S.banner='BOARD 5 COMPLETE';
-      S.bannerT=2.4;ev(S,'win',ROOF.phoneX,p.y);
+      Math.abs(p.x-geoOf(S).phoneX)<=58&&Math.abs(p.y-438)<=60){
+      S.status='won';S.endT=0;S.banner='SIGNAL SENT — PG HAS THE ROUTE';
+      S.bannerT=2.4;ev(S,'win',geoOf(S).phoneX,p.y);
     }else if(S.enemies.length&&S.enemies.every(function(e){
       return e.mode==='dead';})){
       if(S.rooftop&&S.roof&&S.roof.phase==='fight'){
         S.roof.phase='run';S.roof.runSpeed=ROOF.runStart;
         S.player.hp=Math.min(S.player.maxHp,S.player.hp+18);
-        S.banner=S.wave>=5?'LAST WAVE DOWN \u2014 FINAL JUMP':
-          'ROOF '+S.wave+' CLEAR \u2014 RUN. JUMP THE GAP';
+        S.banner=S.wave>=5?'LAST WAVE DOWN — FINAL JUMP TO THE PHONE':
+          (S.roof.level===2?'ROOF '+S.wave+' CLEAR — WIRE FU GAP AHEAD':
+          'ROOF '+S.wave+' CLEAR — CARRY THE SIGNAL ACROSS');
         S.bannerT=2.4;ev(S,'clear',S.player.x,S.player.y);
       }else if(S.rooftop){
         /* run/phone phase: dead wave behind you, keep playing */
@@ -2686,7 +2782,9 @@
     wireCharge:wireCharge,wireRechargeLeft:wireRechargeLeft,
     wirePrompt:wirePrompt,wireAnim:wireAnim,wirePoseFor:wirePoseFor,RAIN_FX:RAIN_FX,
     rainFreezeTarget:rainFreezeTarget,rainStep:rainStep,edgeCode:edgeCode,
-    JUMP_FX:JUMP_FX,roofJumpFx:roofJumpFx,
+    JUMP_FX:JUMP_FX,roofJumpFx:roofJumpFx,roofGeo:roofGeo,
+    ROOF_L2_GAPS:ROOF_L2_GAPS,ROOF_STORY:ROOF_STORY,
+    roofObjective:roofObjective,
     cycleWireTarget:cycleWireTarget,
     selectWireTarget:selectWireTarget,
     open:function(){return false;},close:function(){return false;},
@@ -2742,8 +2840,10 @@
       root.XtrixCapabilities.has&&root.XtrixCapabilities.has('flow'));
     var U={S:create({reduced:reduced,board4:board4,rooftop:rooftop,
       roofWave:opts.roofWave,runPhase:opts.runPhase,
+      roofLevel:opts.roofLevel,wireFu:opts.wireFu,
       flow:(board4||rooftop)?flowLearned:opts.flow,flowLearned:flowLearned}),
       board4:board4,rooftop:rooftop,roofWave:opts.roofWave||1,
+      roofLevel:opts.roofLevel===2?2:1,
       onWin:opts.onWin||null,runPhase:!!opts.runPhase,
       flowLearned:flowLearned,
       reduced:reduced,paused:false,
@@ -2809,7 +2909,7 @@
 
     var box=el('div','dev-fight'+(board4?' df-board4':rooftop?' df-roof':' df-arena'));box.id='xtrixDevFight';
     box.setAttribute('role','dialog');
-    box.setAttribute('aria-label',rooftop?'Board 5 — Rooftop Rescue':board4?(playerMode?'Board 4 — Server Vault':'Developer Board 4 Write Access test'):'Developer test fight');
+    box.setAttribute('aria-label',rooftop?'Board 5 — Carry the Signal':board4?(playerMode?'Board 4 — Server Vault':'Developer Board 4 Write Access test'):'Developer test fight');
     /* Inject styles only for the NEW combat-pass elements (focus
        bar, burst/dash button states, combo flash). The original
        df-* classes stay styled by the page stylesheet; anything
@@ -2866,7 +2966,7 @@
     var pauseBtn=btn('df-btn df-pause','❚❚','Pause');
     hud.appendChild(exitBtn);hud.appendChild(restartBtn);
     hud.appendChild(pauseBtn);
-    hud.appendChild(el('span','df-title',rooftop?'BOARD 5 — ROOFTOP RESCUE':board4?(playerMode?'BOARD 4 — WRITE ACCESS':'DEV · BOARD 4 — WRITE ACCESS'):'DEV · TEST FIGHT'));
+    hud.appendChild(el('span','df-title',rooftop?('BOARD 5 — CARRY THE SIGNAL'+(opts.roofLevel===2?' · LEVEL 2':'')):board4?(playerMode?'BOARD 4 — WRITE ACCESS':'DEV · BOARD 4 — WRITE ACCESS'):'DEV · TEST FIGHT'));
     var health=el('div','df-health');
     health.setAttribute('aria-label','Runner health');
     var healthBar=el('i','');health.appendChild(healthBar);
@@ -2901,14 +3001,16 @@
        One concise line, tap ✕ to dismiss, auto-hides. */
     var hint=el('div','df-hint');
     var hintText=el('span','',rooftop?
-      'Clear the wave \u2192 run \u2192 JUMP the gap. Final gap: the phone.':
+      (opts.roofLevel===2?
+       'LEVEL 2: gaps are too wide to jump. JUMP \u2192 WIRE FU hang \u2192 KICK dive. Carry the signal to the phone.':
+       'The PG power-route signal is trapped in the relay. Carry it roof to roof to the ringing phone — Xtrix will try to stop the transmission.'): 
       board4?
       'Hold HACK in the green zone \u00b7 knockdowns +1s \u00b7 SCRAMBLE breaks their lock \u00b7 timer out: reach the phone':
       'WIRE FU \u2192 HANG \u2192 \u25c0\u25b6 SELECT \u2192 KICK DIVE');
     var hintX=btn('df-hint-x','\u2715','Dismiss instructions');
     hintX.addEventListener('click',function(){hint.classList.add('hidden');});
     hint.appendChild(hintText);hint.appendChild(hintX);
-    setTimeout(function(){hint.classList.add('hidden');},4000);
+    setTimeout(function(){hint.classList.add('hidden');},rooftop?7000:4000);
     wrap.appendChild(hint);
     /* v256 Operator HUD (Luna portrait): Board 4/5 beats are
        text-only; voice stays elevator + ship. */
@@ -2932,7 +3034,7 @@
       opHud.classList.add('hidden');});
     U.showOp=showOp;
     var legend=el('div','df-legend',rooftop?
-      'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
+      'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · G WIRE FU (LEVEL 2 GAP) · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
       board4?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · T SCRAMBLE · '+
       'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · '+
@@ -3015,7 +3117,7 @@
     blockBtn.classList.add('df-shoulder');
     wireBtn.classList.add('df-shoulder');tapBtn.classList.add('df-shoulder');
     var shoulders=el('div','df-shoulders');
-    (rooftop?[blockBtn]:board4?[blockBtn,scrambleBtn]
+    (rooftop?(opts.roofLevel===2?[blockBtn,wireBtn]:[blockBtn]):board4?[blockBtn,scrambleBtn]
       :[blockBtn,wireBtn,tapBtn])
       .forEach(function(b){shoulders.appendChild(b);});
     acts.appendChild(shoulders);
@@ -3043,8 +3145,8 @@
     var endNextBtn=btn('df-btn df-main-btn','RETURN TO PG ▸');
     endNextBtn.classList.add('hidden');
     endNextBtn.addEventListener('click',function(){
-      var cb=U.rooftop?U.onWin:null;dispose();
-      if(cb)cb();
+      var cb=U.rooftop?U.onWin:null;var winInfo={level:U.roofLevel,time:U.S.time,hits:U.S.hits,knockdowns:U.S.knockdowns,attempts:U.S.roof?U.S.roof.attempts:1};dispose();
+      if(cb)cb(winInfo);
       else if(root.XtrixBoard5&&XtrixBoard5.start)XtrixBoard5.start();
     });
     /* v292 (D.L.): controller options on every board - fight
@@ -3116,7 +3218,7 @@
     function restart(){
       if(!canUse())return false;
       U.S=create({reduced:U.reduced,board4:U.board4,rooftop:U.rooftop,
-        roofWave:U.roofWave,
+        roofWave:U.roofWave,roofLevel:U.roofLevel,
         flow:U.S?U.S.flow:undefined,flowLearned:U.flowLearned});U.sparks=[];U.cam=null;
       U.endShown=false;U.hintT=7;hint.classList.remove('hidden');
       end.classList.add('hidden');U.paused=false;
@@ -3339,6 +3441,8 @@
     bindHoldTap(kickBtn,'kick');
     if(!board4)bindTap(jumpBtn,function(){doAction('jump');});
     bindTap(dashBtn,function(){doAction('dash');});
+    if(rooftop&&opts.roofLevel===2)bindTap(wireBtn,function(){
+      doAction('wirefu');paintHud(U);});
     if(!board4&&!rooftop)bindTap(wireBtn,function(){
       var d=(U.keys.ArrowLeft||U.keys.KeyA)?-1:
         (U.keys.ArrowRight||U.keys.KeyD)?1:U.S.player.face;
@@ -3430,7 +3534,7 @@
         }
       }
       if(e.code==='KeyF'&&!e.repeat&&!board4&&!rooftop){doAction('burst');return;}
-      if(e.code==='KeyG'&&!e.repeat&&!board4&&!rooftop){
+      if(e.code==='KeyG'&&!e.repeat&&!board4){
         doAction('wirefu',{dir:(U.keys.ArrowLeft||U.keys.KeyA)?-1:
           (U.keys.ArrowRight||U.keys.KeyD)?1:U.S.player.face});return;}
       if(e.code==='KeyV'&&!e.repeat&&!board4&&!rooftop){doAction('autoToggle');paintHud(U);return;}
@@ -3754,11 +3858,8 @@
         U.hackBtn.classList.toggle('unavailable',!aligned);
       }
     }else U.waveEl.textContent=S.rooftop?
-      (S.roof&&S.roof.phase==='run'?
-        'ROOF '+S.wave+'/5 CLEAR · RUN — JUMP THE GAP':
-       S.roof&&S.roof.phase==='phone'?'PHONE RINGING — GO':
-        'ROOF '+S.wave+'/5 · '+left+' LEFT · '+
-        (S.flow?'XTRIX ARTS':'BASIC')):
+      ('ROOF '+Math.min(S.wave,5)+'/5 · '+roofObjective(S)+
+       (S.roof&&S.roof.phase==='fight'?' · '+left+' LEFT':'')):
       'WAVE '+S.wave+'/'+(S.maxWave||2)+' · '+left+' LEFT · '+
       (S.auto?'AUTO':S.flow?'XTRIX ARTS':'BASIC');
     if(U.manualBtns)U.manualBtns.forEach(function(b){
@@ -3808,10 +3909,18 @@
       U.roofFightBtns.forEach(function(b){b.style.display=trav?'none':'';});
       if(U.jumpBtn)U.jumpBtn.style.display='';
     }
+    if(U.rooftop&&U.roofLevel===2&&U.wireBtn){
+      var trav2=S.roof&&S.roof.phase==='run';
+      U.wireBtn.style.display=trav2?'':'none';
+      U.wireBtn.textContent=p.wirePhase==='roofHang'?
+        'KICK — DIVE ACROSS':p.wireFu?'WIRE FU…':
+        S.wireFuOwned?'WIRE FU — HANG':'WIRE FU NOT SELECTED';
+      U.wireBtn.classList.toggle('ready',
+        trav2&&(p.wirePhase==='roofHang'||S.wireFuOwned));}
     if(U.hint&&p.wireFu)U.hint.classList.add('hidden');
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':
-      U.arena?wirePrompt(S):'';
+      U.arena?wirePrompt(S):S.rooftop?roofObjective(S):'';
   }
   /* Board 1's resizeGame: full stage, DPR capped at 2, no letterbox */
   function resize(U){
@@ -3861,22 +3970,23 @@
          edge/pad stay readable in frame */
       var visW=viewW/U.jumpZoom;
       target=clamp(U.S.player.x+visW*.08-viewW/2,
-        -(viewW-visW)/2,Math.max(0,ROOF.worldW-viewW)+
+        -(viewW-visW)/2,Math.max(0,geoOf(U.S).worldW-viewW)+
         (viewW-visW)/2);}
     U.cam=U.cam==null?target:U.cam+(target-U.cam)*Math.min(1,dt*5);
     if(U.S.rooftop&&U.S.status==='lost')U.roofWave=U.S.wave;
     if(U.S.status!=='fighting'&&U.S.endT>.65&&!U.endShown){
       U.endShown=true;
       U.endTitle.textContent=U.S.rooftop?
-        (U.S.status==='won'?'BOARD 5 COMPLETE':'DOWN ON THE ROOF'):
+        (U.S.status==='won'?(U.S.roofLevel===2?'LEVEL 2 — SIGNAL SENT':'BOARD 5 — SIGNAL SENT'):'DOWN ON THE ROOF'):
         U.S.board4?
         (U.S.status==='won'?
           (U.S.board4.hacked>=U.S.board4.lines.length?
             'LINES HACKED — JACKED OUT':'ESCAPED'):'CAUGHT'):
         (U.S.status==='won'?'SIMULATION CLEAR':'SIMULATION ENDED');
       U.endText.textContent=(U.S.rooftop?
-        (U.S.status==='won'?('Five roofs, five waves, five jumps. The trapped Runner is free. '):
-          'The enforcers hold this roof. The signal is still trapped. '):
+        (U.S.status==='won'?('You carried the PG power-route signal across five roofs and transmitted it from the phone. The ship has the route — PG can build toward its own power. '+
+          (U.S.roofLevel===2?'Wire Fu jumps cleared. ':'Level 2 unlocked: longer gaps, Wire Fu jumps — select Wire Fu at the ship. ')):
+          'The enforcers hold this roof. The signal is still trapped in the relay — PG is still waiting on the route. '):
         U.S.board4?
         ('Lines hacked '+U.S.board4.hacked+'/'+
           U.S.board4.lines.length+' · time left '+
@@ -3908,7 +4018,7 @@
       }
       if(U.endNextBtn){
         var full4=U.S.board4&&U.S.status==='won'&&U.S.board4.hacked>=U.S.board4.lines.length;
-        U.endNextBtn.textContent=full4?'RETURN TO PG ▸':'RETURN ▸';
+        U.endNextBtn.textContent=full4?'RETURN TO PG ▸':(U.rooftop&&U.S.status==='won'&&U.roofLevel!==2?'SELECT WIRE FU · LEVEL 2 ▸':'RETURN ▸');
         U.endNextBtn.classList.toggle('hidden',!(full4||(U.S.rooftop&&U.S.status==='won')));
       }
       U.end.classList.remove('hidden');
@@ -4989,8 +5099,8 @@
       g.fillStyle='rgba(70,255,170,.25)';g.fillRect(x,top,w,3);}
     var gapMarks=[];
     for(var si=0;si<6;si++){
-      var sx0=ROOF.starts[si],
-        sx1=si<5?sx0+ROOF.roofW:ROOF.worldW;
+      var sx0=geoOf(S).starts[si],
+        sx1=si<5?sx0+ROOF.roofW:geoOf(S).worldW;
       if(sx1<U.cam-80||sx0>U.cam+U.viewW+80)continue;
       /* skyline dressing behind parapet */
       /* parapet wall behind the back lane */
@@ -5123,7 +5233,7 @@
       if(si<5&&!roofImg('roof-crates',sx0+1310+po*.6,V.cratesBase,V.cratesH*ps)){
         g.fillStyle='#245c3e';g.fillRect(sx0+1310+po*.6-52,V.cratesBase-V.cratesH*ps,104,V.cratesH*ps);}
       if(si<5){
-        var nx=ROOF.starts[si+1];
+        var nx=geoOf(S).starts[si+1];
         /* gap: open air, city far below, building side-faces */
         var gg=g.createLinearGradient(0,V.deckTop,0,ARENA.h);
         gg.addColorStop(0,'rgba(4,20,16,.25)');
@@ -5155,7 +5265,7 @@
           g.font='700 17px "Share Tech Mono",monospace';
           g.textAlign='center';g.fillStyle='#ffd24a';
           g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=8;
-          g.fillText('JUMP AT THE EDGE',sx1-150,V.parapetTop-14);
+          g.fillText(S.roof.level===2?'JUMP — THEN WIRE FU':'JUMP AT THE EDGE',sx1-170,V.parapetTop-14);
           g.shadowBlur=0;}}
     }
     /* gap caps/pad redrawn last so next roof deck cannot paint over */
@@ -5186,15 +5296,15 @@
        168 human height with legs. Was: ring/figure at raw 438,
        34px below Runner feet, legless 143px torso. */
     var laneY=348+(438-348)*.62;
-    if(ROOF.phoneX>U.cam-80&&ROOF.phoneX<U.cam+U.viewW+80){
+    if(geoOf(S).phoneX>U.cam-80&&geoOf(S).phoneX<U.cam+U.viewW+80){
       var pp=.6+.4*Math.sin(S.time*6);
       g.save();g.strokeStyle='rgba(255,210,74,'+(.4+.5*pp)+')';
       g.lineWidth=3;g.beginPath();
-      g.ellipse(ROOF.phoneX,laneY+2,44+pp*10,13+pp*3,0,0,7);g.stroke();
+      g.ellipse(geoOf(S).phoneX,laneY+2,44+pp*10,13+pp*3,0,0,7);g.stroke();
       g.fillStyle='#ffd24a';g.font='700 15px "Share Tech Mono",monospace';
-      g.textAlign='center';g.fillText('PHONE',ROOF.phoneX,laneY-178);
+      g.textAlign='center';g.fillText('PHONE — TRANSMIT',geoOf(S).phoneX,laneY-178);
       g.restore();}
-    var tx=ROOF.trappedX,ty=laneY,pulse2=.6+.4*Math.sin(S.time*4);
+    var tx=geoOf(S).trappedX,ty=laneY,pulse2=.6+.4*Math.sin(S.time*4);
     g.save();
     g.fillStyle='rgba(0,0,0,.45)';g.beginPath();
     g.ellipse(tx,ty+2,38,8,0,0,7);g.fill();
@@ -5207,7 +5317,7 @@
     g.fillRect(tx-15,ty-62,12,62);g.strokeRect(tx-15,ty-62,12,62);
     g.fillRect(tx+3,ty-62,12,62);g.strokeRect(tx+3,ty-62,12,62);
     g.fillStyle='rgba(55,224,255,.9)';g.font='700 13px "Share Tech Mono",monospace';
-    g.textAlign='center';g.fillText(S.status==='won'?'FREE':'TRAPPED SIGNAL',tx,ty-182);
+    g.textAlign='center';g.fillText(S.status==='won'?'SIGNAL SENT':'PG SIGNAL — TRAPPED IN RELAY',tx,ty-182);
     g.restore();
     /* vignette grade */
     var vg=g.createRadialGradient(U.cam+U.viewW/2,260,240,

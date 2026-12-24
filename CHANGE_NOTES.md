@@ -5262,3 +5262,28 @@ Not fixed until D.L. confirms.
   untouched, redeploy item stays open. Version v345 only;
   dev-fight queries v345. Locks #1/#2/#3, storyline HOLD,
   v287 held. Tests v345-wire-fu-anim 44/44. Phone pending.
+
+## v346 Board 5 story + Level 2 Wire Fu jumps (Cliff, 24 Dec 2026)
+- D.L. screenshot: Board 5 end unclear beyond waves. Story
+  connected Boards 1-4: escaped office, Chair lessons, hid
+  signal, hacked lines/Write Access + PG power ration. Board 5:
+  PG power-route signal trapped in rooftop relay, carry it roof
+  to roof to ringing phone, transmit to ship/PG; waves are
+  Xtrix stopping transmission. Objective/banner/HUD/relay+phone
+  labels/end payoff all say it; HUD text only, Operator voice
+  elevator/ship; no developer spoiler.
+- LEVEL 2 same board: gaps 380/430/480/530/580, normal jump
+  cannot cross widest. Wire Fu capability unlocked by Board 5
+  Level 1 clear, owned only on explicit SELECT at ship
+  (unlocked != owned); L2 run phase JUMP -> WIRE FU hang ->
+  KICK/JUMP dive across, both Runners, readable caps/pad,
+  slow x0.34, zoom still 3rd jump only. Fight phase/Board 4/
+  Level 1 refuse traversal Wire Fu; arena Wire Fu unchanged.
+- Level select after L1, score + progress recorded on win
+  (L2 pays more), restart keeps level. Movement controls and
+  Locks #1/#2/#3 untouched, v287 held, backend/Modal untouched
+  (v344 redeploy still on to-do). Version v346 only.
+- Tests v346-board5-story-level2 48/48 (story, all L2 gaps
+  both Runners, normal-jump fail, capability gate, slow/zoom);
+  v345 43/44 + v342 43/45, only old version markers fail.
+  Phone pending: Board 5 story read, L2 select + gaps.

@@ -4732,3 +4732,14 @@ one short prompt, banners trimmed. Arena only, Boards 4/5
 refuse, movement/locks untouched, your v344 firearms/backend
 lane untouched (redeploy still on to-do). Version v345,
 dev-fight queries v345. Tests 44/44. Phone verdict pending.
+
+## v346 Board 5 story + Level 2 Wire Fu jumps (Cliff, 24 Dec 2026)
+Luna — D.L.: Board 5 end unclear beyond waves. Now: PG
+power-route signal trapped in relay, carry roof to roof to
+phone, transmit to ship/PG; waves stop transmission. Boards
+1-4 dots in panels/objective/HUD/end. Level 2 same board,
+gaps 380-580, Wire Fu hang+dive required; unlocked by L1
+clear, SELECT at ship to own (never auto). Slow x0.34, zoom
+3rd jump only, both Runners. Movement/locks untouched, your
+backend/Modal lane untouched. Version v346. Tests 48/48.
+Phone verdict pending.

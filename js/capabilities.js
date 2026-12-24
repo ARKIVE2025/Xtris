@@ -32,7 +32,7 @@
 (function(root){
   var KEY='xtrix-capabilities-v1';
   var POOL=['throwPlus','pointBlank'];
-  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',faster:'FASTER RUN',flow:'XTRIX ARTS'};
+  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',faster:'FASTER RUN',flow:'XTRIX ARTS',wireFu:'WIRE FU'};
   /* Every capability, always shown (D.L. Dec 18 2026): locked ones
      stay visible with their unlock condition so the player knows
      what is coming. Internal id 'flow' is kept for save compat;
@@ -43,9 +43,10 @@
     {id:'throwPlus',no:'LVL 2',name:'THROW+',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
     {id:'pointBlank',no:'LVL 3',name:'POINT-BLANK',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
     {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'CHAIR · LEARN AFTER BOARD 3'},
-    {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · LEARN AFTER BOARD 4'}];
+    {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · LEARN AFTER BOARD 4'},
+    {id:'wireFu',no:'LVL 6',name:'WIRE FU',unlock:'SHIP · SELECT AFTER BOARD 5 LEVEL 1'}];
   function storageOf(s){return s||root.localStorage;}
-  function fresh(){return {v:2,throwPlus:false,pointBlank:false,faster:false,flow:false,claimed:{},selected:{}};}
+  function fresh(){return {v:2,throwPlus:false,pointBlank:false,faster:false,flow:false,wireFu:false,claimed:{},selected:{}};}
   function clean(d){
     var p=fresh();if(!d||typeof d!=='object')return p;
     /* Decoy pool: claimed[board] IS the selection record. Owned
@@ -64,7 +65,7 @@
        old auto-claims) - grandfather it as selected rather than
        strip a legitimately learned capability. New grants only
        happen through claimFaster/claimFlow explicit selection. */
-    ['faster','flow'].forEach(function(id){
+    ['faster','flow','wireFu'].forEach(function(id){
       var sel=d.selected&&d.selected[id]===true;
       if(sel||(d.v!==2&&d[id]===true)){p[id]=true;p.selected[id]=true;}
     });
@@ -109,11 +110,11 @@
     }catch(e){return fresh();}
   }
   function boardsOf(boards){
-    if(boards)return {1:boards[1]===true,3:boards[3]===true,4:boards[4]===true};
+    if(boards)return {1:boards[1]===true,3:boards[3]===true,4:boards[4]===true,5:boards[5]===true};
     var done=function(n){
       try{return !!(root.JackSave&&JackSave.boardDone&&JackSave.boardDone(n));}
       catch(e){return false;}};
-    return {1:done(1),3:done(3),4:done(4)};
+    return {1:done(1),3:done(3),4:done(4),5:done(5)};
   }
   /* One read for the Chair, the boards and the tests. A reward is
      available only from a real boards[] completion: old best[4]
@@ -121,17 +122,18 @@
      boolean, and developer dives no longer write boards[1] at all
      (js/main.js). */
   function devTest(storage){
-    return !storage&&root.XtrixDevTest&&root.XtrixDevTest.active()?root.XtrixDevTest:null;}
+    return !storage&&root.XtrixDevTest&&root.XtrixDevTest.active&&root.XtrixDevTest.active()?root.XtrixDevTest:null;}
   function status(boards,storage){
     var d=devTest(storage),ov=d?d.capability():null;
     var p=ov?clean(Object.assign({v:2},ov)):load(storage),b=boardsOf(boards);
     var missing=POOL.filter(function(id){return !p[id];});
-    return {codeVision:true,throwPlus:p.throwPlus,pointBlank:p.pointBlank,faster:p.faster,flow:p.flow,
+    return {codeVision:true,throwPlus:p.throwPlus,pointBlank:p.pointBlank,faster:p.faster,flow:p.flow,wireFu:p.wireFu,
       selected:Object.assign({},p.selected),
       unlocked:{throwPlus:!!(b[1]||b[3]),pointBlank:!!(b[1]||b[3]),
-        faster:!!b[3],flow:!!b[4]},
+        faster:!!b[3],flow:!!b[4],wireFu:!!b[5]},
       canClaimFaster:!!(b[3]&&!p.faster),
       canClaimFlow:!!(b[4]&&!p.flow),
+      canClaimWireFu:!!(b[5]&&!p.wireFu),
       claimed:{1:p.claimed[1]||null,3:p.claimed[3]||null},
       boards:b,missing:missing,
       canChoose:!!(b[1]&&!p.claimed[1]&&missing.length===2),
@@ -176,11 +178,23 @@
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
+  /* WIRE FU (v346, D.L. Dec 24): unlocked by clearing Board 5
+     Level 1 (signal transmitted), owned only on explicit
+     selection at the ship. Board 5 Level 2 longer gaps need it;
+     entering Level 2 never auto-grants it. */
+  function claimWireFu(boards,storage){
+    var st=status(boards,storage);
+    if(!st.canClaimWireFu)return null;
+    var d=devTest(storage),ov=d?d.capability():null;
+    var p=ov?clean(Object.assign({v:2},ov)):load(storage);p.wireFu=true;p.selected.wireFu=true;
+    if(d)d.noteCapability(p);else persist(p,storage);
+    return status(boards,storage);
+  }
   function has(id,storage){
     var d=devTest(storage),ov=d?d.capability():null;
     return (ov?ov[id]:load(storage)[id])===true;}
   var api={KEY:KEY,POOL:POOL,NAMES:NAMES,ALL:ALL,fresh:fresh,clean:clean,load:load,
-    status:status,choose:choose,claimBoard3:claimBoard3,claimFaster:claimFaster,claimFlow:claimFlow,has:has};
+    status:status,choose:choose,claimBoard3:claimBoard3,claimFaster:claimFaster,claimFlow:claimFlow,claimWireFu:claimWireFu,has:has};
   root.XtrixCapabilities=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

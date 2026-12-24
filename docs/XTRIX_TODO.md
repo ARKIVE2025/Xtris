@@ -10,6 +10,8 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
   both Runners (v338 clarity work done, removed)
 - [ ] Board 5 v340-v342: rain freeze, code edges, slow
   edge-to-edge jump, dense code rain, zoom only 3rd jump
+- [ ] Board 5 v346: story read (carry PG signal to phone),
+  Level 2 select Wire Fu + hang/dive gaps, both Runners
 - [ ] Current build on phone: intro video full play (first visit /
   incognito), hexagon line-to-phone logo, version display correct
 - [ ] Controller remap translates to gameplay: labels move, buttons
