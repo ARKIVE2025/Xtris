@@ -4399,3 +4399,12 @@ enemies 60% in hang, full-meter gate ~6s recharge, HUD meter
 + button countdown. Arena only; Boards 4/5 refuse; Chair
 specialty slot still D.L. call after phone verdict. Locks
 untouched, v287 held. Version js/version.js v322 only.
+
+## v323 arm-catch + auto-counter (Cliff, 24 Dec 2026)
+Luna — D.L. approved build. Both Runners: FLOW faced HIGH
+enforcer punch caught on BLOCK (perfect/held), prompt
+PUNCH/KICK/GRAB COUNTER, buffered one-press auto-counter.
+Male staged male-arm-catch sheet added; enforcer2 gated to
+solo art + her held pose. Excludes LOW/GRAB/Agent/behind/
+guard-break. Movement/locks untouched, v287 held.
+Tests 27/27. Phone verdict pending.

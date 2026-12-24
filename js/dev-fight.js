@@ -134,6 +134,11 @@
     switchRange:300,switchStep:170,envBonus:14,
     envX:[70,1210],playerStructureMax:100,blockStructure:20,
     playerDecay:10,playerDecayDelay:1.5,guardBreakStun:.8,
+    armCatch:{window:.45,release:.35,execute:.08,buffer:.15,
+      perfectStructure:24,heldStructure:12,immunity:1.2,
+      punch:{dmg:8,structure:18,knockback:180},
+      kick:{dmg:10,structure:22,knockback:360},
+      grab:{dmg:12,structure:26,knockback:300}},
     hitStructure:{punch1:26,punch2:30,punch3:44,kick:40,
       jumpKick:42,stomp:30,palm:34,elbow:36,sweep:38,knee:36,
       heavyPunch:52,heavyKick:56}};
@@ -643,6 +648,9 @@
         wireLandY:0,wireHangUsed:false,
         wireCounterT:0,wireCrossed:false,wireWallPrompt:false,wireLandT:0,
         wireSelectLatch:0,wireAntiAirId:null,wireChargeT:0,
+        armCatchId:null,armCatchT:0,armCatchPerfect:false,
+        armCounter:null,armCounterT:0,counterBuffer:null,
+        counterBufferT:0,
         lastHitId:null}};
     S.mode='fight';S.board4=null;S.npcs=[];S.roof=null;
     if(opts.rooftop){
@@ -881,7 +889,13 @@
       var e=enemyById(S,p.heldId);
       if(!e||e.mode!=='held'){p.heldId=null;p.holdT=0;p.mode='free';}
     }
+    if(p.mode==='armCatch'){
+      var ae=enemyById(S,p.armCatchId);
+      if(!ae||ae.mode!=='armcaught'){
+        p.armCatchId=null;p.armCatchT=0;p.armCounter=null;p.mode='free';}}
     S.enemies.forEach(function(e){
+      if(e.mode==='armcaught'&&p.armCatchId!==e.id){
+        e.mode='recover';e.t=.45;e.cooldown=Math.max(e.cooldown,.9);}
       if(e.mode==='held'&&p.heldId!==e.id){
         e.mode='chase';e.z=0;e.cooldown=Math.max(e.cooldown,.6);}
       if(e.mode==='decoy'&&!(S.board4&&S.board4.decoyNoise)){
@@ -905,6 +919,77 @@
         Math.max(0,b.lines[b.hackId].progress-.35);
     b.hacking=false;b.hackLockT=Math.max(b.hackLockT||0,1.6);
   }
+  /* v323 arm-catch: faced HIGH enforcer punch caught on BLOCK
+     (perfect parry window or held). One buffered PUNCH/KICK/
+     GRAB press auto-executes; no release/timing sequence. */
+  function endArmCatch(S,counter){
+    var p=S.player,e=enemyById(S,p.armCatchId);
+    p.armCatchId=null;p.armCatchT=0;p.armCounter=null;p.armCounterT=0;
+    p.counterBuffer=null;p.counterBufferT=0;p.blocking=false;
+    if(p.mode==='armCatch')p.mode='free';
+    if(!e||e.mode!=='armcaught')return false;
+    e.armCatchCd=FLOW.armCatch.immunity;
+    if(!counter){
+      e.mode='recover';e.t=.45;e.attackName=null;
+      e.cooldown=Math.max(e.cooldown,.9);p.blockT=.11;
+      S.banner='ARM RELEASED';S.bannerT=.7;return true;}
+    var c=FLOW.armCatch[counter]||FLOW.armCatch.punch;
+    p.face=e.x>=p.x?1:-1;p.flowPose='parry';p.flowPoseT=.35;
+    p.combo=1;p.comboT=.5;S.combo.count++;
+    S.combo.t=S.combo.window;
+    S.combo.best=Math.max(S.combo.best,S.combo.count);
+    S.flowStats.armCounters=(S.flowStats.armCounters||0)+1;
+    if(counter==='grab'){
+      e.mode='thrown';e.vx=p.face*545;e.vz=365;e.z=28;
+      e.thrownHit={};e.wallHit=false;e.face=p.face;
+      hurtEnemy(S,e,c.dmg,{dir:p.face,knockback:c.knockback,
+        byPlayer:true,heavy:true,structure:c.structure,
+        attack:'grab'});
+      if(e.mode!=='dead'&&e.mode!=='broken'){
+        e.mode='thrown';e.vx=p.face*545;e.vz=365;e.z=28;}
+    }else hurtEnemy(S,e,c.dmg,{dir:p.face,
+      knockback:c.knockback,byPlayer:true,heavy:true,
+      structure:c.structure,attack:counter});
+    S.banner='COUNTER — '+counter.toUpperCase();S.bannerT=.9;
+    ev(S,'armCounter',e.x,e.y-130,{heavy:true,dir:p.face,
+      kind:counter});
+    return true;
+  }
+  function startArmCatch(S,attacker,perfect,dir){
+    var p=S.player;
+    p.parryT=0;p.blockT=0;p.vx=0;p.mode='armCatch';
+    p.armCatchId=attacker.id;p.armCatchT=FLOW.armCatch.window;
+    p.armCatchPerfect=!!perfect;p.flowPose='parry';
+    p.flowPoseT=FLOW.armCatch.window;
+    p.invuln=Math.max(p.invuln,.55);
+    p.armCounter=p.counterBufferT>0?p.counterBuffer:null;
+    p.armCounterT=p.armCounter?FLOW.armCatch.execute:0;
+    p.counterBuffer=null;p.counterBufferT=0;
+    attacker.attackName=null;attacker.didHit=true;
+    attacker.mode='armcaught';attacker.t=FLOW.armCatch.window;
+    attacker.vx=0;attacker.face=-p.face;
+    attacker.x=clamp(p.x+p.face*62,bMin(S),bMax(S));
+    attacker.y=p.y;attacker.z=0;
+    if(perfect){
+      p.focus=Math.min(FOCUS.max,p.focus+FLOW.parryFocus);
+      S.combo.count++;S.combo.t=S.combo.window;
+      S.combo.best=Math.max(S.combo.best,S.combo.count);
+      S.flowStats.parries++;if(S.auto)S.autoStats.parries++;
+      if(addStructure(S,attacker,FLOW.armCatch.perfectStructure)){
+        /* broke on the catch: takedown opens, no counter */
+        p.armCatchId=null;p.armCatchT=0;p.armCounter=null;
+        p.mode='free';p.blocking=false;return true;}
+    }else{
+      p.structure=Math.min(FLOW.playerStructureMax,
+        p.structure+FLOW.armCatch.heldStructure);
+      p.structureT=0;}
+    S.flowStats.armCatches=(S.flowStats.armCatches||0)+1;
+    S.banner='ARM CAUGHT — PUNCH / KICK / GRAB COUNTER';
+    S.bannerT=.65;setHitstop(S,4); /* ~.06s */
+    ev(S,'armCatch',p.x+p.face*46,p.y-130,
+      {heavy:true,dir:dir,perfect:!!perfect});
+    updatePoses(S);return true;
+  }
   function damagePlayer(S,dmg,fromX,knockdown,attacker){
     var p=S.player;
     if(S.status!=='fighting'||p.invuln>0||p.mode==='down'||
@@ -922,6 +1007,12 @@
          no damage, attacker staggers and their structure jumps,
          combo survives. Late/held block is a normal block, but
          blocked hits build the Runner's structure. */
+      var armCatchOK=S.flow&&tell==='HIGH'&&attacker&&
+        (attacker.kind==='enforcer'||attacker.kind==='enforcer1'||attacker.kind==='enforcer2')&&
+        attacker.attackName==='punch1'&&!(attacker.armCatchCd>0)&&
+        (p.parryT>0||p.structure+FLOW.armCatch.heldStructure<
+          FLOW.playerStructureMax);
+      if(armCatchOK)return startArmCatch(S,attacker,p.parryT>0,dir);
       if(S.flow&&p.parryT>0&&tell!=='LOW'&&attacker&&attacker.kind!=='agent'){
         p.parryT=0;p.blockT=.18;p.vx=dir*90;p.flowPose='parry';p.flowPoseT=.35;
         p.invuln=Math.max(p.invuln,.25);
@@ -1474,6 +1565,14 @@
       return true;
     }
     if(name==='takedown')return doTakedown(S);
+    if(S.flow&&(name==='punch'||name==='kick'||name==='grab')){
+      if(p.mode==='armCatch'){
+        if(!p.armCounter){p.armCounter=name;
+          p.armCounterT=FLOW.armCatch.execute;}
+        return true;}
+      if(p.blocking&&p.mode==='free'){
+        p.counterBuffer=name;
+        p.counterBufferT=FLOW.armCatch.buffer;return true;}}
     if(name==='dash')return startDash(S,opts&&opts.dir,opts&&opts.dy,opts&&opts.dir);
     if(name==='wirefu')return startWireFu(S,opts);
     if(name==='wireSelect'){
@@ -1683,6 +1782,8 @@
     p.landT=Math.max(0,(p.landT||0)-dt);
     p.wireCounterT=Math.max(0,(p.wireCounterT||0)-dt);
     p.wireLandT=Math.max(0,(p.wireLandT||0)-dt);
+    if(p.counterBufferT>0){p.counterBufferT-=dt;
+      if(p.counterBufferT<=0)p.counterBuffer=null;}
     if(arenaOnly(S)&&!p.wireFu&&p.mode!=='air'&&p.z<=0){
       p.wireRegenT=Math.max(0,(p.wireRegenT||0)-dt);
       if(p.wireRegenT<=0)p.wireStamina=Math.min(WIRE_FU.max,
@@ -1947,6 +2048,18 @@
         if(S.rooftop&&S.roof&&S.roof.buffer>0){
           S.roof.buffer=0;action(S,'jump');}
       }
+    }else if(p.mode==='armCatch'){
+      var ace=enemyById(S,p.armCatchId);
+      if(!ace||ace.mode!=='armcaught'){cleanupStaged(S);}
+      else{
+        ace.x=clamp(p.x+p.face*62,bMin(S),bMax(S));ace.y=p.y;
+        p.armCatchT-=dt;
+        if(p.armCounter){
+          p.armCounterT-=dt;
+          if(p.armCounterT<=0)endArmCatch(S,p.armCounter);
+        }else if(p.armCatchT<=FLOW.armCatch.window-
+            FLOW.armCatch.release)endArmCatch(S,null);
+      }
     }else if(p.mode==='holding'){
       p.blocking=false;p.holdT-=dt;
       if(mx){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;
@@ -2085,6 +2198,7 @@
     if(e.kind==='agent'&&e.hp<e.maxHp)
       e.hp=Math.min(e.maxHp,e.hp+BOARD4.agentRegen*dt);
     e.cooldown=Math.max(0,e.cooldown-dt);
+    e.armCatchCd=Math.max(0,(e.armCatchCd||0)-dt);
     e.hitFlashT=Math.max(0,(e.hitFlashT||0)-dt);
     if(e.mashT>0){e.mashT-=dt;if(e.mashT<=0)e.mashHits=0;}
     e.blockT=Math.max(0,(e.blockT||0)-dt);
@@ -2102,6 +2216,8 @@
       return;
     }
     if(e.mode==='held'){placeHeld(S);return;}
+    if(e.mode==='armcaught'){
+      e.x=clamp(p.x+p.face*62,bMin(S),bMax(S));e.y=p.y;return;}
     /* AIR (juggle) state: an enemy launched by punch3 or a throw
        arcs under gravity; they can be juggled while airborne and
        land as a knockdown. */
@@ -2246,6 +2362,7 @@
     p.pose=p.mode==='down'?'down':p.mode==='getup'?'getup':
       flow&&p.flowPoseT>0&&(p.mode==='hurt'||p.mode==='free')?p.flowPose:
       p.mode==='hurt'?'hurt':p.mode==='throw'?'throwPose':
+      p.mode==='armCatch'?'parry':
       p.mode==='holding'?'grab':
       p.mode==='dash'?(flow?'dodge':DASH.pose):
       p.mode==='burst'?'punch3':
@@ -2269,7 +2386,7 @@
         flow&&e.flowPoseT>0&&e.mode==='recover'?e.flowPose:
         e.mode==='hurt'?(flow?'stagger':'hurt'):
         e.mode==='thrown'||e.mode==='air'?'hurt':
-        e.mode==='held'?'held':
+        e.mode==='held'||e.mode==='armcaught'?'held':
         e.mode==='broken'?'hurt':
         e.mode==='windup'?(e.tell==='GRAB'?'grab':flow&&e.attackName==='kick'?'windupLow':
           e.attackName==='kick'?'kickWind':'punchWind'):
@@ -4127,11 +4244,22 @@
          in drawFighter to Runner ~218/214, held ~214. */
       var stagedKind=o.mode==='holding'?
         (enemyById(S,o.heldId)||{}).kind:
+        o.mode==='armCatch'?
+        (enemyById(S,o.armCatchId)||{}).kind:
         o.mode==='throw'?o.throwKind:
         o.mode==='takedown'?o.takedownKind:null;
+      if(stagedKind==='enforcer2'&&o.mode==='armCatch')
+        return {name:g+'-block-parry',
+          frame:g==='female'?3:7,anchor:g==='female'?.62:.5,
+          staged:false};
       if(stagedKind==='enforcer2'&&
         (o.mode==='holding'||o.mode==='throw'||
          o.mode==='takedown'))return null;
+      if(o.mode==='armCatch')
+        return {name:g==='female'?'female-block-parry':
+          'male-arm-catch',anchor:.62,staged:true,
+          frame:o.armCounter&&o.armCounterT<=.02?5:
+            o.armCatchT>.38?2:3};
       if(o.mode==='takedown')
         return {name:g+'-takedown',frame:ff(1-o.t/.72),anchor:.34,staged:true};
       if(o.mode==='holding'||o.mode==='throw')
@@ -4203,7 +4331,7 @@
        drew the walk guard frame standing upright. When the
        staged grab sheet is active this body is suppressed
        anyway; when gated off / not decoded, held pose shows. */
-    if(o.mode==='held')return null;
+    if(o.mode==='held'||o.mode==='armcaught')return null;
     /* v220 D.L. gameplay video: hurt/juggle used kneel frame 3
        (e1 giant hunched close-up), broken played through to
        standing recovery, down/dead was standing frame 9 shrunk
@@ -4990,7 +5118,9 @@
       var tgt=null,bd=1e9;
       S.enemies.forEach(function(e){
         if(e.mode==='dead')return;
-        var want=S.player.mode==='takedown'?e.mode==='broken':
+        var want=S.player.mode==='armCatch'?
+            e.id===S.player.armCatchId:
+          S.player.mode==='takedown'?e.mode==='broken':
           S.player.mode==='holding'||S.player.mode==='throw'?
             (e.mode==='held'||Math.abs(e.x-S.player.x)<170):
             (e.mode==='windup'||e.mode==='attack');

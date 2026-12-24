@@ -11,7 +11,7 @@
   var WIDTHS={'male-punch':383,'female-punch':380,'female-takedown':610,
     'male-takedown':590,'female-kick':459,'male-kick':470,
     'female-block-parry':538,'male-hurt-reaction':515,
-    'male-block-parry':353,'female-hurt-down-getup':543,
+    'male-block-parry':353,'male-arm-catch':538,'female-hurt-down-getup':543,
     'male-hurt-down-getup':553,'enforcer1-punch-kick':314,
     'enforcer1-hurt-broken':463,'enforcer2-punch-kick':356,
     'enforcer2-hurt-broken':392,'agent-transform':274,'agent-grab':440,
@@ -107,7 +107,7 @@
   var HEIGHTS={'female-kick':400,'male-kick':400,'female-punch':400,'male-punch':400};
   /* v251: sheet asset version, NOT the game version — bumping it
      with every release would re-download ~6MB of sheets. */
-  var VER=316;
+  var VER=323;
   /* Anchor defaults = today's call-site values (kick support
      foot .30, punch .43, solo .50). Explicit anchorFrac still
      wins (staged two-character sheets). */
@@ -240,7 +240,7 @@
       'enforcer1-walk','enforcer1-flow-punch','enforcer2-punch-kick',
       'enforcer2-hurt-broken','enforcer2-walk','agent-transform',
       'agent-grab'];
-    if(kg==='male')list.push('male-hurt-reaction');
+    if(kg==='male')list.push('male-hurt-reaction','male-arm-catch');
     preload(list);
     return list;
   }

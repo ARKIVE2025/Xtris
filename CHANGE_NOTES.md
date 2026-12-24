@@ -4794,3 +4794,20 @@ Not fixed until D.L. confirms.
 - Version only js/version.js (v322); dev-fight queries v322.
 - Tests v322-wire-fu (static/syntax; runtime phone verdict
   pending SE + S25 Ultra).
+
+## v323 — arm-catch + auto-counter (Cliff, 24 Dec 2026)
+- D.L. liked female BLOCK arm-hold; male had mechanic, not art.
+  New male-arm-catch staged sheet (538x360 cells, full body,
+  identity locked) matches female-block-parry layout.
+- Real shared armCatch state (FLOW): faced HIGH enforcer punch
+  only, perfect parry window or held BLOCK; LOW/GRAB/Agent/
+  behind/guard-break excluded, 1.2s per-attacker immunity.
+- Prompt PUNCH/KICK/GRAB COUNTER; one press buffered (-.15s
+  pre-press while blocking) auto-executes at +.08s, BLOCK may
+  stay held. Punch 8/+18, kick 10/+22, grab throw 12/+26.
+  Perfect +24 structure/+12 focus; held +12 Runner structure.
+  No press: release .35s, attacker recover .45s.
+- Enforcer2 gate: staged sheets bake male enforcer, so catch
+  vs her uses solo block art + her held pose, never replaces her.
+- Movement/locks untouched. Tests v323-arm-catch 27/27.
+  Version js/version.js v323; kling asset VER 323.
