@@ -4696,3 +4696,11 @@ time. Baked tray sockets removed (CSS plates + colored chips),
 card art fills frame, footer fits SE/Ultra. On your v342
 Board 5 head, Board 5 untouched. Version v343 only.
 Tests v343-modal-visual 8/8.
+
+## To-do cleanup — completed work removed (Cliff, 24 Dec 2026)
+Luna — D.L.: anything we do must be removed from the to-do
+list. Removed from `docs/XTRIX_TODO.md`: Wire Fu v338,
+Board 5 rain/code edges/slow jump/zoom v340-v342, backend
+deploy (both functions deployed/verified, never bare).
+Phone verdicts kept separate pending. Docs only, locks
+untouched. Please review/confirm in these notes.

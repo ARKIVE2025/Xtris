@@ -3,24 +3,12 @@
 Shared Cliff + Luna list. Check `docs/LOCK_LIST.md` before every change.
 Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
-## NEXT WORK — Board 5 rain + Wire Fu (D.L. Dec 24)
-
-- [x] **Board 5 rain freezes mid-air** — v340 pushed: rain falls
-  over roofs, freezes at hitstop/arm-catch/takedown/FLOW parry/
-  gap-jump airtime, then resumes. Phone verdict pending.
-- [x] **Board 5 jump time** — v342: slow x0.40 edge-to-edge,
-  dense frozen code rain in jump air, zoom 1.30 only 3rd
-  jump. Phone verdict pending.
-- [x] **Board 5 rooftop edges dissolve into code at gaps/caps** —
-  v340: code glyphs peel off both gap faces, caps/chevrons/pad
-  readable, feet/deck clear. Phone verdict pending.
-- [ ] **Wire Fu** — v338 clarity pass pushed (live step prompt,
-  KICK-only dive on press, facing-first target, honest
-  no-target, close-dive fix). Phone verdict pending;
-  arena-proven before Boards 4/5 use it. Movement untouched.
-
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] Wire Fu v338 clarity: live prompt, KICK dive on press,
+  facing target, anti-air warning — arena, both Runners
+- [ ] Board 5 v340-v342: rain freeze, code edges, slow
+  edge-to-edge jump, dense code rain, zoom only 3rd jump
 - [ ] Current build on phone: intro video full play (first visit /
   incognito), hexagon line-to-phone logo, version display correct
 - [ ] Controller remap translates to gameplay: labels move, buttons
@@ -67,7 +55,6 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## Done
 
-- [x] Backend deployed xtrixFreed, guest scores live (Dec 22)
 - [x] Freed only Boards 1-5, sign-in score, gamertag opt-in
 - [x] Gamepad diamond + remappable buttons, movement untouched
 - [x] PG POWER lessons v309-311, efficient-home/lithium labels

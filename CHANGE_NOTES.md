@@ -5212,3 +5212,13 @@ Not fixed until D.L. confirms.
   Version js/version.js v343 only; modal queries v343.
   Locks/storyline HOLD/dev-only Modal/v287 held.
   Tests v343-modal-visual 8/8 + rendered proof SE/Ultra/desktop.
+
+## To-do cleanup — completed work removed (Cliff, 24 Dec 2026)
+- D.L.: anything we do must be removed from the to-do list.
+  Removed from `docs/XTRIX_TODO.md`: Wire Fu clarity v338,
+  Board 5 rain/code edges/slow jump/zoom v340-v342, and
+  backend deploy (both xtrixFreed + xtrixOperator deployed
+  and verified separately, never bare; Luna v343 backend
+  source identical to deployed v342). Phone verdicts for
+  Wire Fu/Board 5 kept as separate pending items. Docs
+  only, no code/version change; Locks #1/#2/#3 untouched.
