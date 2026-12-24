@@ -34,7 +34,7 @@
 <link rel="icon" sizes="192x192" href="assets/icon-192.svg" type="image/svg+xml" />
 <link rel="icon" sizes="512x512" href="assets/icon-512.svg" type="image/svg+xml" />
 <link rel="preload" as="image" href="assets/company-logo.svg" />
-<link rel="preload" as="fetch" href="assets/informatius-intro.mp4.b64" crossorigin />
+<link rel="preload" as="fetch" href="assets/informatius-intro.mp4.b64" fetchpriority="high" />
 <link rel="preload" as="image" href="assets/ship-bridge.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +131,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=330"></script>
+<script defer src="js/version.js?v=331"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=282"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -229,9 +229,15 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
      first actually-playing frame. Starting on canplay raced the
      first-load script parse + SW precache and stopped/started;
      after a refresh everything was cached, so it played smooth. */
-  holdUntil=Date.now()+12000; /* buffer window; extended on play */
-  skipArmedAt=Date.now()+12000; /* v330: no skip until playing+1s */
-  fetch('assets/informatius-intro.mp4.b64',{priority:'high'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(b64){
+  /* v331 (D.L. first-visit cut): no fixed buffer window. The
+     splash holds until the clip is actually playing, however
+     long the first download/decode takes; only the hard safety
+     cap below can end it. Skip arms after 2.5s of logo so a
+     deliberate tap can still leave a slow first load (opening
+     taps inside 2.5s are ignored, v330). */
+  holdUntil=Infinity;
+  skipArmedAt=Date.now()+2500;
+  fetch('assets/informatius-intro.mp4.b64',{priority:'high',credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(b64){
     if(done)return;
     var bin=atob(b64.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length),i=0;
     (function decodeChunk(){ /* yield between chunks: no long task */
@@ -256,7 +262,7 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
            the clip's remaining time (below), not from this
            play() call -- a slow start or mid-clip stall used
            to eat the wall-clock hold and cut the video early. */
-        holdUntil=Date.now()+12000;
+        holdUntil=Infinity; /* v331: until playing sets remain */
         var tries=0;
         (function tryPlay(){
           var pr;try{pr=vid.play();}catch(e){pr=null;}
@@ -267,7 +273,8 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
           });
         })();
       }
-      function maybeStart(){if(vid.readyState>=4&&bufferedAll())start();}
+      function maybeStart(){if(vid.readyState>=3)start();} /* v331: canplay is enough, blob is in memory */
+      vid.addEventListener('canplay',maybeStart);
       vid.addEventListener('canplaythrough',maybeStart);
       vid.addEventListener('progress',maybeStart);
       vid.addEventListener('loadeddata',maybeStart);
@@ -279,20 +286,22 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
         var remain=((vid.duration||10)-(vid.currentTime||0))*1000;
         holdUntil=Date.now()+Math.max(0,remain-650);
       });
-      vid.addEventListener('waiting',function(){holdUntil=Date.now()+12000;});
-      vid.addEventListener('stalled',function(){holdUntil=Date.now()+12000;});
+      vid.addEventListener('waiting',function(){holdUntil=Infinity;}); /* v331 stall never cuts */
+      vid.addEventListener('stalled',function(){holdUntil=Infinity;});
       vid.addEventListener('ended',finish);
       vid.addEventListener('timeupdate',function(){try{if(vid.duration&&vid.duration-vid.currentTime<=0.66)finish();}catch(e){}});
       vid.addEventListener('error',function(){el.classList.remove('video-on');armSkip();holdUntil=Math.min(holdUntil,Date.now()+900);});
       vid.preload='auto';vid.src=vidUrl;vid.load();
-      /* Never trap, never stutter-start: if it cannot fully buffer
-         in 6s, start only from a healthy readyState, else logo-only. */
-      setTimeout(function(){if(!started&&!done){if(vid.readyState>=3)start();else{armSkip();holdUntil=Math.min(holdUntil,Date.now()+600);}}},6000);
+      /* v331: blob is local; if decode still has not reached
+         canplay in 8s, start from any frame data, else logo-only.
+         Download time no longer counts against this: it starts
+         only after the fetch + decode above already finished. */
+      setTimeout(function(){if(!started&&!done){if(vid.readyState>=2)start();else{armSkip();holdUntil=Math.min(holdUntil,Date.now()+600);}}},8000);
     })();
   }).catch(function(){armSkip();holdUntil=Math.min(holdUntil,Date.now()+900);});
 }
 (function splashTimer(){if(done)return;var left=holdUntil-Date.now();if(left<=0){finish();return;}setTimeout(splashTimer,Math.min(left,left<1200?40:250));})();
-setTimeout(finish,23000);})();</script>
+setTimeout(finish,45000); /* v331 hard safety cap only */})();</script>
 <script>/* v236 entry guard (D.L.): skip tap must land on selection
 only. Board-start buttons ignore clicks while entry overlays are
 up and for 900ms after the last one leaves, so a skip/gate tap

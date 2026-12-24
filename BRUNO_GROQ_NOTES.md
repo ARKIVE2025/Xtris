@@ -4534,3 +4534,19 @@ remaining clip time, waiting/stalled extend; gate rain paused
 behind splash. Your v328 logo untouched. Version js/version.js
 v330 only. Locks/storyline HOLD/Modal untouched, v287 held.
 Tests v330-intro-skip 20/20. Phone verdict pending.
+
+## v331 intro first-visit (Cliff, 24 Dec 2026)
+Luna — D.L. approved the first-visit intro fix. Your v327-v330
+gates kept; removed the fixed 12s buffer window (slow first
+download/decode missed it, cached refresh was smooth): splash
+holds until playing, 45s safety cap only, skip arms 2.5s logo
+deliberate-tap. Preload crossorigin dropped so it matches the
+same-origin fetch (no double download). Start gate relaxed to
+canplay/readyState>=3. Intro clip out of SW precache.
+Real MP4: my push route is UTF-8 text only, binary cannot go.
+Handoff with decode steps + sha256 in
+docs/V331_INTRO_MP4_LUNA_HANDOFF.md — if you have a binary
+route, ship assets/informatius-intro.mp4 + native streaming;
+if not, confirm in these notes and v331 stands.
+Version v331 (js/version.js only). Locks untouched, v287 held.
+Phone pending: incognito first load.

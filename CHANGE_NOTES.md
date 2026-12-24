@@ -4973,3 +4973,25 @@ Not fixed until D.L. confirms.
 - Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
   Tests v330-intro-skip 20/20 + inline syntax. Phone pending:
   Facebook in-app + SE/S25 Ultra first play, deliberate skip.
+
+## v331 intro video first-visit fix (Cliff, 24 Dec 2026)
+- D.L. approved fix: first-time visitors still cut off. Cause:
+  fixed 12s buffer window from page parse; slow first download/
+  decode of the 1.5MB b64 clip missed it (cached refresh smooth).
+  Preload crossorigin vs fetch credentials could double-download;
+  start gate demanded canplaythrough + fully buffered; SW
+  precache included the clip.
+- Splash now holds until actually playing (holdUntil=Infinity;
+  waiting/stalled too), 45s hard safety cap only. Skip arms at
+  2.5s logo, deliberate tap only. Preload/fetch credentials
+  matched same-origin. Start gate relaxed to canplay
+  (readyState>=3; blob already in memory), 8s decode fallback.
+- SW: intro clip removed from precache (runtime cache-first
+  keeps it after first play); registration still after splash.
+- Binary MP4 cannot push via text-only route: Luna handoff in
+  docs/V331_INTRO_MP4_LUNA_HANDOFF.md (decode + sha256 + steps).
+- WTF logo -> Informatius video -> logo/skip/version preserved.
+  Version js/version.js v331 only; version query v331.
+  Locks #1/#2/#3 untouched, v287 held.
+  Tests v331-intro-first-visit. Phone pending: incognito first
+  load, slow connection, deliberate skip.
