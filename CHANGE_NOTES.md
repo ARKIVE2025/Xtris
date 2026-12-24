@@ -4923,3 +4923,19 @@ Not fixed until D.L. confirms.
   v327. Locks/storyline HOLD/Modal untouched, v287 held.
   Tests v327-intro-buffer 25/25 + syntax. Phone verdict pending
   clear-cache first play SE + S25 Ultra.
+
+## v328 intro logo hexagon line-to-phone (Cliff, 24 Dec 2026)
+- D.L. approved mock first, then directed build: same
+  six-sided hexagon shape, centered vertical line to a
+  ringing phone within it. No doors in every area, no X
+  emblem, no square frame.
+- assets/xtrix-logo.svg redrawn (double hexagon outline,
+  top node, solid+dashed center line, phone + ring arcs,
+  green glow, transparent). Intro logo larger/readable
+  (min(34vh,168px); landscape min(30vh,118px)), square
+  border from #bootLoader img removed in critical CSS.
+- Intro graphic only: Luna v325-v327 Informatius video /
+  WTF company splash, TAP TO SKIP, version label, DEV and
+  settings preserved. Version js/version.js v328 only;
+  version query v328. Locks #1/#2/#3 untouched, v287 held.
+  Tests v328-intro-logo 20/20. Phone verdict pending.

@@ -97,7 +97,7 @@
   .intro-stage{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12vh 20px}
   .intro-trace{font-family:"Share Tech Mono",monospace;font-size:.72rem;letter-spacing:.28em;color:#46ff7a;min-height:1.2em;opacity:0;transition:opacity .3s}
   #bootLoader.signal .intro-trace{opacity:1}
-  .intro-logo{width:92px;height:auto;margin:18px 0 4px;opacity:0;transform:scale(.86);filter:drop-shadow(0 0 24px rgba(70,255,122,.55));transition:opacity .65s ease,transform .9s ease}
+  .intro-logo{width:min(34vh,168px);height:auto;margin:14px 0 4px;border:0!important;box-shadow:none!important;opacity:0;transform:scale(.86);filter:drop-shadow(0 0 24px rgba(70,255,122,.55));transition:opacity .65s ease,transform .9s ease}
   #bootLoader.logo .intro-logo{opacity:1;transform:scale(1)}
   .intro-name{font-family:Rajdhani,system-ui,sans-serif;font-weight:700;font-size:clamp(4rem,15vw,8rem);line-height:.85;letter-spacing:.1em;text-indent:.1em;color:#fff;text-shadow:0 0 12px rgba(214,255,224,.65),0 0 48px rgba(70,255,122,.5);opacity:0;transform:translateY(14px) scale(1.04);transition:opacity .7s ease,transform 1s ease}
   #bootLoader.title .intro-name{opacity:1;transform:none}
@@ -108,7 +108,7 @@
   .intro-progress{width:min(320px,70vw);height:2px;background:rgba(70,255,122,.18);margin-top:26px;overflow:hidden}
   .intro-progress i{display:block;height:100%;width:0;background:#46ff7a}
   .intro-skip{position:absolute;z-index:5;right:18px;bottom:calc(6vh + 12px);font-family:"Share Tech Mono",monospace;font-size:.7rem;letter-spacing:.2em;color:#9db8a3;border:1px solid rgba(70,255,122,.35);padding:8px 10px;background:rgba(0,0,0,.55)}
-  @media (orientation:landscape) and (max-height:600px){.intro-logo{width:58px;margin-top:8px}.intro-name{font-size:4.2rem}.intro-progress{margin-top:14px}}
+  @media (orientation:landscape) and (max-height:600px){.intro-stage{padding:5vh 20px}.intro-logo{width:min(30vh,118px);margin-top:4px}.intro-name{font-size:3.6rem}.intro-progress{margin-top:10px}}
   @media (prefers-reduced-motion:reduce){#introRain{display:none}.intro-logo,.intro-name{transition:none;transform:none}}
 
   /* v160 company starter splash: first thing shown, fades out, never traps */
@@ -131,7 +131,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=327"></script>
+<script defer src="js/version.js?v=328"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=282"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -345,7 +345,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
 
   <div class="title-screen">
     <div class="game-title">
-      <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — a neural jack port cut by an X" />
+      <img class="xtrix-logo" src="assets/xtrix-logo.svg" alt="XTRIX logo — hexagon, centered line to a ringing phone" />
       <p class="k">BETA · STEALTH-ACTION · <span id="titleVersion" data-xtrix-version></span></p>
       <h1>XTRIX</h1>
       <p class="subtitle">JACK IN</p>

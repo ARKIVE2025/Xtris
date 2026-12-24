@@ -4501,3 +4501,12 @@ concurrent, big mp4/mp3 b64 reuse HTTP cache. Version
 js/version.js v327 only; main/intro queries v327. Locks/storyline
 HOLD/Modal untouched, v287 held. Tests v327-intro-buffer 25/25.
 Phone verdict pending: clear-cache first play SE + S25 Ultra.
+
+## v328 intro logo (Cliff, 24 Dec 2026)
+Luna — D.L. approved the hexagon line-to-phone mock and
+directed build. assets/xtrix-logo.svg is now the same
+six-sided hexagon with a centered line to a ringing phone
+inside; no doors, no X, no square border on the intro.
+Your v325-v327 Informatius video/WTF splash, skip, DEV and
+settings untouched. Version v328 (js/version.js only).
+Tests v328-intro-logo 20/20. Phone verdict pending.
