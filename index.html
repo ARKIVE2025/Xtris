@@ -131,7 +131,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=328"></script>
+<script defer src="js/version.js?v=329"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=282"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -232,7 +232,10 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
       }
       function start(){
         if(done||started)return;started=true;
-        holdUntil=Date.now()+((vid.duration||10)*1000)+600;
+        /* v329 (D.L.): end WITH the 10s clip, not past it. The
+           650ms fade starts early so splash is fully gone at
+           duration; ended/timeupdate below are exact backstops. */
+        holdUntil=Date.now()+Math.max(0,((vid.duration||10)*1000)-650);
         var pr=vid.play();
         if(pr&&pr.catch)pr.catch(function(){el.classList.remove('video-on');holdUntil=Math.min(holdUntil,Date.now()+900);});
       }
@@ -242,6 +245,7 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
       vid.addEventListener('loadeddata',maybeStart);
       vid.addEventListener('playing',function(){el.classList.add('video-on');});
       vid.addEventListener('ended',finish);
+      vid.addEventListener('timeupdate',function(){try{if(vid.duration&&vid.duration-vid.currentTime<=0.66)finish();}catch(e){}});
       vid.addEventListener('error',function(){el.classList.remove('video-on');holdUntil=Math.min(holdUntil,Date.now()+900);});
       vid.preload='auto';vid.src=vidUrl;vid.load();
       /* Never trap, never stutter-start: if it cannot fully buffer
@@ -250,7 +254,7 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
     })();
   }).catch(function(){holdUntil=Math.min(holdUntil,Date.now()+900);});
 }
-(function splashTimer(){if(done)return;var left=holdUntil-Date.now();if(left<=0){finish();return;}setTimeout(splashTimer,Math.min(left,500));})();
+(function splashTimer(){if(done)return;var left=holdUntil-Date.now();if(left<=0){finish();return;}setTimeout(splashTimer,Math.min(left,left<1200?40:250));})();
 setTimeout(finish,23000);})();</script>
 <script>/* v236 entry guard (D.L.): skip tap must land on selection
 only. Board-start buttons ignore clicks while entry overlays are

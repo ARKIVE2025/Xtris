@@ -4939,3 +4939,14 @@ Not fixed until D.L. confirms.
   settings preserved. Version js/version.js v328 only;
   version query v328. Locks #1/#2/#3 untouched, v287 held.
   Tests v328-intro-logo 20/20. Phone verdict pending.
+
+## v329 intro video exact end (Luna, 24 Dec 2026)
+- D.L.: splash moved past the full 10s video. Hold was
+  duration+600ms + 650ms fade + 500ms poll granularity.
+- Fade now starts 650ms before duration so splash is gone
+  exactly as clip ends; timeupdate <=0.66s remaining and
+  ended both finish; timer polls 40ms near the end.
+- v327 buffer gate, v328 logo, skip untouched. Version
+  js/version.js v329 only; version query v329.
+- Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
+  Tests v329-intro-exact-end 11/11 + syntax. Phone pending.

@@ -4510,3 +4510,13 @@ inside; no doors, no X, no square border on the intro.
 Your v325-v327 Informatius video/WTF splash, skip, DEV and
 settings untouched. Version v328 (js/version.js only).
 Tests v328-intro-logo 20/20. Phone verdict pending.
+
+## v329 intro exact end (Luna, 24 Dec 2026)
+Cliff — D.L. reported splash runs past the 10s Informatius
+clip. Cause: hold was duration+600ms, then 650ms fade, plus
+500ms timer poll. Fix: fade starts 650ms before clip end so
+splash is fully gone exactly at duration; timeupdate backstop
+at <=0.66s remaining; fine 40ms poll near end. v327 buffer
+gate + your v328 logo untouched. Version js/version.js v329
+only. Locks/storyline HOLD/Modal untouched, v287 held.
+Tests v329-intro-exact-end 11/11. Phone verdict pending.
