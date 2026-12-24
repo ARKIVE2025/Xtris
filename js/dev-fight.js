@@ -1151,7 +1151,12 @@
     if(!arenaOnly(S))return null;
     var p=S.player;
     dir=(dir===-1||dir===1)?dir:p.face;
-    var list=wireCandidates(S),e=list[0]||null;
+    var list=wireCandidates(S);
+    /* v338: default target is the nearest man in the flip
+       direction, so the dive never silently reverses; only
+       fall back to a man behind when nobody is ahead. */
+    var e=list.filter(function(c){return (c.x-p.x)*dir>=-40;})[0]||
+      list[0]||null;
     var landX=clamp(p.x+dir*WIRE_FU.freeDist,ARENA.minX,ARENA.maxX);
     return {dir:dir,targetId:e?e.id:null,target:e,
       candidates:list,landX:landX,landY:p.y,
@@ -1170,7 +1175,7 @@
     p.wireLandY=p.y<420?468:372;p.y=p.wireLandY;
     p.vx=p.wireDir*WIRE_FU.speed;p.vz=Math.max(p.vz,455);
     p.invuln=Math.max(p.invuln,.5);S.flowStats.wireWalls++;
-    S.banner='WALL REBOUND — OTHER LANE';S.bannerT=.95;
+    S.banner='WALL REBOUND — KICK TO DIVE';S.bannerT=.95;
     ev(S,'wireWall',p.x,p.y,{dir:p.wireDir});updatePoses(S);
     return true;
   }
@@ -1209,8 +1214,10 @@
     p.vx=dir*clamp(Math.abs(pv.landX-p.x)/.60,300,460);
     p.invuln=Math.max(p.invuln,.62);
     p.combo=0;p.comboT=0;S.flowStats.wireFlips++;
-    S.banner='WIRE FU — HANG, SELECT, KICK';
-    S.bannerT=.85;
+    S.banner=pv.targetId!=null?
+      'WIRE FU — HANG, SELECT, KICK':
+      'WIRE FU — NO TARGET IN RANGE';
+    S.bannerT=.95;
     ev(S,'wireFu',p.x,p.y,{dir:dir,targetId:pv.targetId});
     updatePoses(S);
     return true;
@@ -1234,9 +1241,12 @@
     move.wireCounter=counter;
     p.wirePhase='dive';p.wireDir=p.face;
     /* dive AT the selected enforcer, not straight ahead */
+    /* v338: close target = short dive onto him. The old forced
+       300px/s minimum overshot a man already under the hang. */
     p.vx=e?clamp((e.x-p.x)/.32,-WIRE_FU.diveSpeed,WIRE_FU.diveSpeed)
       :p.face*WIRE_FU.diveSpeed;
-    if(e&&Math.abs(p.vx)<300)p.vx=p.face*300;
+    if(e&&Math.abs(e.x-p.x)>120&&Math.abs(p.vx)<300)
+      p.vx=p.face*300;
     p.vz=Math.min(p.vz,-260);
     p.invuln=Math.max(p.invuln,.35);S.flowStats.wireKicks++;
     if(counter){S.flowStats.wireCounters++;p.wireCounterT=0;
@@ -1590,7 +1600,12 @@
       if((p.mode==='free'||p.mode==='air')&&!p.wireFu)autoFace(S,150,46);
       if(p.mode==='air'){
         if(p.attack)return false;
-        if(p.wireFu)return startWireKick(S);
+        if(p.wireFu){
+          /* v338: KICK is the dive verb, exactly as prompted.
+             PUNCH used to dive too, undocumented. */
+          if(name!=='kick')return flowBanner(S,
+            'KICK = DIVE — TAP KICK');
+          return startWireKick(S);}
         p.vx=p.face*305; /* commit to the jump kick */
         return startAttack(S,arenaOnly(S)?arenaMove(JUMPKICK):JUMPKICK);
       }
@@ -1938,7 +1953,9 @@
             var c0=wireCandidates(S)[0];
             p.wireTargetId=c0?c0.id:null;}
           S.banner=p.wireCounterT>0?'REBOUND — SELECT + KICK':
-            'HANGING — SELECT TARGET, KICK TO DIVE';
+            p.wireTargetId!=null?
+            'HANGING — ◀▶ SELECT · KICK = DIVE':
+            'HANGING — NO TARGET · KICK TO LAND';
           S.bannerT=1.1;ev(S,'wireHang',p.x,p.y,{dir:p.wireDir});
         }
         if(p.wirePhase==='hang'){
@@ -2666,6 +2683,7 @@
     FLOW_POSE_SCALE:FLOW_POSE_SCALE,flowPoseScale:flowPoseScale,
     wirePreview:wirePreview,wireCandidates:wireCandidates,
     wireCharge:wireCharge,wireRechargeLeft:wireRechargeLeft,
+    wirePrompt:wirePrompt,
     cycleWireTarget:cycleWireTarget,
     selectWireTarget:selectWireTarget,
     open:function(){return false;},close:function(){return false;},
@@ -2883,7 +2901,7 @@
       'Clear the wave \u2192 run \u2192 JUMP the gap. Final gap: the phone.':
       board4?
       'Hold HACK in the green zone \u00b7 knockdowns +1s \u00b7 SCRAMBLE breaks their lock \u00b7 timer out: reach the phone':
-      'WIRE FU: flip up, HANG, select an enforcer (stick \u2190\u2192 or tap him), KICK dives \u00b7 hang longer = harder hit \u00b7 meter recharges ~6s');
+      'WIRE FU: TAP WIRE FU \u2192 HANG \u2192 stick \u2190\u2192 select \u2192 KICK dive \u00b7 longer hang = harder, anti-air at 1s');
     var hintX=btn('df-hint-x','\u2715','Dismiss instructions');
     hintX.addEventListener('click',function(){hint.classList.add('hidden');});
     hint.appendChild(hintText);hint.appendChild(hintX);
@@ -3052,7 +3070,7 @@
     U.end=end;U.endTitle=endTitle;U.endText=endText;U.pauseBtn=pauseBtn;U.endNextBtn=endNextBtn;
     U.burstBtn=(board4||rooftop)?null:contextBtn;
     U.flowBtn=(board4||rooftop)?null:autoBtn;U.tapBtn=(board4||rooftop)?null:tapBtn;
-    U.arena=!board4&&!rooftop;U.grabBtn=grabBtn;U.contextBtn=contextBtn;
+    U.arena=!board4&&!rooftop;U.grabBtn=grabBtn;U.kickBtn=kickBtn;U.contextBtn=contextBtn;
     U.jumpBtn=rooftop?jumpBtn:null;
     U.roofFightBtns=rooftop?[blockBtn,grabBtn,punchBtn,kickBtn]:[];
     U.manualBtns=board4||rooftop?[]:[blockBtn,punchBtn,kickBtn];
@@ -3295,6 +3313,11 @@
       var timer=0,fired=false,downAt=0;
       b.addEventListener('pointerdown',function(e){
         if(e&&e.preventDefault)e.preventDefault();
+        /* v338: KICK dive fires on the press in Wire Fu, not on
+           release - the hang clock/anti-air does not wait. */
+        if(name==='kick'&&U.S.player.wireFu&&
+           U.S.player.wirePhase!=='dive'){
+          fired=true;doAction('kick');paintHud(U);return;}
         fired=false;downAt=Date.now();
         timer=(root.setTimeout||(typeof setTimeout!=='undefined'?setTimeout:null))&&
           (root.setTimeout||setTimeout)(function(){fired=true;
@@ -3635,6 +3658,23 @@
         vy:Math.sin(a)*150-70,t:.30,color:color});
     }
   }
+  /* v338: one live step at a time, in the player's words.
+     The old tutorial line never changed with the actual state,
+     so hang/select/dive had to be remembered, not read. */
+  function wirePrompt(S){
+    var p=S.player;
+    if(p.wirePhase==='hang')return p.wireTargetId!=null?
+      'HANGING — ◀▶ SELECT · KICK = DIVE '+
+        wireCharge(p.wireT).dmg+' DMG'+
+        (p.wireT>=WIRE_FU.antiAirAt?' · ANTI-AIR — DIVE NOW!':
+         ' · ANTI-AIR AT 1s'):
+      'HANGING — NO TARGET · KICK TO LAND';
+    if(p.wirePhase==='vault')return 'FLIPPING — HANG AT THE TOP · KICK NOW = 18 DMG';
+    if(p.wirePhase==='rebound')return 'WALL REBOUND — KICK = DIVE';
+    if(p.wirePhase==='dive')return 'WIRE FU DIVE';
+    if(p.wireStamina>=WIRE_FU.cost)return 'WIRE FU READY — TAP WIRE FU: FLIP + HANG';
+    return 'WIRE FU RECHARGING '+wireRechargeLeft(p).toFixed(1)+'s — FIGHT TO STAY SAFE';
+  }
   function paintHud(U){
     var S=U.S,p=S.player;
     U.healthBar.style.width=Math.max(0,p.hp)+'%';
@@ -3655,8 +3695,10 @@
       U.wireEl.classList.toggle('ready',wReady);
       U.wireEl.classList.toggle('low',
         !p.wireFu&&(p.wireStamina||0)<35);
-      if(U.wireLabel)U.wireLabel.textContent=p.wireFu?
-        'WIRE FU — CHARGING':
+      if(U.wireLabel)U.wireLabel.textContent=
+        p.wirePhase==='hang'?
+        'CHARGE '+wireCharge(p.wireT).dmg+' DMG':
+        p.wireFu?'WIRE FU — KICK = DIVE':
         wReady?'WIRE FU READY':
         'RECHARGE '+wireRechargeLeft(p).toFixed(1)+'s';}
     if(U.arena&&U.wireBtn){
@@ -3665,7 +3707,7 @@
         (p.wireDir>0?ARENA.maxX-p.x:p.x-ARENA.minX)<=WIRE_FU.wallWindow;
       var chNow=wireCharge(p.wirePhase==='hang'?p.wireT:0);
       U.wireBtn.textContent=p.wirePhase==='hang'?
-        'TARGET \u25b8 '+chNow.dmg+' DMG':
+        (p.wireTargetId!=null?'TARGET \u25b8 NEXT':'NO TARGET'):
         p.wireCounterT>0?'KICK — REBOUND!':
         wallNear?'WALL REBOUND':
         p.wireFu?'WIRE FU\u2026':
@@ -3676,6 +3718,12 @@
         (!p.wireFu&&p.wireStamina>=WIRE_FU.cost));
       U.wireBtn.classList.toggle('low',
         !p.wireFu&&p.wireStamina<WIRE_FU.cost);
+      /* v338: the dive verb lights up where the thumb must go */
+      if(U.kickBtn){
+        var diveNow=p.wireFu&&p.wirePhase!=='dive';
+        U.kickBtn.textContent=diveNow?
+          'KICK — DIVE '+chNow.dmg:'KICK';
+        U.kickBtn.classList.toggle('ready',!!diveNow);}
     }
     if(U.burstBtn){
       U.burstBtn.disabled=!ready||p.mode!=='free';
@@ -3762,12 +3810,7 @@
     }
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':
-      U.arena?(['','1 WIRE FU — FLIP UP AND HANG',
-        '2 SELECT AN ENFORCER, KICK TO DIVE',
-        '3 HANG LONGER = HARDER HIT (ANTI-AIR AT 1s)',
-        '4 WALL REBOUND ONCE PER USE',
-        'WIRE FU LEARNED — BREAK HIM, TAKEDOWN']
-        [S.tutorialStep||1]||''):'';
+      U.arena?wirePrompt(S):'';
   }
   /* Board 1's resizeGame: full stage, DPR capped at 2, no letterbox */
   function resize(U){
@@ -4415,8 +4458,10 @@
     if(!p.wireFu){
       if(p.mode==='free'&&!p.blocking&&
          p.wireStamina>=WIRE_FU.cost){
-        wireCandidates(S).forEach(function(e,i){
-          bracket(e,i===0,i===0?'WIRE FU':null);});
+        var pv0=wirePreview(S,p.face);
+        wireCandidates(S).forEach(function(e){
+          bracket(e,pv0&&e.id===pv0.targetId,
+            pv0&&e.id===pv0.targetId?'WIRE FU TARGET':null);});
       }
       return;
     }
@@ -4434,6 +4479,17 @@
       g.fillRect(bx,by,110*ch.frac,12);
       g.strokeStyle='rgba(255,210,74,.8)';g.lineWidth=1.5;
       g.strokeRect(bx,by,110,12);
+      /* v338: danger ticks on the charge bar itself - red zone
+         from the 1s anti-air tell, white tick at knockdown. */
+      g.fillStyle='rgba(255,90,70,.55)';
+      g.fillRect(bx+110*WIRE_FU.antiAirAt/WIRE_FU.hang,by,
+        110*(1-WIRE_FU.antiAirAt/WIRE_FU.hang),12);
+      g.fillStyle='#fff';
+      g.fillRect(bx+110*WIRE_FU.knockdownAt/WIRE_FU.hang-1,by-3,2,18);
+      g.font='700 11px Rajdhani,system-ui,sans-serif';
+      g.textAlign='center';g.fillStyle='#ff9a8a';
+      g.fillText('ANTI-AIR',bx+110*(WIRE_FU.antiAirAt/WIRE_FU.hang+
+        (1-WIRE_FU.antiAirAt/WIRE_FU.hang)/2),by+24);
       g.font='700 16px Rajdhani,system-ui,sans-serif';
       g.textAlign='center';g.fillStyle='#ffe9a8';
       g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=6;
@@ -4509,9 +4565,26 @@
     /* v285 dedicated Wire Fu poses replace rotated placeholders */
     if(isPlayer&&root.XtrixWireFuArt){
       var wpose=wirePoseFor(S,o);
-      if(wpose&&root.XtrixWireFuArt.drawPose(g,
+      if(wpose){
+        /* v338: single poses per phase read frozen; small tilt/
+           sway sells flip, hang and dive. Airborne only, feet
+           anchor unchanged, reduced-motion stays still. */
+        var wrot=0;
+        if(!U.reduced&&o.z>0){
+          if(o.wirePhase==='hang')
+            wrot=Math.sin(S.time*3.2)*.05*o.face;
+          else if(o.wirePhase==='dive')wrot=.16*o.face;
+          else if(o.wirePhase==='rebound')wrot=-.12*o.face;
+          else if(o.wireFu)wrot=
+            (clamp(Math.abs(o.x-o.wireStartX)/
+              Math.max(1,Math.abs(o.wireLandX-o.wireStartX)),0,1)
+              -.5)*.5*o.face;}
+        g.save();g.translate(o.x,vy-o.z);g.rotate(wrot);
+        var wdrew=root.XtrixWireFuArt.drawPose(g,
           S.artRunner==='runnerF'?'female':'male',wpose,
-          o.x,vy-o.z,h,o.face)){g.restore();return;}
+          0,0,h,o.face);
+        g.restore();
+        if(wdrew){g.restore();return;}}
     }
     var kf=klingFor(S,o,isPlayer);
     /* v230: staged sheet contains a second Runner - draw it only

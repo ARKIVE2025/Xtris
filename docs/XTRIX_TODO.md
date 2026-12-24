@@ -9,9 +9,10 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
   animation. Rain hangs frozen during the moment, then resumes.
 - [ ] **Board 5 rooftop edges dissolve into code at gaps/caps** —
   viewing effect at roof edges/gaps, readable jump line kept clear.
-- [ ] **Wire Fu** — work on it next with Board 5. Clearer setup,
-  action, and graphics; arena-proven before Boards 4/5 use it.
-  Movement controls untouched.
+- [ ] **Wire Fu** — v338 clarity pass pushed (live step prompt,
+  KICK-only dive on press, facing-first target, honest
+  no-target, close-dive fix). Phone verdict pending;
+  arena-proven before Boards 4/5 use it. Movement untouched.
 
 ## Unfinished — phone verdicts owed (D.L.)
 

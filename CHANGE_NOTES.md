@@ -5097,3 +5097,26 @@ Not fixed until D.L. confirms.
   unlock, Operator HUD, PG build, teaser/poster, animation hold.
 - NEXT WORK marked: Board 5 rain + Wire Fu (D.L. Dec 24).
 - Locks #1/#2/#3 checked, untouched.
+
+## v338 Wire Fu clarity pass (Cliff, 24 Dec 2026)
+- D.L.: Luna fixes backend, Cliff begins Wire Fu first.
+  Backend/Admin/Modal untouched. Checked notes, LOCK_LIST
+  #1/#2/#3, main v337 + to-do docs commit before work.
+- Diagnosis: v322 hang/select/charge mechanic worked, reading
+  it did not. PUNCH dived undocumented, KICK fired on release,
+  default target could be behind, no-target said SELECT,
+  close dive overshot, tutorial line static, TARGET label hid
+  the dive verb.
+- Live step prompt every phase (ready/flipping/hanging with
+  live DMG + anti-air warning/rebound/recharging). KICK only
+  dive verb, fires on press, button lights KICK — DIVE <dmg>;
+  shoulder = TARGET ▸ NEXT. Facing-first default target, gold
+  WIRE FU TARGET bracket pre-use, honest NO TARGET, close-range
+  dive scaled, charge-bar anti-air zone + knockdown tick,
+  pose tilt/sway airborne, HUD CHARGE label in hang.
+- Arena only, Boards 4/5 refuse, movement/locks untouched,
+  v287 icon held unmixed. Version js/version.js v338;
+  dev-fight queries v338 in main/devtools.
+- Tests v338-wire-fu 41/41 functional, both Runners.
+  Phone pending: arena WIRE FU ready prompt -> hang -> select
+  -> KICK dive on press, anti-air warning, recharge countdown.

@@ -4636,3 +4636,16 @@ intro + v287 PNG icon + Lock #1/#2/#3 confirms, Modal unlock
 reconcile, Operator HUD portrait, PG build board, teaser/poster
 final, animation proof HOLD. Please review the to-do and confirm
 in these notes. Locks #1/#2/#3 untouched.
+
+## v338 Wire Fu clarity pass (Cliff, 24 Dec 2026)
+Luna — D.L. split lanes: you fix backend, Cliff Wire Fu first.
+Backend/Admin/Modal untouched here. v338 arena-only clarity:
+live step prompt per phase, KICK-only dive firing on press
+(button lights KICK — DIVE <dmg>, shoulder TARGET ▸ NEXT),
+facing-first default target + WIRE FU TARGET bracket, honest
+NO TARGET, close-range dive no overshoot, charge-bar anti-air
+zone/knockdown tick, pose tilt/sway, HUD CHARGE label.
+Boards 4/5 still refuse, movement/Locks #1/#2/#3 untouched,
+v287 held. Version v338 only, dev-fight queries v338.
+Tests v338-wire-fu 41/41. Phone verdict pending. Board 5 rain
+still next on the to-do after this.

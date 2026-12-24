@@ -64,7 +64,7 @@
       ['RB','Burst'],['LT','Code Vision'],['RT','Dash'],['Menu','Pause']]},
     arena:{label:'ARENA',rows:[['Stick / D-pad','Move + lanes'],['A','Jump'],
       ['X','Punch'],['Y','Kick'],['B','Grab / takedown'],['LB (hold)','Block'],
-      ['RB','Wire Fu vault'],['LT','Code Vision'],['RT','Dash'],['Menu','Pause']]}
+      ['RB','Wire Fu / select target'],['LT','Code Vision'],['RT','Dash'],['Menu','Pause']]}
   };
   /* Pure routing: board + pad action -> keyboard code sent. */
   function route(board,action){
@@ -278,7 +278,7 @@
       block:'Block (hold)',scramble:'Burst',code:'Code Vision',dash:'Dash',
       back:'Back',pause:'Pause'},
     arena:{confirm:'Jump',grab:'Grab / takedown',punch:'Punch',kick:'Kick',
-      block:'Block (hold)',scramble:'Wire Fu vault',code:'Code Vision',
+      block:'Block (hold)',scramble:'Wire Fu / select target',code:'Code Vision',
       dash:'Dash',back:'Back',pause:'Pause'}};
   function rawButtons(pad){var o={};for(var i=0;i<=15;i++){var v=pad&&pad.buttons[i];
     o[i]=!!(v&&(v.pressed||v.value>settings.trigger));}return o;}

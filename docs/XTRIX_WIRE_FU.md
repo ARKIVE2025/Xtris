@@ -53,3 +53,37 @@ stick/tap select, KICK dive at chosen man; instant vs full
 hang damage; anti-air after 1s; meter countdown ~6s before
 next use; no rig/wires anywhere. Judge hang feel, select
 speed, charge payoff. Then Chair specialty slot call.
+
+## v338 clarity pass (Cliff, 24 Dec 2026)
+
+D.L.: begin Wire Fu fix first (Luna backend separate). Diagnosis
+of v322 Option A on current main: mechanic worked, setup/action
+reading did not. PUNCH also dived undocumented; KICK fired on
+release while the anti-air clock ran; default target could be
+the man behind; no-target start still said SELECT TARGET;
+close-range dive forced 300px/s and overshot; tutorial line
+never matched live state; TARGET button label hid that KICK
+is the dive verb.
+
+Fixes, arena only, Boards 4/5 still refuse, movement/locks
+untouched:
+- One live step prompt at all times: READY -> FLIPPING ->
+  HANGING (select + KICK = DIVE + live DMG + anti-air warning)
+  -> REBOUND -> RECHARGING countdown.
+- KICK is the only dive verb and fires on press in Wire Fu;
+  KICK button lights "KICK — DIVE <dmg>" during hang/vault;
+  shoulder button reads TARGET ▸ NEXT (tap cycles) / NO TARGET.
+- Default target = nearest man in flip direction; pre-use gold
+  bracket labeled WIRE FU TARGET on that man.
+- No target in range: honest NO TARGET banner/prompt.
+- Close-range dive speed scales to distance, no overshoot.
+- Charge bar shows red anti-air zone from 1s + knockdown tick.
+- Wire poses get small tilt/sway (airborne, reduced-motion off);
+  both Runners same code/art path, feet anchor unchanged.
+- HUD meter label by phase: CHARGE <dmg> in hang, not CHARGING.
+
+Tests tests/v338-wire-fu.test.js 41/41 functional (both
+Runners, punch-no-dive, facing target, no-target, close dive,
+cycle, wall rebound, anti-air, recharge, Board 4 refuse).
+Phone verdict pending: one-try clarity of the step prompt,
+KICK dive timing, hang feel, select speed.
