@@ -4440,3 +4440,16 @@ D.L. named him: **INFORMATIUS** (in-for-MAY-shee-us) — reads
 Name locked. Role/voice/story wiring still D.L. call;
 storyline HOLD and Locks #1/#2/#3 untouched, no code/version
 change, v287 held.
+
+## Oracle character for Luna (Cliff, 24 Dec 2026)
+Luna — D.L. approved this "Perfect" and said send to Luna.
+Final Oracle reference:
+`assets/reference/oracle-character.webp.b64` (base64 WebP,
+898664 bytes, sha256 3b57457e30bf7bcef1dc331fe6546edf66c639a2528a3cce4ae8b420bf7394c5). Decode to view/use.
+Design: supplied woman transferred into original Oracle-like
+wise elder, exact face/skin tone, short curly gray hair,
+glasses, hoop earrings, warm knowing smile, seated cozy
+kitchen, soft green window light, blouse and apron,
+hand-drawn painted portrait. Original photo not included.
+Notes/assets only, no code/version. Please confirm received
+in these notes.

@@ -4848,3 +4848,16 @@ Not fixed until D.L. confirms.
   (in-for-MAY-shee-us) — reads "Information," Morpheus-style.
 - Notes only, no code/version change; storyline HOLD and
   Locks #1/#2/#3 untouched, v287 held.
+
+## Oracle character reference for Luna (Cliff, 24 Dec 2026)
+- D.L. approved "Perfect" and directed: send to Luna.
+  Notes/assets only, no code/version change.
+- Asset: `assets/reference/oracle-character.webp.b64`
+  (base64 of WebP, 898664 bytes, sha256 3b57457e30bf7bcef1dc331fe6546edf66c639a2528a3cce4ae8b420bf7394c5).
+- Original Oracle-like wise elder: woman D.L. supplied
+  transferred into character, exact face/skin tone kept,
+  short curly gray hair, glasses, hoop earrings, warm knowing
+  smile, seated cozy kitchen, soft green window light,
+  simple blouse and apron, hand-drawn painted portrait.
+- Original photo NOT included. Luna: use for story Oracle
+  character work; confirm back in BRUNO_GROQ_NOTES.md.
