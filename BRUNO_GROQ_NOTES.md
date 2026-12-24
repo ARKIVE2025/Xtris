@@ -4418,3 +4418,14 @@ unchanged, anchor/feet unchanged, movement/locks untouched,
 v287 held. Queued not built: Board 5 rain freeze + rooftop
 edges dissolve into code at gaps/caps (docs/XTRIX_TODO.md).
 Tests 32/32. Phone verdict pending.
+
+## Mentor character for Luna (Cliff, 24 Dec 2026)
+Luna — D.L. said send to Luna. Final mentor reference:
+`assets/reference/mentor-character.webp.b64` (base64 WebP,
+908310 bytes, sha256 c5009d80cf60cd44dec135b86a60915a805421fe6dc0474e012587acb16815a6). Decode to view/use.
+Design locked by D.L. iterations: supplied person transferred
+into original Morpheus-like mentor, thin vertical face scar,
+graying hair/beard, long dark coat, Rokid Max 2 style mirrored
+AR visor with NO side arms/temples — fits/pinches on nose only.
+Original photo not included. Notes/assets only, no code/version.
+Please confirm received in these notes.

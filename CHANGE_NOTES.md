@@ -4829,3 +4829,14 @@ Not fixed until D.L. confirms.
 - Movement/locks untouched, v287 held. Tests
   v324-takedown-scale 32/32. Version js/version.js v324;
   kling-frames query v324. Phone verdict pending.
+
+## Mentor character reference for Luna (Cliff, 24 Dec 2026)
+- D.L.: send to Luna. Notes/assets only, no code/version change.
+- Asset: `assets/reference/mentor-character.webp.b64`
+  (base64 of WebP, 908310 bytes, sha256 c5009d80cf60cd44dec135b86a60915a805421fe6dc0474e012587acb16815a6).
+- Original Morpheus-like mentor: person D.L. supplied transferred
+  into character, thin vertical face scar, graying hair/beard,
+  long dark coat, Rokid Max 2 style mirrored AR visor, NO side
+  arms/temples — visor fits/pinches on nose only.
+- Original photo NOT included. Luna: use for story mentor
+  character work; confirm back in BRUNO_GROQ_NOTES.md.
