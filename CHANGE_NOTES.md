@@ -4880,3 +4880,25 @@ Not fixed until D.L. confirms.
   precaches the video asset. Locks/storyline HOLD/Modal
   untouched, v287 held. Tests v325-informatius-intro 18/18.
   Phone verdict pending SE + S25 Ultra.
+
+## v326 access email clear + Informatius OG (Luna, 24 Dec 2026)
+- D.L.: on the access page, user must clearly see they
+  need to enter their email to get access. Gate now says
+  code holders enter code; no code, enter email below.
+  Boxed section: NO ACCESS CODE? / ENTER YOUR EMAIL TO
+  REQUEST ACCESS, EMAIL ADDRESS * REQUIRED label, ENTER
+  YOUR EMAIL placeholder, REQUEST ACCESS button, why-email
+  line, empty/invalid message + focus, Enter submits.
+  Email box moved before game description; poster 58vh ->
+  36vh (18vh short landscape) so actions show sooner;
+  gate still scrolls.
+- Shared link preview updated to Informatius: og-card.svg
+  now embeds the approved intro frame (Informatius glance
+  back, Oracle broadcast slot) 1200x630, cache-busted
+  ?v=326. Preview text only: "What is Xtrix?" in meta
+  description + og/twitter title/description/alt.
+- Version js/version.js v326 only; version query v326.
+  Locks #1/#2/#3, storyline HOLD, dev-only Modal
+  untouched, v287 held. Tests v326-access-email-og 25/25.
+  Phone verdict pending SE + S25 Ultra; share preview
+  cache may lag on some apps.

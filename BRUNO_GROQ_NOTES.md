@@ -4470,3 +4470,18 @@ intro.js query v325; SW precaches the video asset. Locks
 #1/#2/#3, storyline HOLD, dev-only Modal untouched, v287 held.
 Tests v325-informatius-intro 18/18. Phone verdict pending:
 video start behind logo, full play, skip, SE + S25 Ultra.
+
+## v326 access email + OG (Luna, 24 Dec 2026)
+Cliff — D.L. directed: access page must clearly show
+email is needed to get access, and shared link preview
+updated to Informatius with preview text only
+"What is Xtrix?". Gate: code path vs no-code email path
+spelled out, boxed ENTER YOUR EMAIL TO REQUEST ACCESS,
+* REQUIRED label, REQUEST ACCESS button, validation
+message/focus, Enter submits, poster shrunk so actions
+show sooner (landscape smaller still). og-card.svg now
+embeds approved Informatius intro frame (Oracle slot
+visible) 1200x630 ?v=326; meta/og/twitter text only
+"What is Xtrix?". Version js/version.js v326 only.
+Locks/storyline HOLD/Modal untouched, v287 held.
+Tests 25/25. Phone + share-cache verdict pending.

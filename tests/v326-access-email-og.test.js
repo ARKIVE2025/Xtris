@@ -1,0 +1,31 @@
+const fs=require('fs'),assert=require('assert');
+const idx=fs.readFileSync('index.html','utf8');
+const ver=fs.readFileSync('js/version.js','utf8');
+const og=fs.readFileSync('og-card.svg','utf8');
+let n=0;const ok=(c,m)=>{assert(c,m);n++;};
+ok(ver.includes("'v326'"),'version v326');
+ok(idx.includes('js/version.js?v=326'),'version query v326');
+ok(idx.includes('No code? Enter your email below to request access.'),'gate says email path');
+ok(idx.includes('ENTER YOUR EMAIL TO REQUEST ACCESS'),'email heading clear');
+ok(idx.includes('EMAIL ADDRESS <span style="color:#ffd166">* REQUIRED</span>'),'email required label');
+ok(/<label for="xtrixEarlyEmail"/.test(idx),'label tied to input');
+ok(/id="xtrixEarlyEmail" type="email" required autocomplete="email" inputmode="email"/.test(idx),'email input required/autocomplete');
+ok(idx.includes('placeholder="ENTER YOUR EMAIL"'),'placeholder instruction');
+ok(idx.includes('>REQUEST ACCESS</button>'),'button says request access');
+ok(idx.includes('Your email is required so we can contact you if you are approved for access.'),'why email needed');
+ok(idx.includes("msg.textContent='Enter your email address to request access.'"),'empty/invalid message');
+ok(idx.includes("document.getElementById('xtrixEarlyEmail').addEventListener('keydown'"),'enter submits email');
+ok(idx.indexOf('ENTER YOUR EMAIL TO REQUEST ACCESS')<idx.indexOf('A stealth-action browser game'),'email box before description');
+ok(idx.includes('max-height:36vh'),'poster shrunk so gate actions show sooner');
+ok(idx.includes('@media (max-height:500px)')&&idx.includes('#xtrixGate>img{max-height:18vh!important}'),'landscape poster shrinks further');
+for(const tag of ['og:title','og:description','twitter:title','twitter:description']){
+  const re=new RegExp('(?:property|name)="'+tag.replace(':','\\:')+'" content="What is Xtrix\\?"');
+  ok(re.test(idx),tag+' text only What is Xtrix?');
+}
+ok(idx.includes('og-card.svg?v=326'),'og image cache bust');
+ok(idx.includes('twitter:image" content="https://arkive2025.github.io/Xtris/og-card.svg?v=326"'),'twitter image cache bust');
+ok(og.includes('<title>What is Xtrix?</title>'),'og svg title');
+ok(og.includes('data:image/jpeg;base64,'),'og embeds Informatius frame');
+ok(og.length>100000,'og image payload present');
+ok(!idx.includes('Five boards. Real skills. One way out. Run. Learn. Earn Write Access. Play free'),'old share description gone from preview meta');
+console.log('v326-access-email-og '+n+'/'+n);
