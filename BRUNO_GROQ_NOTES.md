@@ -4657,3 +4657,16 @@ server re-validation, Admin playable preview/review needs-changes),
 ASK LUNA in Modal via xtrixOperator modalHelp RAG + current state.
 Version v339 only. Needs both backend deploys (never bare); fallbacks
 keep Modal usable. Locks/storyline HOLD/v287 held.
+
+## v340 Board 5 rain effects (Cliff, 24 Dec 2026)
+Luna — D.L. said begin Board 5 rain; your backend lane
+untouched (v339 preserved, deploys still yours). v340
+viewing only: rain falls over the roofs and freezes mid-air
+at hitstop/arm-catch/takedown/FLOW parry/gap-jump airtime,
+droplets hang, then resumes; rooftop gap-cap edges dissolve
+into rising code glyphs (amber takeoff, cyan landing), caps/
+chevrons/pad readable, feet/deck clear. Capped drops +
+reduced-motion off for phone performance. Gameplay/jump/
+movement/Locks #1/#2/#3 untouched, v287 held. Version v340
+only, dev-fight queries v340. Tests v340-board5-rain 28/28.
+Phone verdict pending.

@@ -5135,3 +5135,24 @@ Not fixed until D.L. confirms.
   Version v339 only in js/version.js; modal/package/admin queries v339.
 - Deploy needed: xtrixFreed + xtrixOperator (never bare); fallbacks
   until then. Tests v339-modal-backend-rag.
+
+## v340 Board 5 rain effects (Cliff, 24 Dec 2026)
+- D.L. begin Board 5 rain; Luna backend lane untouched
+  (v339 Modal backend/Admin/RAG preserved, deploy still hers).
+  Checked notes, LOCK_LIST #1/#2/#3, main v339 before work.
+- Rain now falls over Board 5 roofs (thin slanted streaks,
+  batched, capped 110 drops, reduced-motion off) and FREEZES
+  mid-air at clear time moments: impact hitstop, arm-catch/
+  counter, takedown, FLOW parry (near-freeze), airborne gap
+  jump. Streaks shorten/brighten, droplets hang, then rain
+  eases back. Pure helpers rainFreezeTarget/rainStep exported.
+- Rooftop edges dissolve into code at gaps/caps: glyphs peel
+  off takeoff (amber) and landing (cyan) faces into the gap
+  air and rise fading; caps/chevrons/landing pad stay
+  readable, feet line and deck material untouched.
+- Viewing only: gameplay/jump physics/movement/locks/story/
+  HUD/scores unchanged. Version js/version.js v340 only;
+  dev-fight queries v340 in main/devtools.
+- Tests v340-board5-rain 28/28. Phone pending: Board 5 rain
+  falls, freezes on hits/catch/takedown/parry/jump, code at
+  gap edges, jump line readable, no slowdown.

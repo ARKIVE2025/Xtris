@@ -5,10 +5,12 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## NEXT WORK — Board 5 rain + Wire Fu (D.L. Dec 24)
 
-- [ ] **Board 5 rain freezes mid-air** — viewing effect, not player
-  animation. Rain hangs frozen during the moment, then resumes.
-- [ ] **Board 5 rooftop edges dissolve into code at gaps/caps** —
-  viewing effect at roof edges/gaps, readable jump line kept clear.
+- [x] **Board 5 rain freezes mid-air** — v340 pushed: rain falls
+  over roofs, freezes at hitstop/arm-catch/takedown/FLOW parry/
+  gap-jump airtime, then resumes. Phone verdict pending.
+- [x] **Board 5 rooftop edges dissolve into code at gaps/caps** —
+  v340: code glyphs peel off both gap faces, caps/chevrons/pad
+  readable, feet/deck clear. Phone verdict pending.
 - [ ] **Wire Fu** — v338 clarity pass pushed (live step prompt,
   KICK-only dive on press, facing-first target, honest
   no-target, close-dive fix). Phone verdict pending;

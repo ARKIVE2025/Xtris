@@ -337,6 +337,45 @@
   function roofSeg(S){return S&&S.roof?S.roof.seg:0;}
   function roofEdge(S){return ROOF.starts[roofSeg(S)]+ROOF.roofW;}
   function roofNext(S){return ROOF.starts[roofSeg(S)+1];}
+  /* BOARD 5 RAIN (v340, D.L. Dec 24): viewing experience only.
+     Rain falls over the roofs and FREEZES mid-air at clear time
+     moments - impact hitstop, arm-catch/counter, takedown,
+     FLOW parry, and the airborne gap jump. Rooftop edges at
+     gap caps dissolve into rising code glyphs. Visual only:
+     no gameplay, jump, movement or lock behavior reads this. */
+  var RAIN_FX={fall:640,slant:-110,maxDrops:110,
+    glyphs:'01<>/\\|=+XTRIX'};
+  function rainFreezeTarget(S){
+    if(!S||!S.rooftop)return 0;
+    var p=S.player||{};
+    if(S.hitstopT>0)return 1;
+    if(p.mode==='armCatch'||p.armCatchT>0)return 1;
+    if(p.mode==='takedown')return 1;
+    if(S.roof&&S.roof.phase==='run'&&p.mode==='air')return 1;
+    if(p.flowPose==='parry'&&p.flowPoseT>0)return .85;
+    return 0;}
+  function rainStep(state,dt,target){
+    state=state||{phase:0,freeze:0};
+    dt=Math.max(0,Math.min(.05,dt||0));
+    var rate=target>state.freeze?11:3.2;
+    state.freeze+=clamp(target-state.freeze,-rate*dt,rate*dt);
+    state.freeze=clamp(state.freeze,0,1);
+    state.phase+=dt*(1-state.freeze);
+    return state;}
+  /* Deterministic code glyphs peeling off one gap cap edge:
+     dir -1 = takeoff edge (glyphs drift into the gap, right),
+     dir +1 = landing edge (drift left into the gap). */
+  function edgeCode(edgeX,top,bot,time,dir,seed){
+    var out=[],n=16,h=Math.max(1,bot-top);
+    for(var i=0;i<n;i++){
+      var cyc=((i*37+seed*13)%100)/100;
+      var rise=((time*.14+cyc)%1);
+      var y=bot-rise*(h+90);
+      var x=edgeX-dir*(6+rise*46)+Math.sin(i*2.7+time*1.6)*4;
+      var gi=Math.abs(Math.floor(i*7+seed*3+time*6))%RAIN_FX.glyphs.length;
+      out.push({x:x,y:y,ch:RAIN_FX.glyphs[gi],
+        a:.55*(1-rise)*(y<top?.75:1)});}
+    return out;}
   function worldW(S){return S&&S.board4?BOARD4.worldW:
     S&&S.rooftop?ROOF.worldW:ARENA.w;}
   /* Board 4 hack alignment (D.L. Dec 17): one source of truth for
@@ -2683,7 +2722,8 @@
     FLOW_POSE_SCALE:FLOW_POSE_SCALE,flowPoseScale:flowPoseScale,
     wirePreview:wirePreview,wireCandidates:wireCandidates,
     wireCharge:wireCharge,wireRechargeLeft:wireRechargeLeft,
-    wirePrompt:wirePrompt,
+    wirePrompt:wirePrompt,RAIN_FX:RAIN_FX,
+    rainFreezeTarget:rainFreezeTarget,rainStep:rainStep,edgeCode:edgeCode,
     cycleWireTarget:cycleWireTarget,
     selectWireTarget:selectWireTarget,
     open:function(){return false;},close:function(){return false;},
@@ -5096,6 +5136,20 @@
       g.fillRect(m.nx,V.deckTop-2,4,V.deckBot-V.deckTop+2);
       g.strokeStyle='rgba(55,224,255,'+m.pulse+')';g.lineWidth=3;
       g.beginPath();g.ellipse(m.nx+92,438,58,13,0,0,7);g.stroke();});
+    /* v340: edges dissolve into code at the gap caps - glyphs
+       peel off both faces into the gap air and rise, fading.
+       Caps/chevrons/pad stay readable under them; feet line
+       and deck material untouched. */
+    if(!U.reduced){
+      g.save();g.font='700 12px "Share Tech Mono",monospace';
+      g.textAlign='center';
+      gapMarks.forEach(function(m,mi){
+        [[m.sx1,-1,'255,210,74'],[m.nx,1,'55,224,255']].forEach(function(ed){
+          edgeCode(ed[0],V.deckTop,V.deckBot,S.time,ed[1],mi*2+(ed[1]>0?1:0))
+            .forEach(function(gl){
+              g.fillStyle='rgba('+ed[2]+','+gl.a.toFixed(3)+')';
+              g.fillText(gl.ch,gl.x,gl.y);});});});
+      g.restore();}
     /* v237: phone ring + trapped figure on the visual lane line
        (fighters at y438 draw feet at 348+90*.62=404) at full
        168 human height with legs. Was: ring/figure at raw 438,
@@ -5129,6 +5183,37 @@
       U.cam+U.viewW/2,260,U.viewW*.72);
     vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');
     g.fillStyle=vg;g.fillRect(U.cam-70,0,U.viewW+140,ARENA.h);
+  }
+  /* v340 Board 5 rain: thin slanted streaks over the scene,
+     under banner/HUD. Freeze eases in at rainFreezeTarget
+     moments - streaks shorten, brighten and hang as droplets.
+     One batched path, capped drops: phone-cheap. */
+  function drawRain(g,U){
+    var S=U.S;
+    if(!U.rain)U.rain={phase:0,freeze:0,lastT:S.time};
+    var dt=S.time-U.rain.lastT;U.rain.lastT=S.time;
+    rainStep(U.rain,dt,rainFreezeTarget(S));
+    var f=U.rain.freeze,ph=U.rain.phase;
+    var n=Math.min(RAIN_FX.maxDrops,Math.max(40,Math.round(U.viewW/11)));
+    var spanX=U.viewW+120,spanY=ARENA.h+80;
+    g.save();g.lineCap='round';
+    for(var pass=0;pass<2;pass++){
+      g.beginPath();
+      for(var i=pass;i<n;i+=2){
+        var x=U.cam-60+(((i*197.3+ph*RAIN_FX.slant)%spanX)+spanX)%spanX;
+        var y=-40+(((i*89.7+ph*RAIN_FX.fall*(0.82+(i%5)*0.09))%spanY)+spanY)%spanY;
+        var len=(13+(i%4)*4)*(1-f*.6);
+        g.moveTo(x,y);g.lineTo(x+len*.17,y+len);}
+      g.strokeStyle=pass?'rgba(170,255,215,'+(0.10+f*0.20).toFixed(3)+')'
+        :'rgba(140,240,255,'+(0.16+f*0.24).toFixed(3)+')';
+      g.lineWidth=pass?1:1.6;g.stroke();}
+    if(f>.35){ /* frozen droplets hang at streak heads */
+      g.fillStyle='rgba(200,255,230,'+(0.35*f).toFixed(3)+')';
+      for(var j=0;j<n;j+=3){
+        var dx=U.cam-60+(((j*197.3+ph*RAIN_FX.slant)%spanX)+spanX)%spanX;
+        var dy=-40+(((j*89.7+ph*RAIN_FX.fall*(0.82+(j%5)*0.09))%spanY)+spanY)%spanY;
+        g.beginPath();g.arc(dx,dy,1.8,0,7);g.fill();}}
+    g.restore();
   }
   function render(U){
     /* v200: one bad sprite/frame must never blank a whole board. */
@@ -5250,6 +5335,7 @@
       g.globalAlpha=clamp(s.t/.28,0,1);g.fillStyle=s.color;
       g.fillRect(s.x-2,s.y-2,5,5);g.globalAlpha=1;
     });
+    if(S.rooftop&&!U.reduced)drawRain(g,U);
     if(S.board4&&!U.reduced){
       /* Foreground parallax 1.22: sparse rack-edge pillars at the
          screen edges only, fading out before they can cover the
