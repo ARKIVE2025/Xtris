@@ -5172,3 +5172,29 @@ Not fixed until D.L. confirms.
 - Version v341 only in js/version.js; queries v341.
   Locks/storyline HOLD/dev-only Modal/v287 held.
   Tests v341-modal-layout 16/16. Phone pending SE/S25 Ultra.
+
+## v342 Board 5 jump time + code rain (Cliff, 24 Dec 2026)
+- D.L.: code rain not noticeable during jump, needs more;
+  jump slowed edge-to-edge for true Matrix feel; zoom in
+  during slowed time ONLY for the 3rd jump. On Luna v341
+  Modal layout head; Modal/backend untouched. Checked
+  notes, LOCK_LIST #1/#2/#3, main v341 before work.
+- Every gap jump (roofs 1-5, seg+1 counted): sim dt scaled
+  x0.40 while airborne crossing edge-to-edge, so physics,
+  animation and rain slow together; trajectory/landing
+  math identical in sim time, attempts/fairness unchanged.
+- Rain much denser/brighter in jump air: up to 260 streaks
+  (was 110), longer/thicker, frozen droplets bigger, plus
+  96 frozen code glyphs hanging in the air; gap-edge code
+  34 glyphs/face in jump (was 16). Caps/pad readable.
+- Camera zoom 1.30 ONLY jump 3 (roof 3 -> 4), eased on
+  real dt, Runner kept at 42% of zoomed view so landing
+  edge stays readable, restored on landing. Jumps 1/2/4/5
+  no zoom. Reduced motion: no slow/zoom/boost.
+- Movement controls/Locks #1/#2/#3 untouched, v287 held.
+  Version js/version.js v342 only; dev-fight queries v342.
+- Tests v342-board5-jump-time 45/45 (jump count, zoom
+  3rd only, slow displacement, landings 1/2/3, reduced).
+  Phone pending: Board 5 jumps 1-2 slow + dense code rain
+  no zoom; jump 3 slow + zoom in, landing readable,
+  zoom out after landing.

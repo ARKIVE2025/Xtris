@@ -8,6 +8,9 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 - [x] **Board 5 rain freezes mid-air** — v340 pushed: rain falls
   over roofs, freezes at hitstop/arm-catch/takedown/FLOW parry/
   gap-jump airtime, then resumes. Phone verdict pending.
+- [x] **Board 5 jump time** — v342: slow x0.40 edge-to-edge,
+  dense frozen code rain in jump air, zoom 1.30 only 3rd
+  jump. Phone verdict pending.
 - [x] **Board 5 rooftop edges dissolve into code at gaps/caps** —
   v340: code glyphs peel off both gap faces, caps/chevrons/pad
   readable, feet/deck clear. Phone verdict pending.

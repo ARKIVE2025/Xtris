@@ -345,6 +345,30 @@
      no gameplay, jump, movement or lock behavior reads this. */
   var RAIN_FX={fall:640,slant:-110,maxDrops:110,
     glyphs:'01<>/\\|=+XTRIX'};
+  /* BOARD 5 JUMP TIME (v342, D.L. Dec 24): v340 rain was not
+     noticeable during the jump. Every edge-to-edge gap jump now
+     runs in slow time (sim dt scaled, trajectory/landing math
+     identical in sim time) under a much denser frozen code
+     rain. Camera zoom is ONLY for the 3rd jump (roof 3 -> 4),
+     eased in/out in the UI loop, restored on landing.
+     Reduced motion: no slow, no zoom, no rain boost. */
+  var JUMP_FX={slow:.40,zoom:1.30,zoomJump:3,
+    jumpDrops:260,jumpGlyphs:96};
+  function roofJumpFx(S){
+    var off={active:false,slowActive:false,jumpNo:0,
+      timeScale:1,zoom:1,rainBoost:0};
+    if(!S||!S.rooftop||!S.roof||S.roof.phase!=='run')return off;
+    var p=S.player||{};
+    if(p.mode!=='air')return off;
+    var jumpNo=roofSeg(S)+1;
+    var crossing=p.x>=roofEdge(S)-24&&p.x<=roofNext(S)+24;
+    var reduced=!!S.reduced;
+    return {active:true,slowActive:crossing&&!reduced,
+      jumpNo:jumpNo,
+      timeScale:crossing&&!reduced?JUMP_FX.slow:1,
+      zoom:crossing&&!reduced&&jumpNo===JUMP_FX.zoomJump?
+        JUMP_FX.zoom:1,
+      rainBoost:reduced?0:1};}
   function rainFreezeTarget(S){
     if(!S||!S.rooftop)return 0;
     var p=S.player||{};
@@ -365,8 +389,8 @@
   /* Deterministic code glyphs peeling off one gap cap edge:
      dir -1 = takeoff edge (glyphs drift into the gap, right),
      dir +1 = landing edge (drift left into the gap). */
-  function edgeCode(edgeX,top,bot,time,dir,seed){
-    var out=[],n=16,h=Math.max(1,bot-top);
+  function edgeCode(edgeX,top,bot,time,dir,seed,count){
+    var out=[],n=count||16,h=Math.max(1,bot-top);
     for(var i=0;i<n;i++){
       var cyc=((i*37+seed*13)%100)/100;
       var rise=((time*.14+cyc)%1);
@@ -2683,7 +2707,9 @@
       S.hitstopT=Math.max(0,S.hitstopT-(+dt||0));
       return S;
     }
-    var left=clamp(+dt||0,0,2);
+    /* v342: gap-jump slow time scales sim dt only; physics,
+       animation and rain all read sim time, landing unchanged */
+    var left=clamp(+dt||0,0,2)*roofJumpFx(S).timeScale;
     while(left>0){
       var d=Math.min(left,1/60);
       substep(S,d,input);left-=d;
@@ -2724,6 +2750,7 @@
     wireCharge:wireCharge,wireRechargeLeft:wireRechargeLeft,
     wirePrompt:wirePrompt,RAIN_FX:RAIN_FX,
     rainFreezeTarget:rainFreezeTarget,rainStep:rainStep,edgeCode:edgeCode,
+    JUMP_FX:JUMP_FX,roofJumpFx:roofJumpFx,
     cycleWireTarget:cycleWireTarget,
     selectWireTarget:selectWireTarget,
     open:function(){return false;},close:function(){return false;},
@@ -3103,7 +3130,7 @@
 
     U.box=box;U.wrap=wrap;U.cv=cv;U.rotate=rotate;U.hint=hint;
     U.healthBar=healthBar;U.health=health;U.focusBar=focusBar;
-    U.structureBar=structureBar;U.structureEl=structure;U.zoomT=0;
+    U.structureBar=structureBar;U.structureEl=structure;U.zoomT=0;U.jumpZoom=1;
     U.wireBar=wireBar;U.wireEl=wire;U.wireBtn=wireBtn;
     U.wireLabel=wireLabel;
     U.focus=focus;U.waveEl=waveEl;U.msgEl=msgEl;
@@ -3885,11 +3912,23 @@
     drainEvents(U);
     U.shake=Math.max(0,U.shake-dt*34);
     U.zoomT=Math.max(0,(U.zoomT||0)-dt);
+    /* v342: 3rd-jump camera zoom eases on real dt (sim is
+       slowed), restored after landing; other jumps stay 1 */
+    var jfx=roofJumpFx(U.S),jzT=U.reduced?1:jfx.zoom;
+    U.jumpZoom=U.jumpZoom==null?1:U.jumpZoom+
+      clamp(jzT-U.jumpZoom,-dt*4.2,dt*3.2);
     U.flash=Math.max(0,U.flash-dt*6);
     U.sparks=U.sparks.filter(function(s){
       s.t-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=620*dt;return s.t>0;});
     var scale=U.V.h/ARENA.h,viewW=U.V.w/scale;
     var target=cameraFor(U.S,viewW);
+    if(U.jumpZoom>1.01){
+      /* keep Runner at 42% of the zoomed view so the landing
+         edge/pad stay readable in frame */
+      var visW=viewW/U.jumpZoom;
+      target=clamp(U.S.player.x+visW*.08-viewW/2,
+        -(viewW-visW)/2,Math.max(0,ROOF.worldW-viewW)+
+        (viewW-visW)/2);}
     U.cam=U.cam==null?target:U.cam+(target-U.cam)*Math.min(1,dt*5);
     if(U.S.rooftop&&U.S.status==='lost')U.roofWave=U.S.wave;
     if(U.S.status!=='fighting'&&U.S.endT>.65&&!U.endShown){
@@ -5145,7 +5184,8 @@
       g.textAlign='center';
       gapMarks.forEach(function(m,mi){
         [[m.sx1,-1,'255,210,74'],[m.nx,1,'55,224,255']].forEach(function(ed){
-          edgeCode(ed[0],V.deckTop,V.deckBot,S.time,ed[1],mi*2+(ed[1]>0?1:0))
+          edgeCode(ed[0],V.deckTop,V.deckBot,S.time,ed[1],mi*2+(ed[1]>0?1:0),
+            roofJumpFx(S).active?34:16)
             .forEach(function(gl){
               g.fillStyle='rgba('+ed[2]+','+gl.a.toFixed(3)+')';
               g.fillText(gl.ch,gl.x,gl.y);});});});
@@ -5194,7 +5234,10 @@
     var dt=S.time-U.rain.lastT;U.rain.lastT=S.time;
     rainStep(U.rain,dt,rainFreezeTarget(S));
     var f=U.rain.freeze,ph=U.rain.phase;
-    var n=Math.min(RAIN_FX.maxDrops,Math.max(40,Math.round(U.viewW/11)));
+    var boost=roofJumpFx(S).rainBoost;
+    var n=boost?Math.min(JUMP_FX.jumpDrops,
+        Math.max(150,Math.round(U.viewW/4.5))):
+      Math.min(RAIN_FX.maxDrops,Math.max(40,Math.round(U.viewW/11)));
     var spanX=U.viewW+120,spanY=ARENA.h+80;
     g.save();g.lineCap='round';
     for(var pass=0;pass<2;pass++){
@@ -5202,17 +5245,29 @@
       for(var i=pass;i<n;i+=2){
         var x=U.cam-60+(((i*197.3+ph*RAIN_FX.slant)%spanX)+spanX)%spanX;
         var y=-40+(((i*89.7+ph*RAIN_FX.fall*(0.82+(i%5)*0.09))%spanY)+spanY)%spanY;
-        var len=(13+(i%4)*4)*(1-f*.6);
+        var len=(13+(i%4)*4)*(1-f*.6)*(boost?1.9:1);
         g.moveTo(x,y);g.lineTo(x+len*.17,y+len);}
-      g.strokeStyle=pass?'rgba(170,255,215,'+(0.10+f*0.20).toFixed(3)+')'
-        :'rgba(140,240,255,'+(0.16+f*0.24).toFixed(3)+')';
-      g.lineWidth=pass?1:1.6;g.stroke();}
+      g.strokeStyle=pass?'rgba(170,255,215,'+
+          ((boost?.34:.10)+f*(boost?.30:.20)).toFixed(3)+')'
+        :'rgba(140,240,255,'+
+          ((boost?.42:.16)+f*(boost?.32:.24)).toFixed(3)+')';
+      g.lineWidth=pass?(boost?1.6:1):(boost?2.4:1.6);g.stroke();}
     if(f>.35){ /* frozen droplets hang at streak heads */
-      g.fillStyle='rgba(200,255,230,'+(0.35*f).toFixed(3)+')';
-      for(var j=0;j<n;j+=3){
+      g.fillStyle='rgba(200,255,230,'+
+        ((boost?.62:.35)*f).toFixed(3)+')';
+      for(var j=0;j<n;j+=(boost?2:3)){
         var dx=U.cam-60+(((j*197.3+ph*RAIN_FX.slant)%spanX)+spanX)%spanX;
         var dy=-40+(((j*89.7+ph*RAIN_FX.fall*(0.82+(j%5)*0.09))%spanY)+spanY)%spanY;
-        g.beginPath();g.arc(dx,dy,1.8,0,7);g.fill();}}
+        g.beginPath();g.arc(dx,dy,boost?2.7:1.8,0,7);g.fill();}}
+    if(boost){ /* v342: frozen code glyphs hang in the jump air */
+      g.textAlign='center';
+      for(var k=0;k<JUMP_FX.jumpGlyphs;k++){
+        var gx=U.cam-40+(((k*173.9+ph*RAIN_FX.slant)%spanX)+spanX)%spanX;
+        var gy=-20+(((k*97.3+ph*RAIN_FX.fall*.9)%spanY)+spanY)%spanY;
+        g.font='700 '+(14+(k%4)*3)+'px "Share Tech Mono",monospace';
+        g.fillStyle='rgba(120,255,170,'+
+          (.30+.34*((k*37)%10)/10).toFixed(3)+')';
+        g.fillText(RAIN_FX.glyphs[k%RAIN_FX.glyphs.length],gx,gy);}}
     g.restore();
   }
   function render(U){
@@ -5234,7 +5289,8 @@
     var S=U.S,scale=U.V.h/ARENA.h,viewW=U.V.w/scale;
     if(U.cam==null)U.cam=cameraFor(S,viewW);
     g.save();
-    var zoom=U.zoomT>0&&!U.reduced?1+.16*(U.zoomT/.45):1;
+    var zoom=Math.max(U.zoomT>0&&!U.reduced?1+.16*(U.zoomT/.45):1,
+      U.reduced?1:(U.jumpZoom||1));
     g.translate(U.V.w/2,U.V.h/2);g.scale(scale*zoom,scale*zoom);
     g.translate(-U.V.w/(2*scale),-U.V.h/(2*scale));
     var sx=U.shake?Math.sin(S.time*95)*U.shake:0;

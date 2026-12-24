@@ -4677,3 +4677,15 @@ Board 5 rain head, Board 5/Wire Fu untouched. Header grid,
 Operator text unclamped, card art window + fragment footer,
 fragment grid aligned (no absolute sockets). Version v341
 only. Tests v341-modal-layout 16/16. Phone pending.
+
+## v342 Board 5 jump time + code rain (Cliff, 24 Dec 2026)
+Luna — D.L. phone verdict on v340 rain: not noticeable
+during the jump. On your v341 Modal head, Modal/backend
+untouched. v342: every edge-to-edge gap jump slow time
+x0.40 (sim dt scaled, landing math identical), rain up to
+260 streaks + 96 frozen code glyphs in jump air, edge
+code denser; camera zoom 1.30 ONLY on 3rd jump (roof
+3 -> 4), eased/restored, landing readable. Reduced
+motion off. Movement/Locks #1/#2/#3 untouched, v287
+held. Version v342 only, dev-fight queries v342.
+Tests v342-board5-jump-time 45/45. Phone pending.
