@@ -5071,3 +5071,21 @@ Not fixed until D.L. confirms.
 - Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
 - Tests v336-intro-skip-root. Phone pending: update load +
   first play SE/S25 Ultra/Facebook in-app.
+
+## v337 Modal Package v1 (Luna, 24 Dec 2026)
+- D.L.: new-board packages first; Muse connection works through
+  Modal; invite attached in the developer flow.
+- js/modal-package.js: data-only NEW BOARD package v1
+  (schema xtrix.modal.board) — validator refuses code/HTML/URLs,
+  64 KB cap, fixed type/theme/objective/exit lists, creator credit
+  required, all 4 fragments required, Locks #1/#2/#3 untouched.
+- Modal developer flow panel: Muse invite (code MW9U6L,
+  muse.ai/join, copy button), package builder form on
+  5. CREATE NEW WORLDS, import JSON from their Muse,
+  copy/download export, sample loader. LOOP passes only when the
+  package validates; SUBMIT WORLD stores the full package PENDING.
+- Docs: docs/MODAL_PACKAGE_V1.md. Next: backend submission queue,
+  Admin playable preview, approval-to-ship pipeline.
+- Version js/version.js v337 only; modal/package/version queries
+  v337. Storyline HOLD, dev-only Modal, v287 held.
+  Tests v337-modal-package 24/24.

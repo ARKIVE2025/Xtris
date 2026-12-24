@@ -4611,3 +4611,17 @@ done, 6s cap), deliberate keys only, logo error harmless.
 Your v328 logo + v331 gates preserved. Version v336 only.
 Locks/storyline HOLD/Modal untouched, v287 held.
 Tests v336-intro-skip-root. Phone pending.
+
+## v337 Modal Package v1 (Luna, 24 Dec 2026)
+Cliff — D.L. picked new-board packages first and Muse connection
+through Modal, invite in the developer flow. Built Modal Package
+v1: js/modal-package.js data-only board schema + validator (no
+code/HTML/URLs, 64 KB, creator credit, 4 fragments, Locks win).
+Modal dev panel shows the Muse invite (MW9U6L, muse.ai/join),
+builder form + JSON import/export on CREATE NEW WORLDS; LOOP
+requires a valid package; SUBMIT WORLD stores full package
+PENDING locally. Docs docs/MODAL_PACKAGE_V1.md. Still needed:
+backend submission queue, Admin playable preview, ship pipeline.
+Version v337 only. Storyline HOLD/dev-only Modal/v287 held.
+Tests v337-modal-package 24/24. Phone pending: dev flow panel
+SE/S25 Ultra.

@@ -62,7 +62,10 @@ window.XtrixModal=(function(){
     var why=EXPERT[state.option.id].why[f];
     return f+(why?' — '+why:'');
   }
-  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,submitted:false,guideNote:''};
+  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,submitted:false,guideNote:'',pkg:null,pkgMsg:''};
+  function pkgApi(){return window.XtrixModalPackage||null;}
+  function ensurePkg(){if(!state.pkg&&pkgApi())state.pkg=pkgApi().sample();return state.pkg;}
+  function pkgCheck(){var a=pkgApi();if(!a)return {ok:false,errors:['Package system loading.'],package:null};var p=ensurePkg();p.fragments=pickedList();return a.validate(p);}
   function devUnlocked(){
     try{return !!(window.XtrixFreed&&((window.XtrixFreed.developerMode&&window.XtrixFreed.developerMode())||(window.XtrixFreed.isAdmin&&window.XtrixFreed.isAdmin())));}catch(e){return false;}
   }
@@ -280,6 +283,18 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-thumbs{position:relative;z-index:1}',
     '#xtrixModal .m-thumbs img{height:clamp(36px,9.5dvh,68px)}',
     '#xtrixModal .m-thumbs figure{font-size:clamp(8px,1.8vmin,11px);font-weight:700;color:#c8ffd8;text-shadow:0 1px 2px #000}',
+    '#xtrixModal .m-devpanel{flex:0 0 auto;border:1px solid rgba(25,211,255,.75);background:rgba(0,16,22,.92);padding:12px;display:flex;flex-direction:column;gap:8px}',
+    '#xtrixModal .m-devpanel h3{margin:0;color:#2bff9a;letter-spacing:.18em;font-size:clamp(13px,2.6vmin,18px)}',
+    '#xtrixModal .m-devpanel p{margin:0;line-height:1.35;font-size:clamp(11px,2.2vmin,14px)}',
+    '#xtrixModal .m-devgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}',
+    '#xtrixModal .m-devpanel label{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:.12em;color:#bffcff}',
+    '#xtrixModal .m-devpanel input,#xtrixModal .m-devpanel select,#xtrixModal .m-devpanel textarea{background:#02120c;color:#eafff0;border:1px solid rgba(43,255,160,.7);padding:9px;font:inherit;font-size:14px;box-sizing:border-box;width:100%}',
+    '#xtrixModal .m-devpanel textarea{min-height:92px;resize:vertical}',
+    '#xtrixModal .m-devrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '#xtrixModal .m-devbtn{background:rgba(0,40,24,.95);color:#eafff0;border:1px solid #2bff9a;padding:10px 14px;font:inherit;font-weight:800;letter-spacing:.08em;cursor:pointer}',
+    '#xtrixModal .m-invite{border:1px solid rgba(212,175,55,.85);background:rgba(32,24,0,.82);padding:10px}',
+    '#xtrixModal .m-invite b{color:#e6cd8c;letter-spacing:.14em}',
+    '#xtrixModal .m-pkgmsg{color:#ffd166;font-weight:700}',
     '@media (orientation:portrait){#xtrixModal{width:100vw;height:100dvh}#xtrixModal .m-top{flex-wrap:wrap;height:auto}#xtrixModal .m-op{width:100%;height:clamp(96px,18dvh,150px)}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);height:auto}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex-direction:column}#xtrixModal .m-ba img{height:clamp(90px,20dvh,180px)}#xtrixModal .m-frags{min-height:120px}}'
     ].join('');
     document.head.appendChild(s);
@@ -396,10 +411,91 @@ window.XtrixModal=(function(){
     tray.appendChild(submit);
     bottom.appendChild(tray);
     scroll.appendChild(bottom);
+    if(state.entered)scroll.appendChild(devPanel(root));
     scroll.scrollTop=state._scroll||0;
     if(state._showBA){state._showBA=false;var baEl=scroll.querySelector('.m-ba');
       if(baEl&&baEl.scrollIntoView)baEl.scrollIntoView({block:'nearest'});}
     drawStage(0);
+  }
+
+  function copyText(text,msg,root){
+    function done(){state.pkgMsg=msg;render(root);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,done);
+    else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}t.remove();done();}
+  }
+  function devPanel(root){
+    var a=pkgApi(),box=el('section','m-devpanel');
+    box.appendChild(el('h3',null,'DEVELOPER FLOW — BUILD WITH YOUR MUSE'));
+    box.appendChild(el('p',null,'Freed developers: connect your Muse, build a NEW BOARD package together, import it here, loop-proof it, then submit. Data only — no raw code, nothing ships without review.'));
+    if(a){
+      var inv=el('div','m-invite');
+      inv.appendChild(el('b',null,'MUSE INVITE'));
+      inv.appendChild(el('p',null,a.INVITE.text));
+      var row=el('div','m-devrow');
+      var copyInv=el('button','m-devbtn','COPY INVITE');copyInv.type='button';
+      copyInv.addEventListener('click',function(){copyText(a.INVITE.text,'Invite copied.',root);});
+      var join=document.createElement('a');join.className='m-devbtn';join.textContent='OPEN muse.ai/join';join.href=a.INVITE.url;join.target='_blank';join.rel='noopener';
+      row.appendChild(copyInv);row.appendChild(join);inv.appendChild(row);box.appendChild(inv);
+    }
+    if(!state.option||state.option.id!==5){
+      box.appendChild(el('p',null,'Pick 5. CREATE NEW WORLDS to build or import a Modal Package v1 board.'));
+      if(state.pkgMsg)box.appendChild(el('p','m-pkgmsg',state.pkgMsg));
+      return box;
+    }
+    if(!a){box.appendChild(el('p','m-pkgmsg','Package system loading…'));return box;}
+    var p=ensurePkg();
+    box.appendChild(el('h3',null,'MODAL PACKAGE v1 — NEW BOARD'));
+    var grid=el('div','m-devgrid');
+    function field(label,value,type,apply,options){
+      var lab=el('label',null,label),input;
+      if(options){input=document.createElement('select');options.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o.toUpperCase();input.appendChild(op);});}
+      else{input=document.createElement('input');input.type=type||'text';}
+      input.value=value;
+      input.addEventListener('change',function(){apply(input.value);state.loopPassed=false;state.submitted=false;state.pkgMsg='';render(root);});
+      lab.appendChild(input);grid.appendChild(lab);
+    }
+    field('BOARD TITLE',p.title,'text',function(v){p.title=v;p.id='';});
+    field('CREATOR NAME (CREDIT)',p.creator.name,'text',function(v){p.creator.name=v;});
+    field('BOARD TYPE',p.board.type,null,function(v){p.board.type=v;},a.TYPES);
+    field('THEME',p.board.theme,null,function(v){p.board.theme=v;},a.THEMES);
+    field('OBJECTIVE',p.board.objective,null,function(v){p.board.objective=v;},a.OBJECTIVES);
+    field('EXIT',p.board.exit,null,function(v){p.board.exit=v;},a.EXITS);
+    field('LENGTH',p.board.length,'number',function(v){p.board.length=Number(v);});
+    field('FLOORS',p.board.floors,'number',function(v){p.board.floors=Number(v);});
+    field('NPCS',p.board.npcs,'number',function(v){p.board.npcs=Number(v);});
+    field('ENFORCERS',p.board.enforcers,'number',function(v){p.board.enforcers=Number(v);});
+    field('PROPS (COMMA LIST)',p.board.props.join(', '),'text',function(v){p.board.props=v.split(',');});
+    box.appendChild(grid);
+    var notesLab=el('label',null,'ROUTE / BOARD NOTES');var notes=document.createElement('textarea');notes.value=p.board.notes;
+    notes.addEventListener('change',function(){p.board.notes=notes.value;state.loopPassed=false;render(root);});
+    notesLab.appendChild(notes);box.appendChild(notesLab);
+    var checks=el('div','m-devrow');
+    [['ORIGINAL WORK',p.rights.original,function(v){p.rights.original=v;}],
+     ['AGENT HUNTS THIS BOARD',p.board.agent,function(v){p.board.agent=v;}]].forEach(function(c){
+      var lab=el('label');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!c[1];
+      cb.addEventListener('change',function(){c[2](cb.checked);state.loopPassed=false;render(root);});
+      lab.appendChild(cb);lab.appendChild(document.createTextNode(' '+c[0]));checks.appendChild(lab);});
+    box.appendChild(checks);
+    var check=pkgCheck();
+    box.appendChild(el('p','m-pkgmsg',check.ok?'PACKAGE VALID — load SHELL + LAYOUT + OBJECTIVE + EXIT, then LOOP.':'PACKAGE NEEDS: '+check.errors.join(' ')));
+    var importLab=el('label',null,'IMPORT PACKAGE JSON (FROM YOUR MUSE)');
+    var importText=document.createElement('textarea');importText.placeholder='Paste Modal Package v1 JSON here';
+    importLab.appendChild(importText);box.appendChild(importLab);
+    var row2=el('div','m-devrow');
+    function btn(label,fn){var b=el('button','m-devbtn',label);b.type='button';b.addEventListener('click',fn);row2.appendChild(b);return b;}
+    btn('IMPORT',function(){var r=a.parse(importText.value);
+      if(!r.ok){state.pkgMsg='Import refused: '+r.errors.join(' ');}
+      else{state.pkg=r.package;state.picked={};r.package.fragments.forEach(function(f){state.picked[f]=true;});state.loopPassed=false;state.submitted=false;state.pkgMsg='Package imported: '+r.package.title+'. Now LOOP.';}
+      render(root);});
+    btn('COPY PACKAGE',function(){copyText(JSON.stringify(pkgCheck().package,null,2),'Package copied.',root);});
+    btn('DOWNLOAD PACKAGE',function(){
+      var pkg=pkgCheck().package,blob=new Blob([JSON.stringify(pkg,null,2)],{type:'application/json'});
+      var link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=(pkg.id||'xtrix-board')+'.modal.json';link.click();
+      setTimeout(function(){URL.revokeObjectURL(link.href);},1000);state.pkgMsg='Package downloaded.';render(root);});
+    btn('LOAD SAMPLE',function(){state.pkg=a.sample();state.loopPassed=false;state.pkgMsg='Sample loaded. Make it yours.';render(root);});
+    box.appendChild(row2);
+    if(state.pkgMsg)box.appendChild(el('p','m-pkgmsg',state.pkgMsg));
+    return box;
   }
   function drawStage(t){
     var cv=document.getElementById('xtrixModalStage');if(!cv||!state.option)return;
@@ -441,16 +537,22 @@ window.XtrixModal=(function(){
     (function anim(){var t=(Date.now()-t0)/900;drawStage(Math.min(1,t));
       if(t<1&&state.open)requestAnimationFrame(anim);})();
     setTimeout(function(){
-      state.loopPassed=picked.length>0;
+      if(state.option&&state.option.id===5){
+        var check=pkgCheck();
+        state.loopPassed=check.ok;
+        if(check.ok){state.pkg=check.package;state.pkg.proof.creatorCompleted=true;}
+        else state.guideNote='Package not ready: '+check.errors.join(' ');
+      }else state.loopPassed=picked.length>0;
       var loop=document.getElementById('xtrixModalLoop');
-      if(!state.loopPassed){state.guideNote='Step 3 first: pick a fragment. Start with '+fragmentAdvice(nextFragment())+', then tap LOOP.';render(root);}
+      if(!state.loopPassed){if(!state.guideNote)state.guideNote='Step 3 first: pick a fragment. Start with '+fragmentAdvice(nextFragment())+', then tap LOOP.';render(root);}
       else render(root);
     },900);
   }
   function submitFix(root){
     var rec={option:state.option.id,name:state.option.name,
       fragments:Object.keys(state.picked).filter(function(k){return state.picked[k];}),
-      status:'PENDING',at:new Date().toISOString(),sandbox:true};
+      status:'PENDING',at:new Date().toISOString(),sandbox:true,
+      package:(state.option.id===5?pkgCheck().package:null)};
     try{
       var key='xtrix-modal-submissions-v1';
       var all=JSON.parse(localStorage.getItem(key)||'[]');all.push(rec);
@@ -478,5 +580,5 @@ window.XtrixModal=(function(){
     if(!wire._poll)wire._poll=setInterval(refreshEntry,1000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
-  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress};
+  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress,pkgCheck:pkgCheck,devPanel:devPanel};
 })();
