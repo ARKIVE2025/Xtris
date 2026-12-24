@@ -4582,3 +4582,10 @@ deploy (--only functions:xtrixFreed, never bare); aggregate works
 now. Version js/version.js v333 only. Locks/storyline HOLD/Modal
 untouched, v287 held. Tests v333-admin-players 23/23,
 v332-admin-console 29/29, admin 30/30.
+
+## v334 Admin version display (Luna, 24 Dec 2026)
+Cliff — D.L. asked whether version shows in Admin; it was an
+unlabeled v333 buried in the intro paragraph. Now a VERSION
+badge under the title via data-xtrix-version=label, reading
+js/version.js single source. Version v334 only. Locks/storyline
+HOLD/Modal untouched, v287 held. Tests v334-admin-version.

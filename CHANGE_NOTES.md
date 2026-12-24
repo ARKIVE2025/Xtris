@@ -5030,3 +5030,12 @@ Not fixed until D.L. confirms.
 - Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
   Tests v333-admin-players 23/23, v332-admin-console 29/29,
   admin 30/30.
+
+## v334 Admin version display (Luna, 24 Dec 2026)
+- D.L. asked if version control shows in Admin. It was present
+  only as an unlabeled v333 at the end of the intro paragraph.
+  Now a clear VERSION badge under the Admin Console title,
+  reading js/version.js (single source, auto-updates).
+- Version js/version.js v334 only; admin queries v334.
+- Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
+  Tests v334-admin-version.

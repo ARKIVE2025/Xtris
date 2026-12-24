@@ -15,6 +15,9 @@
   h2{font-size:1rem;letter-spacing:.16em;color:#46ff7a;margin:0 0 .6rem}
   h3{font-size:.85rem;letter-spacing:.14em;color:#7dffb0;margin:1.1rem 0 .45rem}
   .dim{color:rgba(216,255,226,.62);font-size:.85rem}
+  .version{display:inline-block;margin:.1rem 0 .5rem;padding:.3rem .6rem;
+    border:1px solid rgba(70,255,122,.6);color:#46ff7a;font-weight:700;
+    letter-spacing:.14em}
   .hidden{display:none!important}
   section{border:1px solid rgba(70,255,122,.35);padding:.9rem;margin:.9rem 0;
     background:rgba(4,18,10,.65)}
@@ -46,13 +49,13 @@
 </head>
 <body>
   <h1>XTRIX ADMIN CONSOLE</h1>
+  <p class="version" data-xtrix-version="label">VERSION</p>
   <p class="dim">Player-admin controls live here, separate from the game.
     Only approved admins can access or change anything: Google sign-in is
     verified by the server, and every action re-checks admin server-side.
     Tracking is a combined report — aggregate counts plus individual
     player rows (logins, activity, scores, levels completed),
-    approved admins only.
-    <span data-xtrix-version></span></p>
+    approved admins only.</p>
   <p id="adminStatus" aria-live="polite">Loading…</p>
   <div class="row">
     <span id="adminSignInBox">
@@ -89,8 +92,8 @@
     </section>
   </main>
 
-  <script src="js/version.js?v=333"></script>
-  <script src="js/firebase-config.js?v=333"></script>
-  <script src="js/admin.js?v=333"></script>
+  <script src="js/version.js?v=334"></script>
+  <script src="js/firebase-config.js?v=334"></script>
+  <script src="js/admin.js?v=334"></script>
 </body>
 </html>
