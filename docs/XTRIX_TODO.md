@@ -22,6 +22,33 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 - [ ] Older: Board 5 jump/props, fight tells, NPC sticking/clones,
   Modal, Xtrix OS
 
+## Unfinished — backend deploys / Admin / Modal (Dec 24)
+
+- [ ] REDEPLOY both backends after v344 firearms (D.L., Cloud
+  Shell, never bare, never --force):
+  `firebase deploy --only functions:xtrixFreed --project modals-270fa`
+  `firebase deploy --only functions:xtrixOperator --project modals-270fa`
+  Until then live RAG still refuses firearms and the server
+  strips `mechanics` on Modal submit. Remove this item once
+  deployed + verified (D.L. rule: done work leaves the list).
+- [ ] Verify in Admin after redeploy: Ask Luna firearms answer
+  says yes with guardrails; Modal MECHANICS firearm package
+  submits with mechanics intact; Admin preview shows tracers,
+  ammo/reload, AGENT UNHARMED
+- [ ] Admin stats verify (v332-v335, backend deployed per Cliff
+  to-do cleanup): combined report populates (logins, active,
+  scores, levels completed, highest board, public/guest),
+  individual player rows populate, VERSION badge correct,
+  pending approvals/suggestions highlighted amber + first
+- [ ] Modal verify (v337-v344): Package v1 builder/import/export,
+  Muse invite in developer flow, backend submission queue,
+  Admin playable preview + approve/needs-changes/reject,
+  Ask Luna RAG answers, v343 layout on SE + S25 Ultra
+- [ ] Firearms phone verdict v344: MECHANICS controls, LOOP
+  firing/ammo/reload, both phones; developer boards only,
+  core Boards 1-5 + Locks #1/#2/#3 unchanged, Agent
+  unkillable, civilian NPCs never targets
+
 ## Unfinished — Luna handoffs
 
 - [ ] Luna: real MP4 intro video (native streaming) per
@@ -66,3 +93,10 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 - [x] Mentor INFORMATIUS + Oracle character references sent to Luna
 - [x] Hexagon line-to-phone intro logo v328; intro first-visit
   fixes v331+
+- [x] Admin Console v332-v335: combined stats + individual
+  players, version badge, pending highlighted; backend
+  deployed/verified (Cliff cleanup, Dec 24)
+- [x] Modal Package v1 + backend submissions + Admin preview +
+  Ask Luna RAG v337-v339; layout repair v341/v343
+- [x] Developer firearms mechanic built v344 (redeploy +
+  phone verdict still open above)

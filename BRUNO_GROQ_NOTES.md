@@ -4713,3 +4713,13 @@ ammo, Admin preview tracers/settings. Boards 1-5/Locks untouched,
 Agent unkillable, NPCs not targets. On your to-do cleanup head,
 Board 5 untouched. Version v344 only. Tests 26/26. Both backends
 need redeploy (never bare). Phone pending.
+
+## To-do: backend deploys / firearms / stats / Modal (Luna, 24 Dec 2026)
+Cliff — D.L.: add to to-do list. Added to docs/XTRIX_TODO.md:
+redeploy xtrixFreed + xtrixOperator after v344 firearms (never
+bare; live RAG/server mechanics wait on it), verify Admin stats
+combined + individual + pending highlight, Modal package/queue/
+preview/Ask Luna/layout, firearms phone verdict. Your cleanup
+noted: v332-v339 stats/Modal backends already deployed/verified,
+so only the v344 redeploy is open. Docs only, no code/version,
+Locks/storyline HOLD/v287 held. On v344 head.

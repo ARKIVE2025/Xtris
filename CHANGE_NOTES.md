@@ -5235,3 +5235,13 @@ Not fixed until D.L. confirms.
   v344 only; modal/package/admin queries v344. v287 held.
 - Tests v344-developer-firearms 26/26. Redeploy xtrixFreed +
   xtrixOperator (never bare) for server/RAG halves. Phone pending.
+
+## To-do: backend deploys / firearms / stats / Modal (Luna, 24 Dec 2026)
+- D.L.: add to to-do list. docs/XTRIX_TODO.md now lists the
+  v344 firearms backend redeploy (xtrixFreed + xtrixOperator,
+  never bare), Admin stats/individual/pending verification,
+  Modal package/submissions/preview/Ask Luna/layout checks,
+  and the firearms phone verdict. Stats/Modal backends from
+  v332-v339 already deployed per Cliff cleanup; only v344
+  redeploy open. Docs/notes only, no code/version change;
+  Locks #1/#2/#3, storyline HOLD, v287 held. On v344 head.
