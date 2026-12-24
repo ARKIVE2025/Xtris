@@ -82,8 +82,15 @@
        gate) — baked opponent is the male enforcer1. */
     'male-grab-throw':[.96,.96,.96,.96,.96,.96,.96,.96,.96,.96],
     'female-grab-throw':[.96,.96,.96,.96,.96,.96,.96,.96,.96,.96],
-    'male-takedown':[.96,.96,.96,.96,.96,.96,.96,.96,.96,.96],
-    'female-takedown':[.96,.96,.96,.96,.96,.96,.96,.96,.96,.96]};
+    /* v324 D.L.: female takedown animation bigger than it
+       should be; male checked, same defect. Staged pair at
+       x.96 drew opponent ~219 arena (over enforcer standing
+       215) and female peak frame 5 (354 cell) at full Runner
+       height 234. Takedown-only x.92 (the enforcer height
+       rule): opponent ~210, Runner ~210 stance / 224 peak,
+       feet sole stays cell bottom. Grab-throw unchanged. */
+    'male-takedown':[.92,.92,.92,.92,.92,.92,.92,.92,.92,.92],
+    'female-takedown':[.92,.92,.92,.92,.92,.92,.92,.92,.92,.92]};
   function safeFrame(name,frame){
     var f=clamp(Math.round(frame||0),0,(FRAMES[name]||10)-1),t=REMAP[name];
     return t?t[f]:f;

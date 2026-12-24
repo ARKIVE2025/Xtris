@@ -444,7 +444,7 @@
     runnerM:{parry:.94,palm:.92,elbow:.96,sweep:1,dodge:1,
       takedown:.94,guardbreak:.87,flowstep:.91},
     runnerF:{parry:.95,palm:.97,elbow:1,sweep:.91,dodge:.90,
-      takedown:.99,guardbreak:.97,flowstep:.97},
+      takedown:.94,guardbreak:.97,flowstep:.97},
     enforcer:{guard:.96,strike:.97,broken:.99,kneel:.92,
       stagger:.99,windupLow:.85,parried:.98,chase:1}};
   function flowPoseScale(who,pose){

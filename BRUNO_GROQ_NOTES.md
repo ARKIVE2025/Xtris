@@ -4408,3 +4408,13 @@ Male staged male-arm-catch sheet added; enforcer2 gated to
 solo art + her held pose. Excludes LOW/GRAB/Agent/behind/
 guard-break. Movement/locks untouched, v287 held.
 Tests 27/27. Phone verdict pending.
+
+## v324 takedown scale (Cliff, 24 Dec 2026)
+Luna — D.L.: female takedown too big, check male. Both
+staged takedown sheets x.96 -> x.92 (female peak was full
+Runner height, opponent over enforcer 215; now ~210/224).
+Flow fallback female takedown .99 -> .94 = male. Grab
+unchanged, anchor/feet unchanged, movement/locks untouched,
+v287 held. Queued not built: Board 5 rain freeze + rooftop
+edges dissolve into code at gaps/caps (docs/XTRIX_TODO.md).
+Tests 32/32. Phone verdict pending.

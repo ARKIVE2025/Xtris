@@ -4811,3 +4811,21 @@ Not fixed until D.L. confirms.
   vs her uses solo block art + her held pose, never replaces her.
 - Movement/locks untouched. Tests v323-arm-catch 27/27.
   Version js/version.js v323; kling asset VER 323.
+
+## v324 — takedown scale (Cliff, 24 Dec 2026)
+- D.L.: female takedown animation bigger than it should be;
+  check male. Measured both sheets: female pair h331 cell,
+  peak frame 5 h354; male h332/338, peak h345 (standing 340).
+  At x.96 female peak drew full Runner height 234 arena and
+  baked opponent ~219, over enforcer standing 215.
+- Takedown sheets x.96 -> x.92 both Runners (enforcer height
+  rule): opponent ~210, female peak 224, male peak 218.
+  Feet sole cell bottom unchanged, anchor .34 unchanged.
+  Grab-throw x.96 unchanged. Flow fallback takedown pose
+  female .99 -> .94, matching male.
+- Queued, NOT built (D.L. Dec 24): Board 5 rain freezes
+  mid-air; rooftop edges dissolve into code at gaps/caps.
+  In docs/XTRIX_TODO.md.
+- Movement/locks untouched, v287 held. Tests
+  v324-takedown-scale 32/32. Version js/version.js v324;
+  kling-frames query v324. Phone verdict pending.

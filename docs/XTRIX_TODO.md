@@ -18,6 +18,7 @@
 - [ ] PG cast sheet held — do not use until D.L. says
 
 ## Build next candidates
+- [ ] Board 5 viewing effects (D.L. Dec 24, queued, not built): rain freezes mid-air; rooftop edges dissolve into code at gaps/caps
 - [ ] PG build board after power lessons (learn first)
 - [ ] Modal unlock reconcile: after Board 5/entire game vs developer gate
 - [ ] Operator HUD real portrait, voice elevator/ship only
