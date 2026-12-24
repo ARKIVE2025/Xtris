@@ -5049,3 +5049,25 @@ Not fixed until D.L. confirms.
 - Version js/version.js v335 only; admin queries v335.
 - Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
   Tests v335-admin-pending.
+
+## v336 intro video skip root fix (Luna, 24 Dec 2026)
+- D.L.: video still skipping after v327-v331. Root found in
+  js/main.js: the v227 SW controllerchange handler reloaded
+  the page whenever an update took control while entry
+  overlays were up, setting skip-entry. Every version bump
+  makes a new SW (skipWaiting + clients.claim), so on exactly
+  the loads carrying a new build it activated during the 10s
+  Informatius splash, reloaded, and the video was cut.
+- Fix: never auto-reload during entry (or at all); code is
+  network-first in sw.js so the loaded build is already
+  fresh, new SW controls next load.
+- Frame-skip hardening: logo drop-shadow filter off while
+  video plays (full repaint/frame on phones); video start
+  waits for DOMContentLoaded so the 51 deferred scripts are
+  done executing (6s cap); stray keys no longer skip (only
+  Escape/Enter/Space); logo img error no longer ends splash.
+- Deliberate tap skip, exact-end fade, 45s cap preserved.
+- Version js/version.js v336 only; version/main queries v336.
+- Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
+- Tests v336-intro-skip-root. Phone pending: update load +
+  first play SE/S25 Ultra/Facebook in-app.

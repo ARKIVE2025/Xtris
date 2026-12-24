@@ -339,9 +339,20 @@ if('serviceWorker' in navigator){
        on the start page (gate still applies if code never entered)
        instead of repeating the logo. Past entry, the new SW simply
        controls the next load. */
+    /* v336 (D.L. video still skipping): the v227 entry reload is
+       the root cause. Every version bump makes a new SW; it
+       installs (precache burst) and activates with skipWaiting+
+       clients.claim during the 10s Informatius splash, this
+       handler then reloaded the page and set skip-entry, so the
+       video was cut/skipped on exactly the loads where a new
+       build arrived. Never reload while any entry overlay is up:
+       code is network-first in sw.js, so the fresh build is
+       already what loaded; the new SW simply controls the next
+       load. Past entry we already did not reload. */
     var inEntry=document.getElementById('companySplash')||
       document.getElementById('bootLoader')||document.getElementById('xtrixGate');
-    if(!inEntry)return;
+    if(inEntry)return;
+    return; /* v336: no auto-reload at all; next load is fresh */
     swReloaded=true;
     try{sessionStorage.setItem('xtrix-sw-reloaded','1');
       sessionStorage.setItem('xtrix-skip-entry','1');}catch(e){}

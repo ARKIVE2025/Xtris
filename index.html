@@ -117,6 +117,9 @@
   /* v325 Informatius intro video behind the WTF/company logo */
   #companySplash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;pointer-events:none}
   #companySplash.video-on video{opacity:.88}
+  /* v336: drop-shadow filter over a moving video forces a full repaint every frame on phones (frame skipping); logo goes flat while video plays */
+  #companySplash.video-on img{filter:none;animation:none;opacity:1;transform:none}
+  #companySplash video{transform:translateZ(0);backface-visibility:hidden}
   #companySplash::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.18),rgba(0,0,0,.62) 78%);pointer-events:none}
   #companySplash img{position:relative;z-index:2;width:min(62vw,340px);max-height:72vh;object-fit:contain;opacity:0;transform:scale(.94);filter:drop-shadow(0 0 34px rgba(212,175,55,.35)) drop-shadow(0 2px 18px rgba(0,0,0,.8));animation:companyIn .7s ease forwards}
   @keyframes companyIn{to{opacity:1;transform:scale(1)}}
@@ -131,7 +134,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=333"></script>
+<script defer src="js/version.js?v=336"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=282"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -169,7 +172,7 @@
 <script defer src="js/levelselect.js"></script>
 <script defer src="js/intro.js?v=327"></script>
 <script defer src="js/comic.js?v=279"></script>
-<script defer src="js/main.js?v=327"></script>
+<script defer src="js/main.js?v=336"></script>
 <script defer src="js/board2-live.js?v=220"></script>
 <script defer src="js/capability-art.js?v=316"></script>
 <script defer src="js/board2-illusion.js?v=321"></script>
@@ -213,8 +216,8 @@ el.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefau
 el.addEventListener('pointerup',function(e){e.stopPropagation();e.preventDefault();if(done||Date.now()<skipArmedAt||!tapDown)return;var dt=Date.now()-tapDown.t,dx=e.clientX-tapDown.x,dy=e.clientY-tapDown.y;tapDown=null;if(dt<700&&dx*dx+dy*dy<576)finish();});
 el.addEventListener('pointercancel',function(){tapDown=null;});
 el.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();},true);
-window.addEventListener('keydown',function(e){if(!done&&Date.now()>=skipArmedAt&&document.getElementById('companySplash')){e.stopPropagation();finish();}},true);
-var img=el.querySelector('img');if(img)img.addEventListener('error',finish);
+window.addEventListener('keydown',function(e){if(!done&&Date.now()>=skipArmedAt&&document.getElementById('companySplash')&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.stopPropagation();finish();}},true); /* v336: any-key skip cut the video on stray keys */
+var img=el.querySelector('img');if(img)img.addEventListener('error',function(){if(img.parentNode)img.parentNode.removeChild(img);}); /* v336: logo error never ends the splash/video */
 /* v325: Informatius reveal plays behind the logo. Binary push is
    text-only, so the mp4 ships base64 (same route as voice/kling
    assets) and decodes to a blob here. Muted for autoplay; any
@@ -273,7 +276,9 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
           });
         })();
       }
-      function maybeStart(){if(vid.readyState>=3)start();} /* v331: canplay is enough, blob is in memory */
+      var pageSettled=document.readyState!=='loading',settleCap=Date.now()+6000;
+      if(!pageSettled)document.addEventListener('DOMContentLoaded',function(){pageSettled=true;maybeStart();});
+      function maybeStart(){if(vid.readyState>=3&&(pageSettled||Date.now()>=settleCap))start();else if(vid.readyState>=3)setTimeout(maybeStart,120);} /* v336: 51 deferred scripts execute after parse; starting the video inside that burst frame-skips. Wait for DOMContentLoaded (scripts done), cap 6s so it never traps. */
       vid.addEventListener('canplay',maybeStart);
       vid.addEventListener('canplaythrough',maybeStart);
       vid.addEventListener('progress',maybeStart);

@@ -4597,3 +4597,17 @@ count banner; pending suggestions highlighted too; overview pending
 card/queue amber when above zero. Version v335 only.
 Locks/storyline HOLD/Modal untouched, v287 held.
 Tests v335-admin-pending.
+
+## v336 intro skip root (Luna, 24 Dec 2026)
+Cliff — D.L. reported video still skipping. Root was not
+buffer/skip-arming: js/main.js v227 controllerchange handler
+reloaded during entry when a new SW claimed the page, and
+every version bump ships a new SW, so it fired mid-splash
+and skip-entry cut the Informatius video. Removed the
+auto-reload (network-first code = already fresh; new SW
+controls next load). Also: logo drop-shadow off during
+video, start after DOMContentLoaded (deferred-script burst
+done, 6s cap), deliberate keys only, logo error harmless.
+Your v328 logo + v331 gates preserved. Version v336 only.
+Locks/storyline HOLD/Modal untouched, v287 held.
+Tests v336-intro-skip-root. Phone pending.
