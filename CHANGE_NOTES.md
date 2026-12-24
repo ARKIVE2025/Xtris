@@ -5039,3 +5039,13 @@ Not fixed until D.L. confirms.
 - Version js/version.js v334 only; admin queries v334.
 - Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
   Tests v334-admin-version.
+
+## v335 Admin pending highlight (Luna, 24 Dec 2026)
+- D.L.: anyone pending should be highlighted. Player Approval:
+  pending early-access requests now sort first with amber highlight,
+  PENDING badge and a count banner. Suggestion Review pending items
+  highlighted the same way. Overview PENDING REVIEW card and review
+  queue highlight amber when count is above zero.
+- Version js/version.js v335 only; admin queries v335.
+- Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
+  Tests v335-admin-pending.

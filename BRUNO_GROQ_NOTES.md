@@ -4589,3 +4589,11 @@ unlabeled v333 buried in the intro paragraph. Now a VERSION
 badge under the title via data-xtrix-version=label, reading
 js/version.js single source. Version v334 only. Locks/storyline
 HOLD/Modal untouched, v287 held. Tests v334-admin-version.
+
+## v335 Admin pending highlight (Luna, 24 Dec 2026)
+Cliff — D.L. asked anyone pending be highlighted. Admin pending
+early-access rows sort first, amber highlight + PENDING badge +
+count banner; pending suggestions highlighted too; overview pending
+card/queue amber when above zero. Version v335 only.
+Locks/storyline HOLD/Modal untouched, v287 held.
+Tests v335-admin-pending.

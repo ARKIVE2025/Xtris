@@ -1,4 +1,4 @@
-/* XTRIX Admin Console (v332, D.L. 24 Dec 2026).
+/* XTRIX Admin Console (v335 pending highlight; v332, D.L. 24 Dec 2026).
    Dedicated page: player-admin controls live here, not on the
    title screen. This page is public code and grants nothing by
    itself — Google sign-in + the xtrixFreed backend decide who is
@@ -20,8 +20,8 @@
     return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 
   /* ---------- combined tracking render (pure, unit-tested) ---------- */
-  function card(label,value,sub){
-    return '<div class="card"><div class="card-v">'+escapeHtml(value)+'</div>'+
+  function card(label,value,sub,alert){
+    return '<div class="card'+(alert?' pending-alert':'')+'"><div class="card-v">'+escapeHtml(value)+'</div>'+
       '<div class="card-l">'+escapeHtml(label)+'</div>'+
       (sub?'<div class="card-s">'+escapeHtml(sub)+'</div>':'')+'</div>';}
   function fmtDate(t){return t?new Date(t).toLocaleDateString():'—';}
@@ -76,7 +76,7 @@
       card('HIGHEST SCORE',n(d.highestScore))+
       card('FASTEST CLEAR',d.fastestTime?fmtTime(d.fastestTime):'—')+
       card('LEVELS COMPLETED',n(d.levelsCompleted),'board completions, all players')+
-      card('PENDING REVIEW',n(d.pendingSuggestions))+
+      card('PENDING REVIEW',n(d.pendingSuggestions),n(d.pendingSuggestions)?'needs your decision':null,n(d.pendingSuggestions)>0)+
       '</div>';
     if(Array.isArray(d.trend))
       h+='<p class="dim">Last seen by day (today → 6d ago): '+d.trend.map(n).join(' · ')+'</p>';
@@ -110,10 +110,10 @@
       var pp=d.pending,parts=[];
       Object.keys(pp.bySource||{}).forEach(function(k){parts.push(n(pp.bySource[k])+' '+k);});
       Object.keys(pp.byCategory||{}).forEach(function(k){parts.push(n(pp.byCategory[k])+' '+k);});
-      h+='<h3>REVIEW QUEUE</h3><p><b>'+n(pp.pending)+'</b> PENDING'+
+      h+='<h3>REVIEW QUEUE</h3><p'+(n(pp.pending)?' class="pending-banner"':'')+'><b>'+n(pp.pending)+'</b> PENDING'+
         (parts.length?' — '+escapeHtml(parts.join(' · ')):'')+
-        (pp.earlyAccess?' · early access <b>'+n(pp.earlyAccess.pending)+
-          '</b> pending / <b>'+n(pp.earlyAccess.approved)+'</b> approved / <b>'+
+        (pp.earlyAccess?' · early access <span class="pending-count">'+n(pp.earlyAccess.pending)+
+          ' pending</span> / <b>'+n(pp.earlyAccess.approved)+'</b> approved / <b>'+
           n(pp.earlyAccess.rejected)+'</b> rejected':'')+'</p>';
       if(pp.oldestPendingAt)
         h+='<p class="dim">Oldest pending: '+
@@ -129,8 +129,15 @@
   }
   function earlyHTML(reqs){
     if(!reqs||!reqs.length)return '<p class="dim">No early access requests yet.</p>';
-    return reqs.map(function(x){
-      return '<div class="item"><div class="item-main"><b>'+escapeHtml(x.email)+'</b>'+
+    var sorted=reqs.slice().sort(function(a,b){
+      return (a.status==='pending'?0:1)-(b.status==='pending'?0:1);});
+    var pending=sorted.filter(function(x){return x.status==='pending';}).length;
+    var h=pending?'<p class="pending-banner" role="alert">⚠ '+pending+
+      ' PENDING — waiting for your approval</p>':'';
+    return h+sorted.map(function(x){
+      var isPending=x.status==='pending';
+      return '<div class="item'+(isPending?' pending':'')+'"><div class="item-main"><b>'+escapeHtml(x.email)+'</b>'+
+        (isPending?'<span class="pending-badge">PENDING</span>':'')+
         '<span class="dim">'+escapeHtml(x.status)+
         (x.createdAt?' · '+escapeHtml(new Date(x.createdAt).toLocaleDateString()):'')+
         '</span></div><div class="item-actions">'+
@@ -141,8 +148,10 @@
   function suggestionsHTML(items){
     var pending=(items||[]).filter(function(x){return x.status==='pending';});
     if(!pending.length)return '<p class="dim">No pending suggestions.</p>';
-    return pending.map(function(x){
-      return '<div class="item"><div class="item-main"><b>'+escapeHtml(x.title)+'</b>'+
+    return '<p class="pending-banner" role="alert">⚠ '+pending.length+
+      ' PENDING — waiting for your review</p>'+pending.map(function(x){
+      return '<div class="item pending"><div class="item-main"><b>'+escapeHtml(x.title)+'</b>'+
+        '<span class="pending-badge">PENDING</span>'+
         '<span class="dim">'+escapeHtml(x.category||'')+' · by '+
         escapeHtml(x.freedName||'FREED')+
         ((x.context&&(x.context.floorId||x.context.room))?

@@ -1,0 +1,20 @@
+/* v335: anyone pending is highlighted in Admin (D.L. 24 Dec 2026). */
+"use strict";
+const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
+let n=0,f=0;const T=(m,c)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const html=fs.readFileSync(path.join(R,'admin.html'),'utf8');
+const js=fs.readFileSync(path.join(R,'js/admin.js'),'utf8');
+const ver=fs.readFileSync(path.join(R,'js/version.js'),'utf8');
+T('pending row style amber',html.includes('.item.pending{')&&html.includes('#ffb000'));
+T('pending badge style',html.includes('.pending-badge{'));
+T('pending banner style',html.includes('.pending-banner{'));
+T('pending card style',html.includes('.card.pending-alert{'));
+T('early pending sorts first',js.includes("a.status==='pending'?0:1"));
+T('early pending banner count',js.includes('PENDING — waiting for your approval'));
+T('early pending row+badge',js.includes("isPending?' pending'")&&js.includes('pending-badge">PENDING'));
+T('suggestions pending highlighted',js.includes('class="item pending"')&&js.includes('PENDING — waiting for your review'));
+T('overview card alerts when >0',js.includes("n(d.pendingSuggestions)>0"));
+T('review queue banner when >0',js.includes("n(pp.pending)?' class=\"pending-banner\""));
+T('version v335 single source',ver.includes("g.XTRIX_VERSION='v335'"));
+T('admin queries v335',!html.includes('?v=334')&&(html.match(/\?v=335/g)||[]).length===3);
+console.log((n-f)+'/'+n+' v335-admin-pending');process.exit(f?1:0);

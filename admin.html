@@ -42,6 +42,17 @@
     overflow-wrap:anywhere}
   .item-main p{margin:0;white-space:pre-wrap}
   .item-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+  .item.pending{background:rgba(255,176,0,.14);border:1px solid #ffb000;
+    border-left:6px solid #ffb000;padding:.75rem;margin:.5rem 0;
+    box-shadow:0 0 0 1px rgba(255,176,0,.25),0 0 18px rgba(255,176,0,.18)}
+  .pending-badge{display:inline-block;background:#ffb000;color:#1a1000;
+    font-weight:800;letter-spacing:.12em;padding:.18rem .5rem}
+  .pending-banner{background:rgba(255,176,0,.16);border:1px solid #ffb000;
+    color:#ffd166;font-weight:800;letter-spacing:.08em;padding:.65rem .8rem;
+    margin:.5rem 0}
+  .card.pending-alert{border:2px solid #ffb000;background:rgba(255,176,0,.14)}
+  .card.pending-alert .card-v{color:#ffd166}
+  .pending-count{color:#ffd166;font-weight:800}
   a{color:#55e6ff}
   .scroll-x{overflow-x:auto}
   .scroll-x table{min-width:760px}
@@ -92,8 +103,8 @@
     </section>
   </main>
 
-  <script src="js/version.js?v=334"></script>
-  <script src="js/firebase-config.js?v=334"></script>
-  <script src="js/admin.js?v=334"></script>
+  <script src="js/version.js?v=335"></script>
+  <script src="js/firebase-config.js?v=335"></script>
+  <script src="js/admin.js?v=335"></script>
 </body>
 </html>
