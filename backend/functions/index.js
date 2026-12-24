@@ -21,7 +21,8 @@
      configured as XTRIX_ADMIN_EMAIL at deploy time, comma-separated
      for more than one approved admin (never in the
      repo). The old xtrixAdmins doc / custom-claim path is retired.
-     Admin stats are aggregate counts only — no user list. */
+     Admin stats: combined aggregate + individual player rows,
+     admin-gated only (v333). */
 "use strict";
 const {onRequest}=require("firebase-functions/v2/https");
 const admin=require("firebase-admin");
@@ -170,9 +171,10 @@ exports.xtrixFreed=onRequest(
       }
       if(body.action==="adminStats"){
         if(!isAdmin)return res.status(403).json({error:"not_admin"});
-        /* Beta scale: read only the count fields, return totals only. */
+        /* Combined report (v333): aggregate totals PLUS individual
+           player rows, this admin-gated action only. Beta scale. */
         const snap=await db.collection("xtrixUsers")
-          .select("freed","freedAt","createdAt","lastSeen","updatedAt","save").get();
+          .select("freed","freedName","freedAt","createdAt","lastSeen","updatedAt","save").get();
         /* Pending breakdown: type fields only, never titles/names/
            emails. Early access: status only, email not selected. */
         const sugg=await db.collection("xtrixSuggestions")
@@ -185,7 +187,25 @@ exports.xtrixFreed=onRequest(
           .select("name","updatedAt","completed","topScore").get();
         const breakdown=L.pendingBreakdown(
           sugg.docs.map(d=>d.data()),early.docs.map(d=>d.data()));
-        return res.json({...L.adminStats(snap.docs.map(d=>d.data()),now),
+        /* Identity for admin rows: Google email/display name by uid,
+           looked up server-side, never stored in the user doc.
+           Best effort — a failed lookup still returns the rows. */
+        const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
+        try{
+          for(let i=0;i<docs.length;i+=100){
+            const got=await admin.auth().getUsers(
+              docs.slice(i,i+100).map(d=>({uid:d.id})));
+            const byUid={};
+            for(const rec of got.users)byUid[rec.uid]=rec;
+            for(const d of docs.slice(i,i+100)){
+              const rec=byUid[d.id];
+              if(rec){d.email=rec.email||null;d.displayName=rec.displayName||null;}
+            }
+          }
+        }catch(e){console.error("adminPlayers auth lookup",e&&e.message);}
+        const players=L.adminPlayers(docs);
+        return res.json({...L.adminStats(docs,now),
+          players:players.slice(0,500),playersTotal:players.length,
           pendingSuggestions:breakdown.pending,pending:breakdown,
           publicScores:L.publicStats(pub.docs.map(d=>d.data()),now)});
       }

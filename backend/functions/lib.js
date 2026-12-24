@@ -166,8 +166,8 @@ function isAdminToken(token,adminEmail){
   return String(adminEmail||"").split(",")
     .map(x=>x.trim().toLowerCase()).filter(Boolean).includes(have);
 }
-/* Aggregate admin counts only: no ids, names, emails or user list
-   ever leave this helper. "Signed in" = an account document exists
+/* Aggregate admin counts: combined report totals. Individual rows
+   are adminPlayers below, same admin-gated action only (v333). "Signed in" = an account document exists
    (the player jacked in with Google at least once and synced).
    Recent activity uses the server lastSeen touch, falling back to
    the older updatedAt for accounts from before lastSeen existed. */
@@ -248,6 +248,54 @@ function adminStats(users,now){
     /* Data accuracy: what was excluded or could not be dated. */
     accuracy:{invalidScores,noActivityStamp,
       note:"Scores need a positive time; activity uses server lastSeen (updatedAt fallback). Guests are not counted — signed-in accounts only."}};
+}
+/* Individual player rows (v333, D.L. 24 Dec): Admin Console only.
+   This helper is called ONLY from the admin-gated adminStats action;
+   rows never reach players, guests or the public list. Identity is
+   what the account itself carries (gamertag/freedName) plus the
+   Google email/display name the server looks up by uid for admin.
+   No raw save dump: progress, per-board score/time, dates, Freed. */
+function adminPlayers(users){
+  const list=Array.isArray(users)?users:[];
+  const rows=[];
+  for(const u of list){
+    if(!u||typeof u!=="object")continue;
+    const save=(u.save&&typeof u.save==="object")?u.save:{};
+    const done=(save.boards&&typeof save.boards==="object")?save.boards:{};
+    const best=(save.best&&typeof save.best==="object")?save.best:{};
+    const scores=(save.scores&&typeof save.scores==="object")?save.scores:{};
+    const boards={};let levelsCompleted=0,topScore=0,fastestTime=null,highest=0;
+    for(const id of [1,2,3,4,5]){
+      const b=scores[id]||scores[String(id)]||best[id]||best[String(id)];
+      const ok=b&&isFinite(b.score)&&isFinite(b.time)&&Number(b.time)>0;
+      const completed=done[id]===true||done[String(id)]===true;
+      if(completed){levelsCompleted++;highest=Math.max(highest,id);}
+      if(ok){topScore=Math.max(topScore,Math.round(Number(b.score)));
+        if(fastestTime===null||Number(b.time)<fastestTime)fastestTime=Number(b.time);}
+      boards[id]={completed,
+        score:ok?Math.max(0,Math.min(100000,Math.round(Number(b.score)))):null,
+        time:ok?Math.min(86400,Number(b.time)):null};
+    }
+    const prog=cleanProgress(save);
+    highest=Math.max(highest,prog.highestCompleted);
+    const prof=(save.profile&&typeof save.profile==="object")?save.profile:{};
+    rows.push({
+      id:typeof u.id==="string"?u.id.slice(0,64):"",
+      email:looksLikeEmail(u.email)?String(u.email).trim().toLowerCase().slice(0,120):null,
+      displayName:clampStr(u.displayName,60)||null,
+      gamertag:clampStr(prof.gamertag,24)||null,
+      freedName:clampStr(u.freedName,24)||null,
+      freed:effectiveFreed(u,false),
+      freedAt:Number(u.freedAt)||null,
+      createdAt:Number(u.createdAt)||null,
+      lastSeen:Number(u.lastSeen||u.updatedAt)||null,
+      runner:(save.settings&&(save.settings.runner==="runnerM"||save.settings.runner==="runnerF"))
+        ?save.settings.runner:null,
+      board:prog.board,level:prog.level,highestCompleted:highest,
+      levelsCompleted,topScore,fastestTime,boards});
+  }
+  rows.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)||b.topScore-a.topScore);
+  return rows;
 }
 /* Pending queue breakdown by type/source/category/status.
    Counts only: titles, names and emails never leave here. */
@@ -364,4 +412,4 @@ function validPlayerId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{16,64}$/.t
 module.exports={cleanProgress,progressRank,sanitizePublicScore,mergePublicEntry,publicEntryView,sortPublicEntries,validPlayerId,CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
   earlyAccessId,isApprovedAccess,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,allBoardsDone,effectiveFreed,ALL_BOARDS,
-  isAdminToken,adminStats,pendingBreakdown,publicStats};
+  isAdminToken,adminStats,adminPlayers,pendingBreakdown,publicStats};

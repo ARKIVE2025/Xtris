@@ -5,10 +5,9 @@
    admin (verified email configured server-side at deploy time,
    never in this repo). No stats, emails or buttons load until
    the server confirms admin; every action re-checks server-side.
-   Tracking is aggregate only: logins/activity, scores, levels
-   completed — counts, never a player list, names or emails
-   (early-access emails appear only here, only for admin, because
-   approving a request means seeing who asked). */
+   Tracking is a combined report (v333): aggregate counts PLUS
+   individual player rows, here only, approved admins only.
+   Early-access emails likewise appear only here, only for admin. */
 "use strict";
 (function(){
   var SDK='https://www.gstatic.com/firebasejs/10.14.1/';
@@ -20,11 +19,50 @@
   function fmtTime(s){s=Math.round(Number(s)||0);
     return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 
-  /* ---------- aggregate tracking render (pure, unit-tested) ---------- */
+  /* ---------- combined tracking render (pure, unit-tested) ---------- */
   function card(label,value,sub){
     return '<div class="card"><div class="card-v">'+escapeHtml(value)+'</div>'+
       '<div class="card-l">'+escapeHtml(label)+'</div>'+
       (sub?'<div class="card-s">'+escapeHtml(sub)+'</div>':'')+'</div>';}
+  function fmtDate(t){return t?new Date(t).toLocaleDateString():'—';}
+  function playersHTML(d){
+    var rows=Array.isArray(d.players)?d.players:null;
+    if(!rows)return '<h3>INDIVIDUAL PLAYERS</h3><p class="dim">'+
+      'Player rows arrive with the next backend deploy.</p>';
+    if(!rows.length)return '<h3>INDIVIDUAL PLAYERS</h3>'+
+      '<p class="dim">No signed-in players yet.</p>';
+    var h='<h3>INDIVIDUAL PLAYERS ('+n(d.playersTotal||rows.length)+
+      (d.playersTotal>rows.length?' — showing '+rows.length+' most recent':'')+
+      ')</h3><div class="scroll-x"><table><thead><tr><th>PLAYER</th>'+
+      '<th>LAST SEEN</th><th>JOINED</th><th>PROGRESS</th><th>LEVELS</th>'+
+      '<th>TOP SCORE</th><th>FASTEST</th><th>FREED</th><th>BOARDS</th>'+
+      '</tr></thead><tbody>';
+    h+=rows.map(function(p){
+      var who=p.gamertag||p.freedName||p.displayName||p.email||'RUNNER';
+      var sub=[p.email&&p.email!==who?p.email:null,
+        p.displayName&&p.displayName!==who?p.displayName:null,
+        p.runner==='runnerF'?'female Runner':p.runner==='runnerM'?'male Runner':null]
+        .filter(Boolean).join(' · ');
+      var boards=[1,2,3,4,5].map(function(id){
+        var b=(p.boards&&(p.boards[id]||p.boards[String(id)]))||{};
+        return 'B'+id+(b.completed?'✓':'·')+
+          (b.score!=null?' '+n(b.score)+'/'+fmtTime(b.time):'');
+      }).join('  ');
+      return '<tr><td><b>'+escapeHtml(who)+'</b>'+
+        (sub?'<br><span class="dim">'+escapeHtml(sub)+'</span>':'')+'</td>'+
+        '<td>'+escapeHtml(fmtDate(p.lastSeen))+'</td>'+
+        '<td>'+escapeHtml(fmtDate(p.createdAt))+'</td>'+
+        '<td>BOARD '+n(p.board)+' · LEVEL '+n(p.level)+
+        '<br><span class="dim">highest done: '+
+        (p.highestCompleted?'BOARD '+n(p.highestCompleted):'none')+'</span></td>'+
+        '<td><b>'+n(p.levelsCompleted)+'</b>/5</td>'+
+        '<td>'+n(p.topScore)+'</td>'+
+        '<td>'+(p.fastestTime?fmtTime(p.fastestTime):'—')+'</td>'+
+        '<td>'+(p.freed?'FREED':'—')+'</td>'+
+        '<td>'+escapeHtml(boards)+'</td></tr>';
+    }).join('');
+    return h+'</tbody></table></div>';
+  }
   function statsHTML(d){
     d=d||{};
     var h='<div class="cards">'+
@@ -85,8 +123,9 @@
       h+='<p class="dim">Data check: '+n(d.accuracy.invalidScores)+
         ' invalid score entries excluded · '+n(d.accuracy.noActivityStamp)+
         ' accounts with no activity stamp.</p>';
-    return h+'<p class="dim">Aggregate counts only — no player list, names or emails. '+
-      'Signed-in tracking counts Google accounts; guests appear only in the public-list totals.</p>';
+    return h+playersHTML(d)+'<p class="dim">Combined report: aggregate counts '+
+      'plus individual signed-in players, approved admins only. '+
+      'Guests appear only in the public-list totals.</p>';
   }
   function earlyHTML(reqs){
     if(!reqs||!reqs.length)return '<p class="dim">No early access requests yet.</p>';
@@ -224,6 +263,6 @@
     else init();
   }
   /* pure helpers for tests */
-  window.XtrixAdmin={statsHTML:statsHTML,earlyHTML:earlyHTML,
+  window.XtrixAdmin={statsHTML:statsHTML,playersHTML:playersHTML,earlyHTML:earlyHTML,
     suggestionsHTML:suggestionsHTML,escapeHtml:escapeHtml};
 })();

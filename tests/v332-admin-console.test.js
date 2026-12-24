@@ -50,7 +50,7 @@ T('console hidden until verified',html.includes('id="adminConsole" class="hidden
 T('server verifies before loading',adm.includes("api('profile')")&&adm.includes('d.isAdmin===true'));
 T('actions confirm first',(adm.match(/window\.confirm/g)||[]).length>=3);
 T('aggregate labels',adm.includes('SIGNED IN (LOGINS)')&&adm.includes('LEVELS COMPLETED')&&
-  adm.includes('Aggregate counts only'));
+  adm.includes('Combined report'));
 T('no admin email in client',!/XTRIX_ADMIN_EMAIL\s*=|@gmail\.com/.test(adm+html));
 
 /* title panel stripped to one link; DEV slot kept in-game */
@@ -71,7 +71,7 @@ const sw=fs.readFileSync(path.join(R,'sw.js'),'utf8');
 T('admin never cached',sw.includes('admin\\.html')&&!sw.includes("'admin.html'"));
 const ver=fs.readFileSync(path.join(R,'js/version.js'),'utf8');
 const index=fs.readFileSync(path.join(R,'index.html'),'utf8');
-T('version v332',ver.includes("'v332'")&&index.includes('js/version.js?v=332')&&
-  index.includes('js/freed.js?v=332')&&html.includes('js/admin.js?v=332'));
+T('version v333 (v332 console kept)',ver.includes("'v333'")&&index.includes('js/version.js?v=333')&&
+  index.includes('js/freed.js?v=333')&&html.includes('js/admin.js?v=333'));
 
 console.log('v332-admin-console '+(n-f)+'/'+n);process.exit(f?1:0);

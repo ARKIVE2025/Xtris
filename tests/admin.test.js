@@ -46,7 +46,7 @@ const idx=fs.readFileSync(path.join(R,'backend/functions/index.js'),'utf8');
 const freed=fs.readFileSync(path.join(R,'js/freed.js'),'utf8');
 T('stats action admin-gated',/adminStats"\)\{\s*\n\s*if\(!isAdmin\)return res\.status\(403\)/.test(idx));
 T('review still admin-gated',idx.includes('reviewSuggestion')&&idx.includes('not_admin'));
-T('count+score fields only read',idx.includes('.select("freed","freedAt","createdAt","lastSeen","updatedAt","save")'));
+T('player fields read for admin rows',idx.includes('.select("freed","freedName","freedAt","createdAt","lastSeen","updatedAt","save")'));
 T('lastSeen server touch',idx.includes('lastSeen:now,createdAt')&&idx.includes('updatedAt:now,lastSeen:now'));
 T('no email stored or hardcoded',!/email\s*:\s*token|XTRIX_ADMIN_EMAIL\s*=\s*"/.test(idx));
 T('retired admin doc path gone from code',!idx.includes('xtrixAdmins")')&&!idx.includes('token.admin'));
@@ -56,7 +56,7 @@ const adm=fs.readFileSync(path.join(R,'js/admin.js'),'utf8');
 T('admin link in Freed and non-Freed panels',(freed.match(/adminHTML\(\)\+/g)||[]).length===2);
 T('admin only when server says so',freed.includes("return state.isAdmin?"));
 T('counts labelled plainly in console',adm.includes('SIGNED IN (LOGINS)')&&
-  adm.includes('ACTIVE 24H')&&adm.includes('Aggregate counts only'));
+  adm.includes('ACTIVE 24H')&&adm.includes('Combined report'));
 T('old backend degrades quietly',adm.includes('Counts arrive with the next backend deploy'));
 T('suggestion review kept in console',adm.includes('data-review')&&
   fs.readFileSync(path.join(R,'admin.html'),'utf8').includes('SUGGESTION REVIEW'));

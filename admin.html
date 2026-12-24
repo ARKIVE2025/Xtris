@@ -40,6 +40,8 @@
   .item-main p{margin:0;white-space:pre-wrap}
   .item-actions{display:flex;gap:.5rem;flex-wrap:wrap}
   a{color:#55e6ff}
+  .scroll-x{overflow-x:auto}
+  .scroll-x table{min-width:760px}
 </style>
 </head>
 <body>
@@ -47,8 +49,9 @@
   <p class="dim">Player-admin controls live here, separate from the game.
     Only approved admins can access or change anything: Google sign-in is
     verified by the server, and every action re-checks admin server-side.
-    Tracking is aggregate only — logins, activity, scores and levels
-    completed as counts, never a player list.
+    Tracking is a combined report — aggregate counts plus individual
+    player rows (logins, activity, scores, levels completed),
+    approved admins only.
     <span data-xtrix-version></span></p>
   <p id="adminStatus" aria-live="polite">Loading…</p>
   <div class="row">
@@ -61,7 +64,7 @@
 
   <main id="adminConsole" class="hidden">
     <section aria-label="Admin overview">
-      <h2>OVERVIEW — TRACKING (AGGREGATE)</h2>
+      <h2>OVERVIEW — TRACKING (AGGREGATE + PLAYERS)</h2>
       <div class="row">
         <button type="button" class="btn" id="adminRefresh">REFRESH</button>
       </div>
@@ -86,8 +89,8 @@
     </section>
   </main>
 
-  <script src="js/version.js?v=332"></script>
-  <script src="js/firebase-config.js?v=332"></script>
-  <script src="js/admin.js?v=332"></script>
+  <script src="js/version.js?v=333"></script>
+  <script src="js/firebase-config.js?v=333"></script>
+  <script src="js/admin.js?v=333"></script>
 </body>
 </html>

@@ -5012,3 +5012,21 @@ Not fixed until D.L. confirms.
 - Version js/version.js v332 only; freed/admin queries v332.
 - Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
   Tests v332-admin-console 29/29, admin 30/30.
+
+## v333 Admin combined report (Luna, 24 Dec 2026)
+- D.L.: keep aggregate report PLUS individual player data.
+  Admin Console overview now shows both: aggregate cards/tables
+  unchanged, then INDIVIDUAL PLAYERS rows (identity, last seen,
+  joined, progress, levels, top score, fastest, Freed, per-board
+  score/time), most recent first, capped 500 with total shown.
+- Backend adminStats (same admin gate, approved admins only)
+  adds players[] via lib.adminPlayers; Google email/display name
+  looked up server-side by uid, never stored in user docs, never
+  returned to non-admins. No raw save dump.
+- Deploy needed for rows: firebase deploy --only
+  functions:xtrixFreed --project modals-270fa (never bare).
+  Until then console shows aggregate + deploy note for rows.
+- Version js/version.js v333 only; admin/version queries v333.
+- Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
+  Tests v333-admin-players 23/23, v332-admin-console 29/29,
+  admin 30/30.

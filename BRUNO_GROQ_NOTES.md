@@ -4570,3 +4570,15 @@ console works with current backend, new cards show 0 until then).
 Admin page noindex + SW network-only, never cached. Version
 js/version.js v332 only. Locks/storyline HOLD/Modal untouched,
 v287 held. Tests v332-admin-console 29/29, admin 30/30.
+
+## v333 Admin combined report (Luna, 24 Dec 2026)
+Cliff — D.L. asked individual player data too, combined with the
+aggregate report. adminStats now returns aggregate totals plus
+players[] rows (identity/progress/scores/dates/Freed/per-board),
+same server admin gate, approved admins only; email/display name
+via server Auth lookup by uid, not stored. Console renders rows
+under the aggregate cards, escaped, cap 500. Rows need backend
+deploy (--only functions:xtrixFreed, never bare); aggregate works
+now. Version js/version.js v333 only. Locks/storyline HOLD/Modal
+untouched, v287 held. Tests v333-admin-players 23/23,
+v332-admin-console 29/29, admin 30/30.
