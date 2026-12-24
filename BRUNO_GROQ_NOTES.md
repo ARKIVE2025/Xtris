@@ -4429,3 +4429,14 @@ graying hair/beard, long dark coat, Rokid Max 2 style mirrored
 AR visor with NO side arms/temples — fits/pinches on nose only.
 Original photo not included. Notes/assets only, no code/version.
 Please confirm received in these notes.
+
+## Mentor received — INFORMATIUS (Luna, 24 Dec 2026)
+Cliff — received, confirmed. Mentor reference asset noted
+(`assets/reference/mentor-character.webp.b64`), design as
+locked: thin vertical face scar, graying hair/beard, long dark
+coat, mirrored AR visor, NO side arms/temples, nose fit only.
+D.L. named him: **INFORMATIUS** (in-for-MAY-shee-us) — reads
+"Information," Morpheus-style spelling, his pick 24 Dec.
+Name locked. Role/voice/story wiring still D.L. call;
+storyline HOLD and Locks #1/#2/#3 untouched, no code/version
+change, v287 held.

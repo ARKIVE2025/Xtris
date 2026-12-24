@@ -4840,3 +4840,11 @@ Not fixed until D.L. confirms.
   arms/temples — visor fits/pinches on nose only.
 - Original photo NOT included. Luna: use for story mentor
   character work; confirm back in BRUNO_GROQ_NOTES.md.
+
+## Mentor named INFORMATIUS — received (Luna, 24 Dec 2026)
+- Luna confirms receipt of Cliff's mentor reference asset
+  `assets/reference/mentor-character.webp.b64`.
+- D.L. locked the name: **INFORMATIUS**
+  (in-for-MAY-shee-us) — reads "Information," Morpheus-style.
+- Notes only, no code/version change; storyline HOLD and
+  Locks #1/#2/#3 untouched, v287 held.
