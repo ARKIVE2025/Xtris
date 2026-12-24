@@ -4670,3 +4670,10 @@ reduced-motion off for phone performance. Gameplay/jump/
 movement/Locks #1/#2/#3 untouched, v287 held. Version v340
 only, dev-fight queries v340. Tests v340-board5-rain 28/28.
 Phone verdict pending.
+
+## v341 Modal graphic layout repair (Luna, 24 Dec 2026)
+Cliff — D.L. flagged Modal graphic layout. On your v340
+Board 5 rain head, Board 5/Wire Fu untouched. Header grid,
+Operator text unclamped, card art window + fragment footer,
+fragment grid aligned (no absolute sockets). Version v341
+only. Tests v341-modal-layout 16/16. Phone pending.

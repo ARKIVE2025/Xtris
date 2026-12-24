@@ -5156,3 +5156,19 @@ Not fixed until D.L. confirms.
 - Tests v340-board5-rain 28/28. Phone pending: Board 5 rain
   falls, freezes on hits/catch/takedown/parry/jump, code at
   gap edges, jump line readable, no slowdown.
+
+## v341 Modal graphic layout repair (Luna, 24 Dec 2026)
+- D.L.: graphic layout on the Modal page not correct.
+  On Cliff v340 Board 5 rain head; Board 5/Wire Fu untouched.
+- Header is now a true grid (Operator / MODAL / LOOP-EXIT):
+  plates no longer sum past the viewport and shrink/distort.
+  Title is two lines (MODAL + mode), never truncated.
+- Operator text no longer line-clamped; panel widened, type
+  scaled so Luna's full guidance reads.
+- Card art sits in its own window under a fixed title zone,
+  fragment footer on every card.
+- Fragments are an aligned grid (4 chips + SUBMIT column),
+  labels wrap; absolute socket positioning removed.
+- Version v341 only in js/version.js; queries v341.
+  Locks/storyline HOLD/dev-only Modal/v287 held.
+  Tests v341-modal-layout 16/16. Phone pending SE/S25 Ultra.
