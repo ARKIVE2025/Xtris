@@ -1011,5 +1011,5 @@ window.XtrixFreed=(function(){
     suggestionStreamHTML:suggestionStreamHTML,normalizeFreedBoard:normalizeFreedBoard,
 playerScoresHTML:playerScoresHTML,gamertagHTML:gamertagHTML,chatSuggestion:chatSuggestion,
     publicScoresHTML:publicScoresHTML,publicPayloadFor:publicPayloadFor,deriveProgress:deriveProgress,submitPublicScore:submitPublicScore,loadPublicScores:loadPublicScores,guestId:guestId,
-    guidedSummary:guidedSummary,GUIDED_QUESTIONS:GUIDED_QUESTIONS,feedbackAsked:feedbackAsked};
+    backendApi:api,guidedSummary:guidedSummary,GUIDED_QUESTIONS:GUIDED_QUESTIONS,feedbackAsked:feedbackAsked};
 })();

@@ -62,7 +62,7 @@ window.XtrixModal=(function(){
     var why=EXPERT[state.option.id].why[f];
     return f+(why?' — '+why:'');
   }
-  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,submitted:false,guideNote:'',pkg:null,pkgMsg:''};
+  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,submitted:false,guideNote:'',pkg:null,pkgMsg:'',askQ:'',askA:'',askBusy:false,submitMsg:''};
   function pkgApi(){return window.XtrixModalPackage||null;}
   function ensurePkg(){if(!state.pkg&&pkgApi())state.pkg=pkgApi().sample();return state.pkg;}
   function pkgCheck(){var a=pkgApi();if(!a)return {ok:false,errors:['Package system loading.'],package:null};var p=ensurePkg();p.fragments=pickedList();return a.validate(p);}
@@ -366,7 +366,7 @@ window.XtrixModal=(function(){
       var cp=el('p');if(locked&&art().lockIcon){var li=document.createElement('img');li.className='m-ic';li.alt='';li.src=art().lockIcon;cp.appendChild(li);}cp.appendChild(document.createTextNode('DEVELOPER ONLY'));if(locked)pad.appendChild(cp);
       c.appendChild(pad);
       c.addEventListener('click',function(){
-        state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;state.guideNote='';if(o.id===2)state._showBA=true;render(root);
+        state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;state.guideNote='';state.submitMsg='';if(o.id===2)state._showBA=true;render(root);
       });
       cards.appendChild(c);
     });
@@ -388,7 +388,7 @@ window.XtrixModal=(function(){
       loop.appendChild(th);
     }
     if(state.loopPassed){var pp=el('p');if(art().passIcon){var pi=document.createElement('img');pi.className='m-ic';pi.alt='';pi.src=art().passIcon;pp.appendChild(pi);}pp.appendChild(document.createTextNode('LOOP PASSED — '+pickedList().join(' + ')+' held in the copy. Live game unchanged until review approves.'));loop.appendChild(pp);}
-    if(state.submitted){var sp=el('p');if(art().stampPending){var si=document.createElement('img');si.className='m-stamp';si.alt='Pending';si.src=art().stampPending;sp.appendChild(si);}sp.appendChild(document.createTextNode(' SUBMITTED — '+progress().pending+' pending review. Approved fixes ship credited; nothing auto-applies.'));loop.appendChild(sp);}
+    if(state.submitted){var sp=el('p');if(art().stampPending){var si=document.createElement('img');si.className='m-stamp';si.alt='Pending';si.src=art().stampPending;sp.appendChild(si);}sp.appendChild(document.createTextNode(' '+(state.submitMsg||('SUBMITTED — '+progress().pending+' pending review. Approved fixes ship credited; nothing auto-applies.'))));loop.appendChild(sp);}
     bottom.appendChild(loop);
     var tray=el('div','m-frags');if(!state.entered)tray.style.flex='1 1 100%';if(A.uiTray)tray.style.backgroundImage='url('+A.uiTray+')';
     tray.appendChild(el('span','m-note','FRAGMENT LIBRARY'));
@@ -401,7 +401,7 @@ window.XtrixModal=(function(){
       chip.appendChild(document.createTextNode(f));
       chip.title=fragmentAdvice(f);chip.setAttribute('aria-label',fragmentAdvice(f));chip.disabled=!state.option;chip.style.left=(1.5+fi2*15.5)+'%';
       chip.addEventListener('click',function(){
-        state.picked[f]=!state.picked[f];state.loopPassed=false;state.submitted=false;state.guideNote='';render(root);
+        state.picked[f]=!state.picked[f];state.loopPassed=false;state.submitted=false;state.guideNote='';state.submitMsg='';render(root);
       });
       tray.appendChild(chip);
     });
@@ -423,6 +423,61 @@ window.XtrixModal=(function(){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,done);
     else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}t.remove();done();}
   }
+  /* ASK LUNA (v339): live Modal expert over the Operator backend
+     (RAG-grounded server-side). Words only; on any failure Luna
+     falls back to the local expert guidance, never a dead end. */
+  function askPanel(root){
+    var box=el('div','m-invite');
+    box.appendChild(el('b',null,'ASK LUNA — MODAL EXPERT'));
+    box.appendChild(el('p',null,'Ask about modes, fragments, packages, locks, controls or review. I answer from the Modal rules and where you are now.'));
+    var lab=el('label',null,'YOUR QUESTION');
+    var ta=document.createElement('textarea');ta.maxLength=400;ta.value=state.askQ||'';
+    ta.placeholder='e.g. Why is my package invalid? What fragment next?';
+    ta.addEventListener('input',function(){state.askQ=ta.value;});
+    lab.appendChild(ta);box.appendChild(lab);
+    var row=el('div','m-devrow');
+    var btn=el('button','m-devbtn',state.askBusy?'ASKING LUNA…':'ASK LUNA');btn.type='button';
+    btn.disabled=!!state.askBusy;
+    btn.addEventListener('click',function(){state.askQ=ta.value;askOperator(root);});
+    row.appendChild(btn);box.appendChild(row);
+    if(state.askA)box.appendChild(el('p','m-pkgmsg',state.askA));
+    return box;
+  }
+  function askOperator(root){
+    var q=String(state.askQ||'').trim().slice(0,400);
+    if(!q||state.askBusy)return Promise.resolve(null);
+    state.askBusy=true;state.askA='';render(root);
+    var check=(state.option&&state.option.id===5)?pkgCheck():null;
+    var pkg=check&&check.package;
+    var summary=pkg?([pkg.title,pkg.board.type,pkg.board.theme,
+      'objective '+pkg.board.objective,'exit '+pkg.board.exit,
+      pkg.board.npcs+' npcs',pkg.board.enforcers+' enforcers',
+      'agent '+(pkg.board.agent?'yes':'no'),
+      'fragments '+(pkg.fragments.join('+')||'none')].join(' · ').slice(0,300)):'';
+    var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=ctl?setTimeout(function(){ctl.abort();},9000):null;
+    return fetch('https://us-central1-modals-270fa.cloudfunctions.net/xtrixOperator',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      signal:ctl?ctl.signal:undefined,
+      body:JSON.stringify({kind:'modalHelp',question:q,state:{
+        mode:state.option?state.option.id:null,step:expertStep(),
+        fragments:pickedList(),loopPassed:!!state.loopPassed,
+        submitted:!!state.submitted,packageSummary:summary,
+        validation:check?(check.errors||[]).slice(0,10):[]}})
+    }).then(function(r){
+      return r.json().catch(function(){return {};}).then(function(d){
+        if(!r.ok||!d.text)throw new Error(d.error||('http_'+r.status));
+        return d;});
+    }).then(function(d){
+      state.askA=String(d.text).slice(0,700);
+    }).catch(function(){
+      state.askA='Live Luna is offline right now, so here is my local guidance: '+missionLine();
+    }).then(function(){
+      if(timer)clearTimeout(timer);
+      state.askBusy=false;if(state.open)render(root);
+      return state.askA;
+    });
+  }
   function devPanel(root){
     var a=pkgApi(),box=el('section','m-devpanel');
     box.appendChild(el('h3',null,'DEVELOPER FLOW — BUILD WITH YOUR MUSE'));
@@ -439,7 +494,9 @@ window.XtrixModal=(function(){
     }
     if(!state.option||state.option.id!==5){
       box.appendChild(el('p',null,'Pick 5. CREATE NEW WORLDS to build or import a Modal Package v1 board.'));
+      if(state.submitMsg)box.appendChild(el('p','m-pkgmsg',state.submitMsg));
       if(state.pkgMsg)box.appendChild(el('p','m-pkgmsg',state.pkgMsg));
+      box.appendChild(askPanel(root));
       return box;
     }
     if(!a){box.appendChild(el('p','m-pkgmsg','Package system loading…'));return box;}
@@ -494,7 +551,9 @@ window.XtrixModal=(function(){
       setTimeout(function(){URL.revokeObjectURL(link.href);},1000);state.pkgMsg='Package downloaded.';render(root);});
     btn('LOAD SAMPLE',function(){state.pkg=a.sample();state.loopPassed=false;state.pkgMsg='Sample loaded. Make it yours.';render(root);});
     box.appendChild(row2);
+    if(state.submitMsg)box.appendChild(el('p','m-pkgmsg',state.submitMsg));
     if(state.pkgMsg)box.appendChild(el('p','m-pkgmsg',state.pkgMsg));
+    box.appendChild(askPanel(root));
     return box;
   }
   function drawStage(t){
@@ -558,7 +617,20 @@ window.XtrixModal=(function(){
       var all=JSON.parse(localStorage.getItem(key)||'[]');all.push(rec);
       localStorage.setItem(key,JSON.stringify(all));
     }catch(e){}
-    state.submitted=true;render(root);
+    state.submitted=true;
+    if(rec.option===5&&rec.package&&window.XtrixFreed&&window.XtrixFreed.backendApi){
+      state.submitMsg='SUBMITTING TO ADMIN…';
+      render(root);
+      window.XtrixFreed.backendApi('submitModalPackage',{package:rec.package})
+        .then(function(){
+          state.submitMsg='SUBMITTED TO ADMIN — PENDING REVIEW. Preview and approval happen in Admin; nothing ships by itself.';
+        }).catch(function(){
+          state.submitMsg='Saved on this device only — Admin submit did not go through. Sign in as Freed and submit again.';
+        }).then(function(){if(state.open)render(root);});
+    }else{
+      state.submitMsg='SUBMITTED — saved on this device, pending review. Approved fixes ship credited; nothing auto-applies.';
+      render(root);
+    }
   }
   function open(){
     if(!canOpen()){refreshEntry();return false;}
@@ -580,5 +652,5 @@ window.XtrixModal=(function(){
     if(!wire._poll)wire._poll=setInterval(refreshEntry,1000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
-  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress,pkgCheck:pkgCheck,devPanel:devPanel};
+  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress,pkgCheck:pkgCheck,devPanel:devPanel,askOperator:askOperator};
 })();

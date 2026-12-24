@@ -4,6 +4,7 @@
    below, and no hidden locations are ever requested or returned. */
 
 const B2 = require("./board2-questions");
+const MR = require("./modal-rag");
 const CALM_EVENTS = new Set([
   "diveStart", "floor", "upload", "trace50", "trace75",
   "objective", "hacked", "escape", "codeLow", "elevator",
@@ -249,17 +250,20 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
 
     let body = req.body;
     if (typeof body === "string") {
-      if (body.length > 8192) return sendJson(res, 413, { error: "bad_request" });
+      if (body.length > 16384) return sendJson(res, 413, { error: "bad_request" });
       try { body = JSON.parse(body); } catch { return sendJson(res, 400, { error: "bad_request" }); }
     }
-    if (isPlainObject(body) && JSON.stringify(body).length > 8192) {
+    if (isPlainObject(body) && JSON.stringify(body).length > 16384) {
       return sendJson(res, 413, { error: "bad_request" });
     }
 
     const board2 = isPlainObject(body) && body.kind === "board2Questions";
     const chat = isPlainObject(body) && body.kind === "elevatorChat";
+    const modal = isPlainObject(body) && body.kind === "modalHelp";
     const checked = board2 ? B2.validateBoard2Payload(body)
-      : chat ? validateElevatorChat(body) : validatePayload(body);
+      : chat ? validateElevatorChat(body)
+      : modal ? MR.validateModalHelp(body) : validatePayload(body);
+    const modalPrompt = modal && checked.ok ? MR.modalPrompt(checked.value) : null;
     if (!checked.ok) return sendJson(res, 400, { error: checked.error });
     if (!rateLimiter(clientIp(req))) return sendJson(res, 429, { error: "rate_limited" });
 
@@ -269,7 +273,7 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
     if (!apiKey) return sendJson(res, 503, { error: "operator_unavailable" });
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), board2 ? 7000 : chat ? 6000 : timeoutMs);
+    const timer = setTimeout(() => controller.abort(), board2 ? 7000 : (chat || modal) ? 6000 : timeoutMs);
     try {
       const upstream = await fetchImpl(GROQ_URL, {
         method: "POST",
@@ -283,6 +287,9 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
           messages: board2 ? [
             { role: "system", content: B2.BOARD2_SYSTEM },
             { role: "user", content: B2.board2Prompt(checked.value.program, checked.value.nonce) }
+          ] : modal ? [
+            { role: "system", content: modalPrompt.system },
+            { role: "user", content: modalPrompt.user }
           ] : chat ? [
             { role: "system", content: ELEVATOR_CHAT_SYSTEM + (checked.value.guided
               ? ` Guided step ${checked.value.guided.step} of ${checked.value.guided.total}, topic: ${checked.value.guided.topic}. Acknowledge or follow up on that answer only; the terminal asks the next question.`
@@ -295,8 +302,8 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
           ],
           reasoning_effort: "low",
           include_reasoning: false,
-          temperature: board2 ? 0.9 : 0.7,
-          max_completion_tokens: board2 ? 900 : chat ? 220 : 160
+          temperature: board2 ? 0.9 : modal ? 0.4 : 0.7,
+          max_completion_tokens: board2 ? 900 : modal ? 320 : chat ? 220 : 160
         })
       });
       if (!upstream.ok) {
@@ -316,6 +323,14 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
         if (!Object.keys(questions).length)
           return sendJson(res, 502, { error: "operator_unavailable" });
         return sendJson(res, 200, { questions });
+      }
+      if (modal) {
+        const modalText = MR.validateModalReply(raw);
+        if (!modalText) {
+          console.error("groq_empty_reply", JSON.stringify(raw || "").slice(0, 200));
+          return sendJson(res, 502, { error: "operator_unavailable" });
+        }
+        return sendJson(res, 200, { text: modalText, sources: modalPrompt.chunkIds });
       }
       const text = validateReply(raw, chat ? 240 : 140);
       if (!text) {

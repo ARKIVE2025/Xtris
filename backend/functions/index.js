@@ -317,6 +317,54 @@ exports.xtrixFreed=onRequest(
           .set({status:body.status,updatedAt:now,reviewedAt:now},{merge:true});
         return res.json({ok:true});
       }
+
+      if(body.action==="submitModalPackage"){
+        /* Modal new-board submission (v339): Freed only, server
+           re-validates, queued PENDING for Admin preview/review. */
+        if(!L.effectiveFreed(data,isAdmin))
+          return res.status(403).json({error:"not_freed"});
+        const v=L.validateModalPackage(body.package);
+        if(v.error)return res.status(400).json({error:v.error});
+        const day=new Date(now).toISOString().slice(0,10);
+        const doc=await db.runTransaction(async tx=>{
+          const snap=await tx.get(ref),u=snap.data()||{};
+          if(!L.effectiveFreed(u,isAdmin))
+            throw Object.assign(new Error("not_freed"),{code:403});
+          if(u.modalLastSubmitAt&&now-u.modalLastSubmitAt<COOLDOWN_MS)
+            throw Object.assign(new Error("too_fast"),{code:429});
+          const count=u.modalSubmitDay===day?(u.modalSubmitCount||0):0;
+          if(count>=MAX_PER_DAY)
+            throw Object.assign(new Error("daily_limit"),{code:429});
+          const mRef=db.collection("xtrixModalSubmissions").doc();
+          const entry={package:v.value,uid,
+            freedName:u.freedName||(isAdmin?"ADMIN":"FREED"),
+            status:"pending",reviewNote:null,createdAt:now,updatedAt:now};
+          tx.set(mRef,entry);
+          tx.set(ref,{modalLastSubmitAt:now,modalSubmitDay:day,
+            modalSubmitCount:count+1,updatedAt:now},{merge:true});
+          return {id:mRef.id,...entry};});
+        return res.json({submission:L.modalSubmissionView(doc,true),
+          note:"Queued PENDING for Admin review. Nothing ships by itself."});}
+      if(body.action==="listModalSubmissions"){
+        if(!isAdmin&&!L.effectiveFreed(data,isAdmin))
+          return res.status(403).json({error:"not_freed"});
+        const snap=await db.collection("xtrixModalSubmissions")
+          .orderBy("createdAt","desc").limit(100).get();
+        const items=snap.docs.map(d=>({id:d.id,...d.data()}))
+          .filter(d=>isAdmin||d.uid===uid)
+          .map(d=>L.modalSubmissionView(d,d.uid===uid));
+        return res.json({submissions:items});}
+      if(body.action==="reviewModalSubmission"){
+        if(!isAdmin)return res.status(403).json({error:"not_admin"});
+        if(!L.MODAL_STATUSES.includes(body.status)||typeof body.id!=="string")
+          return res.status(400).json({error:"bad_review"});
+        const mRef=db.collection("xtrixModalSubmissions").doc(body.id.slice(0,64));
+        if(!(await mRef.get()).exists)return res.status(404).json({error:"not_found"});
+        const note=typeof body.note==="string"
+          ?body.note.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,500):null;
+        await mRef.set({status:body.status,reviewNote:note,
+          updatedAt:now,reviewedAt:now},{merge:true});
+        return res.json({id:mRef.id,status:body.status,reviewNote:note});}
       return res.status(400).json({error:"unknown_action"});
     }catch(e){
       if(e&&e.code)return res.status(e.code).json({error:e.message});

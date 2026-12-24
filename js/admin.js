@@ -163,6 +163,133 @@
         '</div></div>';}).join('');
   }
 
+  /* ---------- Modal submissions: preview + review (v339) ---------- */
+  function modalSorted(items){
+    return (items||[]).slice().sort(function(a,b){
+      return (a.status==='pending'?0:1)-(b.status==='pending'?0:1);});
+  }
+  function modalHTML(items){
+    var sorted=modalSorted(items);
+    if(!sorted.length)return '<p class="dim">No Modal submissions yet.</p>';
+    var pending=sorted.filter(function(x){return x.status==='pending';}).length;
+    var h=pending?'<p class="pending-banner" role="alert">⚠ '+pending+
+      ' PENDING — Modal board packages waiting for your review</p>':'';
+    return h+sorted.map(function(x,i){
+      var pkg=x.package||{},b=pkg.board||{};
+      var isPending=x.status==='pending';
+      var details=[b.type,b.theme,'objective '+(b.objective||'—'),
+        'exit '+(b.exit||'—'),'length '+n(b.length),n(b.floors)+' floor(s)',
+        n(b.npcs)+' NPCs',n(b.enforcers)+' enforcers',
+        'Agent '+(b.agent?'hunts':'off'),
+        (b.props&&b.props.length?'props: '+b.props.join(', '):'no props')]
+        .filter(Boolean).join(' · ');
+      return '<div class="item'+(isPending?' pending':'')+'"><div class="item-main">'+
+        '<b>'+escapeHtml(pkg.title||'UNTITLED BOARD')+'</b>'+
+        (isPending?'<span class="pending-badge">PENDING</span>':'')+
+        '<span class="dim">'+escapeHtml(x.status||'')+' · by '+
+        escapeHtml(x.creatorName||(pkg.creator&&pkg.creator.name)||'FREED')+
+        (x.freedName?' ('+escapeHtml(x.freedName)+')':'')+
+        (x.createdAt?' · '+escapeHtml(new Date(x.createdAt).toLocaleDateString()):'')+
+        '</span><span>'+escapeHtml(details)+'</span>'+
+        '<span class="dim">fragments: '+
+        escapeHtml((pkg.fragments||[]).join(' + ')||'none')+
+        ' · creator completed loop: '+
+        (pkg.proof&&pkg.proof.creatorCompleted?'yes':'no')+
+        ' · original work: '+(pkg.rights&&pkg.rights.original?'yes':'no')+'</span>'+
+        (b.notes?'<p>'+escapeHtml(b.notes)+'</p>':'')+
+        (x.reviewNote?'<p class="dim">Review note: '+escapeHtml(x.reviewNote)+'</p>':'')+
+        '<canvas class="modal-preview" width="720" height="225" data-preview="'+i+
+        '" aria-label="Board preview"></canvas></div>'+
+        '<div class="item-actions">'+
+        '<button type="button" class="btn" data-modal-play="'+i+'">PLAY LOOP</button>'+
+        '<button type="button" class="btn" data-modal-review="approved" data-id="'+escapeHtml(x.id)+'">APPROVE</button>'+
+        '<button type="button" class="btn" data-modal-review="needs-changes" data-id="'+escapeHtml(x.id)+'">NEEDS CHANGES</button>'+
+        '<button type="button" class="btn" data-modal-review="rejected" data-id="'+escapeHtml(x.id)+'">REJECT</button>'+
+        '</div></div>';}).join('');
+  }
+  /* Canvas strip preview: a readable sketch of the submitted board,
+     not the game. Runner runs the route; Agent trails if it hunts. */
+  function drawPreview(cv,pkg,t){
+    if(!cv||!cv.getContext)return;
+    var g=cv.getContext('2d');if(!g)return;
+    var W=cv.width||720,H=cv.height||225;
+    pkg=pkg||{};var b=pkg.board||{};
+    t=((Number(t)||0)%1+1)%1;
+    var themes={office:['#06283a','#02120c'],hotel:['#2a1a3a','#0c0616'],
+      vault:['#0a2a3a','#020c12'],rooftop:['#123a2a','#04120c'],
+      ship:['#0a1e3a','#020812'],street:['#1e2a3a','#060a10'],
+      custom:['#123324','#02120c']};
+    var cols=themes[b.theme]||themes.custom;
+    var grad=g.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,cols[0]);grad.addColorStop(1,cols[1]);
+    g.fillStyle=grad;g.fillRect(0,0,W,H);
+    var floors=Math.max(1,Math.min(6,n(b.floors)||1));
+    var ground=H-34;
+    g.strokeStyle='rgba(70,255,122,.75)';g.lineWidth=2;
+    for(var f=0;f<floors;f++){
+      var y=ground-f*((H-70)/Math.max(1,floors));
+      g.beginPath();g.moveTo(8,y);g.lineTo(W-8,y);g.stroke();}
+    function figure(x,feet,h,color,label){
+      g.strokeStyle=color;g.fillStyle=color;g.lineWidth=Math.max(2,h/16);
+      g.beginPath();g.arc(x,feet-h,h*0.13,0,Math.PI*2);g.fill();
+      g.beginPath();
+      g.moveTo(x,feet-h*0.86);g.lineTo(x,feet-h*0.45);
+      g.moveTo(x,feet-h*0.45);g.lineTo(x-h*0.18,feet);
+      g.moveTo(x,feet-h*0.45);g.lineTo(x+h*0.18,feet);
+      g.moveTo(x,feet-h*0.74);g.lineTo(x-h*0.2,feet-h*0.5);
+      g.moveTo(x,feet-h*0.74);g.lineTo(x+h*0.2,feet-h*0.5);
+      g.stroke();
+      if(label){g.font='700 10px monospace';g.textAlign='center';
+        g.fillText(label,x,feet-h-8);g.textAlign='left';}}
+    var props=Array.isArray(b.props)?b.props.slice(0,10):[];
+    props.forEach(function(prop,i){
+      var x=40+i*((W-140)/Math.max(1,props.length));
+      g.fillStyle='rgba(85,230,255,.28)';
+      g.strokeStyle='rgba(85,230,255,.8)';g.lineWidth=1;
+      g.fillRect(x,ground-26,34,26);g.strokeRect(x,ground-26,34,26);
+      g.fillStyle='rgba(216,255,226,.85)';g.font='9px monospace';
+      g.fillText(String(prop).slice(0,10),x,ground-30);});
+    var npcs=Math.min(14,n(b.npcs));
+    for(var i2=0;i2<npcs;i2++){
+      var nx=36+i2*((W-120)/Math.max(1,npcs))+
+        Math.sin(t*Math.PI*2+i2)*6;
+      figure(nx,ground,44,'rgba(180,240,255,.9)');}
+    var enfs=Math.min(8,n(b.enforcers));
+    for(var i3=0;i3<enfs;i3++){
+      var ex=W*0.45+i3*((W*0.42)/Math.max(1,enfs));
+      figure(ex,ground,52,'#ff4655',i3===0?'ENFORCER':'');}
+    var rx=W*(0.07+0.8*t);
+    if(b.agent)figure(Math.max(24,rx-52),ground,62,'#ff2233','AGENT');
+    figure(rx,ground,56,'#46ff7a','RUNNER');
+    var exitX=W-44;
+    g.strokeStyle='#ffd166';g.lineWidth=2;
+    g.strokeRect(exitX-16,ground-64,32,64);
+    g.fillStyle='#ffd166';g.font='700 10px monospace';g.textAlign='center';
+    g.fillText(String(b.exit||'EXIT').toUpperCase(),exitX,ground-72);
+    g.beginPath();g.moveTo(exitX-26,ground-32);g.lineTo(exitX-18,ground-32);
+    g.lineTo(exitX-24,ground-38);g.moveTo(exitX-18,ground-32);
+    g.lineTo(exitX-24,ground-26);g.stroke();g.textAlign='left';
+    g.fillStyle='#eafff0';g.font='700 15px monospace';
+    g.fillText(String(pkg.title||'UNTITLED BOARD').slice(0,42),12,22);
+    g.fillStyle='rgba(216,255,226,.8)';g.font='11px monospace';
+    g.fillText(((b.type||'')+' · '+(b.theme||'')+' · objective '+
+      (b.objective||'—')).slice(0,64),12,40);
+  }
+  function playPreview(cv,pkg,btn){
+    if(!cv)return;
+    if(cv._playTimer){
+      clearInterval(cv._playTimer);cv._playTimer=null;
+      if(btn)btn.textContent='PLAY LOOP';return;}
+    var start=Date.now();
+    if(btn)btn.textContent='STOP LOOP';
+    drawPreview(cv,pkg,0);
+    cv._playTimer=setInterval(function(){
+      if(!document.body.contains(cv)){
+        clearInterval(cv._playTimer);cv._playTimer=null;return;}
+      drawPreview(cv,pkg,((Date.now()-start)%3200)/3200);
+    },50);
+  }
+
   /* ---------- backend (server decides admin, every call) ---------- */
   function api(action,payload){
     if(!user)return Promise.reject(new Error('sign_in_required'));
@@ -250,6 +377,30 @@
             .catch(function(){setStatus('Review failed — admin only.');});});});
     }).catch(function(){var box=el('adminSuggestionList');
       if(box)box.innerHTML='<p class="dim">Could not load suggestions.</p>';});
+    api('listModalSubmissions').then(function(d){
+      var box=el('adminModalList');if(!box)return;
+      var items=modalSorted(d.submissions||[]);
+      box.innerHTML=modalHTML(items);
+      box.querySelectorAll('canvas.modal-preview').forEach(function(cv){
+        var item=items[Number(cv.getAttribute('data-preview'))];
+        drawPreview(cv,item&&item.package,0.25);});
+      box.querySelectorAll('[data-modal-play]').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var item=items[Number(btn.getAttribute('data-modal-play'))];
+          var cv=box.querySelector('canvas[data-preview="'+
+            btn.getAttribute('data-modal-play')+'"]');
+          playPreview(cv,item&&item.package,btn);});});
+      box.querySelectorAll('[data-modal-review]').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var status=btn.getAttribute('data-modal-review');
+          var note=window.prompt('Review note for this board ('+status+
+            ')? Nothing ships by itself either way.','');
+          if(note===null)return;
+          api('reviewModalSubmission',{id:btn.getAttribute('data-id'),
+            status:status,note:note}).then(refresh)
+            .catch(function(){setStatus('Modal review failed — admin only.');});});});
+    }).catch(function(){var box=el('adminModalList');
+      if(box)box.innerHTML='<p class="dim">Modal submissions arrive with the next backend deploy.</p>';});
   }
   function init(){
     var si=el('adminSignIn');
@@ -273,5 +424,6 @@
   }
   /* pure helpers for tests */
   window.XtrixAdmin={statsHTML:statsHTML,playersHTML:playersHTML,earlyHTML:earlyHTML,
-    suggestionsHTML:suggestionsHTML,escapeHtml:escapeHtml};
+    suggestionsHTML:suggestionsHTML,modalHTML:modalHTML,drawPreview:drawPreview,
+    escapeHtml:escapeHtml};
 })();

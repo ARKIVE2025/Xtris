@@ -5120,3 +5120,18 @@ Not fixed until D.L. confirms.
 - Tests v338-wire-fu 41/41 functional, both Runners.
   Phone pending: arena WIRE FU ready prompt -> hang -> select
   -> KICK dive on press, anti-air warning, recharge countdown.
+
+## v339 Modal backend + Admin preview + Operator RAG (Luna, 24 Dec 2026)
+- SUBMIT WORLD queues to backend: xtrixFreed submitModalPackage (Freed
+  only, server re-validates, cooldown/daily cap), listModalSubmissions
+  (admin queue / creator own), reviewModalSubmission (approve/rejected/
+  needs-changes + note). Local receipt kept.
+- Admin MODAL SUBMISSIONS: pending first/highlighted, package details,
+  playable loop preview canvas, review with creator note.
+- Modal Operator RAG: ASK LUNA panel; xtrixOperator kind modalHelp
+  retrieves knowledge (locks, modes, package, boards, controls,
+  capabilities, fighting, review, Muse, standards) vs question + state.
+- On Cliff v338 Wire Fu head; Board 5/Wire Fu files untouched.
+  Version v339 only in js/version.js; modal/package/admin queries v339.
+- Deploy needed: xtrixFreed + xtrixOperator (never bare); fallbacks
+  until then. Tests v339-modal-backend-rag.

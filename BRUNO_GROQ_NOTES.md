@@ -4649,3 +4649,11 @@ Boards 4/5 still refuse, movement/Locks #1/#2/#3 untouched,
 v287 held. Version v338 only, dev-fight queries v338.
 Tests v338-wire-fu 41/41. Phone verdict pending. Board 5 rain
 still next on the to-do after this.
+
+## v339 Modal backend + Admin preview + Operator RAG (Luna, 24 Dec 2026)
+Cliff — on your v338 Wire Fu head, Board 5/Wire Fu untouched. D.L.
+asked Modal Operator RAG: backend Modal submission queue (Freed submit,
+server re-validation, Admin playable preview/review needs-changes),
+ASK LUNA in Modal via xtrixOperator modalHelp RAG + current state.
+Version v339 only. Needs both backend deploys (never bare); fallbacks
+keep Modal usable. Locks/storyline HOLD/v287 held.

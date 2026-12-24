@@ -408,8 +408,68 @@ function publicStats(entries,now){
   return {players:list.length,guestRows,active7d,active30d,
     levelsCompleted,highestScore};
 }
+
+/* Modal Package v1 server mirror (v339): backend re-validates every
+   submitted board package, same rules as js/modal-package.js. */
+const MODAL_TYPES=["side-scroller","fight","rooftop"];
+const MODAL_THEMES=["office","hotel","vault","rooftop","ship","street","custom"];
+const MODAL_OBJECTIVES=["escape","hack","rescue","survive","retrieve"];
+const MODAL_EXITS=["phone","door","elevator","roof-jump"];
+const MODAL_FRAGMENTS=["SHELL","LAYOUT","OBJECTIVE","EXIT"];
+const MODAL_STATUSES=["pending","approved","rejected","needs-changes","shipped"];
+function modalUnsafe(v,depth){
+  if(depth>8)return true;
+  if(typeof v==="string")return /<\s*\/?\s*[a-z!]|javascript:|data:text\/html|https?:\/\//i.test(v);
+  if(Array.isArray(v))return v.some(x=>modalUnsafe(x,depth+1));
+  if(v&&typeof v==="object")return Object.keys(v).some(k=>
+    /^(script|code|html|url|href|src|on\w+|__proto__|constructor|prototype)$/i.test(k)||modalUnsafe(v[k],depth+1));
+  return false;}
+function modalNum(v,min,max,dflt){v=Number(v);if(!isFinite(v))return dflt;
+  return Math.max(min,Math.min(max,Math.round(v)));}
+function modalSlug(v){return clampStr(v,64).toLowerCase()
+  .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48);}
+function validateModalPackage(input){
+  if(!input||typeof input!=="object"||Array.isArray(input))return {error:"bad_package"};
+  let raw;try{raw=JSON.stringify(input);}catch(e){return {error:"bad_package"};}
+  if(raw.length>65536)return {error:"package_too_large"};
+  if(input.schema!=="xtrix.modal.board"||Number(input.version)!==1)return {error:"bad_schema"};
+  if(modalUnsafe(input,0))return {error:"unsafe_package"};
+  const b=(input.board&&typeof input.board==="object")?input.board:{};
+  const c=(input.creator&&typeof input.creator==="object")?input.creator:{};
+  const proof=(input.proof&&typeof input.proof==="object")?input.proof:{};
+  const rights=(input.rights&&typeof input.rights==="object")?input.rights:{};
+  const pkg={schema:"xtrix.modal.board",version:1,
+    id:modalSlug(input.id||input.title),title:clampStr(input.title,64).toUpperCase(),
+    creator:{name:clampStr(c.name,48)},
+    board:{type:MODAL_TYPES.includes(b.type)?b.type:"side-scroller",
+      theme:MODAL_THEMES.includes(b.theme)?b.theme:"custom",
+      length:modalNum(b.length,1200,8000,2600),floors:modalNum(b.floors,1,6,1),
+      objective:MODAL_OBJECTIVES.includes(b.objective)?b.objective:"escape",
+      exit:MODAL_EXITS.includes(b.exit)?b.exit:"phone",
+      npcs:modalNum(b.npcs,0,40,10),enforcers:modalNum(b.enforcers,0,24,0),
+      agent:b.agent!==false,
+      props:Array.isArray(b.props)?b.props.map(modalSlug).filter(Boolean).slice(0,24):[],
+      notes:clampStr(b.notes,600)},
+    fragments:Array.isArray(input.fragments)?MODAL_FRAGMENTS.filter(f=>input.fragments.includes(f)):[],
+    proof:{creatorCompleted:proof.creatorCompleted===true},
+    rights:{original:rights.original===true,notes:clampStr(rights.notes,300)}};
+  if(!pkg.title||pkg.title.length<3||!pkg.id)return {error:"bad_title"};
+  if(!pkg.creator.name||looksLikeEmail(pkg.creator.name))return {error:"creator_required"};
+  if(pkg.fragments.length<4)return {error:"missing_fragments"};
+  if(pkg.board.type==="side-scroller"&&pkg.board.npcs<1)return {error:"npcs_required"};
+  if(pkg.board.type!=="side-scroller"&&pkg.board.enforcers<1)return {error:"enforcers_required"};
+  if(pkg.board.notes.length<12)return {error:"notes_required"};
+  if(!pkg.rights.original)return {error:"rights_required"};
+  if(!pkg.proof.creatorCompleted)return {error:"loop_proof_required"};
+  return {value:pkg};}
+function modalSubmissionView(d,mine){
+  return {id:d.id,status:d.status,package:d.package,
+    creatorName:(d.package&&d.package.creator&&d.package.creator.name)||"FREED",
+    freedName:d.freedName||null,reviewNote:d.reviewNote||null,
+    createdAt:d.createdAt,updatedAt:d.updatedAt,mine:!!mine};}
 function validPlayerId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{16,64}$/.test(v);}
 module.exports={cleanProgress,progressRank,sanitizePublicScore,mergePublicEntry,publicEntryView,sortPublicEntries,validPlayerId,CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
   earlyAccessId,isApprovedAccess,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,allBoardsDone,effectiveFreed,ALL_BOARDS,
-  isAdminToken,adminStats,adminPlayers,pendingBreakdown,publicStats};
+  isAdminToken,adminStats,adminPlayers,pendingBreakdown,publicStats,
+  validateModalPackage,modalSubmissionView,MODAL_STATUSES};

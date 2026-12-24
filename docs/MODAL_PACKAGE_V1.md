@@ -64,3 +64,18 @@ Rules enforced by `js/modal-package.js`:
 - Locks #1/#2/#3 win: a package can never change Agent/NPC reaction,
   floor-end, or ground-line rules. Packages describe boards; the
   engine owns the rules.
+
+## Submission + review (v339)
+
+- SUBMIT WORLD sends the validated package to `xtrixFreed`
+  (`submitModalPackage`, Freed only, server re-validates, cooldown +
+  daily cap), queued PENDING in `xtrixModalSubmissions`; local receipt kept.
+- Admin Console → MODAL SUBMISSIONS: pending first/highlighted, package
+  details, playable loop preview, APPROVE / NEEDS CHANGES / REJECT with
+  note to creator. Approval never auto-applies; integrated + credited by hand.
+- Ask Luna in Modal: `xtrixOperator` kind `modalHelp`, RAG in
+  `backend/operator/functions/lib/modal-rag.js` (locks, modes, package,
+  boards, controls, capabilities, fighting, review, Muse, standards)
+  retrieved against question + current Modal state.
+- Deploys: `--only functions:xtrixFreed`, `--only functions:xtrixOperator`,
+  never bare. Fallbacks keep Modal usable until deployed.
