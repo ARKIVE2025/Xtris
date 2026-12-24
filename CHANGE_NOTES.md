@@ -4776,3 +4776,21 @@ Not fixed until D.L. confirms.
 - Tests v321-remap-gameplay 21/21 (settings RUN->TOP moves
   board button, tap fires RUN, SEARCH bottom fires, pad
   sync both ways, reload persistence). Phone verdict pending.
+
+## v322 — Wire Fu Option A: hang, select, charge (Luna, 23 Dec 2026)
+- D.L. pick Option A + recharge cooldown, visible meter.
+  Robot/rig removed: no anchor, no wires, nothing to catch.
+  Flip up, hang suspended up to 1.5s (enemies 60% speed),
+  select enforcer (stick left/right, tap him, TARGET button;
+  gold bracket), KICK dives at the selected man.
+- Charge: instant 18 dmg/14 structure to full hang 28/30,
+  knockdown from 1.2s; anti-air tell at 1.0s, hit out at
+  1.38s if still hanging in reach; missed dive 0.35s lag.
+  Rebound counter +4 cap 32. Wall rebound once per use.
+- Recharge: one use empties meter, ~6s grounded refill,
+  HUD meter READY/RECHARGE x.xs + button countdown visible.
+  Arena only, Boards 4/5 refuse, Chair slot not yet.
+  Locks #1/#2/#3 untouched; v287 icon held unmixed.
+- Version only js/version.js (v322); dev-fight queries v322.
+- Tests v322-wire-fu (static/syntax; runtime phone verdict
+  pending SE + S25 Ultra).

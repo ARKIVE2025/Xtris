@@ -4388,3 +4388,14 @@ buttonMap on reload. Now pad<->touch sync changed actions
 xtrix-save re-applies, Board3/illusion apply on entry,
 apply force-enables buttons. Movement/locks untouched,
 v287 held. Tests 21/21. Phone verdict pending.
+
+## v322 Wire Fu Option A (Luna, 23 Dec 2026)
+Cliff — D.L. picked Option A + recharge cooldown with visible
+meter. Rig/wires/anchor drawing removed from dev-fight (art
+file untouched, drawAnchor now unused). Hang 1.5s suspended,
+select target stick/tap/TARGET, KICK dive at selected, charge
+18->28 dmg, knockdown 1.2s+, anti-air tell 1.0s/hit 1.38s,
+enemies 60% in hang, full-meter gate ~6s recharge, HUD meter
++ button countdown. Arena only; Boards 4/5 refuse; Chair
+specialty slot still D.L. call after phone verdict. Locks
+untouched, v287 held. Version js/version.js v322 only.

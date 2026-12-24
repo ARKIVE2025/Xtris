@@ -1,52 +1,55 @@
-# XTRIX WIRE FU — arena prototype (v285)
+# XTRIX WIRE FU — arena prototype (v322 Option A)
 
-D.L. Dec 21, 2026 overnight: improve the Wire Fu concept, setup
-was not liked, action was not clear, new graphics may be needed.
-Arena test only. Not a Chair capability. Boards 4/5 refuse it.
+D.L. Dec 23 2026 pick: Option A, hang longer hit harder.
+Arena test only. Not a Chair capability yet. Boards 4/5 refuse
+it. Specialty skill: full recharge meter to use, so it cannot
+be used frequently.
 
 ## The move in one line
 
-**WIRE VAULT over the bracketed enforcer → HANG at the top →
-steer lane → KICK dive.** Vault through his HIGH/LOW/GRAB tell
-and the kick becomes a **REBOUND** counter. Tap WIRE again near
-a wall for a **WALL REBOUND** back across in the other lane.
+**Flip up → HANG in the air (up to 1.5s) → SELECT an enforcer
+→ KICK dives at him.** No rig, no wires, nothing to catch —
+the films' wires are invisible; only the unorthodox movement
+shows. Coat/code-ripple trail sells it.
 
-## Mechanics compared for Xtrix lanes + fight controller
+## How it plays
 
-| Mechanic | Fit | Verdict |
-|---|---|---|
-| Wire-assisted vault/flip over target | Uses facing + lane, one button, crosses a tell, landing behind him sets up next combo | **Core** |
-| Suspended hang, steer + dive kick | Apex pause makes the choice readable on a phone; lane steer uses existing joystick; KICK already means kick | **Core** |
-| Rebound counter through a tell | Rewards reading HIGH/LOW/GRAB, same language as parry/avoid; bonus damage/structure | **Core** |
-| Wall-run / wall rebound redirect | Arena ends already matter (wall splat); second tap is contextual, lane change is visible | **Secondary** |
-| Ceiling hang + drop | No ceiling anchor language in arena, pauses the fight, lane of the drop is ambiguous, heavy new art | Reject for now |
-| Wire pull to enemy | Overlaps GRAB/throw, drags lanes together, targeting UI on phone | Reject |
-| Wire pull to anchor points | Could work later with authored anchors per board; arena has none, setup cost high | Later, if vault proves out |
-| Slow-mo aim | Hang gives the same read without slowing the whole sim or breaking enemy tells | Replaced by hang |
+- Press WIRE FU (full meter): Runner flips up and hangs
+  suspended at the apex. Enemies move at 60% speed during the
+  hang — his perception, world does not stop.
+- Select: joystick left/right cycles brackets, tap an enforcer
+  on screen, or TARGET button cycles. Default = nearest.
+  Gold bracket = selected.
+- KICK dives at the selected enforcer (lane steers to him).
+  No confirm before 1.5s = soft landing, no attack.
+- Charge equation: instant dive 18 dmg / 14 structure;
+  scales to full hang 28 dmg / 30 structure; knockdown from
+  1.2s hang. Charge bar + DMG number over the Runner.
+- Risk: at 1.0s hang the enforcer below starts an anti-air
+  tell; still hanging at 1.38s in his reach = hit out of the
+  air for 8. Missed dive = 0.35s landing lag.
+- Rebound counter kept: flip through a HIGH/LOW/GRAB tell,
+  dive gets +4 dmg (cap 32) + 8 structure.
+- Wall rebound kept, once per use, no extra cost.
 
-## Numbers (arena only)
+## Recharge (cannot spam)
 
-- Stamina 100 in 4 pips. Vault 25, wall rebound 15.
-- Regen 18/s grounded after 0.8s. No regen in the air.
-- Target: nearest vulnerable enforcer ahead 55–330px, lane ±58;
-  windup/attack targets preferred. Landing ring 150px past him.
-- No target: vault 260px forward to the shown landing.
-- Hang 0.32s at apex, lane steer 165px/s, then fall.
-- Dive kick 16 dmg; rebound kick +7 dmg, +24 structure.
-- I-frames through the vault pass; soft landing, no lag.
+- One use empties the meter. Recharge ~6s grounded (0.4s
+  delay after landing), never in the air.
+- Visible meter in HUD: WIRE FU READY (green glow) /
+  RECHARGE x.xs counting down; button shows the same
+  countdown, TARGET + current DMG while hanging.
 
-## Graphics v285 (D.L. sheets Dec 21 2026)
+## Numbers vs baselines
 
-In: dedicated male/female launch/flip/hang/kick/wall/land poses
-(magenta-keyed true alpha, embedded webp js/wire-fu-art.js),
-D.L. wire anchor rig overhead, twin wires to hands in hang /
-harness otherwise, dashed arc preview, target bracket, landing
-ring, speed trail, stamina pips, contextual button. Rotated
-landing-roll placeholders replaced.
+Punch 7–14, kick 13, jump kick 15, BURST 18, enforcer HP
+42–86. Full-charge 28 is about two-thirds of a basic
+enforcer — special without one-shotting.
 
 ## Phone test
 
-Confirm v285, test arena: bracket + arc + LAND ring before tap;
-WIRE VAULT; hang steer; KICK dive; vault through a tell for
-REBOUND; second WIRE tap near wall. Judge: is the action clear
-in one try, hang length, kick timing, wire readability.
+Confirm v322, arena: meter READY → WIRE FU → hang brackets,
+stick/tap select, KICK dive at chosen man; instant vs full
+hang damage; anti-air after 1s; meter countdown ~6s before
+next use; no rig/wires anywhere. Judge hang feel, select
+speed, charge payoff. Then Chair specialty slot call.

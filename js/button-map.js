@@ -2,7 +2,7 @@
    Side-scroller (1/3/illusion): SEARCH/HACK, HIDE, THROW, RUN.
    Fighting (Board 4/5/arena, v314 Option A Xbox parity):
    KICK top, PUNCH left, GRAB right, HACK/JUMP/BURST bottom;
-   BLOCK/SCRAMBLE/WIRE VAULT are fixed shoulder pills (LB/RB).
+   BLOCK/SCRAMBLE/WIRE FU are fixed shoulder pills (LB/RB).
    MOVE joystick untouched. Buttons keep their IDs/bindings/labels;
    only grid-area moves, so action follows the label. Swap-only =
    no duplicate action can ever be assigned. */
@@ -199,7 +199,7 @@
       if(fbox.getAttribute('data-bm-sig')!==fsig){
         fbox.setAttribute('data-bm-sig',fsig);
         var fh='<div class="xs-bm-title">🥊 BUTTON MAP — FIGHTING</div>'+
-          '<p class="xs-note xs-bm-step">'+(fselected?('STEP 2 — tap a diamond position for '+F_LABELS[fselected]):'STEP 1 — tap an action')+'</p><p class="xs-note">Boards 4/5/arena. BLOCK / SCRAMBLE / WIRE VAULT stay on the shoulder pills, like LB/RB.</p><div class="xs-bm-actions">';
+          '<p class="xs-note xs-bm-step">'+(fselected?('STEP 2 — tap a diamond position for '+F_LABELS[fselected]):'STEP 1 — tap an action')+'</p><p class="xs-note">Boards 4/5/arena. BLOCK / SCRAMBLE / WIRE FU stay on the shoulder pills, like LB/RB.</p><div class="xs-bm-actions">';
         F_ACTIONS.forEach(function(a){
           fh+='<button type="button" class="xs-bm-chip'+(fselected===a?' sel':'')+'" data-fbm-action="'+a+'" aria-pressed="'+(fselected===a)+'">'+F_LABELS[a]+'</button>';
         });
