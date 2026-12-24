@@ -4520,3 +4520,17 @@ at <=0.66s remaining; fine 40ms poll near end. v327 buffer
 gate + your v328 logo untouched. Version js/version.js v329
 only. Locks/storyline HOLD/Modal untouched, v287 held.
 Tests v329-intro-exact-end 11/11. Phone verdict pending.
+
+## v330 intro video skipping (Luna, 24 Dec 2026)
+Cliff — D.L. reported the Informatius video skipping in the
+Facebook browser, then all browsers, and asked if tap-to-skip
+was it. Partly yes: skip armed on pointerdown at parse, before
+buffer/play, so opening/focus taps cut it. Also wall-clock hold
+from play() cut slow starts/stalls early, and rejected unmuted
+play() (muted attribute != property in some in-app browsers)
+dropped to logo-only. Fix: skip arms playing+1s, deliberate
+short tap-up only; muted via JS + one play retry; hold from
+remaining clip time, waiting/stalled extend; gate rain paused
+behind splash. Your v328 logo untouched. Version js/version.js
+v330 only. Locks/storyline HOLD/Modal untouched, v287 held.
+Tests v330-intro-skip 20/20. Phone verdict pending.

@@ -4950,3 +4950,26 @@ Not fixed until D.L. confirms.
   js/version.js v329 only; version query v329.
 - Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
   Tests v329-intro-exact-end 11/11 + syntax. Phone pending.
+
+## v330 intro video skipping fix (Luna, 24 Dec 2026)
+- D.L.: video skipped in Facebook browser, then all browsers;
+  asked if tap-to-skip was the issue. Yes, partly: skip was
+  armed on pointerdown at page parse, before the video
+  buffered/played, so the opening/focus tap cut it. Also the
+  splash hold was wall-clock from the play() call, so a slow
+  start or stall cut the clip early, and a rejected unmuted
+  play() (muted attribute does not set the property in every
+  in-app browser) shortened the splash to logo-only.
+- Skip now arms 1s after the video is actually playing
+  (logo-only fallback arms too) and needs a deliberate short
+  tap (pointerup, <700ms, <24px). Keydown same arming.
+- vid.muted/defaultMuted/playsInline set via JS; play()
+  rejection retried once before logo-only fallback.
+- Hold timed from playing event + remaining clip time;
+  waiting/stalled extend it. Fade still ends with the clip.
+- Gate rain paused while company splash is up (no full-screen
+  rAF competing with video decode).
+- Version js/version.js v330 only; version query v330.
+- Locks #1/#2/#3, storyline HOLD, Modal untouched, v287 held.
+  Tests v330-intro-skip 20/20 + inline syntax. Phone pending:
+  Facebook in-app + SE/S25 Ultra first play, deliberate skip.

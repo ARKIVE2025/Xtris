@@ -131,7 +131,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=329"></script>
+<script defer src="js/version.js?v=330"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=282"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -199,8 +199,21 @@ font-family:inherit;padding:14px 34px;cursor:pointer;letter-spacing:.18em;margin
 <div id="companySplash" role="status" aria-label="Company logo. Tap to skip."><video id="informatiusIntro" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video><img src="assets/company-logo.svg" alt="Company logo" /><div class="company-skip">TAP TO SKIP</div></div>
 <script>(function(){var el=document.getElementById('companySplash');if(!el)return;try{if(sessionStorage.getItem('xtrix-skip-entry')==='1'){el.parentNode.removeChild(el);return;}}catch(e){}var done=false,reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 function finish(){if(done)return;done=true;if(window.__xtrixGuardEntry)window.__xtrixGuardEntry(900);el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},reduced?60:650);}
-el.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();finish();});el.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();},true);
-window.addEventListener('keydown',function(e){if(!done&&document.getElementById('companySplash')){e.stopPropagation();finish();}},true);
+/* v330 (D.L. video skipping, all browsers incl. Facebook in-app):
+   yes, tap-to-skip was part of it. Skip was armed on pointerdown
+   the instant the page parsed -- before the video buffered or
+   played -- so the tap that opened the link, a tap to focus, or
+   any touch during load cut the video. Now skip arms only 1s
+   after the video is actually playing (armSkip below; logo-only
+   fallback arms at 1.2s), and needs a deliberate short tap:
+   pointerdown+pointerup, <700ms, <24px move. */
+var skipArmedAt=Date.now()+(reduced?0:1200),tapDown=null;
+function armSkip(){skipArmedAt=Math.min(skipArmedAt,Date.now()+1000);}
+el.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();tapDown={t:Date.now(),x:e.clientX,y:e.clientY};});
+el.addEventListener('pointerup',function(e){e.stopPropagation();e.preventDefault();if(done||Date.now()<skipArmedAt||!tapDown)return;var dt=Date.now()-tapDown.t,dx=e.clientX-tapDown.x,dy=e.clientY-tapDown.y;tapDown=null;if(dt<700&&dx*dx+dy*dy<576)finish();});
+el.addEventListener('pointercancel',function(){tapDown=null;});
+el.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();},true);
+window.addEventListener('keydown',function(e){if(!done&&Date.now()>=skipArmedAt&&document.getElementById('companySplash')){e.stopPropagation();finish();}},true);
 var img=el.querySelector('img');if(img)img.addEventListener('error',finish);
 /* v325: Informatius reveal plays behind the logo. Binary push is
    text-only, so the mp4 ships base64 (same route as voice/kling
@@ -217,6 +230,7 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
      first-load script parse + SW precache and stopped/started;
      after a refresh everything was cached, so it played smooth. */
   holdUntil=Date.now()+12000; /* buffer window; extended on play */
+  skipArmedAt=Date.now()+12000; /* v330: no skip until playing+1s */
   fetch('assets/informatius-intro.mp4.b64',{priority:'high'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(b64){
     if(done)return;
     var bin=atob(b64.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length),i=0;
@@ -232,27 +246,50 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
       }
       function start(){
         if(done||started)return;started=true;
-        /* v329 (D.L.): end WITH the 10s clip, not past it. The
-           650ms fade starts early so splash is fully gone at
-           duration; ended/timeupdate below are exact backstops. */
-        holdUntil=Date.now()+Math.max(0,((vid.duration||10)*1000)-650);
-        var pr=vid.play();
-        if(pr&&pr.catch)pr.catch(function(){el.classList.remove('video-on');holdUntil=Math.min(holdUntil,Date.now()+900);});
+        /* v330: muted/playsInline via JS too -- the HTML muted
+           attribute alone does not set the muted property in
+           every in-app browser, and an unmuted play() rejects
+           under autoplay policy, which used to shorten the
+           splash to logo-only (video "skipped"). Retry once. */
+        try{vid.muted=true;vid.defaultMuted=true;vid.playsInline=true;vid.setAttribute('muted','');}catch(e){}
+        /* v329/v330: hold is timed from the playing event and
+           the clip's remaining time (below), not from this
+           play() call -- a slow start or mid-clip stall used
+           to eat the wall-clock hold and cut the video early. */
+        holdUntil=Date.now()+12000;
+        var tries=0;
+        (function tryPlay(){
+          var pr;try{pr=vid.play();}catch(e){pr=null;}
+          if(pr&&pr.catch)pr.catch(function(){
+            if(done)return;
+            if(++tries<2){try{vid.muted=true;}catch(e){}setTimeout(tryPlay,350);}
+            else{el.classList.remove('video-on');armSkip();holdUntil=Math.min(holdUntil,Date.now()+900);}
+          });
+        })();
       }
       function maybeStart(){if(vid.readyState>=4&&bufferedAll())start();}
       vid.addEventListener('canplaythrough',maybeStart);
       vid.addEventListener('progress',maybeStart);
       vid.addEventListener('loadeddata',maybeStart);
-      vid.addEventListener('playing',function(){el.classList.add('video-on');});
+      vid.addEventListener('playing',function(){
+        el.classList.add('video-on');armSkip();
+        /* fade starts 650ms before the clip's own end (v329),
+           measured from remaining clip time so stalls and slow
+           starts never cut it short (v330). */
+        var remain=((vid.duration||10)-(vid.currentTime||0))*1000;
+        holdUntil=Date.now()+Math.max(0,remain-650);
+      });
+      vid.addEventListener('waiting',function(){holdUntil=Date.now()+12000;});
+      vid.addEventListener('stalled',function(){holdUntil=Date.now()+12000;});
       vid.addEventListener('ended',finish);
       vid.addEventListener('timeupdate',function(){try{if(vid.duration&&vid.duration-vid.currentTime<=0.66)finish();}catch(e){}});
-      vid.addEventListener('error',function(){el.classList.remove('video-on');holdUntil=Math.min(holdUntil,Date.now()+900);});
+      vid.addEventListener('error',function(){el.classList.remove('video-on');armSkip();holdUntil=Math.min(holdUntil,Date.now()+900);});
       vid.preload='auto';vid.src=vidUrl;vid.load();
       /* Never trap, never stutter-start: if it cannot fully buffer
          in 6s, start only from a healthy readyState, else logo-only. */
-      setTimeout(function(){if(!started&&!done){if(vid.readyState>=3)start();else holdUntil=Math.min(holdUntil,Date.now()+600);}},6000);
+      setTimeout(function(){if(!started&&!done){if(vid.readyState>=3)start();else{armSkip();holdUntil=Math.min(holdUntil,Date.now()+600);}}},6000);
     })();
-  }).catch(function(){holdUntil=Math.min(holdUntil,Date.now()+900);});
+  }).catch(function(){armSkip();holdUntil=Math.min(holdUntil,Date.now()+900);});
 }
 (function splashTimer(){if(done)return;var left=holdUntil-Date.now();if(left<=0){finish();return;}setTimeout(splashTimer,Math.min(left,left<1200?40:250));})();
 setTimeout(finish,23000);})();</script>
@@ -610,7 +647,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
 <script>(function(){var c=document.getElementById('xtrixGateRain');if(!c)return;var g=c.getContext('2d');
 function size(){c.width=innerWidth;c.height=innerHeight;}size();addEventListener('resize',size);
 var chars='アイウエオカキクケコサシスセソ0123456789XTRIX';var drops=[];
-function frame(){if(!document.body.contains(c))return;
+function frame(){if(!document.body.contains(c))return;if(document.getElementById('companySplash')){setTimeout(frame,250);return;} /* v330: no full-screen rain competing with intro video decode */
 g.fillStyle='rgba(1,6,4,.08)';g.fillRect(0,0,c.width,c.height);
 g.fillStyle='#46ff7a';g.font='16px monospace';
 var cols=Math.floor(c.width/18);
