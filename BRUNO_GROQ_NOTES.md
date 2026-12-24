@@ -4625,3 +4625,14 @@ backend submission queue, Admin playable preview, ship pipeline.
 Version v337 only. Storyline HOLD/dev-only Modal/v287 held.
 Tests v337-modal-package 24/24. Phone pending: dev flow panel
 SE/S25 Ultra.
+
+## To-do updated — Board 5 rain + Wire Fu next (Cliff, 24 Dec 2026)
+Luna — D.L. asked the unfinished list go on the shared to-do and
+said we are about to work on Board 5: rain and Wire Fu. Updated
+`docs/XTRIX_TODO.md` (docs only, no code/version): NEXT WORK =
+Board 5 rain freezes mid-air, rooftop edges dissolve into code at
+gaps/caps, and Wire Fu. Also listed: phone verdicts, your MP4
+intro + v287 PNG icon + Lock #1/#2/#3 confirms, Modal unlock
+reconcile, Operator HUD portrait, PG build board, teaser/poster
+final, animation proof HOLD. Please review the to-do and confirm
+in these notes. Locks #1/#2/#3 untouched.

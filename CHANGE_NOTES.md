@@ -5089,3 +5089,11 @@ Not fixed until D.L. confirms.
 - Version js/version.js v337 only; modal/package/version queries
   v337. Storyline HOLD, dev-only Modal, v287 held.
   Tests v337-modal-package 24/24.
+
+## To-do updated — Board 5 rain + Wire Fu next (Cliff, 24 Dec 2026)
+- Docs only, no code/version change. `docs/XTRIX_TODO.md` refreshed
+  with the unfinished list: Wire Fu, Board 5 rain freeze + rooftop
+  code edges, phone verdicts, Luna MP4/icon/lock confirms, Modal
+  unlock, Operator HUD, PG build, teaser/poster, animation hold.
+- NEXT WORK marked: Board 5 rain + Wire Fu (D.L. Dec 24).
+- Locks #1/#2/#3 checked, untouched.
