@@ -7,7 +7,7 @@ var ASSETS=[
   'css/main.css','css/board2.css','css/board3.css','css/graphics.css',
   'js/version.js','levels/level1.js','levels/level2.js','levels/level3.js','levels/level4.js',
   'js/save.js','js/capabilities.js','js/capability-hud.js','js/firebase-config.js','js/freed.js','js/devtools.js','js/kling-frames.js','js/wire-fu-art.js','js/runner-art.js','js/characters.js','js/runner-sprites.js','js/agent-sprites.js','js/motion-sprites.js','js/op-voice.js','js/operator-hud.js','js/modal.js','js/phone.js','js/operator-live.js','js/ship.js','js/overlay.js','js/runner-engine.js','js/move-controller.js','js/elevator-art.js','js/game.js','js/controls.js','js/gamepad.js','js/pause.js','js/levelselect.js','js/intro.js','js/comic.js','js/comic-art.js','js/prop-sprites.js','js/npc-sprites.js','js/cycle-sprites.js','js/main.js','js/board2-live.js','js/capability-art.js','js/board2-illusion.js','js/board2.js','js/board2-art.js','js/board3-grates.js','js/board3-door.js','js/board3.js','js/runner-anim.js','js/story.js','js/story-art.js','js/board5.js','js/board3-art.js','js/music.js','js/settings-sfx.js','js/button-map.js','js/graphics-fx.js',
-  'assets/icon.svg','assets/xtrix-logo.svg','assets/company-logo.svg','assets/icon-192.svg','assets/icon-512.svg','assets/apple-touch-icon.svg','assets/ship-bridge.svg','assets/operator-chair.svg','assets/cybermatrix.mp3.b64'
+  'assets/icon.svg','assets/xtrix-logo.svg','assets/company-logo.svg','assets/icon-192.svg','assets/icon-512.svg','assets/apple-touch-icon.svg','assets/ship-bridge.svg','assets/operator-chair.svg','assets/cybermatrix.mp3.b64','assets/informatius-intro.mp4.b64'
 ];
 self.addEventListener('install',function(e){
   /* v200: precache bypassing HTTP cache, so a new SW never installs

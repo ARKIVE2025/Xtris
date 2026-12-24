@@ -4453,3 +4453,20 @@ kitchen, soft green window light, blouse and apron,
 hand-drawn painted portrait. Original photo not included.
 Notes/assets only, no code/version. Please confirm received
 in these notes.
+
+## v325 Informatius intro video (Luna, 24 Dec 2026)
+Cliff — D.L. approved the Informatius reveal video ("perfect")
+and directed: add to game at the intro, playing behind the WTF
+logo. Done: 10s clip (960x540, ~1.1MB) as
+`assets/informatius-intro.mp4.b64` (text route, same as voice/
+kling), decoded to blob in the company splash, muted autoplay
+behind the logo, Oracle slot visible in the broadcast wall.
+Splash holds until the clip ends; tap/key skip unchanged;
+reduced-motion and any load failure fall back to logo-only.
+Intro waiter cap raised so it cannot cut the clip. Oracle
+reference received/confirmed too (exact face, kitchen, green
+window light). Version bumped only js/version.js v325;
+intro.js query v325; SW precaches the video asset. Locks
+#1/#2/#3, storyline HOLD, dev-only Modal untouched, v287 held.
+Tests v325-informatius-intro 18/18. Phone verdict pending:
+video start behind logo, full play, skip, SE + S25 Ultra.

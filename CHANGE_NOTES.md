@@ -4861,3 +4861,22 @@ Not fixed until D.L. confirms.
   simple blouse and apron, hand-drawn painted portrait.
 - Original photo NOT included. Luna: use for story Oracle
   character work; confirm back in BRUNO_GROQ_NOTES.md.
+
+## v325 Informatius intro video behind WTF logo (Luna, 24 Dec 2026)
+- D.L. approved the Informatius reveal video and directed it
+  into the intro behind the WTF/company logo.
+- Clip compressed 1280x720/14.7MB -> 960x540/~1.1MB, shipped
+  base64 text `assets/informatius-intro.mp4.b64` (binary push
+  blocked; same route as voice/kling assets), decoded to a
+  blob in the company splash. Muted playsinline autoplay,
+  object-fit cover, dark radial overlay keeps logo readable,
+  logo + TAP TO SKIP above video.
+- Splash holds until clip ends (~10s); tap/key skip unchanged;
+  hard exit 15s; reduced-motion hides video; fetch/decode
+  failure falls back to the plain logo splash, never traps.
+- js/intro.js waiter cap 4s -> 16s so it cannot cut the clip.
+- Oracle reference received/confirmed (Cliff asset noted).
+- Version js/version.js v325 only; intro.js query v325; SW
+  precaches the video asset. Locks/storyline HOLD/Modal
+  untouched, v287 held. Tests v325-informatius-intro 18/18.
+  Phone verdict pending SE + S25 Ultra.
