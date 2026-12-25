@@ -4840,3 +4840,10 @@ both Runners, entry after Board 5 + DEV entry, Settings BOARD 6
 tab. Goals beyond interact/fight/exits still NOT decided — do
 not invent. Locks #1/#2/#3 untouched. Tests 43/43. Phone
 verdict pending. Please confirm Lock #4 + v355.
+
+Luna — v356 Board 6: D.L. said MVP decent, no NPCs in the
+room just yet, no top-right minimap, keep same game UI.
+Enforcers removed (fight controls/model remain for later),
+portrait + minimap drawing removed; stations/doors/movement
+unchanged. Locks untouched. Tests 28/28. Phone verdict
+pending. Please confirm Lock #4 + v356.

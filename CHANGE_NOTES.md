@@ -5477,3 +5477,16 @@ precaches board6. Tests v355-board6-first-room 43/43. Phone
 pending: Board 6 button after Board 5, room reads like concept,
 joystick directions feel right, all 5 stations USE, 3 doors
 locked prompt, combo fight both Runners.
+
+## v356 Board 6 no NPCs / no minimap (Cliff, 25 Dec 2026)
+D.L. on v355 MVP: decent, no NPCs in the room just yet, no
+top-right minimap, keep the same UI for the game. Removed the
+two enforcers (foes list empty; fight model/buttons/prompt kept
+for later) and the portrait + minimap drawing; title/EXIT,
+message, prompt, joystick, USE/TAP/KICK/GRAB/BLOCK remain.
+Five circled stations, three locked doors and isometric
+movement unchanged. Locks #1/#2/#3/#4 untouched, other boards
+untouched, v287 held. Version v356; board6 query v356. Tests
+v356-board6-no-npcs-minimap 28/28. Phone pending: Board 6 room
+empty of NPCs, no minimap top-right, stations/doors/buttons
+work both Runners.

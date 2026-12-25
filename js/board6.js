@@ -1,11 +1,14 @@
-/* BOARD 6 — FIRST ROOM (v355, D.L. Dec 25 2026).
+/* BOARD 6 — FIRST ROOM (v356, D.L. Dec 25 2026).
    Lock #4: isometric top-down 2.5D builder room, from D.L.'s
    concept image (clean + circled/X markup). First room only:
    exits north / far right / bottom right are real doors, but the
    next rooms are NOT created yet, so they read locked — no fake
-   rooms. Every circled station is interactive. Fight controls are
-   the v348 combo base adapted to isometric movement: direction
-   aims, TAP TAP TAP, TAP TAP KICK finisher, BLOCK/GRAB counter.
+   rooms. Every circled station is interactive. No NPCs/enforcers
+   in the room yet and no top-right minimap (D.L. Dec 25) — same
+   game UI as the rest (title/EXIT, message, prompt, joystick,
+   buttons). Fight controls remain for later: the v348 combo base
+   adapted to isometric movement: direction aims, TAP TAP TAP,
+   TAP TAP KICK finisher, BLOCK/GRAB counter.
    Goals beyond interact / fight / exits are NOT decided (Lock #4)
    and are not invented here. */
 "use strict";
@@ -79,7 +82,7 @@
     return {runner:runnerId==='runnerF'?'runnerF':'runnerM',
       player:Object.assign(newFighter(6,4.6,100),{combo:0,comboT:0,
         blocking:false,attackT:0,attackKind:null,catchT:0}),
-      foes:[newFighter(3.4,3.2,60),newFighter(9.2,3.4,60)],
+      foes:[], /* no NPCs/enforcers yet (D.L. Dec 25); fight model kept for later */
       checked:{},message:'BOARD 6 — FIRST ROOM. Check the stations. Watch the doors.',
       prompt:'',over:false,won:false,time:0};}
   function aimDir(S,move){
@@ -473,7 +476,7 @@
         if(f.down){c.fillStyle='#ff5470';c.font='700 12px Rajdhani,sans-serif';
           c.textAlign='center';c.fillText('DOWN',q.x,q.y-s*1.35);}
         /* hp / structure */
-        if(!f.down){
+        if(!f.down&&!isPlayer){
           c.fillStyle='rgba(0,0,0,.6)';
           c.fillRect(q.x-s*0.3,q.y-s*1.42,s*0.6,5);
           c.fillStyle=isPlayer?'#46ff7a':'#ff5470';
@@ -486,28 +489,6 @@
       actors.push({f:S.player,p:true});
       actors.sort(function(a,b){return (a.f.x+a.f.y)-(b.f.x+b.f.y);});
       actors.forEach(function(a){figure(a.f,a.p);});
-      /* portrait + minimap, like D.L.'s concept */
-      c.beginPath();c.arc(52,104,34,0,Math.PI*2);
-      c.fillStyle='rgba(2,20,10,.85)';c.fill();
-      c.strokeStyle=S.runner==='runnerF'?'#37e0ff':'#46ff7a';c.lineWidth=2;c.stroke();
-      c.fillStyle=S.runner==='runnerF'?'#c98e64':'#e0ac82';
-      c.beginPath();c.arc(52,98,15,0,Math.PI*2);c.fill();
-      c.fillStyle='#090909';c.beginPath();c.arc(52,92,15,Math.PI,Math.PI*2);c.fill();
-      c.fillStyle='rgba(0,0,0,.6)';c.fillRect(92,92,120,12);
-      c.fillStyle='#46ff7a';
-      c.fillRect(92,92,120*clamp(S.player.hp/100,0,1),12);
-      c.strokeStyle='rgba(70,255,122,.7)';c.strokeRect(92,92,120,12);
-      var mw=118,mh=82,mx=W-mw-14,my=52;
-      c.fillStyle='rgba(2,20,10,.82)';c.fillRect(mx,my,mw,mh);
-      c.strokeStyle='rgba(70,255,122,.7)';c.strokeRect(mx,my,mw,mh);
-      function dot(gx,gy,col,r){c.beginPath();
-        c.arc(mx+gx/ROOM.w*mw,my+gy/ROOM.h*mh,r,0,Math.PI*2);
-        c.fillStyle=col;c.fill();}
-      STATIONS.forEach(function(st){
-        dot(st.x,st.y,S.checked[st.id]?'#46ff7a':'#ffb340',3);});
-      DOORS.forEach(function(dr){dot(dr.x,dr.y,'#37e0ff',3.5);});
-      S.foes.forEach(function(f){if(!f.down)dot(f.x,f.y,'#ff5470',3.5);});
-      dot(S.player.x,S.player.y,'#ffffff',4);
     }
     function frame(now){
       if(closed)return;
