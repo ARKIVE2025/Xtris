@@ -87,15 +87,15 @@ T('trap is the full 4.5s, no touch in there',
   brief.includes('feedback loop 4.5s')&&brief.includes('cannot touch you in there')&&eng.includes('trapTime:4.5'));
 T('no locked THROW copy anywhere',!/THROW LOCKED|throwLocked|FLOOR 1 · LOCKED|unlocks at level 2/.test(game+phone+html));
 T('capture as coded, no dead decoy penalty claimed',
-  brief.includes('Trace 85, +30s')&&brief.includes('Floor 14 resets')&&
-  !/decoy gone|dive is over/.test(brief)&&eng.includes('caughtClock:30')&&eng.includes('caughtTrace:85')&&!game.includes('carryThrows')&&brief.includes('floor grates can hide you'));
+  brief.includes('Trace 40, +30s')&&brief.includes('Floor 14 resets')&&
+  !/decoy gone|dive is over/.test(brief)&&eng.includes('caughtClock:30')&&eng.includes('caughtTrace:40')&&!game.includes('carryThrows')&&brief.includes('floor grates can hide you'));
 T('escape vs ringing phone',brief.includes('Trace capped at 60')&&
   brief.includes('ringing lobby phone is the only real exit')&&
   brief.includes('glitching or transformed')&&game.includes('trace=Math.min(trace,60)'));
 T('hide, code, trace, hold, objective numbers',
   brief.includes('4s+, Trace −35')&&brief.includes('Trace +1.5/s')&&
   brief.includes('never marked')&&brief.includes('hold SEARCH / HACK')&&
-  brief.includes('hack 3 terminals')&&brief.includes('At 100% you are FOUND')&&
+  brief.includes('hack 4 terminals')&&brief.includes('At 100% you are FOUND')&&
   eng.includes('hideBypassMin:4.0')&&eng.includes('traceCode:1.5'));
 T('no host or item locations leaked',!/objIdx|pickHost|roomName|spots\[/.test(phone+brief));
 T('title tutorial no longer contradicts it',

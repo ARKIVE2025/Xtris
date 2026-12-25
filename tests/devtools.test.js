@@ -473,8 +473,8 @@ T('elevator ride: Office to Security, Trace breather, no terminal, no unlock',
   !g.sb.transition&&g.sb.LV.id===2&&g.sb.trace>=65&&g.sb.trace<70&&
   g.flags.terminal===0&&eq(g.sb.JackSave.data().unlocked,[1])&&g.unchanged());
 D.setTraceValue(10);B1.openFloor(2);B1.ride('caught');g.step(30);
-T('caught ride: back one floor at Trace 85',
-  !g.sb.transition&&g.sb.LV.id===1&&g.sb.trace>=85&&g.sb.trace<90&&g.unchanged());
+T('caught ride: back one floor at Trace 40',
+  !g.sb.transition&&g.sb.LV.id===1&&g.sb.trace>=40&&g.sb.trace<45&&g.unchanged());
 D.setTraceValue(80);B1.openFloor(2);B1.ride('escape');g.step(30);
 T('escape phone ride: back one floor, Trace capped 60',
   !g.sb.transition&&g.sb.LV.id===1&&g.sb.trace>=60&&g.sb.trace<65&&g.unchanged());

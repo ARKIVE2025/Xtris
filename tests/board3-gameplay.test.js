@@ -225,8 +225,8 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
  T('grab freeze holds ~1.7s',g.run().floor.id===2);
  let n=0;while(g.run().floor.id===2&&n++<60)g.step(1);
  const r2=g.run();
- T('caught: back a floor, Trace 85, +30s real, decoys full, host far',
-   r2.floor.id===1&&r2.trace===85&&r2.clock>=41.5&&r2.clock<43&&
+ T('caught: back a floor, Trace 40, +30s real, decoys full, host far',
+   r2.floor.id===1&&r2.trace===40&&r2.clock>=41.5&&r2.clock<43&&
    r2.decoys===2&&r2.agents.every(a=>Math.abs(a.x-r2.x)>520)&&r2.caught===1);}
 {const g=game([],1),r=g.run();r.x=1000;r.terms[0].hacked=true;r.decoy={x:500,age:0};
  agent(g,1020,{dir:-1,state:'chase',transformed:true,lastSeen:1000});
@@ -234,7 +234,7 @@ function agent(g,x,opts){const r=g.run(),a=r.agent;
  const r2=g.run();
  T('Floor 1 capture fully reloads the floor',
    r2!==r&&r2.floor.id===1&&r2.x===120&&!r2.terms[0].hacked&&
-   !r2.decoy&&r2.trace===85);}
+   !r2.decoy&&r2.trace===40);}
 
 /* --- switchboard: wrong-jack lock/generation, Trace persists --- */
 function board(g){

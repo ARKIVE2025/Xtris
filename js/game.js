@@ -422,7 +422,7 @@
       if(kind==='elevator'){codeVision.charge=100;phone('upload');phone(LV.objective==='escape'?'lobby':'floor');}
       else phone('escape');
       if(upgraded){phone('throwUpgrade',true);flash('THROW+ — TRAP UNLOCKED','var(--green)');paintThrowBtn();}
-      else flash(kind==='elevator'?LV.name.toUpperCase():kind==='caught'?'CAUGHT — BACK UP · TRACE 85':'BACK UP — '+LV.short,kind==='caught'?'var(--red)':'var(--green)');
+      else flash(kind==='elevator'?LV.name.toUpperCase():kind==='caught'?'CAUGHT — BACK UP · TRACE 40':'BACK UP — '+LV.short,kind==='caught'?'var(--red)':'var(--green)');
       setObjectiveText();
     }
   }
@@ -433,7 +433,7 @@
       if(caughtT>E.RULES.caughtFreeze){
         /* Capture costs MORE than reaching the escape phone (D.L.):
            phone = back one floor, Trace capped 60. Caught = back one
-           floor (floor 1 resets), Trace 85, +30s on the clock.
+           floor (floor 1 resets), Trace 40, +30s on the clock.
            Decoys restore full with the floor (D.L., Dec 14). Letting him take you is never the cheap exit. */
         caughtT=-1;dead=false;elapsed+=E.RULES.caughtClock;
         beginTransition('caught',Math.max(1,LV.id-1));

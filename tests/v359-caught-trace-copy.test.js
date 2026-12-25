@@ -1,0 +1,12 @@
+const fs=require('fs');let pass=0,fail=0;
+const ok=(c,m)=>{c?pass++:(fail++,console.log('FAIL',m))};
+const read=p=>fs.readFileSync(p,'utf8');
+const idx=read('index.html'),game=read('js/game.js'),b3=read('js/board3.js'),eng=read('js/runner-engine.js'),ver=read('js/version.js');
+ok(eng.includes('caughtTrace:40'),'engine caughtTrace 40');
+ok(!/Trace 85|TRACE 85/.test(idx+game+b3),'no stale Trace 85 player copy');
+ok((idx.match(/Trace 40/g)||[]).length>=3,'howto Trace 40 everywhere');
+ok(game.includes('TRACE 40')&&b3.includes('Trace 40'),'caught messages Trace 40');
+ok(ver.includes("'v359'"),'version v359');
+ok(idx.includes('js/game.js?v=359')&&idx.includes('js/board3.js?v=359')&&idx.includes('js/version.js?v=359'),'changed queries v359');
+console.log(`v359-caught-trace-copy ${pass}/${pass+fail}`);
+process.exit(fail?1:0);

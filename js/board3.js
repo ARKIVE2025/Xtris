@@ -488,14 +488,14 @@
       run.caughtT+=dt;
       if(run.caughtT>E.RULES.caughtFreeze){
         /* Same effect as Level 1 (D.L.): back a floor (Floor 1 fully
-           reloads), Trace 85, +30s on the clock, decoys full with the floor.
+           reloads), Trace 40, +30s on the clock, decoys full with the floor.
            No cooldown hack: the new host spawns >520px away and the
            transform itself is the grace, as on Board 1. */
         var prev=FLOORS[f.id-2];
         door(prev||f,{trace:E.RULES.caughtTrace,clock:run.clock+E.RULES.caughtClock,caught:run.caught+1,
           codeCharge:run.codeCharge,
-          msg:prev?'CAUGHT — back a floor. Trace 85, +30s.':
-                   'CAUGHT — floor reset. Trace 85, +30s.'});
+          msg:prev?'CAUGHT — back a floor. Trace 40, +30s.':
+                   'CAUGHT — floor reset. Trace 40, +30s.'});
         return false;
       }
       return true; /* frozen in his hand */

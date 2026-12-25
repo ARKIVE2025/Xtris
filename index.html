@@ -134,7 +134,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=354"></script>
+<script defer src="js/version.js?v=359"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=347"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -166,7 +166,7 @@
 <script defer src="js/elevator-art.js?v=220"></script>
 <script defer src="js/kling-frames.js?v=324"></script>
 <script defer src="js/move-controller.js?v=220"></script>
-<script defer src="js/game.js?v=353"></script>
+<script defer src="js/game.js?v=359"></script>
 <script defer src="js/controls.js?v=351"></script>
 <script defer src="js/gamepad.js?v=352"></script>
 <script defer src="js/pause.js"></script>
@@ -182,7 +182,7 @@
 <script defer src="js/runner-anim.js?v=220"></script>
 <script defer src="js/board3-grates.js?v=220"></script>
 <script defer src="js/board3-door.js?v=220"></script>
-<script defer src="js/board3.js?v=354"></script>
+<script defer src="js/board3.js?v=359"></script>
 <script defer src="js/story-art.js?v=220"></script>
 <script defer src="js/story.js?v=259"></script>
 <script defer src="js/board5-art.js?v=220"></script>
@@ -457,7 +457,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
       <article class="howto-card"><span>CODE</span><h3>See the system</h3><p><b>CODE</b> shows people, cameras and phones as code for about 4 seconds. The hidden host burns bright — but Trace rises, and the item is never marked.</p><small>Key: C · recharges over time</small></article>
       <article class="howto-card"><span>!</span><h3>Trust nobody</h3><p>One worker is the Agent’s host. He mostly sees where he is facing. <b>HIDE</b> behind a door — make it there and he has to walk past you. <b>THROW</b> the trace scrambler from level 1 — 2 per floor; it cuts your Trace and breaks his lock onto a false signal. Complete Board 1 and the Chair lets you choose one capability — the overclocked scrambler, or point-blank scrambling.</p><small>Keys: ↓/S = hide · F = throw</small></article>
       <article class="howto-card"><span>☎</span><h3>Phones</h3><p>When the Agent is on you, the escape phone at the far left sends you back up a floor. The ringing lobby phone is the only real exit.</p><small>Operator messages don’t pause play — tap to dismiss</small></article>
-      <article class="howto-card danger"><span>✕</span><h3>Don’t get touched</h3><p>Caught costs: back up a floor (Floor 14 resets), Trace 85, +30s on the clock. The escape phone is cheaper.</p><small>Keys: Esc/P = pause · R = retry</small></article>
+      <article class="howto-card danger"><span>✕</span><h3>Don’t get touched</h3><p>Caught costs: back up a floor (Floor 14 resets), Trace 40, +30s on the clock. The escape phone is cheaper.</p><small>Keys: Esc/P = pause · R = retry</small></article>
     </div>
     <button type="button" class="jackin howto-play" data-jackin>▶ PLAY — JACK IN</button>
   </section>
@@ -540,7 +540,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
           <li>Workers are everywhere — one of them can glitch and become the Agent</li>
           <li>He mostly sees where he is facing. Hide to break the chase; THROW is the trace scrambler on level 1 — it cuts Trace and breaks his lock; completing Board 1 earns one chosen capability in the Chair</li>
           <li>Each floor has an escape phone: reach it before he touches you and you go back up a floor</li>
-          <li>Caught: back up a floor, Trace 85, +30s — the escape phone is cheaper</li>
+          <li>Caught: back up a floor, Trace 40, +30s — the escape phone is cheaper</li>
           <li>The ringing phone at the end of the lobby is the only real way out</li>
         </ul>
         <button type="button" class="jackin" data-jackin>Jack in</button>
@@ -633,7 +633,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
             <article><h3>THROW → THROW+</h3><p><b>Level 1: trace scrambler</b> — a technical weapon, 2 a floor, thrown the way you face. On landing it broadcasts a false signal: <b>Trace −18, his lock breaks</b>, and for 3.5s your Trace cannot rise. Too close (under 150px, him on you) only a weak partial scramble. <b>Complete Board 1 and choose one capability in the Chair:</b> THROW+ overclocks it — Trace −28, 4.5s scramble, contact locks him in a feedback loop 4.5s — he cannot touch you in there — still needs 150px — or POINT-BLANK, full-strength scrambling at any distance, no feedback loop. The other waits after Board 3. On fighting boards it jams enforcer targeting and builds their structure.</p><small>F</small></article>
             <article><h3>TRACE</h3><p>Rises with time, searching, sprinting, cameras and CODE. At 100% you are FOUND. Hide and terminals cut it.</p></article>
             <article><h3>PHONES</h3><p>The far-left escape phone works once he is glitching or transformed: back up a floor, Trace capped at 60. The ringing lobby phone is the only real exit.</p></article>
-            <article class="danger"><h3>CAUGHT</h3><p>Not the end, but it costs: back up a floor (Floor 14 resets), Trace 85, +30s on the clock. The escape phone is cheaper.</p><small>Esc/P = pause · R = retry</small></article>
+            <article class="danger"><h3>CAUGHT</h3><p>Not the end, but it costs: back up a floor (Floor 14 resets), Trace 40, +30s on the clock. The escape phone is cheaper.</p><small>Esc/P = pause · R = retry</small></article>
           </div>
           <button class="btn primary" id="howtoClose" type="button">▶ BACK TO THE FLOOR</button>
         </div>

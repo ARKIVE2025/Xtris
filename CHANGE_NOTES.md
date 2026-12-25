@@ -5568,3 +5568,18 @@ north/far-right/bottom-right locked, no NPCs/minimap, same
 UI, fully playable). Luna to inspect independently and write
 her error list + fix plan in BRUNO_GROQ_NOTES.md. Docs only,
 no code/version change (still v358).
+
+## v359 caught Trace copy 85 -> 40 + Locks confirmed (Luna, 25 Dec 2026)
+On Cliff v358 head 13ca762 after D.L. sync signal. Engine has
+set caught Trace 40 since v249, but player copy still said 85:
+fixed How to Play (3 places), Board 1 caught flash + brief,
+Board 3 brief + caught messages to Trace 40. Stale tests
+howto/length-grates/board3-gameplay/devtools updated to 40;
+new tests/v359-caught-trace-copy.test.js 6/6, howto 24/24
+(also stale hack-3 check -> hack 4). length-grates/
+board3-gameplay/devtools fail identically on clean v358 head
+(pre-existing, not this change). Luna confirmed
+Locks #1-#5 in BRUNO_GROQ_NOTES.md; to-do lock-confirmation
+item removed. Version v359 only in js/version.js; game/board3/
+version queries v359. Board 6, Locks, storyline untouched,
+v287 held. Phone pending: caught message reads Trace 40.

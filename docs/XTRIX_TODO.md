@@ -101,7 +101,6 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 - [ ] Luna: real MP4 intro video (native streaming) per
   `docs/V331_INTRO_MP4_LUNA_HANDOFF.md`, confirm back in notes
 - [ ] Luna: v287 real-PNG icon push + home-screen check
-- [ ] Luna: Lock #1/#2/#3/#4/#5 confirmations in `BRUNO_GROQ_NOTES.md`
 - [ ] Board 5 sprite sheet send to Luna — approval needed
 
 ## Unfinished — build / reconcile

@@ -291,8 +291,8 @@ T('120x30 at the feet, code-drawn fallback, mirrored tiles kept',
  agent(g,1020,{dir:-1,state:'chase',transformed:true,lastSeen:1000});
  g.step(1);let n=0;while(g.run().floor.id===2&&n++<80)g.step(1);
  const r3=g.run();
- T('B3 capture: back a floor, Trace 85, +30s, decoys full, host far',
-   r3.floor.id===1&&r3.trace===85&&r3.clock>=41.5&&r3.decoys===2&&
+ T('B3 capture: back a floor, Trace 40, +30s, decoys full, host far',
+   r3.floor.id===1&&r3.trace===40&&r3.clock>=41.5&&r3.decoys===2&&
    Math.abs(r3.agent.x-r3.x)>520);}
 [1,2,3,4].forEach(i=>{
   const g=game([1,2,3].slice(0,i-1),i),r=g.run();
@@ -312,7 +312,7 @@ T('Board 3 capture carries no decoy penalty; fresh doors default full',
   b3src.includes('carry.decoys!=null?carry.decoys:E.RULES.decoysPerFloor')&&
   b3src.includes('decoys:run.decoys')&&              /* switchboard snap only */
   b3src.includes('door(next)')&&b3src.includes('door(f);'));
-T('capture price kept',E.RULES.caughtTrace===85&&E.RULES.caughtClock===30);
+T('capture price kept',E.RULES.caughtTrace===40&&E.RULES.caughtClock===30);
 
 /* --- v92-v95 rules untouched --- */
 T('speeds/gates/timings unchanged',

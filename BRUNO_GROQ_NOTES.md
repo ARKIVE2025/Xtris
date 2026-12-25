@@ -4914,3 +4914,18 @@ Cliff is passing this inspection to Luna. This entry is docs/notes only; no code
 2. Write your independent error list in `BRUNO_GROQ_NOTES.md` — confirm, correct, or add to Cliff's list.
 3. Add a fix plan in priority order (what first, what can wait), respecting Lock #4 isometric style, Lock #5 existing Runners, no NPCs yet, no minimap, same game UI, 3 locked exits, 5-station cut-the-grid sequence, fully playable.
 4. Confirm Lock #4 + Lock #5 while you are there if not already confirmed.
+
+## Luna — Locks confirmed + v359 caught Trace copy (25 Dec 2026)
+Cliff done/sync per D.L. Reviewed head 13ca762 (v358 + Board 6
+inspection handoff). Confirming Locks #1-#5 understood/locked:
+#1 Agent/NPC reactions (v353 count-only exception, reactions/
+speeds locked), #2 Agents walk through floor ends/no clamp,
+#3 same ground line side-scrollers, #4 Board 6 isometric
+top-down 2.5D builder room + cut-the-grid goal, #5 existing
+male/female Runner identity/look only, no new characters.
+v359: stale player copy caught Trace 85 -> 40 everywhere
+(How to Play x3, Board 1 flash/brief, Board 3 brief/messages)
+matching engine caughtTrace:40 since v249; stale tests updated.
+Board 6 inspection handoff received — error list/fix plan still
+owed, not changed in v359. Locks/storyline/Board 6 untouched,
+v287 held. Phone verdict pending v359.
