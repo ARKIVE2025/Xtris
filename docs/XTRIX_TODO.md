@@ -1,7 +1,7 @@
 # XTRIX To-Do — Dec 24, 2026
 
 Shared Cliff + Luna list. Check `docs/LOCK_LIST.md` before every change.
-Locks #1/#2/#3/#4 cannot change unless D.L. specifically demands that item.
+Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
@@ -90,7 +90,7 @@ Locks #1/#2/#3/#4 cannot change unless D.L. specifically demands that item.
 - [ ] Luna: real MP4 intro video (native streaming) per
   `docs/V331_INTRO_MP4_LUNA_HANDOFF.md`, confirm back in notes
 - [ ] Luna: v287 real-PNG icon push + home-screen check
-- [ ] Luna: Lock #1/#2/#3/#4 confirmations in `BRUNO_GROQ_NOTES.md`
+- [ ] Luna: Lock #1/#2/#3/#4/#5 confirmations in `BRUNO_GROQ_NOTES.md`
 - [ ] Board 5 sprite sheet send to Luna — approval needed
 
 ## Unfinished — build / reconcile
@@ -120,6 +120,10 @@ Locks #1/#2/#3/#4 cannot change unless D.L. specifically demands that item.
   rooms created, fight controls remain for later, no NPCs yet.
   Board 6 goals/objective/timer/parts/story and next rooms NOT
   decided — do not invent, D.L. decides
+- [ ] Lock #5 existing Runners (D.L. Dec 25): male/female
+  identity/look locked, no new characters/faces in sprites or
+  boards; isometric versions must match existing Runners.
+  Generated new-character sheets REJECTED, do not integrate
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so
 
 ## Done

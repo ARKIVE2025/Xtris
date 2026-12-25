@@ -4847,3 +4847,17 @@ Enforcers removed (fight controls/model remain for later),
 portrait + minimap drawing removed; stations/doors/movement
 unchanged. Locks untouched. Tests 28/28. Phone verdict
 pending. Please confirm Lock #4 + v356.
+
+
+Luna — Existing Runner characters LOCKED, Lock #5 (D.L.
+Dec 25, 2026, docs only on v356): D.L. rejected generated
+isometric Runner sheets — "These are new characters" / "Lock
+our existing characters as well." Existing male/female Runner
+identity/look only (male short hair/beard/black leather long
+coat/red lining/armored pants/boots; female curly ponytail,
+same coat/outfit; same painted style/proportions). No new
+characters/faces/hairstyles/outfits/substitute Runners in
+sprites/boards/portraits/marketing/generated art. Isometric
+versions must match existing Runners. New-character sheets
+REJECTED, do not integrate. Please confirm Lock #5 here.
+No code/version change.

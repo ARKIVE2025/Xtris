@@ -5490,3 +5490,19 @@ untouched, v287 held. Version v356; board6 query v356. Tests
 v356-board6-no-npcs-minimap 28/28. Phone pending: Board 6 room
 empty of NPCs, no minimap top-right, stations/doors/buttons
 work both Runners.
+
+## Existing Runner characters lock — Lock #5 (Cliff, 25 Dec 2026, docs only)
+D.L. on generated isometric Runner sprite sheets: "These are
+new characters" / "Lock our existing characters as well."
+Added Lock #5 to docs/LOCK_LIST.md: existing male/female
+Runner identity/look locked (male: short hair, beard, black
+leather long coat, red lining, armored pants/boots; female:
+curly ponytail, same coat/outfit; same painted
+style/proportions). No new characters/faces/hairstyles/
+outfits or substitute Runners in sprites, boards, portraits,
+marketing, or generated art. Isometric / Board 6 versions
+must match the existing two Runners — camera/pose/animation
+only. Generated new-character sheets REJECTED, not
+integrated. To-do updated. Docs only on v356, no code/version
+bump, Locks #1/#2/#3/#4 untouched. Luna: please confirm
+Lock #5 in BRUNO_GROQ_NOTES.md.

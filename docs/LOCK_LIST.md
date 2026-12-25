@@ -32,6 +32,8 @@ these things cannot be changed unless specifically demanded."
 | 3 | Same ground line on side-scrolling boards | Boards 1 + 3 + illusion + any future 2D side-scroller / horizontal-movement board (player can only go right or left) | v307, 2026-12-22 | D.L. Dec 22, 2026: NPCs are not walking on the same line as the player — add lock. On every side-scrolling board where the player can only go right or left, NPCs, secret hosts, and transformed Agents must walk the SAME ground line as the player, feet planted on the floor line. Lane/depth may read only as subtle scale (back lane 95%) and alpha (0.78) — lane depth can never raise, lower, or float feet off the player's ground line (no back-lane feet offset, no Agent laneY feet offset). Temporary Lock #1 scatter/separation depth sidestep (yOff) is the only brief exception and must settle back onto the ground line. Tests: `tests/v307-ground-line.test.js` 12/12 (player vs NPC both lanes vs Agent feet, Boards 1/3/illusion). | D.L. specifically demanding a change to the same-ground-line rule |
 | 4 | Board 6 visual style — isometric top-down builder room | Board 6 (future) | Design lock, 2026-12-25 (on v354; docs only, no version bump) | D.L. Dec 25, 2026, on the NASA CubeSat Builder screenshot: "Board 6 idea and style" / "I'm not sure if the goals yet but I do want this style. Lock it in." Board 6 is built in isometric top-down 2.5D builder-room style: the room seen from above at an angle, workstations/props laid out around a readable floor, character moving within the room between stations. Style reference only — no NASA/CubeSat assets, names, or content copied. GOALS NOT DECIDED: objective, win/lose, timer, parts, and story for Board 6 are not canon and must not be invented; they wait for D.L. This lock covers style/layout only. | D.L. specifically demanding a change to the Board 6 isometric builder-room style |
 
+| 5 | Existing Runner characters — identity + look | All boards, sprites, art, isometric versions | Design lock, 2026-12-25 (on v356; docs only, no version bump) | D.L. Dec 25, 2026, on generated sprite sheets: "These are new characters" / "Lock our existing characters as well." The existing male and female Runners are the only Runner identities: male coat Runner (short hair, beard, black leather long coat, red lining, armored pants/boots) and female coat Runner (curly ponytail, same coat/outfit), same painted style/proportions as already in the game. No new characters, faces, hairstyles, outfits, or substitute Runners in sprites, boards, portraits, marketing, or generated art. Isometric / Board 6 versions must be the same two people in the same look, only the camera/pose/animation changes. Generated sheets that invent new Runner faces/characters are rejected and must not be integrated. | D.L. specifically demanding a change to the existing Runner characters' identity or look |
+
 ## Dated exception — Trace-scaled Agent count (v353, 2026-12-25)
 
 D.L. specifically demanded: "Add Trace-scaled Agents" (after
@@ -59,3 +61,23 @@ but I do want this style. Lock it in."
 - Not decided, not canon, do not invent: Board 6 goals,
   objective, win/lose, timer, parts, story. D.L. decides.
 - Docs only on v354; no code, no version bump.
+
+## Lock #5 — Existing Runner characters (2026-12-25)
+
+D.L. reviewed generated isometric sprite sheets and said:
+"These are new characters" / "Lock our existing characters
+as well."
+
+- Locked: the existing male and female Runner identity/look
+  already in the game — male coat Runner (short hair, beard,
+  black leather long coat, red lining, armored pants/boots);
+  female coat Runner (curly ponytail, same coat/outfit); same
+  painted style/proportions.
+- No new characters/faces/hairstyles/outfits or substitute
+  Runners in any sprite, board, portrait, marketing, or
+  generated art.
+- Isometric / Board 6 versions must match the existing two
+  Runners; only camera angle, pose, and animation may change.
+- The Dec 25 generated new-character Runner sheets are
+  REJECTED — do not integrate them.
+- Docs only on v356; no code, no version bump.
