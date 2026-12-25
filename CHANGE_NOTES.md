@@ -5303,3 +5303,34 @@ redeploy still on to-do). Version v347 only; dev-fight
 queries v347. Tests v347-board5-no-wire-jump 53/53; v345
 42/44, only old version markers fail. Phone pending:
 Board 5 story + Level 2 normal jumps, no Wire Fu button.
+
+## v348 Simplified combo controls + Two-Way Directional Combat (Cliff, 24 Dec 2026)
+D.L.: phone fight controls still not simple; base them on the
+combo system, simple tap sequences direction+attack, readable
+combo prompts, two-way. Defined Two-Way Directional Combat:
+face left/right by movement/target, attacks hit facing side
+only (no hit behind), enemies both sides, quick turn /
+auto-face nearest threat (windup first), block + counter both
+directions incl grab counter (arm-catch from behind works;
+GRAB tell still unblockable, dash to avoid).
+- Combo base, every fight board (arena/Board 4/Board 5):
+  TAP TAP TAP, TAP TAP KICK launching finisher (buffered taps
+  keep the sequence), direction+TAP = tap 1 (palm/elbow route),
+  direction+KICK knee/sweep, direction chooses side, no
+  direction auto-faces nearest threat. Mid-sequence direction
+  aims, never breaks the combo.
+- Readable combo prompt pill over the diamond, always the next
+  tap: AIM + TAP TAP TAP / TAP > TAP > KICK FINISHER / KICK =
+  FINISHER / COUNTER: PUNCH KICK GRAB / TAKEDOWN / BLOCKING
+  BOTH SIDES.
+- Fewer, bigger buttons: TAP TO FIGHT shoulder pill removed
+  (AUTO in pause MODE), diamond 72px (arena 76, short/board4
+  62), BLOCK shoulder 52px. Diamond remap preserved
+  (data-fight-diamond + BUTTON MAP), movement/joystick
+  untouched, Locks #1/#2/#3 untouched, both Runners.
+- Version v348 only; dev-fight queries v348. Tests
+  v348-two-way-combo 50/50 (left/right punch/kick/grab, threat
+  auto-face, finisher, prompts, block+grab counter behind,
+  Board 4/5); v347 52/53 + v345 42/44, only old version
+  markers fail. Phone pending: combo prompt read, tap
+  sequences, block both sides, button size.

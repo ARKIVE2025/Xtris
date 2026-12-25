@@ -791,6 +791,14 @@
      kick only, back-kick stays removed). separateEnemies:
      personal space every grounded mode, not chase-only, so a
      kneeling/down enforcer never merges with a standing one. */
+  /* v348 Two-Way Directional Combat (D.L. defined): face
+     left/right by movement or target, attacks hit the facing
+     side only, enemies threaten from both sides, quick turn /
+     auto-face nearest threat, block + counter both directions.
+     autoFace answers the nearest THREAT (windup/attack first),
+     either side. faceSide: held direction chooses the side -
+     turn that way and take the nearest man on that side; no
+     man there = strike that way anyway, never behind. */
   function autoFace(S,range,lane){
     var p=S.player,best=null,bestD=1e9;
     S.enemies.forEach(function(e){
@@ -798,11 +806,42 @@
       if(!(vulnerable(e)||e.mode==='down'||e.mode==='broken'))return;
       var dx=e.x-p.x,dy=Math.abs(e.y-p.y);
       if(Math.abs(dx)>(range||150)||dy>(lane||46))return;
-      var d=Math.abs(dx)+dy*2;
+      var d=Math.abs(dx)+dy*2-
+        ((e.mode==='windup'||e.mode==='attack')?220:0);
       if(d<bestD){bestD=d;best=e;}
     });
     if(best&&Math.abs(best.x-p.x)>8)p.face=best.x>=p.x?1:-1;
     return best;
+  }
+  function faceSide(S,side,range,lane){
+    var p=S.player;side=side<0?-1:1;p.face=side;
+    var best=null,bestD=1e9;
+    S.enemies.forEach(function(e){
+      if(e.mode==='dead'||e.mode==='held')return;
+      if(!(vulnerable(e)||e.mode==='down'||e.mode==='broken'))return;
+      var dx=(e.x-p.x)*side,dy=Math.abs(e.y-p.y);
+      if(dx<-8||dx>(range||190)||dy>(lane||60))return;
+      var d=dx+dy*2-((e.mode==='windup'||e.mode==='attack')?220:0);
+      if(d<bestD){bestD=d;best=e;}
+    });
+    return best;
+  }
+  /* v348 combo prompt: one readable line, always the next tap.
+     Combo system is the base: TAP TAP TAP, TAP TAP KICK
+     finisher, direction + TAP/KICK routes, block counter. */
+  function comboPrompt(S){
+    var p=S.player;
+    if(!S||S.status!=='fighting')return '';
+    if(p.mode==='armCatch')return 'COUNTER: TAP PUNCH \u00b7 KICK \u00b7 GRAB';
+    if(p.wireFu&&p.wirePhase==='hang')
+      return '\u25c0\u25b6 SELECT \u00b7 KICK = DIVE';
+    if(S.flow&&brokenInReach(S))return 'TAKEDOWN! TAP GRAB';
+    var c=p.attack&&p.attack.combo?p.attack.combo:
+      (p.comboT>0?p.combo:0);
+    if(c>=2)return 'KICK = FINISHER \u00b7 TAP = LAUNCH';
+    if(c===1)return 'TAP \u25b8 TAP \u25b8 KICK FINISHER';
+    if(p.blocking)return 'BLOCKING BOTH SIDES \u00b7 TAP = COUNTER';
+    return '\u25c0\u25b6 AIM + TAP TAP TAP';
   }
   function separateEnemies(S){
     var list=S.enemies.filter(function(e){
@@ -1104,8 +1143,12 @@
       S.banner='GRAB — BLOCK WON\'T STOP IT. DASH TO AVOID';
       S.bannerT=1.1; /* falls through: unblockable */
     }else
-    /* BLOCK negates what you are facing; your back is still open */
-    if(p.blocking&&p.mode==='free'&&(fromX-p.x)*p.face>0){
+    /* v348 two-way block: holding BLOCK turns you to the
+       attacker, either side - block/parry/arm-catch/grab
+       counter all work left and right. GRAB tell above stays
+       unblockable. */
+    if(p.blocking&&p.mode==='free'){
+      if(Math.abs(fromX-p.x)>4)p.face=fromX>=p.x?1:-1;
       /* FLOW parry: a faced hit inside the tap window deflects -
          no damage, attacker staggers and their structure jumps,
          combo survives. Late/held block is a normal block, but
@@ -1564,7 +1607,7 @@
       else{m.name='heavyPunch';m.pose='punch3';m.dur=.50;m.hitAt=.20;
         m.hitEnd=.34;m.cancelAt=.50;m.dmg=17;m.range=106;
         m.knockback=300;m.heavy=true;m.stun=.65;}
-      S.flowStats.routes++;return arenaMove(m);
+      S.flowStats.routes++;return arenaOnly(S)?arenaMove(m):m;
     }
     if(name==='punch'&&opts.dir===1){m.name='palm';m.pose='punch1';
       m.dur=.36;m.hitAt=.11;m.hitEnd=.23;m.cancelAt=.27;m.dmg=10;
@@ -1583,7 +1626,16 @@
     else if(name==='kick'&&opts.dir===-1){m.name='sweep';
       m.pose='kick';m.dur=.46;m.hitAt=.14;m.hitEnd=.28;m.cancelAt=.46;
       m.dmg=12;m.range=104;m.knockdown=true;S.flowStats.routes++;}
-    return arenaMove(m);
+    return arenaOnly(S)?arenaMove(m):m;
+  }
+  /* v348 TAP TAP KICK finisher: launching kick ending the
+     simple tap sequence, every fight board. */
+  function comboKick(S){
+    var m={name:'kick',pose:'kick',combo:0,dur:.52,hitAt:.14,
+      hitEnd:.30,cancelAt:.52,dmg:16,range:118,lane:52,
+      knockback:340,knockdown:true,heavy:true,stun:.7,lunge:120,
+      launch:{vx:300,vz:430},sound:'kick'};
+    return arenaOnly(S)?arenaMove(m,'kick'):m;
   }
   function nearProp(S){return null;} /* v345 baton removed */
   function pickupWeapon(S){return false;}
@@ -1653,7 +1705,13 @@
     if(name==='decoy')return throwDecoy(S);
     if(name==='burst')return startBurst(S);
     if(name==='punch'||name==='kick'){
-      if((p.mode==='free'||p.mode==='air')&&!p.wireFu)autoFace(S,150,46);
+      /* v348 direction chooses side; no direction = auto-face
+         nearest threat. relDir: +1 toward facing (forward
+         route), -1 held away (turning route hits that side). */
+      var faceBefore=p.face,side=(opts&&(opts.side===-1||opts.side===1))?
+        opts.side:0,relDir=side?(side===faceBefore?1:-1):0;
+      if((p.mode==='free'||p.mode==='air')&&!p.wireFu){
+        if(side)faceSide(S,side,190,60);else autoFace(S,190,60);}
       if(p.mode==='air'){
         if(p.attack)return false;
         if(p.wireFu){
@@ -1674,8 +1732,12 @@
           if(arenaOnly(S)){p.bufferAction={name:name,opts:opts||{}};
             p.bufferT=ARENA_COMBAT.buffer;S.flowStats.buffered++;
             return true;}
+          /* v348 tap sequence buffers on every board:
+             TAP TAP TAP and TAP TAP KICK finisher */
           if(name==='punch'&&p.attack.combo&&p.attack.combo<3){
             p.buffer='punch';return true;}
+          if(name==='kick'&&p.attack.combo&&p.attack.combo>=1){
+            p.buffer='kick';return true;}
         }
         if(arenaOnly(S))return flowBanner(S,
           'TOO EARLY — TAP AS THE HIT LANDS TO BUFFER');
@@ -1714,9 +1776,22 @@
         p.combo=0;p.comboT=0;
         return startAttack(S,arenaOnly(S)?arenaMove(stomp,'stomp'):stomp);
       }
-      if(arenaOnly(S)&&(opts&&(opts.held||opts.dir||opts.lane))){
-        p.combo=0;p.comboT=0;
-        return startAttack(S,routeMove(S,name,opts));}
+      /* v348 TAP TAP KICK: kick inside the tap window is the
+         finisher, not a plain kick */
+      if(name==='kick'&&p.comboT>0&&p.combo>=2){
+        p.combo=0;p.comboT=0;return startAttack(S,comboKick(S));}
+      /* mid-sequence taps continue TAP TAP TAP - direction
+         aims the combo, it does not break it into a route */
+      if(opts&&(opts.held||opts.lane||relDir)&&
+         !(name==='punch'&&p.comboT>0&&p.combo>=1)){
+        var ro={held:!!opts.held,lane:opts.lane||0,
+          dir:opts.dir||relDir};
+        if(ro.held&&!arenaOnly(S))ro.held=false;
+        if(ro.dir||ro.lane||ro.held){p.combo=0;p.comboT=0;
+          var rm=routeMove(S,name,ro);
+          /* direction+TAP is tap 1 of the sequence */
+          if(name==='punch'&&!ro.held)rm.combo=1;
+          return startAttack(S,rm);}}
       if(name==='kick'){p.combo=0;p.comboT=0;
         return startAttack(S,arenaOnly(S)?arenaMove(KICK):KICK);}
       var n=p.comboT>0&&p.combo>=1&&p.combo<3?p.combo+1:1;
@@ -1745,10 +1820,12 @@
       if(p.mode==='holding')return throwHeld(S,(opts&&opts.dir));
       if(p.mode!=='free'||p.blocking)return false;
       var best=null,bestD=1e9;
+      var gSide=(opts&&(opts.side===-1||opts.side===1))?opts.side:0;
       S.enemies.forEach(function(e){
         if(e.kind==='agent')return; /* you do not grab the Agent */
         if(!(e.mode==='chase'||e.mode==='hurt'||e.mode==='recover'||
           e.mode==='windup')||e.z>10)return;
+        if(gSide&&(e.x-p.x)*gSide<-8)return; /* direction picks side */
         var dx=Math.abs(e.x-p.x),dy=Math.abs(e.y-p.y);
         if(dx>84||dy>34)return;
         var d=Math.abs(e.x-p.x)+dy*2;
@@ -1955,14 +2032,21 @@
       if(arenaOnly(S)&&p.bufferAction&&a.t>=a.cancelAt&&connected){
         var ba=p.bufferAction;p.bufferAction=null;p.bufferT=0;
         p.mode='free';p.attack=null;
+        /* v348 buffered tap keeps the sequence count so
+           TAP TAP KICK finisher fires from the buffer */
+        if(a.combo){p.combo=a.combo;p.comboT=.5;}
         if(ba.name==='punch'&&a.combo&&a.combo<3&&
-           !(ba.opts&&(ba.opts.held||ba.opts.dir||ba.opts.lane)))
+           !(ba.opts&&(ba.opts.held||ba.opts.lane)))
           startAttack(S,arenaMove(PUNCHES[a.combo+1]));
         else action(S,ba.name,ba.opts);
       }
+      else if(p.buffer==='kick'&&a.combo&&a.t>=a.cancelAt&&
+          (!arenaOnly(S)||connected)){
+        autoFace(S,190,60);p.combo=0;p.comboT=0;
+        startAttack(S,comboKick(S));}
       else if(p.buffer==='punch'&&a.combo&&a.combo<3&&a.t>=a.cancelAt&&
           (!arenaOnly(S)||connected)){
-        autoFace(S,150,46);
+        autoFace(S,190,60);
         startAttack(S,arenaOnly(S)?arenaMove(PUNCHES[a.combo+1]):
           PUNCHES[a.combo+1]);}
       else if(a.t>=a.dur)endAttack(S);
@@ -2731,7 +2815,7 @@
     rainFreezeTarget:rainFreezeTarget,rainStep:rainStep,edgeCode:edgeCode,
     JUMP_FX:JUMP_FX,roofJumpFx:roofJumpFx,roofGeo:roofGeo,
     ROOF_L2_GAPS:ROOF_L2_GAPS,ROOF_STORY:ROOF_STORY,
-    roofObjective:roofObjective,
+    roofObjective:roofObjective,comboPrompt:comboPrompt,
     cycleWireTarget:cycleWireTarget,
     selectWireTarget:selectWireTarget,
     open:function(){return false;},close:function(){return false;},
@@ -2902,6 +2986,10 @@
       'border-color:rgba(55,224,255,.8);color:#bdf3ff;}',
       '.df-wire-btn.ready{box-shadow:0 0 14px rgba(55,224,255,.65);}',
       '.df-wire-btn.low{opacity:.48;}',
+      '.df-combo{font:700 13px Rajdhani,system-ui,sans-serif;',
+      'letter-spacing:.08em;color:#eafff2;background:rgba(2,12,7,.82);',
+      'border:1px solid rgba(70,255,122,.65);border-radius:999px;',
+      'padding:5px 12px;text-align:center;white-space:nowrap;}',
       '.df-burst.ready{box-shadow:0 0 12px rgba(255,210,74,.55);',
       'border-color:#ffd24a;color:#ffd24a;}'
     ].join('');
@@ -2951,7 +3039,7 @@
       'The PG power-route signal is trapped in the relay. Carry it roof to roof to the ringing phone — Xtrix will try to stop the transmission.':
       board4?
       'Hold HACK in the green zone \u00b7 knockdowns +1s \u00b7 SCRAMBLE breaks their lock \u00b7 timer out: reach the phone':
-      'WIRE FU \u2192 HANG \u2192 \u25c0\u25b6 SELECT \u2192 KICK DIVE');
+      '\u25c0\u25b6 AIM \u00b7 TAP TAP TAP \u00b7 TAP TAP KICK \u00b7 HOLD BLOCK');
     var hintX=btn('df-hint-x','\u2715','Dismiss instructions');
     hintX.addEventListener('click',function(){hint.classList.add('hidden');});
     hint.appendChild(hintText);hint.appendChild(hintX);
@@ -3062,8 +3150,10 @@
     blockBtn.classList.add('df-shoulder');
     wireBtn.classList.add('df-shoulder');tapBtn.classList.add('df-shoulder');
     var shoulders=el('div','df-shoulders');
+    /* v348 fewer buttons: TAP TO FIGHT pill removed (AUTO lives
+       in pause MODE); BLOCK + one special shoulder only */
     (rooftop?[blockBtn]:board4?[blockBtn,scrambleBtn]
-      :[blockBtn,wireBtn,tapBtn])
+      :[blockBtn,wireBtn])
       .forEach(function(b){shoulders.appendChild(b);});
     acts.appendChild(shoulders);
     var diamond=el('div','df-diamond');
@@ -3074,6 +3164,9 @@
        d[0].classList.add('df-diamond-btn');
        d[0].setAttribute('data-fight-diamond',d[1]);
        d[0].style.gridArea=d[2];diamond.appendChild(d[0]);});
+    var comboEl=el('div','df-combo','\u25c0\u25b6 AIM + TAP TAP TAP');
+    comboEl.setAttribute('aria-live','polite');
+    acts.appendChild(comboEl);
     acts.appendChild(diamond);
     if(root.XtrixFightButtonMap&&XtrixFightButtonMap.apply)
       XtrixFightButtonMap.apply(acts);
@@ -3121,7 +3214,7 @@
     U.burstBtn=(board4||rooftop)?null:contextBtn;
     U.flowBtn=(board4||rooftop)?null:autoBtn;U.tapBtn=(board4||rooftop)?null:tapBtn;
     U.arena=!board4&&!rooftop;U.grabBtn=grabBtn;U.kickBtn=kickBtn;U.contextBtn=contextBtn;
-    U.jumpBtn=rooftop?jumpBtn:null;
+    U.jumpBtn=rooftop?jumpBtn:null;U.comboEl=comboEl;
     U.roofFightBtns=rooftop?[blockBtn,grabBtn,punchBtn,kickBtn]:[];
     U.manualBtns=board4||rooftop?[]:[blockBtn,punchBtn,kickBtn];
     U.takedownBtn=null; /* v193 GRAB spot is TAKEDOWN */
@@ -3350,16 +3443,17 @@
     bindHold(blockBtn,'block');
     bindHold(hackBtn,'hack');
     function dirOpts(){
-      if(board4||rooftop)return {};
+      /* v348 every board: held direction chooses the side */
       var inp=U.readInput?U.readInput():{};
       var mx=typeof inp.mx==='number'?inp.mx:0;
       var my=typeof inp.my==='number'?inp.my:0;
       var face=U.S.player.face;
-      return {dir:Math.abs(mx)>.35?(mx*face>0?1:-1):0,
-        lane:Math.abs(my)>.55?(my>0?1:-1):0};
+      return {side:Math.abs(mx)>.35?(mx>0?1:-1):0,
+        dir:Math.abs(mx)>.35?(mx*face>0?1:-1):0,
+        lane:board4||rooftop?0:(Math.abs(my)>.55?(my>0?1:-1):0)};
     }
     function bindHoldTap(b,name){
-      if(board4||rooftop){bindTap(b,function(){doAction(name);});return;}
+      if(board4||rooftop){bindTap(b,function(){doAction(name,dirOpts());});return;}
       var timer=0,fired=false,downAt=0;
       b.addEventListener('pointerdown',function(e){
         if(e&&e.preventDefault)e.preventDefault();
@@ -3440,7 +3534,7 @@
         return en.mode==='broken';});
       if(broken){flashBtn(grabBtn);doAction('takedown');paintHud(U);}
       else if(U.S.player.mode==='holding')doAction('throw');
-      else doAction('grab');
+      else doAction('grab',dirOpts());
     });
 
     function kd(e){
@@ -3486,7 +3580,9 @@
       if(e.code==='KeyT'&&!e.repeat&&board4){doAction('decoy');return;}
       U.keys[e.code]=true;
       if(U.paused||e.repeat)return;
-      if(e.code==='KeyJ')doAction('punch');
+      var kSide=(U.keys.ArrowLeft||U.keys.KeyA)?-1:
+        (U.keys.ArrowRight||U.keys.KeyD)?1:0;
+      if(e.code==='KeyJ')doAction('punch',{side:kSide});
       else if(e.code==='KeyK'&&!autoArena){
         /* KICK while holding a direction after a grab = throw that
            way; otherwise a heavy kick. */
@@ -3497,7 +3593,7 @@
           else if(U.keys.ArrowRight||U.keys.KeyD)d=1;
           else d=U.S.player.face;
           doAction('throw',{dir:d});
-        }else doAction('kick');
+        }else doAction('kick',{side:kSide});
       }
       else if(e.code==='Space'&&!board4&&!autoArena)doAction('jump');
       else if(e.code==='KeyL'){
@@ -3509,7 +3605,7 @@
           else if(U.keys.ArrowLeft||U.keys.KeyA)d2=-1;
           else if(U.keys.ArrowRight||U.keys.KeyD)d2=1;
           doAction('throw',{dir:d2});
-        }else doAction('grab');
+        }else doAction('grab',{side:kSide});
       }
     }
     function ku(e){U.keys[e.code]=false;}
@@ -3829,6 +3925,9 @@
       U.contextBtn.textContent='BURST! ('+Math.floor(p.focus)+')';
       U.contextBtn.classList.toggle('ready',true);
     }
+    if(U.comboEl){var cp=comboPrompt(S);
+      if(U.comboEl.textContent!==cp)U.comboEl.textContent=cp;
+      U.comboEl.style.display=cp?'':'none';}
     if(U.grabBtn){ /* v193 all boards */
       var anyBroken=S.flow&&S.enemies.some(function(e){return e.mode==='broken';});
       U.grabBtn.textContent=anyBroken?'TAKEDOWN!':'GRAB';

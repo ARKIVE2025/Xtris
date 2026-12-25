@@ -5,6 +5,10 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v348 combo controls: combo prompt read, TAP TAP TAP /
+  TAP TAP KICK, direction aim left/right, block + grab counter
+  both sides, bigger buttons — arena/Board 4/Board 5, both
+  Runners (work done, removed from unfinished)
 - [ ] Wire Fu v345 animation: flip spin, hang sway/bob, dive
   extension, landing squash, no baton, text clear — arena,
   both Runners (v338 clarity work done, removed)

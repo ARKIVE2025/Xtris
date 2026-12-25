@@ -4759,3 +4759,17 @@ redeploy still on to-do). Version v347 only; dev-fight
 queries v347. Tests v347-board5-no-wire-jump 53/53; v345
 42/44, only old version markers fail. Phone pending:
 Board 5 story + Level 2 normal jumps, no Wire Fu button.
+
+## v348 Simplified combo controls + Two-Way Directional Combat (Cliff, 24 Dec 2026)
+Luna — D.L.: phone fight controls not simple enough; combo
+system base, tap sequences direction+attack, readable combo
+prompts, two-way. Now: direction chooses side, no direction
+auto-faces nearest threat, attacks facing side only, block/
+parry/arm-catch/grab counter both directions (GRAB tell still
+unblockable). TAP TAP TAP, TAP TAP KICK finisher, direction+
+TAP/KICK routes, combo prompt pill over diamond (next tap
+always shown). TAP TO FIGHT pill removed (AUTO in pause MODE),
+diamond bigger 72/76px, remap preserved, movement/locks
+untouched, both Runners, arena/Board 4/Board 5. Version v348,
+dev-fight queries v348. Tests v348-two-way-combo 50/50.
+Phone verdict pending.
