@@ -4869,3 +4869,14 @@ drain -> reroute PG clear -> cut main, grid 100->0, lights
 dim, PG stays lit, doors locked until next rooms built.
 Lock #4 style + Lock #5 existing Runners unchanged.
 Luna: please confirm Lock #4/#5 + v357.
+
+Luna — v358 Board 6 sprites + player + layout (D.L. Dec 25):
+prop sprites cropped/magenta-keyed from approved sheet into
+js/board6-sprites.js (base64, SW precached); player = existing
+locked Runner from XtrixRunnerSprites/XtrixMotion (Lock #5, no
+generated new characters); layout aligned to D.L. concept
+(north/east/south-east sprite doors, stations in place,
+depth-sorted, reflective floor). Fully playable: BFS no dead
+ends, sequence both Runners, fight buttons + combo prompt,
+BLOCK hold fixed, gamepad. No NPCs/minimap. Tests 75/75.
+Please confirm Lock #4/#5 + v358.

@@ -5522,3 +5522,31 @@ rooms built. No NPCs/minimap, same UI, Lock #4 isometric,
 Lock #5 existing Runners. Version v357; board6 query v357.
 Tests v357-board6-power-grid. Phone pending: sequence, power
 drops, dimming, payoff both Runners.
+
+## v358 Board 6 sprites + player + layout (Cliff, 25 Dec 2026)
+D.L.: "Sprite and player should be added. Also layout should
+be fixed" + "fully playable." Added js/board6-sprites.js:
+isometric prop sprites cropped + magenta-keyed from the
+approved Dec 25 prop sheet (desk, server/locker, power core,
+crate, wall terminal, door, plant, water cooler), embedded
+base64 for snapshot push/PWA, precached in SW. Player is the
+EXISTING locked Runner (Lock #5) drawn from
+XtrixRunnerSprites/XtrixMotion — walk cycle, idle, hack pose
+on USE, run pose on attack, crouch on BLOCK, flip by facing,
+feet shadow; generated new-character sheets NOT used. Layout
+aligned to D.L.'s concept: room 13x9, left desk NW, locker
+north, north door between locker and servers, servers/core
+north, wall terminal + far-right door east, right desk SE,
+crate SW, water/plant west, south-east door; depth-sorted
+props/player, reflective floor, wall screens/strips, front
+parapet, station pulse markers. Fully playable loop verified:
+BFS reachability spawn->all 5 stations + 3 doors (no dead
+ends), collision/bounds, sequence 100->0 both Runners, door
+feedback, TAP/TAP/TAP, TAP TAP KICK, GRAB, BLOCK hold fixed
+(was any-button :active), combo prompt now shown, gamepad
+axes + A/X/Y/B/LB/Menu, restart/exit. No NPCs, no minimap,
+same UI, Locks #1-#5 untouched, v287 held. Version v358;
+board6 + board6-sprites queries v358. Tests
+v358-board6-sprites-playable 75/75. Phone pending: sprites/
+player scale + feet, layout vs concept, walk to all stations
+in order, doors, fight buttons, both Runners.

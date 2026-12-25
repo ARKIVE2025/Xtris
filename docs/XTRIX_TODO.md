@@ -5,10 +5,11 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v357 Board 6 cut the grid: sequence isolate -> breaker ->
-  drain -> reroute PG clear -> cut main, grid 100->0, lights
-  dim, payoff, doors locked, no NPCs/minimap, both Runners
-  (work done, removed from unfinished)
+- [ ] v358 Board 6 sprites + player + layout: prop sprites,
+  existing Runner scale/feet/walk, layout vs concept, walk
+  all 5 stations in order (grid 100->0), 3 doors, fight
+  buttons, no NPCs/minimap, both Runners (work done,
+  removed from unfinished)
 
 - [ ] v354 Board 3 jack-in straight to gameplay (no floor
   select, current floor) + Operator runner report serious/
@@ -118,7 +119,8 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
   interactive, north/east/south-east doors locked until next
   rooms created, fight controls remain for later, no NPCs yet.
   Board 6 goal DECIDED Dec 25 (D.L.): cut power from the
-  System / shut down their power grid — built v357 first room.
+  System / shut down their power grid — built v357 first room;
+  sprites + existing Runner + concept layout v358.
   Next rooms beyond the 3 locked doors NOT decided/built
 - [ ] Lock #5 existing Runners (D.L. Dec 25): male/female
   identity/look locked, no new characters/faces in sprites or
