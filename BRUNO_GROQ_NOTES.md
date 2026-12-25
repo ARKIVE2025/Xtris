@@ -4821,3 +4821,11 @@ Operator elevator: six-question walkthrough replaced with
 serious-runner report channel, three reports, in-story,
 asked once, skip kept, PENDING summary. Locks/movement
 untouched. Tests 22/22. Phone verdict pending.
+
+Luna — Board 6 style LOCKED, Lock #4 (D.L. Dec 25, 2026,
+docs only on v354): isometric top-down 2.5D builder room,
+NASA CubeSat Builder screenshot as style reference only
+(nothing copied). D.L.: "I'm not sure if the goals yet but
+I do want this style. Lock it in." Goals/objective/timer/
+parts/story NOT decided — do not invent. Please confirm
+Lock #4 here. No code/version change.

@@ -5440,3 +5440,16 @@ Tests v354-board3-entry-operator-report 22/22 (v353 suite
 it asserted the removed hub). Phone pending: Board 3 jack-in
 lands in gameplay on current floor, no floor select; elevator
 report reads serious/concise, skip rides on.
+
+## Board 6 style lock — Lock #4 (Cliff, 25 Dec 2026, docs only)
+D.L. sent NASA CubeSat Builder screenshot: "Board 6 idea and
+style", then "I'm not sure if the goals yet but I do want this
+style. Lock it in." Added Lock #4 to docs/LOCK_LIST.md:
+Board 6 = isometric top-down 2.5D builder room (angled
+overhead room, stations/props around readable floor, character
+moving within room). Style reference only, no NASA/CubeSat
+assets/names/content copied. Goals/objective/timer/parts/story
+NOT decided, not canon, do not invent — D.L. decides. To-do
+updated. Docs only on v354, no code/version bump, Locks
+#1/#2/#3 untouched. Luna: please confirm Lock #4 in
+BRUNO_GROQ_NOTES.md.

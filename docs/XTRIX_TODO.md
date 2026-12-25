@@ -1,7 +1,7 @@
 # XTRIX To-Do — Dec 24, 2026
 
 Shared Cliff + Luna list. Check `docs/LOCK_LIST.md` before every change.
-Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
+Locks #1/#2/#3/#4 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
@@ -84,7 +84,7 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 - [ ] Luna: real MP4 intro video (native streaming) per
   `docs/V331_INTRO_MP4_LUNA_HANDOFF.md`, confirm back in notes
 - [ ] Luna: v287 real-PNG icon push + home-screen check
-- [ ] Luna: Lock #1/#2/#3 confirmations in `BRUNO_GROQ_NOTES.md`
+- [ ] Luna: Lock #1/#2/#3/#4 confirmations in `BRUNO_GROQ_NOTES.md`
 - [ ] Board 5 sprite sheet send to Luna — approval needed
 
 ## Unfinished — build / reconcile
@@ -108,6 +108,10 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
   WHAT IS THE XTRIX?)
 - [ ] Storyline + PG power approved, Cliff updates; Boards 6-9/boss
   proposals not canon until D.L. approves those specifically
+- [ ] Board 6 STYLE LOCKED (Lock #4, Dec 25, 2026): isometric
+  top-down 2.5D builder room (NASA CubeSat screenshot as style
+  reference only, nothing copied). Board 6 goals/objective/
+  timer/parts/story NOT decided — do not invent, D.L. decides
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so
 
 ## Done
