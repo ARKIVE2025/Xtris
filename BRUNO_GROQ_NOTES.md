@@ -4793,3 +4793,8 @@ requiredHacks 3 -> 4 (all 4 placed terminals now required),
 findText/HUD x/4, how-to updated, Levels 1/3/4 unchanged,
 movement/locks untouched, backend/Modal lane untouched.
 Version v350. Tests 26/26. Phone verdict pending.
+
+Luna — v351 Board 1 HIDE one-tap: movement latch on hide
+(held stick no longer unhides), door zone 58px, touchstart
+fallback + dedupe, bigger hit area, COME OUT label.
+Movement/locks untouched. Tests 9/9. Phone verdict pending.

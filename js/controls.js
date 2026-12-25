@@ -58,10 +58,19 @@
   function bindTap(el,fn){
     if(!el)return;
     var lastDown=0;
-    el.addEventListener('pointerdown',function(e){e.preventDefault();lastDown=Date.now();fn();});
-    /* suppress only the click that immediately follows the pointerdown —
+    /* v351 (D.L. phone): one tap must land. touchstart fallback for
+       Android shells that drop pointer events (same fix as Settings
+       v319), deduped so touchstart+pointerdown+click = ONE toggle,
+       never a double-toggle back out. Press feedback via .held. */
+    function go(e){if(e)e.preventDefault();
+      var now=Date.now();if(now-lastDown<350)return;lastDown=now;
+      el.classList.add('held');setTimeout(function(){el.classList.remove('held');},180);
+      fn();}
+    el.addEventListener('pointerdown',go);
+    el.addEventListener('touchstart',go,{passive:false});
+    /* suppress only the click that immediately follows the press —
        a later keyboard Enter/Space click must still fire */
-    el.addEventListener('click',function(){if(Date.now()-lastDown<600)return;fn();});
+    el.addEventListener('click',function(){if(Date.now()-lastDown<600)return;go();});
   }
   bindTap(document.getElementById('tH'),toggleHide);
   bindTap(document.getElementById('tT'),throwDecoy);

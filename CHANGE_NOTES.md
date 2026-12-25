@@ -5373,3 +5373,18 @@ level2/version queries v350. Tests
 v350-board1-level2-terminals 26/26. Phone pending: Board 1
 Level 2 objective reads HACK 4, counter x/4, elevator stays
 shut at 3 hacks and opens at 4, both Runners.
+
+## v351 Board 1 HIDE one-tap fix (Cliff, 25 Dec 2026)
+D.L. phone: "almost having to hit the hide button twice."
+Root cause: tapping HIDE while MOVE stick/key still held hid,
+then held movement unhid next frame; door zone also narrow
+(42px). Fix: movement latch on hide (stay hidden until stick
+released and pressed again), door zone 58px, touchstart
+fallback + 350ms dedupe so one tap = one toggle (no
+double-toggle), bigger hit area (inset -9px), press feedback,
+button reads COME OUT while hidden. Movement/joystick and
+Locks #1/#2/#3 untouched, v287 held. Version v351;
+game/controls/css queries v351. Tests
+v351-board1-hide-onetap 9/9. Phone pending: run to a door,
+tap HIDE once while still holding MOVE — stays hidden;
+release, press MOVE again to come out.

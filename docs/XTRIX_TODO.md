@@ -5,6 +5,10 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v351 Board 1 HIDE one tap: run to door, tap HIDE once
+  while holding MOVE, stays hidden; release + MOVE to exit
+  (work done, removed from unfinished)
+
 - [ ] v350 Board 1 Level 2 hack 4 terminals: objective reads
   HACK 4, counter x/4, elevator shut at 3 / opens at 4,
   both Runners (work done, removed from unfinished)

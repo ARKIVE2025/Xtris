@@ -19,7 +19,7 @@
   var keys={},touch={l:false,r:false,s:false,spr:false,jx:0,jy:0};
   var spots=[],hides=[],terms=[],workers=[],objIdx=0,P=null,A=null;
   var hacks=0,totalHacks=0,camWarnT=-9,transition=null;
-  var noise=null,proj=null,throwsLeft=2,scrambleT=0,caughtT=-1,prevWantSearch=false;
+  var noise=null,proj=null,throwsLeft=2,scrambleT=0,caughtT=-1,prevWantSearch=false,hideMoveLatch=false;
   var tSBtn=document.getElementById('tS'),tHBtn=document.getElementById('tH'),tTBtn=document.getElementById('tT');
   /* CODE VISION: see the system, briefly. 100 charge, drains 25/s
      (about 4 seconds), recharges 8/s while off, needs 25 to start,
@@ -263,7 +263,7 @@
   }
   function nearestHide(){var best=null,bd=1e9;
     for(var i=0;i<hides.length;i++){var d=Math.abs(P.x-hides[i].x);if(d<bd){bd=d;best=hides[i];}}
-    return bd<42?best:null;}
+    return bd<58?best:null;} /* v351: wider door zone, one tap while arriving */
   function inHideZone(){return !!nearestHide();}
   /* HIDE IS POWER (D.L., Dec 12): if you make it to a door and get
      behind it, he MUST bypass you — chasing, seeking, glitching, or
@@ -283,6 +283,11 @@
       var h=nearestHide();
       if(!h){flash('NO HIDING HERE','var(--amber)');return;}
       P.searching=false;
+      /* v351 (D.L. phone): tapping HIDE while the MOVE stick/key is
+         still held hid, then held movement unhid next frame — felt
+         like needing two taps. Latch that held input: stay hidden
+         until movement is released and pressed again. */
+      hideMoveLatch=!!(keys.ArrowLeft||keys.ArrowRight||keys.KeyA||keys.KeyD||touch.jx);
       withEngine(function(S){E.hideAt(S,h.x);});
       flash('HIDDEN','var(--green)');
     }
@@ -440,13 +445,15 @@
     if(keys.ArrowLeft||keys.KeyA)mv-=1;
     if(keys.ArrowRight||keys.KeyD)mv+=1;
     if(!mv)mv=touch.jx||0;
-    if(P.hidden&&(mv!==0||my!==0))unhide();
+    if(P.hidden&&mv===0)hideMoveLatch=false;
+    if(P.hidden&&(mv!==0||my!==0)&&!hideMoveLatch)unhide();
+    if(P.hidden&&hideMoveLatch)mv=0;
     P.moving=((mv!==0||my!==0||(P.dashT||0)>0)&&!P.hidden);
     P.sprinting=P.moving&&(keys.ShiftLeft||keys.ShiftRight||touch.spr);
     var wantSearch=(keys.KeyE||touch.s)&&!P.hidden;
     var interact=nearInteract(),spot=interact.spot,term=interact.term;
     if(tSBtn){tSBtn.classList.toggle('ready',!!(spot||term));tSBtn.textContent=term?'HACK':'SEARCH';}
-    if(tHBtn)tHBtn.classList.toggle('ready',inHideZone()&&!P.hidden);
+    if(tHBtn){tHBtn.classList.toggle('ready',inHideZone()&&!P.hidden);tHBtn.textContent=P.hidden?'COME OUT':'HIDE';}
     if(wantSearch&&!prevWantSearch&&!spot&&!term)flash('NOTHING HERE','var(--amber)');
     prevWantSearch=wantSearch;
     P.searching=!!(wantSearch&&(spot||term));
