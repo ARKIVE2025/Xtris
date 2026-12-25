@@ -17,7 +17,7 @@
   var searchWrap=document.getElementById('searchWrap'),searchBar=document.getElementById('searchBar'),searchLabel=document.getElementById('searchLabel');
   var gameRunning=false,gameRaf=null,lastT=0,trace=0,hunted=false,dead=false,elapsed=0,msgTimer=null;
   var keys={},touch={l:false,r:false,s:false,spr:false,jx:0,jy:0};
-  var spots=[],hides=[],terms=[],workers=[],objIdx=0,P=null,A=null;
+  var spots=[],hides=[],terms=[],workers=[],objIdx=0,P=null,A=null,agents=[];
   var hacks=0,totalHacks=0,camWarnT=-9,transition=null;
   var noise=null,proj=null,throwsLeft=2,scrambleT=0,caughtT=-1,prevWantSearch=false,hideMoveLatch=false;
   var tSBtn=document.getElementById('tS'),tHBtn=document.getElementById('tH'),tTBtn=document.getElementById('tT');
@@ -56,7 +56,7 @@
      CODE, THROW, HIDE and capture numbers all live in the engine. */
   var E=window.XtrixRunner;
   function engineState(){
-    return {world:WORLD,floor:LV.id,player:P,agent:A,people:workers,
+    return {world:WORLD,floor:LV.id,player:P,agent:A,agents:agents,agentCount:1,traceAgents:[50,75],people:workers,
       hides:hides,trace:trace,hunted:hunted,noise:noise,proj:proj,
       throws:throwsLeft,scrambleT:scrambleT,code:codeVision,working:!!(P&&P.searching),
       freed:freedDev(),upgraded:throwUpgraded(),pointBlank:!!(window.XtrixCapabilities&&XtrixCapabilities.has('pointBlank')),fasterRun:!!(window.XtrixCapabilities&&XtrixCapabilities.has('faster')),trap:'door',margin:28,
@@ -64,7 +64,9 @@
       dash:lobbyDash,cooldown:lobbyCooldown,sprintT:sprintT,caught:false,
       onEvent:function(name,S){syncEngine(S);
         if(name==='glitch'){flash('⚠ —','var(--red)');phone('glitch',true);}
-        else if(name==='agent'){flash('⚠ AGENT','var(--red)');phone('agent');}
+        else if(name==='agent'){flash(agents.length>1?'⚠ AGENTS — TRACE HIGH':'⚠ AGENT','var(--red)');phone('agent');}
+        else if(name==='agentSpawn')flash('⚠ TRACE HIGH — ANOTHER AGENT','var(--red)');
+        else if(name==='agentGone')flash('TRACE DOWN — AGENT GONE','var(--green)');
         else if(name==='heard')flash('⚠ HE HEARD YOU','var(--amber)');
         else if(name==='out')flash('HE\u2019S OUT','var(--amber)');
         else if(name==='trapped'){flash('FEEDBACK LOOP — 4.5s','var(--green)');phone('hacked');}
@@ -91,7 +93,7 @@
       }};
   }
   function syncEngine(S){
-    A=S.agent;trace=S.trace;hunted=S.hunted;noise=S.noise;proj=S.proj;
+    A=S.agent;agents=S.agents||(A?[A]:[]);trace=S.trace;hunted=S.hunted;noise=S.noise;proj=S.proj;
     throwsLeft=S.throws;scrambleT=S.scrambleT||0;lobbyDash=S.dash;lobbyCooldown=S.cooldown;sprintT=S.sprintT||0;
   }
   function withEngine(fn){var S=engineState(),r=fn(S);syncEngine(S);return r;}
@@ -223,7 +225,7 @@
     hacks=0;lobbyDash=0;lobbyCooldown=0;sprintT=0;camWarnT=-9;traceMsg.cam=false;codeVision.on=false;noise=null;proj=null;scrambleT=0;throwsLeft=E.RULES.decoysPerFloor; /* full decoys every floor load, capture included (D.L., Dec 14) */caughtT=-1;prevWantSearch=false;
     objIdx=Math.floor(Math.random()*spots.length);
     P={x:LV.startX,dir:1,phase:0,laneY:13,moving:false,sprinting:false,hidden:false,hasObj:false,searching:false,searchP:0,searchTarget:null,spot:null,term:null};
-    spawnWorkers();possess(pickHost(null));resetPlayerAnim();
+    agents=[];A=null;spawnWorkers();possess(pickHost(null));resetPlayerAnim();
     dead=false;hunted=trace>=100;
     if(runInfo.visited.indexOf(LV.id)<0)runInfo.visited.push(LV.id);
     searchWrap.classList.add('hidden');
@@ -1509,7 +1511,7 @@
       for(var wi=0;wi<workers.length;wi++){
         var w=workers[wi];
         if(w.lane!==laneOrder[li2])continue;
-        if(A&&w===A.host&&(A.transformed||A.state==='glitch'))continue;
+        if(agents.some(function(X){return w===X.host&&(X.transformed||X.state==='glitch');}))continue;
         if(Math.abs(w.x-cam-GW/2)>GW/2+80)continue;
         /* Painted NPC if this slot has one (js/npc-sprites.js); the
            host goes through this same call with no tell — only CODE
@@ -1521,7 +1523,7 @@
         var painted=npcKey&&XtrixNpc.draw(gx,npcKey,w.moving?'walk':'idle',w.x-cam,
           (w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),w.dir,npcH*(w.lane===0?0.95:1),
           w.lane===0?0.78:0.92,
-          codeVision.on?((A&&w===A.host)?'host':'green'):null,
+          codeVision.on?(agents.some(function(X){return w===X.host;})?'host':'green'):null,
           w.moving?-Math.abs(Math.sin(w.phase))*2:0);
         /* v248: NO shared Kling npc-walk fallback — every missing-art
            slot drew the same tan-coat woman (clones). Missing art
@@ -1529,26 +1531,28 @@
         if(!painted)drawFigure(w.x-cam,(w.lane===0?BACK_GROUND:GROUND)+(w.yOff||0),w.dir,w.phase,
           codeLook({coat:w.look.coat,pants:w.look.pants,skin:w.look.skin,hair:w.look.hair,
            agent:false,moving:w.moving,crouch:false,scale:w.lane===0?1.07:1.13,alpha:w.lane===0?0.78:0.92},
-           !!(A&&w===A.host)));
+           agents.some(function(X){return w===X.host;})));
       }
     }
-    if(A&&A.state==='glitch'){
+    agents.forEach(function(X){
+    if(X.state==='glitch'){
       /* ease from the host's lane onto the player's ground line, so
          transforming never pops him up or down */
-      var gp=1-Math.max(0,Math.min(1,A.glitchT/E.tune({floor:LV.id}).transformTime));
-      var hostY=(A.host&&A.host.lane===0)?BACK_GROUND:GROUND;
-      var hostS=(A.host&&A.host.lane===0)?0.90:0.95;
-      if(!drawAgentSprite(A.x-cam+(Math.random()-0.5)*8,hostY+(aGround-hostY)*gp))for(var g2=0;g2<3;g2++){
-        drawFigure(A.x-cam+(Math.random()-0.5)*14,hostY+(aGround-hostY)*gp,A.dir,A.phase,
+      var gp=1-Math.max(0,Math.min(1,X.glitchT/E.tune({floor:LV.id}).transformTime));
+      var hostY=(X.host&&X.host.lane===0)?BACK_GROUND:GROUND;
+      var hostS=(X.host&&X.host.lane===0)?0.90:0.95;
+      if(!drawAgentSprite(X.x-cam+(Math.random()-0.5)*8,hostY+(aGround-hostY)*gp))for(var g2=0;g2<3;g2++){
+        drawFigure(X.x-cam+(Math.random()-0.5)*14,hostY+(aGround-hostY)*gp,X.dir,X.phase,
           {coat:g2?'#123d22':'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
            agent:!!g2,moving:false,crouch:false,scale:hostS+(1-hostS)*gp,alpha:g2?0.45:0.9});
       }
       gx.fillStyle='#46ff7a';gx.font='13px monospace';gx.textAlign='center';
-      for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],A.x-cam+((gc*37)%60)-30,GROUND-((gc*29)%120));
-    }else if(A&&A.transformed){
-      if(!drawAgentSprite(A.x-cam,aGround))drawFigure(A.x-cam,aGround,A.dir,A.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:A.moving,crouch:false},true));
-      if(A.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',A.x-cam,aGround-128+Math.sin(t*8)*3);}
+      for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],X.x-cam+((gc*37)%60)-30,GROUND-((gc*29)%120));
+    }else if(X.transformed){
+      if(!drawAgentSprite(X.x-cam,aGround))drawFigure(X.x-cam,aGround,X.dir,X.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:X.moving,crouch:false},true));
+      if(X.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',X.x-cam,aGround-128+Math.sin(t*8)*3);}
     }
+    });
     /* player */
     if(noise){var nx=noise.x-cam,pr=(t*40)%50;gx.strokeStyle='rgba(255,179,64,'+(1-pr/50)+')';gx.lineWidth=2;gx.beginPath();gx.arc(nx,GROUND-4,8+pr,0,7);gx.stroke();if(!drawPropSprite('decoy',nx,GROUND+2,14,24)){gx.fillStyle='#ffb340';gx.fillRect(nx-4,GROUND-8,8,8);}}
     if(proj){var px=proj.x0+(proj.x1-proj.x0)*proj.t-cam,py=FLOOR-70-Math.sin(Math.PI*proj.t)*90;gx.fillStyle='#ffb340';gx.fillRect(px-3,py-3,6,6);}

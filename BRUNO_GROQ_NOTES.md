@@ -4802,3 +4802,13 @@ Movement/locks untouched. Tests 9/9. Phone verdict pending.
 Luna — v352 Board 3 controller label "Move + lanes" -> "Move"
 only (left/right board, D.L. approved). Board 4/5/arena lanes
 labels kept. Movement/locks untouched. Phone verdict pending.
+
+Luna — v353 Trace-scaled Agents (D.L. specific demand, Lock #1
+count-only exception in docs/LOCK_LIST.md): Board 1 base 1,
++1 at Trace 50, +1 at 75, cap 3; Board 3 base 2, +1 at 75,
+cap 3. Far spawn >520px + 1.1s glitch tell, release when
+Trace drops 5 under threshold (not mid-trap/bypass).
+Reactions/speeds 297/216/296 locked unchanged, movement/
+Locks #2/#3 untouched. Engine: S.traceAgents thresholds +
+updateTraceAgents in updateAgent; events agentSpawn/agentGone.
+Tests 31/31. Phone verdict pending.

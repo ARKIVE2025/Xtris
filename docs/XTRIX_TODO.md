@@ -5,6 +5,10 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v353 Trace-scaled Agents: Board 1 second Agent past
+  Trace 50, third past 75, extras gone when Trace drops;
+  Board 3 third at 75 (work done, removed from unfinished)
+
 - [ ] v352 Board 3 controller label reads Move only in
   Settings, version v352 (work done, removed from unfinished)
 

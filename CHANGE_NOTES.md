@@ -5400,3 +5400,22 @@ Locks #1/#2/#3 untouched, v287 held. Version v352;
 gamepad/version queries v352. Tests
 v352-board3-move-label. Phone pending: Settings BOARD 3 tab
 reads Stick/D-pad Move, version v352.
+
+## v353 Trace-scaled Agents (Cliff, 25 Dec 2026)
+D.L. asked if higher Trace brings more Agents (it did not:
+Board 1 always 1, Board 3 always 2), then specifically
+demanded "Add Trace-scaled Agents" — Lock #1 exception for
+count only, recorded in docs/LOCK_LIST.md. Board 1 base 1,
++1 at Trace 50, +1 at 75, cap 3; Board 3 base 2, +1 at 75,
+cap 3. Extras possess someone far (>520px) with the 1.1s
+glitch tell, flash TRACE HIGH — ANOTHER AGENT, and release
+back to an ordinary person when Trace drops 5 under their
+threshold (never mid-trap/bypass). Decoy/hide/pass-by are
+per-Agent, so all Agents obey them; reactions/speeds
+297/216/296, movement, Locks #2/#3 untouched, v287 held.
+Board 1 now draws every Agent (glitch/transformed) and CODE
+vision marks every host. Version v353; runner-engine/game/
+board3/version queries v353. Tests v353-trace-agents 31/31.
+Phone pending: Board 1 Trace past 50 = second Agent glitches
+in far, past 75 = third; hide/scramble Trace down = extras
+gone; Board 3 third at 75.

@@ -346,7 +346,7 @@
       player:{x:run.x,dir:run.face,hidden:run.hidden,moving:run.moving,
         sprinting:run.sprinting,phase:run.step,laneY:run.laneY==null?13:run.laneY,
         dashT:run.dashT||0,dashCd:run.dashCd||0,dashVx:run.dashVx||0,dashVy:run.dashVy||0},
-      agent:run.agent,agents:run.agents,agentCount:2,people:run.npcs,hides:run.grates,
+      agent:run.agent,agents:run.agents,agentCount:2,traceAgents:[75],people:run.npcs,hides:run.grates,
       trace:run.trace,hunted:run.hunted,noise:run.decoy,proj:run.proj,
       throws:run.decoys,scrambleT:run.scrambleT||0,code:{on:run.codeOn,charge:run.codeCharge},
       working:run.hacking,
@@ -362,6 +362,8 @@
         var both=(run.agents||[]).filter(function(X){return X.transformed;}).length>=2;
         if(name==='glitch'){run.msg='⚠ —';sfx('warn');}
         else if(name==='agent'){run.msg=both?'⚠ AGENTS — BOTH SIDES':'⚠ AGENT';sfx('warn');}
+        else if(name==='agentSpawn'){run.msg='⚠ TRACE HIGH — ANOTHER AGENT';sfx('warn');}
+        else if(name==='agentGone')run.msg='TRACE DOWN — AGENT GONE';
         else if(name==='heard')run.msg='⚠ HEARD YOU — CHECK BACK';
         else if(name==='out')run.msg='AGENT OUT';
         else if(name==='trapped'){run.msg='FEEDBACK LOOP — 4.5s';sfx('success');}

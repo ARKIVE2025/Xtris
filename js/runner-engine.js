@@ -234,6 +234,50 @@
     hosts.forEach(function(w,i){possess(S,w,i);});
     return S.agents;
   }
+  /* Trace-scaled Agents (D.L. Dec 25 2026, specific demand —
+     Lock #1 exception for COUNT only; reactions/speeds locked
+     unchanged): board sets S.traceAgents=[thresholds], base is
+     S.agentCount. Board 1 base 1, +1 at Trace 50, +1 at 75
+     (cap 3). Board 3 base 2, +1 at 75 (cap 3). Extra spawns
+     far (>520px, pickHost rule) with the 1.1s glitch tell,
+     never on top of you; when Trace drops 5 under its
+     threshold the extra is released back to an ordinary
+     person (never mid-trap/bypass). Decoy/hide/pass-by are
+     per-Agent already, so every Agent obeys them. */
+  function traceAgentTarget(S){
+    var base=S.agentCount||1,th=S.traceAgents||[],n=base;
+    th.forEach(function(t){if(S.trace>=t)n++;});
+    return Math.min(3,n);
+  }
+  function updateTraceAgents(S){
+    if(!S.traceAgents||!S.traceAgents.length||S.freed)return;
+    if(!S.agents)S.agents=S.agent?[S.agent]:[];
+    var want=traceAgentTarget(S),base=S.agentCount||1;
+    while(S.agents.length<want){
+      var w=pickHost(S,null);
+      if(!w||Math.abs(w.x-S.player.x)<=RULES.hostSpawnDist)return;
+      var slot=S.agents.reduce(function(m,A){return Math.max(m,(A.slot||0)+1);},0);
+      var A=possess(S,w,slot);
+      A.state='glitch';A.glitchT=1.1;A.transformed=false;
+      A.dir=S.player.x>=A.x?1:-1;A.lastSeen=S.player.x;A.lostT=0;
+      emit(S,'agentSpawn',A);syncHost(S,A);
+    }
+    if(S.agents.length>want){
+      for(var i=S.agents.length-1;i>=0&&S.agents.length>want;i--){
+        var X=S.agents[i];
+        if((X.slot||0)<base)continue;
+        var th=S.traceAgents[(X.slot||0)-base];
+        if(th!=null&&S.trace>=th-5)continue; /* hysteresis */
+        if(X.state==='trapped'||X.bypass)continue;
+        S.agents.splice(i,1);
+        if(X.host){X.host.host=false;X.host.pauseT=2;
+          X.host.target=randomPatrolX(S);}
+        S.people.forEach(function(m){
+          if('host' in m)m.host=isHostPerson(S,m);});
+        emit(S,'agentGone',X);
+      }
+    }
+  }
   function updatePeople(S,dt){
     S.people.forEach(function(w){w._px=w.x;});
     S.people.forEach(function(w,i){
@@ -822,6 +866,7 @@
   /* ---- the Agent ---- */
   function updateAgent(S,dt){
     if(S._giveUpCutCd>0)S._giveUpCutCd-=dt;
+    updateTraceAgents(S);
     if(!S.freed)updateIntercept(S,dt);
     var agents=agentsOf(S).slice();
     for(var i=0;i<agents.length;i++){
@@ -1074,6 +1119,7 @@
     moveToward:moveToward,randomPatrolX:randomPatrolX,farPatrolX:farPatrolX,
     canSee:canSee,syncHost:syncHost,syncHosts:syncHosts,agentsOf:agentsOf,
     pickHost:pickHost,pickHosts:pickHosts,possess:possess,spawnAgents:spawnAgents,
+    traceAgentTarget:traceAgentTarget,updateTraceAgents:updateTraceAgents,
     updatePeople:updatePeople,separatePeople:separatePeople,movePlayer:movePlayer,dashPlayer:dashPlayer,
     laneGap:laneGap,trackLane:trackLane,cameraX:cameraX,
     onCamera:onCamera,updateTrace:updateTrace,toggleCode:toggleCode,
