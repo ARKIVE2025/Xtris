@@ -4,10 +4,14 @@
    illusion stay left/right only (their handlers ignore up/down),
    Board 3/fight boards keep lanes. Menus: dpad/stick moves focus,
    A confirms, B/Back goes back, Start pauses.
-   Xbox layout: left stick/dpad move · A jump/interact/hack (hold)
-   X punch/scramble · Y kick/hide · B grab-takedown/code vision
-   LB block/run (hold) · RB scramble/burst (arena: Wire Fu) · LT code vision everywhere
-   RT dash · Start pause · Back back. Pure map exported for tests. */
+   Xbox layout: left stick/dpad move. Fighting: A jump/hack,
+   X punch, Y kick, B grab-takedown, LB block, RB scramble/burst
+   (arena: Wire Fu). Board 1/3/illusion face buttons match the
+   on-screen diamond position (v349, D.L. screenshot default):
+   Y top Hide, X left Run (hold), B right Trace scrambler,
+   A bottom Search / hack (hold); LT/LB Code Vision, RB also
+   Trace scrambler, RT Dash, Menu Pause,
+   View back. Pure map exported for tests. */
 "use strict";
 (function(root){
   var DEAD=0.35;
@@ -48,13 +52,16 @@
   var MAP={
     menus:{label:'MENUS',rows:[['Stick / D-pad','Move focus'],['A','Confirm'],
       ['B / View','Back'],['Menu','Pause'],['LT','Code Vision (in game)']]},
-    board1:{label:'BOARD 1',rows:[['Stick / D-pad','Move left/right only'],
-      ['A (hold)','Search / hack / interact'],['X / RB','Trace scrambler'],
-      ['Y','Hide'],['B / LT','Code Vision'],['LB (hold)','Run'],
-      ['RT','Dash'],['Menu','Pause']]},
+    board1:{label:'BOARD 1',rows:[['Stick / D-pad','Move'],
+      ['LT / LB','Code Vision'],['RT','Dash'],
+      ['RB / B','Trace scrambler'],['Y','Hide'],
+      ['X (hold)','Run'],['A (hold)','Search / hack'],
+      ['View','Back'],['Menu','Pause']]},
     board3:{label:'BOARD 3',rows:[['Stick / D-pad','Move + lanes'],
-      ['A (hold)','Search / hack'],['X / RB','Trace scrambler'],['Y','Hide'],
-      ['B / LT','Code Vision'],['LB (hold)','Run'],['RT','Dash'],['Menu','Pause']]},
+      ['LT / LB','Code Vision'],['RT','Dash'],
+      ['RB / B','Trace scrambler'],['Y','Hide'],
+      ['X (hold)','Run'],['A (hold)','Enter / hack'],
+      ['View','Back'],['Menu','Pause']]},
     board4:{label:'BOARD 4',rows:[['Stick / D-pad','Move + lanes'],
       ['A (hold)','Hack terminal'],['X','Punch'],['Y','Kick'],
       ['B','Grab / takedown'],['LB (hold)','Block'],['RB','Scramble'],
@@ -78,6 +85,42 @@
     if(action==='grab')return (board==='board4'||board==='board5'||board==='arena')?'KeyL':'KeyC';
     return null;
   }
+  /* v349 Board 1 controller options (D.L.: not correct in
+     Settings). D.L. screenshot default: LT/LB Code Vision,
+     RT Dash, RB/B Trace scrambler, Y Hide, X Run (hold),
+     A Search / hack (hold), Stick/D-pad Move, View Back,
+     Menu Pause. Fix: on Board 1/3/
+     illusion the physical face button acts as the diamond
+     position it sits in (Y top, X left, B right, A bottom),
+     reading the saved touch map, exactly like fighting Xbox
+     parity. Remapping the diamond moves the pad action with
+     it; fighting/menu bindings are never touched by it. */
+  var SIDE_ACTIONS=['search','hide','throw','run'];
+  var SIDE_LABELS={search:'SEARCH/HACK',hide:'HIDE',throw:'TRACE SCRAMBLER',run:'RUN'};
+  var SIDE_POSITIONS=['top','left','right','bottom'];
+  var SIDE_DEFAULT_MAP={top:'hide',left:'run',right:'throw',bottom:'search'};
+  var BTN_POS={0:'bottom',1:'right',2:'left',3:'top'};
+  var POS_BTN={bottom:0,right:1,left:2,top:3};
+  function normSideMap(m){var out={},used={};
+    SIDE_POSITIONS.forEach(function(pos){var a=m&&m[pos];
+      if(SIDE_ACTIONS.indexOf(a)>=0&&!used[a]){out[pos]=a;used[a]=1;}});
+    SIDE_POSITIONS.forEach(function(pos){if(!out[pos]&&!used[SIDE_DEFAULT_MAP[pos]]){out[pos]=SIDE_DEFAULT_MAP[pos];used[SIDE_DEFAULT_MAP[pos]]=1;}});
+    var missing=SIDE_ACTIONS.filter(function(a){return !used[a];});
+    SIDE_POSITIONS.forEach(function(pos){if(!out[pos])out[pos]=missing.shift();});
+    return out;}
+  function sideMap(){
+    try{if(root.XtrixButtonMap&&XtrixButtonMap.getMap)
+      return normSideMap(XtrixButtonMap.getMap());}catch(e){}
+    return normSideMap(null);}
+  function sideActionForButton(btn,map){var pos=BTN_POS[btn];
+    return pos?normSideMap(map||sideMap())[pos]:null;}
+  function sideButtonForAction(action,map){var m=normSideMap(map||sideMap());
+    for(var i=0;i<SIDE_POSITIONS.length;i++)
+      if(m[SIDE_POSITIONS[i]]===action)return POS_BTN[SIDE_POSITIONS[i]];
+    return null;}
+  function sideKey(action){return {search:'KeyE',hide:'KeyH',
+    throw:'KeyF',run:'ShiftLeft'}[action]||null;}
+  function isSideBoard(board){return board==='board1'||board==='board3';}
   /* button index -> action name (standard mapping) */
   var BUTTONS={0:'confirm',1:'grab',2:'punch',3:'kick',4:'block',
     5:'scramble',6:'code',7:'dash',8:'back',9:'pause'};
@@ -96,7 +139,7 @@
     ACTIONS.forEach(function(a){acts[a[0]]=b(bind[a[0]]);});
     return {dir:d,acts:acts};
   }
-  root.XtrixGamepad={BUTTONS:BUTTONS,axisDir:axisDir,padState:padState,DEAD:DEAD,MAP:MAP,route:route,DEFAULTS:DEFAULTS,normSettings:normSettings,getSettings:function(){return Object.assign({},settings);},setSettings:setSettings,ACTIONS:ACTIONS,DEFAULT_BINDINGS:DEFAULT_BINDINGS,normBindings:normBindings,remap:remap,getBindings:function(){return Object.assign({},settings.bindings);}};
+  root.XtrixGamepad={BUTTONS:BUTTONS,SIDE_ACTIONS:SIDE_ACTIONS,SIDE_LABELS:SIDE_LABELS,SIDE_DEFAULT_MAP:SIDE_DEFAULT_MAP,BTN_POS:BTN_POS,POS_BTN:POS_BTN,normSideMap:normSideMap,sideMap:sideMap,sideActionForButton:sideActionForButton,sideButtonForAction:sideButtonForAction,sideKey:sideKey,isSideBoard:isSideBoard,axisDir:axisDir,padState:padState,DEAD:DEAD,MAP:MAP,route:route,DEFAULTS:DEFAULTS,normSettings:normSettings,getSettings:function(){return Object.assign({},settings);},setSettings:setSettings,ACTIONS:ACTIONS,DEFAULT_BINDINGS:DEFAULT_BINDINGS,normBindings:normBindings,remap:remap,getBindings:function(){return Object.assign({},settings.bindings);}};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.XtrixGamepad;
   var doc=root.document;
   if(!doc)return;
@@ -174,7 +217,7 @@
         {duration:90,strongMagnitude:0.55,weakMagnitude:0.35});
     else if(root.navigator.vibrate)root.navigator.vibrate(60);}catch(e){}
   }
-  var prev=null,heldKeys={},navCooldown=0;
+  var prev=null,heldKeys={},navCooldown=0,prevFace={};
   function setKey(code,on){
     if(!!heldKeys[code]===on)return;
     heldKeys[code]=on;key(code,on);
@@ -200,8 +243,7 @@
       if(listening){
         for(var bi=0;bi<=9;bi++){var bv=pad.buttons[bi];
           var bon=!!(bv&&(bv.pressed||bv.value>settings.trigger));
-          if(bon&&!prevRaw[bi]){var la=listening;remap(la,bi);listening=null;
-          padMsg='\u2713 SAVED'+(root.XtrixButtonMap&&XtrixButtonMap.syncFromPad?' '+XtrixButtonMap.syncFromPad(la,bi):'');paintMap();break;}}
+          if(bon&&!prevRaw[bi]){padMsg=assignListening(bi)||padMsg;paintMap();break;}}
         prevRaw=rawButtons(pad);prev=s;return;}
       prevRaw=rawButtons(pad);
       var wasM=prev||{dir:{},acts:{}};
@@ -222,19 +264,40 @@
     if(game){
       setKey('ArrowLeft',s.dir.left);setKey('ArrowRight',s.dir.right);
       setKey('ArrowUp',s.dir.up);setKey('ArrowDown',s.dir.down);
-      /* A: jump on roof/arena, hold hack Board 4, hold search running */
-      var roof=!!doc.querySelector('.df-roof');
-      if(s.acts.confirm&&!was.acts.confirm&&fight&&!doc.querySelector('.df-board4'))tap('Space');
-      setKey('KeyE',s.acts.confirm&&(!fight||!!doc.querySelector('.df-board4')));
       var bid=boardId();
-      if(s.acts.punch&&!was.acts.punch)tap(route(bid,'punch'));
-      if(s.acts.kick&&!was.acts.kick)tap(route(bid,'kick'));
-      if(s.acts.grab&&!was.acts.grab)tap(route(bid,'grab'));
-      setKey('ShiftLeft',s.acts.block); /* block in fight, run elsewhere */
-      if(s.acts.scramble&&!was.acts.scramble){tap(route(bid,'scramble'));pulse(pad);}
-      if(s.acts.code&&!was.acts.code)tap(route(bid,'code')); /* LT everywhere */
-      if(s.acts.dash&&!was.acts.dash)dash(s.dir);
+      if(isSideBoard(bid)&&!fight){
+        /* v349: face button = diamond position on Board 1/3.
+           Default Y top Hide, X left Run hold, B right Trace
+           scrambler, A bottom Search/hack hold (or wherever
+           the saved diamond puts them). LT/LB Code Vision,
+           RB Trace scrambler — shoulders follow bindings. */
+        var smap=sideMap(),raw=rawButtons(pad),held={};
+        [0,1,2,3].forEach(function(btn){
+          var act=sideActionForButton(btn,smap);
+          if(raw[btn])held[act]=true;
+          if(raw[btn]&&!prevFace[btn]&&(act==='hide'||act==='throw'))
+            tap(sideKey(act));});
+        prevFace=raw;
+        setKey('KeyE',!!held.search);
+        setKey('ShiftLeft',!!held.run);
+        if(s.acts.scramble&&!was.acts.scramble){tap('KeyF');pulse(pad);}
+        if((s.acts.code&&!was.acts.code)||(s.acts.block&&!was.acts.block))tap('KeyC');
+        if(s.acts.dash&&!was.acts.dash)dash(s.dir);
+      }else{
+        prevFace={};
+        /* A: jump on roof/arena, hold hack Board 4 */
+        if(s.acts.confirm&&!was.acts.confirm&&fight&&!doc.querySelector('.df-board4'))tap('Space');
+        setKey('KeyE',s.acts.confirm&&!!doc.querySelector('.df-board4'));
+        if(s.acts.punch&&!was.acts.punch)tap(route(bid,'punch'));
+        if(s.acts.kick&&!was.acts.kick)tap(route(bid,'kick'));
+        if(s.acts.grab&&!was.acts.grab)tap(route(bid,'grab'));
+        setKey('ShiftLeft',s.acts.block); /* block in fight */
+        if(s.acts.scramble&&!was.acts.scramble){tap(route(bid,'scramble'));pulse(pad);}
+        if(s.acts.code&&!was.acts.code)tap(route(bid,'code')); /* LT everywhere */
+        if(s.acts.dash&&!was.acts.dash)dash(s.dir);
+      }
     }else{
+      prevFace={};
       for(var c2 in heldKeys)setKey(c2,false);
       var now=Date.now();
       if(now>navCooldown){
@@ -265,11 +328,11 @@
   var ACTION_TEXT={
     menus:{confirm:'Confirm',grab:'Back',punch:'—',kick:'—',block:'—',
       scramble:'—',code:'Code Vision (in game)',dash:'—',back:'Back',pause:'Pause'},
-    board1:{confirm:'Search / hack (hold)',grab:'Code Vision',punch:'Trace scrambler',
-      kick:'Hide',block:'Run (hold)',scramble:'Trace scrambler',code:'Code Vision',
+    board1:{confirm:'Search / hack (hold)',grab:'Trace scrambler',punch:'Run (hold)',
+      kick:'Hide',block:'Code Vision',scramble:'Trace scrambler',code:'Code Vision',
       dash:'Dash',back:'Back',pause:'Pause'},
-    board3:{confirm:'Search / hack (hold)',grab:'Code Vision',punch:'Trace scrambler',
-      kick:'Hide',block:'Run (hold)',scramble:'Trace scrambler',code:'Code Vision',
+    board3:{confirm:'Enter / hack (hold)',grab:'Trace scrambler',punch:'Run (hold)',
+      kick:'Hide',block:'Code Vision',scramble:'Trace scrambler',code:'Code Vision',
       dash:'Dash',back:'Back',pause:'Pause'},
     board4:{confirm:'Hack terminal (hold)',grab:'Grab / takedown',punch:'Punch',
       kick:'Kick',block:'Block (hold)',scramble:'Scramble',code:'Code Vision',
@@ -334,6 +397,29 @@
     call(0,748,418,'start','738,412 652,268')+
     '</svg>';
   }
+  /* v349: one assign path for picture tap + real pad press.
+     Board 1/3 rows listen as 'side:<action>' and move the
+     diamond action to that face position (saved + applied to
+     touch and pad together, fighting bindings untouched).
+     Other rows are pad actions and remap/swap as before. */
+  function assignListening(btn){
+    if(!listening)return null;
+    if(listening.indexOf('side:')===0){
+      var act=listening.slice(5),pos=BTN_POS[btn];
+      if(!pos)return 'Board 1 diamond actions go on A/B/X/Y — tap a face button.';
+      if(root.XtrixButtonMap&&XtrixButtonMap.setMap&&XtrixButtonMap.swap){
+        XtrixButtonMap.setMap(XtrixButtonMap.swap(
+          XtrixButtonMap.getMap(),act,pos));}
+      listening=null;
+      return '\u2713 SAVED: '+SIDE_LABELS[act]+' is now '+
+        BTN_LABEL[btn]+' ('+pos.toUpperCase()+' of diamond) — touch + controller together.';
+    }
+    var meta=ACTIONS.filter(function(x){return x[0]===listening;})[0];
+    var la=listening;remap(la,btn);listening=null;
+    return '\u2713 SAVED: '+(meta?meta[1]:la)+' is now '+(BTN_LABEL[btn]||btn)+
+      (root.XtrixButtonMap&&XtrixButtonMap.syncFromPad?
+        ' '+XtrixButtonMap.syncFromPad(la,btn):'');
+  }
   function buildMap(){
     if(mapEl)return mapEl;
     var st=doc.createElement('style');
@@ -375,14 +461,13 @@
     mapEl.setAttribute('role','dialog');mapEl.setAttribute('aria-label','Xbox controller button map and remap');
     var tabs=Object.keys(MAP).map(function(k){
       return '<button type="button" data-tab="'+k+'">'+MAP[k].label+'</button>';}).join('');
-    var remapBtns=ACTIONS.map(function(a){
-      return '<button type="button" data-remap="'+a[0]+'"></button>';}).join('');
+    var remapBtns=''; /* v349: rows painted per board tab */
     mapEl.innerHTML='<h2>XBOX CONTROLLER</h2>'+
       '<div class="pm-status" id="pmStatus">Press any button to connect</div>'+
       '<div class="pm-tabs">'+tabs+'</div>'+padSvg()+
       '<div class="pm-live" id="pmLive">Press a button — it lights up on the pad.</div>'+
       '<div class="pm-live" id="pmStep">STEP 1 — tap an action below. STEP 2 — tap a button on the pad picture (or press it on a real controller). No controller needed to set this up. Conflicts swap. Saved on this device.</div>'+
-      '<div class="pm-remap">'+remapBtns+'</div>'+
+      '<div class="pm-remap" id="pmRemap">'+remapBtns+'</div>'+
       '<div class="pm-set"><label>Deadzone <input id="pmDead" type="range" min="0.15" max="0.5" step="0.01"> <span id="pmDeadV"></span></label>'+
       '<label>Trigger <input id="pmTrig" type="range" min="0.1" max="0.9" step="0.05"> <span id="pmTrigV"></span></label>'+
       '<button type="button" id="pmVib"></button>'+
@@ -391,10 +476,6 @@
     doc.body.appendChild(mapEl);
     mapEl.querySelectorAll('[data-tab]').forEach(function(b){
       b.addEventListener('click',function(){mapTab=b.getAttribute('data-tab');paintMap();});});
-    mapEl.querySelectorAll('[data-remap]').forEach(function(b){
-      b.addEventListener('click',function(){
-        var a=b.getAttribute('data-remap');
-        listening=(listening===a)?null:a;paintMap();});});
     doc.getElementById('pmClose').addEventListener('click',closeMap);
     var dead=doc.getElementById('pmDead'),trig=doc.getElementById('pmTrig');
     dead.addEventListener('input',function(){setSettings({deadzone:Number(dead.value)});paintMap();});
@@ -403,7 +484,13 @@
       setSettings({vibration:!settings.vibration});paintMap();});
     doc.getElementById('pmReset').addEventListener('click',function(){
       listening=null;
+      /* v349: reset means every layout back to the shown
+         defaults — touch diamonds and pad together, pad
+         defaults written last so sync cannot leave a mix. */
+      try{if(root.XtrixButtonMap)XtrixButtonMap.reset();}catch(e){}
+      try{if(root.XtrixFightButtonMap)XtrixFightButtonMap.reset();}catch(e){}
       setSettings(Object.assign({},DEFAULTS,{bindings:Object.assign({},DEFAULT_BINDINGS)}));
+      padMsg='\u2713 SAVED: defaults restored — Board 1 LT/LB Code Vision, RT Dash, RB/B Trace scrambler, Y Hide, X Run, A Search / hack.';
       paintMap();});
     /* v317 (D.L. phone): same Android scroll-takeover as BUTTON
        MAP — overlay buttons were click-only inside a scrollable
@@ -447,11 +534,7 @@
         el.classList.toggle('lit',el===s);});
       var lv=doc.getElementById('pmLive');
       if(listening&&btn>=0&&btn<=9){
-        var meta=ACTIONS.filter(function(x){return x[0]===listening;})[0];
-        var la2=listening;remap(la2,btn);listening=null;
-        padMsg='✓ SAVED: '+meta[1]+' is now '+(BTN_LABEL[btn]||btn)+
-          (root.XtrixButtonMap&&XtrixButtonMap.syncFromPad?
-            ' '+XtrixButtonMap.syncFromPad(la2,btn):'');
+        padMsg=assignListening(btn)||padMsg;
         paintMap();
         if(lv)lv.textContent=padMsg;
         s.classList.add('lit');
@@ -460,8 +543,11 @@
       }else{
         var act=actionForButton(btn);
         var meta2=act?ACTIONS.filter(function(x){return x[0]===act;})[0]:null;
+        var sideAct=isSideBoard(mapTab)?sideActionForButton(btn):null;
         if(lv)lv.textContent=(BTN_LABEL[btn]||'Stick / D-pad')+
-          (meta2?(' = '+meta2[1]+'. STEP 1 — tap an action below to move it.')
+          (sideAct?(' = '+SIDE_LABELS[sideAct]+' on '+MAP[mapTab].label+
+                    ' ('+BTN_POS[btn].toUpperCase()+' of diamond). STEP 1 — tap an action below to move it.')
+          :meta2?(' = '+ACTION_TEXT[mapTab][act]+'. STEP 1 — tap an action below to move it.')
                 :' — movement, fixed. STEP 1 — tap an action below.');
       }
     }
@@ -481,15 +567,46 @@
        that physical button, described for this board. */
     [0,1,2,3,4,5,6,7,8,9].forEach(function(btn){
       var t=doc.getElementById('pmCall'+btn);if(!t)return;
+      /* v349: Board 1/3 face callouts read the saved diamond,
+         so picture, rows and gameplay always agree. */
+      var sideAct=isSideBoard(mapTab)?sideActionForButton(btn):null;
+      if(sideAct){t.textContent=BTN_LABEL[btn]+' — '+
+        (sideAct==='search'?(mapTab==='board3'?'Enter / hack (hold)':'Search / hack (hold)')
+        :sideAct==='run'?'Run (hold)':sideAct==='hide'?'Hide':'Trace scrambler');return;}
       var act=actionForButton(btn);
       t.textContent=BTN_LABEL[btn]+' — '+(act?ACTION_TEXT[mapTab][act]:'—');});
-    mapEl.querySelectorAll('[data-remap]').forEach(function(b){
-      var a=b.getAttribute('data-remap');
-      var meta=ACTIONS.filter(function(x){return x[0]===a;})[0];
-      var on=listening===a;
-      b.classList.toggle('listening',on);
-      b.innerHTML=on?('STEP 2 — tap a button on the pad picture for <b>'+meta[1]+'</b>… (tap here to cancel)'): 
-        (meta[1]+' — <b>'+BTN_LABEL[settings.bindings[a]]+'</b> · tap to change');});
+    /* v349: remap rows are the selected board's real actions.
+       Board 1/3 used to list Punch/Kick/Grab/Block here, which
+       do not exist on that board. */
+    var remapBox=doc.getElementById('pmRemap');
+    if(remapBox){
+      var rows=[];
+      if(isSideBoard(mapTab)){
+        SIDE_ACTIONS.forEach(function(a){
+          var btn=sideButtonForAction(a);
+          var extra=a==='throw'?(' / '+BTN_LABEL[settings.bindings.scramble]):'';
+          rows.push({key:'side:'+a,label:SIDE_LABELS[a]+
+            (a==='search'?' (hold)':a==='run'?' (hold)':''),
+            btn:BTN_LABEL[btn]+extra+' · '+BTN_POS[btn].toUpperCase()});});
+        [['code','CODE VISION'],['dash','DASH'],['back','BACK'],['pause','PAUSE']]
+          .forEach(function(r){rows.push({key:r[0],label:r[1],
+            btn:BTN_LABEL[settings.bindings[r[0]]]+
+              (r[0]==='code'?(' / '+BTN_LABEL[settings.bindings.block]):'')});});
+      }else{
+        ACTIONS.forEach(function(a){rows.push({key:a[0],label:a[1],
+          btn:BTN_LABEL[settings.bindings[a[0]]]});});
+      }
+      remapBox.innerHTML=rows.map(function(r){
+        var on=listening===r.key;
+        return '<button type="button" data-remap="'+r.key+'"'+
+          (on?' class="listening"':'')+'>'+(on?
+          ('STEP 2 — tap a button on the pad picture for <b>'+r.label+'</b>… (tap here to cancel)'):
+          (r.label+' — <b>'+r.btn+'</b> · tap to change'))+'</button>';}).join('');
+      remapBox.querySelectorAll('[data-remap]').forEach(function(b){
+        b.addEventListener('click',function(){
+          var a=b.getAttribute('data-remap');
+          listening=(listening===a)?null:a;paintMap();});});
+    }
     var dead=doc.getElementById('pmDead'),trig=doc.getElementById('pmTrig');
     dead.value=settings.deadzone;trig.value=settings.trigger;
     doc.getElementById('pmDeadV').textContent=settings.deadzone.toFixed(2);
@@ -500,6 +617,12 @@
     listening=null;mapEl.classList.remove('hidden');paintMap();
     var c=doc.getElementById('pmClose');if(c)c.focus();}
   function closeMap(){listening=null;if(mapEl)mapEl.classList.add('hidden');}
+  root.XtrixGamepad.ACTION_TEXT=ACTION_TEXT;
+  root.XtrixGamepad.resetDefaults=function(){
+    try{if(root.XtrixButtonMap)XtrixButtonMap.reset();}catch(e){}
+    try{if(root.XtrixFightButtonMap)XtrixFightButtonMap.reset();}catch(e){}
+    setSettings(Object.assign({},DEFAULTS,{bindings:Object.assign({},DEFAULT_BINDINGS)}));
+    if(mapEl)paintMap();};
   root.XtrixGamepad.openMap=openMap;root.XtrixGamepad.closeMap=closeMap;
   root.XtrixGamepad.isOpen=mapOpen;
   function highlight(pad){

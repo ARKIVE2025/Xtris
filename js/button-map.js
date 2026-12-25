@@ -1,4 +1,4 @@
-/* XTRIX v312/v314/v315/v317/v321 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
+/* XTRIX v312/v314/v315/v317/v321/v349 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
    Side-scroller (1/3/illusion): SEARCH/HACK, HIDE, THROW, RUN.
    Fighting (Board 4/5/arena, v314 Option A Xbox parity):
    KICK top, PUNCH left, GRAB right, HACK/JUMP/BURST bottom;
@@ -11,9 +11,9 @@
   var ACTIONS=['search','hide','throw','run'];
   var LABELS={search:'SEARCH/HACK',hide:'HIDE',throw:'THROW',run:'RUN'};
   var POSITIONS=['top','left','right','bottom'];
-  var DEFAULTS={top:'search',left:'hide',right:'throw',bottom:'run'};
+  var DEFAULTS={top:'hide',left:'run',right:'throw',bottom:'search'};
   var PRESETS={
-    'DEFAULT':{top:'search',left:'hide',right:'throw',bottom:'run'},
+    'DEFAULT':{top:'hide',left:'run',right:'throw',bottom:'search'},
     'RUN RIGHT':{top:'throw',left:'hide',right:'run',bottom:'search'},
     'STEALTH':{top:'search',left:'run',right:'throw',bottom:'hide'}
   };
@@ -31,6 +31,7 @@
       var a=m&&m[p];
       if(ACTIONS.indexOf(a)>=0&&!used[a]){out[p]=a;used[a]=1;}
     });
+    POSITIONS.forEach(function(p){if(!out[p]&&!used[DEFAULTS[p]]){out[p]=DEFAULTS[p];used[DEFAULTS[p]]=1;}});
     var missing=ACTIONS.filter(function(a){return !used[a];});
     POSITIONS.forEach(function(p){if(!out[p])out[p]=missing.shift();});
     return out;
@@ -57,6 +58,15 @@
   var map=norm(null),selected=null,lastMsg='';
   function load(){
     try{
+      /* v349 one-time default rollout (D.L. screenshot): devices
+         with an older saved diamond get the exact new default
+         once; later remaps are preserved by the marker. */
+      if(root.localStorage&&
+         root.localStorage.getItem('xtrix-buttonMapDefault')!=='v349-board1'){
+        map=norm(DEFAULTS);save();
+        root.localStorage.setItem('xtrix-buttonMapDefault','v349-board1');
+        return map;
+      }
       /* v321: device copy wins. Cloud sync replace() can persist
          a stale/absent buttonMap into JackSave; reading that first
          reverted D.L.'s change on reload (UI never changed). */
@@ -103,8 +113,14 @@
       if(oldMap[p]!==a&&padMap[a])XtrixGamepad.remap(padMap[a],POS_BTN[p]);});}
     finally{syncing=false;}
   }
-  function setMap(m){var old=map;map=norm(m);save();apply();paint();
-    syncToPad(SIDE_PAD,old,map);return Object.assign({},map);}
+  function setMap(m){map=norm(m);save();apply();paint();
+    /* v349: no syncToPad for the side-scroller. Board 1/3 pad
+       face buttons read this diamond by position (Y top, X
+       left, B right, A bottom in gamepad.js), so the pad
+       follows automatically. The old sync remapped global
+       confirm/kick/punch/block, which broke fighting parity
+       (context/punch swapped) whenever Board 1 was remapped. */
+    return Object.assign({},map);}
   var fmap=normFor(F_ACTIONS,null),fselected=null,flastMsg='';
   function fload(){
     try{
@@ -142,11 +158,10 @@
     if(syncing)return '';
     syncing=true;
     try{
-      Object.keys(SIDE_PAD).forEach(function(a){
-        if(SIDE_PAD[a]===padAction&&map[pos]!==a){
-          map=swap(map,a,pos);save();apply();
-          lastMsg='\u2713 SAVED: '+LABELS[a]+' is now '+pos.toUpperCase();
-          msgs.push(LABELS[a]+' now '+pos.toUpperCase()+' on screen');}});
+      /* v349: pad-action remap moves the fighting diamond only.
+         Board 1/3 actions are remapped as Board 1 rows in
+         CONTROLLER OPTIONS (side:<action>), never as a side
+         effect of remapping Punch/Kick/Grab for fighting. */
       Object.keys(FIGHT_PAD).forEach(function(a){
         if(FIGHT_PAD[a]===padAction&&fmap[pos]!==a){
           fmap=swapFor(F_ACTIONS,fmap,a,pos);fsave();fapply();

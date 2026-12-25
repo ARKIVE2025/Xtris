@@ -5334,3 +5334,26 @@ GRAB tell still unblockable, dash to avoid).
   Board 4/5); v347 52/53 + v345 42/44, only old version
   markers fail. Phone pending: combo prompt read, tap
   sequences, block both sides, button size.
+
+## v349 Board 1 controller default — D.L. screenshot (Cliff, 25 Dec 2026)
+D.L.: "Board 1 controller options are not correct in
+settings" + screenshot: "Here is default that I want for
+board 1." Exact default now everywhere (Settings callouts,
+remap rows, touch diamond, gameplay, how-to):
+LT/LB Code Vision, RT Dash, RB/B Trace scrambler, Y Hide,
+X Run (hold), A Search / hack (hold), Stick/D-pad Move,
+View Back, Menu Pause. Touch diamond matches the pad:
+Hide top, Run left, Trace scrambler right, Search/hack
+bottom. One-time v349 rollout replaces an older saved
+diamond with this default once; later remaps preserved.
+Board 1/3 tabs list only real actions (no Punch/Kick/Grab/
+Block); tapping a row then a face button moves that action
+— touch and controller together, saved. Side remap does
+not touch global fighting bindings; pad remap moves the
+fighting diamond only; resets restore pad + diamonds.
+Movement/joystick untouched, Locks #1/#2/#3 untouched,
+v287 held. Version v349; gamepad/button-map/settings
+queries v349. Tests v349-board1-controller 50/50.
+Phone pending: Settings Board 1 callouts/rows read the
+screenshot layout, Board 1 LT/LB code, RT dash, RB/B
+trace, Y hide, X run, A search; remap moves touch + pad.

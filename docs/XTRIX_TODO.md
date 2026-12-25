@@ -5,6 +5,10 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v349 Board 1 controller default (D.L. screenshot):
+  LT/LB Code Vision, RT Dash, RB/B Trace scrambler, Y Hide,
+  X Run, A Search / hack in Settings + gameplay, remap moves
+  touch + pad together (work done, removed from unfinished)
 - [ ] v348 combo controls: combo prompt read, TAP TAP TAP /
   TAP TAP KICK, direction aim left/right, block + grab counter
   both sides, bigger buttons — arena/Board 4/Board 5, both

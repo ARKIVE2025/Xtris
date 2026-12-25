@@ -4773,3 +4773,16 @@ diamond bigger 72/76px, remap preserved, movement/locks
 untouched, both Runners, arena/Board 4/Board 5. Version v348,
 dev-fight queries v348. Tests v348-two-way-combo 50/50.
 Phone verdict pending.
+
+## v349 Board 1 controller default — D.L. screenshot (Cliff, 25 Dec 2026)
+Luna — D.L. screenshot default for Board 1, now exact in
+Settings callouts/remap rows/touch diamond/gameplay:
+LT/LB Code Vision, RT Dash, RB/B Trace scrambler, Y Hide,
+X Run (hold), A Search / hack (hold), Stick/D-pad Move,
+View Back, Menu Pause. Touch diamond Hide top / Run left /
+Trace right / Search bottom; one-time rollout replaces an
+older saved diamond once, later remaps preserved. Board 1
+rows have no fight actions; side remap leaves fighting
+bindings alone, resets restore everything. Movement/locks
+untouched, backend/Modal lane untouched. Version v349.
+Tests 50/50. Phone verdict pending.

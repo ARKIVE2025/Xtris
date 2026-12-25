@@ -377,8 +377,11 @@
       try{localStorage.removeItem('jackin-music-muted');}catch(e){}
       syncMusic();
       try{window.dispatchEvent(new CustomEvent('xtrix-joystick'));}catch(e){}
-      if(window.XtrixButtonMap)XtrixButtonMap.reset();
-      if(window.XtrixFightButtonMap)XtrixFightButtonMap.reset();
+      /* v349: pad bindings reset with the diamonds, or Settings
+         could show defaults while the controller stayed custom */
+      if(window.XtrixGamepad&&XtrixGamepad.resetDefaults)XtrixGamepad.resetDefaults();
+      else{if(window.XtrixButtonMap)XtrixButtonMap.reset();
+      if(window.XtrixFightButtonMap)XtrixFightButtonMap.reset();}
       if(msg)msg.textContent='Settings reset to defaults.';
     });
     var wipeBox=panel.querySelector('#xsWipeConfirm');
