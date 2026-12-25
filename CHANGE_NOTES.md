@@ -5388,3 +5388,15 @@ game/controls/css queries v351. Tests
 v351-board1-hide-onetap 9/9. Phone pending: run to a door,
 tap HIDE once while still holding MOVE — stays hidden;
 release, press MOVE again to come out.
+
+## v352 Board 3 controller label — Move only (Cliff, 25 Dec 2026)
+D.L. approved: Board 3 Settings/controller label "Move + lanes"
+-> "Move" (Board 3 left/right only, matches Board 1 default
+LT/LB Code, RT Dash, RB/B Trace, Y Hide, X Run, A Enter/hack).
+Stale gamepad header comment corrected. Audit: Board 4/5/arena
+"Move + lanes" kept (fight lanes real); no other lane label in
+index/gamepad. Label only — movement/joystick and
+Locks #1/#2/#3 untouched, v287 held. Version v352;
+gamepad/version queries v352. Tests
+v352-board3-move-label. Phone pending: Settings BOARD 3 tab
+reads Stick/D-pad Move, version v352.

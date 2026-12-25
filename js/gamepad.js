@@ -2,7 +2,7 @@
    Polls the Gamepad API and translates to the game's existing
    keyboard input, so every board keeps its own rules: Board 1 +
    illusion stay left/right only (their handlers ignore up/down),
-   Board 3/fight boards keep lanes. Menus: dpad/stick moves focus,
+   Board 3 left/right only too; fight boards keep lanes. Menus: dpad/stick moves focus,
    A confirms, B/Back goes back, Start pauses.
    Xbox layout: left stick/dpad move. Fighting: A jump/hack,
    X punch, Y kick, B grab-takedown, LB block, RB scramble/burst
@@ -57,7 +57,7 @@
       ['RB / B','Trace scrambler'],['Y','Hide'],
       ['X (hold)','Run'],['A (hold)','Search / hack'],
       ['View','Back'],['Menu','Pause']]},
-    board3:{label:'BOARD 3',rows:[['Stick / D-pad','Move + lanes'],
+    board3:{label:'BOARD 3',rows:[['Stick / D-pad','Move'],
       ['LT / LB','Code Vision'],['RT','Dash'],
       ['RB / B','Trace scrambler'],['Y','Hide'],
       ['X (hold)','Run'],['A (hold)','Enter / hack'],

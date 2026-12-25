@@ -5,6 +5,9 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v352 Board 3 controller label reads Move only in
+  Settings, version v352 (work done, removed from unfinished)
+
 - [ ] v351 Board 1 HIDE one tap: run to door, tap HIDE once
   while holding MOVE, stays hidden; release + MOVE to exit
   (work done, removed from unfinished)

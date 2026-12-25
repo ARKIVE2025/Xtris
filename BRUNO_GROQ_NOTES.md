@@ -4798,3 +4798,7 @@ Luna — v351 Board 1 HIDE one-tap: movement latch on hide
 (held stick no longer unhides), door zone 58px, touchstart
 fallback + dedupe, bigger hit area, COME OUT label.
 Movement/locks untouched. Tests 9/9. Phone verdict pending.
+
+Luna — v352 Board 3 controller label "Move + lanes" -> "Move"
+only (left/right board, D.L. approved). Board 4/5/arena lanes
+labels kept. Movement/locks untouched. Phone verdict pending.
