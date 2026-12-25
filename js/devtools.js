@@ -319,6 +319,11 @@
       return root.XtrixBoard5&&XtrixBoard5.jump(5);},'Final jump');});
     g.appendChild(el('p','dev-note','Admin-only Board 5 test: loads the Board 4 cleared preset for this session, then the PG story, rooftop waves (wave, jump, repeat across 5 roofs) or the final jump. Session only — nothing is saved, rewarded or synced.'));
 
+    g=group('BOARD 6 — FIRST ROOM');body.appendChild(g);
+    btn(g._row,'BOARD 6 — FIRST ROOM',function(){go(function(){
+      return root.XtrixBoard6&&XtrixBoard6.start();},'Board 6 first room');});
+    g.appendChild(el('p','dev-note','Admin-only Board 6 test (Lock #4 isometric): first room, five interactive stations, north/east/south-east doors locked until next rooms are built, combo fight controls. Session only — nothing is saved, rewarded or synced.'));
+
     g=group('SCENES');body.appendChild(g);
     btn(g._row,'BOARD 2 ILLUSION',function(){go(function(){
       return XtrixBoard2.devIllusion();},'Illusion');});

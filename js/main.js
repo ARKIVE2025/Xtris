@@ -271,6 +271,19 @@
   var board5B=document.getElementById('board5Btn');
   if(board5B)board5B.addEventListener('click',function(){
     if(window.XtrixBoard5)XtrixBoard5.rooftop();}); /* v191: Board 5 click = roof gameplay; PG story/demo/lesson belong to Board 4 completion */
+  /* BOARD 6 (v355, Lock #4): isometric first room, earned after
+     Board 5. Doors to next rooms read locked until built. */
+  function refreshBoard6Gate(){
+    var b=document.getElementById('board6Btn');if(!b)return;
+    var done=!!(window.XtrixBoard6&&XtrixBoard6.unlocked());
+    b.disabled=!done;b.classList.toggle('hidden',!done);
+  }
+  window.refreshBoard6Gate=refreshBoard6Gate;
+  var board6B=document.getElementById('board6Btn');
+  if(board6B)board6B.addEventListener('click',function(){
+    var enter=function(){if(window.XtrixBoard6)XtrixBoard6.start();};
+    if(window.XtrixJackInTransition)window.XtrixJackInTransition(enter,{fast:true});
+    else enter();});
   /* Start-screen records: highest score + fastest time across
      existing save bests. Guest-safe NONE YET, no boards listed. */
   function refreshRecords(){
@@ -288,7 +301,7 @@
   window.refreshRecords=refreshRecords;refreshRecords();
   window.addEventListener('xtrix-save',refreshRecords);
   setInterval(refreshRecords,3000);
-  refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();
+  refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();refreshBoard6Gate();
   /* Floor select is developer-only (D.L.): Freed players only */
   function refreshDevSelect(){
     var d=document.getElementById('devFloorSelect');if(!d)return;
@@ -296,7 +309,7 @@
     d.classList.toggle('hidden',!dev);
   }
   refreshDevSelect();setInterval(refreshDevSelect,3000);
-  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();},3000);
+  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();refreshBoard6Gate();},3000);
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){

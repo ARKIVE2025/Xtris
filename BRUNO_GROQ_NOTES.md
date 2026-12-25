@@ -4829,3 +4829,14 @@ NASA CubeSat Builder screenshot as style reference only
 I do want this style. Lock it in." Goals/objective/timer/
 parts/story NOT decided — do not invent. Please confirm
 Lock #4 here. No code/version change.
+
+Luna — v355 Board 6 FIRST ROOM built (D.L. Dec 25, his concept
+image won): js/board6.js isometric room per Lock #4, exits
+north/far-right/bottom-right as LOCKED doors (next rooms not
+built, no fake rooms), all five circled stations interactive
+(left terminal, locker, crate, right terminal, wall terminal),
+combo/two-way fight controls adapted to isometric movement,
+both Runners, entry after Board 5 + DEV entry, Settings BOARD 6
+tab. Goals beyond interact/fight/exits still NOT decided — do
+not invent. Locks #1/#2/#3 untouched. Tests 43/43. Phone
+verdict pending. Please confirm Lock #4 + v355.

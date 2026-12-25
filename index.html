@@ -187,6 +187,7 @@
 <script defer src="js/story.js?v=259"></script>
 <script defer src="js/board5-art.js?v=220"></script>
 <script defer src="js/board5.js?v=347"></script>
+<script defer src="js/board6.js?v=355"></script>
 <script defer src="js/music.js?v=229"></script>
 <script defer src="js/settings-sfx.js?v=349"></script>
 <script defer src="js/button-map.js?v=349"></script>
@@ -322,7 +323,7 @@ new MutationObserver(function(){var now=!!overlays();
   .observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target.closest(
-    '[data-jackin],#board2Btn,#board3Btn,#board4Btn,#board5Btn'):null;
+    '[data-jackin],#board2Btn,#board3Btn,#board4Btn,#board5Btn,#board6Btn'):null;
   if(t&&(overlays()||Date.now()<until)){
     e.stopPropagation();e.preventDefault();}},true);})();</script>
 <canvas id="xtrixGateRain" style="position:fixed;inset:0;z-index:100000;pointer-events:none;mix-blend-mode:screen;opacity:.55"></canvas><div id="xtrixGateBg" style="position:fixed;inset:0;z-index:99997;background:#010604"></div><div id="xtrixGate" style="position:fixed;inset:0;z-index:99999;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding-top:18px;font-family:'Share Tech Mono',monospace;color:#d6ffe0;padding:16px;box-sizing:border-box;overflow-y:auto">
@@ -421,6 +422,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
       <button class="jackin board2-entry" id="board3Btn" type="button">BOARD 3 — THE SWITCHBOARD</button>
       <button class="jackin board2-entry hidden" id="board4Btn" type="button">BOARD 4 — SERVER VAULT</button>
       <button class="jackin board2-entry hidden" id="board5Btn" type="button">ACT 5 — RETURN TO PG</button>
+      <button class="jackin board2-entry hidden" id="board6Btn" type="button">BOARD 6 — FIRST ROOM</button>
       <button class="jackin board2-entry hidden" id="modalBtn" type="button">OPEN MODAL</button>
       <div class="start-links">
         <a href="#howto">? HOW TO PLAY</a>

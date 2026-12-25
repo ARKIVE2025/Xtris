@@ -5,6 +5,11 @@ Locks #1/#2/#3/#4 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v355 Board 6 first room: isometric room reads like D.L.
+  concept, joystick directions, 5 circled stations USE, north/
+  east/south-east doors locked prompt, combo fight both Runners
+  (work done, removed from unfinished)
+
 - [ ] v354 Board 3 jack-in straight to gameplay (no floor
   select, current floor) + Operator runner report serious/
   concise, skip rides on (work done, removed from unfinished)
@@ -108,10 +113,11 @@ Locks #1/#2/#3/#4 cannot change unless D.L. specifically demands that item.
   WHAT IS THE XTRIX?)
 - [ ] Storyline + PG power approved, Cliff updates; Boards 6-9/boss
   proposals not canon until D.L. approves those specifically
-- [ ] Board 6 STYLE LOCKED (Lock #4, Dec 25, 2026): isometric
-  top-down 2.5D builder room (NASA CubeSat screenshot as style
-  reference only, nothing copied). Board 6 goals/objective/
-  timer/parts/story NOT decided — do not invent, D.L. decides
+- [ ] Board 6 first room BUILT v355 (Lock #4 isometric, D.L.
+  concept): 5 circled stations interactive, north/east/
+  south-east doors locked until next rooms created, combo fight
+  controls. Board 6 goals/objective/timer/parts/story and next
+  rooms NOT decided — do not invent, D.L. decides
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so
 
 ## Done

@@ -5453,3 +5453,27 @@ NOT decided, not canon, do not invent — D.L. decides. To-do
 updated. Docs only on v354, no code/version bump, Locks
 #1/#2/#3 untouched. Luna: please confirm Lock #4 in
 BRUNO_GROQ_NOTES.md.
+
+## v355 Board 6 first room (Cliff, 25 Dec 2026)
+D.L. approved his isometric concept (clean + circled/X markup)
+over Cliff's: exits north, far right and bottom right aligned
+with the X doors; first room first; every circled station
+interactive; player needs fight controls in this room. Built
+js/board6.js: isometric top-down room (Lock #4), screen-relative
+joystick/WASD/arrows/gamepad, both Runners, portrait + minimap,
+five interactive circled stations (left terminal, locker, crate,
+right terminal, wall terminal) with readouts + checked count,
+three doors (north/east/south-east) that read LOCKED — next
+rooms not created, no fake rooms. Fight: v348 combo base adapted
+to isometric — direction aims, TAP TAP TAP, TAP TAP KICK
+finisher, BLOCK arm-catch + TAP/KICK/GRAB counter both
+directions, GRAB takedown when broken, two enforcers, readable
+next-tap prompt. Entry earned after Board 5 (sign-in like
+Boards 4/5), DEV entry in devtools, Settings BOARD 6 controller
+tab. Goals beyond interact/fight/exits NOT invented (Lock #4).
+Locks #1/#2/#3 untouched, movement on other boards untouched,
+v287 held. Version v355; board6/version queries v355, SW
+precaches board6. Tests v355-board6-first-room 43/43. Phone
+pending: Board 6 button after Board 5, room reads like concept,
+joystick directions feel right, all 5 stations USE, 3 doors
+locked prompt, combo fight both Runners.

@@ -69,6 +69,10 @@
     board5:{label:'BOARD 5',rows:[['Stick / D-pad','Move + lanes'],['A','Jump'],
       ['X','Punch'],['Y','Kick'],['B','Grab / takedown'],['LB (hold)','Block'],
       ['RB','Burst'],['LT','Code Vision'],['RT','Dash'],['Menu','Pause']]},
+    board6:{label:'BOARD 6',rows:[['Stick / D-pad','Move (isometric)'],
+      ['A','Use station / door'],['X','Tap (combo)'],['Y','Kick / finisher'],
+      ['B','Grab / takedown'],['LB (hold)','Block / counter'],
+      ['Menu','Pause']]},
     arena:{label:'ARENA',rows:[['Stick / D-pad','Move + lanes'],['A','Jump'],
       ['X','Punch'],['Y','Kick'],['B','Grab / takedown'],['LB (hold)','Block'],
       ['RB','Wire Fu / select target'],['LT','Code Vision'],['RT','Dash'],['Menu','Pause']]}
@@ -80,9 +84,9 @@
       if(board==='arena')return 'KeyG';
       if(board==='board4')return 'KeyT';
       return 'KeyF';}
-    if(action==='punch')return (board==='board4'||board==='board5'||board==='arena')?'KeyJ':'KeyF';
-    if(action==='kick')return (board==='board4'||board==='board5'||board==='arena')?'KeyK':'KeyH';
-    if(action==='grab')return (board==='board4'||board==='board5'||board==='arena')?'KeyL':'KeyC';
+    if(action==='punch')return (board==='board4'||board==='board5'||board==='board6'||board==='arena')?'KeyJ':'KeyF';
+    if(action==='kick')return (board==='board4'||board==='board5'||board==='board6'||board==='arena')?'KeyK':'KeyH';
+    if(action==='grab')return (board==='board4'||board==='board5'||board==='board6'||board==='arena')?'KeyL':'KeyC';
     return null;
   }
   /* v349 Board 1 controller options (D.L.: not correct in
@@ -169,7 +173,7 @@
       if(!els[i].classList.contains('hidden')&&els[i].getClientRects().length)return true;
     return false;
   }
-  function inGame(){return !!(fightOpen()||runningOpen()||board3Open());}
+  function inGame(){return !!(fightOpen()||runningOpen()||board3Open()||doc.querySelector('.xtrix-board6'));} /* v355 Board 6 */
   function visible(el){
     return el&&!el.disabled&&el.getClientRects&&el.getClientRects().length&&
       root.getComputedStyle(el).visibility!=='hidden';
@@ -204,6 +208,7 @@
   function boardId(){
     if(doc.querySelector('.df-arena'))return 'arena';
     if(doc.querySelector('.df-board4'))return 'board4';
+    if(doc.querySelector('.xtrix-board6'))return 'board6';
     if(doc.querySelector('.df-roof'))return 'board5';
     if(fightOpen())return 'arena';
     if(board3Open())return 'board3';
@@ -287,7 +292,7 @@
         prevFace={};
         /* A: jump on roof/arena, hold hack Board 4 */
         if(s.acts.confirm&&!was.acts.confirm&&fight&&!doc.querySelector('.df-board4'))tap('Space');
-        setKey('KeyE',s.acts.confirm&&!!doc.querySelector('.df-board4'));
+        setKey('KeyE',s.acts.confirm&&!!doc.querySelector('.df-board4,.xtrix-board6')); /* v355: A = Use on Board 6 */
         if(s.acts.punch&&!was.acts.punch)tap(route(bid,'punch'));
         if(s.acts.kick&&!was.acts.kick)tap(route(bid,'kick'));
         if(s.acts.grab&&!was.acts.grab)tap(route(bid,'grab'));
@@ -340,6 +345,9 @@
     board5:{confirm:'Jump',grab:'Grab / takedown',punch:'Punch',kick:'Kick',
       block:'Block (hold)',scramble:'Burst',code:'Code Vision',dash:'Dash',
       back:'Back',pause:'Pause'},
+    board6:{confirm:'Use station / door',grab:'Grab / takedown',punch:'Tap (combo)',kick:'Kick / finisher',
+      block:'Block / counter (hold)',scramble:'—',code:'—',
+      dash:'—',back:'Back',pause:'Pause'},
     arena:{confirm:'Jump',grab:'Grab / takedown',punch:'Punch',kick:'Kick',
       block:'Block (hold)',scramble:'Wire Fu / select target',code:'Code Vision',
       dash:'Dash',back:'Back',pause:'Pause'}};
