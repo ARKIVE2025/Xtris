@@ -470,31 +470,23 @@ window.XtrixFreed=(function(){
     });
   }
 
-  /* Guided elevator feedback (D.L. Dec 18): asked ONCE, only on the
-     Board 1 Level 3 -> Level 4 Lobby ride. The Operator leads a
-     structured sequence; the user answers each, short answers get
-     one follow-up, and one summary saves PENDING. Not open-ended.
-     The Freed developer terminal (any elevator, developer mode)
-     stays separate and open-ended. */
+  /* Serious-runner report channel (D.L. Dec 25, replaces the
+     Dec 18 six-question walkthrough): asked ONCE, only on the
+     Board 1 Level 3 -> Level 4 Lobby ride. Not a story walkthrough
+     and not for passers-by — the Operator opens a report channel
+     for serious players: three sharp reports, short answers get
+     one follow-up, one summary saves PENDING. Skip rides on.
+     The Freed developer terminal stays separate and open-ended. */
   var FEEDBACK_FLAG='elevatorFeedbackAsked';
   var GUIDED_QUESTIONS=[
-    {topic:'controls',label:'Controls',
-     q:'First: controls. Movement, sprint, buttons — what felt right, what fought you?',
-     follow:'Where did the controls bite hardest — which floor, which moment?'},
-    {topic:'agent',label:'Agent pressure',
-     q:'The Agent. Pressure fair, or did he find you too easy — or too late?',
-     follow:'Tell me the moment he felt unfair, or too slow to matter.'},
-    {topic:'clarity',label:'Objective clarity',
-     q:'Objectives. Did you always know what the floor wanted from you?',
-     follow:'Which objective left you guessing, and what did you try first?'},
-    {topic:'difficulty',label:'Difficulty',
-     q:'Difficulty so far — too soft, too hard, or pitched right?',
-     follow:'What made it feel that way — deaths, Trace, time?'},
-    {topic:'bugs',label:'Bugs',
-     q:'Anything break? Glitches, stuck spots, buttons that did nothing?',
-     follow:'Where exactly — floor and spot, so we can find it.'},
-    {topic:'improvement',label:'One improvement',
-     q:'Last one. One change that would make this game better. Just one.',
+    {topic:'controls',label:'What fought you',
+     q:'Report one: what fought you — controls, Agent, or the floor itself? Name the moment.',
+     follow:'Which floor, which moment? Exact.'},
+    {topic:'bugs',label:'What broke',
+     q:'Report two: what broke? Glitch, stuck spot, dead button — where?',
+     follow:'Floor and spot, so it can be found.'},
+    {topic:'improvement',label:'One change',
+     q:'Report three: one change that makes the run better. Just one. Why that one?',
      follow:'Why that one above the rest?'}];
   function feedbackAsked(){
     return !!(window.JackSave&&JackSave.flag&&JackSave.flag(FEEDBACK_FLAG));}
@@ -505,7 +497,7 @@ window.XtrixFreed=(function(){
       return answers&&answers[q.topic];}).map(function(q){
       return q.label+': '+String(answers[q.topic]).replace(/\s+/g,' ').trim().slice(0,110);});
     return {category:'other',
-      title:'Elevator feedback — guided (Board 1 L3 to L4 Lobby)',
+      title:'Runner report — serious players (Board 1 L3 to L4 Lobby)',
       details:lines.join('\n').slice(0,800)};
   }
   function guidedAnswered(){
@@ -534,7 +526,7 @@ window.XtrixFreed=(function(){
       (c.spot?' · near '+c.spot:'')+'  →  '+(c.toFloorName||'');
     var head=document.querySelector('.freed-term-head');
     if(head)head.innerHTML=c.feedback
-      ?'🔴 OPERATOR UPLINK // ELEVATOR FEEDBACK <span class="freed-dim">before the Lobby. six questions, once. skip anytime.</span>'
+      ?'🔴 OPERATOR UPLINK // RUNNER REPORT <span class="freed-dim">serious runners only. three reports, once. skip if you are just passing through.</span>'
       :'🔴 RED PILL // DEVELOPER TERMINAL <span class="freed-dim">the car is moving. so is the code.</span>';
     el('freedStream').innerHTML=c.feedback&&!state.freed
       ?'<p class="freed-dim">// your words go to a human, PENDING review. nothing changes by itself.</p>'
@@ -564,10 +556,13 @@ window.XtrixFreed=(function(){
      typing line by line, asking for feedback. Scripted fallback. */
   function elevatorCli(c){
     var cli=el('freedCli');if(!cli)return;
-    var lines=[c.feedback?'> ELEVATOR UPLINK ESTABLISHED. LOBBY NEXT.'
-                         :'> RED PILL TAKEN. ELEVATOR UPLINK ESTABLISHED',
-               '> OPERATOR ON THE LINE. I WATCH THE BOARDS FROM OUTSIDE.',
-               '> I TALK RUNNERS OUT. NOW I NEED YOUR EYES ON THE GAME.'];
+    var lines=c.feedback
+      ?['> SECURE CHANNEL OPEN. LOBBY NEXT.',
+        '> THIS LINE IS FOR RUNNERS WHO MEAN IT.',
+        '> THREE REPORTS. NO SMALL TALK. SKIP RIDES ON.']
+      :['> RED PILL TAKEN. ELEVATOR UPLINK ESTABLISHED',
+        '> OPERATOR ON THE LINE. I WATCH THE BOARDS FROM OUTSIDE.',
+        '> I TALK RUNNERS OUT. NOW I NEED YOUR EYES ON THE GAME.'];
     cli.textContent='';
     var li=0;
     function typeLine(text,done){
@@ -582,7 +577,7 @@ window.XtrixFreed=(function(){
     }
     function ask(){
       if(c.feedback&&guided){
-        typeLine('> Six questions, Runner. Plain answers. Then the Lobby.',function(){
+        typeLine('> Report in, Runner. Exact beats polite. Then the Lobby.',function(){
           var q=GUIDED_QUESTIONS[0];
           appendCli('> Operator [1/'+GUIDED_QUESTIONS.length+']: '+q.q);
           chatHistory.push({role:'operator',text:q.q});
@@ -691,12 +686,12 @@ window.XtrixFreed=(function(){
     /* Sequence complete: show the summary, save it once PENDING. */
     guided.done=true;
     var summary=guidedSummary(guided.answers);
-    appendCli('> Operator: That is the whole picture. Logging it:');
+    appendCli('> Operator: Report received. Logging it exactly as sent:');
     summary.details.split('\n').forEach(function(line){appendCli('>   '+line);});
     guided.saved=true;
     saveSuggestionPayload(summary).then(function(){
       appendCli('> [summary saved PENDING for human review]');
-      appendCli('> Operator: Lobby next, Runner. Run.');
+      appendCli('> Operator: Logged. Lobby next. Run hard.');
       el('freedSkip').textContent='CONTINUE RIDE ▶';
       el('freedSkipChat').textContent='CONTINUE RIDE ▶';
     }).catch(function(){
@@ -942,7 +937,7 @@ window.XtrixFreed=(function(){
         '<div id="freedChatRow" class="freed-chat-row">'+
         '<span class="freed-prompt" aria-hidden="true">runner&gt;</span>'+
         '<input id="freedChatInput" maxlength="500" autocomplete="off" '+
-        'placeholder="talk to the Operator — your suggestion saves PENDING" aria-label="Chat with the Operator" />'+
+        'placeholder="report to the Operator — saves PENDING for human review" aria-label="Chat with the Operator" />'+
         '<button type="button" class="btn primary" id="freedChatSend">SEND</button></div>'+
         '<div class="freed-btns freed-mode-btns">'+
         '<button type="button" class="btn" id="freedFormToggle">▤ FORM</button>'+

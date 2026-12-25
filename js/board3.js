@@ -76,6 +76,10 @@
     for(var i=1;i<=FLOORS.length;i++)if(d.indexOf(i)<0)return i;
     return 0; /* all connected */
   }
+  /* Jack-in goes straight to gameplay like Board 1 (D.L. Dec 25):
+     no floor-select hub. Entry floor is the next floor whose lines
+     are not connected yet; all connected replays Floor 1. */
+  function entryFloor(){return FLOORS[(nextFloorNeeded()||1)-1];}
 
   function el(tag,cls,text){var e=doc.createElement(tag);if(cls)e.className=cls;
     if(text!=null)e.textContent=text;return e;}
@@ -117,17 +121,17 @@
     if(root.XtrixDevTest&&XtrixDevTest.clearProtection)XtrixDevTest.clearProtection();
     if(!unlocked()||act3Playing)return;
     /* Act 3 story FIRST (D.L. Dec 20): prior to level 1 only,
-       once seen never repeats (floors 2-4, retry, re-entry all
-       straight to hub). Hub/level select appears only in the
-       comic callback (final tap/SKIP/Esc). Order: jack-in seat
-       -> story -> hub. */
+       once seen never repeats. After the jack-in (and story, first
+       time) it goes straight to gameplay like Board 1 (D.L.
+       Dec 25) — no floor-select screen. Order: jack-in seat ->
+       story -> floor. */
     if(!act3Seen()&&nextFloorNeeded()===1&&
        root.XtrixComic&&XtrixComic.playAct3){
       act3Playing=true;
       XtrixComic.playAct3(function(){
-        act3Playing=false;markAct3Seen();showBox();hub();
+        act3Playing=false;markAct3Seen();showBox();door(entryFloor());
       });
-    }else{showBox();hub();}
+    }else{showBox();door(entryFloor());}
   }
   function close(){
     stopTimer();if(typeof stopRun==='function')stopRun();state=null;root.XTRIX_BOARD=1;
@@ -292,27 +296,6 @@
   /* Side-on floor art per exchange; y aligns each painting's floor
      lane with the Runner's feet (canvas H-90). Gameplay unchanged. */
   var RUN_ART={1:{key:'run1',y:-68},2:{key:'run2',y:-78},3:{key:'run3',y:-52},4:{key:'run4',y:-30}};
-  function hub(){
-    stopTimer();stopRun(); /* EXIT really stops the run loop */
-    state=null;box.classList.remove('b3-running');box.innerHTML='';artBg('lobby');
-    var c=el('div','b3-card');
-    c.appendChild(el('p','b3-k','ACT 3 — THE SWITCHBOARD'));
-    c.appendChild(el('h2','','The lines are damaged.'));
-    /* No level hints (D.L. Dec 19): story carries it. */
-    var done=linesDone(),need=nextFloorNeeded();
-    FLOORS.forEach(function(f){
-      var locked=f.id!==need&&done.indexOf(f.id)<0;
-      var b=el('button','b3-floor',
-        (locked?'🔒 ':'')+f.name+
-        (done.indexOf(f.id)>=0?'  ✓ lines connected':''));
-      b.disabled=locked;
-      b.addEventListener('click',function(){door(f);});
-      c.appendChild(b);
-    });
-    var x=el('button','b3-exit','EXIT');x.addEventListener('click',close);c.appendChild(x);
-    box.appendChild(c);
-  }
-
   /* Running level: side-scroll hotel floor. Run to the maintenance
      door — only inside do you see the switchboard. After patching,
      run to the end phone and ENTER: it exits to the next floor in
@@ -627,7 +610,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
           '<div class="status" style="color:var(--amber)">B3 · '+RUN_SHORT[f.id]+'</div>'+
           '<button class="btn panic" id="b3PauseBtn" aria-label="Pause">❚❚</button>'+
           '<button class="btn panic" id="b3RestartBtn" aria-label="Restart level">RESTART</button>'+
-          '<button class="btn panic" id="b3ExitBtn" aria-label="Exit to floors">EXIT</button>'+
+          '<button class="btn panic" id="b3ExitBtn" aria-label="Exit board">EXIT</button>'+
         '</div>'+
         '<p class="b3-objText mono"></p>'+
         '<div class="b3-objList mono" aria-label="Progress"></div>'+
@@ -708,12 +691,12 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       tb.setAttribute('aria-label',up?'Throw THROW+ trace scrambler — feedback loop 4.5 seconds':'Throw trace scrambler — cuts Trace, breaks his lock');}
     runUi.phone.addEventListener('pointerdown',function(e){
       e.preventDefault();if(window.XtrixOpVoice)XtrixOpVoice.stop();if(run)run.phoneOff=run.phoneKey;runUi.phone.classList.add('hidden');});
-    q('#b3ExitBtn').addEventListener('click',hub);
+    q('#b3ExitBtn').addEventListener('click',close);
     q('#b3RestartBtn').addEventListener('click',function(){door(f);});
     q('#b3PauseBtn').addEventListener('click',function(){setRunPaused(!runPaused);});
     q('#b3PauseResume').addEventListener('click',function(){setRunPaused(false);});
     q('#b3PauseRestart').addEventListener('click',function(){door(f);});
-    q('#b3PauseQuit').addEventListener('click',hub);
+    q('#b3PauseQuit').addEventListener('click',close);
     var lay=b3Layout(f.id),props=b3Props(f.id);
     run={floor:f,x:carry.x!=null?carry.x:120,world:lay.world,doorX:lay.doorX,phoneX:lay.phoneX,grateKind:lay.grate,grates:props.grates,grateAnim:null,
       patched:!!carry.patched||linesDone().indexOf(f.id)>=0,
@@ -1278,8 +1261,8 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
         if(root.XtrixBoard4&&XtrixBoard4.open)XtrixBoard4.open();});
       c.appendChild(b4);
     }
-    var back=el('button','b3-exit','BACK TO FLOORS');
-    back.addEventListener('click',hub);c.appendChild(back);
+    var back=el('button','b3-exit','EXIT');
+    back.addEventListener('click',close);c.appendChild(back);
     box.appendChild(c);
     if(root.XtrixSfx)XtrixSfx.play('success');
   }
@@ -1308,7 +1291,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     hud.innerHTML='PATCHED <b>'+state.idx+'/'+f.need+'</b> · SCORE <b>'+state.score+
       '</b> · <b id="b3Time">'+Math.ceil(state.time)+'s</b>';
     head.appendChild(hud);
-    var x=el('button','b3-exit','EXIT');x.addEventListener('click',hub);head.appendChild(x);
+    var x=el('button','b3-exit','EXIT');x.addEventListener('click',close);head.appendChild(x);
     wrap.appendChild(head);
 
     var main=el('div','b3-main');
@@ -1427,11 +1410,11 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     var again=el('button','b3-primary',won?'NEXT FLOOR':'RETRY');
     again.addEventListener('click',function(){
       var next=FLOORS[state.floor.id]; /* id is 1-based: next index = id */
-      if(won&&next)door(next);else if(won)hub();else start(state.floor);
+      if(won&&next)door(next);else if(won)close();else start(state.floor);
     });
     c.appendChild(again);
-    var back=el('button','b3-exit','BACK TO FLOORS');
-    back.addEventListener('click',hub);c.appendChild(back);
+    var back=el('button','b3-exit','EXIT');
+    back.addEventListener('click',close);c.appendChild(back);
     box.appendChild(c);
     if(root.XtrixSfx)XtrixSfx.play(won?'success':'caught');
   }
@@ -1507,7 +1490,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     if(!box||box.classList.contains('hidden'))return;
     if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
     if((e.code==='Escape'||e.code==='KeyP')&&run&&!e.repeat){setRunPaused(!runPaused);return;}
-    if(e.code==='Escape'){hub();return;}
+    if(e.code==='Escape'){close();return;}
     if(runPaused||!run)return;
     kb[e.code]=true;
     if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0&&e.preventDefault)e.preventDefault();
@@ -1532,5 +1515,5 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     devOpenFloor:devOpenFloor,devSwitchboard:devSwitchboard,
     devSetTrace:devSetTrace,devRefill:devRefill,devCurrent:devCurrent,
     _state:function(){return state;},_run:function(){return run;},
-    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,roofCast:B3_ROOF_CAST,castForFloor:castForFloor,stepDrone:stepDrone,droneLocked:droneLocked,droneConsts:{cone:DRONE_CONE,lock:DRONE_LOCK,follow:DRONE_FOLLOW,cool:DRONE_COOL},nearestGrate:nearestGrate,camCentre:camCentre,nearTerm:nearTerm,droneX:droneX,droneDir:droneDir,onDrone:onDrone,camGeom:B3_CAM,droneGeom:B3_DRONE},FLOORS:FLOORS};
+    _props:{b3Props:b3Props,b3Layout:b3Layout,layouts:B3_LAYOUTS,cast:B3_CAST,roofCast:B3_ROOF_CAST,castForFloor:castForFloor,stepDrone:stepDrone,droneLocked:droneLocked,droneConsts:{cone:DRONE_CONE,lock:DRONE_LOCK,follow:DRONE_FOLLOW,cool:DRONE_COOL},nearestGrate:nearestGrate,entryFloor:entryFloor,nextFloorNeeded:nextFloorNeeded,camCentre:camCentre,nearTerm:nearTerm,droneX:droneX,droneDir:droneDir,onDrone:onDrone,camGeom:B3_CAM,droneGeom:B3_DRONE},FLOORS:FLOORS};
 })(typeof window!=='undefined'?window:globalThis);

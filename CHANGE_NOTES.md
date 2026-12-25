@@ -5419,3 +5419,24 @@ board3/version queries v353. Tests v353-trace-agents 31/31.
 Phone pending: Board 1 Trace past 50 = second Agent glitches
 in far, past 75 = third; hide/scramble Trace down = extras
 gone; Board 3 third at 75.
+
+## v354 Board 3 straight-in + Operator runner report (Cliff, 25 Dec 2026)
+D.L. screenshots: Board 3 floor-select ("The lines are
+damaged") removed — after jack-in (and Act 3 story first time
+only) it goes straight to gameplay like Board 1, at the next
+floor whose lines are not connected (all connected replays
+Floor 1). Hub function deleted; EXIT / pause-quit / Esc /
+finish EXIT close the board. Progression, lines, locks,
+movement untouched. Operator elevator feedback rewritten:
+old six-question storyline walkthrough gone; now a
+serious-runner report channel, in-story gamified — "THIS LINE
+IS FOR RUNNERS WHO MEAN IT. THREE REPORTS. NO SMALL TALK.
+SKIP RIDES ON." Three reports (what fought you / what broke /
+one change), short answers get one follow-up, summary saves
+PENDING, asked once, skip kept. Freed developer terminal
+unchanged. Version v354; board3/freed/version queries v354.
+Tests v354-board3-entry-operator-report 22/22 (v353 suite
+29/31, only old version markers; v272 story test superseded —
+it asserted the removed hub). Phone pending: Board 3 jack-in
+lands in gameplay on current floor, no floor select; elevator
+report reads serious/concise, skip rides on.

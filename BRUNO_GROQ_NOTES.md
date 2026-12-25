@@ -4812,3 +4812,12 @@ Reactions/speeds 297/216/296 locked unchanged, movement/
 Locks #2/#3 untouched. Engine: S.traceAgents thresholds +
 updateTraceAgents in updateAgent; events agentSpawn/agentGone.
 Tests 31/31. Phone verdict pending.
+
+Luna — v354 Board 3 straight-in + Operator runner report
+(D.L. screenshots Dec 25): floor-select hub deleted, jack-in
+goes straight to gameplay at next unconnected floor (all
+connected replays Floor 1); EXIT/pause-quit/Esc close board.
+Operator elevator: six-question walkthrough replaced with
+serious-runner report channel, three reports, in-story,
+asked once, skip kept, PENDING summary. Locks/movement
+untouched. Tests 22/22. Phone verdict pending.
