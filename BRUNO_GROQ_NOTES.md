@@ -4786,3 +4786,10 @@ rows have no fight actions; side remap leaves fighting
 bindings alone, resets restore everything. Movement/locks
 untouched, backend/Modal lane untouched. Version v349.
 Tests 50/50. Phone verdict pending.
+
+## v350 Board 1 Level 2 — hack 4 terminals (Cliff, 25 Dec 2026)
+Luna — D.L.: Board 1 Level 2 hack 4 terminals instead of 3.
+requiredHacks 3 -> 4 (all 4 placed terminals now required),
+findText/HUD x/4, how-to updated, Levels 1/3/4 unchanged,
+movement/locks untouched, backend/Modal lane untouched.
+Version v350. Tests 26/26. Phone verdict pending.

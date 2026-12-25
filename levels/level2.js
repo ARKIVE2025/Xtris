@@ -1,9 +1,10 @@
-/* Jack In — Board 1, Level 2: Security floor. */
+/* Jack In — Board 1, Level 2: Security floor.
+   D.L. Dec 25, 2026: hack ALL 4 terminals (was 3 of 4). */
 "use strict";
 var LEVEL2={
   id:2,name:'Meridian Office — Security',short:'SECURITY',floorNo:9,
   world:4350,startX:220,escapeX:64,elevatorX:4280,exit:'elevator',
-  objective:'hack',requiredHacks:3,findText:'⚡ HACK 3 TERMINALS',
+  objective:'hack',requiredHacks:4,findText:'⚡ HACK 4 TERMINALS',
   doneText:'⚡ SECURITY DOWN ✓ → ELEVATOR ▶',operator:'Cameras are blind. Going down.',
   workers:10,hackTraceCut:12,
   theme:{wall:'#0a0f16',wall2:'#101826',floor:'#141a24',accent:'#ff5040',win:'slit',light:'rgba(160,200,255,.14)'},

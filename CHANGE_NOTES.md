@@ -5357,3 +5357,19 @@ queries v349. Tests v349-board1-controller 50/50.
 Phone pending: Settings Board 1 callouts/rows read the
 screenshot layout, Board 1 LT/LB code, RT dash, RB/B
 trace, Y hide, X run, A search; remap moves touch + pad.
+
+## v350 Board 1 Level 2 — hack 4 terminals (Cliff, 25 Dec 2026)
+D.L.: "Board one, lvl 2. Player needs to hack 4 terminals
+instead of 3." Level 2 (Security, Floor 9) already placed
+4 terminals (x 900/1680/2460/3700); requiredHacks 3 -> 4,
+findText "⚡ HACK 4 TERMINALS", HUD counter reads x/4,
+elevator opens only after the 4th hack (3 no longer
+completes). How-to text updated both places (keycard ->
+hack 4 terminals -> drive -> phone). Levels 1/3/4
+objectives unchanged; score/save unchanged (each hack
+still counts into totalHacks). Movement/joystick untouched,
+Locks #1/#2/#3 untouched, v287 held. Version v350;
+level2/version queries v350. Tests
+v350-board1-level2-terminals 26/26. Phone pending: Board 1
+Level 2 objective reads HACK 4, counter x/4, elevator stays
+shut at 3 hacks and opens at 4, both Runners.

@@ -5,6 +5,9 @@ Locks #1/#2/#3 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v350 Board 1 Level 2 hack 4 terminals: objective reads
+  HACK 4, counter x/4, elevator shut at 3 / opens at 4,
+  both Runners (work done, removed from unfinished)
 - [ ] v349 Board 1 controller default (D.L. screenshot):
   LT/LB Code Vision, RT Dash, RB/B Trace scrambler, Y Hide,
   X Run, A Search / hack in Settings + gameplay, remap moves

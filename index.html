@@ -134,7 +134,7 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=341"></script>
+<script defer src="js/version.js?v=350"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=347"></script>
 <script defer src="js/capability-hud.js?v=301"></script>
@@ -157,7 +157,7 @@
 <script defer src="js/phone.js?v=301"></script>
 <script defer src="js/operator-live.js?v=259"></script>
 <script defer src="levels/level1.js?v=220"></script>
-<script defer src="levels/level2.js?v=220"></script>
+<script defer src="levels/level2.js?v=350"></script>
 <script defer src="levels/level3.js?v=220"></script>
 <script defer src="levels/level4.js?v=220"></script>
 <script defer src="js/ship.js"></script>
@@ -446,7 +446,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
   <section id="howto" aria-labelledby="howto-h">
     <div class="sec-head">
       <span class="no">START HERE</span><h2 id="howto-h">How to play</h2>
-      <p>Turn your phone sideways. Four floors down: <b>keycard → hack 3 terminals → take the drive → run to the ringing phone.</b></p>
+      <p>Turn your phone sideways. Four floors down: <b>keycard → hack 4 terminals → take the drive → run to the ringing phone.</b></p>
     </div>
     <div class="howto-grid">
       <article class="howto-card"><span>◀ ▶</span><h3>Move</h3><p>Drag the MOVE stick left/right, flick to dash. Board 1 is left/right only. Hold <b>RUN</b> to move faster — running is louder and raises Trace.</p><small>Keys: WASD/arrows · Shift = run · H = hide</small></article><article class="howto-card"><span>🎮</span><h3>Xbox controller</h3><p>Pair an Xbox controller and press any button. Left stick or d-pad moves — Board 1 stays left/right only. Board 1 default: <b>LT/LB</b> Code Vision, <b>RT</b> Dash, <b>RB/B</b> Trace scrambler, <b>Y</b> Hide, <b>X</b> Run (hold), <b>A</b> Search / hack (hold), <b>View</b> Back, <b>Menu</b> Pause. Touch diamond matches: Hide top, Run left, Trace scrambler right, Search / hack bottom. Fighting: <b>A</b> jump/hack, <b>X</b> punch, <b>Y</b> kick, <b>B</b> grab &amp; takedown, <b>LB</b> block, <b>RB</b> scramble (arena: Wire Fu). <b>LT</b> code vision on every board, <b>RT</b> dash, <b>Menu</b> pause. In menus the d-pad moves, <b>A</b> confirms, <b>B</b> goes back.</p><small id="padStatus">Controller: press any button to connect</small><br><button class="btn" type="button" data-padmap>🎮 CONTROLLER MAP</button></article><article class="howto-card"><span>☎</span><h3>Guest or jacked in</h3><p>Guests play through <b>Board 3</b>. <b>Board 4 and Board 5</b> need a Google sign-in so your progress and scores track to your account — everything you earned as a guest carries over, nothing is lost.</p><small>Approved early-access players can jack in with Google at the gate — no access code needed</small></article>
@@ -621,7 +621,7 @@ document.getElementById('xtrixGateCode').addEventListener('keydown',function(e){
         <div class="howto-brief-box">
           <div class="howto-brief-head"><span>☎ OPERATOR // BRIEFING</span><b id="howtoBriefTitle">HOW TO PLAY</b><small>Game paused. I have the line.</small></div>
           <div class="howto-brief-grid">
-            <article><h3>THE JOB</h3><p>Floor 14: keycard → Floor 9: hack 3 terminals → Floor 5: drive → Lobby: ringing phone. Job done, elevator is far right.</p></article>
+            <article><h3>THE JOB</h3><p>Floor 14: keycard → Floor 9: hack 4 terminals → Floor 5: drive → Lobby: ringing phone. Job done, elevator is far right.</p></article>
             <article><h3>MOVE</h3><p>Drag the MOVE stick left/right, flick or double-tap to dash. Board 1 is left/right only. Hold <b>RUN</b> to sprint — faster, louder, raises Trace.</p><small>WASD/arrows · Shift = run · H = hide</small></article>
             <article><h3>HOLD, DON’T TAP</h3><p>At a glowing spot or terminal, <b>hold SEARCH / HACK</b> until the bar fills. Terminals cut Trace and can point you to the item’s room.</p><small>Hold E</small></article>
             <article><h3>TRUST NOBODY</h3><p>One worker is the Agent’s secret host. He mostly sees where he is facing, senses you point-blank, and high Trace wakes him.</p></article>
