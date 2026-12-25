@@ -5506,3 +5506,19 @@ only. Generated new-character sheets REJECTED, not
 integrated. To-do updated. Docs only on v356, no code/version
 bump, Locks #1/#2/#3/#4 untouched. Luna: please confirm
 Lock #5 in BRUNO_GROQ_NOTES.md.
+
+## v357 Board 6 goal — cut the grid (Cliff, 25 Dec 2026)
+D.L.: "The goal for Board 6 is to cut power from the System -
+we shut down their power grid." Built in first room: story
+connects Board 5 PG power route; five circled stations in
+sequence ISOLATE THE FEED (left terminal) -> PULL THE BREAKER
+(locker) -> DRAIN THE CELLS (crate) -> REROUTE PG CLEAR (right
+terminal, PG stays lit) -> CUT THE MAIN (wall terminal).
+Grid power 100->80->60->40->20->0 in HUD objective, wrong
+order refused naming next step, lights dim as power drops,
+completion payoff "SYSTEM GRID IS DOWN. PG HAS POWER. THEY
+DO NOT." Doors north/east/south-east stay locked until next
+rooms built. No NPCs/minimap, same UI, Lock #4 isometric,
+Lock #5 existing Runners. Version v357; board6 query v357.
+Tests v357-board6-power-grid. Phone pending: sequence, power
+drops, dimming, payoff both Runners.

@@ -5,10 +5,9 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v356 Board 6 first room: no NPCs/enforcers, no top-right
-  minimap, same game UI, isometric room, joystick directions,
-  5 circled stations USE, north/east/south-east doors locked
-  prompt, fight buttons present both Runners
+- [ ] v357 Board 6 cut the grid: sequence isolate -> breaker ->
+  drain -> reroute PG clear -> cut main, grid 100->0, lights
+  dim, payoff, doors locked, no NPCs/minimap, both Runners
   (work done, removed from unfinished)
 
 - [ ] v354 Board 3 jack-in straight to gameplay (no floor
@@ -118,8 +117,9 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
   (Lock #4 isometric, D.L. concept): 5 circled stations
   interactive, north/east/south-east doors locked until next
   rooms created, fight controls remain for later, no NPCs yet.
-  Board 6 goals/objective/timer/parts/story and next rooms NOT
-  decided — do not invent, D.L. decides
+  Board 6 goal DECIDED Dec 25 (D.L.): cut power from the
+  System / shut down their power grid — built v357 first room.
+  Next rooms beyond the 3 locked doors NOT decided/built
 - [ ] Lock #5 existing Runners (D.L. Dec 25): male/female
   identity/look locked, no new characters/faces in sprites or
   boards; isometric versions must match existing Runners.

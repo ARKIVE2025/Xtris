@@ -4861,3 +4861,11 @@ sprites/boards/portraits/marketing/generated art. Isometric
 versions must match existing Runners. New-character sheets
 REJECTED, do not integrate. Please confirm Lock #5 here.
 No code/version change.
+
+## v357 Board 6 goal — cut the grid (Cliff, 25 Dec 2026)
+D.L. set Board 6 goal: cut power from the System / shut down
+their power grid. First room sequence isolate -> breaker ->
+drain -> reroute PG clear -> cut main, grid 100->0, lights
+dim, PG stays lit, doors locked until next rooms built.
+Lock #4 style + Lock #5 existing Runners unchanged.
+Luna: please confirm Lock #4/#5 + v357.

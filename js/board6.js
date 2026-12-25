@@ -1,4 +1,4 @@
-/* BOARD 6 — FIRST ROOM (v356, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v357, D.L. Dec 25 2026).
    Lock #4: isometric top-down 2.5D builder room, from D.L.'s
    concept image (clean + circled/X markup). First room only:
    exits north / far right / bottom right are real doors, but the
@@ -9,8 +9,13 @@
    buttons). Fight controls remain for later: the v348 combo base
    adapted to isometric movement: direction aims, TAP TAP TAP,
    TAP TAP KICK finisher, BLOCK/GRAB counter.
-   Goals beyond interact / fight / exits are NOT decided (Lock #4)
-   and are not invented here. */
+   Goal (D.L. Dec 25): cut power from the System — shut down
+   their power grid. Board 5 sent PG the power route; here that
+   route lets the Runner isolate the System feed, reroute PG
+   clear, then cut the main so PG stays lit and the System goes
+   dark. Five circled stations in sequence, power 100 -> 0,
+   lights dim as it drops. Next rooms still not built: doors
+   stay locked. Existing Runners only (Lock #5). */
 "use strict";
 (function(root){
   var doc=root.document;
@@ -21,17 +26,25 @@
     {id:'east',label:'EAST DOOR',x:ROOM.w,y:2.1,side:'east'},
     {id:'southeast',label:'SOUTH-EAST DOOR',x:ROOM.w,y:7.4,side:'east'}];
   /* Circled in D.L.'s markup — every one interactive. */
+  /* Circled in D.L.'s markup — every one interactive, in the
+     shutdown sequence: isolate -> breaker -> drain -> reroute
+     PG clear -> cut the main. */
   var STATIONS=[
-    {id:'leftDesk',label:'LEFT TERMINAL',x:2.2,y:1.15,r:1.15,
-     line:'LEFT TERMINAL — three screens of live code. The room is watching itself.'},
-    {id:'locker',label:'LOCKER',x:4.35,y:0.75,r:1.0,
-     line:'LOCKER — sealed. Something heavy shifts inside when you knock.'},
-    {id:'crate',label:'CRATE',x:2.6,y:6.9,r:1.1,
-     line:'CRATE — power cells, charged and humming. Builder stock.'},
-    {id:'rightDesk',label:'RIGHT TERMINAL',x:8.6,y:6.2,r:1.2,
-     line:'RIGHT TERMINAL — build queue empty. This room is waiting on orders.'},
-    {id:'wallTerm',label:'WALL TERMINAL',x:11.35,y:3.6,r:1.05,
-     line:'WALL TERMINAL — door control. North, east and south-east all read LOCKED.'}];
+    {id:'leftDesk',label:'LEFT TERMINAL',x:2.2,y:1.15,r:1.15,step:1,
+     action:'ISOLATE THE FEED',power:80,
+     line:'ISOLATED — the System feed is cut off from the city lines. Grid at 80%.'},
+    {id:'locker',label:'LOCKER',x:4.35,y:0.75,r:1.0,step:2,
+     action:'PULL THE BREAKER',power:60,
+     line:'BREAKER PULLED — heavy contacts drop open. Grid at 60%.'},
+    {id:'crate',label:'CRATE',x:2.6,y:6.9,r:1.1,step:3,
+     action:'DRAIN THE CELLS',power:40,
+     line:'CELLS DRAINED — stored charge bleeds off safe. Grid at 40%.'},
+    {id:'rightDesk',label:'RIGHT TERMINAL',x:8.6,y:6.2,r:1.2,step:4,
+     action:'REROUTE PG CLEAR',power:20,
+     line:'PG REROUTED CLEAR on the route you sent from the roof — PG stays lit. Grid at 20%.'},
+    {id:'wallTerm',label:'WALL TERMINAL',x:11.35,y:3.6,r:1.05,step:5,
+     action:'CUT THE MAIN',power:0,
+     line:'MAIN CUT — THE SYSTEM GRID IS DOWN. PG HAS POWER. THEY DO NOT.'}];
   /* Solid props (grid rects) — desks, servers, core, crates. */
   var SOLIDS=[
     {x:1.2,y:0.25,w:2.6,h:0.95},{x:4.0,y:0.15,w:0.8,h:0.8},
@@ -68,6 +81,31 @@
     DOORS.forEach(function(d){var dd=dist(p,d);
       if(dd<1.25&&dd<bd){bd=dd;best=d;}});
     return best;}
+  function nextStation(S){
+    return STATIONS.filter(function(st){return st.step===S.step+1;})[0]||null;}
+  function objective(S){
+    if(S.complete)return 'GRID DOWN — PG LIT, SYSTEM DARK';
+    var n=nextStation(S);
+    return 'GRID '+S.power+'% · '+(n?n.action+' — '+n.label:'');}
+  /* One station, in sequence only. Wrong order changes nothing
+     and names the next step; each right step drops grid power. */
+  function useStation(S,id){
+    var st=STATIONS.filter(function(x){return x.id===id;})[0];
+    if(!st)return null;
+    if(S.complete){S.message='GRID IS DOWN. PG stays lit on its own route. '+
+      'Doors stay locked until the next rooms are built.';return 'complete';}
+    if(S.checked[id]){S.message=st.label+' — already done. '+objective(S)+'.';
+      return 'done';}
+    var n=nextStation(S);
+    if(st.step!==S.step+1){
+      S.message='NOT YET — '+(n?n.action+' at the '+n.label+' first.':'')+
+        ' Grid holds at '+S.power+'%.';
+      return 'wrong-order';}
+    S.checked[id]=true;S.step=st.step;S.power=st.power;
+    S.message=st.line;
+    if(S.power<=0){S.complete=true;S.won=true;
+      S.message=st.line+' Doors stay locked until the next rooms are built.';}
+    return S.complete?'complete':'step';}
   function devActive(){
     return !!(root.XtrixDevTest&&root.XtrixDevTest.active&&
       root.XtrixDevTest.active());}
@@ -83,7 +121,9 @@
       player:Object.assign(newFighter(6,4.6,100),{combo:0,comboT:0,
         blocking:false,attackT:0,attackKind:null,catchT:0}),
       foes:[], /* no NPCs/enforcers yet (D.L. Dec 25); fight model kept for later */
-      checked:{},message:'BOARD 6 — FIRST ROOM. Check the stations. Watch the doors.',
+      checked:{},power:100,step:0,complete:false,
+      message:'BOARD 6 — CUT THE GRID. PG has the route from the roof. '+
+        'Now shut down the System power grid: start at the LEFT TERMINAL.',
       prompt:'',over:false,won:false,time:0};}
   function aimDir(S,move){
     /* Direction aims (v348): held move direction picks the side;
@@ -196,6 +236,7 @@
   var LOGIC={ROOM:ROOM,DOORS:DOORS,STATIONS:STATIONS,SOLIDS:SOLIDS,
     screenToGrid:screenToGrid,gridToScreen:gridToScreen,collide:collide,
     nearestStation:nearestStation,nearestDoor:nearestDoor,
+    nextStation:nextStation,objective:objective,useStation:useStation,
     newState:newState,playerTap:playerTap,playerKick:playerKick,
     playerGrab:playerGrab,stepFoes:stepFoes,comboPrompt:comboPrompt,
     targetInFront:targetInFront,unlocked:unlocked};
@@ -209,14 +250,14 @@
     if(open)return true;
     if(!unlocked())return false;
     if(!devActive()&&root.XtrixFreed&&XtrixFreed.requireSignIn&&
-       !XtrixFreed.requireSignIn('BOARD 6 — FIRST ROOM'))return false;
+       !XtrixFreed.requireSignIn('BOARD 6 — CUT THE GRID'))return false;
     open=true;
     var runnerId=root.XtrixCharacters&&XtrixCharacters.runnerId?
       XtrixCharacters.runnerId():'runnerM';
     var S=newState(runnerId);
     var wrap=el('div','xtrix-board6');
     wrap.setAttribute('role','dialog');
-    wrap.setAttribute('aria-label','Board 6 first room');
+    wrap.setAttribute('aria-label','Board 6 cut the grid');
     wrap.style.cssText='position:fixed;inset:0;z-index:70;background:#010604;'+
       'overflow:hidden;font-family:Rajdhani,system-ui,sans-serif;color:#d6ffe0;'+
       'touch-action:none;user-select:none;-webkit-user-select:none';
@@ -225,7 +266,7 @@
     var hud=el('div','b6-hud');
     hud.style.cssText='position:absolute;top:8px;left:10px;right:10px;display:flex;'+
       'justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px';
-    var title=el('div','','BOARD 6 — FIRST ROOM');
+    var title=el('div','','BOARD 6 — CUT THE GRID');
     title.style.cssText='font:700 15px "Share Tech Mono",monospace;letter-spacing:.18em;color:#46ff7a;'+
       'background:rgba(1,10,5,.72);border:1px solid rgba(70,255,122,.5);padding:7px 10px';
     var exit=el('button','','EXIT');exit.type='button';
@@ -308,10 +349,13 @@
       return {x:x,y:y};}
     function interact(){
       var st=nearestStation(S.player),dr=nearestDoor(S.player);
-      if(st){S.checked[st.id]=true;S.message=st.line+
-        '  ['+Object.keys(S.checked).length+'/'+STATIONS.length+' stations checked]';}
-      else if(dr){S.message=dr.label+' — LOCKED. The next room is not built yet.';}
-      else S.message='Nothing in reach — walk to a glowing station or a door.';}
+      if(st)useStation(S,st.id);
+      else if(dr){S.message=dr.label+' — LOCKED. '+(S.complete?
+        'Grid is down; the next room is not built yet.':
+        'Cut the grid first — '+objective(S)+'.');}
+      else {var n=nextStation(S);
+        S.message=n?('Next: '+n.action+' at the '+n.label+'.'):
+          'Grid is down. PG stays lit.';}}
     function onKey(e){
       if(e.code==='Escape'){close();return;}
       keys[e.code]=e.type==='keydown';
@@ -354,9 +398,10 @@
       useBtn.textContent=st?'USE':dr?'DOOR':'USE';
       useBtn.style.borderColor=(st||dr)?'#37e0ff':'rgba(70,255,122,.75)';
       msg.textContent=S.message;
-      prompt.textContent=comboPrompt(S)+
-        (st?' · USE: '+st.label:dr?' · '+dr.label+' (locked)':'');
-      restart.style.display=S.over?'block':'none';}
+      prompt.textContent=objective(S)+
+        (st?' · USE: '+st.action:dr?' · '+dr.label+' (locked)':'');
+      restart.textContent=S.complete?'RUN IT AGAIN':'RESTART';
+      restart.style.display=(S.over||S.complete)?'block':'none';}
     /* ---- drawing ---- */
     function draw(){
       var W=wrap.clientWidth,H=wrap.clientHeight,dpr=Math.min(2,root.devicePixelRatio||1);
@@ -388,7 +433,7 @@
       poly([P(0,0,wallH),P(0,ROOM.h,wallH),P(0,ROOM.h),P(0,0)],
         '#08170f','rgba(70,255,122,.3)');
       /* wall screens / glow strips */
-      c.fillStyle='rgba(70,255,122,.75)';
+      c.fillStyle='rgba(70,255,122,'+(0.15+0.6*S.power/100)+')';
       [[1.4,0],[5.2,0],[8.8,0]].forEach(function(s){
         var a=P(s[0],0,1.55),b=P(s[0]+1.5,0,1.55),d=P(s[0]+1.5,0,0.95),e=P(s[0],0,0.95);
         poly([a,b,d,e],'rgba(10,70,35,.9)','rgba(70,255,122,.8)');});
@@ -417,16 +462,21 @@
       box(2.0,6.45,1.25,0.95,0.8,'#1c4634','#102a1e');/* crate */
       box(10.15,6.9,0.9,0.8,0.7,'#16382a','#0d2419'); /* cart */
       box(0.25,2.2,0.7,0.9,0.9,'#123526','#0a2015');  /* water/plant */
+      /* lights dim as grid power drops (markers/player stay readable) */
+      if(S.power<100){c.fillStyle='rgba(0,2,1,'+
+        ((100-S.power)/100*0.55)+')';c.fillRect(0,0,W,H);}
       /* station markers */
       STATIONS.forEach(function(st){
         var q=P(st.x,st.y),near=nearestStation(S.player)===st;
         var done=S.checked[st.id];
         c.beginPath();c.ellipse(q.x,q.y,tw*0.42,th*0.42,0,0,Math.PI*2);
-        c.strokeStyle=done?'rgba(70,255,122,.95)':near?'#37e0ff':'rgba(255,179,64,.85)';
+        var isNext=nextStation(S)===st;
+        c.strokeStyle=done?'rgba(70,255,122,.95)':near?'#37e0ff':
+          isNext?'rgba(255,179,64,.95)':'rgba(120,160,135,.45)';
         c.lineWidth=near?3:2;c.stroke();
         c.fillStyle=done?'#46ff7a':near?'#bffcff':'#ffb340';
         c.font='700 11px "Share Tech Mono",monospace';c.textAlign='center';
-        c.fillText((done?'✓ ':'')+st.label,q.x,q.y-th*0.75);});
+        c.fillText((done?'✓ ':isNext?'▸ ':'')+st.label,q.x,q.y-th*0.75);});
       /* figures, depth-sorted */
       function figure(f,isPlayer){
         var q=P(f.x,f.y),s=th*1.55;
