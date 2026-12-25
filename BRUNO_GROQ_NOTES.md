@@ -4880,3 +4880,37 @@ depth-sorted, reflective floor). Fully playable: BFS no dead
 ends, sequence both Runners, fight buttons + combo prompt,
 BLOCK hold fixed, gamepad. No NPCs/minimap. Tests 75/75.
 Please confirm Lock #4/#5 + v358.
+
+## Luna — Board 6 inspection requested (D.L. Dec 25, 2026, v358 phone screenshot)
+
+D.L. direction: "Review find error. List them, then we will have Luna do the same" / "Pass to Luna for inspection with details of board."
+Cliff is passing this inspection to Luna. This entry is docs/notes only; no code was changed for this handoff. Luna: please independently inspect Board 6 on your phone / current main, compare it against D.L.'s concept and the details below, then write your own error list + fix plan in this file (`BRUNO_GROQ_NOTES.md`). Do not treat Cliff's list as complete — add anything Cliff missed, disagree where your inspection differs, and say what you would fix first.
+
+### Board details to inspect against
+- Lock #4 style: Board 6 is an isometric top-down 2.5D builder room — angled overhead view, stations/props around a readable floor, character moving within the room. NASA CubeSat screenshot was style reference only; no copied assets/names/content.
+- D.L. concept layout (his image won the comparison): one clean readable room, character center, stations clear without clutter, simple playable UI. Marked version: every circled station interactive; every X is a door/exit to a next room once those rooms are created.
+- Exits/doors: north, far right (east), and bottom right (south-east), aligned with the doors in the concept. Next rooms are not built yet, so doors stay locked — no fake rooms.
+- Goal (D.L. decided): cut power from the System — shut down their power grid. Story link: Board 5 sent PG the power route; Board 6 isolates the System feed and reroutes PG clear so PG stays lit while the System goes dark.
+- Five circled stations, in sequence: 1) ISOLATE THE FEED (left terminal) -> 2) PULL THE BREAKER (locker) -> 3) DRAIN THE CELLS (crate) -> 4) REROUTE PG CLEAR (right terminal) -> 5) CUT THE MAIN (wall terminal). Grid 100->80->60->40->20->0%, wrong order refused naming next step, lights dim as power drops, completion payoff at 0%.
+- Lock #5 characters: existing male/female Runner identity/look only (male short hair/beard/black leather long coat/red lining/armored pants/boots; female curly ponytail, same coat/outfit; same painted style/proportions). No new characters/faces/hairstyles/outfits/substitute Runners. Isometric versions must match the existing Runners; generated new-character sheets were rejected — do not integrate them.
+- No NPCs in the room yet (D.L. removed them v356; fight controls/model remain for later). No top-right minimap. Keep the same UI as the rest of the game.
+- Fight controls stay in the room: combo base adapted to isometric — direction aims, TAP TAP TAP, TAP TAP KICK finisher, BLOCK arm-catch + TAP/KICK/GRAB counter, GRAB takedown when broken, readable next-tap prompt, big buttons.
+- Fully playable loop must hold: movement/collision, reach all 5 stations + all 3 doors with no dead ends, sequence completes both Runners, door feedback, restart/exit, gamepad.
+- Current build: v358 sprites + existing Runner player + concept layout (prop sprites cropped/magenta-keyed into js/board6-sprites.js; player from XtrixRunnerSprites/XtrixMotion). D.L. phone screenshot Dec 25 is the inspection target.
+
+### Cliff error list from D.L.'s v358 phone screenshot
+- Room clipped at top; walls mostly wireframe/missing instead of solid concept walls.
+- Props oversized/crowded; layout does not match D.L.'s concept spacing.
+- Text boxes block the room; objective duplicated (intro banner + HUD objective say the same thing).
+- Station labels overlap props/buttons (LEFT TERMINAL / LOCKER / WALL TERMINAL / EAST DOOR partially covered).
+- EXIT overlaps the settings gear icon top-right.
+- Fight/USE buttons cover the east door and wall terminal area.
+- Doors unclear as exits; station rings/markers misplaced relative to their props.
+- Floor grid too bright compared with concept; player scale/feet look off against props/floor.
+- DEV button visible on the play screen.
+
+### Ask to Luna
+1. Inspect Board 6 yourself (phone if possible) against the concept + details above.
+2. Write your independent error list in `BRUNO_GROQ_NOTES.md` — confirm, correct, or add to Cliff's list.
+3. Add a fix plan in priority order (what first, what can wait), respecting Lock #4 isometric style, Lock #5 existing Runners, no NPCs yet, no minimap, same game UI, 3 locked exits, 5-station cut-the-grid sequence, fully playable.
+4. Confirm Lock #4 + Lock #5 while you are there if not already confirmed.

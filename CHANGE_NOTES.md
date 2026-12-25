@@ -5550,3 +5550,21 @@ board6 + board6-sprites queries v358. Tests
 v358-board6-sprites-playable 75/75. Phone pending: sprites/
 player scale + feet, layout vs concept, walk to all stations
 in order, doors, fight buttons, both Runners.
+
+## Board 6 inspection passed to Luna (Cliff, 25 Dec 2026, docs only)
+D.L. reviewed v358 Board 6 phone screenshot: "Review find
+error. List them, then we will have Luna do the same" /
+"Pass to Luna for inspection with details of board." Cliff
+error list: room clipped at top, walls wireframe/missing,
+props oversized/crowded vs concept, text boxes block room +
+duplicate objective, labels overlap props/buttons, EXIT
+overlaps settings gear, buttons cover east door/wall
+terminal, doors unclear, station rings misplaced, floor grid
+too bright, player scale/feet off, DEV button visible.
+Full board details + inspection ask written for Luna in
+BRUNO_GROQ_NOTES.md (Lock #4 isometric, Lock #5 existing
+Runners, cut-the-grid goal, 5-station sequence, 3 doors
+north/far-right/bottom-right locked, no NPCs/minimap, same
+UI, fully playable). Luna to inspect independently and write
+her error list + fix plan in BRUNO_GROQ_NOTES.md. Docs only,
+no code/version change (still v358).

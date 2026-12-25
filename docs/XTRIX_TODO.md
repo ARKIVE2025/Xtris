@@ -87,6 +87,17 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — Luna handoffs
 
+- [ ] Luna: Board 6 inspection (D.L. Dec 25, v358 screenshot):
+  independently inspect vs concept, write error list + fix
+  plan in BRUNO_GROQ_NOTES.md (details there: Lock #4
+  isometric, Lock #5 existing Runners, cut-the-grid goal,
+  5-station sequence, 3 locked doors north/far-right/
+  bottom-right, no NPCs/minimap, same UI, fully playable).
+  Cliff errors: clipped room, wireframe walls, oversized/
+  crowded props, blocking/duplicate text, overlapping labels,
+  EXIT/settings overlap, buttons over east door/wall terminal,
+  unclear doors, misplaced rings, bright floor grid, player
+  scale/feet, DEV visible
 - [ ] Luna: real MP4 intro video (native streaming) per
   `docs/V331_INTRO_MP4_LUNA_HANDOFF.md`, confirm back in notes
 - [ ] Luna: v287 real-PNG icon push + home-screen check
