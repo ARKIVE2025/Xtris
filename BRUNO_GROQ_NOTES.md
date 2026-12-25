@@ -4743,3 +4743,19 @@ clear, SELECT at ship to own (never auto). Slow x0.34, zoom
 3rd jump only, both Runners. Movement/locks untouched, your
 backend/Modal lane untouched. Version v346. Tests 48/48.
 Phone verdict pending.
+
+## v347 Board 5 Wire Fu jumping removed (Cliff, 24 Dec 2026)
+Luna — D.L.: "Remove the wire fu jumping." Board 5 story clarity
+kept (carry PG power-route signal to phone, waves stop the
+transmission). Level 2 kept, gaps now 230/260/290/320/340 -
+every gap a normal running jump, both Runners proven in
+tests. Traversal Wire Fu deleted (roof hang/dive, button,
+prompts, KeyG on roof); Wire Fu capability/select gate
+removed (save field kept only so v346 saves parse); arena
+Wire Fu combat unchanged. Slow time x0.40 both levels, zoom
+still 3rd jump only. Movement controls and Locks #1/#2/#3
+untouched, v287 held, backend/Modal untouched (v344
+redeploy still on to-do). Version v347 only; dev-fight
+queries v347. Tests v347-board5-no-wire-jump 53/53; v345
+42/44, only old version markers fail. Phone pending:
+Board 5 story + Level 2 normal jumps, no Wire Fu button.

@@ -344,10 +344,11 @@
      the ringing phone and transmit it to the ship/PG. Waves are
      Xtrix stopping the transmission. HUD/text only on the board
      (Operator voice stays elevator/ship); no developer spoiler.
-     LEVEL 2 is the same board, longer gaps no normal jump can
-     cross: Wire Fu (unlocked by clearing Level 1, selected by
-     the player - unlocked != owned) hangs mid-gap, then dives. */
-  var ROOF_L2_GAPS=[380,430,480,530,580];
+     LEVEL 2 is the same board with wider gaps, every one
+     crossable with a normal running jump. v347 (D.L. Dec 24):
+     Wire Fu jumping removed from Board 5 - Wire Fu combat
+     stays arena-only, no capability gates these jumps. */
+  var ROOF_L2_GAPS=[230,260,290,320,340];
   function roofGeo(level){
     var gaps=level===2?ROOF_L2_GAPS:ROOF.gaps,starts=[],x=0;
     for(var i=0;i<5;i++){starts.push(x);x+=ROOF.roofW+gaps[i];}
@@ -368,9 +369,7 @@
     if(S.roof.phase==='phone')
       return 'PHONE RINGING — TRANSMIT THE SIGNAL'+lv;
     if(S.roof.phase==='run')
-      return (S.roof.level===2?
-        'GAP TOO WIDE — JUMP, WIRE FU HANG, KICK TO DIVE':
-        'ROOF CLEAR — CARRY THE SIGNAL ACROSS')+lv;
+      return 'ROOF CLEAR — CARRY THE SIGNAL ACROSS'+lv;
     return ROOF_STORY[Math.min(S.wave,5)-1]+lv;}
   function roofBanner(S,n){
     return 'ROOF '+n+' / 5 — '+(n===1?
@@ -401,13 +400,12 @@
     if(!S||!S.rooftop||!S.roof||S.roof.phase!=='run')return off;
     var p=S.player||{};
     if(p.mode!=='air')return off;
-    var l2=S.roof.level===2;
     var jumpNo=roofSeg(S)+1;
     var crossing=p.x>=roofEdge(S)-24&&p.x<=roofNext(S)+24;
     var reduced=!!S.reduced;
     return {active:true,slowActive:crossing&&!reduced,
       jumpNo:jumpNo,
-      timeScale:crossing&&!reduced?(l2?.34:JUMP_FX.slow):1,
+      timeScale:crossing&&!reduced?JUMP_FX.slow:1,
       zoom:crossing&&!reduced&&jumpNo===JUMP_FX.zoomJump?
         JUMP_FX.zoom:1,
       rainBoost:reduced?0:1};}
@@ -722,8 +720,6 @@
          Board 5 then runs the jump to roof n+1 (final: phone). */
       roofWave:opts.rooftop?clamp(opts.roofWave||1,1,5):0,
       roofLevel:opts.rooftop&&opts.roofLevel===2?2:1,
-      wireFuOwned:opts.wireFu===true||!!(root.XtrixCapabilities&&
-        XtrixCapabilities.has&&XtrixCapabilities.has('wireFu')),
       maxWave:opts.rooftop?5:2,
       /* AUTO fighter test (v156, D.L.): arena only, default on.
          Tap engages; specials stay manual buttons. */
@@ -767,7 +763,7 @@
       S.player.x=S.roof.geo.starts[seg]+(opts.runPhase?ROOF.roofW-620:420);
       S.player.y=438;
       if(opts.runPhase){S.wave=seg+1;S.enemies=[];
-        S.banner=S.roofLevel===2?'WIRE FU GAP — JUMP, HANG, DIVE':'ROOF '+(seg+1)+' CLEAR \u2014 CARRY THE SIGNAL ACROSS';
+        S.banner='ROOF '+(seg+1)+' CLEAR \u2014 CARRY THE SIGNAL ACROSS';
         S.bannerT=2.2;}
     }
     if(opts.board4)setupBoard4(S,opts);
@@ -1286,40 +1282,9 @@
     ev(S,'wireWall',p.x,p.y,{dir:p.wireDir});updatePoses(S);
     return true;
   }
-  /* v346: Board 5 Level 2 traversal Wire Fu. Run phase only,
-     owned capability only. Airborne: hang in the gap (gravity
-     waits), then KICK/JUMP/WIRE FU dives across. Grounded at
-     the edge: vault out into the same hang. Combat Wire Fu
-     stays arena-only; Board 4 / Level 1 / fight phase refuse. */
-  function roofWireFu(S){
-    var p=S.player;
-    if(!S.wireFuOwned)return flowBanner(S,
-      'WIRE FU NOT SELECTED — CHOOSE IT AT THE SHIP');
-    if(p.wireFu&&p.wirePhase==='roofHang'){
-      p.wirePhase='roofDive';p.vx=640;p.vz=380;p.face=1;
-      S.banner='WIRE FU DIVE';S.bannerT=.7;
-      ev(S,'wireKick',p.x,p.y,{dir:1,heavy:true});return true;}
-    if(p.wireFu)return false;
-    if(p.mode==='air'){
-      p.wireFu=true;p.wirePhase='roofHang';p.wireT=0;
-      p.vx=40;p.vz=0;p.face=1;p.invuln=Math.max(p.invuln,.4);
-      S.flowStats.wireHangs++;
-      S.banner='HANGING — KICK TO DIVE ACROSS';S.bannerT=1.0;
-      ev(S,'wireHang',p.x,p.y,{dir:1});updatePoses(S);return true;}
-    if(p.mode==='free'&&!p.blocking){
-      p.mode='air';p.z=1;p.wireFu=true;p.wirePhase='vault';
-      p.wireT=0;p.wireDir=1;p.face=1;p.vz=WIRE_FU.vz;p.vx=430;
-      p.wireHangUsed=false;p.invuln=Math.max(p.invuln,.5);
-      S.flowStats.wireFlips++;
-      S.banner='WIRE FU — HANG, THEN KICK TO DIVE';S.bannerT=1.0;
-      ev(S,'wireFu',p.x,p.y,{dir:1});updatePoses(S);return true;}
-    return false;}
   function startWireFu(S,opts){
     var p=S.player;
-    if(S.rooftop&&S.roof&&S.roof.level===2&&
-       S.roof.phase==='run')return roofWireFu(S);
     if(!arenaOnly(S))return flowBanner(S,
-      S.rooftop?'WIRE FU JUMPS ARE BOARD 5 LEVEL 2':
       'WIRE FU IS ARENA TEST ONLY FOR NOW');
     if(p.wireFu){
       /* hanging: the button cycles the selected enforcer */
@@ -1691,7 +1656,6 @@
       if((p.mode==='free'||p.mode==='air')&&!p.wireFu)autoFace(S,150,46);
       if(p.mode==='air'){
         if(p.attack)return false;
-        if(p.wireFu&&p.wirePhase==='roofHang')return roofWireFu(S);
         if(p.wireFu){
           /* v338: KICK is the dive verb, exactly as prompted.
              PUNCH used to dive too, undocumented. */
@@ -1761,7 +1725,6 @@
       return startAttack(S,arenaOnly(S)?arenaMove(PUNCHES[n]):PUNCHES[n]);
     }
     if(name==='jump'){
-      if(p.wireFu&&p.wirePhase==='roofHang')return roofWireFu(S);
       if(p.blocking)return false;
       if(S.rooftop&&S.roof&&S.roof.phase!=='fight'){
         if(p.mode==='air'&&S.roof.coyote>0){
@@ -2012,20 +1975,7 @@
         /* capped air steer */ p.vx=clamp(p.vx+mx*300*dt,-ROOF.runMax,ROOF.runMax);
         if(Math.abs(mx)>.25)p.face=mx>0?1:-1;}
       else if(mx&&!p.wireFu){if(Math.abs(mx)>.25)p.face=mx>0?1:-1;p.vx=mx*245;}
-      if(p.wireFu&&(p.wirePhase==='roofHang'||
-         p.wirePhase==='roofDive'||S.rooftop)){
-        p.wireT+=dt;
-        if(p.wirePhase==='vault'&&S.rooftop&&p.vz<=85&&p.z>88){
-          p.wirePhase='roofHang';p.wireT=0;p.vz=0;p.vx=40;
-          S.flowStats.wireHangs++;
-          S.banner='HANGING — KICK TO DIVE ACROSS';S.bannerT=1.0;
-          ev(S,'wireHang',p.x,p.y,{dir:1});}
-        else if(p.wirePhase==='roofHang'){
-          p.vx=40;p.vz=0;
-          if(p.wireT>=.95){p.wirePhase='roofDive';
-            p.vx=640;p.vz=380;
-            S.banner='WIRE FU DIVE';S.bannerT=.7;}}
-      }else if(p.wireFu){
+      if(p.wireFu){
         p.wireT+=dt;
         if(p.wirePhase==='dive')p.wireDiveT=(p.wireDiveT||0)+dt;
         var wt=p.wireTargetId!=null?enemyById(S,p.wireTargetId):null;
@@ -2114,7 +2064,7 @@
           wireWallRebound(S,false);
       }
       p.x=clamp(p.x+p.vx*dt,bMin(S),bMax(S));
-      var grav=p.wireFu?((p.wirePhase==='hang'||p.wirePhase==='roofHang')?WIRE_FU.hangGrav:WIRE_FU.grav):
+      var grav=p.wireFu?(p.wirePhase==='hang'?WIRE_FU.hangGrav:WIRE_FU.grav):
         (S.rooftop&&S.roof&&S.roof.phase!=='fight')?
         (p.vz>0?ROOF.gravity:ROOF.fallGravity):GRAV;
       p.z+=p.vz*dt;p.vz-=grav*dt;
@@ -2124,9 +2074,7 @@
           S.roof.attempts++;p.x=roofEdge(S)-620;p.z=0;p.vz=0;p.vx=0;
           p.mode='free';p.attack=null;p.wireFu=false;p.wirePhase='';
           S.roof.runSpeed=ROOF.runStart;
-          S.banner=S.roof.level===2?
-            'LEDGE — JUMP, WIRE FU HANG, KICK TO DIVE':
-            'LEDGE \u2014 RUN IT AGAIN. MORE SPEED';
+          S.banner='LEDGE \u2014 RUN IT AGAIN. MORE SPEED';
           S.bannerT=1.8;ev(S,'ledge',p.x,p.y);}
       }else if(p.z<=0){
         var wasRun=S.rooftop&&S.roof&&S.roof.phase==='run';
@@ -2715,8 +2663,7 @@
         S.roof.phase='run';S.roof.runSpeed=ROOF.runStart;
         S.player.hp=Math.min(S.player.maxHp,S.player.hp+18);
         S.banner=S.wave>=5?'LAST WAVE DOWN — FINAL JUMP TO THE PHONE':
-          (S.roof.level===2?'ROOF '+S.wave+' CLEAR — WIRE FU GAP AHEAD':
-          'ROOF '+S.wave+' CLEAR — CARRY THE SIGNAL ACROSS');
+          'ROOF '+S.wave+' CLEAR — CARRY THE SIGNAL ACROSS';
         S.bannerT=2.4;ev(S,'clear',S.player.x,S.player.y);
       }else if(S.rooftop){
         /* run/phone phase: dead wave behind you, keep playing */
@@ -2840,7 +2787,7 @@
       root.XtrixCapabilities.has&&root.XtrixCapabilities.has('flow'));
     var U={S:create({reduced:reduced,board4:board4,rooftop:rooftop,
       roofWave:opts.roofWave,runPhase:opts.runPhase,
-      roofLevel:opts.roofLevel,wireFu:opts.wireFu,
+      roofLevel:opts.roofLevel,
       flow:(board4||rooftop)?flowLearned:opts.flow,flowLearned:flowLearned}),
       board4:board4,rooftop:rooftop,roofWave:opts.roofWave||1,
       roofLevel:opts.roofLevel===2?2:1,
@@ -3001,9 +2948,7 @@
        One concise line, tap ✕ to dismiss, auto-hides. */
     var hint=el('div','df-hint');
     var hintText=el('span','',rooftop?
-      (opts.roofLevel===2?
-       'LEVEL 2: gaps are too wide to jump. JUMP \u2192 WIRE FU hang \u2192 KICK dive. Carry the signal to the phone.':
-       'The PG power-route signal is trapped in the relay. Carry it roof to roof to the ringing phone — Xtrix will try to stop the transmission.'): 
+      'The PG power-route signal is trapped in the relay. Carry it roof to roof to the ringing phone — Xtrix will try to stop the transmission.':
       board4?
       'Hold HACK in the green zone \u00b7 knockdowns +1s \u00b7 SCRAMBLE breaks their lock \u00b7 timer out: reach the phone':
       'WIRE FU \u2192 HANG \u2192 \u25c0\u25b6 SELECT \u2192 KICK DIVE');
@@ -3034,7 +2979,7 @@
       opHud.classList.add('hidden');});
     U.showOp=showOp;
     var legend=el('div','df-legend',rooftop?
-      'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · G WIRE FU (LEVEL 2 GAP) · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
+      'WASD/ARROWS MOVE · J PUNCH · K KICK · SPACE JUMP · L GRAB / THROW · SHIFT TAP PARRY / HOLD BLOCK · E TAKEDOWN · DOUBLE-TAP DASH · P PAUSE':
       board4?
       'WASD/ARROWS MOVE · J PUNCH · K KICK · T SCRAMBLE · '+
       'L GRAB / THROW · SHIFT BLOCK · DOUBLE-TAP DASH · '+
@@ -3117,7 +3062,7 @@
     blockBtn.classList.add('df-shoulder');
     wireBtn.classList.add('df-shoulder');tapBtn.classList.add('df-shoulder');
     var shoulders=el('div','df-shoulders');
-    (rooftop?(opts.roofLevel===2?[blockBtn,wireBtn]:[blockBtn]):board4?[blockBtn,scrambleBtn]
+    (rooftop?[blockBtn]:board4?[blockBtn,scrambleBtn]
       :[blockBtn,wireBtn,tapBtn])
       .forEach(function(b){shoulders.appendChild(b);});
     acts.appendChild(shoulders);
@@ -3441,8 +3386,6 @@
     bindHoldTap(kickBtn,'kick');
     if(!board4)bindTap(jumpBtn,function(){doAction('jump');});
     bindTap(dashBtn,function(){doAction('dash');});
-    if(rooftop&&opts.roofLevel===2)bindTap(wireBtn,function(){
-      doAction('wirefu');paintHud(U);});
     if(!board4&&!rooftop)bindTap(wireBtn,function(){
       var d=(U.keys.ArrowLeft||U.keys.KeyA)?-1:
         (U.keys.ArrowRight||U.keys.KeyD)?1:U.S.player.face;
@@ -3534,7 +3477,7 @@
         }
       }
       if(e.code==='KeyF'&&!e.repeat&&!board4&&!rooftop){doAction('burst');return;}
-      if(e.code==='KeyG'&&!e.repeat&&!board4){
+      if(e.code==='KeyG'&&!e.repeat&&!board4&&!rooftop){ /* v347: Wire Fu arena only */
         doAction('wirefu',{dir:(U.keys.ArrowLeft||U.keys.KeyA)?-1:
           (U.keys.ArrowRight||U.keys.KeyD)?1:U.S.player.face});return;}
       if(e.code==='KeyV'&&!e.repeat&&!board4&&!rooftop){doAction('autoToggle');paintHud(U);return;}
@@ -3909,14 +3852,6 @@
       U.roofFightBtns.forEach(function(b){b.style.display=trav?'none':'';});
       if(U.jumpBtn)U.jumpBtn.style.display='';
     }
-    if(U.rooftop&&U.roofLevel===2&&U.wireBtn){
-      var trav2=S.roof&&S.roof.phase==='run';
-      U.wireBtn.style.display=trav2?'':'none';
-      U.wireBtn.textContent=p.wirePhase==='roofHang'?
-        'KICK — DIVE ACROSS':p.wireFu?'WIRE FU…':
-        S.wireFuOwned?'WIRE FU — HANG':'WIRE FU NOT SELECTED';
-      U.wireBtn.classList.toggle('ready',
-        trav2&&(p.wirePhase==='roofHang'||S.wireFuOwned));}
     if(U.hint&&p.wireFu)U.hint.classList.add('hidden');
     U.msgEl.textContent=S.artFallback?
       'FEMALE FIGHT ART PENDING — MALE SHOWN':
@@ -3985,7 +3920,7 @@
         (U.S.status==='won'?'SIMULATION CLEAR':'SIMULATION ENDED');
       U.endText.textContent=(U.S.rooftop?
         (U.S.status==='won'?('You carried the PG power-route signal across five roofs and transmitted it from the phone. The ship has the route — PG can build toward its own power. '+
-          (U.S.roofLevel===2?'Wire Fu jumps cleared. ':'Level 2 unlocked: longer gaps, Wire Fu jumps — select Wire Fu at the ship. ')):
+          (U.S.roofLevel===2?'Level 2 cleared. ':'Level 2 unlocked: wider gaps, normal jumps. ')):
           'The enforcers hold this roof. The signal is still trapped in the relay — PG is still waiting on the route. '):
         U.S.board4?
         ('Lines hacked '+U.S.board4.hacked+'/'+
@@ -4018,7 +3953,7 @@
       }
       if(U.endNextBtn){
         var full4=U.S.board4&&U.S.status==='won'&&U.S.board4.hacked>=U.S.board4.lines.length;
-        U.endNextBtn.textContent=full4?'RETURN TO PG ▸':(U.rooftop&&U.S.status==='won'&&U.roofLevel!==2?'SELECT WIRE FU · LEVEL 2 ▸':'RETURN ▸');
+        U.endNextBtn.textContent=full4?'RETURN TO PG ▸':(U.rooftop&&U.S.status==='won'&&U.roofLevel!==2?'LEVEL 2 ▸':'RETURN ▸');
         U.endNextBtn.classList.toggle('hidden',!(full4||(U.S.rooftop&&U.S.status==='won')));
       }
       U.end.classList.remove('hidden');
@@ -5265,7 +5200,7 @@
           g.font='700 17px "Share Tech Mono",monospace';
           g.textAlign='center';g.fillStyle='#ffd24a';
           g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=8;
-          g.fillText(S.roof.level===2?'JUMP — THEN WIRE FU':'JUMP AT THE EDGE',sx1-170,V.parapetTop-14);
+          g.fillText('JUMP AT THE EDGE',sx1-170,V.parapetTop-14);
           g.shadowBlur=0;}}
     }
     /* gap caps/pad redrawn last so next roof deck cannot paint over */

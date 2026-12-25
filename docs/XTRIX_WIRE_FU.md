@@ -117,3 +117,9 @@ Tests tests/v345-wire-fu-anim.test.js 44/44 (both Runners
 spin/sway/bob/dive/land, baton gone every verb, concise
 prompts, rebound, Board 4 refuse). Phone verdict pending:
 hang sway, dive read, landing, text clear of the fight.
+
+## v347 — Board 5 Wire Fu jumping removed (Cliff, 24 Dec 2026)
+D.L.: "Remove the wire fu jumping." The v346 Board 5 Level 2
+hang/dive traversal and its capability/select gate are gone;
+Level 2 gaps are wider normal running jumps. Wire Fu combat
+above stays arena-only, unchanged.

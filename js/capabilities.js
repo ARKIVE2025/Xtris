@@ -32,7 +32,7 @@
 (function(root){
   var KEY='xtrix-capabilities-v1';
   var POOL=['throwPlus','pointBlank'];
-  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',faster:'FASTER RUN',flow:'XTRIX ARTS',wireFu:'WIRE FU'};
+  var NAMES={throwPlus:'THROW+',pointBlank:'POINT-BLANK',faster:'FASTER RUN',flow:'XTRIX ARTS'};
   /* Every capability, always shown (D.L. Dec 18 2026): locked ones
      stay visible with their unlock condition so the player knows
      what is coming. Internal id 'flow' is kept for save compat;
@@ -43,9 +43,10 @@
     {id:'throwPlus',no:'LVL 2',name:'THROW+',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
     {id:'pointBlank',no:'LVL 3',name:'POINT-BLANK',unlock:'CHAIR · CHOOSE AFTER BOARD 1 OR BOARD 3'},
     {id:'faster',no:'LVL 4',name:'FASTER RUN',unlock:'CHAIR · LEARN AFTER BOARD 3'},
-    {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · LEARN AFTER BOARD 4'},
-    {id:'wireFu',no:'LVL 6',name:'WIRE FU',unlock:'SHIP · SELECT AFTER BOARD 5 LEVEL 1'}];
+    {id:'flow',no:'LVL 5',name:'XTRIX ARTS',unlock:'CHAIR · LEARN AFTER BOARD 4'}];
   function storageOf(s){return s||root.localStorage;}
+  /* wireFu field kept only so v346 saves parse; v347 removed
+     Wire Fu jumping/capability - arena Wire Fu needs no claim. */
   function fresh(){return {v:2,throwPlus:false,pointBlank:false,faster:false,flow:false,wireFu:false,claimed:{},selected:{}};}
   function clean(d){
     var p=fresh();if(!d||typeof d!=='object')return p;
@@ -130,10 +131,9 @@
     return {codeVision:true,throwPlus:p.throwPlus,pointBlank:p.pointBlank,faster:p.faster,flow:p.flow,wireFu:p.wireFu,
       selected:Object.assign({},p.selected),
       unlocked:{throwPlus:!!(b[1]||b[3]),pointBlank:!!(b[1]||b[3]),
-        faster:!!b[3],flow:!!b[4],wireFu:!!b[5]},
+        faster:!!b[3],flow:!!b[4]},
       canClaimFaster:!!(b[3]&&!p.faster),
       canClaimFlow:!!(b[4]&&!p.flow),
-      canClaimWireFu:!!(b[5]&&!p.wireFu),
       claimed:{1:p.claimed[1]||null,3:p.claimed[3]||null},
       boards:b,missing:missing,
       canChoose:!!(b[1]&&!p.claimed[1]&&missing.length===2),
@@ -178,23 +178,11 @@
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
-  /* WIRE FU (v346, D.L. Dec 24): unlocked by clearing Board 5
-     Level 1 (signal transmitted), owned only on explicit
-     selection at the ship. Board 5 Level 2 longer gaps need it;
-     entering Level 2 never auto-grants it. */
-  function claimWireFu(boards,storage){
-    var st=status(boards,storage);
-    if(!st.canClaimWireFu)return null;
-    var d=devTest(storage),ov=d?d.capability():null;
-    var p=ov?clean(Object.assign({v:2},ov)):load(storage);p.wireFu=true;p.selected.wireFu=true;
-    if(d)d.noteCapability(p);else persist(p,storage);
-    return status(boards,storage);
-  }
   function has(id,storage){
     var d=devTest(storage),ov=d?d.capability():null;
     return (ov?ov[id]:load(storage)[id])===true;}
   var api={KEY:KEY,POOL:POOL,NAMES:NAMES,ALL:ALL,fresh:fresh,clean:clean,load:load,
-    status:status,choose:choose,claimBoard3:claimBoard3,claimFaster:claimFaster,claimFlow:claimFlow,claimWireFu:claimWireFu,has:has};
+    status:status,choose:choose,claimBoard3:claimBoard3,claimFaster:claimFaster,claimFlow:claimFlow,has:has};
   root.XtrixCapabilities=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

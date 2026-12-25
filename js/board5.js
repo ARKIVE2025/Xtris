@@ -134,9 +134,6 @@
      gap. */
   function level2Unlocked(){
     return !!(root.JackSave&&JackSave.boardDone&&JackSave.boardDone(5));}
-  function wireFuOwned(){
-    return !!(root.XtrixCapabilities&&XtrixCapabilities.has&&
-      XtrixCapabilities.has('wireFu'));}
   function complete(info){
     info=info||{};var level=info.level===2?2:1;
     if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(5);
@@ -165,7 +162,7 @@
       var opened=false;
       try{opened=!!(ok&&root.XtrixDevFight&&XtrixDevFight.openRooftop&&
         XtrixDevFight.openRooftop({roofWave:n,runPhase:!!runPhase,
-          roofLevel:level,wireFu:wireFuOwned(),onWin:complete}));}catch(e){opened=false;}
+          roofLevel:level,onWin:complete}));}catch(e){opened=false;}
       if(opened){
         /* v205: don't rely on DOM watch alone for music */
         if(root.XtrixMusic&&XtrixMusic.check)XtrixMusic.check();
@@ -176,26 +173,20 @@
     });
     return true;
   }
-  /* v346: after Level 1, Board 5 offers Level 2 (same board,
-     longer Wire Fu gaps). Wire Fu must be SELECTED first -
-     unlocked != owned, entry never auto-grants. */
+  /* v346/v347: after Level 1, Board 5 offers Level 2 (same
+     board, wider gaps). v347 (D.L. Dec 24): Wire Fu jumping
+     removed - every Level 2 gap is a normal running jump, no
+     capability selection required. */
   function levelSelect(){
     var o=overlay();
     var k=el('p','','BOARD 5 — CARRY THE SIGNAL');
     k.style.cssText='letter-spacing:.3em;color:#46ff7a;font:700 13px "Share Tech Mono",monospace;margin:0';
     o.appendChild(k);
-    var t=el('p','','Signal transmitted. Level 2: the same roofs, wider gaps no normal jump can cross. Wire Fu hang + dive carries you across.');
+    var t=el('p','','Signal transmitted. Level 2: the same roofs, wider gaps. Build run speed and jump at the edge to carry the signal across.');
     t.style.cssText='margin:0;max-width:640px;font-size:18px;line-height:1.45';
     o.appendChild(t);
-    if(!wireFuOwned()){
-      o.appendChild(btn('SELECT WIRE FU AT THE SHIP',function(){
-        if(root.XtrixCapabilities&&XtrixCapabilities.claimWireFu)
-          XtrixCapabilities.claimWireFu();
-        o.remove();levelSelect();}));
-    }else{
-      o.appendChild(btn('LEVEL 2 — WIRE FU GAPS ▸',function(){
-        o.remove();enterRoof(2);}));
-    }
+    o.appendChild(btn('LEVEL 2 — WIDER GAPS ▸',function(){
+      o.remove();enterRoof(2);}));
     o.appendChild(btn('LEVEL 1 — CARRY THE SIGNAL',function(){
       o.remove();enterRoof(1);}));
     o.appendChild(btn('BACK',function(){o.remove();}));
@@ -250,6 +241,6 @@
     return roof(roofNo,true);
   }
   root.XtrixBoard5={unlocked:unlocked,start:start,rooftop:rooftop,roof:roof,
-    levelSelect:levelSelect,level2Unlocked:level2Unlocked,wireFuOwned:wireFuOwned,enterRoof:enterRoof,
+    levelSelect:levelSelect,level2Unlocked:level2Unlocked,enterRoof:enterRoof,
     chairDoor:chairDoor,lessonPending:lessonPending,jump:jump,complete:complete,RUN_JUMP:RUN_JUMP,simulateJump:simulateJump,jumpFrames:jumpFrames,PANELS:PANELS,DEMO:DEMO};
 })(typeof window!=="undefined"?window:globalThis);
