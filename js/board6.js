@@ -1,4 +1,5 @@
-/* BOARD 6 — CUT THE GRID (v360 P0 fit/HUD, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v361 P1 room art/scale/labels/doors;
+   v360 P0 fit/HUD, D.L. Dec 25 2026).
    Lock #4: isometric top-down 2.5D builder room, from D.L.'s
    concept image (clean + circled/X markup). First room only:
    exits north / far right / bottom right are real doors, but the
@@ -42,35 +43,51 @@
      left desk NW, locker north, crate SW, right desk SE,
      wall terminal east beside the far-right door. */
   var STATIONS=[
-    {id:'leftDesk',label:'LEFT TERMINAL',x:2.55,y:1.35,r:1.15,step:1,
+    {id:'leftDesk',label:'LEFT TERMINAL',x:2.55,y:1.35,ring:{x:2.55,y:2.05},labelZ:4.1,r:1.15,step:1,
      action:'ISOLATE THE FEED',power:80,
      line:'ISOLATED — the System feed is cut off from the city lines. Grid at 80%.'},
-    {id:'locker',label:'LOCKER',x:4.72,y:0.95,r:1.0,step:2,
+    {id:'locker',label:'BREAKER CABINET',x:4.72,y:0.95,ring:{x:4.72,y:1.7},labelZ:3.9,r:1.0,step:2,
      action:'PULL THE BREAKER',power:60,
      line:'BREAKER PULLED — heavy contacts drop open. Grid at 60%.'},
-    {id:'crate',label:'CRATE',x:3.0,y:7.0,r:1.1,step:3,
+    {id:'crate',label:'CRATE',x:3.0,y:7.0,ring:{x:3.0,y:7.95},labelZ:2.6,r:1.1,step:3,
      action:'DRAIN THE CELLS',power:40,
      line:'CELLS DRAINED — stored charge bleeds off safe. Grid at 40%.'},
-    {id:'rightDesk',label:'RIGHT TERMINAL',x:9.75,y:6.35,r:1.2,step:4,
+    {id:'rightDesk',label:'RIGHT TERMINAL',x:9.75,y:6.35,ring:{x:9.75,y:7.25},labelZ:4.1,r:1.2,step:4,
      action:'REROUTE PG CLEAR',power:20,
      line:'PG REROUTED CLEAR on the route you sent from the roof — PG stays lit. Grid at 20%.'},
-    {id:'wallTerm',label:'WALL TERMINAL',x:11.2,y:3.35,r:1.05,step:5,
+    {id:'wallTerm',label:'WALL TERMINAL',x:11.2,y:3.35,ring:{x:10.75,y:4.35},labelZ:3.1,r:1.05,step:5,
      action:'CUT THE MAIN',power:0,
      line:'MAIN CUT — THE SYSTEM GRID IS DOWN. PG HAS POWER. THEY DO NOT.'}];
   /* Sprite props (grid rect = collision footprint, drawW = sprite
      width in tile units). Layout follows D.L.'s concept image. */
+  /* P1 scale table: player visible height = 3.4*th = 1.7 tiles.
+     drawW chosen so visible prop height (drawW x sprite aspect)
+     reads vs Runner: desk+monitors ~1.05x, server cabinet .94x,
+     core .87x, crate .59x, wall terminal .63x, plant/water .62x.
+     Door drawW 1.55 -> 1.88 tiles = 1.10x Runner (taller, in wall).
+     Non-station props draw dimmer so they do not read as stations. */
+  var PLAYER_H_TILES=1.7,DOOR_DRAW_W=1.55;
+  var SPRITE_ASPECT={desk:0.94,server:2.05,core:1.56,crate:0.95,
+    wallTerm:1.07,door:1.21,plant:1.67,water:2.14};
+  function visibleHeightTiles(sprite,drawW){
+    return drawW*(SPRITE_ASPECT[sprite]||1);}
   var PROPS=[
-    {sprite:'water',x:0.3,y:3.45,w:0.55,h:0.55,drawW:0.72},
-    {sprite:'plant',x:1.0,y:2.7,w:0.7,h:0.7,drawW:1.0},
-    {sprite:'desk',x:1.55,y:0.3,w:2.25,h:1.0,drawW:2.38},
-    {sprite:'server',x:4.3,y:0.15,w:0.85,h:0.85,drawW:1.02,station:'locker'},
-    {sprite:'server',x:7.15,y:0.12,w:0.95,h:0.85,drawW:1.1},
-    {sprite:'core',x:8.35,y:0.12,w:1.05,h:0.9,drawW:1.22},
-    {sprite:'crate',x:9.75,y:1.7,w:1.05,h:0.85,drawW:1.3},
-    {sprite:'wallTerm',x:10.7,y:2.7,w:1.0,h:1.05,drawW:1.28,station:'wallTerm'},
-    {sprite:'desk',x:8.6,y:5.65,w:2.3,h:1.05,drawW:2.6,station:'rightDesk'},
-    {sprite:'core',x:10.15,y:6.35,w:0.7,h:0.65,drawW:0.82},
-    {sprite:'crate',x:2.35,y:6.55,w:1.3,h:0.95,drawW:1.5,station:'crate'}];
+    {sprite:'water',x:0.3,y:3.45,w:0.55,h:0.55,drawW:0.5},
+    {sprite:'plant',x:1.0,y:2.7,w:0.7,h:0.7,drawW:0.62},
+    {sprite:'desk',x:1.55,y:0.3,w:2.25,h:1.0,drawW:1.9,station:'leftDesk'},
+    {sprite:'server',x:4.3,y:0.15,w:0.85,h:0.85,drawW:0.78,station:'locker'},
+    {sprite:'server',x:7.15,y:0.12,w:0.95,h:0.85,drawW:0.78},
+    {sprite:'core',x:8.35,y:0.12,w:1.05,h:0.9,drawW:0.95},
+    {sprite:'crate',x:9.75,y:1.7,w:1.05,h:0.85,drawW:1.05},
+    {sprite:'wallTerm',x:10.7,y:2.7,w:1.0,h:1.05,drawW:1.0,station:'wallTerm'},
+    {sprite:'desk',x:8.6,y:5.65,w:2.3,h:1.05,drawW:1.9,station:'rightDesk'},
+    {sprite:'core',x:10.15,y:6.35,w:0.7,h:0.65,drawW:0.7},
+    {sprite:'crate',x:2.35,y:6.55,w:1.3,h:0.95,drawW:1.05,station:'crate'}];
+  /* P1 labels: only next / near / done stations are labelled. */
+  function labelVisible(S,st,near){
+    return !!(S.checked[st.id]||near||nextStation(S)===st);}
+  /* One depth rule: front-corner grid sum (x+y) for everything. */
+  function depthOf(x,y){return x+y;}
   var SOLIDS=PROPS.map(function(pr){
     return {x:pr.x,y:pr.y,w:pr.w,h:pr.h};});
   function clamp(v,a,b){return v<a?a:v>b?b:v;}
@@ -279,6 +296,8 @@
     screenToGrid:screenToGrid,gridToScreen:gridToScreen,collide:collide,
     nearestStation:nearestStation,nearestDoor:nearestDoor,
     nextStation:nextStation,objective:objective,layout:layout,WALL_H:WALL_H,useStation:useStation,
+    labelVisible:labelVisible,depthOf:depthOf,visibleHeightTiles:visibleHeightTiles,
+    PLAYER_H_TILES:PLAYER_H_TILES,DOOR_DRAW_W:DOOR_DRAW_W,SPRITE_ASPECT:SPRITE_ASPECT,
     newState:newState,playerTap:playerTap,playerKick:playerKick,
     playerGrab:playerGrab,stepFoes:stepFoes,comboPrompt:comboPrompt,
     targetInFront:targetInFront,unlocked:unlocked};
@@ -521,13 +540,22 @@
         c.closePath();if(fill){c.fillStyle=fill;c.fill();}
         if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}}
       var dim=0.35+0.65*S.power/100;
-      /* floor: dark reflective tiles like the concept */
+      /* P1 floor: shipped floor sprite tiled per tile (slab
+         texture + green edge), code tiles only until it decodes.
+         Grid stroke kept faint so floor reads solid, not wireframe. */
+      var floorIm=propImg('floor');
+      var floorReady=floorIm&&floorIm.complete&&floorIm.naturalWidth;
+      poly([P(0,0),P(ROOM.w,0),P(ROOM.w,ROOM.h),P(0,ROOM.h)],'#08170f',null);
       for(var y=0;y<ROOM.h;y++)for(var x=0;x<ROOM.w;x++){
-        var g1=c.createLinearGradient(P(x,y).x,P(x,y).y,P(x+1,y+1).x,P(x+1,y+1).y);
-        var base=(x+y)%2?'#0c2016':'#10281b';
-        g1.addColorStop(0,base);g1.addColorStop(1,'#06130c');
-        poly([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],g1,
-          'rgba(70,255,122,'+(0.10+0.10*dim)+')');}
+        if(floorReady){
+          var fc=P(x+0.5,y+0.5),fw=tw*1.06,fh=fw*floorIm.naturalHeight/floorIm.naturalWidth;
+          c.save();c.globalAlpha=0.92;
+          c.drawImage(floorIm,fc.x-fw/2,fc.y-fh/2,fw,fh);c.restore();
+        }else{
+          var base=(x+y)%2?'#0c2016':'#10281b';
+          poly([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],base,null);}
+        poly([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],null,
+          'rgba(70,255,122,'+(0.04+0.04*dim)+')');}
       /* floor reflection streaks under the north stations */
       c.save();c.globalCompositeOperation='lighter';
       [[2.6,1.6],[4.7,1.2],[8.8,1.3],[11.5,3.9],[9,6.7]].forEach(function(q){
@@ -538,34 +566,55 @@
         c.fillStyle=lg;c.beginPath();
         c.ellipse((a.x+b.x)/2,(a.y+b.y)/2,tw*0.32,th*1.5,0.5,0,Math.PI*2);c.fill();});
       c.restore();
-      /* back walls (NW + NE) with panels and screens */
-      var wallH=lay.wallH;
-      poly([P(0,0,wallH),P(ROOM.w,0,wallH),P(ROOM.w,0),P(0,0)],
-        '#0c2317','rgba(70,255,122,.4)');
-      poly([P(0,0,wallH),P(0,ROOM.h,wallH),P(0,ROOM.h),P(0,0)],
-        '#081a10','rgba(70,255,122,.32)');
+      /* P1 back walls: solid panels with thickness cap + base
+         trim (concept walls, not wireframe). North wall lighter,
+         west wall darker; screens + light strip on north wall. */
+      var wallH=lay.wallH,cap=0.34;
+      function wallQuad(a,b,fill,stroke){
+        poly([P(a.x,a.y,wallH),P(b.x,b.y,wallH),P(b.x,b.y),P(a.x,a.y)],fill,stroke);}
+      /* cap: top thickness slab stepping back from both walls */
+      poly([P(0,0,wallH),P(ROOM.w,0,wallH),P(ROOM.w,-cap,wallH+cap*0.5),P(0,-cap,wallH+cap*0.5)],
+        '#173d28','rgba(70,255,122,.55)');
+      poly([P(0,0,wallH),P(0,ROOM.h,wallH),P(-cap,ROOM.h,wallH+cap*0.5),P(-cap,0,wallH+cap*0.5)],
+        '#102c1d','rgba(70,255,122,.45)');
+      var nw=c.createLinearGradient(0,P(0,0,wallH).y,0,P(0,0).y);
+      nw.addColorStop(0,'#143824');nw.addColorStop(0.75,'#0c2317');nw.addColorStop(1,'#081a10');
+      wallQuad({x:0,y:0},{x:ROOM.w,y:0},nw,'rgba(70,255,122,.5)');
+      var ww=c.createLinearGradient(0,P(0,0,wallH).y,0,P(0,0).y);
+      ww.addColorStop(0,'#0f2c1c');ww.addColorStop(1,'#06130c');
+      wallQuad({x:0,y:0},{x:0,y:ROOM.h},ww,'rgba(70,255,122,.4)');
+      /* panel seams + horizontal rail + base trim, both walls */
+      c.lineWidth=1;
       for(var i=1;i<ROOM.w;i++){
         var a=P(i,0,wallH),b=P(i,0);
-        c.strokeStyle='rgba(70,255,122,.14)';c.beginPath();
-        c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
-      [[1.5,0],[9.9,0]].forEach(function(scr){
-        poly([P(scr[0],0,1.9),P(scr[0]+1.9,0,1.9),P(scr[0]+1.9,0,1.05),P(scr[0],0,1.05)],
+        c.strokeStyle='rgba(0,0,0,.45)';c.beginPath();
+        c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+        c.strokeStyle='rgba(70,255,122,.10)';c.beginPath();
+        c.moveTo(a.x+1,a.y);c.lineTo(b.x+1,b.y);c.stroke();}
+      for(var j=1;j<ROOM.h;j++){
+        var a2=P(0,j,wallH),b2=P(0,j);
+        c.strokeStyle='rgba(0,0,0,.45)';c.beginPath();
+        c.moveTo(a2.x,a2.y);c.lineTo(b2.x,b2.y);c.stroke();}
+      [1.55,0.28].forEach(function(z){
+        c.strokeStyle=z>1?'rgba(70,255,122,.28)':'rgba(70,255,122,.5)';
+        c.lineWidth=z>1?1:2;c.beginPath();
+        var r1=P(0,0,z),r2=P(ROOM.w,0,z),r3=P(0,ROOM.h,z);
+        c.moveTo(r1.x,r1.y);c.lineTo(r2.x,r2.y);
+        c.moveTo(r1.x,r1.y);c.lineTo(r3.x,r3.y);c.stroke();});
+      /* wall sprite corner piece read as a partition in proof;
+         solid code walls above are the concept wall (P1 plan: or). */
+      [[0.35,0],[9.9,0]].forEach(function(scr){
+        poly([P(scr[0],0,1.95),P(scr[0]+1.9,0,1.95),P(scr[0]+1.9,0,1.1),P(scr[0],0,1.1)],
           'rgba(8,60,32,'+(0.35+0.6*dim)+')','rgba(70,255,122,.85)');
-        var ctr=P(scr[0]+0.95,0,1.48);
+        var ctr=P(scr[0]+0.95,0,1.52);
         c.beginPath();c.arc(ctr.x,ctr.y,th*0.34,0,Math.PI*2);
         c.strokeStyle='rgba(140,255,190,'+(0.4+0.6*dim)+')';c.stroke();
         c.beginPath();c.moveTo(ctr.x-th*0.5,ctr.y);c.lineTo(ctr.x+th*0.5,ctr.y);
         c.moveTo(ctr.x,ctr.y-th*0.34);c.lineTo(ctr.x,ctr.y+th*0.34);c.stroke();});
-      /* glowing wall strips */
       c.strokeStyle='rgba(70,255,122,'+(0.25+0.65*dim)+')';c.lineWidth=2;
       c.beginPath();
-      var s1=P(0.3,0,2.12),s2=P(ROOM.w-0.3,0,2.12);
+      var s1=P(0.3,0,2.18),s2=P(ROOM.w-0.3,0,2.18);
       c.moveTo(s1.x,s1.y);c.lineTo(s2.x,s2.y);c.stroke();
-      /* front low parapet walls (concept foreground) */
-      poly([P(0,ROOM.h,0.55),P(ROOM.w,ROOM.h,0.55),P(ROOM.w,ROOM.h),P(0,ROOM.h)],
-        '#07170e','rgba(70,255,122,.35)');
-      poly([P(ROOM.w,0,0.55),P(ROOM.w,ROOM.h,0.55),P(ROOM.w,ROOM.h),P(ROOM.w,0)],
-        '#0a2013','rgba(70,255,122,.3)');
       /* sprite blit anchored bottom-center on the floor */
       function blit(im,cx,gy,drawW,flip,alpha){
         if(!im||!im.complete||!im.naturalWidth)return false;
@@ -583,29 +632,56 @@
         poly([e,d,P(pr.x+pr.w,pr.y+pr.h),P(pr.x,pr.y+pr.h)],'#0d2419','rgba(70,255,122,.3)');
         poly([b,d,P(pr.x+pr.w,pr.y+pr.h),P(pr.x+pr.w,pr.y)],'#0d2419','rgba(70,255,122,.22)');
         poly([a,b,d,e],'#16382a','rgba(70,255,122,.45)');}
-      /* doors: sprite doors set into the walls at the X positions */
-      DOORS.forEach(function(dr){
-        var near=nearestDoor(S.player)===dr;
-        var cx=dr.side==='north'?dr.x+0.55:ROOM.w-0.12;
-        var gy=dr.side==='north'?0.32:dr.y+0.55;
-        if(near){var q=P(cx,gy);
-          c.beginPath();c.ellipse(q.x,q.y,tw*0.75,th*0.55,0,0,Math.PI*2);
-          c.strokeStyle='#37e0ff';c.lineWidth=2.5;c.stroke();}
-        blit(propImg('door'),cx,gy,1.28,dr.side!=='north');
-        var lp=P(cx,gy,2.05);
-        c.fillStyle=near?'#bffcff':'#9dffbe';
+      /* P1 doors set into walls, taller than Runner (1.10x).
+         North door in back wall; east doors in raised wall
+         segments on the east edge, drawn after the front parapet
+         so the frame sits in the wall, not floating in the room. */
+      function doorLabel(dr,cx,gy,near){
+        var lp=P(cx,gy,4.05),txt=dr.label+' 🔒';
         c.font='700 11px "Share Tech Mono",monospace';c.textAlign='center';
-        c.fillText(dr.label+' 🔒',lp.x,lp.y);});
-      /* depth-sorted props + player (feet on the floor) */
+        var w=c.measureText(txt).width+12;
+        c.fillStyle='rgba(1,10,5,.82)';
+        c.fillRect(lp.x-w/2,lp.y-13,w,17);
+        c.strokeStyle=near?'#37e0ff':'rgba(70,255,122,.5)';c.lineWidth=1;
+        c.strokeRect(lp.x-w/2,lp.y-13,w,17);
+        c.fillStyle=near?'#bffcff':'#9dffbe';
+        c.fillText(txt,lp.x,lp.y);}
+      function drawDoor(dr){
+        var near=nearestDoor(S.player)===dr;
+        if(dr.side==='north'){
+          var cx=dr.x+0.55,gy=0.06;
+          blit(propImg('door'),cx,gy,DOOR_DRAW_W,false);
+          doorLabel(dr,cx,gy,near);return;}
+        var y0=dr.y-0.85,y1=dr.y+0.85,segH=wallH*0.92;
+        poly([P(ROOM.w,y0,segH),P(ROOM.w,y1,segH),P(ROOM.w,y1),P(ROOM.w,y0)],
+          '#0e2a1a','rgba(70,255,122,.55)');
+        poly([P(ROOM.w,y0,segH),P(ROOM.w,y1,segH),
+              P(ROOM.w+cap,y1,segH+cap*0.5),P(ROOM.w+cap,y0,segH+cap*0.5)],
+          '#173d28','rgba(70,255,122,.55)');
+        var ecx=ROOM.w-0.05,egy=dr.y+0.1;
+        blit(propImg('door'),ecx,egy,DOOR_DRAW_W,true);
+        doorLabel(dr,ecx,egy,near);}
+      DOORS.filter(function(d){return d.side==='north';}).forEach(drawDoor);
+      /* depth-sorted props + player: one rule, front-corner x+y */
       var drawables=PROPS.map(function(pr){
-        return {depth:pr.x+pr.w/2+pr.y+pr.h,pr:pr};});
-      drawables.push({depth:S.player.x+S.player.y+0.01,player:true});
+        return {depth:depthOf(pr.x+pr.w,pr.y+pr.h),pr:pr};});
+      drawables.push({depth:depthOf(S.player.x,S.player.y)+0.01,player:true});
       drawables.sort(function(a,b){return a.depth-b.depth;});
       drawables.forEach(function(d){
         if(d.player){drawPlayer();return;}
         var pr=d.pr;
-        if(!blit(propImg(pr.sprite),pr.x+pr.w/2,pr.y+pr.h,pr.drawW,false))
+        if(!blit(propImg(pr.sprite),pr.x+pr.w/2,pr.y+pr.h,pr.drawW,false,
+            pr.station?1:0.8))
           fallbackBox(pr);});
+      /* front parapets last: occlude feet at south/east edges */
+      poly([P(0,ROOM.h,0.55),P(ROOM.w,ROOM.h,0.55),P(ROOM.w,ROOM.h),P(0,ROOM.h)],
+        '#07170e','rgba(70,255,122,.4)');
+      poly([P(0,ROOM.h,0.55),P(ROOM.w,ROOM.h,0.55),
+            P(ROOM.w,ROOM.h+cap,0.55+cap*0.5),P(0,ROOM.h+cap,0.55+cap*0.5)],
+        '#102c1d','rgba(70,255,122,.45)');
+      poly([P(ROOM.w,0,0.55),P(ROOM.w,ROOM.h,0.55),P(ROOM.w,ROOM.h),P(ROOM.w,0)],
+        '#0a2013','rgba(70,255,122,.35)');
+      DOORS.filter(function(d){return d.side!=='north';}).forEach(drawDoor);
       function drawPlayer(){
         var p=S.player,q=P(p.x,p.y);
         var pose=runnerPose();
@@ -645,20 +721,28 @@
       /* lights dim as grid power drops (markers/player stay readable) */
       if(S.power<100){c.fillStyle='rgba(0,2,1,'+
         ((100-S.power)/100*0.42)+')';c.fillRect(0,0,W,H);}
-      /* station markers on top */
+      /* P1 station markers: floor ring in front of the prop
+         (stand point), label only next/near/done, pill-backed
+         above the prop so it never sits inside the sprite. */
       STATIONS.forEach(function(st){
-        var q=P(st.x,st.y),near=nearestStation(S.player)===st;
+        var q=P(st.ring.x,st.ring.y),near=nearestStation(S.player)===st;
         var done=S.checked[st.id],isNext=nextStation(S)===st;
-        c.beginPath();c.ellipse(q.x,q.y+th*0.2,tw*0.46,th*0.46,0,0,Math.PI*2);
+        c.beginPath();c.ellipse(q.x,q.y,tw*0.44,th*0.44,0,0,Math.PI*2);
         c.strokeStyle=done?'rgba(70,255,122,.95)':near?'#37e0ff':
-          isNext?'rgba(255,179,64,.95)':'rgba(120,160,135,.45)';
+          isNext?'rgba(255,179,64,.95)':'rgba(120,160,135,.35)';
         c.lineWidth=near?3:2;c.stroke();
         if(isNext&&!done){var pu=1+Math.sin(S.time*4)*0.08;
-          c.beginPath();c.ellipse(q.x,q.y+th*0.2,tw*0.46*pu,th*0.46*pu,0,0,Math.PI*2);
+          c.beginPath();c.ellipse(q.x,q.y,tw*0.44*pu,th*0.44*pu,0,0,Math.PI*2);
           c.strokeStyle='rgba(255,179,64,.4)';c.stroke();}
-        c.fillStyle=done?'#46ff7a':near?'#bffcff':'#ffb340';
+        if(!labelVisible(S,st,near))return;
+        var lp=P(st.x,st.y,st.labelZ),txt=(done?'✓ ':isNext?'▸ ':'')+st.label;
         c.font='700 11px "Share Tech Mono",monospace';c.textAlign='center';
-        c.fillText((done?'✓ ':isNext?'▸ ':'')+st.label,q.x,q.y-th*2.15);});
+        var w=c.measureText(txt).width+12;
+        c.fillStyle='rgba(1,10,5,.85)';c.fillRect(lp.x-w/2,lp.y-13,w,17);
+        c.strokeStyle=done?'rgba(70,255,122,.8)':near?'#37e0ff':'rgba(255,179,64,.8)';
+        c.lineWidth=1;c.strokeRect(lp.x-w/2,lp.y-13,w,17);
+        c.fillStyle=done?'#46ff7a':near?'#bffcff':'#ffb340';
+        c.fillText(txt,lp.x,lp.y);});
     }
     function frame(now){
       if(closed)return;

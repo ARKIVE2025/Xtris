@@ -5593,3 +5593,12 @@ feedback toast auto-hides, DEV fab hidden in Board 6, safe-area
 insets. Rendered frames SE + Ultra verified. Tests v360 39/39,
 v356/v357/v358 green (stale pins dynamic). Version v360 only in
 js/version.js; board6 query v360. P1 room art/scale/labels next.
+
+## v361 Board 6 P1 room art/scale/labels/doors (Luna, 25 Dec 2026)
+Shipped floor sprite tiled (solid floor), solid capped back
+walls, prop scale table vs Runner, BREAKER CABINET relabel,
+labels only next/near/done with rings in front of props, doors
+taller than Runner set into walls (east doors in raised wall
+segments), one depth rule, front parapets occlude feet.
+Rendered SE + Ultra verified. Tests v361 61/61, v360/v358/
+v357/v356 green. Version v361 only in js/version.js.

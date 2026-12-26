@@ -5090,3 +5090,24 @@ v355 still crashes on clean head, superseded by v356 no-NPCs).
 P1 next: floor/wall sprites drawn, prop scale, labels/rings,
 doors in walls. Locks #4/#5 unchanged, no NPCs/minimap.
 Phone verdict pending v360.
+
+## Luna — v361 Board 6 P1 room art/scale/labels/doors (25 Dec 2026, D.L. "Begin P1")
+On v360 head 14d8089. P1 only: shipped floor sprite tiled per
+tile (solid slab floor, faint grid; code fallback until decode);
+solid back walls with thickness cap, panel seams, rail/base
+trim, screens (wall corner sprite read as a partition in proof,
+so solid code walls are the concept wall per plan "or"); prop
+scale table vs Runner height (desk+monitors ~1.05x, cabinet
+.94x, core .87x, crate/wall-term/plant/water ~.6x), non-station
+props dimmer; LOCKER relabelled BREAKER CABINET to match the
+cabinet sprite; station labels only next/near/done, pill-backed
+above props, floor rings at stand points in front of props;
+doors taller than Runner (1.10x) set into walls — north in back
+wall, east/south-east in raised east wall segments, pill labels;
+one depth rule (front-corner x+y), front parapets drawn last so
+they occlude feet at south/east edges. Rendered real frames
+SE 667x375 + Ultra 915x412 checked (room solid, doors in walls,
+one station label). Tests: v361 61/61, v360 39/39, v358 75/75,
+v357 37/37, v356 28/28. Version v361 only in js/version.js;
+board6 query v361. Locks #4/#5 unchanged, no NPCs/minimap.
+P2 next: USE priority/controls/pause. Phone verdict pending v361.

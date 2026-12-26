@@ -37,7 +37,8 @@ ok(src.includes("right:calc(env(safe-area-inset-right,0px) + 72px)"),
   'EXIT clear of settings gear');
 ok(src.includes("devFab.classList.add('hidden')"),'DEV fab hidden in Board 6');
 ok(src.includes('safe-area-inset'),'safe-area insets on HUD/controls');
-ok(idx.includes('board6.js?v=360'),'index board6 query v360');
-ok(ver.includes("'v360'"),'version v360');
+const vnum=(ver.match(/'(v\d+)'/)||[])[1];
+ok(idx.includes('board6.js?v='+vnum.slice(1)),'index board6 query matches version');
+ok(!!vnum,'version single source '+vnum);
 console.log(`v360-board6-p0-fit-hud ${pass}/${pass+fail}`);
 process.exit(fail?1:0);
