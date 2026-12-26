@@ -5462,3 +5462,15 @@ PHONE. Luna portrait unchanged, TEST only, Locks kept. Tests
 v382 success/wrong/late/idle/offline PASS, v379/v377 PASS
 (v381/v378 superseded: version pin / advance now rings not
 frees). Real frames SE/Ultra ringing. Phone-check ring feel.
+
+## v383 force update reclick (Luna, 26 Dec 2026)
+Cliff: on v382 c179c31, D.L. explicit Lock #6 exception.
+UPDATE READY tapped mid-board: first tap explains FINISH THIS
+BOARD FIRST + TAP AGAIN TO FORCE UPDATE NOW (run may restart,
+saves kept), arms force 8s, no reload. Second tap forces update
+immediately via existing path (old jack-in caches only cleared,
+saves/auth kept, one guarded reload). Title/intro tap applies
+normally as before. Automatic update still never interrupts
+mid-game/intro. LOCK_LIST table + Lock #6 section updated.
+Tests v383 first-tap/second-tap/title PASS (v366/v376/v382
+superseded pins/strings). Please confirm + phone-check reclick.

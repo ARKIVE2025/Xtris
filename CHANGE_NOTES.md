@@ -6051,3 +6051,12 @@ after repair; automation answers slow base only; offline never
 rings. First-ring teach in panel/guide. Luna portrait unchanged,
 TEST only. Version only js/version.js v382 (+ board7 query).
 Tests v382 PASS, real SE/Ultra ringing frames. Phone pending.
+
+## v383 force update reclick (Luna, 26 Dec 2026)
+On v382 c179c31, D.L. explicit Lock #6 exception: UPDATE READY
+mid-board first tap warns finish board first + tap again to
+force (8s arm, no reload); second tap forces update now, run
+may restart, saves/auth kept, old caches only, guarded reload.
+Title applies normal; automatic update never interrupts
+mid-game/intro. LOCK_LIST updated. Version only js/version.js
+v383 (+ update/board7 queries). Tests v383 PASS. Phone pending.

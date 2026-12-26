@@ -2,8 +2,11 @@
    Every load checks the live version before the splash/intro.
    A newer build clears old game caches (saves/auth untouched)
    and reloads once. Found mid-play, it waits: UPDATE READY.
-   Tapping it applies at the intro/title; only active board
-   gameplay waits. Offline plays the cached build.
+   Tapping it applies at the intro/title; active board gameplay
+   waits, unless the player taps again to force it now (v383,
+   D.L. explicit Lock #6 exception: player-chosen only, run may
+   restart, saves/auth kept). Automatic update still never
+   interrupts mid-game/intro. Offline plays the cached build.
    Do not remove or weaken without D.L. specifically demanding
    a change to Lock #6. */
 (function(root){
@@ -29,9 +32,11 @@
     if(o.safe&&o.returnedToTitle)return 'apply';/* back at title after a board */
     return 'banner';                            /* mid-play, or title: tap to apply */
   }
-  /* Tap decision: intro/title apply now; active board waits. */
+  /* Tap decision: intro/title apply now; active board first tap
+     warns/waits, second tap (forceArmed) forces update now. */
   function decideTap(o){
-    return (o&&o.activeBoard)?'wait':'apply';
+    if(!(o&&o.activeBoard))return 'apply';
+    return o.forceArmed?'force':'wait';
   }
   var api={parseVersion:parseVersion,isNewer:isNewer,decide:decide,
     decideTap:decideTap,
@@ -42,6 +47,7 @@
 
   var current=root.XTRIX_VERSION||null;
   var entryDone=false,applying=false,wasUnsafe=false,banner=null,gateEl=null;
+  var forceArmed=false,forceTimer=0;
   var readyWaiters=[];
   api.whenReady=function(fn){
     if(api.ready){fn();return;}
@@ -73,7 +79,8 @@
   }
   function showBanner(live){
     api.pending=live;
-    if(banner){banner.textContent='UPDATE READY — '+live+' · TAP TO UPDATE';return;}
+    if(banner){if(!forceArmed)
+      banner.textContent='UPDATE READY — '+live+' · TAP TO UPDATE';return;}
     banner=document.createElement('button');
     banner.type='button';banner.id='xtrixUpdateReady';
     banner.textContent='UPDATE READY — '+live+' · TAP TO UPDATE';
@@ -81,12 +88,23 @@
       'top:calc(env(safe-area-inset-top,0px) + 10px);z-index:250000;'+
       'background:rgba(0,20,8,.92);color:#46ff7a;border:1px solid rgba(70,255,122,.75);'+
       'border-radius:999px;padding:9px 16px;font-family:"Share Tech Mono",monospace;'+
-      'font-size:.72rem;letter-spacing:.18em;cursor:pointer;white-space:nowrap';
+      'font-size:.72rem;letter-spacing:.14em;cursor:pointer;max-width:92vw;'+'text-align:center;line-height:1.5';
     banner.addEventListener('click',function(ev){
       if(ev){ev.preventDefault();ev.stopPropagation();}
-      if(decideTap({activeBoard:isActiveBoard()})==='wait'){
-        banner.textContent='UPDATE READY — FINISH THIS BOARD FIRST';return;
+      var tap=decideTap({activeBoard:isActiveBoard(),forceArmed:forceArmed});
+      if(tap==='wait'){
+        /* first tap: explain + arm force for 8s, no reload */
+        forceArmed=true;
+        banner.textContent='UPDATE READY — FINISH THIS BOARD FIRST · '+
+          'TAP AGAIN TO FORCE UPDATE NOW (run may restart, saves kept)';
+        clearTimeout(forceTimer);
+        forceTimer=setTimeout(function(){forceArmed=false;
+          if(banner&&!applying)
+            banner.textContent='UPDATE READY — '+live+' · TAP TO UPDATE';},8000);
+        return;
       }
+      /* title tap, or second tap forcing mid-board (player-chosen) */
+      forceArmed=false;clearTimeout(forceTimer);
       applyUpdate(live);
     });
     (document.body||document.documentElement).appendChild(banner);

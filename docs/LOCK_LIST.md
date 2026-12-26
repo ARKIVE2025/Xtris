@@ -34,7 +34,7 @@ these things cannot be changed unless specifically demanded."
 
 | 5 | Existing Runner characters — identity + look | All boards, sprites, art, isometric versions | Design lock, 2026-12-25 (on v356; docs only, no version bump) | D.L. Dec 25, 2026, on generated sprite sheets: "These are new characters" / "Lock our existing characters as well." The existing male and female Runners are the only Runner identities: male coat Runner (short hair, beard, black leather long coat, red lining, armored pants/boots) and female coat Runner (curly ponytail, same coat/outfit), same painted style/proportions as already in the game. No new characters, faces, hairstyles, outfits, or substitute Runners in sprites, boards, portraits, marketing, or generated art. Isometric / Board 6 versions must be the same two people in the same look, only the camera/pose/animation changes. Generated sheets that invent new Runner faces/characters are rejected and must not be integrated. | D.L. specifically demanding a change to the existing Runner characters' identity or look |
 
-| 6 | Forced latest update | Whole game / entry | v366, 2026-12-25 | D.L.: "Build forced latest update" / "Lock this feature." Every load checks the live version (cache-bypassed) before the splash/intro; a newer build clears old game caches only (saves/auth untouched) and reloads once (session guard, no loop). Found mid-play it shows UPDATE READY; tapping it applies at intro/title (D.L. specific tap fix v376, 2026-12-26) and only active board gameplay waits — never auto-applies mid-game. Offline/timeout plays the cached build. Tests: `tests/v366-forced-update.test.js`, `tests/v376-update-tap.test.js` 26/26. | D.L. specifically demanding a change to the forced latest update |
+| 6 | Forced latest update | Whole game / entry | v366, 2026-12-25 | D.L.: "Build forced latest update" / "Lock this feature." Every load checks the live version (cache-bypassed) before the splash/intro; a newer build clears old game caches only (saves/auth untouched) and reloads once (session guard, no loop). Found mid-play it shows UPDATE READY; tapping it applies at intro/title (D.L. specific tap fix v376, 2026-12-26); active board gameplay first tap warns finish board first, second tap forces update now (v383, D.L. explicit player-chosen exception, run may restart, saves/auth kept) — automatic update never interrupts mid-game/intro. Offline/timeout plays the cached build. Tests: `tests/v366-forced-update.test.js`, `tests/v376-update-tap.test.js`, `tests/v383-force-update.test.js`. | D.L. specifically demanding a change to the forced latest update |
 
 ## Dated exception — Trace-scaled Agent count (v353, 2026-12-25)
 
@@ -96,8 +96,13 @@ D.L. asked how every player gets the latest updates, picked
   (localStorage saves/auth never touched), one guarded reload
   into the latest build. No reload loop (session guard).
 - Found during play: UPDATE READY banner; applies at the
-  title / on return from a board. Never mid-game, never
-  during the intro video (v336 no-SW-auto-reload preserved).
+  title / on return from a board. Automatic update never
+  mid-game, never during the intro video (v336 preserved).
+- Player-chosen force (v383, D.L. explicit exception): tapping
+  UPDATE READY mid-board first explains finish this board first
+  and arms force for 8s; tapping again forces update now
+  (current board run may restart, saves/auth kept, old caches
+  only cleared, one guarded reload).
 - Offline or check timeout: cached build plays; recheck on
   interval / tab visible / back online.
 - Caveat: players on a pre-Lock-#6 build may need one manual
