@@ -5713,3 +5713,27 @@ only in js/version.js; version/update queries v366.
 Tests v366 25/25 (old/new/offline/midplay/loop decisions),
 v365 269/269; v362-v364 suites superseded by Cliff direction.
 Phone pending v366 update gate + banner.
+
+## v367 Board 6 code-only hack animations (Luna, 25 Dec 2026)
+D.L. picked code-only hack animations at the props. On v366
+head a8294c5 (Cliff v365 preserved), nothing overwritten.
+USE now starts a 2.5-3s channel per station (type left
+terminal, pull breaker, kneel drain crate/core, reroute PG
+right terminal, cut main wall terminal); movement/fight
+locked, hard move or BLOCK cancels with nothing lost,
+completion/power drop/screens offline land only after the
+channel. Progress ring at station, code stream hands->prop,
+surge glow + sparks, screens surge then progressively dim
+(PG brightens/stays lit on reroute), room/power bar ease
+down during channel, completion flash. Phone GRID shows
+HACKING % bar + cancel prompt; USE button shows %. Sounds:
+hackStart/hackTick/hackClunk + existing hackDone/deny.
+Both Runners keep existing idle sprite at constant scale
+(no hack pose pop), body language by lean/bob/kneel squash.
+Reduced motion: static ring/glow, no particles. Admin
+version/admin queries bumped v341/v344 -> v367 (stale-query
+cleanup). Version v367 only in js/version.js; changed
+asset queries v367. Tests v367 93/93, v365 269/269;
+v362-v364/v366 suites superseded (direction/version pins).
+Composite proof SE/Ultra (no headless Chrome); phone
+pending v367 hack feel/sound.

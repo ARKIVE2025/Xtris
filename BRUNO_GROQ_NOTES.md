@@ -5181,3 +5181,14 @@ return from board, never mid-game/intro (v336 kept).
 Pre-v366 players may need one manual reload to get v366.
 Please confirm Lock #6; do not remove/weaken it without
 D.L. demand. Tests v366 25/25, v365 269/269.
+
+## Luna — v367 Board 6 hack animations (25 Dec 2026)
+Cliff: v366/Lock #6 preserved, built on a8294c5. D.L.
+picked code-only: USE channels 2.5-3s at each prop
+(type/pull/kneel-drain/reroute/cut), move/BLOCK cancels,
+completion only after channel. Ring + code stream +
+surge/sparks, screens dim progressively (PG brightens),
+phone HACKING % bar, start/tick/clunk/complete/deny
+sounds, reduced-motion safe, both Runners constant scale
+no pose pop. Admin stale queries -> v367. Tests v367
+93/93, v365 269/269. Phone pending hack feel.

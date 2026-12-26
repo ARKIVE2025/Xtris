@@ -1,4 +1,4 @@
-/* BOARD 6 — CUT THE GRID (v365 animation + exact prop sprites, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v367 code-only hack animations at the props, D.L. Dec 25 2026).
    Built from D.L.'s generated image: the room art IS his image
    (board6-art.js, baked Runners removed), filling the whole
    screen identical to the picture — same desks, locker, servers,
@@ -37,19 +37,19 @@
      right desk, wall terminal beside the far-right door. */
   var STATIONS=[
     {id:'leftDesk',label:'LEFT TERMINAL',x:2.75,y:4.95,r:1.05,step:1,
-     action:'ISOLATE THE FEED',power:80,
+     action:'ISOLATE THE FEED',power:80,hackKind:'type',hackDur:2.6,hackAt:[0.125,0.30],
      line:'ISOLATED — the System feed is cut off from the city lines. Grid at 80%.'},
     {id:'locker',label:'BREAKER CABINET',x:4.2,y:3.25,r:1.0,step:2,
-     action:'PULL THE BREAKER',power:60,
+     action:'PULL THE BREAKER',power:60,hackKind:'pull',hackDur:2.5,hackAt:[0.269,0.17],
      line:'BREAKER PULLED — heavy contacts drop open. Grid at 60%.'},
     {id:'crate',label:'CRATE',x:9.35,y:3.05,r:1.0,step:3,
-     action:'DRAIN THE CELLS',power:40,
+     action:'DRAIN THE CELLS',power:40,hackKind:'kneel',hackDur:3.0,hackAt:[0.50,0.22],
      line:'CELLS DRAINED — stored charge bleeds off safe. Grid at 40%.'},
     {id:'rightDesk',label:'RIGHT TERMINAL',x:12.35,y:4.85,r:1.05,step:4,
-     action:'REROUTE PG CLEAR',power:20,
+     action:'REROUTE PG CLEAR',power:20,hackKind:'reroute',hackDur:2.8,hackAt:[0.79,0.24],
      line:'PG REROUTED CLEAR on the route you sent from the roof — PG stays lit. Grid at 20%.'},
     {id:'wallTerm',label:'WALL TERMINAL',x:13.95,y:4.65,r:0.95,step:5,
-     action:'CUT THE MAIN',power:0,
+     action:'CUT THE MAIN',power:0,hackKind:'cut',hackDur:3.0,hackAt:[0.884,0.34],
      line:'MAIN CUT — THE SYSTEM GRID IS DOWN. PG HAS POWER. THEY DO NOT.'}];
   STATIONS.forEach(function(st){st.ring={x:st.x,y:st.y};});
   /* Pictured props: collision footprints in image units. */
@@ -115,10 +115,22 @@
              y:pts[3].y+(pts[2].y-pts[3].y)*u};
     return {x:top.x+(bot.x-top.x)*v,y:top.y+(bot.y-top.y)*v};}
   function screenBrightness(screen,S){
-    if(!screen||screen.step===0)return 1;
+    if(!screen)return 1;
+    var hk=S&&S.hack;
+    if(hk&&screen.step===hk.step){
+      /* surge, then progressive dim as the channel lands */
+      return hk.prog<0.15?1.35:Math.max(0.06,1.2-(hk.prog-0.15)/0.85*1.14);}
+    if(hk&&hk.kind==='reroute'&&screen.step===0)
+      return 1+hk.prog*0.6; /* PG screens brighten, stay lit */
+    if(screen.step===0)return 1;
     if(S&&S.step>=screen.step)return 0.06;
     /* each earlier cut browns the remaining System screens */
     return Math.max(0.45,1-((S?S.step:0)*0.12));}
+  function displayPower(S){
+    if(!S||!S.hack)return S?S.power:100;
+    var st=STATIONS.filter(function(x){return x.id===S.hack.id;})[0];
+    if(!st)return S.power;
+    return Math.round(S.power+(st.power-S.power)*S.hack.prog);}
   var PLAYER_H_TILES=2.7,DOOR_DRAW_W=1.55;
   var SPRITE_ASPECT={desk:0.94,server:2.05,core:1.56,crate:0.95,
     wallTerm:1.07,door:1.21,plant:1.67,water:2.14};
@@ -211,6 +223,8 @@
      1px breathing bob (scale NEVER changes — constant size). */
   function animState(S){
     var p=S.player;
+    if(S.hack)return {kind:'hack',hackKind:S.hack.kind,
+      prog:S.hack.prog,index:Math.floor(S.hack.prog*8)%8};
     if(p.attackT>0.02){
       var dur=p.attackKind==='kick'||p.attackKind==='finisher'||
         p.attackKind==='counterKick'?0.4:
@@ -249,6 +263,39 @@
     if(S.power<=0){S.complete=true;S.won=true;
       S.message=st.line+' Doors stay locked until the next rooms are built.';}
     return S.complete?'complete':'step';}
+  /* v367 hack channel: USE starts a 2.5-3s channel at the prop;
+     completion (power drop, screens offline) lands only when the
+     channel finishes. Move hard or BLOCK cancels, nothing lost. */
+  function startHack(S,id){
+    if(S.hack)return 'busy';
+    var st=STATIONS.filter(function(x){return x.id===id;})[0];
+    if(!st)return null;
+    if(S.complete||S.checked[id]||st.step!==S.step+1)
+      return useStation(S,id); /* wrong-order/done/complete copy */
+    S.hack={id:st.id,step:st.step,kind:st.hackKind||'type',
+      t:0,dur:st.hackDur||2.7,prog:0,ticks:0,at:st.hackAt};
+    S.player.useT=S.hack.dur;S.player.moving=false;
+    S.message=st.action+' — working… move or BLOCK to cancel.';
+    return 'start';}
+  function cancelHack(S){
+    if(!S.hack)return null;
+    var st=STATIONS.filter(function(x){return x.id===S.hack.id;})[0];
+    S.hack=null;S.player.useT=0;
+    S.message='CANCELLED — '+(st?st.action+' not done. ':'')+objective(S)+'.';
+    return 'cancel';}
+  function stepHack(S,dt,input){
+    if(!S.hack)return null;
+    input=input||{};
+    if(input.blocking||(input.moveMag||0)>0.45)return cancelHack(S);
+    var hk=S.hack;hk.t+=dt;hk.prog=Math.min(1,hk.t/hk.dur);
+    S.player.useT=Math.max(0,hk.dur-hk.t);
+    var tick=Math.floor(hk.prog*8);
+    if(tick>hk.ticks){hk.ticks=tick;hk.tickNow=true;}else hk.tickNow=false;
+    if(hk.prog>=1){
+      var id=hk.id,kind=hk.kind;S.hack=null;S.player.useT=0;
+      S.hackFlash=0.65;S.hackFlashAt=hk.at;S.hackFlashKind=kind;
+      return useStation(S,id);}
+    return 'working';}
   function devActive(){
     return !!(root.XtrixDevTest&&root.XtrixDevTest.active&&
       root.XtrixDevTest.active());}
@@ -264,7 +311,7 @@
       player:Object.assign(newFighter(7.6,5.6,100),{combo:0,comboT:0,
         blocking:false,attackT:0,attackKind:null,catchT:0}),
       foes:[],
-      checked:{},power:100,step:0,complete:false,
+      checked:{},power:100,step:0,complete:false,hack:null,hackFlash:0,hackFlashAt:null,hackFlashKind:null,
       message:'BOARD 6 — CUT THE GRID. PG has the route from the roof. '+
         'Now shut down the System power grid: start at the LEFT TERMINAL.',
       prompt:'',over:false,won:false,time:0};}
@@ -298,7 +345,7 @@
       S.message='ROOM CLEAR — stations and doors are yours to check.';}
   }
   function playerTap(S,move){
-    var p=S.player;if(S.over||p.attackT>0.12)return null;
+    var p=S.player;if(S.hack||S.over||p.attackT>0.12)return null;
     aimDir(S,move);
     if(p.catchT>0){
       var c=targetInFront(S,1.6);p.catchT=0;p.attackT=0.3;p.attackKind='counter';
@@ -310,7 +357,7 @@
     if(p.combo>=3)p.combo=0;
     return p.attackKind;}
   function playerKick(S,move){
-    var p=S.player;if(S.over||p.attackT>0.12)return null;
+    var p=S.player;if(S.hack||S.over||p.attackT>0.12)return null;
     aimDir(S,move);
     if(p.catchT>0){var c=targetInFront(S,1.7);p.catchT=0;
       p.attackT=0.38;p.attackKind='counterKick';
@@ -322,7 +369,7 @@
     p.combo=0;p.comboT=0;
     return p.attackKind;}
   function playerGrab(S,move){
-    var p=S.player;if(S.over||p.attackT>0.12)return null;
+    var p=S.player;if(S.hack||S.over||p.attackT>0.12)return null;
     aimDir(S,move);
     var f=targetInFront(S,1.5);
     p.attackT=0.42;
@@ -381,7 +428,7 @@
     nearestInteract:nearestInteract,SCREENS:SCREENS,
     screenBrightness:screenBrightness,PROP_SPRITES:PROP_SPRITES,quadPoint:quadPoint,animState:animState,CAMERA_ZOOM:CAMERA_ZOOM,
     cameraTarget:cameraTarget,stepCamera:stepCamera,poseScale:poseScale,playerHeight:playerHeight,
-    nextStation:nextStation,objective:objective,layout:layout,
+    nextStation:nextStation,objective:objective,layout:layout,startHack:startHack,stepHack:stepHack,cancelHack:cancelHack,displayPower:displayPower,
     toScreen:toScreen,useStation:useStation,
     labelVisible:labelVisible,depthOf:depthOf,
     visibleHeightTiles:visibleHeightTiles,
@@ -500,14 +547,18 @@
     if(devFab)devFab.classList.add('hidden');
     /* words live in the Xtrix OS phone sidebar (GRID screen) */
     var lastPhoneKey='';
+    function sfx(name){if(root.XtrixSfx&&XtrixSfx.play)XtrixSfx.play(name);}
     function phoneInfo(urgent){
       if(!root.XtrixCapabilityHud||!XtrixCapabilityHud.setBoardInfo)return;
       var near=nearestInteract(S.player);
-      var prompt=near?(near.kind==='station'?
+      var prompt=S.hack?('HACKING '+Math.round(S.hack.prog*100)+
+          '% — move or BLOCK to cancel'):
+        near?(near.kind==='station'?
           'USE: '+near.item.action+' — '+near.item.label:
           near.item.label+' — LOCKED'):
         comboPrompt(S);
-      var info={title:'BOARD 6 — CUT THE GRID',power:S.power,
+      var info={title:'BOARD 6 — CUT THE GRID',power:displayPower(S),
+        hackPct:S.hack?Math.round(S.hack.prog*100):null,
         objective:objective(S),message:S.message,prompt:prompt,
         steps:STATIONS.map(function(st){return {
           label:st.action+' — '+st.label,
@@ -531,15 +582,12 @@
     function interact(){
       if(paused)return;
       var near=nearestInteract(S.player);
+      if(S.hack)return;
       if(near&&near.kind==='station'){
         aimDir(S,{x:near.item.x-S.player.x,y:near.item.y-S.player.y});
-        S.player.useT=0.85;useStation(S,near.item.id);
-        if(S.complete&&!savedComplete){savedComplete=true;
-          if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(6);
-          if(root.JackSave&&JackSave.recordBoardScore&&S.time>0)
-            JackSave.recordBoardScore(6,S.time,Math.max(100,1200-Math.round(S.time)*5));
-          phoneInfo(true);return;}}
-      else if(near&&near.kind==='door'){
+        var r=startHack(S,near.item.id);
+        if(r==='start')sfx('hackStart');else sfx('deny');}
+      else if(near&&near.kind==='door'){sfx('deny');
         S.message=near.item.label+' — LOCKED. '+(S.complete?
           'Grid is down; the next room is not built yet.':
           'Cut the grid first — '+objective(S)+'.');}
@@ -626,14 +674,29 @@
     function step(dt){
       pollPad();
       if(paused)return;
-      S.time+=dt;var p=S.player;p.useT=Math.max(0,(p.useT||0)-dt);
+      S.time+=dt;var p=S.player;
+      S.hackFlash=Math.max(0,(S.hackFlash||0)-dt);
+      if(!S.hack)p.useT=Math.max(0,(p.useT||0)-dt);
       p.attackT=Math.max(0,p.attackT-dt);
       p.comboT-=dt;if(p.comboT<=0)p.combo=0;
       p.catchT=Math.max(0,p.catchT-dt);
       p.flash=Math.max(0,p.flash-dt);
       p.blocking=blockHeld||padBlock||!!(keys.ShiftLeft||keys.ShiftRight||keys.KeyU);
       var mv=currentMove();p.moving=false;
-      if(!S.over&&(mv.x||mv.y)&&p.attackT<=0.05){
+      if(S.hack){
+        var hr=stepHack(S,dt,{moveMag:Math.hypot(mv.x,mv.y),
+          blocking:p.blocking});
+        if(hr==='cancel')sfx('deny');
+        else if(hr==='working'&&S.hack&&S.hack.tickNow)sfx('hackTick');
+        else if(hr==='step'||hr==='complete'){
+          sfx('hackDone');
+          if(S.hackFlashKind==='pull'||S.hackFlashKind==='cut')sfx('hackClunk');
+          if(S.complete&&!savedComplete){savedComplete=true;
+            if(root.JackSave&&JackSave.completeBoard)JackSave.completeBoard(6);
+            if(root.JackSave&&JackSave.recordBoardScore&&S.time>0)
+              JackSave.recordBoardScore(6,S.time,Math.max(100,1200-Math.round(S.time)*5));
+            phoneInfo(true);}}}
+      if(!S.hack&&!S.over&&(mv.x||mv.y)&&p.attackT<=0.05){
         var g=screenToGrid(mv.x,mv.y),m=Math.hypot(g.x,g.y)||1;
         var sp=3.4*Math.min(1,Math.hypot(mv.x,mv.y)+0.35);
         var nx=p.x+g.x/m*sp*dt,ny=p.y+g.y/m*sp*dt;
@@ -644,10 +707,10 @@
       stepFoes(S,dt);
       camera=stepCamera(camera,wrap.clientWidth,wrap.clientHeight,S.player,dt,reducedMotion);
       var near=nearestInteract(p);
-      useBtn.textContent=near&&near.kind==='door'?'DOOR':'USE';
+      useBtn.textContent=S.hack?Math.round(S.hack.prog*100)+'%':near&&near.kind==='door'?'DOOR':'USE';
       useBtn.classList.toggle('ready',!!near);
-      powerFill.style.width=S.power+'%';
-      powerBar.classList.toggle('low',S.power<=20);
+      powerFill.style.width=displayPower(S)+'%';
+      powerBar.classList.toggle('low',displayPower(S)<=20);
       phoneInfo(false);}
     /* ---- drawing: D.L.'s image full-screen + existing Runner ---- */
     var imgCache={};
@@ -702,8 +765,9 @@
         bg.addColorStop(0,'#03130b');bg.addColorStop(1,'#010604');
         c.fillStyle=bg;c.fillRect(0,0,W,H);}
       /* lights dim as grid power drops */
-      if(S.power<100){c.fillStyle='rgba(0,2,1,'+
-        ((100-S.power)/100*0.45)+')';c.fillRect(0,0,W,H);}
+      var dp=displayPower(S);
+      if(dp<100){c.fillStyle='rgba(0,2,1,'+
+        ((100-dp)/100*0.45)+')';c.fillRect(0,0,W,H);}
       drawScreens(c,lay);
       function P(gx,gy){return toScreen(lay,gx,gy);}
       /* station rings only — no words on the board */
@@ -733,9 +797,91 @@
               lay.ox+o.x*lay.drawW,lay.oy+o.y*lay.drawH,
               o.w*lay.drawW,o.h*lay.drawH);
             drawScreens(c,lay,o.id);}});}
-      if(S.power<100){ /* keep dimming consistent over slices */
-        c.fillStyle='rgba(0,2,1,'+((100-S.power)/100*0.18)+')';
-        c.fillRect(0,0,W,H);}}
+      if(dp<100){ /* keep dimming consistent over slices */
+        c.fillStyle='rgba(0,2,1,'+((100-dp)/100*0.18)+')';
+        c.fillRect(0,0,W,H);}
+      drawHackFx(c,lay,P);}
+    /* v367 code-only hack FX: progress ring at the station,
+       code stream hands->prop, surge glow, sparks, completion
+       flash. Per station: type / pull / kneel-drain / reroute
+       route line / cut overload. Reduced motion: static ring +
+       steady glow, no particles. */
+    function drawHackFx(c,lay,P){
+      var hk=S.hack;
+      if(S.hackFlash>0&&S.hackFlashAt){
+        var fx=lay.ox+S.hackFlashAt[0]*lay.drawW,
+            fy=lay.oy+S.hackFlashAt[1]*lay.drawH;
+        var fa=S.hackFlash/0.65;
+        var grd=c.createRadialGradient(fx,fy,2,fx,fy,lay.scale*1.5);
+        grd.addColorStop(0,'rgba(190,255,215,'+(0.75*fa)+')');
+        grd.addColorStop(1,'rgba(70,255,122,0)');
+        c.fillStyle=grd;c.beginPath();
+        c.arc(fx,fy,lay.scale*1.5,0,Math.PI*2);c.fill();}
+      if(!hk)return;
+      var st=STATIONS.filter(function(x){return x.id===hk.id;})[0];
+      var q=P(st.x,st.y),p=S.player,pq=P(p.x,p.y);
+      var Hgt=playerHeight(lay.drawH);
+      var tx=lay.ox+hk.at[0]*lay.drawW,ty=lay.oy+hk.at[1]*lay.drawH;
+      var col=hk.kind==='reroute'?'70,255,122':
+        hk.kind==='cut'?'255,179,64':'55,224,255';
+      /* progress ring on the floor at the station */
+      c.beginPath();
+      c.ellipse(q.x,q.y,lay.scale*0.62,lay.scale*0.24,0,0,Math.PI*2);
+      c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=4;c.stroke();
+      c.beginPath();
+      c.ellipse(q.x,q.y,lay.scale*0.62,lay.scale*0.24,0,
+        -Math.PI/2,-Math.PI/2+hk.prog*Math.PI*2);
+      c.strokeStyle='rgba('+col+',.95)';c.lineWidth=4;c.stroke();
+      /* surge glow on the prop */
+      var pulse=reducedMotion?0.5:0.5+0.5*Math.sin(S.time*10);
+      var gg=c.createRadialGradient(tx,ty,2,tx,ty,lay.scale*1.15);
+      gg.addColorStop(0,'rgba('+col+','+(0.28+0.3*pulse)+')');
+      gg.addColorStop(1,'rgba('+col+',0)');
+      c.fillStyle=gg;c.beginPath();
+      c.arc(tx,ty,lay.scale*1.15,0,Math.PI*2);c.fill();
+      /* hands point + code stream to the prop */
+      var hx=pq.x+(p.face>=0?1:-1)*Hgt*0.16,
+          hy=pq.y-Hgt*(hk.kind==='kneel'?0.38:0.58);
+      c.save();c.lineCap='round';
+      for(var i=0;i<3;i++){
+        var off=(i-1)*5;
+        c.beginPath();c.moveTo(hx,hy+off*0.4);
+        c.quadraticCurveTo((hx+tx)/2,(hy+ty)/2-14-Math.abs(off),tx,ty+off);
+        c.strokeStyle='rgba('+col+','+(0.20+0.14*pulse)+')';
+        c.lineWidth=2;c.stroke();}
+      if(!reducedMotion){
+        c.font='bold '+Math.max(10,lay.scale*0.22)+'px monospace';
+        for(var n=0;n<14;n++){
+          var u=(S.time*0.9+n/14)%1;
+          var mx=hx+(tx-hx)*u,my=hy+(ty-hy)*u-Math.sin(u*Math.PI)*16;
+          c.fillStyle='rgba(190,255,215,'+(0.35+0.6*u)+')';
+          c.fillText(n%2?'1':'0',mx,my);}
+        /* sparks at the prop, denser near completion */
+        var sparks=hk.kind==='type'||hk.kind==='reroute'?6:12;
+        for(var k=0;k<sparks;k++){
+          var seed=Math.sin(k*91.7+Math.floor(S.time*18)*37.3)*43758.5;
+          var fr=seed-Math.floor(seed),ang=fr*Math.PI*2;
+          var len=lay.scale*(0.12+fr*0.3)*(0.4+hk.prog);
+          c.beginPath();c.moveTo(tx,ty);
+          c.lineTo(tx+Math.cos(ang)*len,ty+Math.sin(ang)*len*0.7);
+          c.strokeStyle='rgba(255,220,150,.85)';c.lineWidth=1.6;c.stroke();}}
+      /* reroute: green route line pulses toward PG (right door) */
+      if(hk.kind==='reroute'){
+        c.beginPath();c.moveTo(tx,ty);
+        c.quadraticCurveTo(tx+lay.scale*1.6,ty-lay.scale*0.7,
+          lay.ox+lay.drawW*0.93,lay.oy+lay.drawH*0.42);
+        c.strokeStyle='rgba(70,255,122,'+(0.35+0.4*pulse)+')';
+        c.lineWidth=3;c.setLineDash(reducedMotion?[]:[8,7]);
+        c.lineDashOffset=reducedMotion?0:-S.time*60;c.stroke();
+        c.setLineDash([]);}
+      /* drain: cable glow core->crate, slowing pulse */
+      if(hk.kind==='kneel'){
+        var cx=lay.ox+0.468*lay.drawW,cy=lay.oy+0.14*lay.drawH;
+        c.beginPath();c.moveTo(cx,cy);
+        c.quadraticCurveTo((cx+tx)/2,Math.max(cy,ty)+lay.scale*0.4,tx,ty);
+        c.strokeStyle='rgba(55,224,255,'+(0.25+0.45*(1-hk.prog)*pulse)+')';
+        c.lineWidth=3;c.stroke();}
+      c.restore();}
     function drawScreens(c,lay,onlyProp){
       SCREENS.forEach(function(sc,idx){
         if(onlyProp&&sc.prop!==onlyProp)return;
@@ -800,8 +946,19 @@
           c.save();
           if(p.flash>0)c.globalAlpha=0.65;
           if(screenFace<0){c.translate(q.x,0);c.scale(-1,1);c.translate(-q.x,0);}
-          var bob=animState(S).kind==='idle'&&!reducedMotion?Math.sin(S.time*2.2)*1:0;
-          c.drawImage(im,q.x-(pose.ax||60)*scale,q.y+bob-(pose.ay||228)*scale,w,h);
+          var anim=animState(S);
+          var bob=anim.kind==='idle'&&!reducedMotion?Math.sin(S.time*2.2)*1:0;
+          var lean=0,squash=1;
+          if(anim.kind==='hack'){
+            var pr=anim.prog,tap=reducedMotion?0:Math.sin(S.time*14);
+            if(anim.hackKind==='type'||anim.hackKind==='reroute'){
+              lean=screenFace*Hgt*0.03;bob+=tap*1.4;}
+            else if(anim.hackKind==='pull'){
+              lean=screenFace*Hgt*(0.05-0.11*pr);bob+=pr*3;}
+            else if(anim.hackKind==='kneel'){squash=0.84;lean=screenFace*Hgt*0.02;}
+            else if(anim.hackKind==='cut'){lean=screenFace*Hgt*0.04;bob+=tap*0.8;}}
+          c.drawImage(im,q.x+lean-(pose.ax||60)*scale,
+            q.y+bob-(pose.ay||228)*scale*squash,w,h*squash);
           c.restore();drawn=true;}}
       if(!drawn){
         c.fillStyle=S.runner==='runnerF'?'#14262b':'#181d1a';

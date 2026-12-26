@@ -154,6 +154,18 @@
       tone(130.8,0.55,'sine',0.17,0.28,null,{sustain:0.6,wet:0.25});
       buzz([35,30,70]);},
     hack:function(){FX.hackDone();},
+    hackStart:function(){ /* v367 Board 6 channel start */
+      tone(220,0.35,'sawtooth',0.05,0,880,{filter:600,filterTo:3600,q:2,wet:0.35});
+      noise(0.18,0.04,0.02,1800,{filterTo:5200,q:2,echo:0.3});
+      buzz(25);},
+    hackTick:function(){ /* v367 working tick, rises with progress feel */
+      noise(0.025,0.035,0,3400,{q:4,echo:0.2});
+      tone(1174.7,0.07,'sine',0.035,0,null,{wet:0.4,echo:0.3});},
+    hackClunk:function(){ /* v367 breaker / main contacts drop */
+      tone(82,0.4,'sine',0.3,0,41,{sustain:0.5,wet:0.3});
+      noise(0.12,0.16,0,520,{filterType:'lowpass',q:0.8});
+      noise(0.04,0.08,0.05,2600,{q:3,wet:0.4});
+      buzz([60,30,90]);},
     searchDone:function(){ /* v290 SEARCH COMPLETE / FOUND — move on:
          physical latch + warm pickup lift, no digital burst. */
       noise(0.07,0.09,0,650,{filterType:'lowpass',q:0.8});

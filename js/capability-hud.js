@@ -212,6 +212,9 @@
       '<p class="os-board-obj">'+esc(boardInfo.objective||'')+'</p>'+
       '<p class="os-board-msg">'+esc(boardInfo.message||'')+'</p>'+
       (boardInfo.prompt?'<p class="os-board-prompt">'+esc(boardInfo.prompt)+'</p>':'')+
+      (boardInfo.hackPct!=null?'<div class="os-hackbar" role="progressbar" aria-valuenow="'+
+        boardInfo.hackPct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+
+        boardInfo.hackPct+'%"></i><b>HACKING '+boardInfo.hackPct+'%</b></div>':'')+
       '<div class="os-steps">'+steps+'</div>'+
       (boardInfo.doors?'<p class="os-dim">'+esc(boardInfo.doors)+'</p>':'')+
       '</div>';}
