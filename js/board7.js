@@ -5,7 +5,7 @@
    weaker Xtrix System; v380 first-2-minutes onboarding (panel open, START HERE guide,
    labeled icons, plain feedback); v381 every screen labeled
    (nameplate + locked OPEN cost + zoom label, D.L. noticed);
-   v382 ringing-phone timing (final goal rings, tap right phone
+   v384 simplify UI (pinned NEXT/ANSWER/HACK, drawer panel, collapsed sections, labeled chips/bars, clear-room default); v382 ringing-phone timing (final goal rings, tap right phone
    fast for bonus, wrong phone danger, missed call retry,
    automation answers slow base, D.L. picked);
    v379 phone-line switchboard on the SHIP:
@@ -174,7 +174,7 @@ function automationTick(s,dt,ev){
    then STOPS. The user must CHECK the lines and RENEW by hand.
    No check, no automation — lines wear down and go weak/broken. */
 var LINES_PER_SCREEN=3,AUTO_RUN_S=60,REPAIR_COST=5;
-var RING_S=12,RING_AUTO_S=6,RING_BASE=15,RING_BONUS=25;
+var RING_S=12,RING_FIRST_S=20,RING_AUTO_S=6,RING_BASE=15,RING_BONUS=25;
 var LINE_HEALTH=[85,48,16]; /* one good, one weak, one broken */
 function lineStateFor(health){return health>=60?'running':health>=30?'weak':'broken';}
 function freshLine(i,j){return{health:LINE_HEALTH[(j+i)%3],state:'unknown'};}
@@ -198,7 +198,7 @@ function ensureSwitch(s){if(!s.switch||typeof s.switch!=='object')s.switch=fresh
     ['autoT','checks','found','tested','repairs','extracts','expired'].forEach(function(k){
       if(!isFinite(w[k])||w[k]<0)w[k]=0;});
     if(!w.ring||typeof w.ring!=='object')w.ring={left:0,autoT:0,missed:0,answered:0};
-    w.ring.left=isFinite(w.ring.left)?Math.max(0,Math.min(RING_S,w.ring.left)):0;
+    w.ring.left=isFinite(w.ring.left)?Math.max(0,Math.min(RING_FIRST_S,w.ring.left)):0;
     ['autoT','missed','answered'].forEach(function(k){
       if(!isFinite(w.ring[k])||w.ring[k]<0)w.ring[k]=0;});}
   return s.switch;}
@@ -223,7 +223,7 @@ function ringOf(s,i){ensureSwitch(s);return s.switch.screens[i].ring;}
 function anyRing(s){ensureSwitch(s);for(var i=0;i<s.monitors;i++)
   if(s.switch.screens[i].ring.left>0)return i;return -1;}
 function startRing(s,i,ev){var r=ringOf(s,i);if(r.left>0)return false;
-  r.left=RING_S;r.autoT=0;
+  r.left=s.ringTaught?RING_S:RING_FIRST_S;r.autoT=0; /* first ring: longer teach window */
   log(s,MONITORS[i].name+': ☎ PHONE RINGING — tap the flashing phone in '+
     MONITORS[i].name+' before it rings out!');
   if(ev)ev.push({type:'ring',monitor:i});return true;}
@@ -233,7 +233,7 @@ function freePerson(s,i){ensureNpc(s);var n=s.npc[i],beforePg=pgEnergy(s);
     log(s,'555 FREED — test win state only. No developer grant (not approved).');}}
 function answerRing(s,i,byAuto,ev){var r=ringOf(s,i);if(r.left<=0)
     return{ok:false,reason:'No phone is ringing on '+MONITORS[i].name+'.'};
-  var bonus=byAuto?0:Math.round(RING_BONUS*r.left/RING_S);
+  var bonus=byAuto?0:Math.round(RING_BONUS*Math.min(1,r.left/RING_S));
   var reward=earn(s,RING_BASE+bonus);r.left=0;r.autoT=0;r.answered++;
   var w=s.switch.screens[i];w.extracts++;
   var gi=w.lines.findIndex(function(L){return L.state==='running';});
@@ -364,7 +364,7 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,screen1:freshScreen1(),
+  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:false,uiSimple:true,screen1:freshScreen1(),
   auto:freshAutomation(),switch:freshSwitch()};}
 function mult(s){return (1+s.writeAccess*0.25)*(1+energyFx(s).dataBonus/100);}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
@@ -481,7 +481,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,screen1:s.screen1,auto:s.auto,switch:s.switch};
+    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -523,7 +523,7 @@ function sanitize(raw){
   if(Array.isArray(raw.goalCounts))for(var gi=0;gi<5;gi++)
     s.goalCounts[gi]=isFinite(raw.goalCounts[gi])?Math.max(0,Math.round(raw.goalCounts[gi])):0;
   s.seenHowTo=!!raw.seenHowTo;s.guideDone=!!raw.guideDone;s.ringTaught=!!raw.ringTaught;
-  s.codeVision=raw.codeVision!==false;
+  s.uiSimple=!!raw.uiSimple;s.codeVision=s.uiSimple?raw.codeVision===true:false; /* v384 clear rooms default, once */
   if(raw.screen1&&typeof raw.screen1==='object'){s.screen1=freshScreen1();
     s.screen1.moment=Math.max(0,Math.min(4,Math.round(raw.screen1.moment)||0));
     ['agent','assists','runs','caught'].forEach(function(k){
@@ -549,7 +549,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   autoSwitchStep:autoSwitchStep,switchTick:switchTick,freshSwitch:freshSwitch,
   LINES_PER_SCREEN:LINES_PER_SCREEN,AUTO_RUN_S:AUTO_RUN_S,REPAIR_COST:REPAIR_COST,
   RING_S:RING_S,RING_AUTO_S:RING_AUTO_S,RING_BASE:RING_BASE,RING_BONUS:RING_BONUS,
-  ringOf:ringOf,anyRing:anyRing,startRing:startRing,answerRing:answerRing,
+  RING_FIRST_S:RING_FIRST_S,ringOf:ringOf,anyRing:anyRing,startRing:startRing,answerRing:answerRing,
   tapPhone:tapPhone,ringTick:ringTick,
   MONITORS:MONITORS,GENS:GENS,NPC_GOALS:NPC_GOALS,
   MONITOR_COST:MONITOR_COST,OFFLINE_CAP_S:OFFLINE_CAP_S,WIN_FREED:WIN_FREED};
@@ -642,9 +642,11 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
   if(text!=null)e.textContent=text;return e;}
 /* contained identical image over darkened cover copy: full screen,
    nothing cropped, every monitor + Luna + HACK + icons visible */
+function panelW(){return Math.min(330,Math.max(230,(g.innerWidth||900)*0.38));}
 function computeLayout(w,h){
-  var s=Math.min(w/IMG_W,h/IMG_H);
-  return{x:(w-IMG_W*s)/2,y:(h-IMG_H*s)/2,s:s,w:IMG_W*s,h:IMG_H*s};}
+  var availW=w-(panelOpen&&!(state&&state.zoom)?panelW():0),availH=h-62; /* drawer + pinned bar never cover monitors */
+  var s=Math.min(availW/IMG_W,availH/IMG_H);
+  return{x:(availW-IMG_W*s)/2,y:Math.max(0,(availH-IMG_H*s)/2),s:s,w:IMG_W*s,h:IMG_H*s};}
 function rectPx(r){return[layout.x+r[0]*layout.s,layout.y+r[1]*layout.s,
   (r[2]-r[0])*layout.s,(r[3]-r[1])*layout.s];}
 function inRect(px,py,r){var q=rectPx(r);
@@ -659,7 +661,7 @@ function build(){
    '.b7-root{position:fixed;inset:0;z-index:900;background:#010604;color:#d6ffe0;'+
    'font-family:"Share Tech Mono",monospace}'+
    '.b7-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}'+
-   '.b7-panel{position:absolute;top:0;right:0;bottom:0;width:min(330px,70vw);'+
+   '.b7-panel{position:absolute;top:0;right:0;bottom:62px;width:min(330px,38vw);min-width:230px;box-sizing:border-box;overflow-x:hidden;overflow-wrap:break-word;'+
    'overflow-y:auto;padding:14px;background:rgba(2,14,10,.96);'+
    'border-left:1px solid rgba(70,255,122,.55);display:none;flex-direction:column;gap:10px}'+
    '.b7-panel.open{display:flex}'+
@@ -669,7 +671,7 @@ function build(){
    '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:14px;letter-spacing:.06em;white-space:normal;overflow-wrap:break-word}'+'.b7-guide{border:1.5px solid #37e0ff;border-radius:10px;padding:10px;background:rgba(10,50,60,.55);font-size:13px;line-height:1.6}'+'.b7-msg{border:1px solid #ffb340;color:#ffe1ae;border-radius:8px;padding:8px;font-size:13px;line-height:1.5}'+
    '.b7-cap{font-size:12px;letter-spacing:.12em;color:#46ff7a;margin-top:8px}'+
    '.b7-log{font-size:12.5px;line-height:1.6;color:#c8f5d2}'+
-   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:94vh;overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px;font-size:13px;line-height:1.55}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px;z-index:4}'+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
+   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 62px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 86px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;gap:6px;padding:7px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px;z-index:4}'+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
    '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;bottom:8px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}';
   rootEl.appendChild(style);
   canvas=el('canvas','b7-canvas');canvas.id='b7Canvas';rootEl.appendChild(canvas);
@@ -753,6 +755,14 @@ function build(){
     b.setAttribute('data-assist',mm.id);
     b.onclick=function(){doAssist(mm.id);};acts.appendChild(b);});
   rootEl.appendChild(acts);
+  var bar=el('div','b7-bar');bar.id='b7Bar';
+  ['b7NextBtn','b7AnswerBtn','b7HackBtn'].forEach(function(id){
+    var b=el('button','b7-btn'+(id==='b7AnswerBtn'?' answer':''),'');b.id=id;bar.appendChild(b);});
+  rootEl.appendChild(bar);
+  bar.children[2].onclick=doHack;
+  bar.children[1].onclick=function(){var ri=anyRing(state);
+    if(ri>=0)answerFromBar(ri);};
+  bar.children[0].onclick=doNext;
   canvas.addEventListener('pointerup',function(e){
     try{var AC=g.AudioContext||g.webkitAudioContext;
       if(AC){ringAudio=ringAudio||new AC();
@@ -783,27 +793,60 @@ function build(){
     if(inRect(px,py,HACK_RECT)){doHack();return;}
     for(var k=0;k<4;k++)if(inRect(px,py,ICON_RECT[k])){iconTap(k);return;}
     for(var i=0;i<6;i++)if(inRect(px,py,MON_RECT[i])){
-      if(i>=state.monitors){if(buyMonitor(state)){save();renderPanel();}
-        else{panelMsg='Opening '+MONITORS[i].name+' costs '+fmt(MONITOR_COST[i])+' DATA. You have '+fmt(state.data)+'. Guide people to earn more.';panelOpen=true;renderPanel();pops.push({m:i,text:'NEED '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}}
-      else{state.focus=i;panelOpen=true;renderPanel();} /* click screen = its idle automation */
+      if(i>=state.monitors){panelMsg='Locked screen. Opening '+MONITORS[i].name+' costs '+fmt(MONITOR_COST[i])+' DATA. You have '+fmt(state.data)+'. Buy it in Buy help below.';panelOpen=true;renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
+      else{state.focus=i;panelMsg='Picked '+(i+1)+' · '+MONITORS[i].name+'. NEXT below shows the one right move.';save();renderPanel();} /* tap screen = pick only */
       return;}
   });
   document.body.appendChild(rootEl);
 }
-function doAssist(action){state.focus=0;var r=screen1Assist(state,action);panelMsg='Assist acts on OFFICE (Screen 1) only.';
-  pops.push({m:0,t:0,color:r.ok?'#37e0ff':'#ff5f6d',
+function doAssist(action){var i=state.focus,r;
+  if(i===0)r=screen1Assist(state,action);
+  else{var m=ensureScreen1(state); /* shared assist step, applied to picked screen */
+    if(action!==SCREEN1_MOMENTS[m.moment].id){state.trace[i]=Math.min(100,state.trace[i]+6);
+      r={ok:false};}
+    else{var reward=5+m.moment*5;gain(state,reward);
+      if(action==='scramble')state.trace[i]=Math.max(0,state.trace[i]-35);
+      if(action==='extract'){advanceNpc(state,i,0.34,null);m.moment=0;r={ok:true,done:true,reward:reward};}
+      else{m.moment++;r={ok:true,done:false,reward:reward};}}}
+  panelMsg='Assist on picked screen: '+(i+1)+' · '+MONITORS[i].name+'.';
+  pops.push({m:i,t:0,color:r.ok?'#37e0ff':'#ff5f6d',
     text:r.ok?(r.done?'EXTRACTED +'+r.reward:'+'+r.reward):'WRONG — TRACE UP'});
   save();renderPanel();}
 function syncActions(){var a=document.getElementById('b7Actions');if(!a||!state)return;
-  var open=state.zoom&&state.focus===0&&!state.codeVision; /* no game buttons on CODE screens */
+  var open=state.zoom&&!state.codeVision; /* no game buttons on CODE screens */
   a.className='b7-actions'+(open?' open':'');
   if(open){var m=ensureScreen1(state).moment;
     Array.prototype.forEach.call(a.children,function(b,i){
+      b.textContent=SCREEN_TASKS[state.focus][i];
       b.className='b7-btn'+(i===m?' next':'');});}}
 function doHack(){hackFlash=1;var a=manualHack(state);
   pops.push({m:state.focus,text:'+'+a+' DATA',t:0,color:'#46ff7a',big:true});
   panelMsg='HACK worked: +'+a+' DATA. You now have '+fmt(state.data)+' DATA.';
   save();renderPanel();}
+function nextInfo(){var ri=anyRing(state);
+  if(ri>=0)return{ring:ri,label:'NEXT: ANSWER '+(ri+1)+' · '+MONITORS[ri].name+' ☎ '+Math.ceil(ringOf(state,ri).left)+'s'};
+  var sum=switchSummary(state,state.focus);
+  return{action:sum.next,label:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
+    repair:'REPAIR A LINE (5 DATA)',guide:'GUIDE TO RINGING PHONE',
+    renew:'CHECK LINES + RENEW AUTO'}[sum.next]+' — '+MONITORS[state.focus].name};}
+function answerFromBar(ri){var r=answerRing(state,ri,false,null);
+  panelMsg=r.ok?('Answered: +'+r.reward+' DATA'+(r.bonus?' (fast bonus +'+r.bonus+')':'')+'. Person extracted.'):r.reason;
+  pops.push({m:ri,t:0,big:true,color:'#46ff7a',text:'☎ ANSWERED +'+(r.reward||0)});
+  state.focus=ri;save();renderPanel();}
+function doNext(){var n=nextInfo();
+  if(n.ring!=null){answerFromBar(n.ring);return;}
+  var r=switchAction(state,state.focus,n.action,null);
+  panelMsg=r.ok?('Done: '+n.label+'. Tap NEXT again for the next move.'):(r.reason||'Not yet — follow NEXT.');
+  pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
+    text:r.ok?n.label.replace('NEXT: ','')+(r.reward?' +'+r.reward+' DATA':''):'NOT YET'});
+  save();renderPanel();}
+function syncBar(){var nb=document.getElementById('b7NextBtn'),
+  ab=document.getElementById('b7AnswerBtn'),hb=document.getElementById('b7HackBtn');
+  if(!nb||!state)return;var n=nextInfo(),ri=anyRing(state);
+  nb.textContent=n.label;
+  ab.disabled=ri<0;
+  ab.textContent=ri>=0?'☎ ANSWER '+(ri+1)+' · '+MONITORS[ri].name+' ('+Math.ceil(ringOf(state,ri).left)+'s)':'☎ NO RINGING PHONE';
+  hb.textContent='HACK +DATA';}
 function iconTap(k){
   if(k===0){if(emergency(state,'scramble')){panelMsg='Danger lowered on '+MONITORS[state.focus].name+'.';save();}
     else{panelMsg='LOWER DANGER costs 25 DATA. You have '+fmt(state.data)+'. Tap HACK to earn DATA.';
@@ -817,10 +860,15 @@ function iconTap(k){
     else if(b){panelMsg='BUY HELP costs '+fmt(b.c)+' DATA. You have '+fmt(state.data)+'. Tap HACK or guide a person to earn more.';
       pops.push({m:state.focus,text:'NEED '+fmt(b.c)+' DATA',t:0,color:'#ffb340'});panelOpen=true;}}
   renderPanel();}
+var openSecs={};
+function sec(p,id,title){var d=el('details','b7-sec');d.open=!!openSecs[id];
+  d.appendChild(el('summary',null,title));
+  d.ontoggle=function(){openSecs[id]=d.open;};p.appendChild(d);return d;}
 function renderPanel(){
   var p=document.getElementById('b7Panel');if(!p)return;
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
   p.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
+  p.appendChild(el('div','b7-guide','GOAL: keep a phone line running → answer the ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+'. Use NEXT at the bottom.'));
   if(panelMsg)p.appendChild(el('div','b7-msg',panelMsg));
   var ringI2=anyRing(state);
   if(ringI2>=0){
@@ -848,67 +896,59 @@ function renderPanel(){
     var guide=el('div','b7-guide');
     guide.appendChild(el('div','b7-cap','START HERE — LUNA WILL WALK YOU THROUGH'));
     guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+(state.focus+1)+' · '+MONITORS[state.focus].name+'.'));
-    guide.appendChild(el('div',null,'2. Tap the big NEXT button below. It always shows the one right move.'));
+    guide.appendChild(el('div',null,'2. Tap NEXT in the pinned bottom bar. It always shows the one right move and never scrolls away.'));
     guide.appendChild(el('div',null,'3. Tap HACK any time for +DATA right away. DATA is points.'));
     guide.appendChild(el('div',null,'4. Spend DATA on help below, or open the next screen. Icons: DANGER 25 lowers danger, PANEL opens this help, RESTART needs 10 freed, HELP buys the cheapest help.'));
-    var gnb=el('button','b7-btn b7-hackbtn','NEXT: '+gnext+'  ('+MONITORS[state.focus].name+')');
-    gnb.onclick=function(){var r=switchAction(state,state.focus,gsum.next,null);
-      panelMsg=r.ok?('Done: '+gnext+'. Tap NEXT again for the next move.'):(r.reason||'Not yet — follow NEXT.');
-      pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
-        text:r.ok?gnext+(r.reward?' +'+r.reward+' DATA':''):'NOT YET'});
-      save();renderPanel();};
-    guide.appendChild(gnb);
-    var ghb=el('button','b7-btn b7-hackbtn','HACK — EARN DATA NOW');
-    ghb.onclick=doHack;guide.appendChild(ghb);
     var gdb=el('button','b7-btn','GOT IT — HIDE THIS GUIDE');
     gdb.onclick=function(){state.guideDone=true;panelMsg='';save();renderPanel();};
     guide.appendChild(gdb);p.appendChild(guide);}
+  var hp=sec(p,'help','HELP + WORDS');
   var hb=el('button','b7-btn','HOW TO PLAY');
   hb.onclick=function(){var hw=document.getElementById('b7HowTo');
-    if(hw)hw.className='b7-howto open';};p.appendChild(hb);
+    if(hw)hw.className='b7-howto open';};hp.appendChild(hb);
   var cvb=el('button','b7-btn','CODE VIEW (shapes in code): '+(state.codeVision?'ON':'OFF'));
   cvb.onclick=function(){state.codeVision=!state.codeVision;save();renderPanel();};
-  p.appendChild(cvb);
+  hp.appendChild(cvb);
   var lstat=state.trace[state.focus]>70?'DANGER HIGH — tap shield to lower it.':
     state.staticS[state.focus]>0?'Screen fuzzy. Wait a moment.':
     'All clear. Tap HACK to earn DATA.';
-  p.appendChild(el('div','b7-log','LUNA · OPERATOR — '+lstat));
-  p.appendChild(el('div','b7-report','DATA = points for helping people. Spend DATA to open screens and buy help.'));
-  if(report)p.appendChild(el('div','b7-report','LUNA: while you were gone ('+
+  hp.appendChild(el('div','b7-log','LUNA · OPERATOR — '+lstat));
+  hp.appendChild(el('div','b7-report','DATA = points for helping people. Spend DATA to open screens and buy help.'));
+  if(report)hp.appendChild(el('div','b7-report','LUNA: while you were gone ('+
     Math.round(report.cappedS/60)+' min counted) monitors earned +'+fmt(report.data)+
     ' DATA and freed '+report.freed+'. Automation did not run while you were gone — check the phone lines and renew it.'));
-  p.appendChild(el('div','b7-log','DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+
-    state.totalFreed+'/'+WIN_FREED+' · WRITE ACCESS '+state.writeAccess+
-    ' (x'+mult(state).toFixed(2)+') · MONITORS '+state.monitors+'/6'+
+  hp.appendChild(el('div','b7-log','WRITE ACCESS '+state.writeAccess+
+    ' = permanent bonus: you earn x'+mult(state).toFixed(2)+' DATA. Screens open '+state.monitors+'/6'+
     (state.win555?' · 555 TEST WIN ONLY':'')));
   var fx=energyFx(state);
-  p.appendChild(el('div','b7-cap','ENERGY — FREED PEOPLE POWER PG'));
-  p.appendChild(el('div','b7-log','PG ENERGY '+fx.pg+'% (our power, grows as people are FREED)'));
+  var ge=sec(p,'goals','GOALS + ENERGY (PG = our power · SYS = enemy System)');
+  ge.appendChild(el('div','b7-cap','ENERGY — FREED PEOPLE POWER PG'));
+  ge.appendChild(el('div','b7-log','PG ENERGY '+fx.pg+'% (our power, grows as people are FREED)'));
   var m1=el('div','b7-meter');var f1=el('div');f1.style.width=fx.pg+'%';
-  f1.style.background='#46ff7a';m1.appendChild(f1);p.appendChild(m1);
-  p.appendChild(el('div','b7-log','XTRIX SYSTEM '+fx.system+'% (enemy power, weaker as PG grows)'));
+  f1.style.background='#46ff7a';m1.appendChild(f1);ge.appendChild(m1);
+  ge.appendChild(el('div','b7-log','XTRIX SYSTEM '+fx.system+'% (enemy power, weaker as PG grows)'));
   var m2=el('div','b7-meter');var f2=el('div');f2.style.width=fx.system+'%';
-  f2.style.background='#ff5f6d';m2.appendChild(f2);p.appendChild(m2);
-  p.appendChild(el('div','b7-log','Right now: +'+fx.dataBonus+'% DATA · goals +'+
+  f2.style.background='#ff5f6d';m2.appendChild(f2);ge.appendChild(m2);
+  ge.appendChild(el('div','b7-log','Right now: +'+fx.dataBonus+'% DATA · goals +'+
     fx.goalBonus+'% faster · danger rises '+fx.traceSlow+'% slower · +'+
     fx.workerBonus+' workers. Free more people to raise PG energy.'));
-  p.appendChild(el('div','b7-cap','5 GOALS FOR EACH PERSON'));
+  ge.appendChild(el('div','b7-cap','5 GOALS FOR EACH PERSON'));
   NPC_GOALS.forEach(function(gd,gi){
-    p.appendChild(el('div','b7-log',(gi===state.npc[state.focus].goal?'▶ ':'✓ ')+
-      gd.label+' — done x'+state.goalCounts[gi]));});
-  p.appendChild(el('div','b7-log','PICKED PERSON ('+MONITORS[state.focus].name+'): '+
+    ge.appendChild(el('div','b7-log',(gi===state.npc[state.focus].goal?'▶ ':'✓ ')+
+      gd.label+' — people finished this step x'+state.goalCounts[gi]));});
+  ge.appendChild(el('div','b7-log','PICKED PERSON ('+MONITORS[state.focus].name+'): '+
     NPC_GOALS[state.npc[state.focus].goal].label+' · '+
     Math.floor(state.npc[state.focus].prog*100)+'% · freed from here x'+
     state.npc[state.focus].done));
   for(var mi=0;mi<state.monitors;mi++)if(mi!==state.focus)
-    p.appendChild(el('div','b7-log',MONITORS[mi].name+' person: '+
+    ge.appendChild(el('div','b7-log',MONITORS[mi].name+' person: '+
       NPC_GOALS[state.npc[mi].goal].label+' · '+
       Math.floor(state.npc[mi].prog*100)+'%'));
 
   /* v379 ship switchboard: physical board graphic + line controls */
   ensureSwitch(state);var sw=state.switch.screens[state.focus];
   var sum=switchSummary(state,state.focus);
-  p.appendChild(el('div','b7-cap','SHIP SWITCHBOARD — '+MONITORS[state.focus].name+' PHONE LINES'));
+  p.appendChild(el('div','b7-cap','LINES FOR PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' (ship switchboard)'));
   p.appendChild(el('div','b7-log','Physical board on the ship. Find a line, test it, repair it, keep it running. Only a running line can ring the phone.'));
   var simg=artImg('switchboard');
   if(simg){var wrap=el('div','b7-switchimg');
@@ -935,7 +975,8 @@ function renderPanel(){
   p.appendChild(el('div','b7-log',sum.autoOn?
     'Automation: '+sum.autoLeft+'s left, then it STOPS. Check + renew to keep it going.':
     'Automation STOPPED. Check the lines and renew it by hand.'));
-  function swBtn(label,action,disabled){var b=el('button','b7-btn',label);
+var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)');
+    function swBtn(label,action,disabled){var b=el('button','b7-btn',label);
     /* v380: never dead-disabled; a tap explains plainly */
     b.onclick=function(){var r=switchAction(state,state.focus,action,null);
       panelMsg=r.ok?('Done on '+MONITORS[state.focus].name+'.'):(r.reason||'Not yet.');
@@ -943,11 +984,10 @@ function renderPanel(){
         text:r.ok?(action==='guide'?'RINGING — EXTRACTED +'+r.reward+' DATA':
           action.toUpperCase()+(r.reward?' +'+r.reward+' DATA':'')):'NOT YET'});
       save();renderPanel();};
-    p.appendChild(b);return b;}
+    ms.appendChild(b);return b;}
   var nextLabel={find:'NEXT: FIND A LINE',test:'NEXT: TEST THE LINE',
     repair:'NEXT: REPAIR A LINE ('+REPAIR_COST+' DATA)',
     guide:'NEXT: GUIDE TO RINGING PHONE',renew:'NEXT: CHECK LINES + RENEW AUTO'}[sum.next];
-  var nb=swBtn(nextLabel,sum.next,false);nb.className='b7-btn b7-hackbtn';
   swBtn('1 · FIND A LINE (+DATA)','find',sum.unknown<1);
   swBtn('2 · TEST A LINE (+DATA)','test',sum.found<1);
   swBtn('3 · REPAIR A LINE ('+REPAIR_COST+' DATA)','repair',(sum.weak+sum.broken)<1);
@@ -955,26 +995,27 @@ function renderPanel(){
   swBtn('CHECK LINES + RENEW AUTO ('+AUTO_RUN_S+'s)','renew',false);
   p.appendChild(el('div','b7-log','Extracted on this screen: '+sw.extracts+
     ' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired));
-  var sm1=ensureScreen1(state);
-  p.appendChild(el('div','b7-cap','SCREEN 1 — OFFICE HELP'));
-  SCREEN1_MOMENTS.forEach(function(mm,mi){
-    p.appendChild(el('div','b7-log',(mi<sm1.moment?'✓ ':mi===sm1.moment?'▶ ':'· ')+
-      mm.label+' — '+mm.note));});
-  p.appendChild(el('div','b7-log','Agent closing: '+Math.floor(sm1.agent*100)+
+var as=sec(p,'assist','ASSIST PICKED SCREEN — '+(state.focus+1)+' · '+MONITORS[state.focus].name);
+    var sm1=ensureScreen1(state);
+  as.appendChild(el('div','b7-cap','ASSIST STEPS — '+MONITORS[state.focus].name));
+  SCREEN_TASKS[state.focus].forEach(function(mm,mi){
+    as.appendChild(el('div','b7-log',(mi<sm1.moment?'✓ ':mi===sm1.moment?'▶ ':'· ')+mm));});
+  as.appendChild(el('div','b7-log','Agent closing: '+Math.floor(sm1.agent*100)+
     '% · runs done '+sm1.runs+' · caught '+sm1.caught));
-  p.appendChild(el('div','b7-log','Assist below acts on OFFICE (Screen 1) only, whichever screen is picked.'));
-  var ab=el('button','b7-btn','ASSIST OFFICE: '+SCREEN1_MOMENTS[sm1.moment].label);
+  as.appendChild(el('div','b7-log','Assist follows the picked screen.'));
+  var ab=el('button','b7-btn','ASSIST '+MONITORS[state.focus].name+': '+SCREEN_TASKS[state.focus][sm1.moment]);
   ab.onclick=function(){doAssist(SCREEN1_MOMENTS[ensureScreen1(state).moment].id);};
-  p.appendChild(ab);
+  as.appendChild(ab);
   /* v375 idle automation for the clicked/focused screen */
-  ensureAuto(state);var au=state.auto.screens[state.focus];
-  p.appendChild(el('div','b7-cap','WORKERS — '+MONITORS[state.focus].name+
+var wk=sec(p,'workers','WORKERS + AUTO HELP');
+    ensureAuto(state);var au=state.auto.screens[state.focus];
+  wk.appendChild(el('div','b7-cap','WORKERS — '+MONITORS[state.focus].name+
     ' ('+au.users+' people here)'));
-  p.appendChild(el('div','b7-log','Workers help people do: '+
+  wk.appendChild(el('div','b7-log','Workers help people do: '+
     SCREEN_TASKS[state.focus].join(' → ')+'.'));
   var onb=el('button','b7-btn','WORKERS HELPING: '+(au.on?'ON':'OFF'));
-  onb.onclick=function(){au.on=!au.on;save();renderPanel();};p.appendChild(onb);
-  p.appendChild(el('div','b7-log','Workers here '+au.workers+' of '+
+  onb.onclick=function(){au.on=!au.on;save();renderPanel();};wk.appendChild(onb);
+  wk.appendChild(el('div','b7-log','Workers here '+au.workers+' of '+
     workersUsed(state)+'/'+workerPool(state)+' · jobs done '+au.done+
     ' · waiting '+au.queue.length+'/'+queueCap(au)));
   var wrow=el('div');wrow.style.display='flex';wrow.style.gap='6px';
@@ -982,38 +1023,38 @@ function renderPanel(){
   wm.onclick=function(){if(assignWorker(state,state.focus,-1)){save();}else panelMsg='No worker to take away here.';renderPanel();};
   var wp=el('button','b7-btn','+ WORKER');wp.style.flex='1';wp.style.textAlign='center';
   wp.onclick=function(){if(assignWorker(state,state.focus,1)){save();}else panelMsg='No free workers. Free people or buy RUNNERS to get more.';renderPanel();};
-  wrow.appendChild(wm);wrow.appendChild(wp);p.appendChild(wrow);
+  wrow.appendChild(wm);wrow.appendChild(wp);wk.appendChild(wrow);
   var prb=el('button','b7-btn','WORKERS DO FIRST: '+au.priority.toUpperCase()+
     ' (tap to change)');
   prb.onclick=function(){cyclePriority(state,state.focus);save();renderPanel();};
-  p.appendChild(prb);
+  wk.appendChild(prb);
   if(au.queue.length)au.queue.slice(0,5).forEach(function(q,qi){
-    p.appendChild(el('div','b7-log',(qi===0?'▶ ':'· ')+q.label+' · '+q.users+
+    wk.appendChild(el('div','b7-log',(qi===0?'▶ ':'· ')+q.label+' · '+q.users+
       ' people · '+Math.floor(Math.min(1,q.prog)*100)+'%'));});
-  else p.appendChild(el('div','b7-log','Nothing waiting. New jobs come as people play.'));
+  else wk.appendChild(el('div','b7-log','Nothing waiting. New jobs come as people play.'));
   [['autoScramble','Auto-lower danger over 75 (25 DATA)'],
    ['autoHack','Auto-HACK picked screen'],
    ['autoBuy','Auto-buy cheapest help (keeps savings)']].forEach(function(r){
     var rb2=el('button','b7-btn',r[1]+': '+(state.auto[r[0]]?'ON':'OFF'));
     rb2.onclick=function(){state.auto[r[0]]=!state.auto[r[0]];save();renderPanel();};
-    p.appendChild(rb2);});
-  var hack=el('button','b7-btn b7-hackbtn','HACK +'+fmt(Math.max(1,mult(state))));
-  hack.onclick=doHack;p.appendChild(hack);
-  p.appendChild(el('div','b7-cap','BUY HELP WITH DATA'));
+    wk.appendChild(rb2);});
+var sh=sec(p,'shop','BUY HELP WITH DATA');
+    sh.appendChild(el('div','b7-cap','BUY HELP WITH DATA'));
   GENS.forEach(function(x){var c=genCost(state,x.id);
     var b=el('button','b7-btn',x.name+' Lv'+state.gens[x.id]+' — '+fmt(c)+' DATA\n'+x.note);
     b.onclick=function(){if(buyGen(state,x.id)){panelMsg=x.name+' bought. It helps on its own.';save();}
       else panelMsg=x.name+' costs '+fmt(c)+' DATA. You have '+fmt(state.data)+'. Tap HACK or guide a person to earn more.';
       renderPanel();};
-    p.appendChild(b);});
+    sh.appendChild(b);});
   if(state.monitors<6){var mc=MONITOR_COST[state.monitors];
     var mb=el('button','b7-btn','MONITOR '+(state.monitors+1)+' · '+
       MONITORS[state.monitors].name+' — '+fmt(mc)+' DATA');
     mb.onclick=function(){if(buyMonitor(state)){panelMsg='New screen open: '+MONITORS[state.monitors-1].name+'. Tap it to pick it.';save();}
       else panelMsg='Opening '+MONITORS[state.monitors].name+' costs '+fmt(mc)+' DATA. You have '+fmt(state.data)+'.';
       renderPanel();};
-    p.appendChild(mb);}
-  p.appendChild(el('div','b7-cap','PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+
+    sh.appendChild(mb);}
+var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
+    qa.appendChild(el('div','b7-cap','PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+
     ' — quick actions'));
   [['scramble','LOWER DANGER (25 DATA)'],['cut','PAUSE SCREEN (cool danger)'],
    ['extract','FREE THIS PERSON NOW ('+fmt(100+state.totalFreed*10)+')']].forEach(function(a){
@@ -1021,25 +1062,28 @@ function renderPanel(){
     b.onclick=function(){if(emergency(state,a[0])){panelMsg='Done on '+MONITORS[state.focus].name+'.';save();}
       else panelMsg='Not enough DATA for that yet. You have '+fmt(state.data)+' DATA. Tap HACK to earn.';
       renderPanel();};
-    p.appendChild(b);});
+    qa.appendChild(b);});
   var pg=prestigeGain(state);
   var pb=el('button','b7-btn','START OVER FOR BONUS +'+pg+' (needs 10 freed)');
   pb.onclick=function(){if(prestige(state)){panelMsg='Started over for a permanent bonus.';save();}
     else panelMsg='START OVER needs 10 people freed first. You have freed '+state.totalFreed+'.';
     renderPanel();};
-  p.appendChild(pb);
+  qa.appendChild(pb);
   var zb=el('button','b7-btn',state.zoom?'SHOW ALL SCREENS':'ZOOM PICKED SCREEN');
-  zb.onclick=function(){state.zoom=!state.zoom;renderPanel();};p.appendChild(zb);
+  zb.onclick=function(){state.zoom=!state.zoom;renderPanel();};qa.appendChild(zb);
   var cb=el('button','b7-btn','CLOSE');
   cb.onclick=function(){panelOpen=false;renderPanel();};p.appendChild(cb);
   var xb=el('button','b7-btn','EXIT');xb.onclick=close;p.appendChild(xb);
   var rb=el('button','b7-btn','RESET SAVE');
   rb.onclick=function(){state=fresh();report=null;save();renderPanel();};p.appendChild(rb);
+  if(state.log.length)p.appendChild(el('div','b7-log','Latest: '+state.log[0]));
+  var hist=sec(p,'log','EVENT HISTORY');
   var lg=el('div','b7-log');lg.innerHTML=state.log.map(function(m){
-    return m.replace(/</g,'&lt;');}).join('<br>');p.appendChild(lg);
+    return m.replace(/</g,'&lt;');}).join('<br>');hist.appendChild(lg);
+  syncBar();
 }
 function chip(text,x,y,color,alignRight){
-  ctx.font='bold 12px monospace';var w=ctx.measureText(text).width+14;
+  ctx.font='bold '+Math.max(9,Math.min(12,Math.round(22*layout.s)))+'px monospace';var w=ctx.measureText(text).width+14;
   var bx=alignRight?x-w:x;
   ctx.fillStyle='rgba(1,10,6,.78)';ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(bx,y,w,20,6);else ctx.rect(bx,y,w,20);ctx.fill();
@@ -1148,13 +1192,6 @@ function drawCodeProps(i,q,t){
       ctx.beginPath();ctx.arc(x+w*(fx+0.11),y+h*0.66,Math.max(2,h*0.012),0,7);ctx.stroke();});
     [0.22,0.70].forEach(function(fx){for(var g2=0;g2<4;g2++)
       line(fx,0.84+g2*0.018,fx+0.10,0.84+g2*0.018);});
-    /* switchboard wall: patch cords between jacks — hotel only */
-    ctx.strokeStyle=accent;
-    for(var j2=0;j2<7;j2++){var jx=0.08+j2*0.13;
-      ctx.beginPath();ctx.arc(x+w*jx,y+h*0.20,Math.max(2,h*0.014),0,7);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(x+w*jx,y+h*0.20);
-      ctx.quadraticCurveTo(x+w*(jx+0.05),y+h*0.34,x+w*(jx+0.10),y+h*0.20);ctx.stroke();}
-    ctx.strokeStyle='rgba(70,255,122,.55)';
   }else if(i===2){ /* server vault: racks + terminal */
     [0.08,0.30,0.52,0.74].forEach(function(fx,ri){rect(fx,0.30,0.16,0.58);
       for(var r2=0;r2<6;r2++){line(fx+0.02,0.38+r2*0.08,fx+0.14,0.38+r2*0.08);
@@ -1318,7 +1355,6 @@ function drawScreen1(q,t,zoomed){
       ctx.arc(px,py,(10+rr*9+((t*30)%9))*(zoomed?1.6:0.8),-0.9,0.9);ctx.stroke();}}
   ctx.restore();
   /* moment prompt + Agent pressure bar */
-  if(!state.codeVision)chip((m.moment+1)+'/5 '+SCREEN1_MOMENTS[m.moment].label,x+10,y+10,'#37e0ff');
   var bw=w-28;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x+12,y+h-14,bw+4,8);
   ctx.fillStyle=m.agent>0.7?'#ff5f6d':'#ffb340';
   ctx.fillRect(x+14,y+h-12,bw*m.agent,4);
@@ -1349,21 +1385,6 @@ function drawCodeVision(q,t,i){
   ctx.strokeStyle='rgba(70,255,122,.45)';ctx.lineWidth=1;
   for(var gl=1;gl<5;gl++){ctx.beginPath();
     ctx.moveTo(x+8,y+h*gl/5);ctx.lineTo(x+w-8,y+h*gl/5);ctx.stroke();}
-  var pts=[[0.16,0.82],[0.36,0.62],[0.5,0.8],[0.66,0.6],[0.84,0.78],[0.925,0.66]];
-  ctx.strokeStyle='rgba(55,224,255,.75)';ctx.lineWidth=1.4;ctx.beginPath();
-  pts.forEach(function(pt,pi){var px=x+w*pt[0],py=y+h*pt[1];
-    if(pi===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
-  ctx.stroke();
-  /* ground line + diamond markers on stems, like the game CODE view */
-  var gy2=y+h*0.88;
-  ctx.strokeStyle='rgba(70,255,122,.8)';ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.moveTo(x+6,gy2);ctx.lineTo(x+w-6,gy2);ctx.stroke();
-  pts.forEach(function(pt,pi){var px=x+w*pt[0],py=y+h*pt[1];
-    ctx.strokeStyle=pi===pts.length-1?'#46ff7a':'rgba(55,224,255,.9)';
-    ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,gy2);ctx.stroke();
-    var ds=5+Math.sin(t*4+pi)*1.2;
-    ctx.beginPath();ctx.moveTo(px,py-ds);ctx.lineTo(px+ds,py);
-    ctx.lineTo(px,py+ds);ctx.lineTo(px-ds,py);ctx.closePath();ctx.stroke();});
   ctx.restore();
 }
 /* v382 phone in every open screen; flashing + countdown when ringing */
@@ -1405,11 +1426,10 @@ function ringBeep(){try{
 function drawMonitorOverlay(i,t){
   var q=rectPx(MON_RECT[i]),locked=i>=state.monitors;
   if(locked){
-    ctx.fillStyle='rgba(1,6,10,.68)';
-    ctx.fillRect(q[0]+8,q[1]+8,q[2]-16,q[3]-16);
-    drawCodeVision(q,t,i);
+    ctx.fillStyle='rgba(1,6,10,.82)';
+    ctx.fillRect(q[0]+8,q[1]+8,q[2]-16,q[3]-16); /* dormant: no graph/activity */
     screenLabel(i,q);
-    var lt='🔒 OPEN · '+fmt(MONITOR_COST[i])+' DATA';
+    var lt='🔒 OPEN '+fmt(MONITOR_COST[i])+' DATA';
     ctx.font='bold 12px monospace';
     chip(lt,q[0]+(q[2]-ctx.measureText(lt).width-14)/2,q[1]+q[3]/2-10,'#ffb340');
     return;}
@@ -1417,10 +1437,12 @@ function drawMonitorOverlay(i,t){
     for(var n=0;n<160;n++){ctx.fillStyle='rgba(200,255,220,'+(Math.random()*0.5)+')';
       ctx.fillRect(q[0]+8+Math.random()*(q[2]-16),q[1]+8+Math.random()*(q[3]-16),2,2);}
     screenLabel(i,q);
-    chip(Math.ceil(state.staticS[i])+'s',q[0]+10,q[1]+36,'#ff5f6d');
+    chip('FUZZY — WAIT '+Math.ceil(state.staticS[i])+'s',q[0]+10,q[1]+36,'#ff5f6d');
     return;}
   if(i===0)drawScreen1(q,t,false);
   else{drawCodeVision(q,t,i);drawActors(i,q,t);} /* silhouettes over code */
+  if(ringOf(state,i).left>0){ctx.strokeStyle=Math.sin(t*10)>0?'#46ff7a':'#ffffff';
+    ctx.lineWidth=5;ctx.strokeRect(q[0]+4,q[1]+4,q[2]-8,q[3]-8);}
   /* focus / warning ring on pictured frame */
   var warn=state.trace[i]>70;
   if(state.focus===i||warn){
@@ -1432,19 +1454,15 @@ function drawMonitorOverlay(i,t){
   /* hack + trace bars along pictured frame bottom */
   var bx=q[0]+14,bw=q[2]-28,by=q[1]+q[3]-16;
   ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2,by-2,bw+4,16);
-  ctx.fillStyle='#46ff7a';ctx.fillRect(bx,by,bw*Math.min(1,state.cycle[i]),3);
+  ctx.font='bold 9px monospace';ctx.fillStyle='#ffb340';ctx.fillText('DANGER',bx,by+4);
   ctx.fillStyle=warn?'#ff5f6d':'#ffb340';
-  ctx.fillRect(bx,by+5,bw*state.trace[i]/100,3);
-  ctx.fillStyle='#37e0ff';
-  ctx.fillRect(bx,by+10,bw*((state.npc[i].goal+state.npc[i].prog)/5),3);
+  ctx.fillRect(bx+44,by,bw-44,4);
+  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx+44+(bw-44)*state.trace[i]/100,by,(bw-44)*(1-state.trace[i]/100),4);
+  ctx.fillStyle='#37e0ff';ctx.fillText('GOAL',bx,by+12);
+  ctx.fillRect(bx+44,by+8,(bw-44)*((state.npc[i].goal+state.npc[i].prog)/5),4);
   screenLabel(i,q);drawPhone(i,q,t,false);
-  if(!state.codeVision)chip('G'+(state.npc[i].goal+1)+' · '+Math.floor(state.npc[i].prog*100)+'%',
-    q[0]+q[2]-10,q[1]+q[3]-44,'#37e0ff',true);
-  ensureAuto(state);var aq=state.auto.screens[i];
-  chip('⚙'+aq.workers+' · '+aq.queue.length,q[0]+q[2]-10,q[1]+10,
-    aq.on?'#c792ff':'rgba(160,160,160,.7)',true);
   var sq=switchSummary(state,i);
-  chip('☎ '+sq.running+'/'+LINES_PER_SCREEN+' lines · '+(sq.autoOn?'AUTO '+sq.autoLeft+'s':'AUTO STOPPED'),
+  chip('☎ '+sq.running+'/'+LINES_PER_SCREEN+' lines '+(sq.autoOn?'AUTO '+sq.autoLeft+'s':'AUTO OFF'),
     q[0]+10,q[1]+34,sq.autoOn?'#ffb340':'#ff5f6d');
 }
 function frame(ts){
@@ -1492,7 +1510,7 @@ function frame(ts){
     ctx.drawImage(bg,layout.x,layout.y,layout.w,layout.h);
   }
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
-  syncActions();
+  syncActions();syncBar();
   if(state.zoom&&state.focus===0){
     drawScreen1([0,0,r.width,r.height],t,true);
     screenLabel(state.focus,[0,0,r.width,r.height],true);
@@ -1515,18 +1533,18 @@ function frame(ts){
       if(ctx.roundRect)ctx.roundRect(hq[0]+3,hq[1]+3,hq[2]-6,hq[3]-6,14);
       else ctx.rect(hq[0]+3,hq[1]+3,hq[2]-6,hq[3]-6);
       ctx.stroke();}
-    var costs=['DANGER 25','PANEL',
+    var costs=['⚠ DANGER 25','PANEL',
       prestigeGain(state)>0?'RESTART +'+prestigeGain(state):'RESTART 10',
       'HELP '+fmt(cheapestGen().c)];
     for(var k=0;k<4;k++){var iq=rectPx(ICON_RECT[k]);
       chip(costs[k],iq[0]+iq[2]-4,iq[1]+iq[3]-24,
         k===3&&state.data>=cheapestGen().c?'#46ff7a':'rgba(70,255,122,.6)',true);}
-    chip('HACK = +DATA NOW',hq[0]+hq[2]-4,hq[1]+hq[3]-24,'#46ff7a',true);
+    chip('HACK +DATA',hq[0]+hq[2]-4,hq[1]+hq[3]-24,'#46ff7a',true);
     if(!panelOpen)chip('TAP A SCREEN · TAP LUNA FOR HELP',
       layout.x+layout.w/2,layout.y+layout.h-26,'#37e0ff',true);
-    var cw=chip(fmt(state.data)+' · +'+fmt(dps(state))+'/s · '+state.totalFreed+'/'+WIN_FREED,
+    var cw=chip('DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+state.totalFreed+'/'+WIN_FREED,
       layout.x+10,layout.y+4,'rgba(70,255,122,.6)');
-    chip('PG '+pgEnergy(state)+'% · SYS '+systemStrength(state)+'%',
+    if(r.width>=760)chip('PG our power '+pgEnergy(state)+'% · SYS enemy '+systemStrength(state)+'%',
       layout.x+16+cw,layout.y+4,'rgba(55,224,255,.65)');
     chip('TEST',layout.x+layout.w-10,layout.y+4,'#ffb340',true);
   }

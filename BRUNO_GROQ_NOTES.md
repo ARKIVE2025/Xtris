@@ -5474,3 +5474,17 @@ normally as before. Automatic update still never interrupts
 mid-game/intro. LOCK_LIST table + Lock #6 section updated.
 Tests v383 first-tap/second-tap/title PASS (v366/v376/v382
 superseded pins/strings). Please confirm + phone-check reclick.
+
+## v384 Board 7 simplify UI (Luna, 26 Dec 2026)
+Cliff: on v383 c51795d, D.L. picked Simplify Board 7 UI now
+after live clueless-player review. Pinned NEXT/ANSWER/HACK bar,
+drawer panel (console shrinks, no cover/clip), collapsed
+help/goals-energy/manual/assist/workers/shop/quick/log,
+goal+picked+lines default, labeled chips/bars, gear/blue
+graph/cords removed, PG/SYS/WRITE ACCESS/done counts plain,
+lines for picked screen titled, tap screen picks only, locked
+dormant + buy in shop, CODE VIEW clear default, ASSIST follows
+picked, first ring 20s. No economy/mechanic removal, Luna
+portrait unchanged, TEST only, Locks #1-#6 kept. Tests v384
+PASS (v379 title/v378/v382 superseded by simplify/ringing),
+real SE/Ultra/desktop frames. Please confirm + phone-check.

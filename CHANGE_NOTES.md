@@ -6060,3 +6060,23 @@ may restart, saves/auth kept, old caches only, guarded reload.
 Title applies normal; automatic update never interrupts
 mid-game/intro. LOCK_LIST updated. Version only js/version.js
 v383 (+ update/board7 queries). Tests v383 PASS. Phone pending.
+
+## v384 Board 7 simplify UI (Luna, 26 Dec 2026)
+On v383 c51795d, D.L. picked Simplify after live review.
+Pinned bottom NEXT / ANSWER countdown / HACK bar never scrolls;
+ringing monitor flashes, first ring 20s teach. Panel is a drawer
+(console shrinks, no monitor cover/clip SE/Ultra/desktop);
+HOW TO PLAY/glossary fit above bar, START/GOT IT sticky visible.
+Default panel: goal + picked screen + lines only; help/goals+
+energy/manual steps/assist/workers/shop/quick/log collapsed.
+Chips/bars labeled (DATA/FREED, PG our power/SYS enemy,
+DANGER/GOAL bars, FUZZY wait), gear/graph/cords removed,
+WRITE ACCESS + done counts defined plain. Lines titled for
+picked screen, all headers show line status. Tap screen picks
+only; locked tap explains, buy in shop; locked dormant.
+CODE VIEW clear-room default (one-time migrate), ASSIST follows
+picked screen, latest event + history. No economy/mechanic
+removal. Luna portrait unchanged, TEST only, Locks kept.
+Version only js/version.js v384 (+ board7 query). Tests v384
+PASS, real frames SE/Ultra open/closed/ringing/howto/desktop.
+Phone pending v384.
