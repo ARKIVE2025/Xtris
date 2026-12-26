@@ -504,9 +504,49 @@ function modalSubmissionView(d,mine){
     creatorName:(d.package&&d.package.creator&&d.package.creator.name)||"FREED",
     freedName:d.freedName||null,reviewNote:d.reviewNote||null,
     createdAt:d.createdAt,updatedAt:d.updatedAt,mine:!!mine};}
+/* Board 7 idle sandbox sync (v368, TEST / not approved for game).
+   Server timestamp is the clock: offline counted max 8h at half
+   rate, DATA/freed jumps bounded by elapsed time, prestige and
+   WRITE ACCESS monotonic, 555 only with 555 totalFreed. This never
+   grants Freed/developer; it only stores the test state. */
+const BOARD7_GEN_CAPS={phone:999,terminal:999,runner:999,chair:999,modal:999};
+const BOARD7_GEN_RATES={phone:0.2,terminal:1,runner:8,chair:47,modal:260};
+function board7Dps(b){let r=0;for(const k of Object.keys(BOARD7_GEN_RATES))
+  r+=(b.gens[k]||0)*BOARD7_GEN_RATES[k];
+  return r*(1+b.writeAccess*0.25)*(0.6+0.4*b.monitors);}
+function sanitizeBoard7(prev,input,now){
+  if(!input||typeof input!=="object")return{error:"bad_board7"};
+  const num=(v,max)=>isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;
+  const b={data:num(input.data,1e15),totalData:num(input.totalData,1e15),
+    freed:num(input.freed,1e6),totalFreed:num(input.totalFreed,1e6),
+    prestige:num(input.prestige,10000),writeAccess:num(input.writeAccess,100000),
+    monitors:Math.max(1,Math.min(6,Math.round(input.monitors)||1)),gens:{}};
+  for(const k of Object.keys(BOARD7_GEN_CAPS))
+    b.gens[k]=num(input.gens&&input.gens[k],BOARD7_GEN_CAPS[k]);
+  b.win555=b.totalFreed>=555;
+  const at=Number(now)||Date.now();
+  if(prev&&typeof prev==="object"&&isFinite(prev.serverAt)){
+    const elapsedS=Math.max(0,(at-prev.serverAt)/1000);
+    const counted=Math.min(elapsedS,8*3600);
+    const maxDataGain=board7Dps(b)*Math.max(counted,elapsedS)*2+10000;
+    if(b.totalData>(prev.totalData||0)+maxDataGain)return{error:"board7_data_jump"};
+    const maxFreedGain=Math.floor(counted/5)+10;
+    if(b.totalFreed>(prev.totalFreed||0)+maxFreedGain)return{error:"board7_freed_jump"};
+    if(b.prestige<(prev.prestige||0)||b.writeAccess<(prev.writeAccess||0))
+      return{error:"board7_prestige_regress"};
+    if(b.writeAccess>(prev.writeAccess||0)+1000)return{error:"board7_write_jump"};
+  }
+  b.serverAt=at;
+  return{value:b};}
+function board7Stats(users){
+  const list=Array.isArray(users)?users:[];let players=0,totalFreed=0,prestiges=0,wins555=0;
+  for(const u of list){const b=u&&u.board7;if(!b)continue;players++;
+    totalFreed+=Number(b.totalFreed)||0;prestiges+=Number(b.prestige)||0;
+    if(b.win555)wins555++;}
+  return{players,totalFreed,prestiges,wins555};}
 function validPlayerId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{16,64}$/.test(v);}
 module.exports={cleanProgress,progressRank,sanitizePublicScore,mergePublicEntry,publicEntryView,sortPublicEntries,validPlayerId,CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
   earlyAccessId,isApprovedAccess,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,allBoardsDone,effectiveFreed,ALL_BOARDS,
   isAdminToken,adminStats,adminPlayers,pendingBreakdown,publicStats,
-  validateModalPackage,modalSubmissionView,MODAL_STATUSES};
+  validateModalPackage,modalSubmissionView,MODAL_STATUSES,sanitizeBoard7,board7Stats,board7Dps};

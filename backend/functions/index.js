@@ -174,7 +174,7 @@ exports.xtrixFreed=onRequest(
         /* Combined report (v333): aggregate totals PLUS individual
            player rows, this admin-gated action only. Beta scale. */
         const snap=await db.collection("xtrixUsers")
-          .select("freed","freedName","freedAt","createdAt","lastSeen","updatedAt","save").get();
+          .select("freed","freedName","freedAt","createdAt","lastSeen","updatedAt","save","board7").get();
         /* Pending breakdown: type fields only, never titles/names/
            emails. Early access: status only, email not selected. */
         const sugg=await db.collection("xtrixSuggestions")
@@ -207,7 +207,7 @@ exports.xtrixFreed=onRequest(
         return res.json({...L.adminStats(docs,now),
           players:players.slice(0,500),playersTotal:players.length,
           pendingSuggestions:breakdown.pending,pending:breakdown,
-          publicScores:L.publicStats(pub.docs.map(d=>d.data()),now)});
+          publicScores:L.publicStats(pub.docs.map(d=>d.data()),now),board7:L.board7Stats(docs)});
       }
       if(body.action==="syncSave"){
         /* Sign-in score capture: union-merge local score/progress
@@ -365,6 +365,15 @@ exports.xtrixFreed=onRequest(
         await mRef.set({status:body.status,reviewNote:note,
           updatedAt:now,reviewedAt:now},{merge:true});
         return res.json({id:mRef.id,status:body.status,reviewNote:note});}
+      if(body.action==="syncBoard7"){
+        /* Board 7 TEST sync (v368): signed-in developer-space test
+           state only. Server timestamp + bounds in lib; never
+           grants Freed/developer, win555 is a test flag only. */
+        const v=L.sanitizeBoard7(data&&data.board7,body.board7,now);
+        if(v.error)return res.status(400).json({error:v.error});
+        await ref.set({board7:v.value,updatedAt:now,lastSeen:now,
+          createdAt:(data&&data.createdAt)||now},{merge:true});
+        return res.json({ok:true,board7:v.value,serverAt:now});}
       return res.status(400).json({error:"unknown_action"});
     }catch(e){
       if(e&&e.code)return res.status(e.code).json({error:e.message});

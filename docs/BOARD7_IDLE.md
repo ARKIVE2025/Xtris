@@ -1,0 +1,45 @@
+# Board 7 — Idle Monitor Sandbox (TEST / NOT APPROVED)
+
+Built v368 at D.L. direction (25 Dec 2026). Developer space only:
+admin or Freed developer mode. Not approved for the game yet — no
+guest/player entry, no progression gate, no win/developer grant.
+Board 6 will be multi-tiered; Board 7 is the last board, completely
+different: idle play, a program within a program.
+
+## Rules (as drafted with D.L.)
+
+1. Monitor = sandbox. Six screens: Office, Hotel, Vault, Roof,
+   Grid Room, Modal World. NPCs live inside; the player watches
+   through monitor glass (scanlines, camera label, timestamp).
+2. NPCs act alone: Runners hack, civilians patrol, the Agent hunts
+   as Trace rises. The player never controls them directly.
+3. Seen = earned. A hack cycle finishing pops DATA on that screen;
+   a person reaching the phone flashes FREED +1 there.
+4. Player is the Operator: manual HACK, buy generators (Phone
+   Lines, Terminals, Runners, Chair Programs, Modal Worlds),
+   unlock monitors 1→6, tap a monitor to focus, tap again to zoom.
+5. Trace per monitor. At 100% the Runner is caught, the feed goes
+   static and reboots. Emergency: SCRAMBLE, CUT FEED, EXTRACT.
+6. Offline: monitors kept running, capped 8h at half rate, Luna
+   return report on open.
+7. Prestige = WRITE ACCESS multiplier. 555 freed = test win state
+   only until D.L. approves Board 7 for the game.
+8. Performance: focused monitor full detail, others simplified.
+
+## Backend (code shipped, deploy pending)
+
+`xtrixFreed` action `syncBoard7`: server timestamp is the clock,
+offline counted max 8h, DATA/freed jumps bounded by elapsed time,
+prestige/WRITE ACCESS monotonic, `win555` only at 555 totalFreed.
+Admin stats gain a `board7` aggregate. Deploy with the pending
+v344 redeploy, separately, never bare:
+`firebase deploy --only functions:xtrixFreed --project modals-270fa`
+(and xtrixOperator separately for v344). Until deployed, Board 7
+test play is local-save only and sync calls fail silently.
+
+## Phone TEXT
+
+The game phone TEXT spot stays locked/reserved (v301). Its future
+purpose is player-to-player communication (D.L., 25 Dec 2026) —
+signed-in only, gamertag identity, block/report/moderation in
+Admin. No chat is built in v368.

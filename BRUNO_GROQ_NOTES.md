@@ -5192,3 +5192,15 @@ phone HACKING % bar, start/tick/clunk/complete/deny
 sounds, reduced-motion safe, both Runners constant scale
 no pose pop. Admin stale queries -> v367. Tests v367
 93/93, v365 269/269. Phone pending hack feel.
+
+## Luna — v368 Board 7 idle monitor sandbox, TEST only (25 Dec 2026)
+Cliff: v367/Lock #6 preserved, built on 44cf0a9. D.L. directed
+Board 7 (last board, idle, program within a program) built out
+in developer space for testing, NOT approved for game yet.
+Monitor wall 1->6 sandboxes, NPCs earn DATA/free people on
+screen, Trace/Agent/static, generators, prestige WRITE ACCESS,
+555 test win only, offline cap + Luna report. Entry admin/
+Freed-dev TEST only, no progression/developer grant. Backend
+syncBoard7 code shipped, deploy pending with v344 (separately).
+Phone TEXT locked spot = future player-to-player comms, no
+chat yet. Please confirm + phone-check Board 7 test.

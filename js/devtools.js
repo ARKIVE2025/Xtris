@@ -324,6 +324,11 @@
       return root.XtrixBoard6&&XtrixBoard6.start();},'Board 6 first room');});
     g.appendChild(el('p','dev-note','Admin-only Board 6 test (Lock #4 isometric): first room, five interactive stations, north/east/south-east doors locked until next rooms are built, combo fight controls. Session only — nothing is saved, rewarded or synced.'));
 
+    g=group('BOARD 7 — IDLE MONITOR SANDBOX (TEST)');body.appendChild(g);
+    btn(g._row,'BOARD 7 — TEST / NOT APPROVED',function(){go(function(){
+      return root.XtrixBoard7&&XtrixBoard7.start();},'Board 7 test');});
+    g.appendChild(el('p','dev-note','Developer-space test only, not approved for the game: idle monitor wall, NPC sandboxes earn DATA and free people where you can see it, Trace/Agent pressure, prestige WRITE ACCESS, 555 test win only — no progression or developer grant.'));
+
     g=group('SCENES');body.appendChild(g);
     btn(g._row,'BOARD 2 ILLUSION',function(){go(function(){
       return XtrixBoard2.devIllusion();},'Illusion');});

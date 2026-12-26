@@ -284,6 +284,18 @@
     var enter=function(){if(window.XtrixBoard6)XtrixBoard6.start();};
     if(window.XtrixJackInTransition)window.XtrixJackInTransition(enter,{fast:true});
     else enter();});
+  /* BOARD 7 (v368): idle monitor sandbox, developer space TEST
+     only — admin or Freed developer mode. Never listed for guests
+     or players; not approved for the game yet (D.L. 25 Dec). */
+  function refreshBoard7Gate(){
+    var b=document.getElementById('board7Btn');if(!b)return;
+    var ok=!!(window.XtrixBoard7&&XtrixBoard7.canOpen());
+    b.disabled=!ok;b.classList.toggle('hidden',!ok);
+  }
+  window.refreshBoard7Gate=refreshBoard7Gate;
+  var board7B=document.getElementById('board7Btn');
+  if(board7B)board7B.addEventListener('click',function(){
+    if(window.XtrixBoard7)XtrixBoard7.start();});
   /* Start-screen records: highest score + fastest time across
      existing save bests. Guest-safe NONE YET, no boards listed. */
   function refreshRecords(){
@@ -301,7 +313,7 @@
   window.refreshRecords=refreshRecords;refreshRecords();
   window.addEventListener('xtrix-save',refreshRecords);
   setInterval(refreshRecords,3000);
-  refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();refreshBoard6Gate();
+  refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();refreshBoard6Gate();refreshBoard7Gate();
   /* Floor select is developer-only (D.L.): Freed players only */
   function refreshDevSelect(){
     var d=document.getElementById('devFloorSelect');if(!d)return;
@@ -309,7 +321,7 @@
     d.classList.toggle('hidden',!dev);
   }
   refreshDevSelect();setInterval(refreshDevSelect,3000);
-  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();refreshBoard6Gate();},3000);
+  setInterval(function(){refreshBoard2Gate();refreshBoard3Gate();refreshBoard4Gate();refreshBoard5Gate();refreshBoard6Gate();refreshBoard7Gate();},3000);
   var rsB=document.getElementById('restartBtn');if(rsB)rsB.addEventListener('click',retryGame);
   document.getElementById('closeBtn').addEventListener('click',closeOverlay);
   document.addEventListener('keydown',function(e){

@@ -135,6 +135,14 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
   D.L. demand. Pre-v366 players may need one manual reload
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so
 
+- [ ] Board 7 idle monitor sandbox v368 TEST only (developer
+  space, not approved for game): phone verdict, D.L. approval
+  before any player entry/progression/win grant; backend
+  syncBoard7 deploy with v344 redeploy (separately, never bare)
+- [ ] Phone TEXT = future player-to-player communication
+  (D.L. Dec 25): stays locked/reserved until built with
+  signed-in identity + block/report/Admin moderation
+
 ## Done
 
 - [x] Freed only Boards 1-5, sign-in score, gamertag opt-in

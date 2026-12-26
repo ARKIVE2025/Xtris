@@ -5737,3 +5737,29 @@ asset queries v367. Tests v367 93/93, v365 269/269;
 v362-v364/v366 suites superseded (direction/version pins).
 Composite proof SE/Ultra (no headless Chrome); phone
 pending v367 hack feel/sound.
+
+## v368 Board 7 idle monitor sandbox — TEST (Luna, 25 Dec 2026)
+D.L.: Board 7 last board, completely different, idle-game play;
+NPCs sandboxed in computer monitors; build entire Board 7 in
+developer space for testing, not fully approved for game yet.
+On v367 head 44cf0a9 (Cliff v365 chain preserved), nothing
+overwritten. js/board7.js: monitor wall 1->6 (Office/Hotel/
+Vault/Roof/Grid/Modal), live NPC sims (Runner/civilians/Agent
+by Trace), scanlines/camera/timestamp, seen=earned DATA pops
++ FREED flash on that screen, manual HACK, generators Phone/
+Terminals/Runners/Chair/Modal, DATA/sec, Trace/Agent caught=
+static/reboot, SCRAMBLE/CUT FEED/EXTRACT, focus zoom,
+simplified unfocused monitors, local save, capped 8h offline
++ Luna report, prestige WRITE ACCESS, 555 test win only.
+Entry developer/admin TEST only (title button + DEV sheet,
+labelled TEST / NOT APPROVED); no guest/player entry, no
+progression/win/developer grant. Backend xtrixFreed
+syncBoard7 code: server timestamp, offline cap, DATA/freed
+jump bounds, prestige monotonic, admin board7 aggregate —
+deploy pending with v344 redeploy (separately, never bare);
+until then local save only. Phone TEXT stays locked/reserved,
+future player-to-player communication (docs/BOARD7_IDLE.md),
+no chat built. Version v368 only in js/version.js; board7
+query v368; Lock #6 untouched. Tests v368 34/34; v367 suite
+version pin superseded. Composite proof SE/Ultra (no headless
+Chrome); phone pending Board 7 test feel.
