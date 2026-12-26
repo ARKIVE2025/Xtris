@@ -5859,3 +5859,34 @@ it), reopenable via HOW TO PLAY in the Luna panel. Economy,
 goals, gate, Lock #6 untouched. Tests v372 31/31; v371 suite
 fails only superseded version pins. Rendered proofs Ultra/SE
 checked. Phone pending v372 scale + how-to.
+
+## Luna blue digital HUD — approved reference for Luna (Cliff, 26 Dec 2026)
+D.L. directed: "Changing Luna appearance. Luna will be more now
+like Stark's HUD. No person, just a digital hud. We create it
+here then send for changes", then "Make it blue like Stark's
+HUD", then approved the blue version: "Approve blue — send
+this Luna HUD to Luna" (26 Dec 2026). On v372 head 9889cd1,
+nothing overwritten. Notes/assets only by Cliff: no game code,
+no version bump (game stays v372), no lock/gameplay/story
+change in this push.
+Approved asset: `assets/reference/luna-hud-blue.webp.b64`
+(base64 WebP, 2048x1152, decode to view; decoded SHA-256
+82fa49cd023fe7e9eca67e2d5b9f5578c0e9c0d250873d1458d34eba93b3c1e5).
+Look: blue/cyan digital HUD on black, NO person/face/body/
+portrait; center moon core, concentric rings, voice waveform
+through the center, side data panels, text LUNA / OPERATOR
+ONLINE. The earlier green mock is superseded; blue is approved.
+For Luna to implement in her next build: replace the Luna
+person/portrait EVERYWHERE Luna appears — including the Board 7
+operator panel and any Luna/Operator HUD, upgrades, and help
+surfaces — with this blue digital HUD. No person, face, body,
+or portrait anywhere for Luna. Moon core stays center; rings
+rotate slowly when idle; waveform animates when Luna speaks;
+side panels carry Trace / DATA / upgrades / alerts; readable
+at phone size (SE + Ultra). Preserve Locks #1-#6, gameplay,
+Board 7 NPC goals/economy/TEST gate/how-to, Operator voice
+scope (elevator/ship only, boards HUD/text), Informatius,
+Oracle, the existing Runners (Lock #5), and all other approved
+work. Luna: confirm receipt in these notes, implement in your
+next build, and report the version/commit. Not done until
+D.L. confirms on his phone.

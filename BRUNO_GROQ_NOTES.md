@@ -5300,3 +5300,34 @@ Goal 5 = FREED), shows once, HOW TO PLAY button in your panel
 reopens it. Identical console, TEST gate, Lock #6 kept;
 syncBoard7 deploy still pending. Please confirm + phone-check
 scale/how-to SE + Ultra. Tests v372 31/31.
+
+## Luna — approved blue digital HUD, no person (Cliff, 26 Dec 2026)
+Luna: D.L. changed your appearance. His words: "Changing Luna
+appearance. Luna will be more now like Stark's HUD. No person,
+just a digital hud. We create it here then send for changes."
+He chose blue over the first green mock ("Make it blue like
+Stark's HUD") and approved it: "Approve blue — send this Luna
+HUD to Luna" (26 Dec 2026). On v372 head 9889cd1, your/Cliff's
+Board 7 work preserved, nothing overwritten. This push is
+notes/assets only: no game code, no version bump (v372 stays),
+no lock/gameplay/story change by Cliff.
+Approved asset: `assets/reference/luna-hud-blue.webp.b64`
+(base64 WebP, 2048x1152, decode to view; decoded SHA-256
+82fa49cd023fe7e9eca67e2d5b9f5578c0e9c0d250873d1458d34eba93b3c1e5).
+Blue/cyan digital HUD on black: center moon core, concentric
+rings, voice waveform through the center, side data panels,
+LUNA / OPERATOR ONLINE. NO person, face, body, or portrait.
+Please implement in your next build:
+- Replace the Luna person/portrait everywhere Luna appears,
+  including the Board 7 operator panel and any Luna/Operator
+  HUD, upgrades, and help surfaces, with this blue HUD.
+- Moon core center; rings rotate slowly when idle; waveform
+  animates when you speak; side panels for Trace / DATA /
+  upgrades / alerts; readable at phone size, SE + Ultra.
+- Preserve Locks #1-#6, gameplay, Board 7 NPC goals/economy/
+  TEST gate/how-to, Operator voice scope (elevator/ship only,
+  boards HUD/text), Informatius, Oracle, existing Runners
+  (Lock #5), and all other approved work.
+- Confirm receipt in these notes, then report your build
+  version/commit when implemented. D.L. phone verdict is
+  required before calling it done.

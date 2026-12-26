@@ -97,6 +97,16 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 - [ ] Luna: v287 real-PNG icon push + home-screen check
 - [ ] Board 5 sprite sheet send to Luna — approval needed
 
+- [ ] Luna: implement D.L.-approved blue digital HUD (26 Dec
+  2026, `assets/reference/luna-hud-blue.webp.b64`) — no person/
+  face/body/portrait anywhere Luna appears, incl. Board 7
+  operator panel + Luna/Operator HUD/upgrades/help; moon core,
+  slow idle rings, speaking waveform, Trace/DATA/upgrades/
+  alerts panels, phone-readable; preserve locks/gameplay/
+  Board 7 goals. Confirm receipt in notes, report version/
+  commit; D.L. phone verdict required. Remove once done +
+  phone-confirmed (D.L. rule: done work leaves the list).
+
 ## Unfinished — build / reconcile
 
 - [ ] Modal unlock reconcile: opens after Board 5 and shows entire
