@@ -1158,7 +1158,7 @@ var resetArm=false,resetArmUntil=0; /* v387 P0-3 reset two-tap arm */
 var reducedMotion=false,soundOn=true; /* v389 P1-8 accessibility */
 try{reducedMotion=!!(g.matchMedia&&g.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
 try{soundOn=g.localStorage.getItem('xtrix-board7-sound')!=='0';}catch(e){}
-var ART={},hackFlash=0,panelOpen=true,layout=null,panelMsg='';
+var ART={},hackFlash=0,panelOpen=true,layout=null,panelMsg='',menuOpen=false;
 /* pictured rects in version-4 image units (1672x941) */
 var IMG_W=1672,IMG_H=941;
 var MON_RECT=[[35,67,468,445],[498,67,901,445],[928,67,1338,445],
@@ -1300,7 +1300,7 @@ function build(){
    '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:14px;letter-spacing:.06em;white-space:normal;overflow-wrap:break-word}'+'.b7-guide{border:1.5px solid #37e0ff;border-radius:10px;padding:9px 10px;background:rgba(10,50,60,.55);font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px}'+'.b7-msg{border:1px solid #ffb340;color:#ffe1ae;border-radius:8px;padding:8px;font-size:13px;line-height:1.5}'+
    '.b7-cap{font-size:11.5px;letter-spacing:.1em;color:#46ff7a;margin-top:6px;line-height:1.35}'+
    '.b7-log{font-size:12.5px;line-height:1.45;color:#c8f5d2}'+
-   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 66px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 90px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:66px;display:flex;gap:6px;padding:6px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;line-height:1.25;min-height:0;overflow:hidden}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:66px;display:none;gap:6px;padding:8px;z-index:4}' /* v389: above the pinned bar, not hidden under it */+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
+   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 66px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 90px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:66px;display:flex;gap:6px;padding:6px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;line-height:1.25;min-height:0;overflow:hidden}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar .b7-btn.small{flex:.7;font-size:12px}'+'.b7-menu{position:absolute;right:6px;bottom:66px;width:min(320px,92vw);display:none;flex-direction:column;gap:6px;padding:8px;box-sizing:border-box;background:rgba(1,10,6,.97);border:1px solid rgba(70,255,122,.55);border-bottom:none;border-radius:10px 10px 0 0;z-index:6}'+'.b7-menu.open{display:flex}'+'.b7-menu .b7-btn{text-align:center;padding:10px 6px}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:66px;display:none;gap:6px;padding:8px;z-index:4}' /* v389: above the pinned bar, not hidden under it */+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
    '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;bottom:74px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}';
   rootEl.appendChild(style);
   canvas=el('canvas','b7-canvas');canvas.id='b7Canvas';rootEl.appendChild(canvas);
@@ -1398,19 +1398,41 @@ function build(){
     b.onclick=function(){doAssist(mm.id);};acts.appendChild(b);});
   rootEl.appendChild(acts);
   var bar=el('div','b7-bar');bar.id='b7Bar';
-  ['b7NextBtn','b7AnswerBtn','b7HackBtn'].forEach(function(id){
-    var b=el('button','b7-btn'+(id==='b7AnswerBtn'?' answer':''),'');b.id=id;bar.appendChild(b);});
+  ['b7NextBtn','b7AnswerBtn','b7HackBtn','b7PanelBtn','b7MenuBtn'].forEach(function(id){
+    var b=el('button','b7-btn'+(id==='b7AnswerBtn'?' answer':
+      (id==='b7PanelBtn'||id==='b7MenuBtn')?' small':''),
+      id==='b7PanelBtn'?'PANEL':id==='b7MenuBtn'?'MENU':'');
+    b.id=id;bar.appendChild(b);});
   rootEl.appendChild(bar);
   bar.children[2].onclick=doHack;
   bar.children[1].onclick=function(){var ri=anyRing(state);
     if(ri>=0)answerFromBar(ri);};
   bar.children[0].onclick=doNext;
+  /* v398: PANEL + MENU on the main bar (D.L.: Code Vision is
+     important — it lives hidden in MENU on the main UI, next to
+     PANEL / HACK). PANEL toggles the panel exactly like the
+     Luna/gear canvas path. */
+  bar.children[3].onclick=function(){panelOpen=!panelOpen;renderPanel();};
+  bar.children[4].onclick=function(){menuOpen=!menuOpen;syncMenu();};
+  var menu=el('div','b7-menu');menu.id='b7Menu';
+  var mcb=el('button','b7-btn','');mcb.id='b7MenuCodeBtn';
+  mcb.onclick=function(){state.codeVision=!state.codeVision;
+    state.codeViewV385=true;save();syncMenu();renderPanel();};
+  menu.appendChild(mcb);
+  var msb=el('button','b7-btn','');msb.id='b7MenuSoundBtn';
+  msb.onclick=function(){soundOn=!soundOn;
+    try{g.localStorage.setItem('xtrix-board7-sound',soundOn?'1':'0');}catch(e){}
+    if(!soundOn&&g.XtrixPhoneRing)g.XtrixPhoneRing.stop('board7');
+    syncMenu();renderPanel();};
+  menu.appendChild(msb);
+  rootEl.appendChild(menu);
   canvas.addEventListener('pointerup',function(e){
     try{var AC=g.AudioContext||g.webkitAudioContext;
       if(AC){ringAudio=ringAudio||new AC();
         if(ringAudio.state==='suspended')ringAudio.resume();}}catch(err){}
     var r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     if(!layout)return;
+    if(menuOpen){menuOpen=false;syncMenu();} /* v398: canvas tap closes MENU */
     var ringI=anyRing(state);
     /* v394 D.L.: "code view was clickable" - in CODE VIEW the rain
        hides the phone and the fault tags, so canvas taps must NOT
@@ -1543,6 +1565,16 @@ function doNext(){var n=nextInfo();
   pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
     text:r.ok?n.label.replace('NEXT: ','')+(r.reward?' +'+r.reward+' DATA':''):'NOT YET'});
   save();renderPanel();}
+/* v398: the MENU sheet is the single home for CODE VIEW + SOUND.
+   syncMenu() is the only place their labels are written, so the
+   menu can never drift from the real state. */
+function syncMenu(){var m=document.getElementById('b7Menu');
+  if(!m)return;
+  m.className='b7-menu'+(menuOpen?' open':'');
+  var cb=document.getElementById('b7MenuCodeBtn'),
+      sb=document.getElementById('b7MenuSoundBtn');
+  if(cb&&state)cb.textContent='CODE VIEW: '+(state.codeVision?'ON':'OFF');
+  if(sb)sb.textContent='SOUND (phone ring): '+(soundOn?'ON':'OFF');}
 function syncBar(){var nb=document.getElementById('b7NextBtn'),
   ab=document.getElementById('b7AnswerBtn'),hb=document.getElementById('b7HackBtn');
   if(!nb||!state)return;var n=nextInfo(),ri=anyRing(state);
@@ -1647,15 +1679,9 @@ function renderPanel(){
   var hb=el('button','b7-btn','HOW TO PLAY');
   hb.onclick=function(){var hw=document.getElementById('b7HowTo');
     if(hw)hw.className='b7-howto open';};hp.appendChild(hb);
-  var cvb=el('button','b7-btn','CODE VIEW (shapes in code): '+(state.codeVision?'ON':'OFF'));
-  cvb.onclick=function(){state.codeVision=!state.codeVision;state.codeViewV385=true;save();renderPanel();};
-  hp.appendChild(cvb);
-  var sob=el('button','b7-btn','SOUND (phone ring): '+(soundOn?'ON':'OFF'));
-  sob.onclick=function(){soundOn=!soundOn;
-    try{g.localStorage.setItem('xtrix-board7-sound',soundOn?'1':'0');}catch(e){}
-    if(!soundOn&&g.XtrixPhoneRing)g.XtrixPhoneRing.stop('board7');
-    renderPanel();};
-  hp.appendChild(sob);
+  /* v398: CODE VIEW + SOUND moved to MENU on the bottom bar —
+     one home, one switch each (syncMenu writes their labels). */
+  hp.appendChild(el('div','b7-report','CODE VIEW + SOUND live in MENU (bottom bar).'));
   hp.appendChild(el('div','b7-report','Board 7 progress saves on THIS device. Cloud sync for Board 7 is not live yet — nothing is uploaded as a backup.'));
   var lstat=state.trace[state.focus]>70?'DANGER HIGH — tap shield to lower it.':
     state.staticS[state.focus]>0?'Screen fuzzy. Wait a moment.':
@@ -1899,7 +1925,7 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
   var hist=sec(p,'log','EVENT HISTORY');
   var lg=el('div','b7-log');lg.innerHTML=state.log.map(function(m){
     return m.replace(/</g,'&lt;');}).join('<br>');hist.appendChild(lg);
-  syncBar();
+  syncBar();syncMenu();
   p.scrollTop=keepScroll; /* v387 P0-1 */
   lastPanelSig=panelSig();
 }
@@ -1908,6 +1934,7 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
 var lastPanelSig='';
 function livePanelTick(){
   var p=document.getElementById('b7Panel');if(!p||!state)return;
+  syncMenu();
   if(panelSig()!==lastPanelSig){renderPanel();return;}
   var sum=switchSummary(state,state.focus),sw=state.switch.screens[state.focus];
   setLive(p,'goal','GOAL: line running → answer ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(sum)+'. Use NEXT at the bottom.');
