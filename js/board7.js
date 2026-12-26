@@ -1,4 +1,11 @@
-/* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals; v372 in-world actor
+/* v410 Board 7 sprites (Cliff, D.L. directed push): D.L.'s generated
+   sheet cropped/keyed into lazy js/board7-sprites.js — Runner/NPC/
+   Agent/enforcer poses + per-board props on every screen, design-
+   match per represented board. CODE VIEW still silhouettes only
+   (alpha masks of the same sprites, no actual players/buttons).
+   Lock #5: female-row hack crop read male, rejected; existing
+   female hack sprite kept. Feet on ground line, constant scale.
+   XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals; v372 in-world actor
    scale + how-to-play; v373 Screen 1 actionable moments; v374 CODE vision on all screens — exact game sprite alpha masks tinted as silhouettes only,
    no actual players/sprites, no game buttons on CODE screens; v375 distinct board CODE scenes + (i) info + click-screen idle automation, D.L. approved push;
    v377 simple instructions + all terms explained (local); v378 freed-energy: more FREED = stronger PG energy,
@@ -1627,6 +1634,47 @@ function drawMaskArt(name,x,floor,h,flip,alpha,color){
   ctx.shadowColor=color;ctx.shadowBlur=Math.max(3,h*0.05);
   if(flip){ctx.translate(x*2,0);ctx.scale(-1,1);}
   ctx.drawImage(m,x-w/2,floor-h,w,h);ctx.restore();return true;}
+/* v410 sprite pack: lazy like board7-art, never precached. */
+var B7SP={};
+function loadSprites(){
+  function pack(){var a=g.XtrixBoard7Sprites;if(!a)return;
+    Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];B7SP[k]=im;});}
+  if(g.XtrixBoard7Sprites){pack();return;}
+  var sc=document.createElement('script');sc.src='js/board7-sprites.js?v=410';
+  sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
+/* Draw a sheet sprite feet-on-floor at height h. maskColor set =
+   CODE VIEW silhouette (alpha mask only, no painted player). */
+function drawB7(name,x,floor,h,flip,alpha,maskColor){
+  var im=B7SP[name];if(!im||!im.complete||!im.naturalWidth)return false;
+  var w=im.naturalWidth*h/im.naturalHeight,src=im;
+  if(maskColor){src=maskOf(im,maskColor);if(!src)return false;}
+  ctx.save();if(alpha!=null)ctx.globalAlpha=alpha;
+  if(maskColor){ctx.shadowColor=maskColor;ctx.shadowBlur=Math.max(3,h*0.05);}
+  if(flip){ctx.translate(x*2,0);ctx.scale(-1,1);}
+  ctx.drawImage(src,x-w/2,floor-h,w,h);ctx.restore();return true;}
+/* Pose -> [sprite, height factor] so crouch/hack/down poses keep
+   constant character scale instead of stretching to full height. */
+function b7RunnerPose(sex,pose,t){
+  var p=sex==='f'?'rf-':'rm-',fr=Math.floor(t*7)%4,cyc=[0,1,2,1][fr];
+  if(pose==='walk')return[p+'walk'+cyc,1];
+  if(pose==='run')return[p+'run'+(sex==='f'?fr%2:cyc),1];
+  if(pose==='hack')return sex==='f'?null:[p+'hack',0.74];
+  if(pose==='crouch')return[p+'crouch',0.86];
+  if(pose==='phone')return[p+'phone',1];
+  if(pose==='fight')return[p+'punch'+(fr%2),0.96];
+  if(pose==='kick')return sex==='f'?[p+'kick',0.96]:[p+'punch1',0.96];
+  if(pose==='block')return[p+'block',0.94];
+  if(pose==='hurt')return[p+'hurt',0.64];
+  if(pose==='dodge')return[p+'dodge',0.9];
+  return[p+'idle',1];}
+function drawB7Runner(sex,pose,x,floor,h,flip,t,alpha,maskColor){
+  var r=b7RunnerPose(sex,pose,t);if(!r)return false;
+  return drawB7(r[0],x,floor,h*r[1],flip,alpha,maskColor);}
+var B7_NPC={0:['npc-office-m','npc-office-f'],1:['npc-hotel-m','npc-hotel-f'],
+ 2:['npc-vault-m','npc-vault-f'],3:['enf-walk','enf-idle'],5:['npc-builder','npc-modal-f']};
+var B7_PROPS={3:[['prop-watertower',0.14,0.52],['prop-antenna',0.5,0.62],['prop-relay',0.86,0.4]],
+ 4:[['prop-locker',0.14,0.5],['prop-core',0.5,0.72],['prop-crate',0.74,0.38],['prop-wallterm',0.9,0.48]],
+ 5:[['prop-switchboard',0.2,0.52],['prop-hologram',0.55,0.5],['prop-terminal',0.88,0.46]]};
 function canOpen(){var f=g.XtrixFreed;if(!f)return false;
   return !!((f.isAdmin&&f.isAdmin())||(f.isFreed&&f.isFreed()&&f.developerMode&&f.developerMode()));}
 function load(){try{return sanitize(JSON.parse(localStorage.getItem(SAVE_KEY)||'null'));}
@@ -2817,20 +2865,31 @@ function drawActors(i,q,t){
   var ph=actorH(q,'runner'),nh=actorH(q,'npc');
   ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
   drawCodeProps(i,q,t); /* represented board, silhouette props */
+  /* v410: sheet props of the represented board (painted in normal
+     view, alpha-mask silhouettes in CODE VIEW — exception kept) */
+  (B7_PROPS[i]||[]).forEach(function(pr){
+    drawB7(pr[0],x+w*pr[1],floor,h*pr[2],false,state.codeVision?0.5:0.92,
+      state.codeVision?'rgba(46,230,107,0.9)':null);});
   /* Cast matches the represented board: Board 4/5 enforcers, Board 6
      NO NPCs (D.L. v356), Modal test figures. Never generic guests. */
   if(i!==4){
   var n1x=x+w*(0.34+Math.sin(t*0.45+i*2.1)*0.10);
   var n2x=x+w*(0.66+Math.sin(t*0.38+i*1.3+2)*0.10);
   shadow(n1x,floor,nh*0.30);shadow(n2x,floor,nh*0.30);
+  var cast=B7_NPC[i]||['npc-office-m','npc-office-f'];
+  var castCol=(i===3)?SIL_COLOR.agent:SIL_COLOR.npc;
   if(state.codeVision){
-    if(!drawMaskArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95,SIL_COLOR.npc))
+    if(!drawB7(cast[0],n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95,castCol)&&
+       !drawMaskArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95,SIL_COLOR.npc))
       drawSilhouette(n1x,floor,nh,(i===2||i===3)?'agent':'npc',Math.cos(t*0.45+i*2.1)<0,t*5+i,0.95);
-    if(!drawMaskArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95,SIL_COLOR.npc))
+    if(!drawB7(cast[1],n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95,castCol)&&
+       !drawMaskArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95,SIL_COLOR.npc))
       drawSilhouette(n2x,floor,nh,(i===2||i===3)?'agent':'npc',Math.cos(t*0.38+i*1.3+2)<0,t*5+i+2,0.95);
   }else{
-    drawArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95);
-    drawArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95);
+    if(!drawB7(cast[0],n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95))
+      drawArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95);
+    if(!drawB7(cast[1],n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95))
+      drawArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95);
   }
   }
   /* Runner = this screen's tracked person (v389 P1-7). Position and
@@ -2844,19 +2903,20 @@ function drawActors(i,q,t){
   var atPhone=pn.goal>=4&&pn.prog>=0.85;
   var poseWanted=atPhone?'hack':state.trace[i]>70?'crouch':'walk';
   shadow(rx,floor,ph*0.32);
+  var sex=i%2?'f':'m';
   if(state.codeVision){
-    var masked=false;
-    if(i===0)masked=drawMaskArt(atPhone?'sprite-hack':'sprite'+(Math.floor(t*7)%8),rx,floor,ph,flip,1,SIL_COLOR.runner);
-    else{var rs2=g.XtrixRunnerSprites&&(i%2?g.XtrixRunnerSprites.runnerF:g.XtrixRunnerSprites.runnerM);
-      masked=drawMaskSprite(rs2&&sprite(rs2[poseWanted]||rs2.idle),rx,floor,ph,flip,1,228,SIL_COLOR.runner);}
-    if(!masked)drawSilhouette(rx,floor,ph,'runner',flip,t*6+i,1);
-  }else if(i===0){
-    var fr=atPhone?'sprite-hack':'sprite'+(Math.floor(t*7)%8);
-    drawArt(fr,rx,floor,ph,flip,1);
-  }else{
-    var rs=g.XtrixRunnerSprites&&(i%2?g.XtrixRunnerSprites.runnerF:g.XtrixRunnerSprites.runnerM);
-    var rsp=rs&&sprite(rs[poseWanted]||rs.idle);
-    drawSprite(rsp,rx,floor,ph,flip,1,228);
+    if(!drawB7Runner(sex,poseWanted,rx,floor,ph,flip,t,1,SIL_COLOR.runner)){
+      var masked=false;
+      if(i===0)masked=drawMaskArt(atPhone?'sprite-hack':'sprite'+(Math.floor(t*7)%8),rx,floor,ph,flip,1,SIL_COLOR.runner);
+      else{var rs2=g.XtrixRunnerSprites&&(i%2?g.XtrixRunnerSprites.runnerF:g.XtrixRunnerSprites.runnerM);
+        masked=drawMaskSprite(rs2&&sprite(rs2[poseWanted]||rs2.idle),rx,floor,ph,flip,1,228,SIL_COLOR.runner);}
+      if(!masked)drawSilhouette(rx,floor,ph,'runner',flip,t*6+i,1);}
+  }else if(!drawB7Runner(sex,poseWanted,rx,floor,ph,flip,t,1)){
+    if(i===0){var fr=atPhone?'sprite-hack':'sprite'+(Math.floor(t*7)%8);
+      drawArt(fr,rx,floor,ph,flip,1);}
+    else{var rs=g.XtrixRunnerSprites&&(i%2?g.XtrixRunnerSprites.runnerF:g.XtrixRunnerSprites.runnerM);
+      var rsp=rs&&sprite(rs[poseWanted]||rs.idle);
+      drawSprite(rsp,rx,floor,ph,flip,1,228);}
   }
   /* goal badge over the Runner: the same numbers the panel shows */
   ctx.font='bold 9px monospace';ctx.textAlign='center';
@@ -3142,21 +3202,27 @@ function drawScreen1(q,t,zoomed){
   /* NPCs wandering this floor */
   [0.40,0.60].forEach(function(base,k){var nx=x+((base*LV.world+Math.sin(t*0.4+b.floor*2+k*2.4)*150)-cam)/B1_VW*w;
     shadow(nx,gy,rh*0.28);
-    if(cv)drawSilhouette(nx,gy,rh*0.95,'npc',Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);
-    else if(!drawArt((k?'npcF':'npcM')+(Math.floor(t*3+b.floor+k)%4),nx,gy,rh*0.95,Math.cos(t*0.4+b.floor)<0,0.9))
+    if(cv){if(!drawB7(k?'npc-office-f':'npc-office-m',nx,gy,rh*0.95,Math.cos(t*0.4+b.floor)<0,0.9,SIL_COLOR.npc))
+      drawSilhouette(nx,gy,rh*0.95,'npc',Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);}
+    else if(!drawB7(k?'npc-office-f':'npc-office-m',nx,gy,rh*0.95,Math.cos(t*0.4+b.floor)<0,0.9)&&
+      !drawArt((k?'npcF':'npcM')+(Math.floor(t*3+b.floor+k)%4),nx,gy,rh*0.95,Math.cos(t*0.4+b.floor)<0,0.9))
       drawSilhouette(nx,gy,rh*0.95,'npc',Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);});
   /* Agent on the Runner's floor */
   var ax=x+(b.agentX*LV.world-cam)/B1_VW*w;shadow(ax,gy,rh*0.30);
-  if(cv)drawSilhouette(ax,gy,rh*1.03,'agent',b.agentX>b.x,t*6,1);
-  else{var asp=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
+  if(cv){if(!drawB7('agent-walk'+(Math.floor(t*7)%2),ax,gy,rh*1.03,b.agentX>b.x,1,SIL_COLOR.agent))
+    drawSilhouette(ax,gy,rh*1.03,'agent',b.agentX>b.x,t*6,1);}
+  else if(!drawB7('agent-walk'+(Math.floor(t*7)%2),ax,gy,rh*1.03,b.agentX>b.x,1)){
+    var asp=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
     if(!drawSprite(asp,ax,gy,rh*1.03,b.agentX>b.x,1,244))
       drawSilhouette(ax,gy,rh*1.03,'agent',b.agentX>b.x,t*6,1);}
   /* the automated Runner (in the elevator while riding) */
   var rx=x+(((b.phase==='ride'?(LV.elevatorX||b.x*LV.world):b.x*LV.world))-cam)/B1_VW*w;
   shadow(rx,gy,rh*0.30);
   var pose=b.hiding?'crouch':b.phase==='work'?'hack':b.blocked?'idle':'walk';
-  if(cv)drawSilhouette(rx,gy,rh,'runner',false,t*6,1);
-  else{var rs=g.XtrixRunnerSprites&&g.XtrixRunnerSprites.runnerM;
+  if(cv){if(!drawB7Runner('m',pose,rx,gy,rh,false,t,1,SIL_COLOR.runner))
+    drawSilhouette(rx,gy,rh,'runner',false,t*6,1);}
+  else if(!drawB7Runner('m',pose,rx,gy,rh,false,t,1)){
+    var rs=g.XtrixRunnerSprites&&g.XtrixRunnerSprites.runnerM;
     var rsp=rs&&sprite(rs[pose]||rs.walk||rs.idle);
     if(!drawSprite(rsp,rx,gy,rh,false,1,228))
       if(!drawArt('sprite'+(Math.floor(t*7)%8),rx,gy,rh,false,1))
@@ -3314,30 +3380,35 @@ function drawVault(q,t,zoomed){
       ctx.font='bold '+Math.max(7,Math.round(SH(11)))+'px monospace';ctx.textAlign='center';
       ctx.fillStyle='#46ff7a';ctx.fillText('ESCAPE PHONE',phx,gy-SH(202));ctx.textAlign='left';}
   }
-  /* enforcers: Board 7 carries no enforcer sheet, so the pair
-     reads as hostile silhouettes (the Agent beat below uses the
-     real Agent sheet, like Screen 1). */
+  /* enforcers: v410 sheet sprites (painted normal view, red mask
+     silhouettes in CODE VIEW); down = takedown pose. */
   b.enf.forEach(function(e){
     var ex=SX(e.x*B4_WORLD);if(ex<x-50||ex>x+w+50)return;
     shadow(ex,gy,rh*0.28);
-    if(e.down>0){drawSilhouette(ex,gy,rh*0.35,'agent',e.x<b.x,t,0.9);
+    if(e.down>0){if(!drawB7('enf-down',ex,gy,rh*0.55,e.x<b.x,0.95,cv?SIL_COLOR.agent:null))
+      drawSilhouette(ex,gy,rh*0.35,'agent',e.x<b.x,t,0.9);
       ctx.font='bold '+Math.max(7,Math.round(h*0.04))+'px monospace';ctx.textAlign='center';
       ctx.fillStyle='#ffb340';ctx.fillText('DOWN',ex,gy-SH(30));ctx.textAlign='left';return;}
-    drawSilhouette(ex,gy,rh*1.0,'agent',e.x<b.x,t*6,1);
+    if(!drawB7(b.phase==='fight'&&Math.abs(e.x-b.x)<=0.03?'enf-punch':'enf-walk',
+        ex,gy,rh*1.0,e.x<b.x,1,cv?SIL_COLOR.agent:null))
+      drawSilhouette(ex,gy,rh*1.0,'agent',e.x<b.x,t*6,1);
     if(b.phase==='fight'&&Math.abs(e.x-b.x)<=0.03&&e.struct>0){
       ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(ex-SW(30),gy-rh-SH(14),SW(60),Math.max(2,SH(7)));
       ctx.fillStyle='#ffb340';ctx.fillRect(ex-SW(30),gy-rh-SH(14),SW(60)*e.struct,Math.max(2,SH(7)));}});
   /* the Agent beat at clock zero */
   if(b.phase==='agent'){var ax2=SX(b.agentX*B4_WORLD);shadow(ax2,gy,rh*0.30);
-    if(cv)drawSilhouette(ax2,gy,rh*1.03,'agent',false,t*6,1);
-    else{var asp2=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
-      if(!drawSprite(asp2,ax2,gy,rh*1.03,false,1,244))
-        drawSilhouette(ax2,gy,rh*1.03,'agent',false,t*6,1);}}
+    if(!drawB7('agent-glitch',ax2,gy,rh*1.03,false,1,cv?SIL_COLOR.agent:null)){
+      if(cv)drawSilhouette(ax2,gy,rh*1.03,'agent',false,t*6,1);
+      else{var asp2=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
+        if(!drawSprite(asp2,ax2,gy,rh*1.03,false,1,244))
+          drawSilhouette(ax2,gy,rh*1.03,'agent',false,t*6,1);}}}
   /* her (female Runner, Lock #5 existing pair) */
   var rx=SX(b.x*B4_WORLD);shadow(rx,gy,rh*0.30);
-  var pose=b.phase==='hack'?'hack':b.blocked?'idle':'walk';
-  if(cv)drawSilhouette(rx,gy,rh,'runner',false,t*6,1);
-  else{var rs=g.XtrixRunnerSprites&&g.XtrixRunnerSprites.runnerF;
+  var pose=b.phase==='hack'?'hack':b.phase==='fight'?'fight':b.blocked?'idle':'walk';
+  if(cv){if(!drawB7Runner('f',pose,rx,gy,rh,false,t,1,SIL_COLOR.runner))
+    drawSilhouette(rx,gy,rh,'runner',false,t*6,1);}
+  else if(!drawB7Runner('f',pose,rx,gy,rh,false,t,1)){
+    var rs=g.XtrixRunnerSprites&&g.XtrixRunnerSprites.runnerF;
     var rsp=rs&&sprite(rs[pose]||rs.walk||rs.idle);
     if(!drawSprite(rsp,rx,gy,rh,false,1,228))
       drawSilhouette(rx,gy,rh,'runner',false,t*6,1);}
@@ -3795,24 +3866,32 @@ function drawHotel(q,t,zoomed){
   [0.40,0.60].forEach(function(base,k){
     var nx=x+((base*B3_WORLD+Math.sin(t*0.4+b.floor*2+k*2.4)*150)-cam)/B1_VW*w;
     shadow(nx,gy,rh*0.28);
-    if(cv||b.floor===4)drawSilhouette(nx,gy,rh*0.95,b.floor===4?'agent':'npc',
-      Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);
-    else if(!drawArt((k?'npcF':'npcM')+(Math.floor(t*3+b.floor+k)%4),nx,gy,rh*0.95,
+    var guest=b.floor===4?(k?'enf-idle':'enf-walk'):(k?'npc-hotel-f':'npc-hotel-m');
+    if(cv){if(!drawB7(guest,nx,gy,rh*0.95,Math.cos(t*0.4+b.floor)<0,0.9,
+        b.floor===4?SIL_COLOR.agent:SIL_COLOR.npc))
+      drawSilhouette(nx,gy,rh*0.95,b.floor===4?'agent':'npc',
+        Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);}
+    else if(!drawB7(guest,nx,gy,rh*0.95,Math.cos(t*0.4+b.floor)<0,0.9)&&
+      !drawArt((k?'npcF':'npcM')+(Math.floor(t*3+b.floor+k)%4),nx,gy,rh*0.95,
       Math.cos(t*0.4+b.floor)<0,0.9))
       drawSilhouette(nx,gy,rh*0.95,'npc',Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);});
   /* two Agents hunt on her floor */
   b.agentX.forEach(function(axf){
     var ax=x+(axf*B3_WORLD-cam)/B1_VW*w;shadow(ax,gy,rh*0.30);
-    if(cv)drawSilhouette(ax,gy,rh*1.03,'agent',axf>b.x,t*6,1);
-    else{var asp=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
+    if(cv){if(!drawB7('agent-walk'+(Math.floor(t*7)%2),ax,gy,rh*1.03,axf>b.x,1,SIL_COLOR.agent))
+      drawSilhouette(ax,gy,rh*1.03,'agent',axf>b.x,t*6,1);}
+    else if(!drawB7('agent-walk'+(Math.floor(t*7)%2),ax,gy,rh*1.03,axf>b.x,1)){
+      var asp=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
       if(!drawSprite(asp,ax,gy,rh*1.03,axf>b.x,1,244))
         drawSilhouette(ax,gy,rh*1.03,'agent',axf>b.x,t*6,1);}});
   /* the automated Runner (female Runner, Lock #5 existing pair) */
   var rx=x+(b.x*B3_WORLD-cam)/B1_VW*w;
   shadow(rx,gy,rh*0.30);
   var pose=b.hiding?'crouch':b.phase==='patch'?'hack':b.blocked?'idle':'walk';
-  if(cv)drawSilhouette(rx,gy,rh,'runner',false,t*6,1);
-  else{var rs=g.XtrixRunnerSprites&&g.XtrixRunnerSprites.runnerF;
+  if(cv){if(!drawB7Runner('f',pose,rx,gy,rh,false,t,1,SIL_COLOR.runner))
+    drawSilhouette(rx,gy,rh,'runner',false,t*6,1);}
+  else if(!drawB7Runner('f',pose,rx,gy,rh,false,t,1)){
+    var rs=g.XtrixRunnerSprites&&g.XtrixRunnerSprites.runnerF;
     var rsp=rs&&sprite(rs[pose]||rs.walk||rs.idle);
     if(!drawSprite(rsp,rx,gy,rh,false,1,228))
       drawSilhouette(rx,gy,rh,'runner',false,t*6,1);}
@@ -4155,7 +4234,7 @@ function start(){
   state=load();report=offline(state,Date.now());
   if(report)log(state,'Luna: monitors kept running while you were gone.');
   panelOpen=true;build(); /* v380 panel open by default */document.body.classList.add('b7-open'); /* v407: hide the game gear while Board 7 is up */
-  loadArt();loadLunaFeed();lunaFeedPlay();renderPanel();lastT=0;
+  loadArt();loadSprites();loadLunaFeed();lunaFeedPlay();renderPanel();lastT=0;
   if(!state.seenHowTo){var hw=document.getElementById('b7HowTo');
     if(hw)hw.className='b7-howto open';}
   raf=requestAnimationFrame(frame);save(true); /* v389: open = sync point */
