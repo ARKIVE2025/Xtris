@@ -6271,3 +6271,58 @@ Tests: v390 P2 suite ALL PASS, v377 PASS. Real frames
 workspace/proactivity/board7-p2/ (SE/Ultra wall + zoom; zoom
 shows DANGER/GOAL bars, NEXT = REPAIR WEAK LINE). Luna
 unchanged, TEST only, Locks kept. Phone pending v390.
+
+## v391 Board 7 — Board 1 in Screen 1 (Luna, 26 Dec 2026)
+
+D.L. directed putting Board 1 itself into Board 7's Screen 1
+slot, played by an automated Runner while the Operator watches
+the entire board and looks ahead. On v390 d91547a (P2 polish,
+preserved — rechecked immediately before push).
+
+- NEW sim (state `b1`, Pure-tested): 4 floors in one monitor —
+  L1 SEARCH FOR KEYCARD, L2 HACK TERMINALS, L3 SEARCH FOR THE
+  DRIVE, L4 Lobby escape phone; elevator rides between floors.
+  Runner AI moves/works/rides on his own, hides or runs when
+  the Agent closes in; the Agent hunts on his floor. A catch
+  runs the existing caught/static/reboot flow (Trace 40, feed
+  static) and restarts the run.
+- Operator systems: SERVERS on L2/L3 wear and go DOWN (that
+  floor's work stalls, even outside help cannot push a dead
+  terminal); DOORS jam (elevator path blocks); Screen 1 phone
+  lines feed the Lobby phone — BROKEN line = no ring when he
+  arrives, and he waits at the phone tagged PHONE DEAD — LINE
+  BROKEN. Faults appear over time (slow wear + rare breaks).
+- Repairs cost 10 DATA (existing repair economy): tap the
+  SERVER DOWN / DOOR JAMMED tag on the monitor (wall or zoom),
+  tap NEXT (on Screen 1 it names the fault blocking his NEXT
+  objective first, e.g. "Runner blocked: DOOR JAMMED on L2"),
+  or the panel's BOARD 1 section buttons.
+- Seen = earned enforced: the sim drives npc[0], so the panel
+  goal/% and the GOAL bar match the run on screen. Reaching
+  the phone sets the final goal; the existing ring/ANSWER
+  system extracts him (answer = freed, next run starts).
+- Draw: whole Board 1 at once — 4 floor bands, elevator shaft
+  + doors, server racks with OK/DOWN tags, objective markers,
+  NPCs per floor, Agent, Runner with a plain status tag
+  (objective / HIDING / BLOCKED — reason). Zoom = the same sim
+  larger under the top chips. CODE VIEW silhouettes kept.
+  Zoom moment-buttons no longer apply to Screen 1 (repairs are
+  tap/NEXT/panel there); the old Screen 1 moment system is
+  retired for Screen 1 (screen1Assist kept for other screens).
+- Teach: first pick of Screen 1 shows Luna's line; HOW TO PLAY
+  + (i) glossary gained Board 1 / Server / Door entries; panel
+  ASSIST section for Screen 1 is the Board 1 maintenance panel.
+- Save: sim state is saved/restored with the Board 7 save
+  (documented in docs/BOARD7_IDLE.md); pre-v391 saves migrate
+  to a fresh sim, nothing corrupt. Prestige keeps the teach
+  flag; a start-over resets the sim.
+- Version only js/version.js v391 (+ board7 query in
+  index.html). Luna unchanged, TEST only, Locks untouched.
+
+Tests: v391 sim suite ALL PASS (unaided run rings in ~113s of
+sim time; server-down stalls hack; door jam blocks path;
+broken line = no ring; repairs unblock; catch restarts;
+panel/seen progress match; migration), v390 P2 ALL PASS,
+v377 PASS; older suites fail only on their own version pins.
+Real frames: workspace/proactivity/board7-board1-sim
+(SE wall, Ultra wall, Ultra zoom). Phone verdict pending.

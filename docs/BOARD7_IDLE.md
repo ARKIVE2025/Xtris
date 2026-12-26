@@ -36,6 +36,29 @@ different: idle play, a program within a program.
    DANGER/GOAL bars; a phone never starts ringing on a FUZZY
    (static/rebooting) screen — it waits until the screen is live.
 
+10. v391 Board 1 in Screen 1 (D.L. directed): Screen 1 (OFFICE) is
+   a real Board 1 simulation. An AUTOMATED Runner plays Board 1
+   alone in the monitor — L1 search keycard, L2 hack terminals,
+   L3 search drive, L4 Lobby escape phone, elevator between
+   floors — while the Operator watches the WHOLE board at once
+   and looks ahead. The player never controls the Runner.
+   Operator maintenance: SERVERS (L2 terminals / L3 search stall
+   when their server is DOWN), DOORS (a JAMMED door blocks his
+   path), and the existing Screen 1 phone LINES (BROKEN line =
+   the Lobby phone will not ring when he arrives; WEAK = wear).
+   Faults wear/break over time, carry plain tags on the monitor
+   (SERVER DOWN / DOOR JAMMED / BLOCKED), and are repaired for
+   10 DATA by tapping the fault tag, tapping NEXT (it names the
+   fault blocking his next objective first), or the panel
+   buttons. He hides/runs from the Agent; a catch runs the
+   existing caught/static/reboot flow and restarts the run. His
+   run progress IS Screen 1's person progress (panel % == what
+   is seen); answering the Lobby ring frees the person and the
+   next run starts. Sim state saves with the Board 7 save;
+   pre-v391 saves get a fresh sim (no corrupt state). Save
+   choice: the sim state is saved/restored, not restarted on
+   load.
+
 ## Backend (code shipped, deploy pending)
 
 `xtrixFreed` action `syncBoard7`: server timestamp is the clock,

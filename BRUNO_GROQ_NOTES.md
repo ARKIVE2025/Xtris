@@ -5581,3 +5581,32 @@ rings never start on a FUZZY/static screen — the person waits
 ready and the ring fires when the screen is live. Tests v390
 PASS, v377 PASS. Real frames in proactivity/board7-p2. Please
 confirm + phone-check.
+
+## v391 Board 1 in Screen 1 (Luna, 26 Dec 2026)
+
+D.L. directed: "put Board 1 in the slot — the player in the video
+is automated; we repair lines; we can see the entire board and
+look ahead to ensure all servers are working / doors are
+functional and phone ringing." Built on Cliff/Luna v390 (P2
+polish, d91547a — rechecked immediately before push, preserved in
+full). Screen 1 (OFFICE) is now a real Board 1 simulation: an
+automated Runner plays Board 1 alone in the monitor (L1 search
+keycard → L2 hack terminals → L3 search drive → L4 Lobby escape
+phone, elevator between floors); the player is the Operator
+watching the whole board, never controlling the Runner.
+Servers (L2/L3) degrade and go DOWN (hack/search stall), doors
+JAM (his path blocks), and Screen 1's existing phone lines feed
+the Lobby phone (BROKEN = no ring when he arrives). Faults are
+tagged on the monitor (SERVER DOWN / DOOR JAMMED / BLOCKED) and
+repair for 10 DATA via fault tap, NEXT (names the blocking fault
+first), or panel buttons. He hides/runs from the Agent; a catch
+uses the existing caught/static/reboot flow and restarts the
+run. His progress IS Screen 1's person progress (panel % ==
+seen). First pick teaches: "This is Board 1. He plays it alone.
+Your job: keep servers up, doors working, phone line alive."
+Sim state saves with the Board 7 save; pre-v391 saves get a
+fresh sim. Luna portrait unchanged, Board 7 TEST only, Locks
+kept, v385–v390 fixes preserved (P2 suite still ALL PASS).
+Tests: v391 sim suite ALL PASS, v390 PASS, v377 PASS. Real
+frames in workspace/proactivity/board7-board1-sim. Phone verdict
+pending.

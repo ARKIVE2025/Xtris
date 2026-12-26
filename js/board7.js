@@ -11,6 +11,9 @@
    v388 UI spacing/size (reserved top strip, fit-to-cell chips,
    unclipped bottom bar/panel, DEV/gear covered, corrected ship
    switchboard art) + stick stall/stick fix;
+   v391 Board 1 in Screen 1 (automated Runner sim:
+   4 floors, servers/doors faults, Lobby phone on Screen 1 lines,
+   operator repairs — D.L. directed);
    v389 P1 fixes (AUTO HELP one named timer for workers+lines+
    auto-HACK, auto-scramble default OFF + logged 25 DATA spends,
    background-tab catch-up at half rate capped, bigger tap targets,
@@ -97,6 +100,157 @@ var SCREEN1_MOMENTS=[
  {id:'phone',label:'OPEN THE PHONE',note:'Escape phone starts ringing'},
  {id:'extract',label:'EXTRACT',note:'Goal 1 done — they are out'}];
 function freshScreen1(){return{moment:0,agent:0,assists:0,runs:0,caught:0};}
+/* v390 D.L.: Screen 1 IS Board 1. The Runner in the monitor is
+   AUTOMATED — he plays Board 1 alone (L1 search keycard -> L2 hack
+   terminals -> L3 search drive -> L4 Lobby escape phone, elevator
+   between floors). The player is the Operator watching the WHOLE
+   board at once and looking ahead: keep SERVERS up (hack/search
+   stall when their server is DOWN), keep DOORS working (a JAMMED
+   door blocks his path), keep a phone LINE running (existing
+   switchboard lines for Screen 1 feed the Lobby phone — BROKEN
+   line = the phone will not ring when he arrives). The player
+   never controls the Runner. Seen = earned: his run progress IS
+   Screen 1's person progress (npc[0] is driven by the sim). */
+var B1_OBJ=[
+ {floor:1,label:'SEARCH FOR KEYCARD',x:0.72,work:6,server:-1},
+ {floor:2,label:'HACK TERMINALS',x:0.62,work:9,server:0},
+ {floor:3,label:'SEARCH FOR THE DRIVE',x:0.72,work:6,server:1},
+ {floor:4,label:'REACH THE LOBBY PHONE',x:0.88,work:0,server:-1}];
+var B1_FAULT_COST=10;
+function freshB1(){return{floor:1,x:0.15,phase:'goObj',objProg:0,
+  agentX:0.85,agentFloor:1,hiding:false,hideT:0,hideCd:0,rideT:0,
+  servers:[{health:100,down:false},{health:100,down:false}],
+  doors:[false,false,false],blocked:'',caught:0,runs:0,faultRate:1};}
+function ensureB1(s){if(!s.b1||typeof s.b1!=='object')s.b1=freshB1();
+  var b=s.b1;
+  b.floor=Math.max(1,Math.min(4,Math.round(b.floor)||1));
+  b.x=isFinite(b.x)?Math.max(0,Math.min(1,b.x)):0.15;
+  if(['goObj','work','goLift','ride','waitPhone'].indexOf(b.phase)<0)b.phase='goObj';
+  b.objProg=isFinite(b.objProg)?Math.max(0,Math.min(1,b.objProg)):0;
+  b.agentX=isFinite(b.agentX)?Math.max(0,Math.min(1,b.agentX)):0.85;
+  b.agentFloor=Math.max(1,Math.min(4,Math.round(b.agentFloor)||1));
+  b.hiding=!!b.hiding;
+  ['hideT','hideCd','rideT'].forEach(function(k){if(!isFinite(b[k])||b[k]<0)b[k]=0;});
+  if(!Array.isArray(b.servers))b.servers=[];
+  for(var i=0;i<2;i++){var sv=b.servers[i];
+    if(!sv||typeof sv!=='object'){b.servers[i]={health:100,down:false};continue;}
+    sv.health=isFinite(sv.health)?Math.max(0,Math.min(100,sv.health)):100;
+    sv.down=!!sv.down||sv.health<=0;}
+  if(!Array.isArray(b.doors))b.doors=[false,false,false];
+  for(var d=0;d<3;d++)b.doors[d]=!!b.doors[d];
+  if(typeof b.blocked!=='string')b.blocked='';
+  ['caught','runs'].forEach(function(k){if(!isFinite(b[k])||b[k]<0)b[k]=0;});
+  b.faultRate=isFinite(b.faultRate)?Math.max(0,Math.min(1,b.faultRate)):1;
+  return b;}
+function b1ResetRun(s){var b=ensureB1(s);var keep={servers:b.servers,doors:b.doors,
+    caught:b.caught,runs:b.runs,faultRate:b.faultRate};
+  s.b1=freshB1();Object.keys(keep).forEach(function(k){s.b1[k]=keep[k];});return s.b1;}
+/* Faults list for panel/taps: [{kind:'server'|'door',idx,label,down}] */
+function b1Faults(s){var b=ensureB1(s),out=[];
+  b.servers.forEach(function(sv,i){if(sv.down)out.push({kind:'server',idx:i,
+    label:(i===0?'L2 TERMINALS':'L3 SEARCH')+' SERVER DOWN',floor:i+2});});
+  b.doors.forEach(function(jm,i){if(jm)out.push({kind:'door',idx:i,
+    label:'DOOR JAMMED ON L'+(i+1),floor:i+1});});
+  return out;}
+/* The fault blocking the Runner's NEXT objective (or him right now). */
+function b1Block(s){var b=ensureB1(s);
+  if(b.blocked==='server'){var o=B1_OBJ[b.floor-1];
+    return{kind:'server',idx:o.server,label:(o.server===0?'L2 TERMINALS':'L3 SEARCH')+' SERVER DOWN — Runner stalled'};}
+  if(b.blocked==='door')return{kind:'door',idx:b.floor-1,
+    label:'DOOR JAMMED ON L'+b.floor+' — Runner blocked'};
+  var ob=B1_OBJ[b.floor-1];
+  if(ob.server>=0&&b.servers[ob.server].down)
+    return{kind:'server',idx:ob.server,label:(ob.server===0?'L2 TERMINALS':'L3 SEARCH')+' SERVER DOWN — Runner will stall'};
+  if(b.floor<4&&b.doors[b.floor-1])
+    return{kind:'door',idx:b.floor-1,label:'DOOR JAMMED ON L'+b.floor+' — Runner will be blocked'};
+  return null;}
+function b1Repair(s,kind,idx){
+  var b=ensureB1(s);
+  var isFault=kind==='server'?b.servers[idx]&&b.servers[idx].down:b.doors[idx];
+  if(!isFault)return{ok:false,reason:'That is working fine — nothing to repair.'};
+  if(s.data<B1_FAULT_COST)return{ok:false,reason:'Repair costs '+B1_FAULT_COST+' DATA. Tap HACK to earn DATA.'};
+  s.data-=B1_FAULT_COST;
+  if(kind==='server'){b.servers[idx].health=100;b.servers[idx].down=false;
+    log(s,'OFFICE: '+(idx===0?'L2 TERMINALS':'L3 SEARCH')+' server repaired — back up.');}
+  else{b.doors[idx]=false;log(s,'OFFICE: door on L'+(idx+1)+' unjammed.');}
+  if(b.blocked===kind)b.blocked='';
+  return{ok:true,kind:kind,idx:idx,cost:B1_FAULT_COST};}
+function b1Status(s){var b=ensureB1(s),o=B1_OBJ[b.floor-1];
+  return{floor:b.floor,phase:b.phase,blocked:b.blocked,
+    label:b.phase==='waitPhone'?'AT THE LOBBY PHONE':
+      b.phase==='ride'?'IN THE ELEVATOR':
+      b.phase==='goLift'?'HEADING TO THE ELEVATOR':
+      o.label, objProg:b.objProg};}
+/* Drive npc[0] from the sim so panel % == what is seen. */
+function b1DriveNpc(s){var b=ensureB1(s);ensureNpc(s);var n=s.npc[0];
+  if(b.phase==='waitPhone'){n.goal=4;n.prog=0.99;return;}
+  var stage=b.floor-1,within=b.phase==='goObj'?0.3:
+    b.phase==='work'?0.3+0.5*b.objProg:b.phase==='goLift'?0.85:0.95;
+  var p=Math.min(0.999,(stage+within)/4),g=Math.min(4,Math.floor(p*5));
+  n.goal=g;n.prog=Math.max(0,Math.min(0.99,p*5-g));}
+/* One sim tick for Screen 1. Faults degrade with time (faultRate
+   scales random breaks; wear is slow). Runner: go to objective,
+   work it, go to elevator, ride up. Agent hunts on his floor;
+   Runner hides when the Agent closes in (progress pauses), or is
+   caught -> existing caught/static/reboot flow + run restarts. */
+function b1Tick(s,dt,ev){
+  var b=ensureB1(s);ensureSwitch(s);
+  /* faults wear + random breaks */
+  b.servers.forEach(function(sv){if(sv.down)return;
+    sv.health=Math.max(0,sv.health-dt*0.30*b.faultRate);
+    if(sv.health<=0||Math.random()<dt*0.002*b.faultRate){sv.health=0;sv.down=true;
+      log(s,'OFFICE: '+(b.servers.indexOf(sv)===0?'L2 TERMINALS':'L3 SEARCH')+' SERVER DOWN — repair it (tap it, NEXT, or panel).');}});
+  for(var di=0;di<3;di++)if(!b.doors[di]&&Math.random()<dt*0.0022*b.faultRate){
+    b.doors[di]=true;log(s,'OFFICE: DOOR JAMMED ON L'+(di+1)+' — repair it before the Runner gets there.');}
+  var o=B1_OBJ[b.floor-1];
+  b.blocked='';
+  if(b.hideCd>0)b.hideCd-=dt;
+  if(b.hiding){b.hideT-=dt;
+    b.agentX+= (b.agentX<b.x?-1:1)*dt*0.12; /* Agent passes the hiding spot */
+    b.agentX=Math.max(0,Math.min(1,b.agentX));
+    if(b.hideT<=0){b.hiding=false;
+      if(Math.abs(b.agentX-b.x)<0.3)b.agentX=b.x<0.5?Math.min(1,b.x+0.38):Math.max(0,b.x-0.38);}
+    b1DriveNpc(s);return;}
+  /* Agent hunts on the Runner's floor */
+  if(b.agentFloor!==b.floor){b.agentFloor=b.floor;b.agentX=b.x<0.5?0.92:0.08;}
+  var dist=Math.abs(b.agentX-b.x);
+  if(b.phase!=='ride'&&b.phase!=='waitPhone'){
+    var aSpd=0.034*(1+s.trace[0]/250)*(1-energyFx(s).traceSlow/200);
+    b.agentX+= (b.agentX<b.x?1:-1)*Math.min(dist,aSpd*dt);
+    dist=Math.abs(b.agentX-b.x);
+    if(dist<0.16&&b.hideCd<=0){b.hiding=true;b.hideT=2;b.hideCd=4;
+      log(s,'OFFICE: Agent close — Runner hiding.');b1DriveNpc(s);return;}
+    if(dist<0.045){ /* caught */
+      b.caught++;b1ResetRun(s);s.trace[0]=40;s.staticS[0]=8;s.cycle[0]=0;
+      log(s,'OFFICE: Agent caught the Runner — feed static, rebooting. Run restarts.');
+      if(ev)ev.push({type:'caught',monitor:0});
+      b1DriveNpc(s);return;}
+    if(dist<0.16){ /* hide still recharging: he runs from the Agent */
+      b.x=Math.max(0,Math.min(1,b.x+(b.x<b.agentX?-1:1)*0.11*dt));
+      b1DriveNpc(s);return;}}
+  function moveTo(tx,spd){var d=tx-b.x;
+    if(Math.abs(d)<=spd*dt){b.x=tx;return true;}
+    b.x+=Math.sign(d)*spd*dt;return false;}
+  var SPD=0.11;
+  if(b.phase==='goObj'){if(moveTo(o.x,SPD))b.phase= o.work>0?'work':'waitPhone';}
+  else if(b.phase==='work'){
+    if(o.server>=0&&b.servers[o.server].down){b.blocked='server';}
+    else{b.objProg+=dt/o.work;
+      if(b.objProg>=1){b.objProg=0;b.phase='goLift';
+        log(s,'OFFICE: '+o.label+' done.');}}}
+  else if(b.phase==='goLift'){
+    if(moveTo(0.06,SPD)){
+      if(b.floor<4&&b.doors[b.floor-1]){b.blocked='door';}
+      else{b.phase='ride';b.rideT=1.2;}}}
+  else if(b.phase==='ride'){b.rideT-=dt;
+    if(b.rideT<=0){b.floor++;b.x=0.06;b.phase='goObj';b.agentFloor=b.floor;
+      log(s,'OFFICE: Runner reached L'+b.floor+'.');}}
+  else if(b.phase==='waitPhone'){ /* at the phone: ring needs a running line */
+    ensureNpc(s);s.npc[0].goal=4;s.npc[0].prog=0.99;
+    if(!s.switch.screens[0].lines.some(function(L){return L.state==='running';}))
+      b.blocked='line';}
+  b1DriveNpc(s);}
+
 /* v375 D.L.: click a screen = idle automation for that screen. The
    Operator manages MANY people per screen, guiding players through
    that level multiplied by many users, so the work must automate:
@@ -293,6 +447,7 @@ function startRing(s,i,ev){var r=ringOf(s,i);if(r.left>0)return false;
     MONITORS[i].name+' before it rings out!');
   if(ev)ev.push({type:'ring',monitor:i});return true;}
 function freePerson(s,i){ensureNpc(s);var n=s.npc[i],beforePg=pgEnergy(s);
+  if(i===0){var bb=ensureB1(s);bb.runs++;b1ResetRun(s);} /* answered at the Lobby phone: Board 1 run complete, next Runner starts */
   n.goal=0;n.prog=0;n.done++;s.freed++;s.totalFreed++;energyNote(s,beforePg);
   if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
     log(s,'555 FREED — test win state only. No developer grant (not approved).');}}
@@ -438,7 +593,7 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,codeViewV385:true,uiSimple:true,screen1:freshScreen1(),
+  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,codeViewV385:true,uiSimple:true,screen1:freshScreen1(),b1:freshB1(),b1Taught:false,
   auto:freshAutomation(),switch:freshSwitch(),autoScrambleV389:true};}
 function mult(s){return (1+s.writeAccess*0.25)*(1+energyFx(s).dataBonus/100);}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
@@ -456,6 +611,14 @@ function ensureNpc(s){if(!Array.isArray(s.npc))s.npc=[];
    Goal 5 frees them (FREED +1) and starts the next person. */
 function advanceNpc(s,i,amount,ev){
   ensureNpc(s);var n=s.npc[i];if(!(amount>0))return;
+  if(i===0&&!s._offline){/* v390: Screen 1 progress is the Board 1 sim — outside help feeds his current objective, never skips the run */
+    var bb=ensureB1(s);
+    if(s.npc[0].goal>=4){s.npc[0].prog=0.99;return;} /* already at the phone: stay ready (ring rules handle the rest) */
+    if(bb.phase==='work'){var bo=B1_OBJ[bb.floor-1];
+      if(bo.server>=0&&bb.servers[bo.server].down)return; /* server down: even outside help cannot push a dead terminal */
+      bb.objProg=Math.min(1,bb.objProg+amount*0.5);}
+    else if(bb.phase==='goObj')bb.objProg=Math.min(1,bb.objProg+amount*0.25);
+    return;}
   if(n.goal>=4&&ringOf(s,i).left>0){n.prog=Math.min(n.prog,0.99);return;}
   n.prog+=amount;
   while(n.prog>=1){n.prog-=1;var g=n.goal;s.goalCounts[g]++;
@@ -510,8 +673,9 @@ function tick(s,dt){
     s.trace[i]=Math.min(100,Math.max(0,s.trace[i]+dt*(0.55+s.monitors*0.12)*(1-energyFx(s).traceSlow/100)-dt*0.35));
     if(s.cycle[i]>=1){s.cycle[i]-=1;var amt=Math.max(1,Math.round((2+dps(s)*0.5)*mult(s)));
       gain(s,amt);ev.push({type:'data',monitor:i,amount:amt});}
-    advanceNpc(s,i,dt*npcRate(s,i),ev);
-    if(i===0){var sm=ensureScreen1(s);
+    if(i===0)b1Tick(s,dt,ev); /* v390: real Board 1 sim drives Screen 1 */
+    else advanceNpc(s,i,dt*npcRate(s,i),ev);
+    if(i===0&&false){var sm=ensureScreen1(s);
       if(sm.moment>=3)sm.agent=Math.max(0,sm.agent-dt*0.05);
       else if(sm.moment>0)sm.agent=Math.min(1,sm.agent+dt*(0.014+s.trace[0]*0.0003)*(1-energyFx(s).traceSlow/200));
       if(sm.agent>=1){sm.agent=0;sm.moment=0;sm.caught++;
@@ -569,7 +733,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,codeViewV385:true,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch,autoScrambleV389:true};
+    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,codeViewV385:true,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch,autoScrambleV389:true,b1Taught:s.b1Taught};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -619,6 +783,8 @@ function sanitize(raw){
   s.seenHowTo=!!raw.seenHowTo;s.guideDone=!!raw.guideDone;s.ringTaught=!!raw.ringTaught;
   s.uiSimple=true; /* v385 D.L.: CODE VIEW on by default. Saves from before v385 (incl. v384 clear-room default) migrate ON once; after that the player's own toggle choice is respected. */
   s.codeViewV385=true;s.codeVision=raw.codeViewV385===true?raw.codeVision===true:true;
+  s.b1Taught=!!raw.b1Taught;
+  if(raw.b1&&typeof raw.b1==='object'){s.b1=raw.b1;ensureB1(s);} /* pre-v390 saves get a fresh sim — no corrupt state */
   if(raw.screen1&&typeof raw.screen1==='object'){s.screen1=freshScreen1();
     s.screen1.moment=Math.max(0,Math.min(4,Math.round(raw.screen1.moment)||0));
     ['agent','assists','runs','caught'].forEach(function(k){
@@ -641,6 +807,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   emergency:emergency,prestige:prestige,prestigeGain:prestigeGain,
   offline:offline,hiddenGain:hiddenGain,sanitize:sanitize,advanceNpc:advanceNpc,npcRate:npcRate,
   screen1Assist:screen1Assist,ensureScreen1:ensureScreen1,SCREEN1_MOMENTS:SCREEN1_MOMENTS,
+  ensureB1:ensureB1,b1Tick:b1Tick,b1Repair:b1Repair,b1Block:b1Block,b1Faults:b1Faults,b1Status:b1Status,B1_OBJ:B1_OBJ,B1_FAULT_COST:B1_FAULT_COST,freshB1:freshB1,
   SCREEN_TASKS:SCREEN_TASKS,PRIORITIES:PRIORITIES,ensureAuto:ensureAuto,
   automationTick:automationTick,assignWorker:assignWorker,cyclePriority:cyclePriority,
   workerPool:workerPool,workersUsed:workersUsed,queueCap:queueCap,genTask:genTask,
@@ -826,7 +993,8 @@ function build(){
    'Lines wear down: GOOD → WEAK (30-59%, repair soon) → BROKEN (under 30%, cannot ring). Ignored, a WEAK line breaks. Tap NEXT to repair.',
    'AUTO HELP (workers + line steps + auto-HACK) runs on ONE 60-second timer per screen, then it STOPS. CHECK the lines and RENEW it by hand.',
    'When a phone rings you have the full ring time (12s; 20s the first time). Automation answers only in the last 3s if you have not — answer faster yourself for bonus DATA.',
-   'Tap Luna (top right) for the switchboard, help, and goals. Tap (i) any time a word is not clear.']
+   'Tap Luna (top right) for the switchboard, help, and goals. Tap (i) any time a word is not clear.',
+   'SCREEN 1 IS BOARD 1: an automated Runner plays it alone — search (L1), hack (L2), search (L3), escape phone (L4). You watch the whole board and look ahead: keep SERVERS up, DOORS working, and a phone LINE running, or he stalls, gets blocked, or the phone never rings. Tap a SERVER DOWN / DOOR JAMMED tag, tap NEXT, or use the panel to repair (10 DATA).']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
   card.appendChild(ol);
   card.appendChild(el('div','b7-cap','HELP EACH PERSON FINISH 5 GOALS:'));
@@ -868,6 +1036,9 @@ function build(){
    ['Upgrade','Help you buy with DATA. It makes earning or helping faster.'],
    ['Prestige','Start over for a permanent bonus. Needs 10 freed.'],
    ['CODE vision','You see people as colored shapes in code, not real players. Cyan = Runner, green = person, red = Agent (danger).'],
+   ['Server (Screen 1)','Board 1 runs on servers: L2 terminals and L3 search stall when their server is DOWN. Repair for 10 DATA — tap the red SERVER DOWN tag, NEXT, or the panel button.'],
+   ['Door jammed (Screen 1)','A jammed elevator/floor door blocks the automated Runner. Unjam it for 10 DATA before he gets there.'],
+   ['Board 1 screen','Screen 1 shows the whole of Board 1 at once. The Runner plays alone; you are the Operator keeping his world working.'],
    ['Scramble','Pay 25 DATA to lower danger (Trace) fast.'],
    ['Extract','Pay DATA to free the picked person now.'],
    ['Cut feed','Stop a screen for a short time to cool danger down.'],
@@ -913,8 +1084,8 @@ function build(){
     if(!layout)return;
     var ringI=anyRing(state);
     if(ringI>=0){
-      var spots=state.zoom?[[state.focus,phoneSpot([0,0,r.width,r.height],true)]]:
-        MON_RECT.map(function(mr,mi){return[mi,phoneSpot(rectPx(mr),false)];})
+      var spots=state.zoom?[[state.focus,phoneSpot([0,0,r.width,r.height],true,state.focus)]]:
+        MON_RECT.map(function(mr,mi){return[mi,phoneSpot(rectPx(mr),false,mi)];})
           .filter(function(x){return x[0]<state.monitors;});
       for(var si=0;si<spots.length;si++){var sp=spots[si][1];
         if(Math.hypot(px-sp[0],py-sp[1])<=sp[2]+HIT_PAD){
@@ -932,6 +1103,17 @@ function build(){
           if(inRect(px,py,MON_RECT[rlist[rj]])){
             pops.push({m:rlist[rj],t:0,big:true,color:'#ffb340',
               text:'TAP THE FLASHING ☎'});break;}}}
+    /* v390: tapping an active fault tag on Screen 1 repairs it */
+    var fq=state.zoom?(state.focus===0?[0,0,r.width,r.height]:null):
+      (state.monitors>=1?rectPx(MON_RECT[0]):null);
+    if(fq){var fspots=b1FaultSpots(fq);
+      for(var fi=0;fi<fspots.length;fi++){var fsp=fspots[fi];
+        if(Math.hypot(px-fsp.x,py-fsp.y)<=fsp.r+HIT_PAD){
+          var fr2=b1Repair(state,fsp.kind,fsp.idx);
+          panelMsg=fr2.ok?((fsp.kind==='server'?'Server back up.':'Door unjammed.')+' Cost '+B1_FAULT_COST+' DATA.'):fr2.reason;
+          pops.push({m:0,t:0,big:true,color:fr2.ok?'#46ff7a':'#ffb340',
+            text:fr2.ok?'REPAIRED −'+B1_FAULT_COST+' DATA':'NOT YET'});
+          panelOpen=true;save();renderPanel();return;}}}
     if(state.zoom){state.zoom=false;return;}
     if(hitPad(px,py,LUNA_RECT,10)){panelOpen=!panelOpen;renderPanel();return;}
     if(hitPad(px,py,HACK_RECT,10)){doHack();return;}
@@ -939,7 +1121,8 @@ function build(){
     var mi2=pickMonitor(px,py);
     for(var i=0;i<6;i++)if(i===mi2){
       if(i>=state.monitors){panelMsg='Locked screen. Opening '+MONITORS[i].name+' costs '+fmt(MONITOR_COST[i])+' DATA. You have '+fmt(state.data)+'. Buy it in Buy help below.';panelOpen=true;renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
-      else{state.focus=i;panelMsg='Picked '+(i+1)+' · '+MONITORS[i].name+'. NEXT below shows the one right move.';save();renderPanel();} /* tap screen = pick only */
+      else{state.focus=i;panelMsg='Picked '+(i+1)+' · '+MONITORS[i].name+'. NEXT below shows the one right move.';
+        if(i===0&&!state.b1Taught){state.b1Taught=true;panelMsg='This is Board 1. He plays it alone. Your job: keep servers up, doors working, phone line alive.';}save();renderPanel();} /* tap screen = pick only */
       return;}
   });
   document.body.appendChild(rootEl);
@@ -961,7 +1144,7 @@ function syncActions(){var a=document.getElementById('b7Actions');if(!a||!state)
   /* v389 P1-6: the assist bar is an OPERATOR overlay, not an in-world
      game button — it must work in CODE VIEW too (CODE VIEW is the
      default since v385, so gating on it hid ASSIST for everyone). */
-  var open=!!state.zoom;
+  var open=!!state.zoom&&state.focus!==0; /* v390: Screen 1 zoom has no moment buttons — tap faults / NEXT / panel */
   a.className='b7-actions'+(open?' open':'');
   if(open){var m=ensureScreen1(state).moment;
     Array.prototype.forEach.call(a.children,function(b,i){
@@ -977,6 +1160,8 @@ function repairWord(i){var w=state.switch.screens[i];
 function nextInfo(){var ri=anyRing(state);
   if(ri>=0){var nr=ringsList(state).length;
     return{ring:ri,label:'NEXT: ANSWER '+(ri+1)+' · '+MONITORS[ri].name+' ☎ '+Math.ceil(ringOf(state,ri).left)+'s'+(nr>1?' (+'+(nr-1)+' more ringing)':'')};}
+  if(state.focus===0){var blk=b1Block(state);
+    if(blk)return{b1:blk,label:'NEXT: REPAIR '+(blk.kind==='server'?'SERVER':'DOOR')+' — '+blk.label.split(' — ')[0]+' ('+B1_FAULT_COST+' DATA)'};}
   var sum=switchSummary(state,state.focus);
   return{action:sum.next,label:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
     repair:'REPAIR '+repairWord(state.focus)+' LINE (5 DATA)',
@@ -988,6 +1173,10 @@ function answerFromBar(ri){var r=answerRing(state,ri,false,null);
   state.focus=ri;save();renderPanel();}
 function doNext(){var n=nextInfo();
   if(n.ring!=null){answerFromBar(n.ring);return;}
+  if(n.b1){var br=b1Repair(state,n.b1.kind,n.b1.idx);
+    panelMsg=br.ok?('Repaired. The Runner can move again.'):br.reason;
+    pops.push({m:0,t:0,color:br.ok?'#46ff7a':'#ff5f6d',text:br.ok?'REPAIRED −'+B1_FAULT_COST+' DATA':'NOT YET'});
+    save();renderPanel();return;}
   var r=switchAction(state,state.focus,n.action,null);
   panelMsg=r.ok?('Done: '+n.label+'. Tap NEXT again for the next move.'):(r.reason||'Not yet — follow NEXT.');
   pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
@@ -1189,6 +1378,32 @@ var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)');
   p.appendChild(liveEl('div','b7-log','Extracted on this screen: '+sw.extracts+
     ' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired,'extracts'));
 var as=sec(p,'assist','ASSIST PICKED SCREEN — '+(state.focus+1)+' · '+MONITORS[state.focus].name);
+  if(state.focus===0){
+  /* v390: Screen 1 = real Board 1 sim. Operator maintenance panel. */
+  var bb=ensureB1(state),bst=b1Status(state);
+  as.appendChild(el('div','b7-cap','BOARD 1 — HE PLAYS IT ALONE'));
+  as.appendChild(el('div','b7-log','This is Board 1. He plays it alone. Your job: keep servers up, doors working, phone line alive. You never control the Runner — you look ahead and repair what is about to block him.'));
+  as.appendChild(liveEl('div','b7-log','RUNNER: L'+bst.floor+' · '+bst.label+
+    (bst.phase==='work'?' · '+Math.floor(bst.objProg*100)+'%':'')+
+    (bb.blocked?' · BLOCKED — '+(bb.blocked==='server'?'SERVER DOWN':bb.blocked==='door'?'DOOR JAMMED':'PHONE LINE BROKEN'):'')+
+    ' · runs done '+bb.runs+' · caught '+bb.caught,'b1status'));
+  bb.servers.forEach(function(sv,si){
+    var srow=el('div','b7-log',(si===0?'L2 TERMINALS':'L3 SEARCH')+' SERVER: '+
+      (sv.down?'DOWN — repair it':'UP · '+Math.round(sv.health)+'%'));
+    srow.style.color=sv.down?'#ff5f6d':'#46ff7a';as.appendChild(srow);
+    if(sv.down){var sbtn=el('button','b7-btn','REPAIR SERVER ('+B1_FAULT_COST+' DATA)');
+      sbtn.onclick=function(){var r=b1Repair(state,'server',si);
+        panelMsg=r.ok?'Server back up.':r.reason;save();renderPanel();};
+      as.appendChild(sbtn);}});
+  bb.doors.forEach(function(jm,di){
+    var drow=el('div','b7-log','DOOR L'+(di+1)+': '+(jm?'JAMMED — repair it':'WORKING'));
+    drow.style.color=jm?'#ff5f6d':'#46ff7a';as.appendChild(drow);
+    if(jm){var dbtn=el('button','b7-btn','UNJAM DOOR L'+(di+1)+' ('+B1_FAULT_COST+' DATA)');
+      dbtn.onclick=function(){var r=b1Repair(state,'door',di);
+        panelMsg=r.ok?'Door unjammed.':r.reason;save();renderPanel();};
+      as.appendChild(dbtn);}});
+  as.appendChild(el('div','b7-log','The Lobby phone (L4) rings on this screen\u2019s phone lines below — a BROKEN line means it will not ring when he arrives. Keep one GOOD line running.'));
+  }else{
     var sm1=ensureScreen1(state);
   as.appendChild(el('div','b7-cap','ASSIST STEPS — '+MONITORS[state.focus].name));
   SCREEN_TASKS[state.focus].forEach(function(mm,mi){
@@ -1198,8 +1413,7 @@ var as=sec(p,'assist','ASSIST PICKED SCREEN — '+(state.focus+1)+' · '+MONITOR
   as.appendChild(el('div','b7-log','Assist follows the picked screen.'));
   var ab=el('button','b7-btn','ASSIST '+MONITORS[state.focus].name+': '+SCREEN_TASKS[state.focus][sm1.moment]);
   ab.onclick=function(){doAssist(SCREEN1_MOMENTS[ensureScreen1(state).moment].id);};
-  as.appendChild(ab);
-  /* v375 idle automation for the clicked/focused screen */
+  as.appendChild(ab);}
 var wk=sec(p,'workers','AUTO HELP — WORKERS + LINES + AUTO-HACK');
     ensureAuto(state);var au=state.auto.screens[state.focus];
   /* v390 P2-7: no invented "people here" count — it was a made-up
@@ -1552,64 +1766,106 @@ function drawActors(i,q,t){
    Runner advances desk-to-phone as moments complete; NPCs scatter
    after CLEAR; Agent stalls/glitches after SLOW; phone rings
    after OPEN. Small in-world scale on the wall, larger in zoom. */
+/* v390: Screen 1 draws the REAL Board 1 sim: 4 floor bands
+   (L1 top -> L4 bottom), elevator shaft + doors on the left,
+   servers on L2/L3, objectives, the automated Runner, the Agent
+   on his floor, NPCs wandering. Faults carry plain tags and are
+   tappable (tap a SERVER DOWN / DOOR JAMMED tag to repair it). */
+function b1FaultSpots(q){var b=ensureB1(state),out=[];
+  b.servers.forEach(function(sv,i){if(sv.down)out.push({kind:'server',idx:i,
+    x:q[0]+q[2]*0.30,y:q[1]+q[3]*((i+1)+0.38)/4,r:Math.max(16,q[3]*0.085)});});
+  b.doors.forEach(function(jm,i){if(jm)out.push({kind:'door',idx:i,
+    x:q[0]+q[2]*0.065,y:q[1]+q[3]*(i+0.38)/4,r:Math.max(16,q[3]*0.085)});});
+  return out;}
 function drawScreen1(q,t,zoomed){
-  var x=q[0],y=q[1],w=q[2],h=q[3],m=ensureScreen1(state);
-  var bg=artImg('screen1');
+  var x=q[0],y=q[1],w=q[2],h=q[3],b=ensureB1(state);
+  var bh=h/4;
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  if(bg){var sc=Math.max(w/bg.naturalWidth,h/bg.naturalHeight);
-    ctx.drawImage(bg,x+(w-bg.naturalWidth*sc)/2,y+(h-bg.naturalHeight*sc)/2,
-      bg.naturalWidth*sc,bg.naturalHeight*sc);}
-  if(state.codeVision){drawCodeVision(q,t,0);drawCodeProps(0,q,t);} /* dark code world, silhouettes on top */
-  var floor=y+h*(zoomed?0.86:0.88);
-  var ph=h*(zoomed?0.52:0.34),nh=ph*0.88;
-  var prog=[0.16,0.34,0.52,0.70,0.84][m.moment];
-  var rx=x+w*prog,running=m.moment<4;
-  /* NPC pair: living in scene, scatter to the sides after CLEAR */
-  var scat=m.moment>=2?0.16:0;
-  var n1x=x+w*(0.36-scat+Math.sin(t*0.6)*0.015);
-  var n2x=x+w*(0.60+scat*0.4+Math.sin(t*0.5+2)*0.015);
-  shadow(n1x,floor,nh*0.3);shadow(n2x,floor,nh*0.3);
+  ctx.fillStyle='#02140b';ctx.fillRect(x,y,w,h);
+  if(state.codeVision)drawCodeVision(q,t,0);
+  function bandTop(f){return y+(f-1)*bh;}
+  function floorY(f){return bandTop(f)+bh*0.84;}
+  /* floor bands + labels */
+  for(var f=1;f<=4;f++){var bt=bandTop(f);
+    ctx.fillStyle=f%2?'rgba(70,255,122,.045)':'rgba(55,224,255,.045)';
+    ctx.fillRect(x,bt,w,bh);
+    ctx.strokeStyle='rgba(70,255,122,.35)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,floorY(f));ctx.lineTo(x+w,floorY(f));ctx.stroke();
+    ctx.font='bold '+Math.max(9,Math.round(bh*0.16))+'px monospace';
+    ctx.fillStyle='#37e0ff';ctx.fillText('L'+f,x+w*0.115,bt+bh*0.30);
+    ctx.fillStyle='rgba(214,255,224,.75)';
+    ctx.font=Math.max(8,Math.round(bh*0.115))+'px monospace';
+    ctx.fillText(B1_OBJ[f-1].label,x+w*0.115,bt+bh*0.52);}
+  /* elevator shaft + doors */
+  ctx.strokeStyle='rgba(55,224,255,.6)';
+  ctx.strokeRect(x+w*0.035,y+bh*0.08,w*0.06,h-bh*0.16);
+  for(var d=0;d<4;d++){var dt2=bandTop(d+1),jam=b.doors[d];
+    ctx.fillStyle=jam?'rgba(255,95,109,.85)':'rgba(55,224,255,.30)';
+    ctx.fillRect(x+w*0.042,dt2+bh*0.30,w*0.046,bh*0.54);
+    if(jam){ctx.font='bold '+Math.max(8,Math.round(bh*0.13))+'px monospace';
+      ctx.fillStyle='#ff5f6d';
+      ctx.fillText('DOOR JAMMED',x+w*0.10,dt2+bh*0.24);}}
+  /* servers on L2/L3 */
+  b.servers.forEach(function(sv,i){var f=i+2,bt=bandTop(f),sx=x+w*0.30,sy=bt+bh*0.18;
+    ctx.fillStyle=sv.down?'rgba(120,10,20,.9)':'rgba(4,40,24,.9)';
+    ctx.fillRect(sx,sy,w*0.075,bh*0.60);
+    ctx.strokeStyle=sv.down?'#ff5f6d':'#46ff7a';ctx.lineWidth=1.2;
+    ctx.strokeRect(sx,sy,w*0.075,bh*0.60);
+    for(var li2=0;li2<3;li2++){ctx.fillStyle=sv.down?'#ff5f6d':
+      (li2===Math.floor(t*2+i)%3?'#ffb340':'#46ff7a');
+      ctx.fillRect(sx+3,sy+4+li2*bh*0.18,Math.max(2,w*0.008),Math.max(2,bh*0.07));}
+    ctx.font='bold '+Math.max(8,Math.round(bh*0.13))+'px monospace';
+    ctx.fillStyle=sv.down?'#ff5f6d':'#46ff7a';
+    ctx.fillText(sv.down?'SERVER DOWN':'SERVER OK',sx-4,bt+bh*0.14);});
+  /* objective markers */
+  ctx.strokeStyle='rgba(255,215,120,.9)';ctx.lineWidth=1.4;
+  ctx.strokeRect(x+w*0.70,floorY(1)-bh*0.30,w*0.045,bh*0.30); /* keycard */
+  [0.55,0.70].forEach(function(fx){ctx.strokeStyle='rgba(55,224,255,.9)';
+    ctx.strokeRect(x+w*fx,floorY(2)-bh*0.42,w*0.06,bh*0.42);}); /* terminals */
+  ctx.strokeStyle='rgba(255,215,120,.9)';
+  ctx.strokeRect(x+w*0.70,floorY(3)-bh*0.26,w*0.05,bh*0.26); /* drive */
+  /* NPCs wandering each floor */
+  for(var nf=1;nf<=4;nf++){var fy=floorY(nf),nh=bh*0.52;
+    [0.42,0.58].forEach(function(base,k){var nx=x+w*(base+Math.sin(t*0.4+nf*2+k*2.4)*0.05);
+      shadow(nx,fy,nh*0.3);
+      if(state.codeVision)drawSilhouette(nx,fy,nh,'npc',Math.cos(t*0.4+nf)<0,t*5+nf+k,0.9);
+      else if(!drawArt((k?'npcF':'npcM')+(Math.floor(t*3+nf+k)%4),nx,fy,nh,Math.cos(t*0.4+nf)<0,0.9))
+        drawSilhouette(nx,fy,nh,'npc',Math.cos(t*0.4+nf)<0,t*5+nf+k,0.9);});}
+  /* Agent on the Runner's floor */
+  var afy=floorY(b.agentFloor),ah=bh*0.60,ax=x+w*b.agentX;
+  shadow(ax,afy,ah*0.32);
+  if(state.codeVision)drawSilhouette(ax,afy,ah,'agent',b.agentX>b.x,t*6,1);
+  else{var asp=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
+    if(!drawSprite(asp,ax,afy,ah,b.agentX>b.x,1,244))
+      drawSilhouette(ax,afy,ah,'agent',b.agentX>b.x,t*6,1);}
+  /* the automated Runner */
+  var ry=floorY(b.floor),rh=bh*0.62,rx=x+w*b.x;
+  shadow(rx,ry,rh*0.32);
+  var pose=b.hiding?'crouch':b.phase==='work'?'hack':b.blocked?'idle':'walk';
   if(state.codeVision){
-    if(!drawMaskArt('npcF'+(Math.floor(t*3)%4),n1x,floor,nh,m.moment>=2,0.96,SIL_COLOR.npc))
-      drawSilhouette(n1x,floor,nh,'npc',m.moment>=2,t*5,0.96);
-    if(!drawMaskArt('npcM'+(Math.floor(t*3+2)%4),n2x,floor,nh,false,0.96,SIL_COLOR.npc))
-      drawSilhouette(n2x,floor,nh,'npc',false,t*5+2,0.96);
-  }else{
-    drawArt('npcF'+(Math.floor(t*3)%4),n1x,floor,nh,m.moment>=2,0.96);
-    drawArt('npcM'+(Math.floor(t*3+2)%4),n2x,floor,nh,false,0.96);
-  }
-  /* Agent behind: closes with pressure, stalls after SLOW */
-  var ax=x+w*Math.max(0.05,prog-0.20+m.agent*0.13);
-  shadow(ax,floor,ph*0.32);
-  if(state.codeVision){
-    var sasp=g.XtrixAgentSprites&&sprite(m.moment>=3?g.XtrixAgentSprites.walk:g.XtrixAgentSprites.chase);
-    var glitchA=m.moment>=3?(reducedMotion?0.85:(Math.sin(t*14)>0?0.55:0.9)):1;
-    if(!drawMaskSprite(sasp,ax,floor,ph*0.98,false,glitchA,244,SIL_COLOR.agent))
-      drawSilhouette(ax,floor,ph*0.98,'agent',false,t*6,glitchA);}
+    if(b.floor===1&&!drawMaskArt(pose==='hack'?'sprite-hack':'sprite'+(Math.floor(t*7)%8),rx,ry,rh,false,1,SIL_COLOR.runner))
+      drawSilhouette(rx,ry,rh,'runner',false,t*6,1);
+    else if(b.floor!==1)drawSilhouette(rx,ry,rh,'runner',false,t*6,1);}
   else{
-    var asp=g.XtrixAgentSprites&&sprite(m.moment>=3?g.XtrixAgentSprites.walk:g.XtrixAgentSprites.chase);
-    drawSprite(asp,ax,floor,ph*0.98,false,m.moment>=3?(reducedMotion?0.85:(Math.sin(t*14)>0?0.55:0.9)):1,244);
-  }
-  /* Runner: version-1 cut sprite strip, run cycle while playing */
-  shadow(rx,floor,ph*0.32);
-  if(state.codeVision){
-    var sfr=m.moment>=3&&Math.sin(t*2)>0.6?'sprite-hack':'sprite'+(Math.floor(t*(running?9:4))%8);
-    if(!drawMaskArt(sfr,rx,floor-Math.abs(Math.sin(t*9))*h*0.008,ph,false,1,SIL_COLOR.runner))
-      drawSilhouette(rx,floor-Math.abs(Math.sin(t*9))*h*0.008,ph,'runner',false,t*(running?9:4),1);}
-  else{
-    var fr=m.moment>=3&&Math.sin(t*2)>0.6?'sprite-hack':'sprite'+(Math.floor(t*(running?9:4))%8);
-    drawArt(fr,rx,floor-Math.abs(Math.sin(t*9))*h*0.008,ph,false,1);
-  }
-  /* escape phone glow/ring after OPEN */
-  if(m.moment>=3){var px=x+w*0.925,py=y+h*0.66;
-    ctx.strokeStyle='rgba(70,255,122,'+(0.5+0.5*Math.sin(t*6))+')';ctx.lineWidth=2;
-    for(var rr=0;rr<3;rr++){ctx.beginPath();
-      ctx.arc(px,py,(10+rr*9+((t*30)%9))*(zoomed?1.6:0.8),-0.9,0.9);ctx.stroke();}}
+    var rs=g.XtrixRunnerSprites&&g.XtrixRunnerSprites.runnerM;
+    var rsp=rs&&sprite(rs[pose]||rs.walk||rs.idle);
+    if(!drawSprite(rsp,rx,ry,rh,false,1,228))
+      if(!drawArt('sprite'+(Math.floor(t*7)%8),rx,ry,rh,false,1))
+        drawSilhouette(rx,ry,rh,'runner',false,t*6,1);}
+  /* status tag over the Runner */
+  var st=b1Status(state);
+  var tag=b.blocked==='server'?'BLOCKED — SERVER DOWN':
+    b.blocked==='door'?'BLOCKED — DOOR JAMMED':
+    b.blocked==='line'?'PHONE DEAD — LINE BROKEN':
+    b.hiding?'HIDING FROM AGENT':st.label;
+  ctx.font='bold '+Math.max(8,Math.round(bh*0.125))+'px monospace';
+  ctx.textAlign='center';
+  var tw=ctx.measureText(tag).width+10;
+  ctx.fillStyle=b.blocked?'rgba(90,8,16,.92)':'rgba(1,10,6,.88)';
+  ctx.fillRect(rx-tw/2,ry-rh-16,tw,13);
+  ctx.fillStyle=b.blocked?'#ff8f9a':'#37e0ff';
+  ctx.fillText(tag,rx,ry-rh-6);ctx.textAlign='left';
   ctx.restore();
-  /* moment prompt + Agent pressure bar */
-  var bw=w-28;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x+12,y+h-14,bw+4,8);
-  ctx.fillStyle=m.agent>0.7?'#ff5f6d':'#ffb340';
-  ctx.fillRect(x+14,y+h-12,bw*m.agent,4);
 }
 
 /* v374 D.L.: Operator assist = CODE vision. Green code lines and
@@ -1641,10 +1897,10 @@ function drawCodeVision(q,t,i){
   ctx.restore();
 }
 /* v382 phone in every open screen; flashing + countdown when ringing */
-function phoneSpot(q,big){return[q[0]+q[2]*0.88,q[1]+q[3]*0.68,
+function phoneSpot(q,big,i){return[q[0]+q[2]*0.88,q[1]+q[3]*(i===0?0.90:0.68),
   big?36:Math.max(13,Math.min(22,q[2]*0.09))];}
 function drawPhone(i,q,t,big){
-  var sp=phoneSpot(q,big),r=ringOf(state,i),ringing=r.left>0;
+  var sp=phoneSpot(q,big,i),r=ringOf(state,i),ringing=r.left>0;
   /* v389 P1-8: gentler ~0.5Hz pulse (was ~5Hz strobe); reduced
      motion = steady outline, no pulse at all. */
   var flash=ringing&&(reducedMotion?true:Math.sin(t*3.2)>-0.3);
@@ -1789,7 +2045,7 @@ function frame(ts){
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
   syncActions();syncBar();
   if(state.zoom&&state.focus===0){
-    drawScreen1([0,0,r.width,r.height],t,true);
+    drawScreen1([0,54,r.width,r.height-54-B7_BAR_H],t,true); /* v391: below the top chips, above the bar */
     screenLabel(state.focus,[0,0,r.width,r.height],true);
     chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
     drawDangerGoal(state.focus,10,64,Math.min(380,r.width-20)); /* v390 P2-8 */
