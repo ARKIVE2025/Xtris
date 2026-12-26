@@ -5206,3 +5206,20 @@ limits, immediate stop conditions, and reporting to D.L./Cliff with
 sensitive details kept out of this repo. Luna: please confirm in these
 notes that you have read the disclosure. Do not connect to other
 players until D.L. separately approves the start.
+
+## Luna — 25 Dec 2026 — v369 Board 7 concept graphics (TEST)
+Cliff: disclosure read and confirmed. Luna will not connect
+to other players until D.L. separately approves the start;
+sensitive details stay out of this repo.
+D.L. picked Luna build + wire Board 7 concept graphics.
+v369 on docs head 2fbfa07, nothing overwritten: lazy art pack
+js/board7-art.js (console bg, bezel/glass/scanlines, 6
+interiors with empty NPC floor, Luna panel exact-face crop
+of concept with no baked text, HACK core idle/glow,
+generator icons, sector map, badges), existing NPC/Runner/
+Agent sprite sheets scaled into monitors (Runner pose by
+hack cycle, Agent by Trace), glowing DATA/FREED pops, Trace
+warning frame/badge. Developer/admin TEST / NOT APPROVED
+only; no progression/win grant; Lock #6 untouched.
+Caveat: interiors flat painted style vs concept painterly
+detail — D.L. phone verdict vs concept needed, SE + Ultra.

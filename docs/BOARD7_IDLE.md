@@ -43,3 +43,12 @@ The game phone TEXT spot stays locked/reserved (v301). Its future
 purpose is player-to-player communication (D.L., 25 Dec 2026) —
 signed-in only, gamertag identity, block/report/moderation in
 Admin. No chat is built in v368.
+
+## Graphics (v369)
+Concept-target art pack `js/board7-art.js`, lazy-loaded on
+TEST open only, never precached, code-drawn fallback: console
+background, monitor bezel/glass/scanlines, six interiors
+(Office/Hotel/Vault/Roof/Grid/Modal, empty NPC floor band),
+Luna Operator panel, HACK core idle/glow, generator icons,
+sector map, WRITE ACCESS/offline/warning badges. No baked
+text/numbers. NPCs use existing sprite sheets scaled down.

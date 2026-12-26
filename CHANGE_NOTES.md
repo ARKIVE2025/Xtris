@@ -5751,3 +5751,31 @@ limits, stop conditions, and reporting are defined in the disclosure.
 Docs only; no code/version change. Creating the disclosure does not
 authorize connecting Luna to other players — D.L. must separately
 approve the start.
+
+## v369 Board 7 concept graphics — TEST (Luna, 25 Dec 2026)
+D.L. picked Luna build + wire graphics to the concept target.
+On docs head 2fbfa07 (v368 + Luna player-testing disclosure,
+Cliff chain preserved), nothing overwritten. New lazy art pack
+js/board7-art.js (~340KB, loaded only when Board 7 TEST opens,
+never precached; code-drawn fallback if it fails): operator
+console background (code rain/circuits, empty monitor area),
+monitor bezel/glass/scanlines, 6 painted sandbox interiors
+Office/Hotel/Vault/Roof/Grid/Modal with empty NPC floor band +
+escape phone, Luna Operator panel (tight crop of approved
+concept, exact face/headset, no baked text), HACK core
+idle/glow, generator icons Phone/Terminals/Runners/Chair/
+Modal, sector map nodes, WRITE ACCESS/offline/warning badges.
+No baked text/numbers anywhere; all labels from game logic.
+NPCs now existing sprite sheets scaled into monitors: cast
+civilians idle/walk, Runner walk/search/hack/crouch by cycle,
+Agent walk/chase by Trace; DATA/FREED pops glow where earned,
+Trace>70 warning badge + pulsing frame, static/reboot kept.
+Side panel: Luna panel + live status line, HACK core button,
+icon generator rows, sector map, prestige badge. Still
+developer/admin TEST / NOT APPROVED only; no guest entry, no
+progression/win/developer grant; Lock #6 untouched; phone
+TEXT still locked for future player-to-player comms.
+Caveat: interiors are flat painted vector style, not the
+concept's painterly detail; proof composite (no headless
+Chrome). Version v369 only in js/version.js; board7 queries
+v369. Phone pending Board 7 graphics vs concept, SE + Ultra.
