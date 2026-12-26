@@ -5,6 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v398 phone verdict: Board 7 Screen 2 Hotel sim — she
+  runs/patches alone, faults (cables/door/camera-drone) repair
+  for 10 DATA, F4 phone rings only on matched floors + running
+  line, answer FREED, CODE VIEW silhouettes, zoom camera
+  (work done, removed from unfinished)
 - [ ] v395 phone verdict: real bell ringing on Board 1 Lobby
   phone (closing in), Board 3 patched phone, Board 4/5 phones,
   Board 7 ringing monitor; stops on answer/leave/pause;

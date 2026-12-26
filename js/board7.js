@@ -32,6 +32,9 @@
    the DANGER/GOAL bars; a phone never starts ringing on a
    FUZZY/static screen — it waits until the screen is live);
    v395 real phone ringing (shared bell engine, Settings PHONE RING mute);
+   v398 Hotel board inside Board 7, same method as Board 1
+   in Screen 1: Screen 2 = Board 3 automated Runner sim (4 floors,
+   patch calls, cable/door/detector faults, final phone on lines);
    v379 phone-line switchboard on the SHIP:
    physical board, not digital, not PG world — find lines, test,
    repair, keep running, guide to ringing phone, extract.
@@ -310,6 +313,249 @@ function b1Tick(s,dt,ev){
       b.blocked='line';}
   b1DriveNpc(s);}
 
+/* v398 D.L.: "How Luna build board one inside board 7 - do
+   the same for the Hotel board." Screen 2 IS Board 3 (the Hotel /
+   Switchboard), same method as Screen 1 = Board 1 (v391-v394):
+   an AUTOMATED Runner plays the real board alone — 4 floors, run
+   to the maintenance door, patch that floor's calls to the right
+   jacks (F1 6, F2 8, F3 10, F4 8 — js/board3.js FLOORS need),
+   run to the end phone; patched lines persist floor to floor and
+   the phone only RINGS once every floor matches (floor 4), on
+   this screen's existing switchboard lines. The player is the
+   Operator looking ahead, never controlling the Runner: keep the
+   PATCH CABLES working (a DOWN exchange stalls patching), keep
+   MAINTENANCE DOORS unjammed (a jam blocks the door), reset a
+   locked CAMERA (floors 1-3) / DRONE (roof, floor 4 — Board 3
+   has drones up there, no cameras) before danger climbs, and
+   keep a phone LINE running or the final phone never rings.
+   Two Agents hunt her like the real Hotel (agentCount 2); she
+   hides in a floor grate when one closes in; a catch resets the
+   floor (patched floors stay connected, like the real board).
+   Seen = earned: her run progress IS Screen 2's person progress
+   (npc[1] is driven by the sim). Layout numbers (world 3900,
+   doorX, phoneX, grates, terminals, cameras/drones, NPC slots)
+   are the real B3_LAYOUTS from js/board3.js; camera section and
+   proportions match Screen 1 (960-unit viewport, ground 374/420,
+   cast 114/420 — shared runner-engine proportions). */
+var B3_WORLD=3900,B3_FAULT_COST=10;
+var B3_FLOORS=[
+ {short:'LOBBY EXCHANGE',name:'FLOOR 1 — HOTEL LOBBY EXCHANGE',need:6,
+  doorX:2350,phoneX:3780,grates:[650,1350,2000,2750,3400],
+  terms:[900,1700,3050],cams:[1050,1800,3100],drones:[],
+  slots:[420,780,1130,1490,1840,2200,2550,2910,3260,3620],
+  dests:['CONCIERGE','SECURITY','ELEVATOR','OPERATOR','VALET','ROOF'],
+  theme:{wall:'#0d1a10',wall2:'#1a2c1c',floor:'#0a2e1c',accent:'#ffb340',win:'lobby'}},
+ {short:'GUEST FLOORS',name:'FLOOR 2 — GUEST FLOORS EXCHANGE',need:8,
+  doorX:2150,phoneX:3800,grates:[600,1250,1850,2550,3250],
+  terms:[900,1600,2900],cams:[1050,2350,3450],drones:[],
+  slots:[450,800,1170,1510,1880,2220,2590,2930,3300,3650],
+  dests:['SUITE 201','SUITE 204','HOUSEKEEPING','ROOM SERVICE','SPA','BALLROOM','KITCHEN','LAUNDRY'],
+  theme:{wall:'#171208',wall2:'#241a0e',floor:'#2a1d10',accent:'#ffb340',win:'doors'}},
+ {short:'PENTHOUSE',name:'FLOOR 3 — PENTHOUSE EXCHANGE',need:10,
+  doorX:2500,phoneX:3820,grates:[700,1400,2050,2900,3500],
+  terms:[1000,1750,3200],cams:[1200,2250,3300],drones:[],
+  slots:[440,780,1150,1490,1860,2200,2570,2910,3280,3620],
+  dests:['PENTHOUSE','MANAGER','FIRE STN','RADIO','BAKERY','BANK','DOCK 7','HOSPITAL','AIRPORT','POLICE HQ'],
+  theme:{wall:'#120e1c',wall2:'#1d1630',floor:'#1a1428',accent:'#c792ff',win:'skyline'}},
+ {short:'ROOF EXCHANGE',name:'FLOOR 4 — ROOF EXCHANGE',need:8,
+  doorX:2250,phoneX:3790,grates:[600,1300,1950,2700,3400],
+  terms:[950,1650,3050],cams:[],drones:[1100,2150,3200],
+  slots:[460,810,1160,1520,1870,2230,2580,2940,3290,3630],
+  dests:['HELIPAD','ANTENNA','WATER TOWER','SKY BAR','OBSERVATORY','SIGNAL','BEACON','OPERATOR'],
+  theme:{wall:'#060d16',wall2:'#0c1622',floor:'#101820',accent:'#8fd0ff',win:'roof'}}];
+function b3DetectorWord(floor){return floor===4?'DRONE':'CAMERA';}
+function b3CamX(b,LV){LV=LV||B3_FLOORS[b.floor-1];
+  var focus=b.x*B3_WORLD,cam=focus-B1_VW/2,max=Math.max(0,B3_WORLD-B1_VW);
+  return Math.max(0,Math.min(max,cam));}
+function b3View(s){var b=ensureB3(s),LV=B3_FLOORS[b.floor-1];
+  return{floor:b.floor,short:LV.short,name:LV.name,level:LV,
+    groundFrac:B1_GROUND,runnerFrac:B1_RUNNER_H,camX:b3CamX(b,LV),viewW:B1_VW};}
+function freshB3(){return{floor:1,x:120/B3_WORLD,phase:'goDoor',patchIdx:0,objProg:0,
+  patched:[false,false,false,false],floorFlash:0,
+  agentX:[0.85,0.12],agentFloor:1,hiding:false,hideT:0,hideCd:0,
+  cable:{health:100,down:false},doors:[false,false,false,false],
+  detector:false,blocked:'',caught:0,runs:0,faultRate:1};}
+function ensureB3(s){if(!s.b3||typeof s.b3!=='object')s.b3=freshB3();
+  var b=s.b3;
+  b.floor=Math.max(1,Math.min(4,Math.round(b.floor)||1));
+  b.x=isFinite(b.x)?Math.max(0,Math.min(1,b.x)):120/B3_WORLD;
+  if(['goDoor','patch','goPhone','waitPhone'].indexOf(b.phase)<0)b.phase='goDoor';
+  b.patchIdx=Math.max(0,Math.min(9,Math.round(b.patchIdx)||0));
+  b.objProg=isFinite(b.objProg)?Math.max(0,Math.min(1,b.objProg)):0;
+  if(!Array.isArray(b.patched))b.patched=[false,false,false,false];
+  for(var p=0;p<4;p++)b.patched[p]=!!b.patched[p];
+  if(!isFinite(b.floorFlash)||b.floorFlash<0)b.floorFlash=0;
+  if(!Array.isArray(b.agentX))b.agentX=[0.85,0.12];
+  for(var a=0;a<2;a++)b.agentX[a]=isFinite(b.agentX[a])?
+    Math.max(0,Math.min(1,b.agentX[a])):(a?0.12:0.85);
+  b.agentFloor=Math.max(1,Math.min(4,Math.round(b.agentFloor)||1));
+  b.hiding=!!b.hiding;
+  ['hideT','hideCd'].forEach(function(k){if(!isFinite(b[k])||b[k]<0)b[k]=0;});
+  if(!b.cable||typeof b.cable!=='object')b.cable={health:100,down:false};
+  b.cable.health=isFinite(b.cable.health)?Math.max(0,Math.min(100,b.cable.health)):100;
+  b.cable.down=!!b.cable.down||b.cable.health<=0;
+  if(!Array.isArray(b.doors))b.doors=[false,false,false,false];
+  for(var d=0;d<4;d++)b.doors[d]=!!b.doors[d];
+  b.detector=!!b.detector;
+  if(typeof b.blocked!=='string')b.blocked='';
+  ['caught','runs'].forEach(function(k){if(!isFinite(b[k])||b[k]<0)b[k]=0;});
+  b.faultRate=isFinite(b.faultRate)?Math.max(0,Math.min(1,b.faultRate)):1;
+  return b;}
+function b3ResetRun(s){var b=ensureB3(s);var keep={caught:b.caught,
+    runs:b.runs,faultRate:b.faultRate};
+  s.b3=freshB3();Object.keys(keep).forEach(function(k){s.b3[k]=keep[k];});return s.b3;}
+/* Faults list for panel/taps: [{kind:'cable'|'door'|'detector',idx,label,floor}] */
+function b3Faults(s){var b=ensureB3(s),out=[];
+  if(b.cable.down)out.push({kind:'cable',idx:0,
+    label:'PATCH CABLES DOWN',floor:b.floor});
+  b.doors.forEach(function(jm,i){if(jm)out.push({kind:'door',idx:i,
+    label:'MAINTENANCE DOOR JAMMED ON F'+(i+1),floor:i+1});});
+  if(b.detector)out.push({kind:'detector',idx:0,
+    label:b3DetectorWord(b.floor)+' LOCKED ON HER',floor:b.floor});
+  return out;}
+/* The fault blocking her NEXT objective (or her right now). */
+function b3Block(s){var b=ensureB3(s);
+  if(b.blocked==='cable')return{kind:'cable',idx:0,
+    label:'PATCH CABLES DOWN — patching stalled'};
+  if(b.blocked==='door')return{kind:'door',idx:b.floor-1,
+    label:'MAINTENANCE DOOR JAMMED ON F'+b.floor+' — she is blocked'};
+  if(b.blocked==='detector')return{kind:'detector',idx:0,
+    label:b3DetectorWord(b.floor)+' LOCKED ON HER — reset it'};
+  if(b.phase!=='waitPhone'&&b.detector)return{kind:'detector',idx:0,
+    label:b3DetectorWord(b.floor)+' LOCKED ON HER — danger climbing'};
+  if(!b.patched[b.floor-1]&&b.cable.down&&(b.phase==='patch'||b.phase==='goDoor'))
+    return{kind:'cable',idx:0,label:'PATCH CABLES DOWN — she will stall at the panel'};
+  if(!b.patched[b.floor-1]&&b.doors[b.floor-1]&&b.phase==='goDoor')
+    return{kind:'door',idx:b.floor-1,
+      label:'MAINTENANCE DOOR JAMMED ON F'+b.floor+' — she will be blocked'};
+  return null;}
+function b3Repair(s,kind,idx){
+  var b=ensureB3(s);
+  var isFault=kind==='cable'?b.cable.down:
+    kind==='detector'?b.detector:b.doors[idx];
+  if(!isFault)return{ok:false,reason:'That is working fine — nothing to repair.'};
+  if(s.data<B3_FAULT_COST)return{ok:false,reason:'Repair costs '+B3_FAULT_COST+' DATA. Tap HACK to earn DATA.'};
+  s.data-=B3_FAULT_COST;
+  if(kind==='cable'){b.cable.health=100;b.cable.down=false;
+    log(s,'HOTEL: patch cables repaired — exchange back up.');}
+  else if(kind==='detector'){b.detector=false;
+    log(s,'HOTEL: '+b3DetectorWord(b.floor).toLowerCase()+' reset — lock cleared.');}
+  else{b.doors[idx]=false;log(s,'HOTEL: maintenance door on F'+(idx+1)+' unjammed.');}
+  if(b.blocked===kind)b.blocked='';
+  return{ok:true,kind:kind,idx:idx,cost:B3_FAULT_COST};}
+function b3Status(s){var b=ensureB3(s),LV=B3_FLOORS[b.floor-1];
+  return{floor:b.floor,phase:b.phase,blocked:b.blocked,
+    patchIdx:b.patchIdx,need:LV.need,
+    label:b.phase==='waitPhone'?'AT THE ESCAPE PHONE':
+      b.phase==='patch'?'PATCHING CALLS '+(b.patchIdx+1)+'/'+LV.need:
+      b.phase==='goPhone'?'LINES CONNECTED — TO THE PHONE':
+      'TO THE MAINTENANCE DOOR',objProg:b.objProg};}
+/* Drive npc[1] from the sim so panel % == what is seen. */
+function b3DriveNpc(s){var b=ensureB3(s);ensureNpc(s);var n=s.npc[1];
+  if(b.phase==='waitPhone'){n.goal=4;n.prog=0.99;return;}
+  var LV=B3_FLOORS[b.floor-1],stage=b.floor-1;
+  var within=b.phase==='goDoor'?0.25:
+    b.phase==='patch'?0.25+0.45*((b.patchIdx+b.objProg)/LV.need):0.85;
+  var p=Math.min(0.999,(stage+within)/4),g=Math.min(4,Math.floor(p*5));
+  n.goal=g;n.prog=Math.max(0,Math.min(0.99,p*5-g));}
+/* One sim tick for Screen 2. Faults degrade with time (faultRate
+   scales random breaks; wear is slow). Runner: go to the
+   maintenance door, patch the floor's calls one by one, run to
+   the end phone, next floor; floor 4 phone rings on a running
+   line. Two Agents hunt on her floor; she hides in a grate when
+   one closes in (progress pauses), or is caught -> floor resets,
+   patched floors stay connected. A locked camera/drone pins her
+   in hiding and danger climbs until the Operator resets it. */
+function b3Tick(s,dt,ev){
+  var b=ensureB3(s);ensureSwitch(s);
+  var LV=B3_FLOORS[b.floor-1];
+  /* faults wear + random breaks */
+  if(!b.cable.down){b.cable.health=Math.max(0,b.cable.health-dt*0.30*b.faultRate);
+    if(b.cable.health<=0||Math.random()<dt*0.002*b.faultRate){
+      b.cable.health=0;b.cable.down=true;
+      log(s,'HOTEL: PATCH CABLES DOWN — patching stalls. Repair it (tap it, NEXT, or panel).');}}
+  for(var di=0;di<4;di++)if(!b.doors[di]&&Math.random()<dt*0.0022*b.faultRate){
+    b.doors[di]=true;
+    log(s,'HOTEL: MAINTENANCE DOOR JAMMED ON F'+(di+1)+' — repair it before she gets there.');}
+  if(!b.detector&&b.phase!=='waitPhone'&&Math.random()<dt*0.002*b.faultRate){
+    b.detector=true;
+    log(s,'HOTEL: '+b3DetectorWord(b.floor)+' LOCKED ON HER — reset it (tap it, NEXT, or panel) or danger climbs.');}
+  if(b.floorFlash>0)b.floorFlash=Math.max(0,b.floorFlash-dt);
+  b.blocked='';
+  if(b.hideCd>0)b.hideCd-=dt;
+  if(b.detector&&b.phase!=='waitPhone'){
+    /* pinned in a grate while the detector holds her; danger climbs */
+    b.blocked='detector';b.hiding=true;
+    s.trace[1]=Math.min(100,s.trace[1]+dt*2.2*(1-energyFx(s).traceSlow/100));
+    b.agentX=b.agentX.map(function(ax){return Math.max(0,Math.min(1,
+      ax+(ax<b.x?-1:1)*dt*0.12));});
+    b3DriveNpc(s);return;}
+  if(b.hiding){b.hideT-=dt;
+    b.agentX=b.agentX.map(function(ax){return Math.max(0,Math.min(1,
+      ax+(ax<b.x?-1:1)*dt*0.12));}); /* Agents pass the grate */
+    if(b.hideT<=0){b.hiding=false;
+      b.agentX=b.agentX.map(function(ax){
+        return Math.abs(ax-b.x)<0.3?(b.x<0.5?Math.min(1,b.x+0.38):
+          Math.max(0,b.x-0.38)):ax;});}
+    b3DriveNpc(s);return;}
+  /* two Agents hunt on her floor (real Hotel agentCount 2) */
+  if(b.agentFloor!==b.floor){b.agentFloor=b.floor;
+    b.agentX=[b.x<0.5?0.92:0.08,b.x<0.5?0.08:0.92];}
+  if(b.phase!=='waitPhone'){
+    var aSpd=0.026*(1+s.trace[1]/250)*(1-energyFx(s).traceSlow/200);
+    var nearest=1;
+    b.agentX=b.agentX.map(function(ax,ai){
+      var d=Math.abs(ax-b.x);nearest=Math.min(nearest,d);
+      return ax+(ax<b.x?1:-1)*Math.min(d,aSpd*(ai?0.75:1)*dt);});
+    nearest=Math.min(Math.abs(b.agentX[0]-b.x),Math.abs(b.agentX[1]-b.x));
+    if(nearest<0.13&&b.hideCd<=0){b.hiding=true;b.hideT=2;b.hideCd=6;
+      log(s,'HOTEL: Agent close — Runner hiding in a grate.');b3DriveNpc(s);return;}
+    if(nearest<0.045){ /* caught: floor resets, patched floors stay */
+      b.caught++;s.trace[1]=40;s.staticS[1]=8;s.cycle[1]=0;
+      b.x=120/B3_WORLD;b.patchIdx=0;b.objProg=0;b.hiding=false;b.detector=false;
+      b.phase=b.patched[b.floor-1]?'goPhone':'goDoor';
+      b.agentX=[0.85,0.12];
+      log(s,'HOTEL: Agent caught her — feed static, rebooting. Floor restarts, patched lines stay connected.');
+      if(ev)ev.push({type:'caught',monitor:1});
+      b3DriveNpc(s);return;}
+    if(nearest<0.09){ /* hide recharging: she runs from the Agent */
+      var nearAx=Math.abs(b.agentX[0]-b.x)<Math.abs(b.agentX[1]-b.x)?
+        b.agentX[0]:b.agentX[1];
+      b.x=Math.max(0,Math.min(1,b.x+(b.x<nearAx?-1:1)*0.11*dt));
+      b3DriveNpc(s);return;}}
+  function moveTo(tx,spd){var d=tx-b.x;
+    if(Math.abs(d)<=spd*dt){b.x=tx;return true;}
+    b.x+=Math.sign(d)*spd*dt;return false;}
+  var SPD=0.14;
+  if(b.phase==='goDoor'){
+    if(moveTo(LV.doorX/B3_WORLD,SPD)){
+      if(b.doors[b.floor-1])b.blocked='door';
+      else if(b.patched[b.floor-1])b.phase='goPhone';
+      else{b.phase='patch';b.patchIdx=0;b.objProg=0;}}}
+  else if(b.phase==='patch'){
+    if(b.cable.down)b.blocked='cable';
+    else{b.objProg+=dt/1.2; /* one call patched per ~1.2s */
+      if(b.objProg>=1){b.objProg=0;b.patchIdx++;
+        if(b.patchIdx>=LV.need){b.patched[b.floor-1]=true;b.phase='goPhone';
+          log(s,'HOTEL: F'+b.floor+' lines connected — '+
+            (b.floor<4?'to the phone, then F'+(b.floor+1)+'.':
+             'every floor matches. The escape phone can ring.'));}
+        else log(s,'HOTEL: call patched '+b.patchIdx+'/'+LV.need+
+          ' — next: '+LV.dests[b.patchIdx]+'.');}}}
+  else if(b.phase==='goPhone'){
+    if(moveTo(LV.phoneX/B3_WORLD,SPD)){
+      if(b.floor<4){b.floor++;b.x=120/B3_WORLD;b.patchIdx=0;b.objProg=0;
+        b.phase=b.patched[b.floor-1]?'goPhone':'goDoor';
+        b.agentFloor=b.floor;b.floorFlash=2.5;
+        log(s,'HOTEL: Runner reached F'+b.floor+' — '+
+          B3_FLOORS[b.floor-1].short+'.');}
+      else b.phase='waitPhone';}}
+  else if(b.phase==='waitPhone'){ /* final phone: ring needs a running line */
+    ensureNpc(s);s.npc[1].goal=4;s.npc[1].prog=0.99;
+    if(!s.switch.screens[1].lines.some(function(L){return L.state==='running';}))
+      b.blocked='line';}
+  b3DriveNpc(s);}
+
 /* v375 D.L.: click a screen = idle automation for that screen. The
    Operator manages MANY people per screen, guiding players through
    that level multiplied by many users, so the work must automate:
@@ -507,6 +753,7 @@ function startRing(s,i,ev){var r=ringOf(s,i);if(r.left>0)return false;
   if(ev)ev.push({type:'ring',monitor:i});return true;}
 function freePerson(s,i){ensureNpc(s);var n=s.npc[i],beforePg=pgEnergy(s);
   if(i===0){var bb=ensureB1(s);bb.runs++;b1ResetRun(s);} /* answered at the Lobby phone: Board 1 run complete, next Runner starts */
+  if(i===1){var bh=ensureB3(s);bh.runs++;b3ResetRun(s);} /* answered at the Hotel escape phone: Board 3 run complete, next Runner starts */
   n.goal=0;n.prog=0;n.done++;s.freed++;s.totalFreed++;energyNote(s,beforePg);
   if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
     log(s,'555 FREED — test win state only. No developer grant (not approved).');}}
@@ -652,7 +899,7 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,codeViewV385:true,uiSimple:true,screen1:freshScreen1(),b1:freshB1(),b1Taught:false,
+  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,codeViewV385:true,uiSimple:true,screen1:freshScreen1(),b1:freshB1(),b1Taught:false,b3:freshB3(),b3Taught:false,
   auto:freshAutomation(),switch:freshSwitch(),autoScrambleV389:true};}
 function mult(s){return (1+s.writeAccess*0.25)*(1+energyFx(s).dataBonus/100);}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
@@ -677,6 +924,12 @@ function advanceNpc(s,i,amount,ev){
       if(bo.server>=0&&bb.servers[bo.server].down)return; /* server down: even outside help cannot push a dead terminal */
       bb.objProg=Math.min(1,bb.objProg+amount*0.5);}
     else if(bb.phase==='goObj')bb.objProg=Math.min(1,bb.objProg+amount*0.25);
+    return;}
+  if(i===1&&!s._offline){/* v398: Screen 2 progress is the Hotel sim — outside help feeds her current patch, never skips the run */
+    var hb=ensureB3(s);
+    if(s.npc[1].goal>=4){s.npc[1].prog=0.99;return;} /* already at the phone: stay ready (ring rules handle the rest) */
+    if(hb.phase==='patch'){if(hb.cable.down)return; /* cables down: even outside help cannot patch a dead exchange */
+      hb.objProg=Math.min(1,hb.objProg+amount*0.5);}
     return;}
   if(n.goal>=4&&ringOf(s,i).left>0){n.prog=Math.min(n.prog,0.99);return;}
   n.prog+=amount;
@@ -733,6 +986,7 @@ function tick(s,dt){
     if(s.cycle[i]>=1){s.cycle[i]-=1;var amt=Math.max(1,Math.round((2+dps(s)*0.5)*mult(s)));
       gain(s,amt);ev.push({type:'data',monitor:i,amount:amt});}
     if(i===0)b1Tick(s,dt,ev); /* v390: real Board 1 sim drives Screen 1 */
+    else if(i===1)b3Tick(s,dt,ev); /* v398: real Hotel sim drives Screen 2 */
     else advanceNpc(s,i,dt*npcRate(s,i),ev);
     if(i===0&&false){var sm=ensureScreen1(s);
       if(sm.moment>=3)sm.agent=Math.max(0,sm.agent-dt*0.05);
@@ -789,6 +1043,7 @@ function emergency(s,kind){var i=s.focus;
   if(kind==='cut'){s.staticS[i]=10;s.trace[i]=0;log(s,MONITORS[i].name+': feed cut. The System loses the trail.');return true;}
   if(kind==='extract'){var c=100+s.totalFreed*10;if(s.data<c)return false;s.data-=c;
     ensureNpc(s);var bpg=pgEnergy(s);s.goalCounts[4]++;s.npc[i].done++;s.npc[i].goal=0;s.npc[i].prog=0;
+    if(i===0){ensureB1(s).runs++;b1ResetRun(s);}if(i===1){ensureB3(s).runs++;b3ResetRun(s);}
     s.freed++;s.totalFreed++;energyNote(s,bpg);s.trace[i]=Math.min(100,s.trace[i]+20);
     if(s.totalFreed>=WIN_FREED)s.win555=true;
     log(s,MONITORS[i].name+': emergency extract. FREED '+s.totalFreed+'/'+WIN_FREED);return true;}
@@ -797,7 +1052,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,codeViewV385:true,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch,autoScrambleV389:true,b1Taught:s.b1Taught};
+    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,codeViewV385:true,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch,autoScrambleV389:true,b1Taught:s.b1Taught,b3Taught:s.b3Taught};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -847,7 +1102,8 @@ function sanitize(raw){
   s.seenHowTo=!!raw.seenHowTo;s.guideDone=!!raw.guideDone;s.ringTaught=!!raw.ringTaught;
   s.uiSimple=true; /* v385 D.L.: CODE VIEW on by default. Saves from before v385 (incl. v384 clear-room default) migrate ON once; after that the player's own toggle choice is respected. */
   s.codeViewV385=true;s.codeVision=raw.codeViewV385===true?raw.codeVision===true:true;
-  s.b1Taught=!!raw.b1Taught;
+  s.b1Taught=!!raw.b1Taught;s.b3Taught=!!raw.b3Taught;
+  if(raw.b3&&typeof raw.b3==='object'){s.b3=raw.b3;ensureB3(s);} /* pre-v398 saves get a fresh Hotel sim — no corrupt state */
   if(raw.b1&&typeof raw.b1==='object'){s.b1=raw.b1;ensureB1(s);} /* pre-v390 saves get a fresh sim — no corrupt state */
   if(raw.screen1&&typeof raw.screen1==='object'){s.screen1=freshScreen1();
     s.screen1.moment=Math.max(0,Math.min(4,Math.round(raw.screen1.moment)||0));
@@ -871,6 +1127,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   emergency:emergency,prestige:prestige,prestigeGain:prestigeGain,
   offline:offline,hiddenGain:hiddenGain,sanitize:sanitize,advanceNpc:advanceNpc,npcRate:npcRate,
   screen1Assist:screen1Assist,ensureScreen1:ensureScreen1,SCREEN1_MOMENTS:SCREEN1_MOMENTS,
+  ensureB3:ensureB3,b3Tick:b3Tick,b3Repair:b3Repair,b3Block:b3Block,b3Faults:b3Faults,b3Status:b3Status,B3_FLOORS:B3_FLOORS,B3_FAULT_COST:B3_FAULT_COST,freshB3:freshB3,b3View:b3View,b3CamX:b3CamX,B3_WORLD:B3_WORLD,b3DetectorWord:b3DetectorWord,
   ensureB1:ensureB1,b1Tick:b1Tick,b1Repair:b1Repair,b1Block:b1Block,b1Faults:b1Faults,b1Status:b1Status,B1_OBJ:B1_OBJ,B1_FAULT_COST:B1_FAULT_COST,freshB1:freshB1,B1_LEVELS:B1_LEVELS,b1View:b1View,b1CamX:b1CamX,B1_VW:B1_VW,b1ObjX:b1ObjX,fmt:fmt,fmtExact:fmtExact,monitorPrice:monitorPrice,
   SCREEN_TASKS:SCREEN_TASKS,PRIORITIES:PRIORITIES,ensureAuto:ensureAuto,
   automationTick:automationTick,assignWorker:assignWorker,cyclePriority:cyclePriority,
@@ -1061,6 +1318,7 @@ function build(){
    'AUTO HELP (workers + line steps + auto-HACK) runs on ONE 60-second timer per screen, then it STOPS. CHECK the lines and RENEW it by hand.',
    'When a phone rings you have the full ring time (12s; 20s the first time). Automation answers only in the last 3s if you have not — answer faster yourself for bonus DATA.',
    'Tap Luna (top right) for the switchboard, help, and goals. Tap (i) any time a word is not clear.',
+   'SCREEN 2 IS THE HOTEL: an automated Runner plays it alone — patch calls floor by floor (6, 8, 10, 8), then the escape phone. You watch ONE floor at a time — the view follows her. Look ahead: keep PATCH CABLES working, MAINTENANCE DOORS unjammed, and reset a locked CAMERA (drone on the roof), or she stalls, gets blocked, or gets pinned. The phone only rings when every floor is patched AND a line is running. Tap a fault tag, tap NEXT, or use the panel to repair (10 DATA).',
    'SCREEN 1 IS BOARD 1: an automated Runner plays it alone — search (L1), hack (L2), search (L3), escape phone (L4). You watch ONE floor at a time — the view follows him floor to floor, drawn like the real Board 1 level and fitted to this window. Look ahead: keep SERVERS up, DOORS working, and a phone LINE running, or he stalls, gets blocked, or the phone never rings. Tap a SERVER DOWN / DOOR JAMMED tag, tap NEXT, or use the panel to repair (10 DATA).']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
   card.appendChild(ol);
@@ -1106,6 +1364,10 @@ function build(){
    ['Server (Screen 1)','Board 1 runs on servers: L2 terminals and L3 search stall when their server is DOWN. Repair for 10 DATA — tap the red SERVER DOWN tag, NEXT, or the panel button.'],
    ['Door jammed (Screen 1)','A jammed elevator/floor door blocks the automated Runner. Unjam it for 10 DATA before he gets there.'],
    ['Board 1 screen','Screen 1 shows Board 1 ONE floor at a time — the real level design (office, security, servers, lobby) fitted exactly into the window. The view follows the Runner floor to floor. He plays alone; you are the Operator keeping his world working. Faults on other floors show as a red L-number badge — tap it, NEXT, or the panel to repair.'],
+   ['Hotel screen','Screen 2 shows the Hotel ONE floor at a time — lobby, guest floors, penthouse, roof. She plays alone; you are the Operator keeping her world working. Faults on other floors show as a red F-number badge — tap it, NEXT, or the panel to repair.'],
+   ['Patch cables (Screen 2)','She patches each floor\u2019s calls at the maintenance door. If the cables go DOWN, patching stalls. Repair for 10 DATA — tap the red PATCH CABLES DOWN tag, NEXT, or the panel button.'],
+   ['Maintenance door (Screen 2)','The door to the switchboard on each floor. Jammed = she cannot get in to patch. Unjam it for 10 DATA.'],
+   ['Camera / drone lock (Screen 2)','A camera (floors 1-3) or roof drone locks onto her: she hides in a grate and danger climbs. Reset it for 10 DATA — tap the red LOCKED tag, NEXT, or the panel button.'],
    ['Scramble','Pay 25 DATA to lower danger (Trace) fast.'],
    ['Extract','Pay DATA to free the picked person now.'],
    ['Cut feed','Stop a screen for a short time to cool danger down.'],
@@ -1176,17 +1438,26 @@ function build(){
           if(inRect(px,py,MON_RECT[rlist[rj]])){
             pops.push({m:rlist[rj],t:0,big:true,color:'#ffb340',
               text:'TAP THE FLASHING ☎'});break;}}}
-    /* v390: tapping an active fault tag on Screen 1 repairs it */
-    var fq=state.zoom?(state.focus===0?[0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H]:null):
-      (state.monitors>=1?rectPx(MON_RECT[0]):null);
-    if(fq&&!state.codeVision){var fspots=b1FaultSpots(fq);
-      for(var fi=0;fi<fspots.length;fi++){var fsp=fspots[fi];
-        if(Math.hypot(px-fsp.x,py-fsp.y)<=fsp.r+HIT_PAD){
-          var fr2=b1Repair(state,fsp.kind,fsp.idx);
-          panelMsg=fr2.ok?((fsp.kind==='server'?'Server back up.':'Door unjammed.')+' Cost '+B1_FAULT_COST+' DATA.'):fr2.reason;
-          pops.push({m:0,t:0,big:true,color:fr2.ok?'#46ff7a':'#ffb340',
-            text:fr2.ok?'REPAIRED −'+B1_FAULT_COST+' DATA':'NOT YET'});
-          panelOpen=true;save();renderPanel();return;}}}
+    /* v390/v397: tapping an active fault tag on Screen 1/2 repairs it */
+    var faultScreens=state.zoom?(state.focus<=1?[state.focus]:[]):[0,1];
+    for(var fsi=0;fsi<faultScreens.length;fsi++){var fsx=faultScreens[fsi];
+      if(fsx>=state.monitors)continue;
+      var fq=state.zoom?[0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H]:
+        rectPx(MON_RECT[fsx]);
+      if(fq&&!state.codeVision){var fspots=b1FaultSpots(fq);
+        if(fsx===1)fspots=b3FaultSpots(fq);
+        for(var fi=0;fi<fspots.length;fi++){var fsp=fspots[fi];
+          if(Math.hypot(px-fsp.x,py-fsp.y)<=fsp.r+HIT_PAD){
+            var fr2=fsx===0?b1Repair(state,fsp.kind,fsp.idx):
+              b3Repair(state,fsp.kind,fsp.idx);
+            var fcost=fsx===0?B1_FAULT_COST:B3_FAULT_COST;
+            panelMsg=fr2.ok?((fsp.kind==='server'?'Server back up.':
+              fsp.kind==='cable'?'Patch cables repaired.':
+              fsp.kind==='detector'?'Detector reset — lock cleared.':
+              'Door unjammed.')+' Cost '+fcost+' DATA.'):fr2.reason;
+            pops.push({m:fsx,t:0,big:true,color:fr2.ok?'#46ff7a':'#ffb340',
+              text:fr2.ok?'REPAIRED −'+fcost+' DATA':'NOT YET'});
+            panelOpen=true;save();renderPanel();return;}}}}
     if(state.zoom){state.zoom=false;return;}
     if(hitPad(px,py,LUNA_RECT,10)){panelOpen=!panelOpen;renderPanel();return;}
     if(hitPad(px,py,HACK_RECT,10)){doHack();return;}
@@ -1203,7 +1474,8 @@ function build(){
       if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(MONITOR_COST[i])+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Buy it in Buy help below.';panelOpen=true;renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
       else{state.focus=i;panelMsg='Picked '+(i+1)+' · '+MONITORS[i].name+'. NEXT below shows the one right move.';
         if(i===0&&!state.b1Taught){state.b1Taught=true;panelMsg='This is Board 1. He plays it alone. You watch one floor at a time — the view follows him. Your job: keep servers up, doors working, phone line alive.';}
-        if(state.codeVision&&(ringOf(state,i).left>0||(i===0&&b1Faults(state).length)))
+        if(i===1&&!state.b3Taught){state.b3Taught=true;panelMsg='This is the Hotel. She plays it alone. You watch one floor at a time — the view follows her. Your job: keep patch cables working, maintenance doors unjammed, cameras/drones reset, phone line alive.';}
+        if(state.codeVision&&(ringOf(state,i).left>0||(i===0&&b1Faults(state).length)||(i===1&&b3Faults(state).length)))
           panelMsg='CODE VIEW is on - the rain hides the phone and fault tags, so tapping the screen only picks it. Use ANSWER / NEXT below (or this panel) to answer and repair.';
         save();renderPanel();} /* tap screen = pick only */
       return;}
@@ -1227,7 +1499,7 @@ function syncActions(){var a=document.getElementById('b7Actions');if(!a||!state)
   /* v389 P1-6: the assist bar is an OPERATOR overlay, not an in-world
      game button — it must work in CODE VIEW too (CODE VIEW is the
      default since v385, so gating on it hid ASSIST for everyone). */
-  var open=!!state.zoom&&state.focus!==0; /* v390: Screen 1 zoom has no moment buttons — tap faults / NEXT / panel */
+  var open=!!state.zoom&&state.focus>1; /* v390/v397: Screen 1+2 zoom has no moment buttons — tap faults / NEXT / panel */
   a.className='b7-actions'+(open?' open':'');
   if(open){var m=ensureScreen1(state).moment;
     Array.prototype.forEach.call(a.children,function(b,i){
@@ -1245,6 +1517,8 @@ function nextInfo(){var ri=anyRing(state);
     return{ring:ri,label:'NEXT: ANSWER '+(ri+1)+' · '+MONITORS[ri].name+' ☎ '+Math.ceil(ringOf(state,ri).left)+'s'+(nr>1?' (+'+(nr-1)+' more ringing)':'')};}
   if(state.focus===0){var blk=b1Block(state);
     if(blk)return{b1:blk,label:'NEXT: REPAIR '+(blk.kind==='server'?'SERVER':'DOOR')+' — '+blk.label.split(' — ')[0]+' ('+B1_FAULT_COST+' DATA)'};}
+  if(state.focus===1){var hblk=b3Block(state);
+    if(hblk)return{b3:hblk,label:'NEXT: REPAIR '+(hblk.kind==='cable'?'PATCH CABLES':hblk.kind==='detector'?b3DetectorWord(ensureB3(state).floor):'DOOR')+' — '+hblk.label.split(' — ')[0]+' ('+B3_FAULT_COST+' DATA)'};}
   var sum=switchSummary(state,state.focus);
   return{action:sum.next,label:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
     repair:'REPAIR '+repairWord(state.focus)+' LINE (5 DATA)',
@@ -1259,6 +1533,10 @@ function doNext(){var n=nextInfo();
   if(n.b1){var br=b1Repair(state,n.b1.kind,n.b1.idx);
     panelMsg=br.ok?('Repaired. The Runner can move again.'):br.reason;
     pops.push({m:0,t:0,color:br.ok?'#46ff7a':'#ff5f6d',text:br.ok?'REPAIRED −'+B1_FAULT_COST+' DATA':'NOT YET'});
+    save();renderPanel();return;}
+  if(n.b3){var hr=b3Repair(state,n.b3.kind,n.b3.idx);
+    panelMsg=hr.ok?('Repaired. She can move again.'):hr.reason;
+    pops.push({m:1,t:0,color:hr.ok?'#46ff7a':'#ff5f6d',text:hr.ok?'REPAIRED −'+B3_FAULT_COST+' DATA':'NOT YET'});
     save();renderPanel();return;}
   var r=switchAction(state,state.focus,n.action,null);
   panelMsg=r.ok?('Done: '+n.label+'. Tap NEXT again for the next move.'):(r.reason||'Not yet — follow NEXT.');
@@ -1308,7 +1586,8 @@ function panelSig(){ /* cheap state signature: rebuild only on change */
   return [s.focus,s.monitors,sum.next,sum.running,sum.weak,sum.broken,
     sum.unknown,sum.found,sum.autoOn,sum.autoLeft,ri,rsecs,
     s.switch.screens[s.focus].extracts,s.guideDone,s.codeVision,soundOn,
-    s.totalFreed,s.log[0]||''].join('|');}
+    s.totalFreed,s.log[0]||'',ensureB3(s).floor,ensureB3(s).phase,
+    ensureB3(s).patchIdx,ensureB3(s).blocked,b3Faults(s).length].join('|');}
 /* v389 P1-1: ONE name for the one automation timer. AUTO HELP runs
    the workers, the line steps AND auto-HACK on a screen — when it
    stops, all three pause together. Same words everywhere. */
@@ -1488,6 +1767,37 @@ var as=sec(p,'assist','ASSIST PICKED SCREEN — '+(state.focus+1)+' · '+MONITOR
         panelMsg=r.ok?'Door unjammed.':r.reason;save();renderPanel();};
       as.appendChild(dbtn);}});
   as.appendChild(el('div','b7-log','The Lobby phone (L4) rings on this screen\u2019s phone lines below — a BROKEN line means it will not ring when he arrives. Keep one GOOD line running.'));
+  }else if(state.focus===1){
+  /* v398: Screen 2 = real Hotel sim. Operator maintenance panel. */
+  var hb2=ensureB3(state),hst=b3Status(state);
+  as.appendChild(el('div','b7-cap','HOTEL — SHE PLAYS IT ALONE'));
+  as.appendChild(el('div','b7-log','This is the Hotel. She plays it alone. You watch one floor at a time — the view follows her. Your job: keep patch cables working, maintenance doors unjammed, cameras/drones reset, phone line alive. You never control the Runner — you look ahead and repair what is about to block her.'));
+  as.appendChild(liveEl('div','b7-log','RUNNER: F'+hst.floor+' · '+hst.label+
+    ' · floors patched '+hb2.patched.filter(Boolean).length+'/4'+
+    (hb2.blocked?' · BLOCKED — '+(hb2.blocked==='cable'?'PATCH CABLES DOWN':hb2.blocked==='door'?'DOOR JAMMED':hb2.blocked==='detector'?b3DetectorWord(hb2.floor)+' LOCKED':'PHONE LINE BROKEN'):'')+
+    ' · runs done '+hb2.runs+' · caught '+hb2.caught,'b3status'));
+  var crow=el('div','b7-log','PATCH CABLES: '+
+    (hb2.cable.down?'DOWN — repair them':'UP · '+Math.round(hb2.cable.health)+'%'));
+  crow.style.color=hb2.cable.down?'#ff5f6d':'#46ff7a';as.appendChild(crow);
+  if(hb2.cable.down){var cbtn=el('button','b7-btn','REPAIR PATCH CABLES ('+B3_FAULT_COST+' DATA)');
+    cbtn.onclick=function(){var r=b3Repair(state,'cable',0);
+      panelMsg=r.ok?'Patch cables repaired.':r.reason;save();renderPanel();};
+    as.appendChild(cbtn);}
+  hb2.doors.forEach(function(jm,di){
+    var drow=el('div','b7-log','MAINTENANCE DOOR F'+(di+1)+': '+(jm?'JAMMED — repair it':'WORKING'));
+    drow.style.color=jm?'#ff5f6d':'#46ff7a';as.appendChild(drow);
+    if(jm){var dbtn=el('button','b7-btn','UNJAM DOOR F'+(di+1)+' ('+B3_FAULT_COST+' DATA)');
+      dbtn.onclick=function(){var r=b3Repair(state,'door',di);
+        panelMsg=r.ok?'Door unjammed.':r.reason;save();renderPanel();};
+      as.appendChild(dbtn);}});
+  var erow=el('div','b7-log',b3DetectorWord(hb2.floor)+': '+
+    (hb2.detector?'LOCKED ON HER — reset it':'CLEAR'));
+  erow.style.color=hb2.detector?'#ff5f6d':'#46ff7a';as.appendChild(erow);
+  if(hb2.detector){var ebtn=el('button','b7-btn','RESET '+b3DetectorWord(hb2.floor)+' ('+B3_FAULT_COST+' DATA)');
+    ebtn.onclick=function(){var r=b3Repair(state,'detector',0);
+      panelMsg=r.ok?'Detector reset — lock cleared.':r.reason;save();renderPanel();};
+    as.appendChild(ebtn);}
+  as.appendChild(el('div','b7-log','The escape phone (F4) rings on this screen\u2019s phone lines below — it only rings when every floor is patched AND one GOOD line is running.'));
   }else{
     var sm1=ensureScreen1(state);
   as.appendChild(el('div','b7-cap','ASSIST STEPS — '+MONITORS[state.focus].name));
@@ -1606,6 +1916,10 @@ function livePanelTick(){
   setLive(p,'autoline',autoHelpLine(sum));
   setLive(p,'autohelp',autoHelpText(sum));
   setLive(p,'person','PICKED PERSON ('+MONITORS[state.focus].name+'): '+NPC_GOALS[state.npc[state.focus].goal].label+' · '+Math.floor(state.npc[state.focus].prog*100)+'% · freed from here x'+state.npc[state.focus].done);
+  if(state.focus===1){var hb3=ensureB3(state),hs3=b3Status(state);
+    setLive(p,'b3status','RUNNER: F'+hs3.floor+' · '+hs3.label+
+      ' · floors patched '+hb3.patched.filter(Boolean).length+'/4'+
+      (hb3.blocked?' · BLOCKED':'')+' · runs done '+hb3.runs+' · caught '+hb3.caught);}
   setLive(p,'extracts','Extracted on this screen: '+sw.extracts+' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired);
   if(state.log.length)setLive(p,'latest','Latest: '+state.log[0]);
   var rl2=ringsList(state);
@@ -2160,6 +2474,272 @@ function drawScreen1(q,t,zoomed){
   ctx.restore();
 }
 
+/* v398: Screen 2 draws the REAL Hotel sim, same method as
+   Screen 1 (v394): a 960-unit CAMERA SECTION of her current floor
+   at real proportions, camera follows her and clamps at the ends,
+   one floor at a time with a floor-change flash. Layout numbers
+   are js/board3.js B3_LAYOUTS (maintenance door, end phone, grate
+   hides, terminals, cameras — drones on the roof, no cameras).
+   CODE VIEW: code rain + silhouettes only, no actual players, no
+   game buttons; fault tags stay readable like Screen 1. */
+function b3OffBadges(q){var b=ensureB3(state),out=[];
+  b3Faults(state).forEach(function(ft){
+    if(ft.kind==='door'&&ft.floor!==b.floor)out.push(ft);});
+  return out.map(function(ft,i){return{kind:ft.kind,idx:ft.idx,floor:ft.floor,
+    x:q[0]+q[2]-58,y:q[1]+44+i*24,r:20,
+    label:'\u26a0 F'+ft.floor+' DOOR JAMMED'};});}
+function b3FaultSpots(q){var b=ensureB3(state),LV=B3_FLOORS[b.floor-1],out=[];
+  var gy=q[1]+q[3]*B1_GROUND,rh=q[3]*B1_RUNNER_H,cam=b3CamX(b,LV);
+  function sx(wx){var px=q[0]+(wx-cam)/B1_VW*q[2];
+    return Math.max(q[0]+18,Math.min(q[0]+q[2]-18,px));}
+  if(b.cable.down)out.push({kind:'cable',idx:0,
+    x:sx(LV.doorX),y:gy-rh*1.45,r:Math.max(16,q[3]*0.085)});
+  if(b.doors[b.floor-1])out.push({kind:'door',idx:b.floor-1,
+    x:sx(LV.doorX),y:gy-rh*1.05,r:Math.max(16,q[3]*0.085)});
+  if(b.detector)out.push({kind:'detector',idx:0,
+    x:sx(b.x*B3_WORLD),y:gy-rh*1.35,r:Math.max(16,q[3]*0.085)});
+  return out.concat(b3OffBadges(q));}
+function drawHotel(q,t,zoomed){
+  var x=q[0],y=q[1],w=q[2],h=q[3],b=ensureB3(state);
+  var LV=B3_FLOORS[b.floor-1],TH=LV.theme;
+  var gy=y+h*B1_GROUND,rh=h*B1_RUNNER_H;
+  var u=h*(1/420),flY=y+356*u,cam=b3CamX(b,LV);
+  function SX(wx){return x+(wx-cam)/B1_VW*w;}
+  function SW(ww){return ww/B1_VW*w;}
+  function SH(hh){return hh*u;}
+  function hash(n){var v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);}
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  var cv=state.codeVision;
+  if(cv)drawCodeVision(q,t,1);
+  else{
+    var grd=ctx.createLinearGradient(0,y,0,gy);
+    grd.addColorStop(0,TH.wall);grd.addColorStop(.72,TH.wall2);grd.addColorStop(1,TH.wall);
+    ctx.fillStyle=grd;ctx.fillRect(x,y,w,gy-y);
+    ctx.fillStyle=TH.floor;ctx.fillRect(x,flY,w,y+h-flY);
+    if(b.floor===1){ctx.fillStyle='rgba(180,40,60,.55)';ctx.fillRect(x,flY,w,Math.max(2,SH(10)));}
+    ctx.fillStyle='rgba(255,210,130,.35)';ctx.fillRect(x,gy,w,2);
+    if(LV.theme.win==='lobby'||LV.theme.win==='skyline'){
+      var step=LV.theme.win==='lobby'?460:380;
+      for(var wx=80;wx<B3_WORLD;wx+=step){
+        var px=SX(wx),pw=SW(240),pt=y+36*u,ph2=SH(190);
+        if(px+pw<x-8||px>x+w+8)continue;
+        ctx.fillStyle='#06120c';ctx.fillRect(px,pt,pw,ph2);
+        for(var bk=0;bk<5;bk++){
+          var bw2=pw/5,bh2=ph2*(0.30+0.55*hash(wx*0.37+bk*3.1));
+          ctx.fillStyle=bk%2?'#0d2e1c':'#0a2214';
+          ctx.fillRect(px+bk*bw2,pt+ph2-bh2,bw2-1,bh2);
+          ctx.fillStyle='rgba(255,210,130,.55)';
+          for(var wy2=0;wy2<4;wy2++)for(var wx2=0;wx2<2;wx2++)
+            if(hash(wx+bk*17+wy2*7+wx2*3)>0.55)
+              ctx.fillRect(px+bk*bw2+3+wx2*bw2*0.45,pt+ph2-bh2+4+wy2*bh2*0.2,2,2);}
+        ctx.strokeStyle=TH.accent;ctx.globalAlpha=.5;ctx.lineWidth=Math.max(1,SW(2));
+        ctx.strokeRect(px,pt,pw,ph2);
+        ctx.beginPath();ctx.moveTo(px+pw/2,pt);ctx.lineTo(px+pw/2,pt+ph2);ctx.stroke();
+        ctx.globalAlpha=1;}
+      if(LV.theme.win==='lobby')for(var colx=40;colx<B3_WORLD;colx+=460){
+        var csx=SX(colx),cw2=SW(30);if(csx+cw2<x||csx>x+w)continue;
+        ctx.fillStyle='#243528';ctx.fillRect(csx,y,cw2,flY-y);
+        ctx.fillStyle='rgba(255,179,64,.35)';
+        ctx.fillRect(csx,y,Math.max(1,SW(3)),flY-y);
+        ctx.fillRect(csx+cw2-Math.max(1,SW(3)),y,Math.max(1,SW(3)),flY-y);}
+    }else if(LV.theme.win==='doors'){ /* guest floors: room doors dressing */
+      for(var dx2=200;dx2<B3_WORLD;dx2+=340){
+        var dpx=SX(dx2),dw2=SW(86),dh2=SH(196);
+        if(dpx+dw2<x||dpx-dw2>x+w)continue;
+        ctx.fillStyle='#1c1409';ctx.fillRect(dpx-dw2/2,gy-dh2,dw2,dh2);
+        ctx.strokeStyle='rgba(255,179,64,.45)';ctx.lineWidth=1;
+        ctx.strokeRect(dpx-dw2/2+SW(6),gy-dh2+SH(8),dw2-SW(12),dh2-SH(8));
+        ctx.fillStyle='#ffcf8a';ctx.beginPath();
+        ctx.arc(dpx+dw2/2-SW(13),gy-dh2*0.45,Math.max(1.5,SW(3.5)),0,7);ctx.fill();
+        ctx.fillStyle='rgba(255,207,138,.8)';
+        ctx.font='bold '+Math.max(7,Math.round(SH(11)))+'px monospace';
+        ctx.textAlign='center';
+        ctx.fillText(String(200+Math.floor(dx2/340)),dpx,gy-dh2+SH(24));
+        ctx.textAlign='left';}
+    }else{ /* roof: night sky, antenna, water tower */
+      ctx.fillStyle='rgba(190,220,255,.8)';
+      for(var st2=0;st2<40;st2++){var stx=x+hash(st2*3.7)*w,sty=y+hash(st2*9.1)*h*0.4;
+        ctx.fillRect(stx,sty,1.6,1.6);}
+      [700,1900,3100].forEach(function(ax2){
+        var apx=SX(ax2);if(apx<x-60||apx>x+w+60)return;
+        ctx.strokeStyle='#3a4a5a';ctx.lineWidth=Math.max(1,SW(3));
+        ctx.beginPath();ctx.moveTo(apx,gy);ctx.lineTo(apx,gy-SH(240));ctx.stroke();
+        ctx.beginPath();ctx.moveTo(apx-SW(36),gy-SH(190));ctx.lineTo(apx+SW(36),gy-SH(190));
+        ctx.moveTo(apx-SW(26),gy-SH(150));ctx.lineTo(apx+SW(26),gy-SH(150));ctx.stroke();
+        ctx.fillStyle=(Math.floor(t*1.4)%2)?'#ff3b30':'#7a1d16';
+        ctx.beginPath();ctx.arc(apx,gy-SH(246),Math.max(2,SW(5)),0,7);ctx.fill();});
+      var wtx=SX(1300);
+      if(wtx>x-90&&wtx<x+w+90){ctx.fillStyle='#1a2632';
+        ctx.fillRect(wtx-SW(52),gy-SH(230),SW(104),SH(86));
+        ctx.strokeStyle='#3a4a5a';ctx.strokeRect(wtx-SW(52),gy-SH(230),SW(104),SH(86));
+        ctx.beginPath();ctx.moveTo(wtx-SW(40),gy-SH(144));ctx.lineTo(wtx-SW(30),gy);
+        ctx.moveTo(wtx+SW(40),gy-SH(144));ctx.lineTo(wtx+SW(30),gy);ctx.stroke();}
+    }
+    /* floor label on clear wall */
+    ctx.font='bold '+Math.max(8,Math.round(SH(11)))+'px monospace';
+    var flab=LV.name,flw=ctx.measureText(flab).width+10;
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x+8,y+150*u,flw,Math.max(10,SH(16)));
+    ctx.fillStyle=TH.accent;ctx.fillRect(x+8,y+150*u,2,Math.max(10,SH(16)));
+    ctx.fillStyle='rgba(255,240,214,.92)';ctx.fillText(flab,x+13,y+150*u+Math.max(9,SH(12)));
+    /* grate hides in the floor (unmarked in the real board) */
+    LV.grates.forEach(function(gx){
+      var gpx=SX(gx);if(gpx<x-50||gpx>x+w+50)return;
+      ctx.fillStyle='#0a0f0c';ctx.fillRect(gpx-SW(34),gy-SH(4),SW(68),SH(10));
+      ctx.strokeStyle='rgba(160,200,170,.5)';ctx.lineWidth=1;
+      for(var gb=0;gb<5;gb++){ctx.beginPath();
+        ctx.moveTo(gpx-SW(28)+gb*SW(14),gy-SH(4));
+        ctx.lineTo(gpx-SW(28)+gb*SW(14),gy+SH(6));ctx.stroke();}});
+    /* terminals: Trace relief in the real board, dressing here */
+    LV.terms.forEach(function(tx2){
+      var px2=SX(tx2);if(px2<x-40||px2>x+w+40)return;
+      ctx.fillStyle='#2c352e';ctx.fillRect(px2-SW(3),gy-SH(42),SW(6),SH(42));
+      ctx.fillStyle='#0d1710';ctx.fillRect(px2-SW(17),gy-SH(78),SW(34),SH(36));
+      ctx.strokeStyle=TH.accent;ctx.lineWidth=1;
+      ctx.strokeRect(px2-SW(17),gy-SH(78),SW(34),SH(36));
+      ctx.fillStyle=TH.accent;
+      ctx.fillRect(px2-SW(12),gy-SH(72),SW(24),2);
+      ctx.fillRect(px2-SW(12),gy-SH(65),SW(16),2);
+      ctx.fillRect(px2-SW(12),gy-SH(58),SW(20),2);});
+    /* ceiling cameras + cones (floors 1-3) */
+    LV.cams.forEach(function(cx2,ci){
+      var cpx=SX(cx2+Math.sin(t*0.7+ci*2.1)*70);
+      if(cpx<x-90||cpx>x+w+90)return;
+      var hot=b.detector;
+      ctx.fillStyle=hot?'rgba(255,59,48,.16)':'rgba(255,80,50,.07)';
+      ctx.beginPath();ctx.moveTo(cpx,y+SH(30));
+      ctx.lineTo(cpx-SW(72),gy);ctx.lineTo(cpx+SW(72),gy);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#22282a';ctx.fillRect(cpx-SW(11),y+SH(4),SW(22),SH(26));
+      ctx.fillStyle=(Math.floor(t*2+ci)%2)?'#ff3b30':'#7a1d16';
+      ctx.beginPath();ctx.arc(cpx,y+SH(24),Math.max(2,SW(4)),0,7);ctx.fill();});
+    /* roof drones: patrol hover + sensor cone (no cameras up here) */
+    LV.drones.forEach(function(dx3,di){
+      var dpx=SX(dx3+Math.sin(t*0.45+di*2.4)*240),dpy=y+SH(80)+Math.sin(t*2+di)*SH(6);
+      if(dpx<x-90||dpx>x+w+90)return;
+      var hot=b.detector;
+      ctx.fillStyle=hot?'rgba(255,59,48,.18)':'rgba(255,80,50,.08)';
+      ctx.beginPath();ctx.moveTo(dpx,dpy+SH(10));
+      ctx.lineTo(dpx-SW(72),gy);ctx.lineTo(dpx+SW(72),gy);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#232a2e';ctx.fillRect(dpx-SW(26),dpy-SH(9),SW(52),SH(18));
+      ctx.strokeStyle='#4a5a66';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(dpx-SW(44),dpy-SH(14));ctx.lineTo(dpx-SW(14),dpy-SH(14));
+      ctx.moveTo(dpx+SW(14),dpy-SH(14));ctx.lineTo(dpx+SW(44),dpy-SH(14));ctx.stroke();
+      ctx.fillStyle=(Math.floor(t*2+di)%2)?'#ff3b30':'#7a1d16';
+      ctx.beginPath();ctx.arc(dpx,dpy+SH(4),Math.max(2,SW(5)),0,7);ctx.fill();});
+    /* maintenance door: the switchboard objective */
+    var mdx=SX(LV.doorX),mdw=SW(92),mdh=SH(206);
+    if(mdx+mdw>x&&mdx-mdw<x+w){
+      ctx.fillStyle='#191410';ctx.fillRect(mdx-mdw/2,gy-mdh,mdw,mdh);
+      ctx.strokeStyle=b.doors[b.floor-1]?'#ff5f6d':
+        b.patched[b.floor-1]?'#46ff7a':'#ffb340';
+      ctx.lineWidth=Math.max(1,SW(2));ctx.strokeRect(mdx-mdw/2,gy-mdh,mdw,mdh);
+      ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=1;
+      ctx.strokeRect(mdx-mdw/2+SW(7),gy-mdh+SH(8),mdw-SW(14),mdh-SH(8));
+      /* patch panel lights inside the door frame */
+      for(var pl=0;pl<LV.need;pl++){
+        ctx.fillStyle=pl<b.patchIdx||b.patched[b.floor-1]?'#46ff7a':
+          pl===b.patchIdx&&b.phase==='patch'?(Math.floor(t*3)%2?'#ffb340':'#7a5a16'):'#3a2c14';
+        ctx.beginPath();
+        ctx.arc(mdx-mdw/2+SW(16)+(pl%5)*SW(15),gy-mdh+SH(26)+Math.floor(pl/5)*SH(18),
+          Math.max(2,SW(4.5)),0,7);ctx.fill();}
+      ctx.fillStyle=b.patched[b.floor-1]?'#46ff7a':'#ffb340';
+      ctx.font='bold '+Math.max(7,Math.round(SH(10)))+'px monospace';
+      ctx.textAlign='center';
+      ctx.fillText('MAINTENANCE',mdx,gy-mdh-SH(8));ctx.textAlign='left';}
+    /* end phone booth */
+    var phx=SX(LV.phoneX),phw=SW(76),phh=SH(142);
+    if(phx+phw>x&&phx-phw<x+w){
+      var rings=b.floor===4&&b.patched[3];
+      ctx.fillStyle='#10160f';ctx.fillRect(phx-phw/2,gy-phh,phw,phh);
+      ctx.fillStyle='rgba(120,220,170,.22)';ctx.fillRect(phx-phw/2+3,gy-phh+3,phw-6,phh-6);
+      ctx.strokeStyle=b.patched[b.floor-1]?'#46ff7a':'#ffb340';
+      ctx.lineWidth=Math.max(1,SW(2));ctx.strokeRect(phx-phw/2,gy-phh,phw,phh);
+      ctx.fillStyle=b.patched[b.floor-1]?'#46ff7a':'#ffb340';
+      ctx.font='bold '+Math.max(10,Math.round(SH(26)))+'px monospace';
+      ctx.textAlign='center';ctx.fillText('\u260e',phx,gy-phh*0.42);
+      ctx.font='bold '+Math.max(7,Math.round(SH(9)))+'px monospace';
+      ctx.fillText(rings?'\u260e ESCAPE':b.patched[b.floor-1]?'\u260e EXIT':'\u260e SILENT',
+        phx,gy-phh-SH(7));ctx.textAlign='left';}
+  }
+  /* fault tags (readable in CODE VIEW too, like Screen 1) */
+  ctx.font='bold '+Math.max(8,Math.round(h*0.042))+'px monospace';
+  ctx.textAlign='center';
+  if(b.cable.down){
+    var ctx2=Math.max(x+40,Math.min(x+w-40,x+(LV.doorX-cam)/B1_VW*w));
+    ctx.fillStyle='#ff5f6d';ctx.fillText('PATCH CABLES DOWN',ctx2,gy-rh*1.52);}
+  if(b.doors[b.floor-1]){
+    var dtx=Math.max(x+40,Math.min(x+w-40,x+(LV.doorX-cam)/B1_VW*w));
+    ctx.fillStyle='#ff5f6d';ctx.fillText('DOOR JAMMED',dtx,gy-rh*1.18);}
+  if(b.detector){
+    var etx=Math.max(x+40,Math.min(x+w-40,x+(b.x*B3_WORLD-cam)/B1_VW*w));
+    ctx.fillStyle='#ff5f6d';
+    ctx.fillText(b3DetectorWord(b.floor)+' LOCKED',etx,gy-rh*1.42);}
+  ctx.textAlign='left';
+  /* hotel people wandering this floor (enforcers only on the roof) */
+  [0.40,0.60].forEach(function(base,k){
+    var nx=x+((base*B3_WORLD+Math.sin(t*0.4+b.floor*2+k*2.4)*150)-cam)/B1_VW*w;
+    shadow(nx,gy,rh*0.28);
+    if(cv||b.floor===4)drawSilhouette(nx,gy,rh*0.95,b.floor===4?'agent':'npc',
+      Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);
+    else if(!drawArt((k?'npcF':'npcM')+(Math.floor(t*3+b.floor+k)%4),nx,gy,rh*0.95,
+      Math.cos(t*0.4+b.floor)<0,0.9))
+      drawSilhouette(nx,gy,rh*0.95,'npc',Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);});
+  /* two Agents hunt on her floor */
+  b.agentX.forEach(function(axf){
+    var ax=x+(axf*B3_WORLD-cam)/B1_VW*w;shadow(ax,gy,rh*0.30);
+    if(cv)drawSilhouette(ax,gy,rh*1.03,'agent',axf>b.x,t*6,1);
+    else{var asp=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
+      if(!drawSprite(asp,ax,gy,rh*1.03,axf>b.x,1,244))
+        drawSilhouette(ax,gy,rh*1.03,'agent',axf>b.x,t*6,1);}});
+  /* the automated Runner (female Runner, Lock #5 existing pair) */
+  var rx=x+(b.x*B3_WORLD-cam)/B1_VW*w;
+  shadow(rx,gy,rh*0.30);
+  var pose=b.hiding?'crouch':b.phase==='patch'?'hack':b.blocked?'idle':'walk';
+  if(cv)drawSilhouette(rx,gy,rh,'runner',false,t*6,1);
+  else{var rs=g.XtrixRunnerSprites&&g.XtrixRunnerSprites.runnerF;
+    var rsp=rs&&sprite(rs[pose]||rs.walk||rs.idle);
+    if(!drawSprite(rsp,rx,gy,rh,false,1,228))
+      drawSilhouette(rx,gy,rh,'runner',false,t*6,1);}
+  /* status tag over the Runner */
+  var st=b3Status(state);
+  var tag=b.blocked==='cable'?'BLOCKED \u2014 PATCH CABLES DOWN':
+    b.blocked==='door'?'BLOCKED \u2014 DOOR JAMMED':
+    b.blocked==='detector'?'PINNED \u2014 '+b3DetectorWord(b.floor)+' LOCKED':
+    b.blocked==='line'?'PHONE DEAD \u2014 LINE BROKEN':
+    b.hiding?'HIDING IN GRATE':st.label;
+  ctx.font='bold '+Math.max(8,Math.round(h*0.045))+'px monospace';
+  ctx.textAlign='center';
+  var tw=ctx.measureText(tag).width+10;
+  ctx.fillStyle=b.blocked?'rgba(90,8,16,.92)':'rgba(1,10,6,.88)';
+  ctx.fillRect(Math.max(x+2,Math.min(x+w-tw-2,rx-tw/2)),gy-rh-16,tw,13);
+  ctx.fillStyle=b.blocked?'#ff8f9a':'#ffb340';
+  ctx.fillText(tag,Math.max(x+tw/2+2,Math.min(x+w-tw/2-2,rx)),gy-rh-6);
+  ctx.textAlign='left';
+  /* floor chip: which real floor you are watching */
+  var fl='F'+b.floor+' \u00b7 '+LV.short+
+    ' \u00b7 PATCHED '+b.patched.filter(Boolean).length+'/4 FLOORS';
+  ctx.font='bold '+Math.max(9,Math.round(h*0.05))+'px monospace';
+  var fw=ctx.measureText(fl).width+10;
+  ctx.fillStyle='rgba(1,10,6,.88)';ctx.fillRect(x+6,gy+4,fw,15);
+  ctx.fillStyle=TH.accent;ctx.fillText(fl,x+11,gy+15);
+  /* off-floor jammed-door badges (tappable, floor number shown) */
+  b3OffBadges(q).forEach(function(bg2){
+    ctx.font='bold '+Math.max(8,Math.round(h*0.04))+'px monospace';
+    var bw3=ctx.measureText(bg2.label).width+12;
+    ctx.fillStyle='rgba(90,8,16,.92)';ctx.fillRect(bg2.x-bw3/2,bg2.y-9,bw3,18);
+    ctx.strokeStyle='#ff5f6d';ctx.lineWidth=1;ctx.strokeRect(bg2.x-bw3/2,bg2.y-9,bw3,18);
+    ctx.fillStyle='#ffb3ba';ctx.textAlign='center';
+    ctx.fillText(bg2.label,bg2.x,bg2.y+3);ctx.textAlign='left';});
+  /* floor-change flash */
+  if(b.floorFlash>0){ctx.font='bold '+Math.round(h*0.11)+'px monospace';
+    ctx.textAlign='center';ctx.fillStyle='rgba(1,10,6,.72)';
+    var ft2='FLOOR '+b.floor+' \u2014 '+LV.short;
+    var fw2=ctx.measureText(ft2).width+30;
+    ctx.fillRect(x+w/2-fw2/2,y+h*0.36,fw2,h*0.17);
+    ctx.fillStyle='#ffb340';ctx.fillText(ft2,x+w/2,y+h*0.36+h*0.115);
+    ctx.textAlign='left';}
+  ctx.restore();
+}
+
 /* v374 D.L.: Operator assist = CODE vision. Green code lines and
    falling glyphs over EVERY screen, like pressing CODE in the game:
    the world is still there, the code shows through it. Lines link
@@ -2189,7 +2769,7 @@ function drawCodeVision(q,t,i){
   ctx.restore();
 }
 /* v382 phone in every open screen; flashing + countdown when ringing */
-function phoneSpot(q,big,i){return[q[0]+q[2]*0.88,q[1]+q[3]*(i===0?0.90:0.68),
+function phoneSpot(q,big,i){return[q[0]+q[2]*0.88,q[1]+q[3]*(i<=1?0.90:0.68),
   big?36:Math.max(13,Math.min(22,q[2]*0.09))];}
 function drawPhone(i,q,t,big){
   var sp=phoneSpot(q,big,i),r=ringOf(state,i),ringing=r.left>0;
@@ -2253,6 +2833,7 @@ function drawMonitorOverlay(i,t){
     chip('FUZZY — WAIT '+Math.ceil(state.staticS[i])+'s',q[0]+10,q[1]+36,'#ff5f6d');
     return;}
   if(i===0)drawScreen1(q,t,false);
+  else if(i===1)drawHotel(q,t,false); /* v398: Screen 2 = Hotel sim */
   else{drawCodeVision(q,t,i);drawActors(i,q,t);} /* silhouettes over code */
   if(ringOf(state,i).left>0){ctx.strokeStyle=reducedMotion?'#46ff7a':(Math.sin(t*3.2)>-0.3?'#46ff7a':'#ffffff');
     ctx.lineWidth=5;ctx.strokeRect(q[0]+4,q[1]+4,q[2]-8,q[3]-8);}
@@ -2329,8 +2910,10 @@ function frame(ts){
   }
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
   syncActions();syncBar();
-  if(state.zoom&&state.focus===0){
-    drawScreen1([0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H],t,true); /* v394: zoom window (panel excluded); camera section at real proportions, follows the Runner */
+  if(state.zoom&&(state.focus===0||state.focus===1)){
+    var zq=[0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H];
+    if(state.focus===0)drawScreen1(zq,t,true); /* v394: zoom window (panel excluded); camera section at real proportions, follows the Runner */
+    else drawHotel(zq,t,true); /* v398: Hotel zoom, same camera method */
     screenLabel(state.focus,[0,0,r.width,r.height],true);
     chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
     drawDangerGoal(state.focus,10,64,Math.min(380,r.width-20)); /* v390 P2-8 */
