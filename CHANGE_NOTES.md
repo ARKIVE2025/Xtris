@@ -6041,3 +6041,13 @@ strip clear of Screen 1. Luna portrait unchanged, TEST only,
 economy/Locks kept. Version only js/version.js v381 (+ board7
 query). Tests v381/v379/v378/v377 PASS, real frames
 SE/Ultra/closed/desktop/zoom. Phone pending v381.
+
+## v382 Board 7 ringing-phone timing (Luna, 26 Dec 2026)
+On v381 4408f37, D.L. picked. Final goal rings the phone in that
+screen 12s (sound/flashing/countdown); tap right phone fast =
+extract + bonus up to +25 over base 15; wrong phone danger up +
+ring shorter; missed call person stays, Agent closer, retry
+after repair; automation answers slow base only; offline never
+rings. First-ring teach in panel/guide. Luna portrait unchanged,
+TEST only. Version only js/version.js v382 (+ board7 query).
+Tests v382 PASS, real SE/Ultra ringing frames. Phone pending.

@@ -5,6 +5,9 @@
    weaker Xtrix System; v380 first-2-minutes onboarding (panel open, START HERE guide,
    labeled icons, plain feedback); v381 every screen labeled
    (nameplate + locked OPEN cost + zoom label, D.L. noticed);
+   v382 ringing-phone timing (final goal rings, tap right phone
+   fast for bonus, wrong phone danger, missed call retry,
+   automation answers slow base, D.L. picked);
    v379 phone-line switchboard on the SHIP:
    physical board, not digital, not PG world — find lines, test,
    repair, keep running, guide to ringing phone, extract.
@@ -171,12 +174,14 @@ function automationTick(s,dt,ev){
    then STOPS. The user must CHECK the lines and RENEW by hand.
    No check, no automation — lines wear down and go weak/broken. */
 var LINES_PER_SCREEN=3,AUTO_RUN_S=60,REPAIR_COST=5;
+var RING_S=12,RING_AUTO_S=6,RING_BASE=15,RING_BONUS=25;
 var LINE_HEALTH=[85,48,16]; /* one good, one weak, one broken */
 function lineStateFor(health){return health>=60?'running':health>=30?'weak':'broken';}
 function freshLine(i,j){return{health:LINE_HEALTH[(j+i)%3],state:'unknown'};}
 function freshSwitchScreen(i){var lines=[];for(var j=0;j<LINES_PER_SCREEN;j++)lines.push(freshLine(i,j));
   return{lines:lines,autoOn:true,autoLeft:AUTO_RUN_S,autoT:0,checks:0,
-    found:0,tested:0,repairs:0,extracts:0,expired:0};}
+    found:0,tested:0,repairs:0,extracts:0,expired:0,
+    ring:{left:0,autoT:0,missed:0,answered:0}};}
 function freshSwitch(){var a=[];for(var i=0;i<6;i++)a.push(freshSwitchScreen(i));return{screens:a};}
 function ensureSwitch(s){if(!s.switch||typeof s.switch!=='object')s.switch=freshSwitch();
   if(!Array.isArray(s.switch.screens))s.switch.screens=[];
@@ -191,7 +196,11 @@ function ensureSwitch(s){if(!s.switch||typeof s.switch!=='object')s.switch=fresh
     w.autoLeft=isFinite(w.autoLeft)?Math.max(0,Math.min(AUTO_RUN_S,w.autoLeft)):AUTO_RUN_S;
     if(w.autoLeft<=0)w.autoOn=false;
     ['autoT','checks','found','tested','repairs','extracts','expired'].forEach(function(k){
-      if(!isFinite(w[k])||w[k]<0)w[k]=0;});}
+      if(!isFinite(w[k])||w[k]<0)w[k]=0;});
+    if(!w.ring||typeof w.ring!=='object')w.ring={left:0,autoT:0,missed:0,answered:0};
+    w.ring.left=isFinite(w.ring.left)?Math.max(0,Math.min(RING_S,w.ring.left)):0;
+    ['autoT','missed','answered'].forEach(function(k){
+      if(!isFinite(w.ring[k])||w.ring[k]<0)w.ring[k]=0;});}
   return s.switch;}
 function switchSummary(s,i){ensureSwitch(s);var w=s.switch.screens[i];
   var c={unknown:0,found:0,running:0,weak:0,broken:0};
@@ -202,6 +211,68 @@ function switchSummary(s,i){ensureSwitch(s);var w=s.switch.screens[i];
     broken:c.broken,autoOn:w.autoOn,autoLeft:Math.ceil(w.autoLeft),
     next:next,extracts:w.extracts,checks:w.checks};}
 function earn(s,base){var n=Math.max(1,Math.round(base*mult(s)));gain(s,n);return n;}
+/* v382 ringing phone: finishing the final goal does not auto-free.
+   The phone in that screen RINGS for RING_S seconds. Tap the right
+   flashing phone fast = extract + fast bonus. Wrong phone = wasted
+   signal, danger up, ring shorter. Rings out = missed call, person
+   stays, Agent closer, retry after the line is checked/repaired.
+   Automation (while its run lasts) answers slow at RING_AUTO_S for
+   base reward only — presence pays, absence is not punished.
+   Offline progress frees normally at base (no ring while away). */
+function ringOf(s,i){ensureSwitch(s);return s.switch.screens[i].ring;}
+function anyRing(s){ensureSwitch(s);for(var i=0;i<s.monitors;i++)
+  if(s.switch.screens[i].ring.left>0)return i;return -1;}
+function startRing(s,i,ev){var r=ringOf(s,i);if(r.left>0)return false;
+  r.left=RING_S;r.autoT=0;
+  log(s,MONITORS[i].name+': ☎ PHONE RINGING — tap the flashing phone in '+
+    MONITORS[i].name+' before it rings out!');
+  if(ev)ev.push({type:'ring',monitor:i});return true;}
+function freePerson(s,i){ensureNpc(s);var n=s.npc[i],beforePg=pgEnergy(s);
+  n.goal=0;n.prog=0;n.done++;s.freed++;s.totalFreed++;energyNote(s,beforePg);
+  if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
+    log(s,'555 FREED — test win state only. No developer grant (not approved).');}}
+function answerRing(s,i,byAuto,ev){var r=ringOf(s,i);if(r.left<=0)
+    return{ok:false,reason:'No phone is ringing on '+MONITORS[i].name+'.'};
+  var bonus=byAuto?0:Math.round(RING_BONUS*r.left/RING_S);
+  var reward=earn(s,RING_BASE+bonus);r.left=0;r.autoT=0;r.answered++;
+  var w=s.switch.screens[i];w.extracts++;
+  var gi=w.lines.findIndex(function(L){return L.state==='running';});
+  if(gi>=0){w.lines[gi].health=Math.max(0,w.lines[gi].health-25);
+    w.lines[gi].state=lineStateFor(w.lines[gi].health);}
+  s.trace[i]=Math.min(100,s.trace[i]+3);freePerson(s,i);
+  log(s,MONITORS[i].name+': '+(byAuto?'automation answered slow':'answered fast')+
+    ' — extracted +'+reward+' DATA'+(bonus?' (fast bonus +'+bonus+')':'')+
+    '. FREED '+s.totalFreed+'/'+WIN_FREED);
+  if(ev)ev.push({type:'answered',monitor:i,amount:reward,bonus:bonus,byAuto:!!byAuto});
+  return{ok:true,action:'answer',monitor:i,reward:reward,bonus:bonus};}
+function tapPhone(s,i,ev){var j=anyRing(s);
+  if(j<0)return{ok:false,reason:'No phone is ringing right now.'};
+  if(j===i)return answerRing(s,i,false,ev);
+  var r=ringOf(s,j);r.left=Math.max(0.5,r.left-3);
+  s.trace[i]=Math.min(100,s.trace[i]+8);
+  log(s,MONITORS[i].name+': wrong phone — wasted signal, danger up. '+
+    MONITORS[j].name+' ring is shorter now ('+Math.ceil(r.left)+'s).');
+  if(ev)ev.push({type:'wrongphone',monitor:i,ringing:j});
+  return{ok:false,wrong:true,ringing:j,
+    reason:'Wrong phone. The ringing phone is in '+MONITORS[j].name+'.'};}
+function ringTick(s,dt,ev){ensureSwitch(s);ensureNpc(s);
+  for(var i=0;i<s.monitors;i++){var w=s.switch.screens[i],r=w.ring;
+    if(r.left<=0){/* final goal waiting on a running line rings */
+      if(!s._offline&&s.npc[i].goal>=4&&s.npc[i].prog>=0.99&&
+        w.lines.some(function(L){return L.state==='running';}))
+        startRing(s,i,ev);
+      continue;}
+    if(w.autoOn){r.autoT+=dt;
+      if(r.autoT>=RING_AUTO_S){answerRing(s,i,true,ev);continue;}}
+    r.left-=dt;
+    if(r.left<=0){r.left=0;r.autoT=0;r.missed++;
+      s.npc[i].prog=0.55;s.trace[i]=Math.min(100,s.trace[i]+10);
+      var gi=w.lines.findIndex(function(L){return L.state==='running';});
+      if(gi>=0){w.lines[gi].health=Math.max(0,w.lines[gi].health-25);
+        w.lines[gi].state=lineStateFor(w.lines[gi].health);}
+      log(s,MONITORS[i].name+': missed call — person stays, Agent closer. '+
+        'Check/repair the line and guide them again.');
+      if(ev)ev.push({type:'missed',monitor:i});}}}
 /* One switchboard action. action: find|test|repair|guide|renew.
    Returns {ok,action,reward,line,reason}. Manual and automation
    use the same rules; automation only calls this while its
@@ -234,6 +305,7 @@ function switchAction(s,i,action,ev){
     log(s,name+': line '+(ri+1)+' repaired — RUNNING. Keep it up.');
     return done(true,{line:ri,reward:0});}
   if(action==='guide'){
+    if(w.ring.left>0)return answerRing(s,i,false,ev);
     var gi=w.lines.findIndex(function(L){return L.state==='running';});
     if(gi<0)return done(false,{reason:'No running line. Find, test, repair a line first — only a running line can ring the phone.'});
     var gr=earn(s,15);w.extracts++;
@@ -256,6 +328,7 @@ function switchAction(s,i,action,ev){
    then guide. Returns the action taken or null. */
 function autoSwitchStep(s,i,ev){
   ensureSwitch(s);var w=s.switch.screens[i],c=switchSummary(s,i);
+  if(w.ring.left>0)return null; /* ringTick answers slow, base only */
   var order=c.found>0?'test':(c.weak+c.broken)>0?'repair':
     c.unknown>0?'find':c.running>0?'guide':null;
   if(!order)return null;
@@ -291,7 +364,7 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,codeVision:true,screen1:freshScreen1(),
+  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,screen1:freshScreen1(),
   auto:freshAutomation(),switch:freshSwitch()};}
 function mult(s){return (1+s.writeAccess*0.25)*(1+energyFx(s).dataBonus/100);}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
@@ -309,15 +382,22 @@ function ensureNpc(s){if(!Array.isArray(s.npc))s.npc=[];
    Goal 5 frees them (FREED +1) and starts the next person. */
 function advanceNpc(s,i,amount,ev){
   ensureNpc(s);var n=s.npc[i];if(!(amount>0))return;
+  if(n.goal>=4&&ringOf(s,i).left>0){n.prog=Math.min(n.prog,0.99);return;}
   n.prog+=amount;
   while(n.prog>=1){n.prog-=1;var g=n.goal;s.goalCounts[g]++;
     if(ev)ev.push({type:'goal',monitor:i,goal:g});
     log(s,MONITORS[i].name+': goal done — '+NPC_GOALS[g].label+'.');
-    if(g>=4){var beforePg=pgEnergy(s);n.goal=0;n.done++;s.freed++;s.totalFreed++;energyNote(s,beforePg);
+    if(g>=4){
+      if(!s._offline){/* phone rings; extract only on answer */
+        n.prog=0.99;
+        ensureSwitch(s);
+        if(s.switch.screens[i].lines.some(function(L){return L.state==='running';}))
+          startRing(s,i,ev);
+        else log(s,MONITORS[i].name+': person is ready, but no running line can ring the phone. Repair a line.');
+        return;}
+      freePerson(s,i);n.prog=Math.min(n.prog,0.999);
       if(ev)ev.push({type:'freed',monitor:i,amount:1});
-      log(s,MONITORS[i].name+': person freed. FREED '+s.totalFreed+'/'+WIN_FREED);
-      if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
-        log(s,'555 FREED — test win state only. No developer grant (not approved).');}}
+      log(s,MONITORS[i].name+': person freed. FREED '+s.totalFreed+'/'+WIN_FREED);}
     else n.goal=g+1;}}
 function npcRate(s,i){ensureNpc(s);var g=NPC_GOALS[s.npc[i].goal];
   return (5/freedInterval(s)/Math.max(1,s.monitors))*
@@ -367,6 +447,7 @@ function tick(s,dt){
     if(s.trace[i]>=100){s.trace[i]=40;s.staticS[i]=20;s.cycle[i]=0;
       ev.push({type:'caught',monitor:i});log(s,MONITORS[i].name+': Runner caught — feed static, rebooting.');}
   }
+  ringTick(s,dt,ev);
   switchTick(s,dt,ev);
   automationTick(s,dt,ev);
   ensureSwitch(s);
@@ -400,7 +481,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo,guideDone:s.guideDone,screen1:s.screen1,auto:s.auto,switch:s.switch};
+    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,screen1:s.screen1,auto:s.auto,switch:s.switch};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -419,7 +500,9 @@ function offline(s,now){
     ow.lines.forEach(function(L){if(L.state==='running'||L.state==='weak'){
       L.health=Math.max(0,L.health-Math.min(30,capped*0.01));
       L.state=lineStateFor(L.health);}});}
+  s._offline=true;
   for(var k=0;k<freed;k++)advanceNpc(s,k%Math.max(1,s.monitors),5,null);
+  delete s._offline;
   if(s.totalFreed>=WIN_FREED)s.win555=true;
   s.lastSeen=now;
   return{awayS:away,cappedS:capped,data:data,freed:freed,needCheck:needCheck};}
@@ -439,7 +522,7 @@ function sanitize(raw){
       s.npc[ni].done=isFinite(rn.done)?Math.max(0,Math.round(rn.done)):0;}}
   if(Array.isArray(raw.goalCounts))for(var gi=0;gi<5;gi++)
     s.goalCounts[gi]=isFinite(raw.goalCounts[gi])?Math.max(0,Math.round(raw.goalCounts[gi])):0;
-  s.seenHowTo=!!raw.seenHowTo;s.guideDone=!!raw.guideDone;
+  s.seenHowTo=!!raw.seenHowTo;s.guideDone=!!raw.guideDone;s.ringTaught=!!raw.ringTaught;
   s.codeVision=raw.codeVision!==false;
   if(raw.screen1&&typeof raw.screen1==='object'){s.screen1=freshScreen1();
     s.screen1.moment=Math.max(0,Math.min(4,Math.round(raw.screen1.moment)||0));
@@ -465,6 +548,9 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   ensureSwitch:ensureSwitch,switchSummary:switchSummary,switchAction:switchAction,
   autoSwitchStep:autoSwitchStep,switchTick:switchTick,freshSwitch:freshSwitch,
   LINES_PER_SCREEN:LINES_PER_SCREEN,AUTO_RUN_S:AUTO_RUN_S,REPAIR_COST:REPAIR_COST,
+  RING_S:RING_S,RING_AUTO_S:RING_AUTO_S,RING_BASE:RING_BASE,RING_BONUS:RING_BONUS,
+  ringOf:ringOf,anyRing:anyRing,startRing:startRing,answerRing:answerRing,
+  tapPhone:tapPhone,ringTick:ringTick,
   MONITORS:MONITORS,GENS:GENS,NPC_GOALS:NPC_GOALS,
   MONITOR_COST:MONITOR_COST,OFFLINE_CAP_S:OFFLINE_CAP_S,WIN_FREED:WIN_FREED};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
@@ -668,8 +754,30 @@ function build(){
     b.onclick=function(){doAssist(mm.id);};acts.appendChild(b);});
   rootEl.appendChild(acts);
   canvas.addEventListener('pointerup',function(e){
+    try{var AC=g.AudioContext||g.webkitAudioContext;
+      if(AC){ringAudio=ringAudio||new AC();
+        if(ringAudio.state==='suspended')ringAudio.resume();}}catch(err){}
     var r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     if(!layout)return;
+    var ringI=anyRing(state);
+    if(ringI>=0){
+      var spots=state.zoom?[[state.focus,phoneSpot([0,0,r.width,r.height],true)]]:
+        MON_RECT.map(function(mr,mi){return[mi,phoneSpot(rectPx(mr),false)];})
+          .filter(function(x){return x[0]<state.monitors;});
+      for(var si=0;si<spots.length;si++){var sp=spots[si][1];
+        if(Math.hypot(px-sp[0],py-sp[1])<=sp[2]+8){
+          var tr=tapPhone(state,spots[si][0],null);
+          panelMsg=tr.ok?('Answered in time: +'+tr.reward+' DATA'+
+            (tr.bonus?' (fast bonus +'+tr.bonus+')':'')+'. Person extracted.'):
+            tr.reason+' Danger up, ring shorter.';
+          pops.push({m:spots[si][0],t:0,big:true,
+            color:tr.ok?'#46ff7a':'#ff5f6d',
+            text:tr.ok?'☎ ANSWERED +'+tr.reward:'WRONG PHONE'});
+          if(tr.ok)state.focus=spots[si][0];
+          panelOpen=true;save();renderPanel();return;}}
+      if(!state.zoom&&inRect(px,py,MON_RECT[ringI])){
+        pops.push({m:ringI,t:0,big:true,color:'#ffb340',
+          text:'TAP THE FLASHING ☎'});}}
     if(state.zoom){state.zoom=false;return;}
     if(inRect(px,py,LUNA_RECT)){panelOpen=!panelOpen;renderPanel();return;}
     if(inRect(px,py,HACK_RECT)){doHack();return;}
@@ -714,9 +822,28 @@ function renderPanel(){
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
   p.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
   if(panelMsg)p.appendChild(el('div','b7-msg',panelMsg));
+  var ringI2=anyRing(state);
+  if(ringI2>=0){
+    var rl=ringOf(state,ringI2);
+    p.appendChild(el('div','b7-guide',
+      '☎ PHONE RINGING in '+(ringI2+1)+' · '+MONITORS[ringI2].name+' — '+
+      Math.ceil(rl.left)+'s left. Tap the flashing phone in that screen '+
+      '(or the button below) before it rings out. Fast answer = bonus '+
+      'DATA. Wrong phone = danger up and the ring gets shorter. '+
+      'Automation answers slow for base DATA only.'));
+    var ab=el('button','b7-btn b7-hackbtn',
+      '☎ ANSWER — '+(ringI2+1)+' · '+MONITORS[ringI2].name+' ('+Math.ceil(rl.left)+'s)');
+    ab.onclick=function(){var r=answerRing(state,ringI2,false,null);
+      panelMsg=r.ok?('Answered: +'+r.reward+' DATA'+
+        (r.bonus?' (fast bonus +'+r.bonus+')':'')+'. Person extracted.'):r.reason;
+      pops.push({m:ringI2,t:0,big:true,color:'#46ff7a',
+        text:'☎ ANSWERED +'+(r.reward||0)});
+      state.focus=ringI2;save();renderPanel();};
+    p.appendChild(ab);}
   if(!state.guideDone){
     ensureSwitch(state);var gsum=switchSummary(state,state.focus);
-    var gnext={find:'FIND A LINE',test:'TEST THE LINE',repair:'REPAIR A LINE (5 DATA)',
+    var gnext=ringOf(state,state.focus).left>0?'ANSWER THE RINGING PHONE ☎':
+      {find:'FIND A LINE',test:'TEST THE LINE',repair:'REPAIR A LINE (5 DATA)',
       guide:'GUIDE TO RINGING PHONE',renew:'CHECK LINES + RENEW AUTO'}[gsum.next];
     var guide=el('div','b7-guide');
     guide.appendChild(el('div','b7-cap','START HERE — LUNA WILL WALK YOU THROUGH'));
@@ -1239,6 +1366,42 @@ function drawCodeVision(q,t,i){
     ctx.lineTo(px,py+ds);ctx.lineTo(px-ds,py);ctx.closePath();ctx.stroke();});
   ctx.restore();
 }
+/* v382 phone in every open screen; flashing + countdown when ringing */
+function phoneSpot(q,big){return[q[0]+q[2]*0.88,q[1]+q[3]*0.76,
+  big?36:Math.max(13,Math.min(22,q[2]*0.09))];}
+function drawPhone(i,q,t,big){
+  var sp=phoneSpot(q,big),r=ringOf(state,i),ringing=r.left>0;
+  var flash=ringing&&Math.sin(t*10)>0;
+  ctx.save();
+  if(ringing){ctx.strokeStyle=flash?'#46ff7a':'#37e0ff';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(sp[0],sp[1],sp[2]+5+Math.sin(t*10)*3,0,7);ctx.stroke();}
+  ctx.fillStyle=ringing?(flash?'rgba(6,80,40,.95)':'rgba(4,60,80,.95)'):'rgba(1,10,6,.82)';
+  ctx.beginPath();ctx.arc(sp[0],sp[1],sp[2],0,7);ctx.fill();
+  ctx.strokeStyle=ringing?'#46ff7a':'rgba(120,200,150,.55)';
+  ctx.lineWidth=ringing?2.5:1.2;ctx.stroke();
+  ctx.fillStyle=ringing?'#ffffff':'rgba(190,255,210,.75)';
+  ctx.font='bold '+Math.round(sp[2]*1.15)+'px monospace';
+  ctx.textAlign='center';ctx.fillText('☎',sp[0],sp[1]+sp[2]*0.42);ctx.textAlign='left';
+  ctx.restore();
+  if(ringing){var txt='☎ RINGING '+Math.ceil(r.left)+'s — TAP PHONE';
+    ctx.font='bold 12px monospace';
+    var w=ctx.measureText(txt).width+14;
+    chip(txt,Math.max(q[0]+6,Math.min(q[0]+q[2]-w-6,sp[0]-w/2)),
+      Math.max(q[1]+34,sp[1]-sp[2]-30),flash?'#46ff7a':'#37e0ff');}}
+var ringAudio=null,lastRingSec=-1;
+function ringBeep(){try{
+  var AC=g.AudioContext||g.webkitAudioContext;if(!AC)return;
+  ringAudio=ringAudio||new AC();
+  if(ringAudio.state==='suspended')ringAudio.resume();
+  [880,660].forEach(function(f,k){
+    var o=ringAudio.createOscillator(),gn=ringAudio.createGain();
+    o.type='sine';o.frequency.value=f;
+    gn.gain.setValueAtTime(0.045,ringAudio.currentTime+k*0.16);
+    gn.gain.exponentialRampToValueAtTime(0.001,ringAudio.currentTime+k*0.16+0.14);
+    o.connect(gn);gn.connect(ringAudio.destination);
+    o.start(ringAudio.currentTime+k*0.16);
+    o.stop(ringAudio.currentTime+k*0.16+0.15);});
+}catch(e){}}
 function drawMonitorOverlay(i,t){
   var q=rectPx(MON_RECT[i]),locked=i>=state.monitors;
   if(locked){
@@ -1274,7 +1437,7 @@ function drawMonitorOverlay(i,t){
   ctx.fillRect(bx,by+5,bw*state.trace[i]/100,3);
   ctx.fillStyle='#37e0ff';
   ctx.fillRect(bx,by+10,bw*((state.npc[i].goal+state.npc[i].prog)/5),3);
-  screenLabel(i,q);
+  screenLabel(i,q);drawPhone(i,q,t,false);
   if(!state.codeVision)chip('G'+(state.npc[i].goal+1)+' · '+Math.floor(state.npc[i].prog*100)+'%',
     q[0]+q[2]-10,q[1]+q[3]-44,'#37e0ff',true);
   ensureAuto(state);var aq=state.auto.screens[i];
@@ -1297,6 +1460,20 @@ function frame(ts){
     if(e.type==='auto')pops.push({m:e.monitor,text:e.label+' +'+e.amount,t:0,color:'#c792ff'});
     if(e.type==='autoscramble')pops.push({m:e.monitor,text:'AUTO-SCRAMBLE',t:0,color:'#37e0ff'});
     if(e.type==='autoexpired')pops.push({m:e.monitor,text:'AUTO STOPPED — CHECK LINES',t:0,color:'#ff5f6d'});
+    if(e.type==='ring'){pops.push({m:e.monitor,text:'☎ RINGING!',t:0,color:'#46ff7a',big:true});
+      ringBeep();
+      if(!state.ringTaught){state.ringTaught=true;panelOpen=true;
+        panelMsg='☎ First ringing phone: it is in '+(e.monitor+1)+' · '+
+          MONITORS[e.monitor].name+'. Tap the flashing phone there before '+
+          'the countdown ends. Fast = bonus DATA. Wrong phone = danger up. '+
+          'Too late = missed call, person stays.';
+        renderPanel();}}
+    if(e.type==='answered')pops.push({m:e.monitor,t:0,big:true,color:'#46ff7a',
+      text:'☎ EXTRACTED +'+e.amount+(e.bonus?' (fast +'+e.bonus+')':'')});
+    if(e.type==='missed')pops.push({m:e.monitor,t:0,big:true,color:'#ff5f6d',
+      text:'MISSED CALL'});
+    if(e.type==='wrongphone')pops.push({m:e.monitor,t:0,big:true,color:'#ff5f6d',
+      text:'WRONG PHONE'});
     if(e.type==='line')pops.push({m:e.monitor,t:0,color:'#ffb340',
       text:e.action==='guide'?'☎ RINGING +'+e.amount:
         '☎ '+e.action.toUpperCase()+(e.amount?' +'+e.amount:'')});});
@@ -1319,6 +1496,7 @@ function frame(ts){
   if(state.zoom&&state.focus===0){
     drawScreen1([0,0,r.width,r.height],t,true);
     screenLabel(state.focus,[0,0,r.width,r.height],true);
+    drawPhone(state.focus,[0,0,r.width,r.height],t,true);
     chip('✕',r.width-14,10,'#37e0ff',true);
   }else if(state.zoom){
     var zi=artImg(MONITORS[state.focus].id);
@@ -1326,6 +1504,7 @@ function frame(ts){
     drawCodeVision([0,0,r.width,r.height],t,state.focus);
     drawActors(state.focus,[0,0,r.width,r.height],t);
     screenLabel(state.focus,[0,0,r.width,r.height],true);
+    drawPhone(state.focus,[0,0,r.width,r.height],t,true);
     chip('✕',r.width-14,10,'#37e0ff',true);
   }else{
     for(var i=0;i<6;i++)drawMonitorOverlay(i,t);
@@ -1358,6 +1537,11 @@ function frame(ts){
     var lane=pi%3,col=Math.floor(pi/3);
     ctx.fillText(p.text,q[0]+q[2]*(0.30+col*0.22),q[1]+q[3]*(0.34+lane*0.13)-p.t*26);
     ctx.shadowBlur=0;});
+  var ri3=anyRing(state);
+  if(ri3>=0){var sec=Math.ceil(ringOf(state,ri3).left);
+    if(sec!==lastRingSec){lastRingSec=sec;ringBeep();
+      if(panelOpen)renderPanel();}}
+  else lastRingSec=-1;
   saveT+=dt;if(saveT>2){saveT=0;save();if(panelOpen)renderPanel();}
   raf=requestAnimationFrame(frame);
 }

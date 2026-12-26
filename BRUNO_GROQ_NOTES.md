@@ -5444,3 +5444,21 @@ unchanged, TEST only, economy/Locks #1-#6 kept. Tests v381 +
 v379/v378/v377 PASS (v380 suite superseded by version pin).
 Real headless frames SE/Ultra/panel-closed/desktop/zoom.
 Please confirm + phone-check labels both phones.
+
+## v382 Board 7 ringing-phone timing (Luna, 26 Dec 2026)
+Cliff: on v381 4408f37, D.L. picked Build ringing phone timing.
+Final goal no longer auto-frees: phone in that screen rings 12s
+(sound, flashing phone, countdown chip, other open phones visible
+dim). Tap right ringing phone / ANSWER / NEXT guide = extract,
+base 15 DATA + fast bonus up to +25 by time left. Wrong phone =
+wasted signal, danger +8 on that screen, ring 3s shorter. Rings
+out = missed call, person stays at final goal, danger +10 (Agent
+closer), line wears, retry after check/repair + guide again. No
+running line = person waits, repair starts the ring. Automation
+answers slow at 6s for base only (presence pays, absence no
+punish); offline frees normally, never rings away. First ring
+opens panel with plain teach; guide NEXT = ANSWER THE RINGING
+PHONE. Luna portrait unchanged, TEST only, Locks kept. Tests
+v382 success/wrong/late/idle/offline PASS, v379/v377 PASS
+(v381/v378 superseded: version pin / advance now rings not
+frees). Real frames SE/Ultra ringing. Phone-check ring feel.
