@@ -49,13 +49,20 @@
 (function(g){
 "use strict";
 var SAVE_KEY='xtrix-board7-test-v1';
+/* v400 D.L.: monitor (screen) number and board number are SEPARATE.
+   Board 2 (the Ship / The Chair) has no monitor — the player is
+   technically on the ship — so Hotel is Board 3, Vault Board 4,
+   Roof Board 5, Grid Room Board 6, and Modal World has no board
+   number. Never derive a board label from the array position. */
 var MONITORS=[
- {id:'office',name:'OFFICE',cam:'CAM 01 · MERIDIAN',hue:'#46ff7a',prop:'desk'},
- {id:'hotel',name:'HOTEL',cam:'CAM 02 · SWITCHBOARD',hue:'#ffb340',prop:'desk'},
- {id:'vault',name:'VAULT',cam:'CAM 03 · SERVER VAULT',hue:'#37e0ff',prop:'rack'},
- {id:'roof',name:'ROOF',cam:'CAM 04 · PG ROOFTOP',hue:'#8fd0ff',prop:'antenna'},
- {id:'grid',name:'GRID ROOM',cam:'CAM 05 · CUT THE GRID',hue:'#ff5f6d',prop:'core'},
- {id:'modal',name:'MODAL WORLD',cam:'CAM 06 · MODAL',hue:'#c792ff',prop:'cube'}];
+ {id:'office',screen:1,board:1,name:'OFFICE',cam:'BOARD 1 · MERIDIAN',hue:'#46ff7a',prop:'desk'},
+ {id:'hotel',screen:2,board:3,name:'HOTEL',cam:'BOARD 3 · SWITCHBOARD',hue:'#ffb340',prop:'desk'},
+ {id:'vault',screen:3,board:4,name:'VAULT',cam:'BOARD 4 · SERVER VAULT',hue:'#37e0ff',prop:'rack'},
+ {id:'roof',screen:4,board:5,name:'ROOF',cam:'BOARD 5 · PG ROOFTOP',hue:'#8fd0ff',prop:'antenna'},
+ {id:'grid',screen:5,board:6,name:'GRID ROOM',cam:'BOARD 6 · CUT THE GRID',hue:'#ff5f6d',prop:'core'},
+ {id:'modal',screen:6,board:null,name:'MODAL WORLD',cam:'MODAL WORLD',hue:'#c792ff',prop:'cube'}];
+function monitorLabel(i){var m=MONITORS[i];
+  return m.board?('BOARD '+m.board+' · '+m.name):m.name;}
 var MONITOR_COST=[0,150,1200,9000,60000,400000];
 var GENS=[
  {id:'phone',name:'PHONE LINES',base:15,rate:0.2,note:'Goal 1 · Escape the System'},
@@ -1141,7 +1148,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   RING_S:RING_S,RING_AUTO_LEFT:RING_AUTO_LEFT,RING_BASE:RING_BASE,RING_BONUS:RING_BONUS,
   RING_FIRST_S:RING_FIRST_S,ringOf:ringOf,anyRing:anyRing,startRing:startRing,answerRing:answerRing,
   tapPhone:tapPhone,ringTick:ringTick,ringsList:ringsList,SCRAMBLE_COST:SCRAMBLE_COST,
-  MONITORS:MONITORS,GENS:GENS,NPC_GOALS:NPC_GOALS,
+  MONITORS:MONITORS,monitorLabel:monitorLabel,GENS:GENS,NPC_GOALS:NPC_GOALS,
   MONITOR_COST:MONITOR_COST,OFFLINE_CAP_S:OFFLINE_CAP_S,WIN_FREED:WIN_FREED};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
 
@@ -1318,8 +1325,8 @@ function build(){
    'AUTO HELP (workers + line steps + auto-HACK) runs on ONE 60-second timer per screen, then it STOPS. CHECK the lines and RENEW it by hand.',
    'When a phone rings you have the full ring time (12s; 20s the first time). Automation answers only in the last 3s if you have not — answer faster yourself for bonus DATA.',
    'Tap Luna (top right) for the switchboard, help, and goals. Tap (i) any time a word is not clear.',
-   'SCREEN 2 IS THE HOTEL: an automated Runner plays it alone — patch calls floor by floor (6, 8, 10, 8), then the escape phone. You watch ONE floor at a time — the view follows her. Look ahead: keep PATCH CABLES working, MAINTENANCE DOORS unjammed, and reset a locked CAMERA (drone on the roof), or she stalls, gets blocked, or gets pinned. The phone only rings when every floor is patched AND a line is running. Tap a fault tag, tap NEXT, or use the panel to repair (10 DATA).',
-   'SCREEN 1 IS BOARD 1: an automated Runner plays it alone — search (L1), hack (L2), search (L3), escape phone (L4). You watch ONE floor at a time — the view follows him floor to floor, drawn like the real Board 1 level and fitted to this window. Look ahead: keep SERVERS up, DOORS working, and a phone LINE running, or he stalls, gets blocked, or the phone never rings. Tap a SERVER DOWN / DOOR JAMMED tag, tap NEXT, or use the panel to repair (10 DATA).']
+   'BOARD 3 IS THE HOTEL: an automated Runner plays it alone — patch calls floor by floor (6, 8, 10, 8), then the escape phone. You watch ONE floor at a time — the view follows her. Look ahead: keep PATCH CABLES working, MAINTENANCE DOORS unjammed, and reset a locked CAMERA (drone on the roof), or she stalls, gets blocked, or gets pinned. The phone only rings when every floor is patched AND a line is running. Tap a fault tag, tap NEXT, or use the panel to repair (10 DATA).',
+   'BOARD 1 IS THE OFFICE: an automated Runner plays it alone — search (L1), hack (L2), search (L3), escape phone (L4). You watch ONE floor at a time — the view follows him floor to floor, drawn like the real Board 1 level and fitted to this window. Look ahead: keep SERVERS up, DOORS working, and a phone LINE running, or he stalls, gets blocked, or the phone never rings. Tap a SERVER DOWN / DOOR JAMMED tag, tap NEXT, or use the panel to repair (10 DATA).']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
   card.appendChild(ol);
   card.appendChild(el('div','b7-cap','HELP EACH PERSON FINISH 5 GOALS:'));
@@ -1361,13 +1368,13 @@ function build(){
    ['Upgrade','Help you buy with DATA. It makes earning or helping faster.'],
    ['Prestige','Start over for a permanent bonus. Needs 10 freed.'],
    ['CODE vision','You see people as colored shapes in code, not real players. Cyan = Runner, green = person, red = Agent (danger).'],
-   ['Server (Screen 1)','Board 1 runs on servers: L2 terminals and L3 search stall when their server is DOWN. Repair for 10 DATA — tap the red SERVER DOWN tag, NEXT, or the panel button.'],
-   ['Door jammed (Screen 1)','A jammed elevator/floor door blocks the automated Runner. Unjam it for 10 DATA before he gets there.'],
-   ['Board 1 screen','Screen 1 shows Board 1 ONE floor at a time — the real level design (office, security, servers, lobby) fitted exactly into the window. The view follows the Runner floor to floor. He plays alone; you are the Operator keeping his world working. Faults on other floors show as a red L-number badge — tap it, NEXT, or the panel to repair.'],
-   ['Hotel screen','Screen 2 shows the Hotel ONE floor at a time — lobby, guest floors, penthouse, roof. She plays alone; you are the Operator keeping her world working. Faults on other floors show as a red F-number badge — tap it, NEXT, or the panel to repair.'],
-   ['Patch cables (Screen 2)','She patches each floor\u2019s calls at the maintenance door. If the cables go DOWN, patching stalls. Repair for 10 DATA — tap the red PATCH CABLES DOWN tag, NEXT, or the panel button.'],
-   ['Maintenance door (Screen 2)','The door to the switchboard on each floor. Jammed = she cannot get in to patch. Unjam it for 10 DATA.'],
-   ['Camera / drone lock (Screen 2)','A camera (floors 1-3) or roof drone locks onto her: she hides in a grate and danger climbs. Reset it for 10 DATA — tap the red LOCKED tag, NEXT, or the panel button.'],
+   ['Server (Board 1)','Board 1 runs on servers: L2 terminals and L3 search stall when their server is DOWN. Repair for 10 DATA — tap the red SERVER DOWN tag, NEXT, or the panel button.'],
+   ['Door jammed (Board 1)','A jammed elevator/floor door blocks the automated Runner. Unjam it for 10 DATA before he gets there.'],
+   ['Board 1 screen','The Office screen shows Board 1 ONE floor at a time — the real level design (office, security, servers, lobby) fitted exactly into the window. The view follows the Runner floor to floor. He plays alone; you are the Operator keeping his world working. Faults on other floors show as a red L-number badge — tap it, NEXT, or the panel to repair.'],
+   ['Hotel screen (Board 3)','The Hotel screen shows Board 3 ONE floor at a time — lobby, guest floors, penthouse, roof. She plays alone; you are the Operator keeping her world working. Faults on other floors show as a red F-number badge — tap it, NEXT, or the panel to repair.'],
+   ['Patch cables (Board 3)','She patches each floor\u2019s calls at the maintenance door. If the cables go DOWN, patching stalls. Repair for 10 DATA — tap the red PATCH CABLES DOWN tag, NEXT, or the panel button.'],
+   ['Maintenance door (Board 3)','The door to the switchboard on each floor. Jammed = she cannot get in to patch. Unjam it for 10 DATA.'],
+   ['Camera / drone lock (Board 3)','A camera (floors 1-3) or roof drone locks onto her: she hides in a grate and danger climbs. Reset it for 10 DATA — tap the red LOCKED tag, NEXT, or the panel button.'],
    ['Scramble','Pay 25 DATA to lower danger (Trace) fast.'],
    ['Extract','Pay DATA to free the picked person now.'],
    ['Cut feed','Stop a screen for a short time to cool danger down.'],
@@ -1494,7 +1501,7 @@ function build(){
     var mi2=pickMonitor(px,py);
     for(var i=0;i<6;i++)if(i===mi2){
       if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(MONITOR_COST[i])+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Buy it in Buy help below.';panelOpen=true;renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
-      else{state.focus=i;panelMsg='Picked '+(i+1)+' · '+MONITORS[i].name+'. NEXT below shows the one right move.';
+      else{state.focus=i;panelMsg='Picked '+monitorLabel(i)+'. NEXT below shows the one right move.';
         if(i===0&&!state.b1Taught){state.b1Taught=true;panelMsg='This is Board 1. He plays it alone. You watch one floor at a time — the view follows him. Your job: keep servers up, doors working, phone line alive.';}
         if(i===1&&!state.b3Taught){state.b3Taught=true;panelMsg='This is the Hotel. She plays it alone. You watch one floor at a time — the view follows her. Your job: keep patch cables working, maintenance doors unjammed, cameras/drones reset, phone line alive.';}
         if(state.codeVision&&(ringOf(state,i).left>0||(i===0&&b1Faults(state).length)||(i===1&&b3Faults(state).length)))
@@ -1513,7 +1520,7 @@ function doAssist(action){var i=state.focus,r;
       if(action==='scramble')state.trace[i]=Math.max(0,state.trace[i]-35);
       if(action==='extract'){advanceNpc(state,i,0.34,null);m.moment=0;r={ok:true,done:true,reward:reward};}
       else{m.moment++;r={ok:true,done:false,reward:reward};}}}
-  panelMsg='Assist on picked screen: '+(i+1)+' · '+MONITORS[i].name+'.';
+  panelMsg='Assist on picked screen: '+monitorLabel(i)+'.';
   pops.push({m:i,t:0,color:r.ok?'#37e0ff':'#ff5f6d',
     text:r.ok?(r.done?'EXTRACTED +'+r.reward:'+'+r.reward):'WRONG — TRACE UP'});
   save();renderPanel();}
@@ -1536,7 +1543,7 @@ function repairWord(i){var w=state.switch.screens[i];
   return L?L.state.toUpperCase():'WEAK/BROKEN';}
 function nextInfo(){var ri=anyRing(state);
   if(ri>=0){var nr=ringsList(state).length;
-    return{ring:ri,label:'NEXT: ANSWER '+(ri+1)+' · '+MONITORS[ri].name+' ☎ '+Math.ceil(ringOf(state,ri).left)+'s'+(nr>1?' (+'+(nr-1)+' more ringing)':'')};}
+    return{ring:ri,label:'NEXT: ANSWER '+monitorLabel(ri)+' ☎ '+Math.ceil(ringOf(state,ri).left)+'s'+(nr>1?' (+'+(nr-1)+' more ringing)':'')};}
   if(state.focus===0){var blk=b1Block(state);
     if(blk)return{b1:blk,label:'NEXT: REPAIR '+(blk.kind==='server'?'SERVER':'DOOR')+' — '+blk.label.split(' — ')[0]+' ('+B1_FAULT_COST+' DATA)'};}
   if(state.focus===1){var hblk=b3Block(state);
@@ -1580,7 +1587,7 @@ function syncBar(){var nb=document.getElementById('b7NextBtn'),
   if(!nb||!state)return;var n=nextInfo(),ri=anyRing(state);
   nb.textContent=n.label;
   ab.disabled=ri<0;
-  ab.textContent=ri>=0?('☎ ANSWER '+(ri+1)+' · '+MONITORS[ri].name+' ('+Math.ceil(ringOf(state,ri).left)+'s)'+(ringsList(state).length>1?' +'+(ringsList(state).length-1)+' MORE RINGING':'')):'☎ NO RINGING PHONE';
+  ab.textContent=ri>=0?('☎ ANSWER '+monitorLabel(ri)+' ('+Math.ceil(ringOf(state,ri).left)+'s)'+(ringsList(state).length>1?' +'+(ringsList(state).length-1)+' MORE RINGING':'')):'☎ NO RINGING PHONE';
   hb.textContent='HACK +DATA';}
 function iconTap(k){
   if(k===0){if(emergency(state,'scramble')){panelMsg='Danger lowered on '+MONITORS[state.focus].name+'.';save();}
@@ -1631,7 +1638,7 @@ function autoHelpLine(sum){return sum.autoOn?
   'AUTO HELP STOPPED. Workers, line steps and auto-HACK are paused. Check the lines and renew it by hand.';}
 /* v389 P1-5: the panel ring box lists EVERY ringing screen. */
 function ringListText(){var rl=ringsList(state);
-  var parts=rl.map(function(ix){return (ix+1)+' · '+MONITORS[ix].name+
+  var parts=rl.map(function(ix){return monitorLabel(ix)+
     ' '+Math.ceil(ringOf(state,ix).left)+'s';});
   return '☎ RINGING: '+parts.join(' · ')+'. Tap a flashing phone, or '+
     'answer below — each button answers that screen. Fast answer = '+
@@ -1644,14 +1651,14 @@ function renderPanel(){
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
   p.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
   ensureSwitch(state);
-  p.appendChild(liveEl('div','b7-guide','GOAL: line running → answer ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.','goal'));
+  p.appendChild(liveEl('div','b7-guide','GOAL: line running → answer ringing phone → free the person. Picked: '+monitorLabel(state.focus)+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.','goal'));
   if(panelMsg)p.appendChild(el('div','b7-msg',panelMsg));
   var ringList=ringsList(state);
   if(ringList.length){
     p.appendChild(liveEl('div','b7-guide',ringListText(),'ringtext'));
     ringList.forEach(function(ringI2){
       var ab=liveEl('button','b7-btn b7-hackbtn',
-        '☎ ANSWER — '+(ringI2+1)+' · '+MONITORS[ringI2].name+' ('+Math.ceil(ringOf(state,ringI2).left)+'s)','ringbtn'+ringI2);
+        '☎ ANSWER — '+monitorLabel(ringI2)+' ('+Math.ceil(ringOf(state,ringI2).left)+'s)','ringbtn'+ringI2);
       ab.onclick=function(){var r=answerRing(state,ringI2,false,null);
         panelMsg=r.ok?('Answered: +'+fmt(r.reward)+' DATA'+
           (r.bonus?' (fast bonus +'+fmt(r.bonus)+')':'')+'. Person extracted.'):r.reason;
@@ -1667,7 +1674,7 @@ function renderPanel(){
       guide:'GUIDE PERSON ONWARD (no ring yet)',renew:'CHECK LINES + RENEW AUTO'}[gsum.next];
     var guide=el('div','b7-guide');
     guide.appendChild(el('div','b7-cap','START HERE — LUNA WILL WALK YOU THROUGH'));
-    guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+(state.focus+1)+' · '+MONITORS[state.focus].name+'.'));
+    guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+monitorLabel(state.focus)+'.'));
     guide.appendChild(el('div',null,'2. Tap NEXT at the bottom — always the one right move.'));
     guide.appendChild(el('div',null,'3. Lines read GOOD / WEAK / BROKEN + % health. WEAK breaks if ignored; BROKEN cannot ring. NEXT repairs them.'));
     guide.appendChild(el('div',null,'4. Tap HACK any time for +DATA right away. DATA is points.'));
@@ -1722,7 +1729,7 @@ function renderPanel(){
   /* v379 ship switchboard: physical board graphic + line controls */
   ensureSwitch(state);var sw=state.switch.screens[state.focus];
   var sum=switchSummary(state,state.focus);
-  p.appendChild(el('div','b7-cap','LINES FOR PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' (ship switchboard)'));
+  p.appendChild(el('div','b7-cap','LINES FOR PICKED SCREEN: '+monitorLabel(state.focus)+' (ship switchboard)'));
   p.appendChild(el('div','b7-log','Physical board on the ship. GOOD (60%+) can ring the phone. WEAK (30-59%) repair soon — ignored it breaks. BROKEN (under 30%) cannot ring. Tap NEXT to repair.'));
   p.appendChild(liveEl('div','b7-log','☎ '+lineSummaryLabel(sum)+' on this screen · '+autoHelpText(sum),'sumline'));
   var simg=artImg('switchboard');
@@ -1766,7 +1773,7 @@ var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)');
   swBtn('CHECK LINES + RENEW AUTO ('+AUTO_RUN_S+'s)','renew',false);
   p.appendChild(liveEl('div','b7-log','Extracted on this screen: '+sw.extracts+
     ' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired,'extracts'));
-var as=sec(p,'assist','ASSIST PICKED SCREEN — '+(state.focus+1)+' · '+MONITORS[state.focus].name);
+var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus));
   if(state.focus===0){
   /* v390: Screen 1 = real Board 1 sim. Operator maintenance panel. */
   var bb=ensureB1(state),bst=b1Status(state);
@@ -1887,7 +1894,7 @@ var sh=sec(p,'shop','BUY HELP WITH DATA');
     mb.onclick=function(){buyNextMonitor(false);};
     sh.appendChild(mb);}
 var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
-    qa.appendChild(el('div','b7-cap','PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+
+    qa.appendChild(el('div','b7-cap','PICKED SCREEN: '+monitorLabel(state.focus)+
     ' — quick actions'));
   [['scramble','LOWER DANGER (25 DATA)'],['cut','PAUSE SCREEN (cool danger)'],
    ['extract','FREE THIS PERSON NOW ('+fmt(100+state.totalFreed*10)+')']].forEach(function(a){
@@ -1937,7 +1944,7 @@ function livePanelTick(){
   syncMenu();
   if(panelSig()!==lastPanelSig){renderPanel();return;}
   var sum=switchSummary(state,state.focus),sw=state.switch.screens[state.focus];
-  setLive(p,'goal','GOAL: line running → answer ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(sum)+'. Use NEXT at the bottom.');
+  setLive(p,'goal','GOAL: line running → answer ringing phone → free the person. Picked: '+monitorLabel(state.focus)+' · ☎ '+lineSummaryLabel(sum)+'. Use NEXT at the bottom.');
   setLive(p,'sumline','☎ '+lineSummaryLabel(sum)+' on this screen · '+autoHelpText(sum));
   sw.lines.forEach(function(L,li){setLive(p,'line'+li,'☎ Line '+(li+1)+': '+lineLabel(L));});
   setLive(p,'autoline',autoHelpLine(sum));
@@ -1952,7 +1959,7 @@ function livePanelTick(){
   var rl2=ringsList(state);
   if(rl2.length){setLive(p,'ringtext',ringListText());
     rl2.forEach(function(ix){
-      setLive(p,'ringbtn'+ix,'☎ ANSWER — '+(ix+1)+' · '+MONITORS[ix].name+' ('+Math.ceil(ringOf(state,ix).left)+'s)');});}
+      setLive(p,'ringbtn'+ix,'☎ ANSWER — '+monitorLabel(ix)+' ('+Math.ceil(ringOf(state,ix).left)+'s)');});}
 }
 function chip(text,x,y,color,alignRight,maxW){
   var fs=Math.max(9,Math.min(12,Math.round(22*layout.s)));
@@ -2001,7 +2008,7 @@ function buyNextMonitor(fromChip){var mc=monitorPrice(state),bp=monitorBoostPct(
    above the actors) or the counters (moved to the top strip). */
 function screenLabel(i,q,big){
   var picked=state.focus===i&&i<state.monitors;
-  var text=(picked?'▶ ':'')+(i+1)+' · '+MONITORS[i].name;
+  var text=(picked?'▶ ':'')+monitorLabel(i);
   var fs=big?18:Math.max(11,Math.min(16,Math.round(26*layout.s)));
   ctx.font='bold '+fs+'px monospace';
   while(fs>9&&ctx.measureText(text).width+16>q[2]-12){fs--;ctx.font='bold '+fs+'px monospace';}

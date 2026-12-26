@@ -5,6 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v400 phone verdict: Board 7 labels read BOARD 1 OFFICE,
+  BOARD 3 HOTEL, BOARD 4 VAULT, BOARD 5 ROOF, BOARD 6 GRID
+  ROOM, MODAL WORLD (no number); NEXT/panel/how-to match;
+  v399 MENU bar + v398 Hotel still work (work done, removed
+  from unfinished)
 - [ ] v398 phone verdict: Board 7 Screen 2 Hotel sim — she
   runs/patches alone, faults (cables/door/camera-drone) repair
   for 10 DATA, F4 phone rings only on matched floors + running
