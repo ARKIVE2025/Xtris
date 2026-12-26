@@ -944,3 +944,16 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
 .xtrix-board6 .df-controls{z-index:6}
 .xtrix-board6 .df-joyzone{z-index:6}
 .xtrix-board6 .b6-hud{z-index:6}
+
+/* v364 Board 6 video fixes: phone tab reserve, visible joystick,
+   phone fully on screen above controls when opened. */
+.xtrix-board6 .df-controls{padding-right:calc(42px + env(safe-area-inset-right,0px));
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.xtrix-board6 .df-joybase{left:84px;top:auto;bottom:30px;transform:translate(-50%,0);
+  opacity:.92;border:2px solid rgba(70,255,122,.75);
+  background:radial-gradient(120% 120% at 50% 28%,rgba(38,80,50,.5),rgba(5,16,9,.55) 70%)}
+.xtrix-board6 .df-joylabel{bottom:8px;color:rgba(214,255,224,.9)}
+#capHud.os-open{right:max(0px,env(safe-area-inset-right,0px));
+  top:calc(50px + env(safe-area-inset-top,0px));
+  height:min(340px,calc(100dvh - 64px))}
+#capHud.os-peek{transform:translateX(calc(100% - 30px))}

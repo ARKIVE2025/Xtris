@@ -5135,3 +5135,26 @@ flicker/scroll code/blink, offline in sequence, PG terminal
 stays lit, reduced-motion safe. Image/no words/GRID/controls/
 remap/pause/save/Locks unchanged. Tests v363 74/74, v362
 60/60, v357 37/37. Phone verdict pending camera/screen feel.
+
+## v364 Board 6 video fixes (Cliff, 25 Dec 2026)
+D.L. phone video of v362/v363: doors cropped right/bottom and
+room shifted by camera zoom/pan, phone peek clipped and covered
+BLOCK/buttons, station rings misplaced, Runner walked through
+desk/locker, hack pose blue object, MOVE joystick invisible,
+player size changed during animation. Fixes on Luna v363
+(camera/live computers preserved in history; pan superseded):
+identical image CONTAINED whole on SE + Ultra so north/far-right/
+bottom-right doors all visible, darkened cover copy of same image
+fills screen behind, no crop/pan. Phone peek removed (tab dot
+only), open phone on-screen safe-area, Board 6 controls reserve
+42px right for phone tab so BLOCK/diamond clear, MOVE joystick
+visible. Station stand points/rings aligned to pictured props;
+collision solids remapped to image (left desk, locker, servers,
+core, crate, right desk, wall terminal, bottom cabinet, SE door
+frame), depth occluder fronts corrected. Player constant scale
+Hgt/228 every pose both Runners (was Hgt/pose.ay, crouch/hack
+popped huge), height 24.5% of room, feet anchored; USE uses
+existing idle Runner, no blue hack object. Lock #4/#5, no NPCs/
+minimap, words in phone GRID, sequence/doors unchanged.
+Tests v364 62/62. Rendered proofs Ultra + SE checked.
+Phone pending v364.

@@ -68,7 +68,7 @@
     boardInfo=info;lastBoardMsg=info.message||'';
     if(screen==='cap')screen='board';
     if(info.urgent){expanded=true;screen='board';touch();}
-    else if(newMsg&&!expanded)peekUntil=Date.now()+2400;
+    else if(newMsg&&!expanded)peekUntil=0; /* v364: tab dot only, peek covered BLOCK/buttons */
     if(root.document)paint();}
   function touch(){lastTouch=Date.now();}
   function openThread(){

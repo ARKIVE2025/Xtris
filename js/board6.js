@@ -1,4 +1,4 @@
-/* BOARD 6 — CUT THE GRID (v363 camera + live computers, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v364 video fixes, D.L. Dec 25 2026).
    Built from D.L.'s generated image: the room art IS his image
    (board6-art.js, baked Runners removed), filling the whole
    screen identical to the picture — same desks, locker, servers,
@@ -30,52 +30,54 @@
      where the Runner stands to use them. */
   var DOORS=[
     {id:'north',label:'NORTH DOOR',x:10.75,y:2.5,side:'north'},
-    {id:'east',label:'EAST DOOR',x:14.55,y:5.05,side:'east'},
-    {id:'southeast',label:'SOUTH-EAST DOOR',x:12.3,y:7.65,side:'southeast'}];
+    {id:'east',label:'EAST DOOR',x:14.75,y:4.75,side:'east'},
+    {id:'southeast',label:'SOUTH-EAST DOOR',x:12.35,y:7.55,side:'southeast'}];
   /* Five stations, shutdown sequence, stand points in front of
      the pictured props: left desk, locker, crate by the core,
      right desk, wall terminal beside the far-right door. */
   var STATIONS=[
-    {id:'leftDesk',label:'LEFT TERMINAL',x:3.05,y:5.05,r:1.05,step:1,
+    {id:'leftDesk',label:'LEFT TERMINAL',x:2.75,y:4.95,r:1.05,step:1,
      action:'ISOLATE THE FEED',power:80,
      line:'ISOLATED — the System feed is cut off from the city lines. Grid at 80%.'},
-    {id:'locker',label:'BREAKER CABINET',x:4.0,y:3.3,r:1.0,step:2,
+    {id:'locker',label:'BREAKER CABINET',x:4.2,y:3.25,r:1.0,step:2,
      action:'PULL THE BREAKER',power:60,
      line:'BREAKER PULLED — heavy contacts drop open. Grid at 60%.'},
-    {id:'crate',label:'CRATE',x:9.0,y:3.25,r:1.0,step:3,
+    {id:'crate',label:'CRATE',x:9.35,y:3.05,r:1.0,step:3,
      action:'DRAIN THE CELLS',power:40,
      line:'CELLS DRAINED — stored charge bleeds off safe. Grid at 40%.'},
-    {id:'rightDesk',label:'RIGHT TERMINAL',x:12.1,y:5.05,r:1.05,step:4,
+    {id:'rightDesk',label:'RIGHT TERMINAL',x:12.35,y:4.85,r:1.05,step:4,
      action:'REROUTE PG CLEAR',power:20,
      line:'PG REROUTED CLEAR on the route you sent from the roof — PG stays lit. Grid at 20%.'},
-    {id:'wallTerm',label:'WALL TERMINAL',x:13.6,y:5.2,r:0.95,step:5,
+    {id:'wallTerm',label:'WALL TERMINAL',x:13.95,y:4.65,r:0.95,step:5,
      action:'CUT THE MAIN',power:0,
      line:'MAIN CUT — THE SYSTEM GRID IS DOWN. PG HAS POWER. THEY DO NOT.'}];
   STATIONS.forEach(function(st){st.ring={x:st.x,y:st.y};});
   /* Pictured props: collision footprints in image units. */
   var PROPS=[
-    {sprite:'desk',x:0.65,y:2.55,w:3.0,h:2.15,drawW:3.0,station:'leftDesk'},
-    {sprite:'server',x:3.55,y:0.55,w:4.35,h:2.45,drawW:4.35,station:'locker'},
-    {sprite:'crate',x:8.25,y:1.65,w:1.55,h:1.15,drawW:1.55,station:'crate'},
-    {sprite:'desk',x:10.95,y:2.55,w:2.75,h:2.15,drawW:2.75,station:'rightDesk'},
-    {sprite:'wallTerm',x:13.8,y:3.35,w:0.65,h:1.65,drawW:0.65,station:'wallTerm'},
-    {sprite:'core',x:2.85,y:5.75,w:2.25,h:2.1,drawW:2.25},
-    {sprite:'door',x:12.7,y:5.9,w:3.3,h:3.1,drawW:3.3}];
+    {sprite:'desk',x:0.75,y:2.35,w:2.85,h:2.05,drawW:2.85,station:'leftDesk'},
+    {sprite:'locker',x:3.75,y:0.65,w:0.95,h:2.15,drawW:0.95,station:'locker'},
+    {sprite:'server',x:4.95,y:0.35,w:2.0,h:2.15,drawW:2.0},
+    {sprite:'core',x:6.85,y:0.25,w:1.45,h:2.45,drawW:1.45},
+    {sprite:'crate',x:8.65,y:1.55,w:1.45,h:1.05,drawW:1.45,station:'crate'},
+    {sprite:'desk',x:11.25,y:2.25,w:2.85,h:1.95,drawW:2.85,station:'rightDesk'},
+    {sprite:'wallTerm',x:14.35,y:3.0,w:0.55,h:1.25,drawW:0.55,station:'wallTerm'},
+    {sprite:'cabinet',x:2.9,y:5.85,w:2.05,h:1.65,drawW:2.05},
+    {sprite:'doorFrame',x:13.0,y:5.7,w:2.9,h:3.2,drawW:2.9}];
   var SOLIDS=PROPS.map(function(pr){
     return {x:pr.x,y:pr.y,w:pr.w,h:pr.h};});
   /* Walkable floor polygon in image units (the pictured floor). */
-  var FLOOR=[[0.45,4.85],[3.4,2.95],[7.9,2.55],[10.55,2.15],
-    [14.7,4.15],[15.55,5.0],[13.1,8.75],[5.2,8.95],[0.45,6.6]];
+  var FLOOR=[[0.45,4.95],[3.55,2.95],[7.9,2.6],[10.55,2.25],
+    [14.85,4.2],[15.45,5.0],[13.05,8.75],[5.2,8.95],[0.45,6.7]];
   /* Foreground slices (normalized image rects) redrawn over the
      Runner when his feet are behind them — depth behind desks. */
   var OCCLUDERS=[
-    {x:0.035,y:0.235,w:0.20,h:0.30},   /* left desk */
-    {x:0.21,y:0.03,w:0.29,h:0.305},    /* locker/servers/core */
-    {x:0.515,y:0.165,w:0.10,h:0.15},   /* crate */
-    {x:0.68,y:0.20,w:0.185,h:0.285},   /* right desk */
-    {x:0.86,y:0.305,w:0.045,h:0.17},   /* wall terminal */
-    {x:0.175,y:0.635,w:0.15,h:0.22},   /* bottom cabinet */
-    {x:0.78,y:0.575,w:0.22,h:0.425}];  /* south-east door frame */
+    {x:0.035,y:0.235,w:0.20,h:0.30,front:0.50},
+    {x:0.21,y:0.03,w:0.29,h:0.305,front:0.34},
+    {x:0.515,y:0.165,w:0.10,h:0.15,front:0.32},
+    {x:0.68,y:0.20,w:0.185,h:0.285,front:0.49},
+    {x:0.86,y:0.305,w:0.045,h:0.17,front:0.48},
+    {x:0.175,y:0.635,w:0.15,h:0.22,front:0.86},
+    {x:0.78,y:0.575,w:0.22,h:0.425,front:1.0}];  /* south-east door frame */
   /* Live computer screens, normalized polygons on D.L.'s image.
      step = station that takes that group offline; step 0 stays
      lit (PG route). Overlays only — the picture is untouched. */
@@ -159,45 +161,30 @@
      instead of cropping it. Camera gently follows the Runner,
      clamped so no void ever shows; HUD/controls are DOM and
      never pan. layout(W,H) with no camera = centred. */
-  var CAMERA_ZOOM=1.12;
+  var CAMERA_ZOOM=1;
   function layout(W,H,camera){
-    var scale=Math.max(W/ROOM.w,H/ROOM.h)*CAMERA_ZOOM;
+    /* v364: identical image CONTAINED whole — every door visible
+       on SE + Ultra; a darkened cover copy fills the screen
+       behind it, so the board still fills the screen with no
+       crop and no camera pan hiding the right/bottom doors. */
+    var scale=Math.min(W/ROOM.w,H/ROOM.h);
     var drawW=ROOM.w*scale,drawH=ROOM.h*scale;
-    var ox=camera?camera.x:(W-drawW)/2;
-    var oy=camera?camera.y:(H-drawH)/2;
-    ox=clamp(ox,Math.min(0,W-drawW),0);
-    oy=clamp(oy,Math.min(0,H-drawH),0);
+    var ox=(W-drawW)/2,oy=(H-drawH)/2;
     var small=H<520;
     return {scale:scale,tw:scale,th:scale,ox:ox,oy:oy,
-      drawW:drawW,drawH:drawH,fullBleed:drawW>=W-0.5&&drawH>=H-0.5,
-      cameraZoom:CAMERA_ZOOM,
-      panX:Math.max(0,drawW-W),panY:Math.max(0,drawH-H),
+      drawW:drawW,drawH:drawH,fullBleed:true,contained:true,
+      cameraZoom:CAMERA_ZOOM,panX:0,panY:0,
       uiScale:small?0.86:1,
-      cluster:{x:W-8-(small?200:232),y:H-8-(small?196:232),
+      cluster:{x:W-46-(small?200:232),y:H-8-(small?196:232),
         w:small?200:232,h:small?196:232},
       joy:{x:10,y:H-10-116,w:116,h:116}};}
   function cameraTarget(W,H,player,camera){
-    var lay=layout(W,H,camera);
-    var ox=lay.ox,oy=lay.oy;
-    var qx=ox+player.x*lay.scale,qy=oy+player.y*lay.scale;
-    /* follow band: room only moves when Runner nears an edge,
-       then pans just enough — gentle, no constant drift */
-    if(qx<W*0.38)ox+=W*0.38-qx;
-    else if(qx>W*0.62)ox-=qx-W*0.62;
-    if(qy<H*0.42)oy+=H*0.42-qy;
-    else if(qy>H*0.68)oy-=qy-H*0.68;
-    return {x:clamp(ox,-lay.panX,0),y:clamp(oy,-lay.panY,0)};}
+    var lay=layout(W,H);return {x:lay.ox,y:lay.oy};}
   function stepCamera(camera,W,H,player,dt,reduced){
     var t=cameraTarget(W,H,player,camera);
-    if(!camera)return t;
-    if(reduced||!(dt>0)){camera.x=t.x;camera.y=t.y;return camera;}
-    var k=1-Math.exp(-3.2*dt);
-    camera.x+=(t.x-camera.x)*k;
-    camera.y+=(t.y-camera.y)*k;
-    var lay=layout(W,H);
-    camera.x=clamp(camera.x,-lay.panX,0);
-    camera.y=clamp(camera.y,-lay.panY,0);
-    return camera;}
+    if(!camera)return t;camera.x=t.x;camera.y=t.y;return camera;}
+  function poseScale(Hgt,pose){return Hgt/228;}
+  function playerHeight(drawH){return drawH*0.245;}
   function toScreen(lay,gx,gy){
     return {x:lay.ox+gx*lay.scale,y:lay.oy+gy*lay.scale};}
   function objective(S){
@@ -352,7 +339,7 @@
     nearestStation:nearestStation,nearestDoor:nearestDoor,
     nearestInteract:nearestInteract,SCREENS:SCREENS,
     screenBrightness:screenBrightness,CAMERA_ZOOM:CAMERA_ZOOM,
-    cameraTarget:cameraTarget,stepCamera:stepCamera,
+    cameraTarget:cameraTarget,stepCamera:stepCamera,poseScale:poseScale,playerHeight:playerHeight,
     nextStation:nextStation,objective:objective,layout:layout,
     toScreen:toScreen,useStation:useStation,
     labelVisible:labelVisible,depthOf:depthOf,
@@ -525,7 +512,7 @@
       var r=wrap.getBoundingClientRect();
       joyCx=clamp(x,58,Math.max(58,r.width*0.42-20));
       joyCy=clamp(y,r.height*0.42,r.height-58);
-      joyBase.style.left=joyCx+'px';joyBase.style.top=joyCy+'px';}
+      joyBase.style.left=joyCx+'px';joyBase.style.top=joyCy+'px';joyBase.style.bottom='auto';joyBase.style.transform='translate(-50%,-50%)';}
     function joySet(e){
       var dx=e.clientX-joyCx,dy=e.clientY-joyCy;
       var m=Math.hypot(dx,dy),max=46;
@@ -629,7 +616,7 @@
     function runnerPose(){
       var p=S.player,id=S.runner;
       var sprites=root.XtrixRunnerSprites&&XtrixRunnerSprites[id];
-      if(p.useT>0&&sprites&&sprites.hack)return sprites.hack;
+      if(p.useT>0&&sprites&&sprites.idle)return sprites.idle;
       if(p.attackT>0.1&&sprites&&sprites.run)return sprites.run;
       if(p.blocking&&sprites&&sprites.crouch)return sprites.crouch;
       if(p.moving&&root.XtrixMotion&&XtrixMotion.frame){
@@ -648,6 +635,11 @@
       var art=root.XtrixBoard6Art&&img(XtrixBoard6Art.src);
       var artReady=art&&art.complete&&art.naturalWidth;
       if(artReady){
+        var cs=Math.max(W/ROOM.w,H/ROOM.h);
+        c.save();c.globalAlpha=0.55;
+        try{c.filter='blur(14px) brightness(0.55)';}catch(e){}
+        c.drawImage(art,(W-ROOM.w*cs)/2,(H-ROOM.h*cs)/2,ROOM.w*cs,ROOM.h*cs);
+        c.restore();
         c.drawImage(art,lay.ox,lay.oy,lay.drawW,lay.drawH);}
       else{ /* only until the room image decodes */
         var bg=c.createLinearGradient(0,0,0,H);
@@ -677,7 +669,7 @@
       if(artReady){
         var px=S.player.x/ROOM.w,py=S.player.y/ROOM.h;
         OCCLUDERS.forEach(function(o){
-          if(py<o.y+o.h-0.02&&px>o.x-0.03&&px<o.x+o.w+0.03){
+          if(py<(o.front||o.y+o.h)-0.03&&px>o.x-0.02&&px<o.x+o.w+0.02){
             c.drawImage(art,
               o.x*art.naturalWidth,o.y*art.naturalHeight,
               o.w*art.naturalWidth,o.h*art.naturalHeight,
@@ -733,14 +725,14 @@
     function drawPlayer(c,lay,P){
       var p=S.player,q=P(p.x,p.y);
       var pose=runnerPose();
-      var Hgt=clamp(lay.drawH*0.30,92,170);
+      var Hgt=playerHeight(lay.drawH);
       c.beginPath();c.ellipse(q.x,q.y,Hgt*0.30,Hgt*0.09,0,0,Math.PI*2);
       c.fillStyle='rgba(0,0,0,.6)';c.fill();
       var screenFace=p.face>=0?1:-1,drawn=false;
       if(pose&&pose.src){
         var im=img(pose.src);
         if(im&&im.complete&&im.naturalWidth){
-          var scale=Hgt/(pose.ay||228);
+          var scale=poseScale(Hgt,pose);
           var w=im.naturalWidth*scale,h=im.naturalHeight*scale;
           c.save();
           if(p.flash>0)c.globalAlpha=0.65;

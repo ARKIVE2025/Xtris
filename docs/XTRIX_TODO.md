@@ -5,12 +5,11 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v362 Board 6 from D.L.'s image: identical full-screen
-  room, one existing Runner, no words on board, Xtrix OS
-  phone GRID screen (objective/message/checklist), game UI
-  joystick/diamond/BLOCK, 5 stations in order grid 100->0,
-  3 doors locked, both Runners (work done, removed from
-  unfinished)
+- [ ] v364 Board 6 video fixes: whole image + all 3 doors
+  visible SE/Ultra, phone tab only (no peek cover), BLOCK/
+  diamond clear, MOVE visible, rings/collision at props,
+  constant player size/feet all poses, no blue hack object,
+  both Runners (work done, removed from unfinished)
 
 - [ ] v354 Board 3 jack-in straight to gameplay (no floor
   select, current floor) + Operator runner report serious/
