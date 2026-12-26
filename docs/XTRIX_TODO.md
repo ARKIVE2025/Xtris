@@ -5,6 +5,8 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] Modal Muse-build (D.L. Dec 26, notes sent to Luna): granted users build features/mechanics/worlds via their connected Muse (brief -> package -> playable preview -> approve -> submit proof -> Admin); elevator = broken reports. Gaps: animation submit proof, copy-scene/Bullet Time controls, world editor/playtest. Awaiting Luna confirm/plan; build only on D.L. local/push say-so
+
 - [ ] v403 phone verdict: Board 3 inside Board 7 looks like
   the Hotel, not Board 1 — CODE VIEW arched rain windows,
   sconces, chandeliers, counter rotary phones, GUESTs,
