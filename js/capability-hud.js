@@ -58,20 +58,33 @@
   var inbox={thread:[],unread:0,banner:null};
   function receiveText(){return null;}
   var expanded=false,screen='cap',detailId=null,peekUntil=0,lastTouch=0;
+  /* v362 Board 6: words live in this phone (GRID screen) —
+     objective/message/prompt/checklist pushed by the board. */
+  var boardInfo=null,lastBoardMsg='';
+  function setBoardInfo(info){
+    if(!info){boardInfo=null;lastBoardMsg='';if(screen==='board')screen='cap';
+      if(root.document)paint();return;}
+    var newMsg=info.message&&info.message!==lastBoardMsg;
+    boardInfo=info;lastBoardMsg=info.message||'';
+    if(screen==='cap')screen='board';
+    if(info.urgent){expanded=true;screen='board';touch();}
+    else if(newMsg&&!expanded)peekUntil=Date.now()+2400;
+    if(root.document)paint();}
   function touch(){lastTouch=Date.now();}
   function openThread(){
     inbox.unread=0;inbox.banner=null;expanded=true;screen='text';touch();
     if(root.document)paint();
   }
   var api={DEFS:DEFS,chipStates:chipStates,parseDecoys:parseDecoys,
-    text:receiveText,openThread:openThread,
+    text:receiveText,openThread:openThread,setBoardInfo:setBoardInfo,
+    boardInfo:function(){return boardInfo;},
     isOpen:function(){return expanded;},
     inbox:function(){return {thread:inbox.thread.slice(),unread:inbox.unread,banner:inbox.banner};}};
   root.XtrixCapabilityHud=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
   var doc=root.document,phone=null,lastKey='';
-  var SURFACES=['#phaseIn','#board3','#xtrixDevFight','.b2-illusion'];
+  var SURFACES=['#phaseIn','#board3','#xtrixDevFight','.b2-illusion','.xtrix-board6'];
   function visible(e){
     if(!e||e.classList.contains('hidden'))return false;
     var cs=root.getComputedStyle?root.getComputedStyle(e):null;
@@ -124,7 +137,7 @@
       if(!t)return;
       var act=t.getAttribute('data-os');
       if(act==='close'||act==='tab'){expanded=false;detailId=null;}
-      else if(act==='cap'||act==='text'||act==='modal'||act==='set'){screen=act;detailId=null;
+      else if(act==='cap'||act==='text'||act==='modal'||act==='set'||act==='board'){screen=act;detailId=null;
         if(act==='text'){inbox.unread=0;inbox.banner=null;}}
       else if(act==='openset'){expanded=false;paint();
         var b=doc.getElementById('xtrixSettingsBtn');if(b)b.click();return;}
@@ -148,7 +161,8 @@
         '" data-os="'+id+'" aria-label="'+label+'">'+label+
         (badge?'<span class="os-badge">'+badge+'</span>':'')+'</button>';
     }
-    return '<nav class="os-pushrow" aria-label="Phone controls">'+btn('cap','CAP')+
+    return '<nav class="os-pushrow" aria-label="Phone controls">'+
+      (boardInfo?btn('board','GRID'):'')+btn('cap','CAP')+
       btn('text','TEXT')+
       btn('modal','MODAL')+btn('set','SET')+'</nav>';
   }
@@ -187,6 +201,20 @@
       '<div class="os-modal"><b>MODAL</b><p>LOCKED — After Board 5</p>'+
       '<p class="os-dim">Developer access opens it.</p></div>';
   }
+  function boardScreen(){
+    if(!boardInfo)return capScreen({},null);
+    var steps=(boardInfo.steps||[]).map(function(st){
+      var mark=st.state==='done'?'\u2713':st.state==='next'?'\u25b8':'\u00b7';
+      return '<div class="os-step os-step-'+st.state+'"><span>'+mark+
+        '</span><b>'+esc(st.label)+'</b></div>';}).join('');
+    return '<div class="os-board"><b class="os-board-title">'+
+      esc(boardInfo.title||'BOARD')+'</b>'+
+      '<p class="os-board-obj">'+esc(boardInfo.objective||'')+'</p>'+
+      '<p class="os-board-msg">'+esc(boardInfo.message||'')+'</p>'+
+      (boardInfo.prompt?'<p class="os-board-prompt">'+esc(boardInfo.prompt)+'</p>':'')+
+      '<div class="os-steps">'+steps+'</div>'+
+      (boardInfo.doors?'<p class="os-dim">'+esc(boardInfo.doors)+'</p>':'')+
+      '</div>';}
   function paint(){
     if(!phone)build();
     if(!playing()){phone.classList.add('hidden');expanded=false;peekUntil=0;lastKey='';return;}
@@ -198,7 +226,8 @@
       return '<i class="os-dot os-'+c.state+'"></i>';}).join('');
     var key=[expanded,peek,screen,detailId,inbox.unread,inbox.thread.length,n,
       tracePct(),modalUnlocked(),
-      chipStates(st).map(function(c){return c.state;}).join(',')].join('|');
+      chipStates(st).map(function(c){return c.state;}).join(','),
+      boardInfo?JSON.stringify(boardInfo):''].join('|');
     if(key===lastKey)return;lastKey=key;
     phone.className='cap-phone '+(expanded?'os-open':peek?'os-peek':'os-mini');
     var dot=inbox.unread?'os-alert':(chipStates(st).some(function(c){return c.state==='unlocked';})?'os-wait':'os-ok');
@@ -206,7 +235,7 @@
       (expanded?'Hide Xtrix OS phone':'Show Xtrix OS phone')+'"><span class="os-tab-arrow">'+
       (expanded?'\u25b8':'\u25c2')+'</span><span class="os-tab-dot '+dot+'"></span>'+
       (inbox.unread?'<span class="os-badge">'+Math.min(9,inbox.unread)+'</span>':'')+'</button>';
-    var main=screen==='text'?textScreen():screen==='modal'?modalScreen():
+    var main=screen==='board'&&boardInfo?boardScreen():screen==='text'?textScreen():screen==='modal'?modalScreen():
       screen==='set'?setScreen():capScreen(st,n);
     phone.innerHTML=tab+'<div class="os-device"><div class="os-speaker"></div>'+
       '<div class="os-screen"><header class="os-top"><b>XTRIX OS</b><span>TRACE '+tracePct()+'</span>'+

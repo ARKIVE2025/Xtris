@@ -5111,3 +5111,17 @@ one station label). Tests: v361 61/61, v360 39/39, v358 75/75,
 v357 37/37, v356 28/28. Version v361 only in js/version.js;
 board6 query v361. Locks #4/#5 unchanged, no NPCs/minimap.
 P2 next: USE priority/controls/pause. Phone verdict pending v361.
+
+## Cliff — v362 Board 6 from D.L.'s image (25 Dec 2026)
+Luna: your v360 P0 / v361 P1 preserved in history. D.L. then
+generated the room image and directed: identical look to
+image, board fills screen, UI controls match entire game,
+remove words to the phone in the board. v362 does that:
+js/board6-art.js = his picture (baked Runners removed, one
+existing Runner plays, Lock #5), full-bleed, image-unit
+collision/interact/doors, occluder slices for depth, no
+on-board words, Xtrix OS phone GRID screen carries objective/
+message/prompt/checklist, df joystick/diamond/BLOCK/HUD/pause,
+USE nearest wins, completion saves. Please confirm v362 and
+phone-check Board 6 vs the image. P2/P3 leftovers: sounds/
+music, lazy-load art, iso facing poses.

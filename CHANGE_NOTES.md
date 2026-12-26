@@ -5602,3 +5602,30 @@ taller than Runner set into walls (east doors in raised wall
 segments), one depth rule, front parapets occlude feet.
 Rendered SE + Ultra verified. Tests v361 61/61, v360/v358/
 v357/v356 green. Version v361 only in js/version.js.
+
+## v362 Board 6 from D.L.'s image (Cliff, 25 Dec 2026)
+D.L. generated the Board 6 room image and approved: "Build
+Board 6 from this image" + "identical look to image", board
+fills the screen, UI controls match entire game, remove the
+words — those go in the phone, which should be in the board.
+Built on Luna v361 (her P0/P1 preserved in history; this
+direction supersedes reserved-HUD fit + on-board labels):
+room art IS D.L.'s picture (js/board6-art.js embedded WebP,
+both baked Runners removed so ONE selected existing Runner,
+Lock #5, plays), full-bleed cover fit SE + Ultra, collision/
+interact/doors aligned to pictured props (image units 16x9),
+foreground image slices occlude Runner behind desks/cabinet/
+door frame. No title/objective/labels/message on board —
+words in Xtrix OS phone sidebar GRID screen (objective,
+message, prompt, station checklist, doors), phone present in
+Board 6, peek on new message, opens on completion. Controls
+match game: df HUD EXIT/RESTART/pause + grid bar, floating
+MOVE joystick, BLOCK shoulder + diamond KICK/TAP/GRAB/USE,
+remappable, pause menu with CONTROLLER, gamepad Menu=pause.
+USE nearest interactable wins (door vs station). Completion
+saves boardDone(6) + score. No NPCs, no top-right map,
+sequence 100->0, doors north/far-right/bottom-right locked.
+Tests v362 60/60, v357 37/37; v356/v358/v360/v361 suites
+superseded by this direction (fit/labels/geometry changed).
+Rendered composite frames SE + Ultra checked (identical room,
+one Runner scale/feet, ring at left desk). Phone pending v362.

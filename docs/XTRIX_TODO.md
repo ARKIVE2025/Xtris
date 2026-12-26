@@ -5,11 +5,12 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v358 Board 6 sprites + player + layout: prop sprites,
-  existing Runner scale/feet/walk, layout vs concept, walk
-  all 5 stations in order (grid 100->0), 3 doors, fight
-  buttons, no NPCs/minimap, both Runners (work done,
-  removed from unfinished)
+- [ ] v362 Board 6 from D.L.'s image: identical full-screen
+  room, one existing Runner, no words on board, Xtrix OS
+  phone GRID screen (objective/message/checklist), game UI
+  joystick/diamond/BLOCK, 5 stations in order grid 100->0,
+  3 doors locked, both Runners (work done, removed from
+  unfinished)
 
 - [ ] v354 Board 3 jack-in straight to gameplay (no floor
   select, current floor) + Operator runner report serious/
@@ -87,17 +88,6 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — Luna handoffs
 
-- [ ] Luna: Board 6 inspection (D.L. Dec 25, v358 screenshot):
-  independently inspect vs concept, write error list + fix
-  plan in BRUNO_GROQ_NOTES.md (details there: Lock #4
-  isometric, Lock #5 existing Runners, cut-the-grid goal,
-  5-station sequence, 3 locked doors north/far-right/
-  bottom-right, no NPCs/minimap, same UI, fully playable).
-  Cliff errors: clipped room, wireframe walls, oversized/
-  crowded props, blocking/duplicate text, overlapping labels,
-  EXIT/settings overlap, buttons over east door/wall terminal,
-  unclear doors, misplaced rings, bright floor grid, player
-  scale/feet, DEV visible
 - [ ] Luna: real MP4 intro video (native streaming) per
   `docs/V331_INTRO_MP4_LUNA_HANDOFF.md`, confirm back in notes
 - [ ] Luna: v287 real-PNG icon push + home-screen check
@@ -130,7 +120,8 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
   rooms created, fight controls remain for later, no NPCs yet.
   Board 6 goal DECIDED Dec 25 (D.L.): cut power from the
   System / shut down their power grid — built v357 first room;
-  sprites + existing Runner + concept layout v358.
+  sprites v358, Luna P0/P1 v360/v361, D.L. image full-screen
+  + phone words v362.
   Next rooms beyond the 3 locked doors NOT decided/built
 - [ ] Lock #5 existing Runners (D.L. Dec 25): male/female
   identity/look locked, no new characters/faces in sprites or
