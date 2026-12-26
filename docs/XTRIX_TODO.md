@@ -127,6 +127,12 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
   identity/look locked, no new characters/faces in sprites or
   boards; isometric versions must match existing Runners.
   Generated new-character sheets REJECTED, do not integrate
+- [ ] Lock #6 forced latest update (D.L. Dec 25, v366): every
+  load checks live version before intro, newer build clears
+  old game caches (saves/auth kept) + one guarded reload;
+  mid-play UPDATE READY applies at title, never mid-game/
+  intro; offline cached plays. Do not remove/weaken without
+  D.L. demand. Pre-v366 players may need one manual reload
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so
 
 ## Done

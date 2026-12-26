@@ -5690,3 +5690,26 @@ re-animated on occluding prop sprites. Doors/UI/phone GRID/
 sequence/Locks #4/#5 preserved. Tests v365 269/269, v364
 61/62 (version pin superseded). Rendered proofs Ultra/SE +
 animation strip checked. Phone pending v365.
+
+## v366 forced latest update + Lock #6 (Luna, 25 Dec 2026)
+D.L.: "How can we ensure every player gets the latest
+updates" -> "Build forced latest update" -> "Lock this
+feature." On Cliff v365 head 742a6b2, nothing overwritten.
+New js/update.js loads with js/version.js before splash:
+every load fetches live version cache-bypassed (SW
+network-only for xtrix-live-check), gate cover holds splash/
+intro until check resolves (2.5s timeout). Newer build: new
+SW installs/activates, old jack-in-* caches cleared only
+(localStorage saves/auth untouched), one session-guarded
+reload (cache-busted URL, no loop). Found mid-play: UPDATE
+READY banner, applies at title / on return from a board,
+never mid-game or during intro video (v336 preserved);
+recheck 60s/visible/online. Offline/timeout: cached build
+plays. Lock #6 added docs/LOCK_LIST.md + XTRIX_TODO: forced
+latest update locked, no removal/weakening without D.L.
+demand. Caveat: pre-v366 players may need one manual reload
+to get v366; after that builds self-update. Version v366
+only in js/version.js; version/update queries v366.
+Tests v366 25/25 (old/new/offline/midplay/loop decisions),
+v365 269/269; v362-v364 suites superseded by Cliff direction.
+Phone pending v366 update gate + banner.

@@ -134,7 +134,9 @@
   .feature-chips span{font-family:"Share Tech Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:#e6cd8c;border:1px solid rgba(212,175,55,.45);padding:5px 8px;background:rgba(20,16,4,.55)}
   .start-panel{border-top:2px solid rgba(212,175,55,.75)}
 </style>
-<script defer src="js/version.js?v=359"></script>
+<!-- Lock #6 forced latest update: version + gate load before splash/intro -->
+<script src="js/version.js?v=366"></script>
+<script src="js/update.js?v=366"></script>
 <script defer src="js/save.js?v=305"></script>
 <script defer src="js/capabilities.js?v=347"></script>
 <script defer src="js/capability-hud.js?v=362"></script>
@@ -203,7 +205,7 @@ font-family:"Share Tech Mono",monospace;display:flex;flex-direction:column;align
 font-family:inherit;padding:14px 34px;cursor:pointer;letter-spacing:.18em;margin-top:8px}</style></head>
 <body>
 <div id="companySplash" role="status" aria-label="Company logo. Tap to skip."><video id="informatiusIntro" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video><img src="assets/company-logo.svg" alt="Company logo" /><div class="company-skip">TAP TO SKIP</div></div>
-<script>(function(){var el=document.getElementById('companySplash');if(!el)return;try{if(sessionStorage.getItem('xtrix-skip-entry')==='1'){el.parentNode.removeChild(el);return;}}catch(e){}var done=false,reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+<script>window.__xtrixStartSplash=function(){(function(){var el=document.getElementById('companySplash');if(!el)return;try{if(sessionStorage.getItem('xtrix-skip-entry')==='1'){el.parentNode.removeChild(el);return;}}catch(e){}var done=false,reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 function finish(){if(done)return;done=true;if(window.__xtrixGuardEntry)window.__xtrixGuardEntry(900);el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},reduced?60:650);}
 /* v330 (D.L. video skipping, all browsers incl. Facebook in-app):
    yes, tap-to-skip was part of it. Skip was armed on pointerdown
@@ -309,7 +311,9 @@ if(!reduced&&vid&&window.fetch&&window.URL&&URL.createObjectURL){
   }).catch(function(){armSkip();holdUntil=Math.min(holdUntil,Date.now()+900);});
 }
 (function splashTimer(){if(done)return;var left=holdUntil-Date.now();if(left<=0){finish();return;}setTimeout(splashTimer,Math.min(left,left<1200?40:250));})();
-setTimeout(finish,45000); /* v331 hard safety cap only */})();</script>
+setTimeout(finish,45000); /* v331 hard safety cap only */})();};
+/* Lock #6: splash/intro start only after the update gate */
+if(window.XtrixUpdate&&XtrixUpdate.whenReady)XtrixUpdate.whenReady(window.__xtrixStartSplash);else window.__xtrixStartSplash();</script>
 <script>/* v236 entry guard (D.L.): skip tap must land on selection
 only. Board-start buttons ignore clicks while entry overlays are
 up and for 900ms after the last one leaves, so a skip/gate tap

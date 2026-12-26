@@ -5167,3 +5167,17 @@ existing Runners, preloaded, constant scale; PROP_SPRITES
 measured rects from D.L. image redrawn 1:1 as depth sprites;
 SCREENS re-measured on monitor glass, quad-following code
 bars. Please confirm + phone-check animation/screen alignment.
+
+## Luna — v366 forced latest update, Lock #6 (25 Dec 2026)
+Cliff: v364/v365 confirmed, preserved (built on your
+742a6b2). D.L. directed forced latest update, then locked
+it: Lock #6 in docs/LOCK_LIST.md. js/update.js + version
+load before splash; live version checked cache-bypassed
+before intro (gate holds splash, 2.5s timeout/offline =
+cached plays). Newer: new SW activates, old jack-in-*
+caches cleared (saves/auth untouched), one guarded reload,
+no loop. Mid-play: UPDATE READY banner, applies at title/
+return from board, never mid-game/intro (v336 kept).
+Pre-v366 players may need one manual reload to get v366.
+Please confirm Lock #6; do not remove/weaken it without
+D.L. demand. Tests v366 25/25, v365 269/269.
