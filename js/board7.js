@@ -1,4 +1,4 @@
-/* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 D.L. version-4 console + sprites).
+/* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals).
    TEST / NOT APPROVED: developer space only (admin or Freed developer
    mode). No guest entry, no progression, no win/developer grant.
    Player is the Operator watching NPC sandboxes through monitors.
@@ -17,16 +17,29 @@ var MONITORS=[
  {id:'modal',name:'MODAL WORLD',cam:'CAM 06 · MODAL',hue:'#c792ff',prop:'cube'}];
 var MONITOR_COST=[0,150,1200,9000,60000,400000];
 var GENS=[
- {id:'phone',name:'PHONE LINES',base:15,rate:0.2,note:'more exits, faster freeing'},
- {id:'terminal',name:'TERMINALS',base:100,rate:1,note:'NPC hacks pay more'},
- {id:'runner',name:'RUNNERS',base:1100,rate:8,note:'more hands in the sandboxes'},
- {id:'chair',name:'CHAIR PROGRAMS',base:12000,rate:47,note:'automation runs the loop'},
- {id:'modal',name:'MODAL WORLDS',base:130000,rate:260,note:'whole worlds earning'}];
+ {id:'phone',name:'PHONE LINES',base:15,rate:0.2,note:'Goal 1 · Escape the System'},
+ {id:'terminal',name:'TERMINALS',base:100,rate:1,note:'Goal 3 · Earn Write Access'},
+ {id:'runner',name:'RUNNERS',base:1100,rate:8,note:'Goal 4 · Cut the System power grid'},
+ {id:'chair',name:'CHAIR PROGRAMS',base:12000,rate:47,note:'Goal 2 · Learn real skills'},
+ {id:'modal',name:'MODAL WORLDS',base:130000,rate:260,note:'Goal 5 · Free PG / become developer'}];
 var OFFLINE_CAP_S=8*3600, WIN_FREED=555;
+/* v371 D.L.: the NPCs' goals are the player's five core goals, in
+   order, original Xtrix wording only. Each monitor tracks one person
+   through all five; finishing Goal 5 frees them and the next person
+   starts at Goal 1. Upgrades boost their matching goal. */
+var NPC_GOALS=[
+ {id:'escape',label:'1 · ESCAPE THE SYSTEM',gen:'phone'},
+ {id:'learn',label:'2 · LEARN REAL SKILLS',gen:'chair'},
+ {id:'write',label:'3 · EARN WRITE ACCESS',gen:'terminal'},
+ {id:'grid',label:'4 · CUT THE SYSTEM POWER GRID',gen:'runner'},
+ {id:'free',label:'5 · FREE PG / BECOME DEVELOPER',gen:'modal'}];
+function freshNpc(){return{goal:0,prog:0,done:0};}
 function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   writeAccess:0,monitors:1,gens:{phone:0,terminal:0,runner:0,chair:0,modal:0},
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
-  freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[]};}
+  freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
+  npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
+  goalCounts:[0,0,0,0,0]};}
 function mult(s){return 1+s.writeAccess*0.25;}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
   return r*mult(s)*(0.6+0.4*s.monitors);}
@@ -35,6 +48,27 @@ function genCost(s,id){var x=GENS.filter(function(y){return y.id===id;})[0];
 function freedInterval(s){return 90/Math.max(1,s.monitors*(1+(s.gens.phone||0)*0.15));}
 function log(s,msg){s.log.unshift(msg);s.log=s.log.slice(0,6);}
 function gain(s,n){s.data+=n;s.totalData+=n;}
+function ensureNpc(s){if(!Array.isArray(s.npc))s.npc=[];
+  for(var i=0;i<6;i++)if(!s.npc[i]||typeof s.npc[i]!=='object')s.npc[i]=freshNpc();
+  if(!Array.isArray(s.goalCounts))s.goalCounts=[0,0,0,0,0];
+  for(var j=0;j<5;j++)if(!isFinite(s.goalCounts[j]))s.goalCounts[j]=0;}
+/* Advance one monitor's person through the five goals. Completing
+   Goal 5 frees them (FREED +1) and starts the next person. */
+function advanceNpc(s,i,amount,ev){
+  ensureNpc(s);var n=s.npc[i];if(!(amount>0))return;
+  n.prog+=amount;
+  while(n.prog>=1){n.prog-=1;var g=n.goal;s.goalCounts[g]++;
+    if(ev)ev.push({type:'goal',monitor:i,goal:g});
+    log(s,MONITORS[i].name+': goal done — '+NPC_GOALS[g].label+'.');
+    if(g>=4){n.goal=0;n.done++;s.freed++;s.totalFreed++;
+      if(ev)ev.push({type:'freed',monitor:i,amount:1});
+      log(s,MONITORS[i].name+': person freed. FREED '+s.totalFreed+'/'+WIN_FREED);
+      if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
+        log(s,'555 FREED — test win state only. No developer grant (not approved).');}}
+    else n.goal=g+1;}}
+function npcRate(s,i){ensureNpc(s);var g=NPC_GOALS[s.npc[i].goal];
+  return (5/freedInterval(s)/Math.max(1,s.monitors))*
+    (1+0.25*(s.gens[g.gen]||0))*(1+Math.min(1,dps(s)*0.002));}
 /* Pure tick: returns events [{type:'data'|'freed'|'caught',monitor,amount}]
    so the UI can pop/flash exactly where it happened (seen = earned). */
 function tick(s,dt){
@@ -46,30 +80,28 @@ function tick(s,dt){
     s.trace[i]=Math.min(100,Math.max(0,s.trace[i]+dt*(0.55+s.monitors*0.12)-dt*0.35));
     if(s.cycle[i]>=1){s.cycle[i]-=1;var amt=Math.max(1,Math.round((2+dps(s)*0.5)*mult(s)));
       gain(s,amt);ev.push({type:'data',monitor:i,amount:amt});}
+    advanceNpc(s,i,dt*npcRate(s,i),ev);
     if(s.trace[i]>=100){s.trace[i]=40;s.staticS[i]=20;s.cycle[i]=0;
       ev.push({type:'caught',monitor:i});log(s,MONITORS[i].name+': Runner caught — feed static, rebooting.');}
   }
-  s.freedTimer+=dt;
-  while(s.freedTimer>=freedInterval(s)){s.freedTimer-=freedInterval(s);
-    s.freed++;s.totalFreed++;var m=Math.floor(Math.random()*s.monitors);
-    ev.push({type:'freed',monitor:m,amount:1});
-    log(s,MONITORS[m].name+': a person reached the phone. FREED '+s.totalFreed+'/'+WIN_FREED);
-    if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
-      log(s,'555 FREED — test win state only. No developer grant (not approved).');}}
   return ev;
 }
 function manualHack(s){var amt=Math.max(1,Math.round(mult(s)*(1+dps(s)*0.02)));
-  gain(s,amt);return amt;}
+  gain(s,amt);advanceNpc(s,s.focus,0.04,null);return amt;}
 function buyGen(s,id){var c=genCost(s,id);if(s.data<c)return false;
-  s.data-=c;s.gens[id]++;log(s,GENS.filter(function(x){return x.id===id;})[0].name+' level '+s.gens[id]+'.');return true;}
+  s.data-=c;s.gens[id]++;log(s,GENS.filter(function(x){return x.id===id;})[0].name+' level '+s.gens[id]+'.');
+  ensureNpc(s);for(var i=0;i<s.monitors;i++)
+    if(NPC_GOALS[s.npc[i].goal].gen===id)advanceNpc(s,i,0.08,null);
+  return true;}
 function buyMonitor(s){if(s.monitors>=6)return false;var c=MONITOR_COST[s.monitors];
   if(s.data<c)return false;s.data-=c;s.monitors++;
   log(s,'Monitor online: '+MONITORS[s.monitors-1].name+'.');return true;}
 function emergency(s,kind){var i=s.focus;
   if(kind==='scramble'){if(s.data<25)return false;s.data-=25;s.trace[i]=Math.max(0,s.trace[i]-50);
-    log(s,MONITORS[i].name+': trace scrambled.');return true;}
-  if(kind==='cut'){s.staticS[i]=10;s.trace[i]=0;log(s,MONITORS[i].name+': feed cut. Agent loses the trail.');return true;}
+    log(s,MONITORS[i].name+': trace scrambled.');advanceNpc(s,i,0.05,null);return true;}
+  if(kind==='cut'){s.staticS[i]=10;s.trace[i]=0;log(s,MONITORS[i].name+': feed cut. The System loses the trail.');return true;}
   if(kind==='extract'){var c=100+s.totalFreed*10;if(s.data<c)return false;s.data-=c;
+    ensureNpc(s);s.goalCounts[4]++;s.npc[i].done++;s.npc[i].goal=0;s.npc[i].prog=0;
     s.freed++;s.totalFreed++;s.trace[i]=Math.min(100,s.trace[i]+20);
     if(s.totalFreed>=WIN_FREED)s.win555=true;
     log(s,MONITORS[i].name+': emergency extract. FREED '+s.totalFreed+'/'+WIN_FREED);return true;}
@@ -77,7 +109,7 @@ function emergency(s,kind){var i=s.focus;
 function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
-    writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log};
+    writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -88,7 +120,8 @@ function offline(s,now){
   var capped=Math.min(away,OFFLINE_CAP_S);
   var data=Math.floor(dps(s)*capped*0.5);
   var freed=Math.min(50,Math.floor(capped/freedInterval(s)*0.5));
-  gain(s,data);s.freed+=freed;s.totalFreed+=freed;
+  gain(s,data);ensureNpc(s);
+  for(var k=0;k<freed;k++)advanceNpc(s,k%Math.max(1,s.monitors),5,null);
   if(s.totalFreed>=WIN_FREED)s.win555=true;
   s.lastSeen=now;
   return{awayS:away,cappedS:capped,data:data,freed:freed};}
@@ -102,6 +135,12 @@ function sanitize(raw){
   ['trace','staticS','cycle'].forEach(function(k){
     if(Array.isArray(raw[k]))for(var i=0;i<6;i++)
       s[k][i]=isFinite(raw[k][i])?Math.max(0,Math.min(k==='trace'?100:60,raw[k][i])):0;});
+  if(Array.isArray(raw.npc))for(var ni=0;ni<6;ni++){var rn=raw.npc[ni];
+    if(rn&&typeof rn==='object'){s.npc[ni].goal=Math.max(0,Math.min(4,Math.round(rn.goal)||0));
+      s.npc[ni].prog=isFinite(rn.prog)?Math.max(0,Math.min(0.999,rn.prog)):0;
+      s.npc[ni].done=isFinite(rn.done)?Math.max(0,Math.round(rn.done)):0;}}
+  if(Array.isArray(raw.goalCounts))for(var gi=0;gi<5;gi++)
+    s.goalCounts[gi]=isFinite(raw.goalCounts[gi])?Math.max(0,Math.round(raw.goalCounts[gi])):0;
   s.focus=Math.max(0,Math.min(s.monitors-1,Math.round(raw.focus)||0));
   s.win555=!!raw.win555||s.totalFreed>=WIN_FREED;
   s.lastSeen=isFinite(raw.lastSeen)?raw.lastSeen:Date.now();
@@ -110,7 +149,8 @@ function sanitize(raw){
 var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   manualHack:manualHack,buyGen:buyGen,buyMonitor:buyMonitor,
   emergency:emergency,prestige:prestige,prestigeGain:prestigeGain,
-  offline:offline,sanitize:sanitize,MONITORS:MONITORS,GENS:GENS,
+  offline:offline,sanitize:sanitize,advanceNpc:advanceNpc,npcRate:npcRate,
+  MONITORS:MONITORS,GENS:GENS,NPC_GOALS:NPC_GOALS,
   MONITOR_COST:MONITOR_COST,OFFLINE_CAP_S:OFFLINE_CAP_S,WIN_FREED:WIN_FREED};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
 
@@ -136,7 +176,7 @@ function loadArt(){
   function pack(){var a=g.XtrixBoard7Art;if(!a)return;
     Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];ART[k]=im;});}
   if(g.XtrixBoard7Art){pack();return;}
-  var sc=document.createElement('script');sc.src='js/board7-art.js?v=370';
+  var sc=document.createElement('script');sc.src='js/board7-art.js?v=371';
   sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
 var spriteCache={};
 function sprite(entry){
@@ -249,6 +289,18 @@ function renderPanel(){
     state.totalFreed+'/'+WIN_FREED+' · WRITE ACCESS '+state.writeAccess+
     ' (x'+mult(state).toFixed(2)+') · MONITORS '+state.monitors+'/6'+
     (state.win555?' · 555 TEST WIN ONLY':'')));
+  p.appendChild(el('div','b7-cap','NPC GOALS — YOUR FIVE GOALS, THEIR ROAD'));
+  NPC_GOALS.forEach(function(gd,gi){
+    p.appendChild(el('div','b7-log',(gi===state.npc[state.focus].goal?'▶ ':'✓ ')+
+      gd.label+' — done x'+state.goalCounts[gi]));});
+  p.appendChild(el('div','b7-log','FOCUSED PERSON ('+MONITORS[state.focus].name+'): '+
+    NPC_GOALS[state.npc[state.focus].goal].label+' · '+
+    Math.floor(state.npc[state.focus].prog*100)+'% · freed from here x'+
+    state.npc[state.focus].done));
+  for(var mi=0;mi<state.monitors;mi++)if(mi!==state.focus)
+    p.appendChild(el('div','b7-log',MONITORS[mi].name+' person: '+
+      NPC_GOALS[state.npc[mi].goal].label+' · '+
+      Math.floor(state.npc[mi].prog*100)+'%'));
   var hack=el('button','b7-btn b7-hackbtn','HACK +'+fmt(Math.max(1,mult(state))));
   hack.onclick=doHack;p.appendChild(hack);
   p.appendChild(el('div','b7-cap','UPGRADES (chip icon buys cheapest)'));
@@ -340,10 +392,14 @@ function drawMonitorOverlay(i,t){
     ctx.stroke();}
   /* hack + trace bars along pictured frame bottom */
   var bx=q[0]+14,bw=q[2]-28,by=q[1]+q[3]-16;
-  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2,by-2,bw+4,11);
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2,by-2,bw+4,16);
   ctx.fillStyle='#46ff7a';ctx.fillRect(bx,by,bw*Math.min(1,state.cycle[i]),3);
   ctx.fillStyle=warn?'#ff5f6d':'#ffb340';
   ctx.fillRect(bx,by+5,bw*state.trace[i]/100,3);
+  ctx.fillStyle='#37e0ff';
+  ctx.fillRect(bx,by+10,bw*((state.npc[i].goal+state.npc[i].prog)/5),3);
+  chip('G'+(state.npc[i].goal+1)+' · '+Math.floor(state.npc[i].prog*100)+'%',
+    q[0]+10,q[1]+10,'#37e0ff');
 }
 function frame(ts){
   if(!rootEl)return;
@@ -351,6 +407,7 @@ function frame(ts){
   var ev=tick(state,dt);
   ev.forEach(function(e){
     if(e.type==='data')pops.push({m:e.monitor,text:'+'+e.amount,t:0,color:'#46ff7a'});
+    if(e.type==='goal')pops.push({m:e.monitor,text:'GOAL '+(e.goal+1)+' ✓',t:0,color:'#37e0ff'});
     if(e.type==='freed')pops.push({m:e.monitor,text:'FREED +1',t:0,color:'#37e0ff'});
     if(e.type==='caught')pops.push({m:e.monitor,text:'CAUGHT',t:0,color:'#ff5f6d'});});
   var r=canvas.getBoundingClientRect(),dpr=Math.min(2,g.devicePixelRatio||1);

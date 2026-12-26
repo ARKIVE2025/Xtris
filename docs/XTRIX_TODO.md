@@ -5,10 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v370 Board 7 version-4 console: identical image full screen,
-  no clipped text, Luna panel words/upgrades, pictured HACK/icons
-  work, sprite strip + NPC sheets in monitors, locked monitors buy,
-  zoom, both phones (work done, removed from unfinished)
+- [ ] v371 Board 7 NPC goals: each monitor person walks the five
+  core goals (Escape / Learn / Write Access / Cut grid / Free PG),
+  HACK + upgrades advance, Luna panel checklist, G-chip/bar on
+  board, Goal 5 frees + next person, both phones (work done,
+  removed from unfinished)
 - [ ] v365 Board 6 animation + exact prop sprites: walk cycle
   animates both Runners constant size, TAP/KICK/GRAB strike
   frames, BLOCK crouch, computer code bars inside monitor
@@ -145,7 +146,7 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   mid-play UPDATE READY applies at title, never mid-game/
   intro; offline cached plays. Do not remove/weaken without
   D.L. demand. Pre-v366 players may need one manual reload
-- [ ] Board 7 TEST / NOT APPROVED (v368-v370): idle Operator
+- [ ] Board 7 TEST / NOT APPROVED (v368-v371): idle Operator
   console, version-4 identical look, developer/admin gate only;
   no guest entry/progression/win grant until D.L. approves;
   syncBoard7 backend deploy pending with v344 redeploy

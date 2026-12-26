@@ -5819,3 +5819,25 @@ progression/win/developer grant; Lock #6 untouched; backend
 syncBoard7 deploy still pending. Art pack lazy (~706KB, never
 precached). Tests v370 86/86; v368 suite fails only version pins.
 Rendered proofs Ultra/SE checked. Phone pending v370 vs version 4.
+
+## v371 Board 7 NPC goals (Cliff, 25 Dec 2026)
+D.L. directed: Board 7 NPCs carry the player's five core goals,
+exactly, original Xtrix wording only (not the movie): 1 Escape
+the System, 2 Learn real skills, 3 Earn Write Access, 4 Cut the
+System power grid, 5 Free PG / become developer. On v370
+0a9713d, identical version-4 look and developer/admin TEST gate
+kept. Each monitor tracks one person through all five goals in
+order; finishing Goal 5 frees them (FREED +1) and the next person
+starts at Goal 1 (replaces the old timed freed counter, same
+overall pace). Player actions advance them: HACK pushes the
+focused person, each upgrade boosts + advances its matching goal
+(Phone Lines=1, Chair Programs=2, Terminals=3, Runners=4, Modal
+Worlds=5), scramble advances the focused goal, extract frees and
+restarts that monitor's person. Words in the Luna panel: five-goal
+checklist with done counts, focused person goal + %, every open
+monitor's person. Board itself numeric only: G1-G5 chip + % and a
+cyan goal bar under the hack/trace bars; GOAL n pops where earned.
+Offline freed now routes through the goals; prestige keeps goal
+history, people restart. Tests v371 28/28; v370 suite superseded
+only on version pins. Rendered proofs Ultra/SE checked. Phone
+pending v371 NPC goals.

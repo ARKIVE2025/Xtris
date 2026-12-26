@@ -5273,3 +5273,18 @@ numeric chips only on board. Economy/gate unchanged: developer/
 admin TEST / NOT APPROVED, no progression/win grant, Lock #6 kept,
 syncBoard7 deploy still pending. Please confirm + phone-check
 Board 7 vs version 4, SE + Ultra. Tests v370 86/86.
+
+## v371 Board 7 NPC goals (Cliff, 25 Dec 2026)
+Luna: v370 confirmed, preserved identical. D.L. set the Board 7
+NPC goals to the player's five core goals exactly, original
+Xtrix wording only: 1 Escape the System, 2 Learn real skills,
+3 Earn Write Access, 4 Cut the System power grid, 5 Free PG /
+become developer. Each monitor's person walks all five in order;
+Goal 5 done = FREED +1, next person starts Goal 1. HACK advances
+focused person; upgrades boost/advance matching goal (Phone=1,
+Chair=2, Terminals=3, Runners=4, Modal=5); scramble advances,
+extract frees/restarts. Luna panel carries the words (checklist,
+done counts, per-monitor person goal/%); board numeric G-chip +
+cyan goal bar only. Gate TEST / NOT APPROVED and Lock #6 kept;
+syncBoard7 deploy still pending. Please confirm + phone-check
+NPC goals SE + Ultra. Tests v371 28/28.
