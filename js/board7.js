@@ -2567,6 +2567,184 @@ function b3FaultSpots(q){var b=ensureB3(state),LV=B3_FLOORS[b.floor-1],out=[];
   if(b.detector)out.push({kind:'detector',idx:0,
     x:sx(b.x*B3_WORLD),y:gy-rh*1.35,r:Math.max(16,q[3]*0.085)});
   return out.concat(b3OffBadges(q));}
+
+/* v403: Board 3 in CODE VIEW is drawn in the SAME 960-unit camera
+   world as the Hotel sim — not fixed monitor fractions. That was why
+   it read as Board 1: generic boxes at generic spots. Lobby arches,
+   rain glass, sconces, chandeliers, the long counter with rotary
+   phones, GUESTs over the actual wandering guests, real grates /
+   terminals / cameras / maintenance door / end phone. Silhouettes
+   only, no actual players, no game buttons (specified exception). */
+function drawHotelCodeScene(q,t,b,LV,TH,x,y,w,h,gy,rh,u,cam,SX,SW,SH,hash){
+  ctx.save();
+  var amber='rgba(255,179,64,.88)',teal='rgba(120,240,200,.82)',
+      glass='rgba(90,190,230,.55)',dim='rgba(70,255,122,.42)';
+  ctx.lineWidth=Math.max(1,SW(2));
+  function line(a,b2,c,d,col){ctx.strokeStyle=col||dim;ctx.beginPath();
+    ctx.moveTo(a,b2);ctx.lineTo(c,d);ctx.stroke();}
+  function txt(str,px,py,col,size){ctx.font='bold '+Math.max(7,Math.round(size||SH(11)))+'px monospace';
+    ctx.fillStyle=col||amber;ctx.fillText(str,px,py);}
+  /* floor + lobby carpet runner */
+  line(x,gy,x+w,gy,amber);line(x,gy+SH(18),x+w,gy+SH(18),dim);
+  if(b.floor===1){ctx.fillStyle='rgba(180,40,60,.30)';
+    ctx.fillRect(x,gy+SH(4),w,SH(12));}
+  if(LV.theme.win==='lobby'||LV.theme.win==='skyline'){
+    var step=LV.theme.win==='lobby'?460:380;
+    for(var wx=80;wx<B3_WORLD;wx+=step){
+      var px=SX(wx),pw=SW(300),pt=y+SH(42),pb=gy-SH(56);
+      if(px+pw<x-10||px>x+w+10)continue;
+      /* tall ARCHED rain window — the Hotel, not office glass */
+      ctx.strokeStyle=amber;ctx.beginPath();
+      ctx.moveTo(px,pb);ctx.lineTo(px,pt+pw/2);
+      ctx.arc(px+pw/2,pt+pw/2,pw/2,Math.PI,0);
+      ctx.lineTo(px+pw,pb);ctx.stroke();
+      ctx.strokeStyle=glass;
+      ctx.beginPath();ctx.moveTo(px+SW(14),pb);ctx.lineTo(px+SW(14),pt+pw/2);
+      ctx.arc(px+pw/2,pt+pw/2,pw/2-SW(14),Math.PI,0);
+      ctx.lineTo(px+pw-SW(14),pb);ctx.stroke();
+      line(px+pw/2,pt+SH(8),px+pw/2,pb,glass);
+      line(px,pt+SH(150),px+pw,pt+SH(150),glass);
+      /* rain streaks running down the glass */
+      ctx.strokeStyle='rgba(150,220,255,.50)';ctx.lineWidth=1;
+      for(var rn=0;rn<16;rn++){var rx=px+SW(18)+hash(wx+rn*7.3)*(pw-SW(36));
+        var ry=pt+SH(30)+((hash(wx*3+rn*11)*SH(190)+t*SH(46))%SH(210));
+        ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-SW(3),ry+SH(26));ctx.stroke();}
+      ctx.lineWidth=Math.max(1,SW(2));
+      /* warm sconce on the pier between arches */
+      var scx=px+pw+SW(58);
+      if(scx>x&&scx<x+w){ctx.fillStyle=amber;
+        ctx.beginPath();ctx.arc(scx,y+SH(168),Math.max(2,SW(6)),0,7);ctx.fill();
+        line(scx,y+SH(150),scx,y+SH(162),amber);
+        ctx.strokeStyle='rgba(255,179,64,.35)';
+        ctx.beginPath();ctx.arc(scx,y+SH(168),Math.max(4,SW(20)),0,7);ctx.stroke();}
+    }
+    /* piers/columns between arches */
+    for(var colx=40;colx<B3_WORLD;colx+=step){
+      var csx=SX(colx);if(csx<x-SW(40)||csx>x+w)continue;
+      line(csx,y,csx,gy,amber);line(csx+SW(30),y,csx+SW(30),gy,amber);}
+  }else if(LV.theme.win==='doors'){
+    for(var dx2=200;dx2<B3_WORLD;dx2+=340){
+      var dpx=SX(dx2),dw2=SW(92),dh2=SH(210);
+      if(dpx+dw2<x||dpx-dw2>x+w)continue;
+      ctx.strokeStyle=amber;ctx.strokeRect(dpx-dw2/2,gy-dh2,dw2,dh2);
+      ctx.strokeRect(dpx-dw2/2+SW(8),gy-dh2+SH(10),dw2-SW(16),dh2-SH(10));
+      ctx.fillStyle=amber;ctx.beginPath();
+      ctx.arc(dpx+dw2/2-SW(14),gy-dh2*0.45,Math.max(1.5,SW(4)),0,7);ctx.fill();
+      txt(String(200+Math.floor(dx2/340)),dpx-SW(16),gy-dh2+SH(28),amber,SH(12));
+      var sc2=dpx+SW(112);
+      if(sc2>x&&sc2<x+w){ctx.fillStyle=amber;ctx.beginPath();
+        ctx.arc(sc2,y+SH(168),Math.max(2,SW(6)),0,7);ctx.fill();}}
+    ctx.fillStyle='rgba(180,40,60,.25)';ctx.fillRect(x,gy+SH(4),w,SH(12));
+  }else{ /* roof */
+    ctx.strokeStyle='rgba(143,208,255,.65)';
+    [700,1900,3100].forEach(function(ax2){var apx=SX(ax2);
+      if(apx<x-70||apx>x+w+70)return;
+      line(apx,gy,apx,gy-SH(250),'rgba(143,208,255,.8)');
+      line(apx-SW(38),gy-SH(198),apx+SW(38),gy-SH(198),'rgba(143,208,255,.8)');
+      line(apx-SW(27),gy-SH(156),apx+SW(27),gy-SH(156),'rgba(143,208,255,.8)');
+      ctx.fillStyle=(Math.floor(t*1.4)%2)?'#ff5f6d':'rgba(255,95,109,.35)';
+      ctx.beginPath();ctx.arc(apx,gy-SH(256),Math.max(2,SW(6)),0,7);ctx.fill();});
+    var wtx=SX(1300);
+    if(wtx>x-100&&wtx<x+w+100){ctx.strokeStyle='rgba(143,208,255,.8)';
+      ctx.strokeRect(wtx-SW(56),gy-SH(238),SW(112),SH(92));
+      line(wtx-SW(44),gy-SH(146),wtx-SW(32),gy,'rgba(143,208,255,.8)');
+      line(wtx+SW(44),gy-SH(146),wtx+SW(32),gy,'rgba(143,208,255,.8)');}
+    ctx.strokeStyle='rgba(150,220,255,.45)';ctx.lineWidth=1;
+    for(var rr=0;rr<22;rr++){var rrx=x+hash(rr*13.7)*w,
+      rry=y+((hash(rr*7.1)*h+t*SH(90))%h);
+      ctx.beginPath();ctx.moveTo(rrx,rry);ctx.lineTo(rrx-SW(4),rry+SH(30));ctx.stroke();}
+    ctx.lineWidth=Math.max(1,SW(2));
+  }
+  if(b.floor===1){
+    /* teal chandeliers over the lobby */
+    [700,1500,2300,3100].forEach(function(cx3){var px3=SX(cx3);
+      if(px3<x-50||px3>x+w+50)return;
+      line(px3,y,px3,y+SH(48),teal);
+      ctx.strokeStyle=teal;ctx.beginPath();
+      ctx.arc(px3,y+SH(66),Math.max(3,SW(42)),0,Math.PI);ctx.stroke();
+      ctx.beginPath();ctx.arc(px3,y+SH(66),Math.max(2,SW(24)),0,Math.PI);ctx.stroke();
+      ctx.fillStyle=teal;
+      [-34,-17,0,17,34].forEach(function(o){ctx.beginPath();
+        ctx.arc(px3+SW(o),y+SH(66-Math.abs(o)*0.42),Math.max(1.5,SW(4.5)),0,7);ctx.fill();});});
+    /* the LONG lobby counter + rotary phones on it */
+    ctx.strokeStyle=amber;ctx.strokeRect(x,gy-SH(52),w,SH(52));
+    line(x,gy-SH(58),x+w,gy-SH(58),amber);
+    for(var cp=0;cp<10;cp++){var cpx=x+cp*w/9;
+      line(cpx,gy-SH(52),cpx,gy,'rgba(255,179,64,.45)');}
+    for(var ph2=420;ph2<B3_WORLD;ph2+=460){var ppx=SX(ph2);
+      if(ppx<x-40||ppx>x+w+40)continue;
+      ctx.strokeStyle=teal;
+      ctx.beginPath();ctx.moveTo(ppx-SW(24),gy-SH(58));
+      ctx.lineTo(ppx-SW(15),gy-SH(76));ctx.lineTo(ppx+SW(15),gy-SH(76));
+      ctx.lineTo(ppx+SW(24),gy-SH(58));ctx.closePath();ctx.stroke();
+      ctx.beginPath();ctx.arc(ppx,gy-SH(66),Math.max(2,SW(7)),0,7);ctx.stroke();
+      ctx.beginPath();ctx.arc(ppx,gy-SH(80),SW(20),Math.PI*1.08,Math.PI*1.92);ctx.stroke();}
+    /* opening objective + Operator warning, like the real board */
+    ctx.fillStyle='rgba(1,10,6,.88)';
+    ctx.fillRect(x+8,y+SH(18),Math.min(w-16,SW(470)),SH(46));
+    txt('\u25ce MAINTENANCE DOOR \u25b6',x+14,y+SH(37),amber,SH(12));
+    txt('OPERATOR: two of them in this hotel. Move.',x+14,y+SH(56),'#37e0ff',SH(11));
+  }
+  /* GUEST over the actual wandering guests (floors 1-3) */
+  if(b.floor<4)[0.40,0.60].forEach(function(base,k){
+    var gx2=x+((base*B3_WORLD+Math.sin(t*0.4+b.floor*2+k*2.4)*150)-cam)/B1_VW*w;
+    if(gx2>x+SW(20)&&gx2<x+w-SW(20))
+      txt('GUEST',gx2-SW(24),gy-rh*1.10,'rgba(220,255,232,.92)',SH(11));});
+  /* real grates / terminals / cameras / drones */
+  LV.grates.forEach(function(gx){var gpx=SX(gx);
+    if(gpx<x-60||gpx>x+w+60)return;
+    ctx.strokeStyle=teal;ctx.strokeRect(gpx-SW(38),gy-SH(3),SW(76),SH(11));
+    for(var gb=0;gb<6;gb++)line(gpx-SW(32)+gb*SW(13),gy-SH(3),
+      gpx-SW(32)+gb*SW(13),gy+SH(8),teal);});
+  LV.terms.forEach(function(tx2){var px2=SX(tx2);
+    if(px2<x-50||px2>x+w+50)return;
+    line(px2,gy,px2,gy-SH(44),dim);
+    ctx.strokeStyle=TH.accent;ctx.strokeRect(px2-SW(19),gy-SH(82),SW(38),SH(38));
+    line(px2-SW(13),gy-SH(72),px2+SW(13),gy-SH(72),TH.accent);
+    line(px2-SW(13),gy-SH(63),px2+SW(5),gy-SH(63),TH.accent);});
+  LV.cams.forEach(function(cx2,ci){
+    var cpx=SX(cx2+Math.sin(t*0.7+ci*2.1)*70);
+    if(cpx<x-100||cpx>x+w+100)return;
+    ctx.strokeStyle=b.detector?'rgba(255,95,109,.85)':'rgba(255,120,90,.55)';
+    ctx.beginPath();ctx.moveTo(cpx,y+SH(32));
+    ctx.lineTo(cpx-SW(76),gy);ctx.lineTo(cpx+SW(76),gy);ctx.closePath();ctx.stroke();
+    ctx.strokeRect(cpx-SW(12),y+SH(4),SW(24),SH(28));
+    ctx.fillStyle=(Math.floor(t*2+ci)%2)?'#ff5f6d':'rgba(255,95,109,.4)';
+    ctx.beginPath();ctx.arc(cpx,y+SH(25),Math.max(2,SW(4)),0,7);ctx.fill();});
+  LV.drones.forEach(function(dx3,di){
+    var dpx=SX(dx3+Math.sin(t*0.45+di*2.4)*240),dpy=y+SH(82)+Math.sin(t*2+di)*SH(6);
+    if(dpx<x-100||dpx>x+w+100)return;
+    ctx.strokeStyle=b.detector?'rgba(255,95,109,.85)':'rgba(255,120,90,.55)';
+    ctx.beginPath();ctx.moveTo(dpx,dpy+SH(10));
+    ctx.lineTo(dpx-SW(76),gy);ctx.lineTo(dpx+SW(76),gy);ctx.closePath();ctx.stroke();
+    ctx.strokeRect(dpx-SW(28),dpy-SH(10),SW(56),SH(20));
+    line(dpx-SW(48),dpy-SH(16),dpx-SW(15),dpy-SH(16),'rgba(143,208,255,.8)');
+    line(dpx+SW(15),dpy-SH(16),dpx+SW(48),dpy-SH(16),'rgba(143,208,255,.8)');});
+  /* maintenance door + end phone at their real x */
+  var mdx=SX(LV.doorX),mdw=SW(96),mdh=SH(212);
+  if(mdx+mdw>x&&mdx-mdw<x+w){
+    ctx.strokeStyle=b.doors[b.floor-1]?'#ff5f6d':b.patched[b.floor-1]?'#46ff7a':amber;
+    ctx.strokeRect(mdx-mdw/2,gy-mdh,mdw,mdh);
+    ctx.strokeRect(mdx-mdw/2+SW(8),gy-mdh+SH(9),mdw-SW(16),mdh-SH(9));
+    for(var pl=0;pl<LV.need;pl++){
+      ctx.fillStyle=pl<b.patchIdx||b.patched[b.floor-1]?'#46ff7a':'rgba(255,179,64,.55)';
+      ctx.beginPath();
+      ctx.arc(mdx-mdw/2+SW(17)+(pl%5)*SW(16),gy-mdh+SH(28)+Math.floor(pl/5)*SH(19),
+        Math.max(2,SW(5)),0,7);ctx.fill();}
+    ctx.textAlign='center';
+    txt('MAINTENANCE',mdx,gy-mdh-SH(9),amber,SH(11));ctx.textAlign='left';}
+  var phx=SX(LV.phoneX),phw=SW(80),phh=SH(148);
+  if(phx+phw>x&&phx-phw<x+w){
+    ctx.strokeStyle=b.patched[b.floor-1]?'#46ff7a':amber;
+    ctx.strokeRect(phx-phw/2,gy-phh,phw,phh);
+    ctx.textAlign='center';
+    txt('\u260e',phx,gy-phh*0.42,b.patched[b.floor-1]?'#46ff7a':amber,SH(28));
+    txt(b.floor===4&&b.patched[3]?'\u260e ESCAPE':
+      b.patched[b.floor-1]?'\u260e EXIT':'\u260e SILENT',
+      phx,gy-phh-SH(9),amber,SH(10));ctx.textAlign='left';}
+  txt('B3 \u00b7 '+LV.short,x+10,y+SH(16),amber,SH(11));
+  ctx.restore();
+}
 function drawHotel(q,t,zoomed){
   var x=q[0],y=q[1],w=q[2],h=q[3],b=ensureB3(state);
   var LV=B3_FLOORS[b.floor-1],TH=LV.theme;
@@ -2578,7 +2756,7 @@ function drawHotel(q,t,zoomed){
   function hash(n){var v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);}
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   var cv=state.codeVision;
-  if(cv){drawCodeVision(q,t,1);drawCodeScene(1,q,t);}
+  if(cv){drawCodeVision(q,t,1);drawHotelCodeScene(q,t,b,LV,TH,x,y,w,h,gy,rh,u,cam,SX,SW,SH,hash);}
   else{
     var grd=ctx.createLinearGradient(0,y,0,gy);
     grd.addColorStop(0,TH.wall);grd.addColorStop(.72,TH.wall2);grd.addColorStop(1,TH.wall);
@@ -2589,21 +2767,55 @@ function drawHotel(q,t,zoomed){
     if(LV.theme.win==='lobby'||LV.theme.win==='skyline'){
       var step=LV.theme.win==='lobby'?460:380;
       for(var wx=80;wx<B3_WORLD;wx+=step){
-        var px=SX(wx),pw=SW(240),pt=y+36*u,ph2=SH(190);
-        if(px+pw<x-8||px>x+w+8)continue;
-        ctx.fillStyle='#06120c';ctx.fillRect(px,pt,pw,ph2);
-        for(var bk=0;bk<5;bk++){
-          var bw2=pw/5,bh2=ph2*(0.30+0.55*hash(wx*0.37+bk*3.1));
-          ctx.fillStyle=bk%2?'#0d2e1c':'#0a2214';
-          ctx.fillRect(px+bk*bw2,pt+ph2-bh2,bw2-1,bh2);
-          ctx.fillStyle='rgba(255,210,130,.55)';
-          for(var wy2=0;wy2<4;wy2++)for(var wx2=0;wx2<2;wx2++)
-            if(hash(wx+bk*17+wy2*7+wx2*3)>0.55)
-              ctx.fillRect(px+bk*bw2+3+wx2*bw2*0.45,pt+ph2-bh2+4+wy2*bh2*0.2,2,2);}
-        ctx.strokeStyle=TH.accent;ctx.globalAlpha=.5;ctx.lineWidth=Math.max(1,SW(2));
-        ctx.strokeRect(px,pt,pw,ph2);
-        ctx.beginPath();ctx.moveTo(px+pw/2,pt);ctx.lineTo(px+pw/2,pt+ph2);ctx.stroke();
-        ctx.globalAlpha=1;}
+        var px=SX(wx),pw=SW(300),pt=y+SH(42),pb=gy-SH(56);
+        if(px+pw<x-10||px>x+w+10)continue;
+        /* tall ARCHED rain window, warm pier sconce — Hotel lobby,
+           not Board 1 office glass with a code skyline */
+        ctx.save();ctx.beginPath();
+        ctx.moveTo(px,pb);ctx.lineTo(px,pt+pw/2);
+        ctx.arc(px+pw/2,pt+pw/2,pw/2,Math.PI,0);
+        ctx.lineTo(px+pw,pb);ctx.closePath();ctx.clip();
+        var wg=ctx.createLinearGradient(0,pt,0,pb);
+        wg.addColorStop(0,'#0a1c26');wg.addColorStop(.65,'#0d2a30');
+        wg.addColorStop(1,'#07141c');
+        ctx.fillStyle=wg;ctx.fillRect(px,pt,pw,pb-pt);
+        if(LV.theme.win==='skyline'){ /* penthouse city, faint */
+          for(var bk=0;bk<6;bk++){var bw2=pw/6,
+            bh2=(pb-pt)*(0.22+0.38*hash(wx*0.37+bk*3.1));
+            ctx.fillStyle='rgba(20,16,38,.85)';
+            ctx.fillRect(px+bk*bw2,pb-bh2,bw2-1,bh2);
+            ctx.fillStyle='rgba(255,210,130,.55)';
+            for(var wy2=0;wy2<4;wy2++)if(hash(wx+bk*17+wy2*7)>0.5)
+              ctx.fillRect(px+bk*bw2+4,pb-bh2+5+wy2*bh2*0.2,2,2);}}
+        ctx.strokeStyle='rgba(165,225,255,.55)';ctx.lineWidth=1;
+        for(var rn2=0;rn2<22;rn2++){
+          var rx2=px+SW(14)+hash(wx+rn2*7.3)*(pw-SW(28));
+          var ry2=pt+SH(24)+((hash(wx*3+rn2*11)*SH(210)+t*SH(52))%SH(230));
+          ctx.beginPath();ctx.moveTo(rx2,ry2);
+          ctx.lineTo(rx2-SW(3),ry2+SH(30));ctx.stroke();}
+        ctx.restore();
+        ctx.strokeStyle=TH.accent;ctx.globalAlpha=.75;
+        ctx.lineWidth=Math.max(1,SW(3));ctx.beginPath();
+        ctx.moveTo(px,pb);ctx.lineTo(px,pt+pw/2);
+        ctx.arc(px+pw/2,pt+pw/2,pw/2,Math.PI,0);
+        ctx.lineTo(px+pw,pb);ctx.stroke();ctx.globalAlpha=1;
+        ctx.strokeStyle='rgba(255,207,138,.55)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(px+pw/2,pt+SH(6));
+        ctx.lineTo(px+pw/2,pb);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(px,pt+SH(150));
+        ctx.lineTo(px+pw,pt+SH(150));ctx.stroke();
+        var scx=px+pw+SW(58);
+        if(scx>x&&scx<x+w){
+          var sg=ctx.createRadialGradient(scx,y+SH(168),1,scx,y+SH(168),SW(44));
+          sg.addColorStop(0,'rgba(255,196,110,.75)');
+          sg.addColorStop(1,'rgba(255,196,110,0)');
+          ctx.fillStyle=sg;ctx.beginPath();
+          ctx.arc(scx,y+SH(168),SW(44),0,7);ctx.fill();
+          ctx.fillStyle='#ffcf8a';ctx.beginPath();
+          ctx.arc(scx,y+SH(168),Math.max(2,SW(6)),0,7);ctx.fill();
+          ctx.strokeStyle='rgba(255,207,138,.8)';
+          ctx.beginPath();ctx.moveTo(scx,y+SH(148));
+          ctx.lineTo(scx,y+SH(160));ctx.stroke();}}
       if(LV.theme.win==='lobby')for(var colx=40;colx<B3_WORLD;colx+=460){
         var csx=SX(colx),cw2=SW(30);if(csx+cw2<x||csx>x+w)continue;
         ctx.fillStyle='#243528';ctx.fillRect(csx,y,cw2,flY-y);
@@ -2657,8 +2869,12 @@ function drawHotel(q,t,zoomed){
       ctx.strokeStyle='rgba(255,179,64,.5)';ctx.strokeRect(x,gy-SH(52),w,SH(52));
       for(var ph2=420;ph2<B3_WORLD;ph2+=460){var ppx=SX(ph2);
         if(ppx<x-30||ppx>x+w+30)continue;ctx.fillStyle='#0a0f0c';
-        ctx.fillRect(ppx-SW(22),gy-SH(66),SW(44),SH(14));
-        ctx.strokeStyle='rgba(190,255,210,.6)';ctx.strokeRect(ppx-SW(22),gy-SH(66),SW(44),SH(14));}
+        ctx.beginPath();ctx.moveTo(ppx-SW(24),gy-SH(58));
+        ctx.lineTo(ppx-SW(15),gy-SH(76));ctx.lineTo(ppx+SW(15),gy-SH(76));
+        ctx.lineTo(ppx+SW(24),gy-SH(58));ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(190,255,210,.65)';ctx.stroke();
+        ctx.beginPath();ctx.arc(ppx,gy-SH(66),Math.max(2,SW(7)),0,7);ctx.stroke();
+        ctx.beginPath();ctx.arc(ppx,gy-SH(80),SW(20),Math.PI*1.08,Math.PI*1.92);ctx.stroke();}
       ctx.font='bold '+Math.max(7,Math.round(SH(10)))+'px monospace';
       ctx.fillStyle='rgba(190,255,210,.85)';
       [0.40,0.60].forEach(function(base){var gx2=x+((base*B3_WORLD)-cam)/B1_VW*w;
