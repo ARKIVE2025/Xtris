@@ -182,6 +182,7 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   maintain-the-System only after Screen 1 finished (D.L.
   Dec 26) — not built yet
 - [ ] v410 phone verdict: Board 7 sprites on every screen (CODE silhouettes + normal view), feet/scale, no magenta fringe
+- [ ] v411 phone verdict: Board 7 console bigger/full width, panel slides in from right over console (size unchanged open/closed), zoom full width drawer away, bar/buttons readable SE + Ultra (work done, removed from unfinished)
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so
 
 ## Done

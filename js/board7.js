@@ -1,4 +1,9 @@
-/* v410 Board 7 sprites (Cliff, D.L. directed push): D.L.'s generated
+/* v411 Board 7 bigger UI + sliding side panel (Cliff, D.L.
+   screenshot directed push): panel is an overlay drawer sliding
+   from the right, no reserved layout width; console fits its
+   content rect (dead art margins cropped) so monitors read ~16%
+   bigger; zoom uses full width and slides the drawer away.
+   v410 Board 7 sprites (Cliff, D.L. directed push): D.L.'s generated
    sheet cropped/keyed into lazy js/board7-sprites.js — Runner/NPC/
    Agent/enforcer poses + per-board props on every screen, design-
    match per represented board. CODE VIEW still silhouettes only
@@ -1711,13 +1716,27 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 /* contained identical image over darkened cover copy: full screen,
    nothing cropped, every monitor + Luna + HACK + icons visible */
 /* v388: reserved strips so nothing overlaps — top counters row,
-   pinned bottom bar, side panel. Console fits inside what is left. */
-var B7_BAR_H=66,B7_TOP_H=34;
+   pinned bottom bar. v411 (D.L. screenshot: "We have extra screen
+   here to use to make UI bigger. We need the panel to be sliding
+   from the side"): the panel is now an OVERLAY drawer that slides
+   in from the right — it no longer reserves layout width, so the
+   console keeps the full width whether the panel is open or not.
+   The console also fits its CONTENT rect (monitors/Luna/HACK/icons,
+   IMG y 48..862) instead of the whole 1672x941 art: the dead top/
+   bottom margins of the picture are cropped by the top strip and
+   the bottom bar, which makes every monitor ~16% bigger on the
+   same phone. Nothing pictured is cut — MON_RECT rows end at 834,
+   icons at 814, Luna starts at 92. */
+var B7_BAR_H=56,B7_TOP_H=30; /* v411: slimmer reserves, more screen for the console */
+var B7_VIEW=[0,48,IMG_W,862]; /* console content rect in IMG units */
 function panelW(){return Math.min(310,Math.max(238,(g.innerWidth||900)*0.36));}
 function computeLayout(w,h){
-  var availW=w-(panelOpen&&!(state&&state.zoom)?panelW():0)-8,availH=h-B7_BAR_H-B7_TOP_H;
-  var s=Math.min(availW/IMG_W,availH/IMG_H);
-  return{x:4+Math.max(0,(availW-IMG_W*s)/2),y:B7_TOP_H+Math.max(0,(availH-IMG_H*s)/2),s:s,w:IMG_W*s,h:IMG_H*s};}
+  var availW=w-8,availH=h-B7_BAR_H-B7_TOP_H;
+  var vw=B7_VIEW[2]-B7_VIEW[0],vh=B7_VIEW[3]-B7_VIEW[1];
+  var s=Math.min(availW/vw,availH/vh);
+  return{x:4+Math.max(0,(availW-vw*s)/2)-B7_VIEW[0]*s,
+    y:B7_TOP_H+Math.max(0,(availH-vh*s)/2)-B7_VIEW[1]*s,
+    s:s,w:IMG_W*s,h:IMG_H*s};}
 function rectPx(r){return[layout.x+r[0]*layout.s,layout.y+r[1]*layout.s,
   (r[2]-r[0])*layout.s,(r[3]-r[1])*layout.s];}
 function inRect(px,py,r){var q=rectPx(r);
@@ -1748,10 +1767,16 @@ function build(){
    '.b7-root{position:fixed;inset:0;z-index:9700;background:#010604;color:#d6ffe0;'+
    'font-family:"Share Tech Mono",monospace}'+
    '.b7-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}'+
-   '.b7-panel{position:absolute;top:0;right:0;bottom:66px;width:min(310px,36vw);min-width:238px;box-sizing:border-box;overflow-x:hidden;overflow-wrap:break-word;'+
-   'overflow-y:auto;padding:12px 12px 20px;scroll-padding-bottom:20px;background:rgba(2,14,10,.96);'+
-   'border-left:1px solid rgba(70,255,122,.55);display:none;flex-direction:column;gap:8px}'+
-   '.b7-panel.open{display:flex}'+
+   /* v411: sliding drawer from the right side, over the console —
+      closed it sits off-screen (no layout width reserved), open it
+      slides in. Reduced-motion: no slide, it just appears. */
+   '.b7-panel{position:absolute;top:0;right:0;bottom:56px;width:min(340px,40vw);min-width:238px;box-sizing:border-box;overflow-x:hidden;overflow-wrap:break-word;'+
+   'overflow-y:auto;padding:12px 12px 20px;scroll-padding-bottom:20px;background:rgba(2,14,10,.96);z-index:8;'+
+   'border-left:1px solid rgba(70,255,122,.55);display:flex;flex-direction:column;gap:8px;'+
+   'transform:translateX(105%);visibility:hidden;pointer-events:none;'+
+   'transition:transform .28s ease,visibility 0s linear .28s;box-shadow:-18px 0 34px rgba(0,0,0,.55)}'+
+   '.b7-panel.open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .28s ease}'+
+   '@media (prefers-reduced-motion:reduce){.b7-panel{transition:none}}'+
    /* v407 fit: visible scrollbar + sticky header + scroll cue —
       the audit found the panel's lower sections (CLOSE / EXIT /
       RESET) sat below the fold with no cue they existed and the
@@ -1773,8 +1798,8 @@ function build(){
    '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:14px;letter-spacing:.06em;white-space:normal;overflow-wrap:break-word}'+'.b7-guide{border:1.5px solid #37e0ff;border-radius:10px;padding:9px 10px;background:rgba(10,50,60,.55);font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px}'+'.b7-msg{border:1px solid #ffb340;color:#ffe1ae;border-radius:8px;padding:8px;font-size:13px;line-height:1.5}'+
    '.b7-cap{font-size:11.5px;letter-spacing:.1em;color:#46ff7a;margin-top:6px;line-height:1.35}'+
    '.b7-log{font-size:12.5px;line-height:1.45;color:#c8f5d2}'+
-   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 66px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 90px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:66px;display:flex;gap:6px;padding:6px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;line-height:1.25;min-height:0;overflow:hidden}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar .next{flex:1.45}'+'.b7-bar .b7-btn.small{flex:.7;font-size:12px}'+'.b7-menu{position:absolute;right:6px;bottom:66px;width:min(320px,92vw);display:none;flex-direction:column;gap:6px;padding:8px;box-sizing:border-box;background:rgba(1,10,6,.97);border:1px solid rgba(70,255,122,.55);border-bottom:none;border-radius:10px 10px 0 0;z-index:6}'+'.b7-menu.open{display:flex}'+'.b7-menu .b7-btn{text-align:center;padding:10px 6px}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:66px;display:none;gap:6px;padding:8px;z-index:4}' /* v389: above the pinned bar, not hidden under it */+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
-   '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;bottom:74px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}'+
+   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 56px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:10;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 90px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;gap:6px;padding:5px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;line-height:1.25;min-height:0;overflow:hidden}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar .next{flex:1.45}'+'.b7-bar .b7-btn.small{flex:.7;font-size:12px}'+'.b7-menu{position:absolute;right:6px;bottom:56px;width:min(320px,92vw);display:none;flex-direction:column;gap:6px;padding:8px;box-sizing:border-box;background:rgba(1,10,6,.97);border:1px solid rgba(70,255,122,.55);border-bottom:none;border-radius:10px 10px 0 0;z-index:9}'+'.b7-menu.open{display:flex}'+'.b7-menu .b7-btn{text-align:center;padding:10px 6px}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:56px;display:none;gap:6px;padding:8px;z-index:4}' /* v389: above the pinned bar, not hidden under it */+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
+   '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;bottom:64px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}'+
    /* v409: the ONE shared tooltip (hover / press-and-hold) */
    '.b7-tip{position:absolute;z-index:40;max-width:min(300px,86vw);'+
    'background:rgba(2,18,12,.97);border:1px solid #37e0ff;border-radius:8px;'+
@@ -1940,7 +1965,7 @@ function build(){
   function hideTip(){tipEl.className='b7-tip';}
   function tipAt(px,py){ /* canvas purposes, same geometry as taps */
     var r=canvas.getBoundingClientRect();
-    if(state.zoom){var zq=[0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H];
+    if(state.zoom){var zq=[0,54,r.width,r.height-54-B7_BAR_H]; /* v411: drawer overlays, zoom uses full width */
       if(Math.abs(px-(r.width-24))<34&&Math.abs(py-24)<34)
         return'\u2715 \u2014 back to all 6 screens.';
       var zp=phoneSpot(zoomPhoneRect(r.width,r.height),true,state.focus),
@@ -2058,7 +2083,7 @@ function build(){
     var faultScreens=state.zoom?(state.focus<=2?[state.focus]:[]):[0,1,2];
     for(var fsi=0;fsi<faultScreens.length;fsi++){var fsx=faultScreens[fsi];
       if(fsx>=state.monitors)continue;
-      var fq=state.zoom?[0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H]:
+      var fq=state.zoom?[0,54,r.width,r.height-54-B7_BAR_H]:
         rectPx(MON_RECT[fsx]);
       if(fq&&!state.codeVision){var fspots=b1FaultSpots(fq);
         if(fsx===1)fspots=b3FaultSpots(fq);
@@ -2098,7 +2123,7 @@ function build(){
            only on a panel button, and clicks read as exits). First
            tap still only picks; CODE VIEW taps still never repair. */
         if(wasPicked){state.zoom=true;
-          panelMsg='Zoomed '+monitorLabel(i)+'. Tap the screen to go back to all screens.';
+          panelOpen=false;panelMsg='Zoomed '+monitorLabel(i)+'. Tap the screen to go back to all screens.'; /* v411: drawer slides away for zoom */
           save();renderPanel();}
         else{panelMsg='Picked '+monitorLabel(i)+'. NEXT below shows the one right move. Tap it again to zoom in.';
         if(i===0&&!state.b1Taught){state.b1Taught=true;panelMsg='This is Board 1. He plays it alone. You watch one floor at a time — the view follows him. Your job: keep servers up, doors working, phone line alive.';}
@@ -3978,7 +4003,7 @@ function drawCodeVision(q,t,i){
    they can never drift apart. */
 function zoomPhoneRect(w,h){
   if(state&&state.focus<=2) /* v409: Vault zoom is a sim window too */
-    return[0,54,w-(panelOpen?panelW():0),h-54-B7_BAR_H];
+    return[0,54,w,h-54-B7_BAR_H]; /* v411: full width, panel slides over */
   return[0,0,w,h];}
 /* v382 phone in every open screen; flashing + countdown when ringing */
 function phoneSpot(q,big,i){return[q[0]+q[2]*0.88,q[1]+q[3]*(i<=2?0.90:0.68),
@@ -4142,7 +4167,12 @@ function frame(ts){
     ctx.drawImage(bg,(r.width-IMG_W*sc)/2,(r.height-IMG_H*sc)/2,IMG_W*sc,IMG_H*sc);
     ctx.restore();
     ctx.fillStyle='rgba(1,6,4,.68)';ctx.fillRect(0,0,r.width,r.height);
+    /* v411: clip to the strip between the counters row and the
+       bottom bar so the cropped art margins never show under them */
+    ctx.save();ctx.beginPath();
+    ctx.rect(0,B7_TOP_H,r.width,r.height-B7_TOP_H-B7_BAR_H);ctx.clip();
     ctx.drawImage(bg,layout.x,layout.y,layout.w,layout.h);
+    ctx.restore();
   }
   /* v405: Luna window feed/still sits in the console cut-out (wall view
      only; zoom replaces the console). Drawn after the console so the
@@ -4151,7 +4181,7 @@ function frame(ts){
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
   syncActions();syncBar();
   if(state.zoom&&(state.focus===0||state.focus===1||state.focus===2)){
-    var zq=[0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H];
+    var zq=[0,54,r.width,r.height-54-B7_BAR_H]; /* v411: drawer overlays, zoom uses full width */
     if(state.focus===0)drawScreen1(zq,t,true); /* v394: zoom window (panel excluded); camera section at real proportions, follows the Runner */
     else if(state.focus===1)drawHotel(zq,t,true); /* v398: Hotel zoom, same camera method */
     else drawVault(zq,t,true); /* v409: Vault zoom, same camera method */
@@ -4200,7 +4230,7 @@ function frame(ts){
       layout.x+layout.w/2,layout.y+layout.h-26,'#37e0ff',true);
     var cw=chip('DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED),
       8,7,'rgba(70,255,122,.6)');
-    if(r.width-(panelOpen?panelW():0)>=620)chip('PG our power '+pgEnergy(state)+'% · SYS enemy '+systemStrength(state)+'%',
+    if(r.width>=620)chip('PG our power '+pgEnergy(state)+'% · SYS enemy '+systemStrength(state)+'%',
       14+cw,7,'rgba(55,224,255,.65)');
     chip('TEST',layout.x+layout.w-2,7,'#ffb340',true);
   }
