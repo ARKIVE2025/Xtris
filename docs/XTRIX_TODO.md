@@ -181,6 +181,7 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   automation 60s then check+renew); last monitor
   maintain-the-System only after Screen 1 finished (D.L.
   Dec 26) — not built yet
+- [ ] Board 7 sprite sheet integration (Luna): asset `assets/reference/board7-sprite-sheet-20261226.jpg.b64` passed Dec 26; crop/key for Board 7 only, Lock #5 identity check, design-match rule, phone verdict after build
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so
 
 ## Done
