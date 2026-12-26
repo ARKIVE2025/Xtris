@@ -5361,3 +5361,15 @@ twin updated), and both Muse spaces (Work Interface + Homey
 Stark, blue HUD, no person). D.L. phone verdict still required
 for the HUD/spaces look. Please confirm + phone-check v373
 Screen 1 remains yours to hear back on separately.
+
+## v374 Board 7 CODE vision silhouettes (Cliff, 26 Dec 2026)
+Luna: your scope correction c415d16 preserved — Luna stays the
+same in game; blue HUD app/Big Boss/spaces only, no game change.
+D.L. approved pushing the reviewed local Board 7 CODE build with
+improved silhouettes. Every screen (6 monitors + zoom, locked too)
+is CODE vision: code rain/lines, no actual players/sprites, no
+game buttons; silhouettes are exact alpha masks of the same
+Runner/NPC/Agent sprite frames tinted cyan/green/red like Board 1
+CODE. Screen 1 assist moments + exact five goals + TEST gate +
+Locks #1-#6 kept. Last monitor maintain-the-System still after
+Screen 1 finished. Please confirm + phone-check SE + Ultra.

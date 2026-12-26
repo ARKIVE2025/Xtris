@@ -5,11 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v373 Board 7 Screen 1 actionable moments: zoom Office,
-  upgraded background + cut sprites animate, assist in order
-  SPOT/CLEAR/SLOW/OPEN PHONE/EXTRACT, wrong assist Trace up,
-  Agent pressure/caught reset, extract advances goal, both
-  phones (work done, removed from unfinished)
+- [ ] v374 Board 7 CODE vision: all screens code rain, exact
+  cyan Runner / green NPC / red Agent sprite-mask silhouettes,
+  no actual players, no game buttons on CODE screens; Screen 1
+  assist SPOT/CLEAR/SLOW/OPEN PHONE/EXTRACT from Luna panel,
+  both phones (work done, removed from unfinished)
 - [ ] v365 Board 6 animation + exact prop sprites: walk cycle
   animates both Runners constant size, TAP/KICK/GRAB strike
   frames, BLOCK crouch, computer code bars inside monitor
@@ -98,15 +98,6 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 - [ ] Luna: v287 real-PNG icon push + home-screen check
 - [ ] Board 5 sprite sheet send to Luna — approval needed
 
-- [ ] Luna: implement D.L.-approved blue digital HUD (26 Dec
-  2026, `assets/reference/luna-hud-blue.webp.b64`) — no person/
-  face/body/portrait anywhere Luna appears, incl. Board 7
-  operator panel + Luna/Operator HUD/upgrades/help; moon core,
-  slow idle rings, speaking waveform, Trace/DATA/upgrades/
-  alerts panels, phone-readable; preserve locks/gameplay/
-  Board 7 goals. Confirm receipt in notes, report version/
-  commit; D.L. phone verdict required. Remove once done +
-  phone-confirmed (D.L. rule: done work leaves the list).
 
 ## Unfinished — build / reconcile
 
@@ -156,11 +147,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   mid-play UPDATE READY applies at title, never mid-game/
   intro; offline cached plays. Do not remove/weaken without
   D.L. demand. Pre-v366 players may need one manual reload
-- [ ] Board 7 TEST / NOT APPROVED (v368-v372): idle Operator
+- [ ] Board 7 TEST / NOT APPROVED (v368-v374): idle Operator
   console, version-4 identical look, developer/admin gate only;
   no guest entry/progression/win grant until D.L. approves;
   syncBoard7 backend deploy pending with v344 redeploy.
-  Screen 1 actionable moments built v373; last monitor
+  Screen 1 moments v373 + CODE silhouettes v374; last monitor
   maintain-the-System only after Screen 1 finished (D.L.
   Dec 26) — not built yet
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so

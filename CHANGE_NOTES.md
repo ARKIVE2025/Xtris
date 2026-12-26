@@ -5924,3 +5924,20 @@ both Muse spaces (Work Interface + Homey Stark) instead.
 XTRIX game code/version/Locks unchanged by Luna; docs only here,
 on Cliff v373 b92fd35, nothing overwritten. D.L. phone verdict
 pending for HUD/spaces look and v373 Screen 1.
+
+## v374 Board 7 CODE vision silhouettes (Cliff, 26 Dec 2026)
+D.L. reviewed the local build and approved push, with improved
+silhouettes. On Luna scope-correction docs head c415d16 (v373
+b92fd35), reconciled — Luna stays the same in game, blue HUD is
+app/Big Boss/spaces only, no game Luna change. Board 7 Operator
+assist is CODE vision on every screen (all 6 monitors + zoom,
+locked screens too): code rain/lines over each represented board,
+NO actual players/sprites and NO game buttons on CODE screens.
+Silhouettes are now the exact game shapes: alpha masks of the same
+Runner/NPC/Agent sprite frames tinted flat cyan Runner / green NPC
+/ red Agent, like Board 1 CODE vision; procedural figure only as
+load fallback. Screen 1 moments SPOT/CLEAR/SLOW/OPEN/EXTRACT kept,
+assist from Luna panel; exact five NPC goals, economy, identical
+console, developer/admin TEST gate, Locks #1-#6 untouched. Last
+monitor maintain-the-System still only after Screen 1 finished.
+Tests v374 codevision pass. Phone pending v374 CODE silhouettes.

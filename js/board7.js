@@ -1,5 +1,6 @@
 /* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals; v372 in-world actor
-   scale + how-to-play; v373 Screen 1 actionable moments).
+   scale + how-to-play; v373 Screen 1 actionable moments; v374 CODE vision on all screens — exact game sprite alpha masks tinted as silhouettes only,
+   no actual players/sprites, no game buttons on CODE screens; D.L. approved push 26 Dec 2026).
    TEST / NOT APPROVED: developer space only (admin or Freed developer
    mode). No guest entry, no progression, no win/developer grant.
    Player is the Operator watching NPC sandboxes through monitors.
@@ -54,7 +55,7 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false,screen1:freshScreen1()};}
+  goalCounts:[0,0,0,0,0],seenHowTo:false,codeVision:true,screen1:freshScreen1()};}
 function mult(s){return 1+s.writeAccess*0.25;}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
   return r*mult(s)*(0.6+0.4*s.monitors);}
@@ -187,6 +188,7 @@ function sanitize(raw){
   if(Array.isArray(raw.goalCounts))for(var gi=0;gi<5;gi++)
     s.goalCounts[gi]=isFinite(raw.goalCounts[gi])?Math.max(0,Math.round(raw.goalCounts[gi])):0;
   s.seenHowTo=!!raw.seenHowTo;
+  s.codeVision=raw.codeVision!==false;
   if(raw.screen1&&typeof raw.screen1==='object'){s.screen1=freshScreen1();
     s.screen1.moment=Math.max(0,Math.min(4,Math.round(raw.screen1.moment)||0));
     ['agent','assists','runs','caught'].forEach(function(k){
@@ -228,7 +230,7 @@ function loadArt(){
   function pack(){var a=g.XtrixBoard7Art;if(!a)return;
     Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];ART[k]=im;});}
   if(g.XtrixBoard7Art){pack();return;}
-  var sc=document.createElement('script');sc.src='js/board7-art.js?v=373';
+  var sc=document.createElement('script');sc.src='js/board7-art.js?v=374';
   sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
 var spriteCache={};
 function sprite(entry){
@@ -247,6 +249,33 @@ function drawArt(name,x,floor,h,flip,alpha){
   ctx.save();if(alpha!=null)ctx.globalAlpha=alpha;
   if(flip){ctx.translate(x*2,0);ctx.scale(-1,1);}
   ctx.drawImage(im,x-w/2,floor-h,w,h);ctx.restore();return true;}
+/* v374 exact CODE silhouettes: tint the alpha mask of the SAME game
+   sprite frame (Runner/NPC/Agent) flat cyan/green/red, exactly like
+   Board 1 CODE vision derives silhouettes from sprite alpha. No
+   painted player is shown — only the exact shape. Cached per frame. */
+var maskCache={};
+function maskOf(im,color){
+  if(!im||!im.naturalWidth)return null;
+  var key=(im.src||'')+'|'+color;
+  if(maskCache[key])return maskCache[key];
+  var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+  var x=c.getContext('2d');x.drawImage(im,0,0);
+  x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);
+  maskCache[key]=c;return c;}
+function drawMaskSprite(sp,x,floor,h,flip,alpha,refAy,color){
+  if(!sp)return false;var m=maskOf(sp.im,color);if(!m)return false;
+  var scale=h/((refAy||sp.ay)*1.06),w=m.width*scale,hh=m.height*scale;
+  ctx.save();if(alpha!=null)ctx.globalAlpha=alpha;
+  ctx.shadowColor=color;ctx.shadowBlur=Math.max(3,h*0.05);
+  if(flip){ctx.translate(x*2,0);ctx.scale(-1,1);}
+  ctx.drawImage(m,x-sp.ax*scale,floor-sp.ay*scale,w,hh);ctx.restore();return true;}
+function drawMaskArt(name,x,floor,h,flip,alpha,color){
+  var im=artImg(name);if(!im)return false;var m=maskOf(im,color);if(!m)return false;
+  var w=m.width*h/m.height;
+  ctx.save();if(alpha!=null)ctx.globalAlpha=alpha;
+  ctx.shadowColor=color;ctx.shadowBlur=Math.max(3,h*0.05);
+  if(flip){ctx.translate(x*2,0);ctx.scale(-1,1);}
+  ctx.drawImage(m,x-w/2,floor-h,w,h);ctx.restore();return true;}
 function canOpen(){var f=g.XtrixFreed;if(!f)return false;
   return !!((f.isAdmin&&f.isAdmin())||(f.isFreed&&f.isFreed()&&f.developerMode&&f.developerMode()));}
 function load(){try{return sanitize(JSON.parse(localStorage.getItem(SAVE_KEY)||'null'));}
@@ -308,7 +337,8 @@ function build(){
    'Tap my portrait (top right) for upgrades and help.',
    'Spend DATA on upgrades and new monitors. Upgrades push their matching goal.',
    'Icons: shield = scramble Trace, gear = my panel, chevrons = prestige, chip = buy cheapest upgrade.',
-   'SCREEN 1 (Office): zoom in and assist in order — SPOT, CLEAR PATH, SLOW AGENT, OPEN PHONE, EXTRACT. Wrong assist raises Trace. Do not let the Agent reach them.']
+   'CODE vision on every screen: no actual players, no game buttons — cyan Runner, green NPC and red Agent silhouettes in code rain, like pressing CODE in the game. Toggle it in my panel.',
+   'SCREEN 1 (Office): zoom in, then assist from my panel in order — SPOT, CLEAR PATH, SLOW AGENT, OPEN PHONE, EXTRACT. Wrong assist raises Trace. Do not let the Agent reach them.']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
   card.appendChild(ol);
   card.appendChild(el('div','b7-cap','EACH PERSON MUST FINISH, IN ORDER:'));
@@ -343,7 +373,7 @@ function doAssist(action){var r=screen1Assist(state,action);
     text:r.ok?(r.done?'EXTRACTED +'+r.reward:'+'+r.reward):'WRONG — TRACE UP'});
   save();renderPanel();}
 function syncActions(){var a=document.getElementById('b7Actions');if(!a||!state)return;
-  var open=state.zoom&&state.focus===0;
+  var open=state.zoom&&state.focus===0&&!state.codeVision; /* no game buttons on CODE screens */
   a.className='b7-actions'+(open?' open':'');
   if(open){var m=ensureScreen1(state).moment;
     Array.prototype.forEach.call(a.children,function(b,i){
@@ -367,6 +397,9 @@ function renderPanel(){
   var hb=el('button','b7-btn','HOW TO PLAY');
   hb.onclick=function(){var hw=document.getElementById('b7HowTo');
     if(hw)hw.className='b7-howto open';};p.appendChild(hb);
+  var cvb=el('button','b7-btn','CODE VISION: '+(state.codeVision?'ON':'OFF'));
+  cvb.onclick=function(){state.codeVision=!state.codeVision;save();renderPanel();};
+  p.appendChild(cvb);
   var lstat=state.trace[state.focus]>70?'TRACE CRITICAL — scramble (shield) or cut the feed.':
     state.staticS[state.focus]>0?'Feed static. Runner rebooting.':
     'Signal clean. Tap HACK, buy upgrades, free people.';
@@ -453,20 +486,128 @@ var ACTOR_SCALE={runner:0.30,npc:0.27,agent:0.31};
 function actorH(q,kind){return Math.min(q[3]*ACTOR_SCALE[kind],q[2]*0.24);}
 function shadow(x,floor,w){ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';
   ctx.beginPath();ctx.ellipse(x,floor+2,w,Math.max(2,w*0.22),0,0,7);ctx.fill();ctx.restore();}
+
+/* v374 D.L. screenshot: CODE vision shows NO actual players/sprites
+   and NO game buttons — flat silhouettes only in code rain:
+   cyan Runner, green NPC, red Agent/host, feet on the ground line. */
+var SIL_COLOR={runner:'#1fd4f2',npc:'#2ee66b',agent:'#ff4a3d'};
+function drawSilhouette(x,floor,h,kind,flip,phase,alpha){
+  var c=SIL_COLOR[kind],dir=flip?-1:1,sw=Math.sin(phase),sw2=Math.sin(phase+Math.PI);
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+  ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.shadowColor=c;ctx.shadowBlur=Math.max(3,h*0.05);
+  var hipY=floor-h*0.48,shY=floor-h*0.80,headY=floor-h*0.93;
+  /* legs: hip -> knee -> foot, walking swing, feet on the line */
+  ctx.lineWidth=Math.max(2,h*0.09);
+  [[sw,1],[sw2,-1]].forEach(function(L){
+    var fx=x+dir*L[0]*h*0.13,kx=x+dir*(L[0]*0.28+0.04)*h,ky=floor-h*0.25;
+    ctx.beginPath();ctx.moveTo(x,hipY);ctx.lineTo(kx,ky);ctx.lineTo(fx,floor);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(fx,floor);ctx.lineTo(fx+dir*h*0.09,floor);ctx.stroke();});
+  /* torso: Runner long coat, NPC plain, Agent suit */
+  var flare=kind==='runner'?0.15:kind==='agent'?0.105:0.095;
+  var hemY=kind==='runner'?floor-h*0.34:hipY+h*0.03;
+  ctx.beginPath();
+  ctx.moveTo(x-dir*h*0.02,shY);
+  ctx.lineTo(x+dir*h*0.10,shY+h*0.02);
+  ctx.lineTo(x+dir*h*flare,hemY);
+  ctx.lineTo(x-dir*h*flare,hemY);
+  ctx.lineTo(x-dir*h*0.10,shY+h*0.02);
+  ctx.closePath();ctx.fill();
+  /* arms swinging opposite the legs */
+  ctx.lineWidth=Math.max(2,h*0.06);
+  [[sw2],[sw]].forEach(function(A,ai){
+    var hx=x+dir*(A[0]*0.16+(ai?0.03:0.10))*h,hy=floor-h*0.52;
+    ctx.beginPath();ctx.moveTo(x+dir*h*0.04,shY+h*0.05);
+    ctx.lineTo(x+dir*h*0.10,floor-h*0.66);ctx.lineTo(hx,hy);ctx.stroke();});
+  /* head (+ Runner hair mass, Agent flat top) */
+  ctx.beginPath();ctx.arc(x+dir*h*0.02,headY,h*0.068,0,7);ctx.fill();
+  if(kind==='runner'){ctx.beginPath();
+    ctx.ellipse(x-dir*h*0.055,headY+h*0.04,h*0.04,h*0.085,dir*0.3,0,7);ctx.fill();}
+  if(kind==='agent'){ctx.beginPath();ctx.arc(x+dir*h*0.02,headY-h*0.015,h*0.07,Math.PI,0);ctx.fill();}
+  ctx.restore();
+}
+
+/* Each Board 7 screen is a represented board: in CODE view its
+   sprites/gameplay read as silhouettes + line props of THAT board —
+   Office desks/phone, Hotel doors/grates, Vault server racks,
+   Rooftop skyline/gap/phone, Grid power core/stations, Modal room. */
+function drawCodeProps(i,q,t){
+  if(!state.codeVision)return;
+  var x=q[0],y=q[1],w=q[2],h=q[3],floor=y+h*FLOOR_Y[i];
+  ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
+  ctx.strokeStyle='rgba(70,255,122,.55)';ctx.lineWidth=Math.max(1,h*0.006);
+  function rect(fx,fy,fw,fh){ctx.strokeRect(x+w*fx,y+h*fy,w*fw,h*fh);}
+  function line(fx,fy,fx2,fy2){ctx.beginPath();ctx.moveTo(x+w*fx,y+h*fy);
+    ctx.lineTo(x+w*fx2,y+h*fy2);ctx.stroke();}
+  if(i===0){ /* office: desks + escape phone */
+    [0.10,0.42,0.72].forEach(function(fx){rect(fx,0.66,0.18,0.05);
+      line(fx+0.02,0.71,fx+0.02,0.88);line(fx+0.16,0.71,fx+0.16,0.88);
+      rect(fx+0.05,0.56,0.08,0.09);});
+    rect(0.90,0.58,0.05,0.30);
+  }else if(i===1){ /* switchboard hotel: doors + grate hides */
+    [0.10,0.34,0.58,0.80].forEach(function(fx){rect(fx,0.42,0.14,0.46);
+      ctx.beginPath();ctx.arc(x+w*(fx+0.11),y+h*0.66,Math.max(2,h*0.012),0,7);ctx.stroke();});
+    [0.22,0.70].forEach(function(fx){for(var g2=0;g2<4;g2++)
+      line(fx,0.84+g2*0.018,fx+0.10,0.84+g2*0.018);});
+  }else if(i===2){ /* server vault: racks + terminal */
+    [0.08,0.30,0.52,0.74].forEach(function(fx,ri){rect(fx,0.30,0.16,0.58);
+      for(var r2=0;r2<6;r2++){line(fx+0.02,0.38+r2*0.08,fx+0.14,0.38+r2*0.08);
+        ctx.fillStyle=(r2+ri)%3?'rgba(70,255,122,.8)':'rgba(255,179,64,.9)';
+        ctx.fillRect(x+w*(fx+0.115),y+h*(0.355+r2*0.08),Math.max(2,w*0.012),Math.max(2,h*0.012));}});
+  }else if(i===3){ /* rooftop: skyline, gap, ringing phone */
+    [0.04,0.16,0.30,0.62,0.76,0.88].forEach(function(fx,bi){
+      rect(fx,0.30+((bi*37)%20)/100,0.10,0.58-((bi*37)%20)/100);});
+    line(0.02,0.88,0.42,0.88);line(0.58,0.88,0.98,0.88); /* the gap */
+    line(0.42,0.88,0.42,0.96);line(0.58,0.88,0.58,0.96);
+    rect(0.90,0.60,0.05,0.28);
+  }else if(i===4){ /* cut the grid: power core + five stations */
+    ctx.beginPath();ctx.arc(x+w*0.5,y+h*0.52,h*0.20,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+w*0.5,y+h*0.52,h*(0.10+0.02*Math.sin(t*3)),0,7);ctx.stroke();
+    [0.10,0.28,0.46,0.64,0.82].forEach(function(fx,si){
+      rect(fx,0.76,0.09,0.12);
+      ctx.strokeStyle=si<2?'rgba(55,224,255,.9)':'rgba(70,255,122,.55)';
+      line(fx+0.045,0.76,0.5,0.52);ctx.strokeStyle='rgba(70,255,122,.55)';});
+  }else{ /* modal: simulation room inside the room */
+    var cx=x+w*0.5,cy=y+h*0.52,R=h*0.30;
+    ctx.beginPath();
+    for(var k=0;k<6;k++){var a=Math.PI/3*k+Math.PI/6;
+      var px=cx+Math.cos(a)*R*1.25,py=cy+Math.sin(a)*R;
+      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+    ctx.closePath();ctx.stroke();
+    rect(0.38,0.62,0.24,0.26);line(0.5,0.62,0.5,0.40);
+    ctx.beginPath();ctx.arc(cx,cy-h*0.10,h*0.05,0,7);ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawActors(i,q,t){
   var x=q[0],y=q[1],w=q[2],h=q[3],floor=y+h*FLOOR_Y[i];
   var ph=actorH(q,'runner'),nh=actorH(q,'npc');
   ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
+  drawCodeProps(i,q,t); /* represented board, silhouette props */
   /* NPC pair living in the scene, opposite phases, deep in frame */
   var n1x=x+w*(0.34+Math.sin(t*0.45+i*2.1)*0.10);
   var n2x=x+w*(0.66+Math.sin(t*0.38+i*1.3+2)*0.10);
   shadow(n1x,floor,nh*0.30);shadow(n2x,floor,nh*0.30);
-  drawArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95);
-  drawArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95);
+  if(state.codeVision){
+    if(!drawMaskArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95,SIL_COLOR.npc))
+      drawSilhouette(n1x,floor,nh,'npc',Math.cos(t*0.45+i*2.1)<0,t*5+i,0.95);
+    if(!drawMaskArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95,SIL_COLOR.npc))
+      drawSilhouette(n2x,floor,nh,'npc',Math.cos(t*0.38+i*1.3+2)<0,t*5+i+2,0.95);
+  }else{
+    drawArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95);
+    drawArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95);
+  }
   /* Runner: Office uses version-1 sprite strip; others existing sheets */
   var rx=x+w*(0.5+Math.sin(t*0.7+i*1.7)*0.18),flip=Math.cos(t*0.7+i*1.7)<0;
   shadow(rx,floor,ph*0.32);
-  if(i===0){
+  if(state.codeVision){
+    var masked=false;
+    if(i===0)masked=drawMaskArt(state.cycle[i]>0.72?'sprite-hack':'sprite'+(Math.floor(t*7)%8),rx,floor,ph,flip,1,SIL_COLOR.runner);
+    else{var rs2=g.XtrixRunnerSprites&&(i%2?g.XtrixRunnerSprites.runnerF:g.XtrixRunnerSprites.runnerM);
+      var pose2=state.cycle[i]>0.72?'hack':state.cycle[i]>0.45?'search':state.trace[i]>70?'crouch':'walk';
+      masked=drawMaskSprite(rs2&&sprite(rs2[pose2]||rs2.idle),rx,floor,ph,flip,1,228,SIL_COLOR.runner);}
+    if(!masked)drawSilhouette(rx,floor,ph,'runner',flip,t*6+i,1);
+  }else if(i===0){
     var fr=state.cycle[i]>0.72?'sprite-hack':'sprite'+(Math.floor(t*7)%8);
     drawArt(fr,rx,floor,ph,flip,1);
   }else{
@@ -478,9 +619,14 @@ function drawActors(i,q,t){
   }
   if(state.trace[i]>35){
     var ax=x+w*(0.5+Math.sin(t*0.7+i*1.7-0.9)*0.18);
-    var asp=g.XtrixAgentSprites&&sprite(state.trace[i]>70?g.XtrixAgentSprites.chase:g.XtrixAgentSprites.walk);
     shadow(ax,floor,actorH(q,'agent')*0.32);
-    drawSprite(asp,ax,floor,actorH(q,'agent'),Math.cos(t*0.7+i*1.7-0.9)<0,1,244);}
+    if(state.codeVision){
+      var asp2=g.XtrixAgentSprites&&sprite(state.trace[i]>70?g.XtrixAgentSprites.chase:g.XtrixAgentSprites.walk);
+      if(!drawMaskSprite(asp2,ax,floor,actorH(q,'agent'),Math.cos(t*0.7+i*1.7-0.9)<0,1,244,SIL_COLOR.agent))
+        drawSilhouette(ax,floor,actorH(q,'agent'),'agent',Math.cos(t*0.7+i*1.7-0.9)<0,t*6+i,1);}
+    else{
+      var asp=g.XtrixAgentSprites&&sprite(state.trace[i]>70?g.XtrixAgentSprites.chase:g.XtrixAgentSprites.walk);
+      drawSprite(asp,ax,floor,actorH(q,'agent'),Math.cos(t*0.7+i*1.7-0.9)<0,1,244);}}
   ctx.restore();
 }
 /* v373 Screen 1 scene: empty Board-1-upgraded office background
@@ -495,6 +641,7 @@ function drawScreen1(q,t,zoomed){
   if(bg){var sc=Math.max(w/bg.naturalWidth,h/bg.naturalHeight);
     ctx.drawImage(bg,x+(w-bg.naturalWidth*sc)/2,y+(h-bg.naturalHeight*sc)/2,
       bg.naturalWidth*sc,bg.naturalHeight*sc);}
+  if(state.codeVision){drawCodeVision(q,t,0);drawCodeProps(0,q,t);} /* dark code world, silhouettes on top */
   var floor=y+h*(zoomed?0.86:0.88);
   var ph=h*(zoomed?0.52:0.34),nh=ph*0.88;
   var prog=[0.16,0.34,0.52,0.70,0.84][m.moment];
@@ -504,17 +651,37 @@ function drawScreen1(q,t,zoomed){
   var n1x=x+w*(0.36-scat+Math.sin(t*0.6)*0.015);
   var n2x=x+w*(0.60+scat*0.4+Math.sin(t*0.5+2)*0.015);
   shadow(n1x,floor,nh*0.3);shadow(n2x,floor,nh*0.3);
-  drawArt('npcF'+(Math.floor(t*3)%4),n1x,floor,nh,m.moment>=2,0.96);
-  drawArt('npcM'+(Math.floor(t*3+2)%4),n2x,floor,nh,false,0.96);
+  if(state.codeVision){
+    if(!drawMaskArt('npcF'+(Math.floor(t*3)%4),n1x,floor,nh,m.moment>=2,0.96,SIL_COLOR.npc))
+      drawSilhouette(n1x,floor,nh,'npc',m.moment>=2,t*5,0.96);
+    if(!drawMaskArt('npcM'+(Math.floor(t*3+2)%4),n2x,floor,nh,false,0.96,SIL_COLOR.npc))
+      drawSilhouette(n2x,floor,nh,'npc',false,t*5+2,0.96);
+  }else{
+    drawArt('npcF'+(Math.floor(t*3)%4),n1x,floor,nh,m.moment>=2,0.96);
+    drawArt('npcM'+(Math.floor(t*3+2)%4),n2x,floor,nh,false,0.96);
+  }
   /* Agent behind: closes with pressure, stalls after SLOW */
   var ax=x+w*Math.max(0.05,prog-0.20+m.agent*0.13);
-  var asp=g.XtrixAgentSprites&&sprite(m.moment>=3?g.XtrixAgentSprites.walk:g.XtrixAgentSprites.chase);
   shadow(ax,floor,ph*0.32);
-  drawSprite(asp,ax,floor,ph*0.98,false,m.moment>=3?(Math.sin(t*14)>0?0.55:0.9):1,244);
+  if(state.codeVision){
+    var sasp=g.XtrixAgentSprites&&sprite(m.moment>=3?g.XtrixAgentSprites.walk:g.XtrixAgentSprites.chase);
+    if(!drawMaskSprite(sasp,ax,floor,ph*0.98,false,m.moment>=3?(Math.sin(t*14)>0?0.55:0.9):1,244,SIL_COLOR.agent))
+      drawSilhouette(ax,floor,ph*0.98,'agent',false,t*6,
+        m.moment>=3?(Math.sin(t*14)>0?0.55:0.9):1);}
+  else{
+    var asp=g.XtrixAgentSprites&&sprite(m.moment>=3?g.XtrixAgentSprites.walk:g.XtrixAgentSprites.chase);
+    drawSprite(asp,ax,floor,ph*0.98,false,m.moment>=3?(Math.sin(t*14)>0?0.55:0.9):1,244);
+  }
   /* Runner: version-1 cut sprite strip, run cycle while playing */
   shadow(rx,floor,ph*0.32);
-  var fr=m.moment>=3&&Math.sin(t*2)>0.6?'sprite-hack':'sprite'+(Math.floor(t*(running?9:4))%8);
-  drawArt(fr,rx,floor-Math.abs(Math.sin(t*9))*h*0.008,ph,false,1);
+  if(state.codeVision){
+    var sfr=m.moment>=3&&Math.sin(t*2)>0.6?'sprite-hack':'sprite'+(Math.floor(t*(running?9:4))%8);
+    if(!drawMaskArt(sfr,rx,floor-Math.abs(Math.sin(t*9))*h*0.008,ph,false,1,SIL_COLOR.runner))
+      drawSilhouette(rx,floor-Math.abs(Math.sin(t*9))*h*0.008,ph,'runner',false,t*(running?9:4),1);}
+  else{
+    var fr=m.moment>=3&&Math.sin(t*2)>0.6?'sprite-hack':'sprite'+(Math.floor(t*(running?9:4))%8);
+    drawArt(fr,rx,floor-Math.abs(Math.sin(t*9))*h*0.008,ph,false,1);
+  }
   /* escape phone glow/ring after OPEN */
   if(m.moment>=3){var px=x+w*0.925,py=y+h*0.66;
     ctx.strokeStyle='rgba(70,255,122,'+(0.5+0.5*Math.sin(t*6))+')';ctx.lineWidth=2;
@@ -522,24 +689,69 @@ function drawScreen1(q,t,zoomed){
       ctx.arc(px,py,(10+rr*9+((t*30)%9))*(zoomed?1.6:0.8),-0.9,0.9);ctx.stroke();}}
   ctx.restore();
   /* moment prompt + Agent pressure bar */
-  chip((m.moment+1)+'/5 '+SCREEN1_MOMENTS[m.moment].label,x+10,y+10,'#37e0ff');
+  if(!state.codeVision)chip((m.moment+1)+'/5 '+SCREEN1_MOMENTS[m.moment].label,x+10,y+10,'#37e0ff');
   var bw=w-28;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x+12,y+h-14,bw+4,8);
   ctx.fillStyle=m.agent>0.7?'#ff5f6d':'#ffb340';
   ctx.fillRect(x+14,y+h-12,bw*m.agent,4);
+}
+
+/* v374 D.L.: Operator assist = CODE vision. Green code lines and
+   falling glyphs over EVERY screen, like pressing CODE in the game:
+   the world is still there, the code shows through it. Lines link
+   the people/props the Operator can act on. */
+var CODE_GLYPHS='01<>/\\|=+*#%アイウエオカキクケコサシスセソ';
+function codeRand(seed){var x=Math.sin(seed*127.1)*43758.5453;return x-Math.floor(x);}
+function drawCodeVision(q,t,i){
+  if(!state.codeVision)return;
+  var x=q[0],y=q[1],w=q[2],h=q[3];
+  ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
+  ctx.fillStyle='rgba(0,6,3,.985)';ctx.fillRect(x,y,w,h); /* world gone, code only */
+  var cols=Math.max(8,Math.floor(w/26)),cw=w/cols;
+  ctx.font='bold '+Math.max(9,Math.min(15,cw*0.62))+'px monospace';
+  for(var c=0;c<cols;c++){
+    var speed=18+codeRand(i*31+c)*46,off=(t*speed+codeRand(c*7+i)*h)%(h+80)-40;
+    for(var r2=0;r2<9;r2++){
+      var gy=y+off-r2*17;if(gy<y||gy>y+h)continue;
+      var a=r2===0?0.95:0.75-r2*0.08;
+      ctx.fillStyle='rgba(70,255,122,'+a+')';
+      ctx.fillText(CODE_GLYPHS[Math.floor(codeRand(c*13+r2*3+Math.floor(t*3)+i)*CODE_GLYPHS.length)],
+        x+c*cw+3,gy);}}
+  /* code lines: floor grid + links between actable points */
+  ctx.strokeStyle='rgba(70,255,122,.45)';ctx.lineWidth=1;
+  for(var gl=1;gl<5;gl++){ctx.beginPath();
+    ctx.moveTo(x+8,y+h*gl/5);ctx.lineTo(x+w-8,y+h*gl/5);ctx.stroke();}
+  var pts=[[0.16,0.82],[0.36,0.62],[0.5,0.8],[0.66,0.6],[0.84,0.78],[0.925,0.66]];
+  ctx.strokeStyle='rgba(55,224,255,.75)';ctx.lineWidth=1.4;ctx.beginPath();
+  pts.forEach(function(pt,pi){var px=x+w*pt[0],py=y+h*pt[1];
+    if(pi===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+  ctx.stroke();
+  /* ground line + diamond markers on stems, like the game CODE view */
+  var gy2=y+h*0.88;
+  ctx.strokeStyle='rgba(70,255,122,.8)';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(x+6,gy2);ctx.lineTo(x+w-6,gy2);ctx.stroke();
+  pts.forEach(function(pt,pi){var px=x+w*pt[0],py=y+h*pt[1];
+    ctx.strokeStyle=pi===pts.length-1?'#46ff7a':'rgba(55,224,255,.9)';
+    ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,gy2);ctx.stroke();
+    var ds=5+Math.sin(t*4+pi)*1.2;
+    ctx.beginPath();ctx.moveTo(px,py-ds);ctx.lineTo(px+ds,py);
+    ctx.lineTo(px,py+ds);ctx.lineTo(px-ds,py);ctx.closePath();ctx.stroke();});
+  ctx.restore();
 }
 function drawMonitorOverlay(i,t){
   var q=rectPx(MON_RECT[i]),locked=i>=state.monitors;
   if(locked){
     ctx.fillStyle='rgba(1,6,10,.68)';
     ctx.fillRect(q[0]+8,q[1]+8,q[2]-16,q[3]-16);
-    chip(fmt(MONITOR_COST[i]),q[0]+q[2]/2-24,q[1]+q[3]/2-10,'#ffb340');
+    drawCodeVision(q,t,i);
+    if(!state.codeVision)chip(fmt(MONITOR_COST[i]),q[0]+q[2]/2-24,q[1]+q[3]/2-10,'#ffb340');
     return;}
   if(state.staticS[i]>0){
     for(var n=0;n<160;n++){ctx.fillStyle='rgba(200,255,220,'+(Math.random()*0.5)+')';
       ctx.fillRect(q[0]+8+Math.random()*(q[2]-16),q[1]+8+Math.random()*(q[3]-16),2,2);}
     chip(Math.ceil(state.staticS[i])+'s',q[0]+10,q[1]+10,'#ff5f6d');
     return;}
-  if(i===0)drawScreen1(q,t,false);else drawActors(i,q,t);
+  if(i===0)drawScreen1(q,t,false);
+  else{drawCodeVision(q,t,i);drawActors(i,q,t);} /* silhouettes over code */
   /* focus / warning ring on pictured frame */
   var warn=state.trace[i]>70;
   if(state.focus===i||warn){
@@ -556,7 +768,7 @@ function drawMonitorOverlay(i,t){
   ctx.fillRect(bx,by+5,bw*state.trace[i]/100,3);
   ctx.fillStyle='#37e0ff';
   ctx.fillRect(bx,by+10,bw*((state.npc[i].goal+state.npc[i].prog)/5),3);
-  chip('G'+(state.npc[i].goal+1)+' · '+Math.floor(state.npc[i].prog*100)+'%',
+  if(!state.codeVision)chip('G'+(state.npc[i].goal+1)+' · '+Math.floor(state.npc[i].prog*100)+'%',
     q[0]+10,q[1]+10,'#37e0ff');
 }
 function frame(ts){
@@ -587,12 +799,13 @@ function frame(ts){
   syncActions();
   if(state.zoom&&state.focus===0){
     drawScreen1([0,0,r.width,r.height],t,true);
-    chip('✕',r.width-14,10,'#37e0ff',true);
+    if(!state.codeVision)chip('✕',r.width-14,10,'#37e0ff',true);
   }else if(state.zoom){
     var zi=artImg(MONITORS[state.focus].id);
     if(zi)ctx.drawImage(zi,0,0,r.width,r.height);
+    drawCodeVision([0,0,r.width,r.height],t,state.focus);
     drawActors(state.focus,[0,0,r.width,r.height],t);
-    chip('✕',r.width-14,10,'#37e0ff',true);
+    if(!state.codeVision)chip('✕',r.width-14,10,'#37e0ff',true);
   }else{
     for(var i=0;i<6;i++)drawMonitorOverlay(i,t);
     /* HACK glow + icon cost chips (numbers only) */
