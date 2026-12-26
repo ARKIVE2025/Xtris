@@ -1,4 +1,5 @@
-/* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals).
+/* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals; v372 in-world actor
+   scale + how-to-play).
    TEST / NOT APPROVED: developer space only (admin or Freed developer
    mode). No guest entry, no progression, no win/developer grant.
    Player is the Operator watching NPC sandboxes through monitors.
@@ -39,7 +40,7 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0]};}
+  goalCounts:[0,0,0,0,0],seenHowTo:false};}
 function mult(s){return 1+s.writeAccess*0.25;}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
   return r*mult(s)*(0.6+0.4*s.monitors);}
@@ -109,7 +110,8 @@ function emergency(s,kind){var i=s.focus;
 function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
-    writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts};
+    writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
+    seenHowTo:s.seenHowTo};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -141,6 +143,7 @@ function sanitize(raw){
       s.npc[ni].done=isFinite(rn.done)?Math.max(0,Math.round(rn.done)):0;}}
   if(Array.isArray(raw.goalCounts))for(var gi=0;gi<5;gi++)
     s.goalCounts[gi]=isFinite(raw.goalCounts[gi])?Math.max(0,Math.round(raw.goalCounts[gi])):0;
+  s.seenHowTo=!!raw.seenHowTo;
   s.focus=Math.max(0,Math.min(s.monitors-1,Math.round(raw.focus)||0));
   s.win555=!!raw.win555||s.totalFreed>=WIN_FREED;
   s.lastSeen=isFinite(raw.lastSeen)?raw.lastSeen:Date.now();
@@ -176,7 +179,7 @@ function loadArt(){
   function pack(){var a=g.XtrixBoard7Art;if(!a)return;
     Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];ART[k]=im;});}
   if(g.XtrixBoard7Art){pack();return;}
-  var sc=document.createElement('script');sc.src='js/board7-art.js?v=371';
+  var sc=document.createElement('script');sc.src='js/board7-art.js?v=372';
   sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
 var spriteCache={};
 function sprite(entry){
@@ -241,11 +244,29 @@ function build(){
    '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:16px;letter-spacing:.2em}'+
    '.b7-cap{font-size:11px;letter-spacing:.16em;color:#46ff7a}'+
    '.b7-log{font-size:11px;line-height:1.5;color:#9fd8ae}'+
-   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}';
+   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:94vh;overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px;font-size:13px;line-height:1.55}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}';
   rootEl.appendChild(style);
   canvas=el('canvas','b7-canvas');canvas.id='b7Canvas';rootEl.appendChild(canvas);
   ctx=canvas.getContext('2d');
   var panel=el('div','b7-panel');panel.id='b7Panel';rootEl.appendChild(panel);
+  var how=el('div','b7-howto');how.id='b7HowTo';
+  var card=el('div','b7-howto-card');
+  var h2=el('h2',null,'HOW TO PLAY — BOARD 7');card.appendChild(h2);
+  card.appendChild(el('div',null,'LUNA: You are the Operator. You watch people living inside 6 monitors. Help each person finish your five goals.'));
+  var ol=el('ol');
+  ['Tap HACK to earn DATA and push the focused person forward.',
+   'Tap a monitor to focus it. Tap it again to zoom in. Tap a locked monitor to buy it.',
+   'Tap my portrait (top right) for upgrades and help.',
+   'Spend DATA on upgrades and new monitors. Upgrades push their matching goal.',
+   'Icons: shield = scramble Trace, gear = my panel, chevrons = prestige, chip = buy cheapest upgrade.']
+   .forEach(function(t){ol.appendChild(el('li',null,t));});
+  card.appendChild(ol);
+  card.appendChild(el('div','b7-cap','EACH PERSON MUST FINISH, IN ORDER:'));
+  NPC_GOALS.forEach(function(gd){card.appendChild(el('div',null,gd.label));});
+  card.appendChild(el('div',null,'Finish Goal 5 and that person is FREED (+1). The next person starts at Goal 1. Watch the G-chip and cyan bar on each monitor.'));
+  var got=el('button','b7-btn b7-hackbtn','GOT IT — START WATCHING');
+  got.onclick=function(){state.seenHowTo=true;save();how.className='b7-howto';};
+  card.appendChild(got);how.appendChild(card);rootEl.appendChild(how);
   canvas.addEventListener('pointerup',function(e){
     var r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     if(!layout)return;
@@ -278,6 +299,9 @@ function renderPanel(){
   var p=document.getElementById('b7Panel');if(!p)return;
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
   p.appendChild(el('div','b7-cap','BOARD 7 — OPERATOR CONSOLE · TEST / NOT APPROVED'));
+  var hb=el('button','b7-btn','HOW TO PLAY');
+  hb.onclick=function(){var hw=document.getElementById('b7HowTo');
+    if(hw)hw.className='b7-howto open';};p.appendChild(hb);
   var lstat=state.trace[state.focus]>70?'TRACE CRITICAL — scramble (shield) or cut the feed.':
     state.staticS[state.focus]>0?'Feed static. Runner rebooting.':
     'Signal clean. Tap HACK, buy upgrades, free people.';
@@ -343,16 +367,30 @@ function chip(text,x,y,color,alignRight){
   ctx.fillStyle='#d6ffe0';ctx.fillText(text,bx+7,y+14);}
 /* NPCs from the two generated sheets + existing Runner, inside one
    pictured monitor. NPCs are never Runners (Lock #5). */
+/* v372 D.L.: "The NPCs are too large. And we are watching them in
+   the world they are in. We don't need full images." Actors now sit
+   small and deep inside each pictured scene — Runner ~30% of the
+   monitor height, NPCs ~27%, feet on the scene floor above the
+   bars, narrow walk band, soft shadow. Zoom caps the same scale so
+   nobody turns full-screen. NPCs are never Runners (Lock #5). */
+var FLOOR_Y=[0.90,0.88,0.90,0.84,0.90,0.88];
+var ACTOR_SCALE={runner:0.30,npc:0.27,agent:0.31};
+function actorH(q,kind){return Math.min(q[3]*ACTOR_SCALE[kind],q[2]*0.24);}
+function shadow(x,floor,w){ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';
+  ctx.beginPath();ctx.ellipse(x,floor+2,w,Math.max(2,w*0.22),0,0,7);ctx.fill();ctx.restore();}
 function drawActors(i,q,t){
-  var x=q[0],y=q[1],w=q[2],h=q[3],floor=y+h*0.92,ph=h*0.52;
+  var x=q[0],y=q[1],w=q[2],h=q[3],floor=y+h*FLOOR_Y[i];
+  var ph=actorH(q,'runner'),nh=actorH(q,'npc');
   ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
-  /* NPC pair walking the floor band, opposite phases */
-  var n1x=x+w*(0.30+Math.sin(t*0.45+i*2.1)*0.16);
-  var n2x=x+w*(0.70+Math.sin(t*0.38+i*1.3+2)*0.16);
-  drawArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,ph*0.92,Math.cos(t*0.45+i*2.1)<0,0.95);
-  drawArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,ph*0.92,Math.cos(t*0.38+i*1.3+2)<0,0.95);
+  /* NPC pair living in the scene, opposite phases, deep in frame */
+  var n1x=x+w*(0.34+Math.sin(t*0.45+i*2.1)*0.10);
+  var n2x=x+w*(0.66+Math.sin(t*0.38+i*1.3+2)*0.10);
+  shadow(n1x,floor,nh*0.30);shadow(n2x,floor,nh*0.30);
+  drawArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95);
+  drawArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95);
   /* Runner: Office uses version-1 sprite strip; others existing sheets */
-  var rx=x+w*(0.5+Math.sin(t*0.7+i*1.7)*0.26),flip=Math.cos(t*0.7+i*1.7)<0;
+  var rx=x+w*(0.5+Math.sin(t*0.7+i*1.7)*0.18),flip=Math.cos(t*0.7+i*1.7)<0;
+  shadow(rx,floor,ph*0.32);
   if(i===0){
     var fr=state.cycle[i]>0.72?'sprite-hack':'sprite'+(Math.floor(t*7)%8);
     drawArt(fr,rx,floor,ph,flip,1);
@@ -364,9 +402,10 @@ function drawActors(i,q,t){
     drawSprite(rsp,rx,floor,ph,flip,1,228);
   }
   if(state.trace[i]>35){
-    var ax=x+w*(0.5+Math.sin(t*0.7+i*1.7-0.9)*0.26);
+    var ax=x+w*(0.5+Math.sin(t*0.7+i*1.7-0.9)*0.18);
     var asp=g.XtrixAgentSprites&&sprite(state.trace[i]>70?g.XtrixAgentSprites.chase:g.XtrixAgentSprites.walk);
-    drawSprite(asp,ax,floor,ph*1.02,Math.cos(t*0.7+i*1.7-0.9)<0,1,244);}
+    shadow(ax,floor,actorH(q,'agent')*0.32);
+    drawSprite(asp,ax,floor,actorH(q,'agent'),Math.cos(t*0.7+i*1.7-0.9)<0,1,244);}
   ctx.restore();
 }
 function drawMonitorOverlay(i,t){
@@ -462,6 +501,8 @@ function start(){
   state=load();report=offline(state,Date.now());
   if(report)log(state,'Luna: monitors kept running while you were gone.');
   panelOpen=false;build();loadArt();renderPanel();lastT=0;
+  if(!state.seenHowTo){var hw=document.getElementById('b7HowTo');
+    if(hw)hw.className='b7-howto open';}
   raf=requestAnimationFrame(frame);save();
   return true;
 }
@@ -470,5 +511,6 @@ function close(){save();if(raf)cancelAnimationFrame(raf);raf=0;
   rootEl=null;canvas=null;ctx=null;}
 g.XtrixBoard7={start:start,close:close,canOpen:canOpen,_pure:Pure,
   _state:function(){return state;},_layout:computeLayout,
-  _rects:{MON_RECT:MON_RECT,LUNA_RECT:LUNA_RECT,HACK_RECT:HACK_RECT,ICON_RECT:ICON_RECT}};
+  _rects:{MON_RECT:MON_RECT,LUNA_RECT:LUNA_RECT,HACK_RECT:HACK_RECT,ICON_RECT:ICON_RECT},
+  _actorScale:ACTOR_SCALE,_floorY:FLOOR_Y};
 })(typeof window!=='undefined'?window:this);

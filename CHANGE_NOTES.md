@@ -5841,3 +5841,21 @@ Offline freed now routes through the goals; prestige keeps goal
 history, people restart. Tests v371 28/28; v370 suite superseded
 only on version pins. Rendered proofs Ultra/SE checked. Phone
 pending v371 NPC goals.
+
+## v372 Board 7 in-world scale + how-to-play (Cliff, 25 Dec 2026)
+D.L. on v371: "The NPCs are too large. And we are watching them
+in the world they are in. We don't need full images. Also, user
+needs a how to play as well." On v371 5a9baa8, identical
+version-4 console and developer/admin TEST gate kept. Actors now
+sit small and deep inside each pictured scene: Runner ~30% of
+monitor height (was 52%), NPCs ~27%, Agent ~31%, feet on the
+scene floor per monitor, narrow walk band, soft shadows; zoom
+caps the same scale so nobody turns full-screen. First-time
+how-to-play card from Luna, simple words: Operator watching 6
+monitors, tap HACK, focus/zoom/buy monitors, tap Luna for
+upgrades, icons explained, the exact five goals in order,
+Goal 5 = FREED +1. Shows once (seenHowTo saved, prestige keeps
+it), reopenable via HOW TO PLAY in the Luna panel. Economy,
+goals, gate, Lock #6 untouched. Tests v372 31/31; v371 suite
+fails only superseded version pins. Rendered proofs Ultra/SE
+checked. Phone pending v372 scale + how-to.

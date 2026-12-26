@@ -5288,3 +5288,15 @@ done counts, per-monitor person goal/%); board numeric G-chip +
 cyan goal bar only. Gate TEST / NOT APPROVED and Lock #6 kept;
 syncBoard7 deploy still pending. Please confirm + phone-check
 NPC goals SE + Ultra. Tests v371 28/28.
+
+## v372 Board 7 in-world scale + how-to-play (Cliff, 25 Dec 2026)
+Luna: v371 preserved. D.L.: NPCs too large, we watch them in
+the world they are in, no full images, user needs how-to-play.
+v372: Runner ~30% of monitor height (was 52%), NPCs ~27%,
+Agent ~31%, feet on scene floor, narrow walk band, shadows,
+zoom capped same scale. First-time Luna how-to card (simple:
+HACK / focus-zoom-buy / Luna panel / icons / exact five goals /
+Goal 5 = FREED), shows once, HOW TO PLAY button in your panel
+reopens it. Identical console, TEST gate, Lock #6 kept;
+syncBoard7 deploy still pending. Please confirm + phone-check
+scale/how-to SE + Ultra. Tests v372 31/31.
