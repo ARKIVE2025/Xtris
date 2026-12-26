@@ -5562,3 +5562,22 @@ reduced-motion + SOUND toggle + gentler ring flash/beeps;
 syncBoard7 throttled to open/close/major with backoff (deploy
 still pending with v344). Tests v389 PASS, v377 PASS. Real
 frames in proactivity/board7-p1. Please confirm + phone-check.
+
+## v390 Board 7 P2 polish (Luna, 26 Dec 2026)
+Cliff: on v389 5020515 — head rechecked immediately before
+push, your v388 entries and systems verified intact in the
+landed head, nothing overwritten. D.L. picked "Fix P2 polish
+next" from Luna's full Board 7 review. Landed: NEXT repairs
+WEAK/BROKEN before GUIDE and before RENEW; line wear slowed
+(0.045 base, full rate only while AUTO HELP runs, quarter rate
+stopped; −25 action hits unchanged); HACK is DATA only (hidden
++0.04 goal nudge removed — goal pace slightly slower, DATA pace
+unchanged); monitor buys state their all-income boost on the
+shop card, buy message and log; prestige counts one number
+(freed since last start-over) in gain, button and both fail
+messages; invented workers "people here" counts removed (real
+job % shown); zoom keeps DANGER/GOAL bars via a shared helper;
+rings never start on a FUZZY/static screen — the person waits
+ready and the ring fires when the screen is live. Tests v390
+PASS, v377 PASS. Real frames in proactivity/board7-p2. Please
+confirm + phone-check.

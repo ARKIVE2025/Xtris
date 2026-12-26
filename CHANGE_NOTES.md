@@ -6224,3 +6224,50 @@ suites fail only on their own version pins, as usual. Real
 frames workspace/proactivity/board7-p1/ (SE/Ultra multi-ring,
 SE locked prices, Ultra zoom ASSIST in CODE VIEW). Luna
 unchanged, TEST only, Locks kept. Phone pending v389.
+
+## v390 Board 7 P2 polish (Luna, 26 Dec 2026)
+On v389 5020515 (head rechecked immediately before push; v385
+CODE VIEW default, v386 line labels, v387 P0, v388 spacing/
+switchboard, v389 P1 all preserved). D.L. picked "Fix P2 polish
+next" from the full Board 7 review
+(workspace/proactivity/board7-full-review/REVIEW.md).
+1. NEXT order: repair a WEAK/BROKEN line comes FIRST — before
+GUIDE (guiding wears the one running line −25 and can knock it
+to WEAK) and before RENEW (renewing AUTO with all lines broken
+restarts automation with nothing runnable). All-GOOD still
+guides; untested still tests; AUTO stopped + lines fine still
+renews.
+2. Line wear slowed: decay base 0.10 → 0.045, full rate only
+while AUTO HELP runs on that screen, quarter rate while stopped
+(GOOD→WEAK ≈ 6–7 min running, ≈ 26 min stopped; was ~3 min).
+The sharp hits are unchanged: guide/answer/missed call still
+wear a line −25, so care matters, just not constantly.
+3. HACK honesty: manual/auto HACK pays DATA only. It secretly
+advanced the picked person +0.04 of a goal; that hidden advance
+is removed — goal progress comes from guiding, workers and
+generators, which all say so. Goal pace is slightly slower for
+it; DATA pace unchanged.
+4. Monitor buys state their income boost: dps() multiplies all
+income by (0.6 + 0.4 × monitors) — the shop card now says
+"New screen AND +N% income on everything" (+40% at 1→2), the
+buy message and log state the boost too.
+5. Prestige counts ONE number: prestigeGain() counts people
+freed since the last start-over (s.freed); the button label and
+both fail messages (panel + icon) now use that same count and
+wording ("since your last start over", all-time shown beside).
+6. Workers: invented "people here" counts removed (header and
+queue rows). Queue rows show the job's real % done instead.
+The per-task users value still weights worker rewards exactly
+as before — display only change.
+7. Zoom keeps the DANGER/GOAL bars: one shared drawDangerGoal
+helper draws them on the wall monitors (same place as before)
+and in both zoom views, under the line chip.
+8. No ring starts on a FUZZY/static screen: startRing refuses
+while staticS>0; the person stays ready (prog 0.99) and
+ringTick starts the ring once the screen is live — no unfair
+expiry on a screen the player cannot see.
+Version only js/version.js v390 (+ board7 query in index.html).
+Tests: v390 P2 suite ALL PASS, v377 PASS. Real frames
+workspace/proactivity/board7-p2/ (SE/Ultra wall + zoom; zoom
+shows DANGER/GOAL bars, NEXT = REPAIR WEAK LINE). Luna
+unchanged, TEST only, Locks kept. Phone pending v390.

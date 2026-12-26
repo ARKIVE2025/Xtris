@@ -20,6 +20,14 @@
    open/close/major with backoff — local save is the truth);
    v387 P0 fixes (panel scroll preserved, GUIDE onward honest,
    RESET SAVE two-tap confirm, auto-answer last 3s only);
+   v390 P2 polish (NEXT repairs WEAK/BROKEN before GUIDE and
+   before RENEW, slower line wear — full rate only while AUTO
+   HELP runs, quarter rate stopped; HACK pays DATA only, no
+   hidden goal nudge; monitor buys state their all-income boost;
+   prestige counts one number — freed since last start-over;
+   invented workers "people here" counts removed; zoom keeps
+   the DANGER/GOAL bars; a phone never starts ringing on a
+   FUZZY/static screen — it waits until the screen is live);
    v379 phone-line switchboard on the SHIP:
    physical board, not digital, not PG world — find lines, test,
    repair, keep running, guide to ringing phone, extract.
@@ -145,7 +153,6 @@ function cyclePriority(s,i){ensureAuto(s);var a=s.auto.screens[i];
 function automationTick(s,dt,ev){
   ensureAuto(s);
   for(var i=0;i<s.monitors;i++){var a=s.auto.screens[i];
-    a.users=12+i*18+s.totalFreed; /* many users on this level */
     ensureSwitch(s);
     if(!a.on||s.staticS[i]>0||!s.switch.screens[i].autoOn)continue; /* limited automation: stopped until check+renew */
     a.genT=(a.genT||0)+dt;
@@ -244,8 +251,12 @@ function ensureSwitch(s){if(!s.switch||typeof s.switch!=='object')s.switch=fresh
 function switchSummary(s,i){ensureSwitch(s);var w=s.switch.screens[i];
   var c={unknown:0,found:0,running:0,weak:0,broken:0};
   w.lines.forEach(function(L){c[L.state]++;});
-  var next=!w.autoOn?'renew':c.running>0?'guide':c.found>0?'test':
-    (c.weak+c.broken)>0?'repair':'find';
+  /* v390 P2-1/P2-2: repair a WEAK/BROKEN line FIRST — before
+     GUIDE (guiding wears the one running line −25 and can knock
+     it to WEAK) and before RENEW (renewing AUTO with every line
+     broken restarts automation that has nothing runnable). */
+  var next=(c.weak+c.broken)>0?'repair':!w.autoOn?'renew':
+    c.found>0?'test':c.running>0?'guide':'find';
   return{unknown:c.unknown,found:c.found,running:c.running,weak:c.weak,
     broken:c.broken,autoOn:w.autoOn,autoLeft:Math.ceil(w.autoLeft),
     next:next,extracts:w.extracts,checks:w.checks};}
@@ -272,6 +283,11 @@ function ringsList(s){ensureSwitch(s);var a=[];
     s.switch.screens[y].ring.left;});return a;}
 function anyRing(s){var a=ringsList(s);return a.length?a[0]:-1;}
 function startRing(s,i,ev){var r=ringOf(s,i);if(r.left>0)return false;
+  /* v390 P2-9: never start a ring on a FUZZY/static (caught,
+     rebooting) screen — the player cannot see the phone there,
+     so the ring would expire unfairly. The person stays ready
+     (prog 0.99) and ringTick retries once the screen is live. */
+  if(s.staticS[i]>0)return false;
   r.left=s.ringTaught?RING_S:RING_FIRST_S;r.autoT=0; /* first ring: longer teach window */
   log(s,MONITORS[i].name+': ☎ PHONE RINGING — tap the flashing phone in '+
     MONITORS[i].name+' before it rings out!');
@@ -391,7 +407,15 @@ function switchTick(s,dt,ev){
   ensureSwitch(s);
   for(var i=0;i<s.monitors;i++){var w=s.switch.screens[i];
     if(s.staticS[i]>0)continue;
-    var decay=dt*(0.10+s.trace[i]*0.0015)*(0.4+systemStrength(s)/100);
+    /* v390 P2-3: slower wear treadmill. Was 0.10 base — a fresh
+       GOOD line (85%) went WEAK in ~3 min untouched and line care
+       dominated play. Now 0.045 base at full rate only while AUTO
+       HELP runs on that screen, quarter rate while it is stopped
+       (GOOD→WEAK ≈ 6-7 min running, ~26 min stopped). The sharp
+       hits stay: guide/answer/missed call still wear a line −25,
+       so care still matters, just not constantly. */
+    var decay=dt*(0.045+s.trace[i]*0.0015)*(0.4+systemStrength(s)/100)*
+      (w.autoOn?1:0.25);
     w.lines.forEach(function(L,li){
       if(L.state==='running'||L.state==='weak'){
         var before=L.state;L.health=Math.max(0,L.health-decay);
@@ -507,16 +531,30 @@ function tick(s,dt){
       ev.push({type:'data',monitor:s.focus,amount:ha});}}
   return ev;
 }
+/* v390 P2-4: HACK is DATA only, exactly as its label says
+   ("HACK +DATA"). It used to also secretly advance the picked
+   person +0.04 of a goal — nowhere explained. Removed; goal
+   progress comes from guiding, workers and generators, all of
+   which say so. Auto-HACK uses this too, so it is DATA only. */
 function manualHack(s){var amt=Math.max(1,Math.round(mult(s)*(1+dps(s)*0.02)));
-  gain(s,amt);advanceNpc(s,s.focus,0.04,null);return amt;}
+  gain(s,amt);return amt;}
 function buyGen(s,id){var c=genCost(s,id);if(s.data<c)return false;
   s.data-=c;s.gens[id]++;log(s,GENS.filter(function(x){return x.id===id;})[0].name+' level '+s.gens[id]+'.');
   ensureNpc(s);for(var i=0;i<s.monitors;i++)
     if(NPC_GOALS[s.npc[i].goal].gen===id)advanceNpc(s,i,0.08,null);
   return true;}
+/* v390 P2-5: dps() multiplies ALL generator income by
+   (0.6 + 0.4 × monitors), so a monitor buy is also an income
+   upgrade (+40% at 1→2 screens, less as screens grow). It was
+   silent; now the shop card, the buy message and the log all
+   state the boost plainly. */
+function monitorBoostPct(s){var f=0.6+0.4*s.monitors;
+  return Math.round(((f+0.4)/f-1)*100);}
 function buyMonitor(s){if(s.monitors>=6)return false;var c=MONITOR_COST[s.monitors];
-  if(s.data<c)return false;s.data-=c;s.monitors++;
-  log(s,'Monitor online: '+MONITORS[s.monitors-1].name+'.');return true;}
+  if(s.data<c)return false;var boost=monitorBoostPct(s);
+  s.data-=c;s.monitors++;
+  log(s,'Monitor online: '+MONITORS[s.monitors-1].name+
+    '. All income boosted +'+boost+'%.');return true;}
 function emergency(s,kind){var i=s.focus;
   if(kind==='scramble'){if(s.data<25)return false;s.data-=25;s.trace[i]=Math.max(0,s.trace[i]-50);
     log(s,MONITORS[i].name+': trace scrambled.');advanceNpc(s,i,0.05,null);return true;}
@@ -599,7 +637,7 @@ function sanitize(raw){
   if(Array.isArray(raw.log))s.log=raw.log.slice(0,6).map(String);
   return s;}
 var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
-  manualHack:manualHack,buyGen:buyGen,buyMonitor:buyMonitor,
+  manualHack:manualHack,buyGen:buyGen,buyMonitor:buyMonitor,monitorBoostPct:monitorBoostPct,
   emergency:emergency,prestige:prestige,prestigeGain:prestigeGain,
   offline:offline,hiddenGain:hiddenGain,sanitize:sanitize,advanceNpc:advanceNpc,npcRate:npcRate,
   screen1Assist:screen1Assist,ensureScreen1:ensureScreen1,SCREEN1_MOMENTS:SCREEN1_MOMENTS,
@@ -968,7 +1006,7 @@ function iconTap(k){
       pops.push({m:state.focus,text:'NEED 25 DATA',t:0,color:'#ffb340'});panelOpen=true;}}
   else if(k===1){panelOpen=true;panelMsg='This is the help panel. Start with the blue START HERE box.';}
   else if(k===2){if(prestige(state)){panelMsg='Started over for a permanent bonus.';save(true);}
-    else{panelMsg='START OVER needs 10 people freed first. You have freed '+state.totalFreed+'.';
+    else{panelMsg='START OVER needs 10 people freed since your last start over. You have freed '+state.freed+' since then ('+state.totalFreed+' all time).';
       pops.push({m:state.focus,text:'NEED 10 FREED',t:0,color:'#ffb340'});panelOpen=true;}}
   else{var b=cheapestGen();
     if(b&&buyGen(state,b.id)){panelMsg='Bought help. It earns DATA on its own now.';save();}
@@ -1164,8 +1202,9 @@ var as=sec(p,'assist','ASSIST PICKED SCREEN — '+(state.focus+1)+' · '+MONITOR
   /* v375 idle automation for the clicked/focused screen */
 var wk=sec(p,'workers','AUTO HELP — WORKERS + LINES + AUTO-HACK');
     ensureAuto(state);var au=state.auto.screens[state.focus];
-  wk.appendChild(el('div','b7-cap','WORKERS — '+MONITORS[state.focus].name+
-    ' ('+au.users+' people here)'));
+  /* v390 P2-7: no invented "people here" count — it was a made-up
+     number (12 + screen×18 + totalFreed), not users or NPCs. */
+  wk.appendChild(el('div','b7-cap','WORKERS — '+MONITORS[state.focus].name));
   wk.appendChild(el('div','b7-log','ONE timer runs ALL auto help on a screen: these workers, the line steps, and auto-HACK. When AUTO HELP stops, all three pause together — nothing hidden. Check the lines + renew to restart it.'));
   wk.appendChild(liveEl('div','b7-log',autoHelpText(sum),'autohelp'));
   wk.appendChild(el('div','b7-log','Workers help people do: '+
@@ -1186,8 +1225,8 @@ var wk=sec(p,'workers','AUTO HELP — WORKERS + LINES + AUTO-HACK');
   prb.onclick=function(){cyclePriority(state,state.focus);save();renderPanel();};
   wk.appendChild(prb);
   if(au.queue.length)au.queue.slice(0,5).forEach(function(q,qi){
-    wk.appendChild(el('div','b7-log',(qi===0?'▶ ':'· ')+q.label+' · '+q.users+
-      ' people · '+Math.floor(Math.min(1,q.prog)*100)+'%'));});
+    wk.appendChild(el('div','b7-log',(qi===0?'▶ ':'· ')+q.label+' · '+
+      Math.floor(Math.min(1,q.prog)*100)+'% done'));});
   else wk.appendChild(el('div','b7-log','Nothing waiting. New jobs come as people play.'));
   [['autoScramble','AUTO-SCRAMBLE — spends 25 DATA of YOUR DATA each time danger passes 75'],
    ['autoHack','Auto-HACK picked screen (runs on the AUTO HELP timer)'],
@@ -1209,8 +1248,10 @@ var sh=sec(p,'shop','BUY HELP WITH DATA');
     sh.appendChild(b);});
   if(state.monitors<6){var mc=MONITOR_COST[state.monitors];
     var mb=el('button','b7-btn','MONITOR '+(state.monitors+1)+' · '+
-      MONITORS[state.monitors].name+' — '+fmt(mc)+' DATA');
-    mb.onclick=function(){if(buyMonitor(state)){panelMsg='New screen open: '+MONITORS[state.monitors-1].name+'. Tap it to pick it.';save(true);}
+      MONITORS[state.monitors].name+' — '+fmt(mc)+' DATA\n'+
+      'New screen AND +'+monitorBoostPct(state)+'% income on everything');
+    mb.onclick=function(){var bp=monitorBoostPct(state);
+      if(buyMonitor(state)){panelMsg='New screen open: '+MONITORS[state.monitors-1].name+'. It also boosted ALL income by +'+bp+'%. Tap it to pick it.';save(true);}
       else panelMsg='Opening '+MONITORS[state.monitors].name+' costs '+fmt(mc)+' DATA. You have '+fmt(state.data)+'.';
       renderPanel();};
     sh.appendChild(mb);}
@@ -1225,9 +1266,12 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
       renderPanel();};
     qa.appendChild(b);});
   var pg=prestigeGain(state);
-  var pb=el('button','b7-btn','START OVER FOR BONUS +'+pg+' (needs 10 freed)');
+  var pb=el('button','b7-btn','START OVER FOR BONUS +'+pg+' (needs 10 freed since last start over)');
   pb.onclick=function(){if(prestige(state)){panelMsg='Started over for a permanent bonus.';save(true);}
-    else panelMsg='START OVER needs 10 people freed first. You have freed '+state.totalFreed+'.';
+    /* v390 P2-6: one count everywhere — prestigeGain() counts
+       freed SINCE the last start-over (s.freed), so the fail
+       message cites that same number, not totalFreed. */
+    else panelMsg='START OVER needs 10 people freed since your last start over. You have freed '+state.freed+' since then ('+state.totalFreed+' all time).';
     renderPanel();};
   qa.appendChild(pb);
   var zb=el('button','b7-btn',state.zoom?'SHOW ALL SCREENS':'ZOOM PICKED SCREEN');
@@ -1637,6 +1681,20 @@ function ringBeep(){if(!soundOn)return; /* v389 P1-8: SOUND toggle in panel */
     o.start(ringAudio.currentTime+k*0.16);
     o.stop(ringAudio.currentTime+k*0.16+0.15);});
 }catch(e){}}
+/* DANGER + GOAL bars for one screen. Used on the wall monitors
+   and in zoom (v390 P2-8: zoom used to drop these bars, so
+   danger could not be read in the view used for close calls). */
+function drawDangerGoal(i,bx,by,bw){
+  var warn=state.trace[i]>70,goalFrac=(state.npc[i].goal+state.npc[i].prog)/5;
+  ctx.fillStyle='rgba(0,0,0,.88)';ctx.fillRect(bx-2,by-3,bw+4,25);
+  ctx.font='bold 8.5px monospace';ctx.fillStyle='#ffb340';ctx.fillText('DANGER',bx,by+7);
+  var barX=bx+42,barW=Math.max(24,bw-46);
+  ctx.fillStyle=warn?'#ff5f6d':'#ffb340';
+  ctx.fillRect(barX,by+2,barW*state.trace[i]/100,5);
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*state.trace[i]/100,by+2,barW*(1-state.trace[i]/100),5);
+  ctx.fillStyle='#37e0ff';ctx.fillText('GOAL',bx,by+18);
+  ctx.fillRect(barX,by+13,barW*goalFrac,5);
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*goalFrac,by+13,barW*(1-goalFrac),5);}
 function drawMonitorOverlay(i,t){
   var q=rectPx(MON_RECT[i]),locked=i>=state.monitors;
   if(locked){
@@ -1666,16 +1724,7 @@ function drawMonitorOverlay(i,t){
     else ctx.rect(q[0]+3,q[1]+3,q[2]-6,q[3]-6);
     ctx.stroke();}
   /* hack + trace bars along pictured frame bottom */
-  var bx=q[0]+8,bw=q[2]-16,by=q[1]+q[3]-26;
-  ctx.fillStyle='rgba(0,0,0,.88)';ctx.fillRect(bx-2,by-3,bw+4,25);
-  ctx.font='bold 8.5px monospace';ctx.fillStyle='#ffb340';ctx.fillText('DANGER',bx,by+7);
-  var barX=bx+42,barW=Math.max(24,bw-46);
-  ctx.fillStyle=warn?'#ff5f6d':'#ffb340';
-  ctx.fillRect(barX,by+2,barW*state.trace[i]/100,5);
-  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*state.trace[i]/100,by+2,barW*(1-state.trace[i]/100),5);
-  ctx.fillStyle='#37e0ff';ctx.fillText('GOAL',bx,by+18);
-  ctx.fillRect(barX,by+13,barW*((state.npc[i].goal+state.npc[i].prog)/5),5);
-  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*((state.npc[i].goal+state.npc[i].prog)/5),by+13,barW*(1-(state.npc[i].goal+state.npc[i].prog)/5),5);
+  drawDangerGoal(i,q[0]+8,q[1]+q[3]-26,q[2]-16);
   screenLabel(i,q);drawPhone(i,q,t,false);
   var sq=switchSummary(state,i);
   chip('☎ '+lineSummaryLabel(sq,q[2]<150),q[0]+6,q[1]+30,lineSummaryColor(sq),false,q[2]-12);
@@ -1743,6 +1792,7 @@ function frame(ts){
     drawScreen1([0,0,r.width,r.height],t,true);
     screenLabel(state.focus,[0,0,r.width,r.height],true);
     chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
+    drawDangerGoal(state.focus,10,64,Math.min(380,r.width-20)); /* v390 P2-8 */
     drawPhone(state.focus,[0,0,r.width,r.height],t,true);
     chip('✕',r.width-14,10,'#37e0ff',true);
   }else if(state.zoom){
@@ -1752,6 +1802,7 @@ function frame(ts){
     drawActors(state.focus,[0,0,r.width,r.height],t);
     screenLabel(state.focus,[0,0,r.width,r.height],true);
     chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
+    drawDangerGoal(state.focus,10,64,Math.min(380,r.width-20)); /* v390 P2-8 */
     drawPhone(state.focus,[0,0,r.width,r.height],t,true);
     chip('✕',r.width-14,10,'#37e0ff',true);
   }else{

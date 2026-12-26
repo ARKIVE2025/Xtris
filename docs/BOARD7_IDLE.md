@@ -25,6 +25,16 @@ different: idle play, a program within a program.
 7. Prestige = WRITE ACCESS multiplier. 555 freed = test win state
    only until D.L. approves Board 7 for the game.
 8. Performance: focused monitor full detail, others simplified.
+9. v390 P2 polish: NEXT repairs a WEAK/BROKEN line before GUIDE
+   and before RENEW; line wear is slower (full rate only while
+   AUTO HELP runs on that screen, quarter rate stopped — the
+   guide/answer/missed-call −25 hits are unchanged); HACK pays
+   DATA only (no hidden goal advance); buying a monitor states
+   its all-income boost (+40% at 1→2 screens, less after);
+   prestige counts one number — people freed since the last
+   start-over; no invented "people here" counts; zoom keeps the
+   DANGER/GOAL bars; a phone never starts ringing on a FUZZY
+   (static/rebooting) screen — it waits until the screen is live.
 
 ## Backend (code shipped, deploy pending)
 
