@@ -540,8 +540,10 @@ function modalSubmissionView(d,mine){
 /* Board 7 idle sandbox sync (v368, TEST / not approved for game).
    Server timestamp is the clock: offline counted max 8h at half
    rate, DATA/freed jumps bounded by elapsed time, prestige and
-   WRITE ACCESS monotonic, 555 only with 555 totalFreed. This never
-   grants Freed/developer; it only stores the test state. */
+   WRITE ACCESS monotonic, win555 only with 10,000 totalFreed
+   (v409 D.L.: the Board 7 goal is 10,000 freed, not 555; the
+   flag keeps its name for save/aggregate compatibility). This
+   never grants Freed/developer; it only stores the test state. */
 const BOARD7_GEN_CAPS={phone:999,terminal:999,runner:999,chair:999,modal:999};
 const BOARD7_GEN_RATES={phone:0.2,terminal:1,runner:8,chair:47,modal:260};
 function board7Dps(b){let r=0;for(const k of Object.keys(BOARD7_GEN_RATES))
@@ -556,7 +558,7 @@ function sanitizeBoard7(prev,input,now){
     monitors:Math.max(1,Math.min(6,Math.round(input.monitors)||1)),gens:{}};
   for(const k of Object.keys(BOARD7_GEN_CAPS))
     b.gens[k]=num(input.gens&&input.gens[k],BOARD7_GEN_CAPS[k]);
-  b.win555=b.totalFreed>=555;
+  b.win555=b.totalFreed>=10000; /* v409: goal is 10,000 freed */
   const at=Number(now)||Date.now();
   if(prev&&typeof prev==="object"&&isFinite(prev.serverAt)){
     const elapsedS=Math.max(0,(at-prev.serverAt)/1000);

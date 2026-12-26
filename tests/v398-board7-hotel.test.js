@@ -86,7 +86,7 @@ ok(P.b3DetectorWord(1)==='CAMERA'&&P.b3DetectorWord(4)==='DRONE','detector words
  ok(P.prestige(s)&&s.b3.floor===1&&s.b3Taught===true,'prestige resets hotel, keeps teach');}
 
 /* source wiring: draw/zoom/NEXT/panel/teach/glossary, CODE silhouettes */
-['drawHotel(q,t,false)','drawHotel(zq,t,true)','state.focus>1',
+['drawHotel(q,t,false)','drawHotel(zq,t,true)','state.focus>2', /* v409: Vault zoom also has no moment buttons (was >1) */
  'HOTEL — SHE PLAYS IT ALONE','This is the Hotel. She plays it alone.',
  'SCREEN 2 IS THE HOTEL','Patch cables (Screen 2)','b3FaultSpots(fq)',
  "drawCodeVision(q,t,1)","'runner'"].forEach(tok=>

@@ -38,6 +38,6 @@ global.window=global;require(path.join(root,'js/npc-sprites.js'));
 /* economy untouched */
 const B=require(path.join(root,'js/board7.js'));
 let s=B.fresh();ok(B.manualHack(s)>=1,'hack still earns');
-ok(B.WIN_FREED===555,'555 test win only');
+ok(B.WIN_FREED===10000,'10,000 test win only (v409)');
 console.log('v369 board7 graphics: '+pass+'/'+(pass+fail));
 process.exit(fail?1:0);

@@ -40,7 +40,7 @@ eval(src);
 });
 /* economy fully playable */
 const B=require(path.join(root,'js/board7.js'));
-let s=B.fresh();s.data=100000;
+let s=B.fresh();s.data=10000;
 ok(B.manualHack(s)>=1,'hack earns');
 ok(B.buyGen(s,'phone')&&B.buyGen(s,'terminal'),'upgrades buy');
 ok(B.buyMonitor(s)&&s.monitors===2,'monitor buy');
@@ -48,6 +48,6 @@ ok(B.dps(s)>0,'idle dps');
 let ev=B.tick(s,2);ok(Array.isArray(ev),'tick events');
 ok(B.emergency(s,'scramble'),'scramble');
 s.freed=20;ok(B.prestigeGain(s)>=1&&B.prestige(s)&&s.writeAccess>=1,'prestige');
-ok(B.WIN_FREED===555,'555 test win only');
+ok(B.WIN_FREED===10000,'10,000 test win only (v409)');
 console.log('v370 board7 version4: '+pass+'/'+(pass+fail));
 process.exit(fail?1:0);

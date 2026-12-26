@@ -6,7 +6,7 @@ let s=B.fresh();
 assert.strictEqual(B.pgEnergy(s),0);assert.strictEqual(B.systemStrength(s),100);
 s.totalFreed=10;const pg10=B.pgEnergy(s);
 s.totalFreed=140;const pg140=B.pgEnergy(s);
-s.totalFreed=555;assert.strictEqual(B.pgEnergy(s),100);
+s.totalFreed=10000;assert.strictEqual(B.pgEnergy(s),100); /* v409: PG caps at the 10,000 goal */
 assert.strictEqual(B.systemStrength(s),0);
 assert(pg10>0&&pg140>pg10,'PG rises with FREED');
 // effects scale

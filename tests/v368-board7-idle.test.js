@@ -40,11 +40,11 @@ let s5=B.fresh();s5.gens.terminal=10;s5.lastSeen=0;
 const rep=B.offline(s5,100*3600*1000);
 ok(rep&&rep.cappedS===B.OFFLINE_CAP_S&&rep.data>0,'offline capped 8h, earns');
 ok(B.offline(B.fresh(),Date.now())===null,'no report for short absence');
-/* 555 test win */
-let s6=B.fresh();s6.totalFreed=554;s6.data=100000;
-B.emergency(s6,'extract');ok(s6.win555===true,'555 = test win flag');
+/* 10,000 test win (v409: goal corrected from 555 to 10,000) */
+let s6=B.fresh();s6.totalFreed=9999;s6.data=2000000; /* v409: extract cost is 100 + totalFreed*10 DATA */
+B.emergency(s6,'extract');ok(s6.win555===true,'10,000 = test win flag');
 /* sanitize bounds */
-const san=B.sanitize({data:-5,monitors:99,gens:{phone:1e9},totalFreed:600});
+const san=B.sanitize({data:-5,monitors:99,gens:{phone:1e9},totalFreed:10000});
 ok(san.data===0&&san.monitors===6&&san.gens.phone===999&&san.win555,'sanitize clamps');
 /* backend validation */
 const now=Date.now();

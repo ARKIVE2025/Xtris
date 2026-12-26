@@ -22,8 +22,10 @@ different: idle play, a program within a program.
    static and reboots. Emergency: SCRAMBLE, CUT FEED, EXTRACT.
 6. Offline: monitors kept running, capped 8h at half rate, Luna
    return report on open.
-7. Prestige = WRITE ACCESS multiplier. 555 freed = test win state
-   only until D.L. approves Board 7 for the game.
+7. Prestige = WRITE ACCESS multiplier. 10,000 freed (v409 D.L.
+   correction — the goal was 555 only in the first draft; he
+   picked 10,000 over 100,000) = test win state only until D.L.
+   approves Board 7 for the game.
 8. Performance: focused monitor full detail, others simplified.
 9. v390 P2 polish: NEXT repairs a WEAK/BROKEN line before GUIDE
    and before RENEW; line wear is slower (full rate only while
@@ -59,11 +61,43 @@ different: idle play, a program within a program.
    choice: the sim state is saved/restored, not restarted on
    load.
 
+11. v409 Board 4 in Screen 3 + the 10,000 goal + tooltips
+    (D.L. directed): Screen 3 (VAULT) is a real Board 4
+    simulation, same method as Screens 1/2. An AUTOMATED Runner
+    plays the Server Vault alone — 4 terminals at the real
+    Board 4 spots, each a 6-second held hack (a hit interrupts,
+    progress kept), enforcers she fights past (parry builds
+    structure, takedown = knockdown, +1s on the clock per
+    knockdown, cap +12s a run), and a 90-second clock — while
+    the Operator looks ahead. All 4 hacked = she runs to the
+    escape phone and it rings on Screen 3's lines. CLOCK AT
+    ZERO = the Agent reaches the phone first: the run resets
+    AND the hacked terminals reset with it.
+    Operator maintenance: TERMINAL OFFLINE (a hacked terminal
+    drops; repair it, then she must re-hack it), VAULT DOOR
+    JAMMED (the door between terminals 2 and 3), CLOCK SURGE
+    (clock drains double until repaired). Faults cost the
+    standard 10 DATA — tap the fault spot, tap NEXT, or use
+    the panel. Her run progress IS Screen 3's person progress;
+    sim state saves with the Board 7 save (pre-v409 saves get
+    a fresh Vault sim).
+    The Board 7 goal is to free 10,000 people (D.L. correction —
+    555 in the draft, 100,000 considered, 10,000 picked; the
+    FREED counter, win condition, prestige text, panel and
+    backend aggregate all use the one WIN_FREED constant; the
+    internal `win555` flag name is unchanged for save
+    compatibility, and the economy was NOT rebalanced — pacing
+    is D.L.'s call).
+    Every Board 7 button/control now carries a purpose tooltip:
+    hover on desktop, press-and-hold (~400ms) on touch — a hold
+    shows the tip and never fires the button.
+
 ## Backend (code shipped, deploy pending)
 
 `xtrixFreed` action `syncBoard7`: server timestamp is the clock,
 offline counted max 8h, DATA/freed jumps bounded by elapsed time,
-prestige/WRITE ACCESS monotonic, `win555` only at 555 totalFreed.
+prestige/WRITE ACCESS monotonic, `win555` only at 10,000 totalFreed
+(the flag keeps its v368 name; the target is 10,000 since v409).
 Admin stats gain a `board7` aggregate. Deploy with the pending
 v344 redeploy, separately, never bare:
 `firebase deploy --only functions:xtrixFreed --project modals-270fa`
