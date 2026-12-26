@@ -6326,3 +6326,8 @@ panel/seen progress match; migration), v390 P2 ALL PASS,
 v377 PASS; older suites fail only on their own version pins.
 Real frames: workspace/proactivity/board7-board1-sim
 (SE wall, Ultra wall, Ultra zoom). Phone verdict pending.
+
+## v392 — 26 Dec 2026 — Board 7 Screen 1: one Board 1 floor at a time; DATA formatting; Hotel price hardened (Luna)
+- Screen 1 monitor shows ONE Board 1 floor at a time (the Runner's current floor), drawn from the real level data (levels/level1-4.js themes/rooms/spots/terminals/elevator/phone), whole level fitted exactly into the monitor and zoom windows (zoom excludes the panel); view follows him with a FLOOR N flash; L2 hacks all 4 real terminals in order; off-floor faults show tappable red L-number badges; real Board 1 ground line (374/420) and cast height (114/420).
+- DATA numbers: one fmt() everywhere (costs/rewards match the balance format), monitor prices from a single monitorPrice source (displayed == charged == checked), panel button "OPEN HOTEL — 150 DATA", refusals state exact cost + exact balance. Hotel's true cost is 150 DATA; 4,400-balance buy regression-tested.
+- Tests: v392 ALL PASS, v391 ALL PASS, v377 PASS. Board 7 TEST only; Luna unchanged; Locks kept.

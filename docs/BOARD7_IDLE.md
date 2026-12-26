@@ -40,8 +40,8 @@ different: idle play, a program within a program.
    a real Board 1 simulation. An AUTOMATED Runner plays Board 1
    alone in the monitor — L1 search keycard, L2 hack terminals,
    L3 search drive, L4 Lobby escape phone, elevator between
-   floors — while the Operator watches the WHOLE board at once
-   and looks ahead. The player never controls the Runner.
+   floors — while the Operator looks ahead. The player never
+   controls the Runner.
    Operator maintenance: SERVERS (L2 terminals / L3 search stall
    when their server is DOWN), DOORS (a JAMMED door blocks his
    path), and the existing Screen 1 phone LINES (BROKEN line =
@@ -91,3 +91,28 @@ background, monitor bezel/glass/scanlines, six interiors
 Luna Operator panel, HACK core idle/glow, generator icons,
 sector map, WRITE ACCESS/offline/warning badges. No baked
 text/numbers. NPCs use existing sprite sheets scaled down.
+
+11. v392 one floor at a time + DATA formatting (D.L. directed):
+   Screen 1 no longer stacks all 4 floors in the monitor. It
+   shows ONE Board 1 floor at a time — the Runner's current
+   floor — drawn from the ACTUAL level data (levels/level1-4.js:
+   world width, room labels, search spots, terminals, elevator
+   and phone x, floor themes: green office / blue-grey security /
+   black-cyan servers / marble-gold lobby), with the whole level
+   width fitted exactly into the monitor/zoom window (zoom
+   excludes the panel, so the elevator is never hidden). Ground
+   line and cast height use the real Board 1 proportions
+   (GROUND = (FLOOR+18)/420, cast 114/420). When he rides the
+   elevator the view switches floors with a FLOOR N flash. L2 now
+   hacks all 4 real terminals in order. Faults on other floors
+   show as a red L-number badge on the monitor (tappable); NEXT
+   and the panel repair any floor. Teach line updated: you watch
+   one floor at a time, the view follows him.
+   DATA numbers: every Board 7 price/cost/reward uses the same
+   fmt() as the balance (plain under 1,000; K/M above), monitor
+   prices come from ONE source (monitorPrice — displayed ==
+   charged == afford check), the panel buy button reads
+   "OPEN HOTEL — 150 DATA", and refusal messages state the exact
+   cost and exact balance in plain numbers (fmtExact). Hotel's
+   true cost is 150 DATA (MONITOR_COST[1]); a 4,400 balance buys
+   it — regression-tested in tests/v392-board7-one-floor.test.js.

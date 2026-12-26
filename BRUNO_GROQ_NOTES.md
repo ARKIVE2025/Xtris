@@ -5610,3 +5610,56 @@ kept, v385–v390 fixes preserved (P2 suite still ALL PASS).
 Tests: v391 sim suite ALL PASS, v390 PASS, v377 PASS. Real
 frames in workspace/proactivity/board7-board1-sim. Phone verdict
 pending.
+
+## Luna — 26 Dec 2026 — v392 Board 7: ONE Board 1 floor at a time + DATA formatting + Hotel price diagnosis
+
+D.L. correction on v391: "only wanted to see one level at a time.
+it should mimic the actual designed board measured to fit into
+this window." Fixed: Screen 1 now shows ONE Board 1 floor at a
+time — the Runner's current floor — drawn from the ACTUAL level
+data in levels/level1-4.js (world width, rooms, search spots,
+terminals, elevator/phone x, themes: L1 green office search
+keycard, L2 blue-grey security hack, L3 black-cyan servers search
+drive, L4 marble/gold Lobby phone), whole level width fitted
+exactly into the monitor window and the zoom window (zoom now
+excludes the panel so the elevator is never hidden). Ground line
++ cast height use the real Board 1 proportions (game.js GH 420,
+GROUND (356+18)/420, cast 114). View follows him: elevator ride
+switches the view with a FLOOR N flash. L2 now hacks all 4 real
+terminals in order (was one work spot). Faults on other floors
+show a red L-number badge on the monitor (tappable); NEXT/panel
+repair any floor; in-monitor tap repair hits the visible floor's
+faults at their real spots (server spot / elevator). All v391
+mechanics kept: servers DOWN, doors JAM, lines feed the Lobby
+phone, repairs 10 DATA, catch/reboot, ring/answer/free,
+seen=earned, save/migration. Teach line updated: "You watch one
+floor at a time — the view follows him."
+
+DATA formatting (D.L.): every Board 7 price/cost/reward now uses
+the same fmt() as the balance (plain under 1,000, K/M above);
+monitor prices read ONE source (monitorPrice) so displayed ==
+charged == afford check; panel buy button reads "OPEN HOTEL —
+150 DATA"; refusal messages state the exact cost and exact
+balance in plain numbers (fmtExact, e.g. 4,400).
+
+Hotel price diagnosis (URGENT report): the TRUE Hotel cost is
+150 DATA — MONITOR_COST[1]=150 in every build v368-v391, and
+buyMonitor's check is data>=150 with charge 150. Proven three
+ways on v391: pure sim (4400 -> buys, balance 4250), a real
+headless UI click on the panel button (4400 -> "New screen open:
+HOTEL", balance 4250), and the new v392 regression test. The
+Hotel buy path at a 4,400 balance cannot refuse in the shipped
+code; the not-enough message D.L. saw most likely came from a
+different button in the same BUY HELP list (CHAIR PROGRAMS
+12.0K / MODAL WORLDS 130.0K sit directly above OPEN HOTEL and
+refuse at 4,400 with that exact wording) — messages now name the
+item + exact cost + exact balance so this can't be misread again.
+
+Tests: v392 ALL PASS (one-floor view, floor switch + flash, fit
+and proportions parsed against levels/*.js, 4-terminal L2,
+fmt 150/1500/150000, Hotel 4400 regression, off-floor badge,
+stall spot-check), v391 ALL PASS, v377 PASS; v390 fails only on
+its own version pin. Real frames:
+workspace/proactivity/board7-one-floor (SE/Ultra wall L2, Ultra
+zoom L1, SE zoom L4). Luna unchanged, Board 7 TEST only, Locks
+kept, v385-v391 preserved. Phone verdict pending.
