@@ -3225,7 +3225,7 @@
 
     function clearInput(){
       U.keys={};U.touch={};U.pointers={};
-      U.joy={id:null,cx:0,cy:0,x:0,y:0,mag:0};
+      U.joy={id:null,cx:0,cy:0,x:0,y:0,mag:0};joyPending=null;
       joyBase.classList.remove('active');
       joyKnob.style.transform='translate(-50%,-50%)';
       [padBtns.up,padBtns.left,padBtns.right,padBtns.down,blockBtn,hackBtn]
@@ -3274,6 +3274,9 @@
         root.removeEventListener('resize',onResize);
         root.removeEventListener('blur',clearInput);
         root.removeEventListener('xtrix-joystick',onJoySetting);
+        root.removeEventListener('pointermove',joyMove);
+        root.removeEventListener('pointerup',joyOff);
+        root.removeEventListener('pointercancel',joyOff);
       }
       if(box.remove)box.remove();
       doc.body.style.overflow='';if(doc.documentElement&&doc.documentElement.style)doc.documentElement.style.overflow='';doc.body.style.touchAction=''; /* v191 backing out must never freeze page scroll */
@@ -3313,10 +3316,8 @@
     function onJoySetting(){if(live===U)applyJoySetting();}
     if(root.addEventListener)
       root.addEventListener('xtrix-joystick',onJoySetting);
-    function joyPlace(cx,cy,dx,dy){
-      var zr=joyZone.getBoundingClientRect();
-      joyBase.style.left=(cx-zr.left)+'px';
-      joyBase.style.top=(cy-zr.top)+'px';
+    var joyZr=null,joyPending=null,joyRaf=0,joyLastSeen=0,joyPointerAt=0;
+    function joyVectorAt(dx,dy){
       var v=joyVector(dx,dy,JOY.radius);
       U.joy.x=v.x;U.joy.y=v.y;U.joy.mag=v.mag;
       var km=Math.sqrt(dx*dx+dy*dy),cap=JOY.radius;
@@ -3324,27 +3325,65 @@
       joyKnob.style.transform='translate(calc(-50% + '+kx+'px),'+
         'calc(-50% + '+ky+'px))';
     }
-    var joySamples=[],joyTap={side:0,t:0},joyDashAt=0;
-    joyZone.addEventListener('pointerdown',function(e){
-      if(!U.joyOn||U.joy.id!=null)return;
-      joySamples=[{t:Date.now(),x:e.clientX,y:e.clientY}];
-      if(e&&e.preventDefault)e.preventDefault();
-      try{joyZone.setPointerCapture(e.pointerId);}catch(err){}
+    function joyPlace(cx,cy,dx,dy){
+      /* base position only on press: reading layout + writing
+         left/top on every pointermove was frame-stall fuel */
+      joyBase.style.left=(cx-joyZr.left)+'px';
+      joyBase.style.top=(cy-joyZr.top)+'px';
+      joyVectorAt(dx,dy);
+    }
+    /* v380 anti-stall: latest point only, painted/emitted once per
+       frame; zone rect refreshed then so a layout shift mid-drag
+       cannot leave the base centre stale under the thumb. */
+    function joyFlush(){
+      joyRaf=0;
+      if(U.joy.id==null||!joyPending)return;
       var zr=joyZone.getBoundingClientRect();
+      if(joyZr){U.joy.cx+=zr.left-joyZr.left;U.joy.cy+=zr.top-joyZr.top;
+        joyBase.style.left=(U.joy.cx-zr.left)+'px';
+        joyBase.style.top=(U.joy.cy-zr.top)+'px';}
+      joyZr=zr;
+      var pt=joyPending;joyPending=null;
+      joyVectorAt(pt.x-U.joy.cx,pt.y-U.joy.cy);
+    }
+    function joySchedule(){
+      if(joyRaf)return;
+      joyRaf=root.requestAnimationFrame?root.requestAnimationFrame(joyFlush)
+        :(joyFlush(),0);}
+    var joySamples=[],joyTap={side:0,t:0},joyDashAt=0;
+    function joyDown(e){
+      var now=Date.now();
+      if(!U.joyOn)return;
+      /* stale-id takeover: a lost up/cancel never wedges the stick */
+      if(U.joy.id!=null&&now-joyLastSeen<1200)return;
+      joySamples=[{t:now,x:e.clientX,y:e.clientY}];joyPending=null;
+      if(e&&e.preventDefault)e.preventDefault();
+      if(e.pointerId!=null&&typeof e.pointerId==='number'){
+        joyPointerAt=now;
+        try{joyZone.setPointerCapture(e.pointerId);}catch(err){}}
+      joyZr=joyZone.getBoundingClientRect();
       /* clamp the floating base inside the zone so the knob
          never slides under the fight buttons or off-screen */
-      var cx=clamp(e.clientX,zr.left+62,zr.right-62);
-      var cy=clamp(e.clientY,zr.top+62,zr.bottom-62);
-      U.joy.id=e.pointerId;U.joy.cx=cx;U.joy.cy=cy;
+      var cx=clamp(e.clientX,joyZr.left+62,joyZr.right-62);
+      var cy=clamp(e.clientY,joyZr.top+62,joyZr.bottom-62);
+      U.joy.id=e.pointerId;U.joy.cx=cx;U.joy.cy=cy;joyLastSeen=now;
       joyBase.classList.add('active');
       joyPlace(cx,cy,e.clientX-cx,e.clientY-cy);
-    });
-    joyZone.addEventListener('pointermove',function(e){
+    }
+    function joyMove(e){
       if(U.joy.id==null||e.pointerId!==U.joy.id)return;
       if(e&&e.preventDefault)e.preventDefault();
-      joySamples.push({t:Date.now(),x:e.clientX,y:e.clientY});
-      joyPlace(U.joy.cx,U.joy.cy,e.clientX-U.joy.cx,e.clientY-U.joy.cy);
-    });
+      var pt=e;
+      try{var co=e.getCoalescedEvents&&e.getCoalescedEvents();
+        if(co&&co.length)pt=co[co.length-1];}catch(err){}
+      joyLastSeen=Date.now();
+      joySamples.push({t:joyLastSeen,x:pt.clientX,y:pt.clientY});
+      /* origin + recent tail only: a long hold used to grow this
+         array every pointermove until GC hitched the frame */
+      if(joySamples.length>24)
+        joySamples=[joySamples[0]].concat(joySamples.slice(-23));
+      joyPending={x:pt.clientX,y:pt.clientY};joySchedule();
+    }
     function joyOff(e){
       if(U.joy.id==null||(e&&e.pointerId!=null&&e.pointerId!==U.joy.id))return;
       /* v183 dash gesture (arena + roof; Board 4 layout untouched
@@ -3372,14 +3411,46 @@
           else joyTap={side:key,t:now};
         }
       }
-      joySamples=[];
+      joySamples=[];joyPending=null;
       U.joy={id:null,cx:0,cy:0,x:0,y:0,mag:0};
       joyBase.classList.remove('active');
       joyKnob.style.transform='translate(-50%,-50%)';
     }
+    /* v380: capture loss alone never releases; window tracking
+       below follows the still-down finger to a real up/cancel. */
+    function joyLost(e){if(e.pointerId===U.joy.id){
+      try{joyZone.setPointerCapture(e.pointerId);}catch(err){}}}
+    function joyTouch(e){
+      var ts=e.changedTouches||[];
+      for(var i=0;i<ts.length;i++)
+        if(U.joy.id==null||'t'+ts[i].identifier===U.joy.id)return ts[i];
+      return null;}
+    function joyTDown(e){
+      if(U.joy.id!=null||Date.now()-joyPointerAt<700)return;
+      var t=joyTouch(e);if(!t)return;
+      joyDown({pointerId:'t'+t.identifier,clientX:t.clientX,
+        clientY:t.clientY,preventDefault:function(){e.preventDefault();}});}
+    function joyTMove(e){var t=joyTouch(e);
+      if(!t||U.joy.id!=='t'+t.identifier)return;
+      joyMove({pointerId:U.joy.id,clientX:t.clientX,clientY:t.clientY,
+        preventDefault:function(){e.preventDefault();}});}
+    function joyTUp(e){var t=joyTouch(e);
+      if(!t||U.joy.id!=='t'+t.identifier)return;
+      joyOff({pointerId:U.joy.id,clientX:t.clientX,clientY:t.clientY,
+        preventDefault:function(){e.preventDefault();}});}
+    joyZone.addEventListener('pointerdown',joyDown);
+    joyZone.addEventListener('pointermove',joyMove);
     joyZone.addEventListener('pointerup',joyOff);
     joyZone.addEventListener('pointercancel',joyOff);
-    joyZone.addEventListener('lostpointercapture',joyOff);
+    joyZone.addEventListener('lostpointercapture',joyLost);
+    joyZone.addEventListener('touchstart',joyTDown,{passive:false});
+    joyZone.addEventListener('touchmove',joyTMove,{passive:false});
+    joyZone.addEventListener('touchend',joyTUp,{passive:false});
+    joyZone.addEventListener('touchcancel',joyTUp,{passive:false});
+    if(root.addEventListener){
+      root.addEventListener('pointermove',joyMove);
+      root.addEventListener('pointerup',joyOff);
+      root.addEventListener('pointercancel',joyOff);}
     applyJoySetting();
 
     /* js/controls.js, mirrored: pointer capture per finger, a hold

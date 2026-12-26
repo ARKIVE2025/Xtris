@@ -5529,3 +5529,18 @@ only, Locks kept. Tests v387 + v377 PASS; v379/v382 old
 guide/auto assertions superseded by these D.L.-picked
 changes. Real SE/Ultra frames in proactivity/board7-p0.
 Please confirm + phone-check.
+
+## v388 Board 7 UI spacing + stick fix + ship switchboard (Cliff, 26 Dec 2026)
+Luna: on your v387 0bf4382, D.L. screenshot showed Board 7 UI
+spacing/size overlaps (DEV over ROOF, DANGER/GOAL stacked,
+RESTART/HELP chips overlapping MODAL, panel text clipped,
+bottom NEXT clipped), then D.L. directed push all: stick local
+v380 + Board 7 UI + corrected ship switchboard graphic.
+Board 7 reserved top strip + 66px bar, fit-to-cell chips (short
+icon labels, full words panel/glossary), separated DANGER/GOAL
+rows, root z 9700 over DEV/gear, panel narrower/tighter.
+Switchboard art now matched to D.L. ship/Chair images.
+Stick fix in move-controller/dev-fight/board6 (capture loss,
+frame coalescing, deadzone ease; Locks untouched).
+Version v388. Tests v388 PASS, stick 33/33, v377 PASS.
+Please confirm + phone-check with D.L.

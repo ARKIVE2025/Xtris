@@ -8,7 +8,9 @@
    v384 simplify UI (pinned NEXT/ANSWER/HACK, drawer panel, collapsed sections, labeled chips/bars, clear-room default); v385 CODE VIEW on by default (D.L. picked; v384 saves migrate once, later toggle-off respected, lighter rain); v382 ringing-phone timing (final goal rings, tap right phone
    fast for bonus, wrong phone danger, missed call retry,
    automation answers only in the last 3s, D.L. picked);
-   v387 P0 fixes (panel scroll preserved, GUIDE onward honest,
+   v388 UI spacing/size (reserved top strip, fit-to-cell chips,
+   unclipped bottom bar/panel, DEV/gear covered, corrected ship
+   switchboard art) + stick stall/stick fix; v387 P0 fixes (panel scroll preserved, GUIDE onward honest,
    RESET SAVE two-tap confirm, auto-answer last 3s only);
    v379 phone-line switchboard on the SHIP:
    physical board, not digital, not PG world — find lines, test,
@@ -613,7 +615,7 @@ function loadArt(){
   function pack(){var a=g.XtrixBoard7Art;if(!a)return;
     Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];ART[k]=im;});}
   if(g.XtrixBoard7Art){pack();return;}
-  var sc=document.createElement('script');sc.src='js/board7-art.js?v=379';
+  var sc=document.createElement('script');sc.src='js/board7-art.js?v=388';
   sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
 var spriteCache={};
 function sprite(entry){
@@ -678,11 +680,14 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
   if(text!=null)e.textContent=text;return e;}
 /* contained identical image over darkened cover copy: full screen,
    nothing cropped, every monitor + Luna + HACK + icons visible */
-function panelW(){return Math.min(330,Math.max(230,(g.innerWidth||900)*0.38));}
+/* v388: reserved strips so nothing overlaps — top counters row,
+   pinned bottom bar, side panel. Console fits inside what is left. */
+var B7_BAR_H=66,B7_TOP_H=34;
+function panelW(){return Math.min(310,Math.max(238,(g.innerWidth||900)*0.36));}
 function computeLayout(w,h){
-  var availW=w-(panelOpen&&!(state&&state.zoom)?panelW():0),availH=h-62; /* drawer + pinned bar never cover monitors */
+  var availW=w-(panelOpen&&!(state&&state.zoom)?panelW():0)-8,availH=h-B7_BAR_H-B7_TOP_H;
   var s=Math.min(availW/IMG_W,availH/IMG_H);
-  return{x:(availW-IMG_W*s)/2,y:Math.max(0,(availH-IMG_H*s)/2),s:s,w:IMG_W*s,h:IMG_H*s};}
+  return{x:4+Math.max(0,(availW-IMG_W*s)/2),y:B7_TOP_H+Math.max(0,(availH-IMG_H*s)/2),s:s,w:IMG_W*s,h:IMG_H*s};}
 function rectPx(r){return[layout.x+r[0]*layout.s,layout.y+r[1]*layout.s,
   (r[2]-r[0])*layout.s,(r[3]-r[1])*layout.s];}
 function inRect(px,py,r){var q=rectPx(r);
@@ -694,21 +699,21 @@ function build(){
   rootEl=el('div','b7-root');rootEl.id='board7Root';
   rootEl.setAttribute('role','dialog');rootEl.setAttribute('aria-label','Board 7 test');
   var style=el('style');style.textContent=
-   '.b7-root{position:fixed;inset:0;z-index:900;background:#010604;color:#d6ffe0;'+
+   '.b7-root{position:fixed;inset:0;z-index:9700;background:#010604;color:#d6ffe0;'+
    'font-family:"Share Tech Mono",monospace}'+
    '.b7-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}'+
-   '.b7-panel{position:absolute;top:0;right:0;bottom:62px;width:min(330px,38vw);min-width:230px;box-sizing:border-box;overflow-x:hidden;overflow-wrap:break-word;'+
-   'overflow-y:auto;padding:14px;background:rgba(2,14,10,.96);'+
-   'border-left:1px solid rgba(70,255,122,.55);display:none;flex-direction:column;gap:10px}'+
+   '.b7-panel{position:absolute;top:0;right:0;bottom:66px;width:min(310px,36vw);min-width:238px;box-sizing:border-box;overflow-x:hidden;overflow-wrap:break-word;'+
+   'overflow-y:auto;padding:12px 12px 20px;scroll-padding-bottom:20px;background:rgba(2,14,10,.96);'+
+   'border-left:1px solid rgba(70,255,122,.55);display:none;flex-direction:column;gap:8px}'+
    '.b7-panel.open{display:flex}'+
    '.b7-btn{background:rgba(6,32,22,.92);color:#d6ffe0;border:1px solid rgba(70,255,122,.5);'+
    'border-radius:8px;font-family:inherit;padding:11px 10px;text-align:left;cursor:pointer;font-size:13px;line-height:1.45;white-space:pre-line}'+
    '.b7-btn:disabled{opacity:.38;cursor:default}'+
-   '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:14px;letter-spacing:.06em;white-space:normal;overflow-wrap:break-word}'+'.b7-guide{border:1.5px solid #37e0ff;border-radius:10px;padding:10px;background:rgba(10,50,60,.55);font-size:13px;line-height:1.6}'+'.b7-msg{border:1px solid #ffb340;color:#ffe1ae;border-radius:8px;padding:8px;font-size:13px;line-height:1.5}'+
-   '.b7-cap{font-size:12px;letter-spacing:.12em;color:#46ff7a;margin-top:8px}'+
-   '.b7-log{font-size:12.5px;line-height:1.6;color:#c8f5d2}'+
-   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 62px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 86px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;gap:6px;padding:7px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px;z-index:4}'+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
-   '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;bottom:8px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}';
+   '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:14px;letter-spacing:.06em;white-space:normal;overflow-wrap:break-word}'+'.b7-guide{border:1.5px solid #37e0ff;border-radius:10px;padding:9px 10px;background:rgba(10,50,60,.55);font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px}'+'.b7-msg{border:1px solid #ffb340;color:#ffe1ae;border-radius:8px;padding:8px;font-size:13px;line-height:1.5}'+
+   '.b7-cap{font-size:11.5px;letter-spacing:.1em;color:#46ff7a;margin-top:6px;line-height:1.35}'+
+   '.b7-log{font-size:12.5px;line-height:1.45;color:#c8f5d2}'+
+   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 66px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 90px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:66px;display:flex;gap:6px;padding:6px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;line-height:1.25;min-height:0;overflow:hidden}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px;z-index:4}'+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
+   '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;bottom:74px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}';
   rootEl.appendChild(style);
   canvas=el('canvas','b7-canvas');canvas.id='b7Canvas';rootEl.appendChild(canvas);
   ctx=canvas.getContext('2d');
@@ -870,7 +875,7 @@ function nextInfo(){var ri=anyRing(state);
   return{action:sum.next,label:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
     repair:'REPAIR '+repairWord(state.focus)+' LINE (5 DATA)',
     guide:'GUIDE PERSON ONWARD (no ring yet)',
-    renew:'CHECK LINES + RENEW AUTO'}[sum.next]+' — '+MONITORS[state.focus].name};}
+    renew:'CHECK LINES + RENEW AUTO'}[sum.next]};} /* v388: no screen suffix — clipped in bottom bar; panel names the screen */
 function answerFromBar(ri){var r=answerRing(state,ri,false,null);
   panelMsg=r.ok?('Answered: +'+r.reward+' DATA'+(r.bonus?' (fast bonus +'+r.bonus+')':'')+'. Person extracted.'):r.reason;
   pops.push({m:ri,t:0,big:true,color:'#46ff7a',text:'☎ ANSWERED +'+(r.reward||0)});
@@ -931,7 +936,7 @@ function renderPanel(){
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
   p.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
   ensureSwitch(state);
-  p.appendChild(liveEl('div','b7-guide','GOAL: keep a phone line running → answer the ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.','goal'));
+  p.appendChild(liveEl('div','b7-guide','GOAL: line running → answer ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.','goal'));
   if(panelMsg)p.appendChild(el('div','b7-msg',panelMsg));
   var ringI2=anyRing(state);
   if(ringI2>=0){
@@ -961,10 +966,10 @@ function renderPanel(){
     var guide=el('div','b7-guide');
     guide.appendChild(el('div','b7-cap','START HERE — LUNA WILL WALK YOU THROUGH'));
     guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+(state.focus+1)+' · '+MONITORS[state.focus].name+'.'));
-    guide.appendChild(el('div',null,'2. Tap NEXT in the pinned bottom bar. It always shows the one right move and never scrolls away.'));
+    guide.appendChild(el('div',null,'2. Tap NEXT at the bottom — always the one right move.'));
     guide.appendChild(el('div',null,'3. Lines read GOOD / WEAK / BROKEN + % health. WEAK breaks if ignored; BROKEN cannot ring. NEXT repairs them.'));
     guide.appendChild(el('div',null,'4. Tap HACK any time for +DATA right away. DATA is points.'));
-    guide.appendChild(el('div',null,'5. Spend DATA on help below, or open the next screen. Icons: DANGER 25 lowers danger, PANEL opens this help, RESTART needs 10 freed, HELP buys the cheapest help.'));
+    guide.appendChild(el('div',null,'5. Spend DATA on help below, or open the next screen.'));
     var gdb=el('button','b7-btn','GOT IT — HIDE THIS GUIDE');
     gdb.onclick=function(){state.guideDone=true;panelMsg='';save();renderPanel();};
     guide.appendChild(gdb);p.appendChild(guide);}
@@ -1165,7 +1170,7 @@ function livePanelTick(){
   var p=document.getElementById('b7Panel');if(!p||!state)return;
   if(panelSig()!==lastPanelSig){renderPanel();return;}
   var sum=switchSummary(state,state.focus),sw=state.switch.screens[state.focus];
-  setLive(p,'goal','GOAL: keep a phone line running → answer the ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(sum)+'. Use NEXT at the bottom.');
+  setLive(p,'goal','GOAL: line running → answer ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(sum)+'. Use NEXT at the bottom.');
   setLive(p,'sumline','☎ '+lineSummaryLabel(sum)+' on this screen · '+(sum.autoOn?'AUTO '+sum.autoLeft+'s left':'AUTO OFF — check + renew'));
   sw.lines.forEach(function(L,li){setLive(p,'line'+li,'☎ Line '+(li+1)+': '+lineLabel(L));});
   setLive(p,'autoline',sum.autoOn?'Automation: '+sum.autoLeft+'s left, then it STOPS. Check + renew to keep it going.':'Automation STOPPED. Check the lines and renew it by hand.');
@@ -1177,8 +1182,11 @@ function livePanelTick(){
     setLive(p,'ringtext','☎ PHONE RINGING in '+(ri+1)+' · '+MONITORS[ri].name+' — '+Math.ceil(rl.left)+'s left. Tap the flashing phone in that screen (or the button below) before it rings out. Fast answer = bonus DATA. Wrong phone = danger up and the ring gets shorter. The full ring time is yours — automation only answers in the last '+RING_AUTO_LEFT+'s if you have not, for base DATA only.');
     setLive(p,'ringbtn','☎ ANSWER — '+(ri+1)+' · '+MONITORS[ri].name+' ('+Math.ceil(rl.left)+'s)');}
 }
-function chip(text,x,y,color,alignRight){
-  ctx.font='bold '+Math.max(9,Math.min(12,Math.round(22*layout.s)))+'px monospace';var w=ctx.measureText(text).width+14;
+function chip(text,x,y,color,alignRight,maxW){
+  var fs=Math.max(9,Math.min(12,Math.round(22*layout.s)));
+  ctx.font='bold '+fs+'px monospace';
+  if(maxW){while(fs>8&&ctx.measureText(text).width+12>maxW){fs--;ctx.font='bold '+fs+'px monospace';}}
+  var w=ctx.measureText(text).width+14;
   var bx=alignRight?x-w:x;
   ctx.fillStyle='rgba(1,10,6,.90)';ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(bx,y,w,20,6);else ctx.rect(bx,y,w,20);ctx.fill();
@@ -1195,7 +1203,8 @@ function screenLabel(i,q,big){
   var text=(picked?'▶ ':'')+(i+1)+' · '+MONITORS[i].name;
   var fs=big?18:Math.max(11,Math.min(16,Math.round(26*layout.s)));
   ctx.font='bold '+fs+'px monospace';
-  var w=ctx.measureText(text).width+16,h=fs+9,bx=q[0]+8,by=q[1]+8;
+  while(fs>9&&ctx.measureText(text).width+16>q[2]-12){fs--;ctx.font='bold '+fs+'px monospace';}
+  var w=ctx.measureText(text).width+16,h=fs+9,bx=q[0]+6,by=q[1]+6;
   ctx.fillStyle=picked?'rgba(4,60,80,.94)':'rgba(1,10,6,.88)';
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(bx,by,w,h,6);else ctx.rect(bx,by,w,h);
@@ -1483,7 +1492,7 @@ function drawCodeVision(q,t,i){
   ctx.restore();
 }
 /* v382 phone in every open screen; flashing + countdown when ringing */
-function phoneSpot(q,big){return[q[0]+q[2]*0.88,q[1]+q[3]*0.76,
+function phoneSpot(q,big){return[q[0]+q[2]*0.88,q[1]+q[3]*0.68,
   big?36:Math.max(13,Math.min(22,q[2]*0.09))];}
 function drawPhone(i,q,t,big){
   var sp=phoneSpot(q,big),r=ringOf(state,i),ringing=r.left>0;
@@ -1528,7 +1537,7 @@ function drawMonitorOverlay(i,t){
     screenLabel(i,q);
     var lt='🔒 OPEN '+fmt(MONITOR_COST[i])+' DATA';
     ctx.font='bold 12px monospace';
-    chip(lt,q[0]+(q[2]-ctx.measureText(lt).width-14)/2,q[1]+q[3]/2-10,'#ffb340');
+    chip(lt,q[0]+6,q[1]+q[3]/2-10,'#ffb340',false,q[2]-12);
     return;}
   if(state.staticS[i]>0){
     for(var n=0;n<160;n++){ctx.fillStyle='rgba(200,255,220,'+(Math.random()*0.5)+')';
@@ -1549,17 +1558,19 @@ function drawMonitorOverlay(i,t){
     else ctx.rect(q[0]+3,q[1]+3,q[2]-6,q[3]-6);
     ctx.stroke();}
   /* hack + trace bars along pictured frame bottom */
-  var bx=q[0]+14,bw=q[2]-28,by=q[1]+q[3]-16;
-  ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(bx-2,by-2,bw+4,16);
-  ctx.font='bold 9px monospace';ctx.fillStyle='#ffb340';ctx.fillText('DANGER',bx,by+4);
+  var bx=q[0]+8,bw=q[2]-16,by=q[1]+q[3]-26;
+  ctx.fillStyle='rgba(0,0,0,.88)';ctx.fillRect(bx-2,by-3,bw+4,25);
+  ctx.font='bold 8.5px monospace';ctx.fillStyle='#ffb340';ctx.fillText('DANGER',bx,by+7);
+  var barX=bx+42,barW=Math.max(24,bw-46);
   ctx.fillStyle=warn?'#ff5f6d':'#ffb340';
-  ctx.fillRect(bx+44,by,bw-44,4);
-  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx+44+(bw-44)*state.trace[i]/100,by,(bw-44)*(1-state.trace[i]/100),4);
-  ctx.fillStyle='#37e0ff';ctx.fillText('GOAL',bx,by+12);
-  ctx.fillRect(bx+44,by+8,(bw-44)*((state.npc[i].goal+state.npc[i].prog)/5),4);
+  ctx.fillRect(barX,by+2,barW*state.trace[i]/100,5);
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*state.trace[i]/100,by+2,barW*(1-state.trace[i]/100),5);
+  ctx.fillStyle='#37e0ff';ctx.fillText('GOAL',bx,by+18);
+  ctx.fillRect(barX,by+13,barW*((state.npc[i].goal+state.npc[i].prog)/5),5);
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*((state.npc[i].goal+state.npc[i].prog)/5),by+13,barW*(1-(state.npc[i].goal+state.npc[i].prog)/5),5);
   screenLabel(i,q);drawPhone(i,q,t,false);
   var sq=switchSummary(state,i);
-  chip('☎ '+lineSummaryLabel(sq,q[2]<140),q[0]+10,q[1]+34,lineSummaryColor(sq));
+  chip('☎ '+lineSummaryLabel(sq,q[2]<150),q[0]+6,q[1]+30,lineSummaryColor(sq),false,q[2]-12);
 }
 function frame(ts){
   if(!rootEl)return;
@@ -1631,20 +1642,27 @@ function frame(ts){
       if(ctx.roundRect)ctx.roundRect(hq[0]+3,hq[1]+3,hq[2]-6,hq[3]-6,14);
       else ctx.rect(hq[0]+3,hq[1]+3,hq[2]-6,hq[3]-6);
       ctx.stroke();}
-    var costs=['⚠ DANGER 25','PANEL',
-      prestigeGain(state)>0?'RESTART +'+prestigeGain(state):'RESTART 10',
-      'HELP '+fmt(cheapestGen().c)];
+    /* v388: icon cells are ~38px on Ultra, ~29px SE — full words
+       overlapped neighbours. Short labels fit the cell; full words
+       live in panel + (i) glossary. */
+    var costs=['⚠ 25','PANEL',
+      prestigeGain(state)>0?'+'+prestigeGain(state):'10',
+      fmt(cheapestGen().c)];
     for(var k=0;k<4;k++){var iq=rectPx(ICON_RECT[k]);
-      chip(costs[k],iq[0]+iq[2]-4,iq[1]+iq[3]-24,
-        k===3&&state.data>=cheapestGen().c?'#46ff7a':'rgba(70,255,122,.6)',true);}
-    chip('HACK +DATA',hq[0]+hq[2]-4,hq[1]+hq[3]-24,'#46ff7a',true);
+      ctx.font='bold 10px monospace';
+      var cw2=Math.min(iq[2]-6,ctx.measureText(costs[k]).width+14);
+      chip(costs[k],iq[0]+(iq[2]-cw2)/2,iq[1]+iq[3]-24,
+        k===3&&state.data>=cheapestGen().c?'#46ff7a':'rgba(70,255,122,.6)',false,iq[2]-6);}
+    ctx.font='bold 11px monospace';
+    var hw2=Math.min(hq[2]-8,ctx.measureText('HACK +DATA').width+14);
+    chip('HACK +DATA',hq[0]+(hq[2]-hw2)/2,hq[1]+hq[3]-24,'#46ff7a',false,hq[2]-8);
     if(!panelOpen)chip('TAP A SCREEN · TAP LUNA FOR HELP',
       layout.x+layout.w/2,layout.y+layout.h-26,'#37e0ff',true);
     var cw=chip('DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+state.totalFreed+'/'+WIN_FREED,
-      layout.x+10,layout.y+4,'rgba(70,255,122,.6)');
-    if(r.width>=760)chip('PG our power '+pgEnergy(state)+'% · SYS enemy '+systemStrength(state)+'%',
-      layout.x+16+cw,layout.y+4,'rgba(55,224,255,.65)');
-    chip('TEST',layout.x+layout.w-10,layout.y+4,'#ffb340',true);
+      8,7,'rgba(70,255,122,.6)');
+    if(r.width-(panelOpen?panelW():0)>=620)chip('PG our power '+pgEnergy(state)+'% · SYS enemy '+systemStrength(state)+'%',
+      14+cw,7,'rgba(55,224,255,.65)');
+    chip('TEST',layout.x+layout.w-2,7,'#ffb340',true);
   }
   pops=pops.filter(function(p){p.t+=dt;return p.t<1.6;}).slice(-6);
   pops.forEach(function(p,pi){var q=state.zoom?[0,0,r.width,r.height]:rectPx(MON_RECT[p.m]);

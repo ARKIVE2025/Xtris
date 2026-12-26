@@ -6149,3 +6149,30 @@ assertions + v382 6s auto-answer assertion (older suites
 also fail only on their version pins, as usual). Real frames
 workspace/proactivity/board7-p0/ (SE/Ultra scroll-preserved,
 Ultra reset-armed). Phone pending v387.
+
+## v388 Board 7 UI spacing + stick fix + ship switchboard (Cliff, 26 Dec 2026)
+On Luna v387 0bf4382. D.L. screenshot: UI spacing/size issues,
+then "Push: combine stick local v380 + Board7 UI + corrected
+ship switchboard graphic, push all".
+Board 7: reserved top counters strip + 66px pinned bottom bar,
+console fits between (no chip/monitor overlap); panel narrower
+(min(310px,36vw)), tighter guide/log spacing, bottom padding so
+text is not clipped mid-box; bottom-bar buttons flex-centered,
+NEXT label drops screen suffix (was clipped); chips fit-to-cell
+(icon cells ~38px Ultra/~29px SE: short ⚠25/PANEL/+2/cost labels,
+full words in panel + (i) glossary; line/OPEN/label chips shrink
+to monitor width); DANGER/GOAL bars separated rows with backing,
+phone spot raised clear of bars; Board 7 root z-index 9700 covers
+DEV tab + gear (EXIT in panel); (i) button above bottom bar.
+Corrected switchboard graphic (matched to D.L. ship/Chair images:
+worn black metal, torn padding, braided cables, green lamps)
+replaces v379 art in board7-art pack, query v388.
+Stick stall/stick fix (was local v380): Boards 1/3/illusion,
+4/5/arena, 6 — capture loss never releases, window move/up
+fallback, frame-coalesced painting, capped gesture samples,
+deadzone eases in, touch fallback; speeds/layout/Locks untouched.
+Queries main.css/move-controller/board6/board7/dev-fight v388,
+version js/version.js v388. Tests v388 PASS, v380 stick 33/33,
+v377 PASS. SE/Ultra layout composites (no headless browser here).
+Phone pending v388: stick no stall/stick all boards; Board 7 no
+overlaps/clipping SE+Ultra; switchboard matches ship.

@@ -209,7 +209,7 @@
     'assets/board4-sprites/sprites-data.js?v=226',
     'assets/board4-background/board4-server-floor-bg-data.js?v=226',
     'assets/board4-story/story-images-data.js?v=226',
-    'js/cycle-fight.js?v=226','js/flow-art.js?v=295','js/wire-fu-art.js?v=316','js/dev-fight.js?v=348'];
+    'js/cycle-fight.js?v=226','js/flow-art.js?v=295','js/wire-fu-art.js?v=316','js/dev-fight.js?v=388'];
   var board4Loading=null;
   function loadBoard4(){
     if(window.XtrixDevFight&&window.XtrixFightArt)return Promise.resolve(true);

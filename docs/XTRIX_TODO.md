@@ -5,13 +5,12 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v379 Board 7 simple + freed-energy + ship switchboard:
-  simple words/all terms, PG ENERGY vs XTRIX SYSTEM meters,
-  find/test/repair/keep running phone lines, guide to ringing
-  phone, automation stops after 60s, check + renew by hand,
-  theme-matched POV ship graphic, both phones; also v376
-  update tap + v375 distinct boards/(i)/automation check
-  (work done, removed from unfinished)
+- [ ] v388 phone verdict: movement stick no stall/stick on
+  Boards 1/3/4/5/6; Board 7 UI no overlaps/clipping (DEV/ROOF,
+  DANGER/GOAL, RESTART/HELP, panel, bottom NEXT) SE + Ultra;
+  corrected ship switchboard graphic matches ship/Chair;
+  plus v380-v387 Board 7 onboarding/labels/P0 checks and v379
+  simple/freed-energy/switchboard (work done, removed)
 - [ ] v365 Board 6 animation + exact prop sprites: walk cycle
   animates both Runners constant size, TAP/KICK/GRAB strike
   frames, BLOCK crouch, computer code bars inside monitor
@@ -149,7 +148,7 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   mid-play UPDATE READY applies at title, never mid-game/
   intro; offline cached plays. Do not remove/weaken without
   D.L. demand. Pre-v366 players may need one manual reload
-- [ ] Board 7 TEST / NOT APPROVED (v368-v379): idle Operator
+- [ ] Board 7 TEST / NOT APPROVED (v368-v388): idle Operator
   console, version-4 identical look, developer/admin gate only;
   no guest entry/progression/win grant until D.L. approves;
   syncBoard7 backend deploy pending with v344 redeploy.

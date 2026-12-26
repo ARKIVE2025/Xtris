@@ -595,32 +595,90 @@
         S.message=n?('Next: '+n.action+' at the '+n.label+'.'):
           'Grid is down. PG stays lit.';}
       phoneInfo(false);}
-    /* floating joystick, same behaviour as fight boards */
-    var joyId=null,joyCx=84,joyCy=0;
+    /* floating joystick, same behaviour as fight boards.
+       v380 anti-stall/stick: latest point per frame, capture loss
+       never releases, window tracking + touch fallback, stale-id
+       takeover, deadzone rescaled so movement eases in. */
+    var joyId=null,joyCx=84,joyCy=0,joyPending=null,joyRaf=0,
+      joyLastSeen=0,joyPointerAt=0,joyRect=null;
     function joyPlace(x,y){
-      var r=wrap.getBoundingClientRect();
+      var r=wrap.getBoundingClientRect();joyRect=r;
       joyCx=clamp(x,58,Math.max(58,r.width*0.42-20));
       joyCy=clamp(y,r.height*0.42,r.height-58);
       joyBase.style.left=joyCx+'px';joyBase.style.top=joyCy+'px';joyBase.style.bottom='auto';joyBase.style.transform='translate(-50%,-50%)';}
-    function joySet(e){
-      var dx=e.clientX-joyCx,dy=e.clientY-joyCy;
-      var m=Math.hypot(dx,dy),max=46;
-      if(m>max){dx*=max/m;dy*=max/m;}
-      joyKnob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
-      move.x=dx/max;move.y=dy/max;
-      if(Math.hypot(move.x,move.y)<0.16){move.x=0;move.y=0;}}
-    joyZone.addEventListener('pointerdown',function(e){
-      joyId=e.pointerId;joyPlace(e.clientX,e.clientY);
+    function joyVectorAt(dx,dy){
+      var m=Math.hypot(dx,dy),max=46,dead=max*0.16;
+      var km=Math.min(max,m),kx=m?dx/m*km:0,ky=m?dy/m*km:0;
+      joyKnob.style.transform='translate(calc(-50% + '+kx+'px),calc(-50% + '+ky+'px))';
+      if(!(m>dead)){move.x=0;move.y=0;return;}
+      var mag=Math.min(1,(m-dead)/(max-dead));
+      move.x=dx/m*mag;move.y=dy/m*mag;}
+    function joyFlush(){
+      joyRaf=0;
+      if(joyId===null||!joyPending)return;
+      var r=wrap.getBoundingClientRect();
+      if(joyRect){joyCx+=r.left-joyRect.left;joyCy+=r.top-joyRect.top;
+        joyBase.style.left=joyCx+'px';joyBase.style.top=joyCy+'px';}
+      joyRect=r;
+      var pt=joyPending;joyPending=null;
+      joyVectorAt(pt.x-joyCx,pt.y-joyCy);}
+    function joySchedule(){
+      if(joyRaf)return;
+      joyRaf=root.requestAnimationFrame?root.requestAnimationFrame(joyFlush)
+        :(joyFlush(),0);}
+    function joyDown(e){
+      var now=Date.now();
+      if(joyId!==null&&now-joyLastSeen<1200)return;
+      joyId=e.pointerId;joyLastSeen=now;joyPending=null;
+      joyPlace(e.clientX,e.clientY);
       joyBase.classList.add('active');
-      try{joyZone.setPointerCapture(e.pointerId);}catch(err){}
-      joySet(e);e.preventDefault();});
-    joyZone.addEventListener('pointermove',function(e){
-      if(e.pointerId===joyId)joySet(e);});
+      if(typeof e.pointerId==='number'){joyPointerAt=now;
+        try{joyZone.setPointerCapture(e.pointerId);}catch(err){}}
+      joyVectorAt(e.clientX-joyCx,e.clientY-joyCy);
+      if(e.preventDefault)e.preventDefault();}
+    function joyMove(e){
+      if(e.pointerId!==joyId)return;
+      if(e.preventDefault)e.preventDefault();
+      var pt=e;
+      try{var co=e.getCoalescedEvents&&e.getCoalescedEvents();
+        if(co&&co.length)pt=co[co.length-1];}catch(err){}
+      joyLastSeen=Date.now();
+      joyPending={x:pt.clientX,y:pt.clientY};joySchedule();}
     function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;
-      move.x=0;move.y=0;joyKnob.style.transform='';
+      joyPending=null;move.x=0;move.y=0;joyKnob.style.transform='';
       joyBase.classList.remove('active');}
+    function joyLost(e){if(e.pointerId===joyId){
+      try{joyZone.setPointerCapture(e.pointerId);}catch(err){}}}
+    function joyTouch(e){
+      var ts=e.changedTouches||[];
+      for(var i=0;i<ts.length;i++)
+        if(joyId===null||'t'+ts[i].identifier===joyId)return ts[i];
+      return null;}
+    function joyTDown(e){
+      if(joyId!==null||Date.now()-joyPointerAt<700)return;
+      var t=joyTouch(e);if(!t)return;
+      joyDown({pointerId:'t'+t.identifier,clientX:t.clientX,
+        clientY:t.clientY,preventDefault:function(){e.preventDefault();}});}
+    function joyTMove(e){var t=joyTouch(e);
+      if(!t||joyId!=='t'+t.identifier)return;
+      joyMove({pointerId:joyId,clientX:t.clientX,clientY:t.clientY,
+        preventDefault:function(){e.preventDefault();}});}
+    function joyTUp(e){var t=joyTouch(e);
+      if(!t||joyId!=='t'+t.identifier)return;
+      joyEnd({pointerId:joyId,preventDefault:function(){e.preventDefault();}});}
+    joyZone.addEventListener('pointerdown',joyDown);
+    joyZone.addEventListener('pointermove',joyMove);
     joyZone.addEventListener('pointerup',joyEnd);
     joyZone.addEventListener('pointercancel',joyEnd);
+    joyZone.addEventListener('lostpointercapture',joyLost);
+    joyZone.addEventListener('touchstart',joyTDown,{passive:false});
+    joyZone.addEventListener('touchmove',joyTMove,{passive:false});
+    joyZone.addEventListener('touchend',joyTUp,{passive:false});
+    joyZone.addEventListener('touchcancel',joyTUp,{passive:false});
+    if(root.addEventListener){
+      root.addEventListener('pointermove',joyMove);
+      root.addEventListener('pointerup',joyEnd);
+      root.addEventListener('pointercancel',joyEnd);}
     function setPaused(on){
       paused=!!on;
       pauseMenu.classList.toggle('hidden',!paused);}
@@ -648,6 +706,9 @@
       cancelAnimationFrame(raf);
       root.removeEventListener('keydown',onKey);
       root.removeEventListener('keyup',onKeyUp);
+      root.removeEventListener('pointermove',joyMove);
+      root.removeEventListener('pointerup',joyEnd);
+      root.removeEventListener('pointercancel',joyEnd);
       if(root.XtrixCapabilityHud&&XtrixCapabilityHud.setBoardInfo)
         XtrixCapabilityHud.setBoardInfo(null);
       if(devFab&&!devWasHidden)devFab.classList.remove('hidden');
