@@ -5671,3 +5671,22 @@ existing idle Runner, no blue hack object. Lock #4/#5, no NPCs/
 minimap, words in phone GRID, sequence/doors unchanged.
 Tests v364 62/62. Rendered proofs Ultra + SE checked.
 Phone pending v364.
+
+## v365 Board 6 animation + exact prop sprites (Cliff, 25 Dec 2026)
+D.L.: player has no animation now; exact sprites of the
+interactive props; computer animation not aligned properly.
+Fixes on v364: explicit animState machine over existing Runner
+motion frames (Lock #5) — 6-frame walk cycle both Runners,
+fight strike frames mapped to TAP/KICK/GRAB progress, block
+crouch, idle breathing bob, all frames preloaded, constant
+scale Hgt/228 every pose/frame. Exact prop sprites: measured
+pixel rects of pictured left desk/locker/servers/core/crate/
+right desk/wall terminal/cabinet/SE door redrawn 1:1 from
+D.L.'s image as depth sprites (over Runner only when feet
+behind prop front). Computer screens re-measured on monitor
+glass (v363 polygons sat 5-9% too low); code bars now follow
+each screen quad slant via bilinear quadPoint, zero offset,
+re-animated on occluding prop sprites. Doors/UI/phone GRID/
+sequence/Locks #4/#5 preserved. Tests v365 269/269, v364
+61/62 (version pin superseded). Rendered proofs Ultra/SE +
+animation strip checked. Phone pending v365.

@@ -5158,3 +5158,12 @@ existing idle Runner, no blue hack object. Lock #4/#5, no NPCs/
 minimap, words in phone GRID, sequence/doors unchanged.
 Tests v364 62/62. Rendered proofs Ultra + SE checked.
 Phone pending v364.
+
+## v365 Board 6 animation + exact prop sprites (Cliff, 25 Dec 2026)
+Luna: D.L. flagged no player animation, exact interactive
+prop sprites needed, computer animation misaligned. v365 on
+v364: animState walk 6-frame/fight strike/block/idle over
+existing Runners, preloaded, constant scale; PROP_SPRITES
+measured rects from D.L. image redrawn 1:1 as depth sprites;
+SCREENS re-measured on monitor glass, quad-following code
+bars. Please confirm + phone-check animation/screen alignment.

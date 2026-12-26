@@ -1,4 +1,4 @@
-/* BOARD 6 — CUT THE GRID (v364 video fixes, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v365 animation + exact prop sprites, D.L. Dec 25 2026).
    Built from D.L.'s generated image: the room art IS his image
    (board6-art.js, baked Runners removed), filling the whole
    screen identical to the picture — same desks, locker, servers,
@@ -68,33 +68,52 @@
   /* Walkable floor polygon in image units (the pictured floor). */
   var FLOOR=[[0.45,4.95],[3.55,2.95],[7.9,2.6],[10.55,2.25],
     [14.85,4.2],[15.45,5.0],[13.05,8.75],[5.2,8.95],[0.45,6.7]];
-  /* Foreground slices (normalized image rects) redrawn over the
-     Runner when his feet are behind them — depth behind desks. */
-  var OCCLUDERS=[
-    {x:0.035,y:0.235,w:0.20,h:0.30,front:0.50},
-    {x:0.21,y:0.03,w:0.29,h:0.305,front:0.34},
-    {x:0.515,y:0.165,w:0.10,h:0.15,front:0.32},
-    {x:0.68,y:0.20,w:0.185,h:0.285,front:0.49},
-    {x:0.86,y:0.305,w:0.045,h:0.17,front:0.48},
-    {x:0.175,y:0.635,w:0.15,h:0.22,front:0.86},
-    {x:0.78,y:0.575,w:0.22,h:0.425,front:1.0}];  /* south-east door frame */
-  /* Live computer screens, normalized polygons on D.L.'s image.
-     step = station that takes that group offline; step 0 stays
-     lit (PG route). Overlays only — the picture is untouched. */
+  /* Exact interactive-prop sprites: pixel rects measured on
+     D.L.'s 1440x803 image (normalized). The sprite IS that slice
+     of the pictured prop, redrawn at the identical rect, so
+     desks/locker/servers/core/crate/wall terminal/cabinet align
+     1:1 with the room art — no offset, no substitute art.
+     front = normalized y of the prop's front floor edge; the
+     sprite redraws over the Runner only when his feet are
+     behind that edge (real depth), screens re-animated on top. */
+  var PROP_SPRITES=[
+    {id:'leftDesk',station:'leftDesk',x:0.038,y:0.185,w:0.205,h:0.345,front:0.50},
+    {id:'locker',station:'locker',x:0.228,y:0.045,w:0.082,h:0.265,front:0.315},
+    {id:'serversL',x:0.315,y:0.030,w:0.105,h:0.250,front:0.29},
+    {id:'core',station:'crate',x:0.410,y:0.000,w:0.128,h:0.295,front:0.30},
+    {id:'serversR',x:0.532,y:0.025,w:0.082,h:0.225,front:0.26},
+    {id:'crate',station:'crate',x:0.532,y:0.155,w:0.100,h:0.150,front:0.305},
+    {id:'rightDesk',station:'rightDesk',x:0.700,y:0.155,w:0.175,h:0.335,front:0.475},
+    {id:'wallTerm',station:'wallTerm',x:0.862,y:0.285,w:0.045,h:0.245,front:0.525},
+    {id:'cabinet',x:0.185,y:0.610,w:0.145,h:0.235,front:0.845},
+    {id:'seDoor',x:0.775,y:0.560,w:0.225,h:0.440,front:1.0}];
+  var OCCLUDERS=PROP_SPRITES;
+  /* Live computer screens: polygons measured on the pictured
+     monitor glass (v365 — v363 polygons sat ~5-9% too low, the
+     offset D.L. flagged). step = station taking that group
+     offline; step 0 stays lit (PG route). */
   var SCREENS=[
-    {id:'left1',step:1,pts:[[0.066,0.318],[0.097,0.300],[0.097,0.405],[0.066,0.425]]},
-    {id:'left2',step:1,pts:[[0.102,0.292],[0.150,0.262],[0.150,0.368],[0.102,0.398]]},
-    {id:'left3',step:1,pts:[[0.156,0.258],[0.200,0.232],[0.200,0.330],[0.156,0.358]]},
-    {id:'locker',step:2,pts:[[0.268,0.128],[0.282,0.124],[0.282,0.158],[0.268,0.162]]},
-    {id:'server1',step:2,pts:[[0.335,0.118],[0.368,0.108],[0.368,0.302],[0.335,0.312]]},
-    {id:'server2',step:2,pts:[[0.372,0.105],[0.405,0.098],[0.405,0.290],[0.372,0.298]]},
-    {id:'core',step:3,pts:[[0.438,0.075],[0.478,0.065],[0.478,0.255],[0.438,0.265]]},
-    {id:'server3',step:3,pts:[[0.515,0.105],[0.548,0.098],[0.548,0.282],[0.515,0.290]]},
-    {id:'right1',step:0,pts:[[0.758,0.252],[0.800,0.232],[0.800,0.330],[0.758,0.352]]},
-    {id:'right2',step:0,pts:[[0.806,0.268],[0.852,0.250],[0.852,0.352],[0.806,0.370]]},
-    {id:'right3',step:0,pts:[[0.857,0.292],[0.886,0.280],[0.886,0.368],[0.857,0.380]]},
-    {id:'wallTerm',step:5,pts:[[0.892,0.408],[0.914,0.398],[0.914,0.478],[0.892,0.488]]},
-    {id:'cabinet',step:5,pts:[[0.288,0.682],[0.312,0.672],[0.312,0.760],[0.288,0.770]]}];
+    {id:'left1',step:1,prop:'leftDesk',pts:[[0.062,0.297],[0.099,0.272],[0.099,0.357],[0.062,0.382]]},
+    {id:'left2',step:1,prop:'leftDesk',pts:[[0.102,0.260],[0.150,0.235],[0.150,0.315],[0.102,0.340]]},
+    {id:'left3',step:1,prop:'leftDesk',pts:[[0.152,0.227],[0.197,0.202],[0.197,0.278],[0.152,0.303]]},
+    {id:'locker',step:2,prop:'locker',pts:[[0.272,0.105],[0.288,0.100],[0.288,0.140],[0.272,0.145]]},
+    {id:'server1',step:2,prop:'serversL',pts:[[0.345,0.095],[0.375,0.088],[0.375,0.245],[0.345,0.252]]},
+    {id:'server2',step:2,prop:'serversL',pts:[[0.380,0.088],[0.408,0.082],[0.408,0.235],[0.380,0.242]]},
+    {id:'core',step:3,prop:'core',pts:[[0.445,0.045],[0.488,0.038],[0.488,0.185],[0.445,0.192]]},
+    {id:'server3',step:3,prop:'serversR',pts:[[0.545,0.075],[0.575,0.068],[0.575,0.205],[0.545,0.212]]},
+    {id:'right1',step:0,prop:'rightDesk',pts:[[0.734,0.173],[0.779,0.193],[0.779,0.263],[0.734,0.243]]},
+    {id:'right2',step:0,prop:'rightDesk',pts:[[0.780,0.193],[0.820,0.213],[0.820,0.290],[0.780,0.270]]},
+    {id:'right3',step:0,prop:'rightDesk',pts:[[0.819,0.223],[0.849,0.238],[0.849,0.314],[0.819,0.298]]},
+    {id:'wallTerm',step:5,prop:'wallTerm',pts:[[0.870,0.310],[0.897,0.298],[0.897,0.357],[0.870,0.369]]},
+    {id:'cabinet',step:5,prop:'cabinet',pts:[[0.292,0.665],[0.314,0.657],[0.314,0.730],[0.292,0.738]]}];
+  /* Bilinear point inside a screen quad (u across, v down) so
+     code bars follow the monitor slant exactly. */
+  function quadPoint(pts,u,v){
+    var top={x:pts[0].x+(pts[1].x-pts[0].x)*u,
+             y:pts[0].y+(pts[1].y-pts[0].y)*u};
+    var bot={x:pts[3].x+(pts[2].x-pts[3].x)*u,
+             y:pts[3].y+(pts[2].y-pts[3].y)*u};
+    return {x:top.x+(bot.x-top.x)*v,y:top.y+(bot.y-top.y)*v};}
   function screenBrightness(screen,S){
     if(!screen||screen.step===0)return 1;
     if(S&&S.step>=screen.step)return 0.06;
@@ -184,6 +203,28 @@
     var t=cameraTarget(W,H,player,camera);
     if(!camera)return t;camera.x=t.x;camera.y=t.y;return camera;}
   function poseScale(Hgt,pose){return Hgt/228;}
+  /* Player animation (v365, D.L.: "player has no animation
+     now"): explicit state machine over the EXISTING Runner
+     motion frames (Lock #5). Walk = 6-frame cycle advanced by
+     stride phase; fight = run-cycle strike frames mapped to
+     attack progress; block = crouch; idle = idle pose with a
+     1px breathing bob (scale NEVER changes — constant size). */
+  function animState(S){
+    var p=S.player;
+    if(p.attackT>0.02){
+      var dur=p.attackKind==='kick'||p.attackKind==='finisher'||
+        p.attackKind==='counterKick'?0.4:
+        p.attackKind==='grab'||p.attackKind==='takedown'||
+        p.attackKind==='grabCounter'?0.42:0.3;
+      var prog=1-Math.max(0,Math.min(1,p.attackT/dur));
+      return {kind:'fight',index:Math.min(7,Math.floor(prog*8)),
+        prog:prog};}
+    if(p.blocking)return {kind:'block',index:0,prog:0};
+    if(p.useT>0)return {kind:'use',index:0,prog:0};
+    if(p.moving)return {kind:'walk',
+      index:Math.floor(((p.walk||0)%(Math.PI*2))/(Math.PI*2)*6)%6,
+      prog:((p.walk||0)%(Math.PI*2))/(Math.PI*2)};
+    return {kind:'idle',index:0,prog:0};}
   function playerHeight(drawH){return drawH*0.245;}
   function toScreen(lay,gx,gy){
     return {x:lay.ox+gx*lay.scale,y:lay.oy+gy*lay.scale};}
@@ -338,7 +379,7 @@
     screenToGrid:screenToGrid,gridToScreen:gridToScreen,collide:collide,
     nearestStation:nearestStation,nearestDoor:nearestDoor,
     nearestInteract:nearestInteract,SCREENS:SCREENS,
-    screenBrightness:screenBrightness,CAMERA_ZOOM:CAMERA_ZOOM,
+    screenBrightness:screenBrightness,PROP_SPRITES:PROP_SPRITES,quadPoint:quadPoint,animState:animState,CAMERA_ZOOM:CAMERA_ZOOM,
     cameraTarget:cameraTarget,stepCamera:stepCamera,poseScale:poseScale,playerHeight:playerHeight,
     nextStation:nextStation,objective:objective,layout:layout,
     toScreen:toScreen,useStation:useStation,
@@ -599,7 +640,7 @@
         var trial={x:nx,y:p.y};collide(trial,0.3);p.x=trial.x;
         trial={x:p.x,y:ny};collide(trial,0.3);p.y=trial.y;
         aimDir(S,{x:g.x/m,y:g.y/m});
-        p.walk=(p.walk||0)+dt*9;p.moving=true;}
+        p.walk=(p.walk||0)+dt*11;p.moving=true;}
       stepFoes(S,dt);
       camera=stepCamera(camera,wrap.clientWidth,wrap.clientHeight,S.player,dt,reducedMotion);
       var near=nearestInteract(p);
@@ -613,16 +654,31 @@
     function img(src){if(!src)return null;
       if(imgCache[src])return imgCache[src];
       var i=new Image();i.src=src;imgCache[src]=i;return i;}
+    /* Preload every existing-Runner frame once so the walk/
+       fight cycle never stalls on decode (v365). */
+    (function preload(){
+      var sets=[];
+      if(root.XtrixMotion&&XtrixMotion.data&&XtrixMotion.data[runnerId])
+        sets.push(XtrixMotion.data[runnerId].walk,
+                  XtrixMotion.data[runnerId].run);
+      if(root.XtrixRunnerSprites&&XtrixRunnerSprites[runnerId])
+        sets.push(Object.keys(XtrixRunnerSprites[runnerId]).map(
+          function(k){return XtrixRunnerSprites[runnerId][k];}));
+      sets.forEach(function(set){(set||[]).forEach(function(f){
+        if(f&&f.src)img(f.src);});});})();
     function runnerPose(){
-      var p=S.player,id=S.runner;
+      var id=S.runner,anim=animState(S);
       var sprites=root.XtrixRunnerSprites&&XtrixRunnerSprites[id];
-      if(p.useT>0&&sprites&&sprites.idle)return sprites.idle;
-      if(p.attackT>0.1&&sprites&&sprites.run)return sprites.run;
-      if(p.blocking&&sprites&&sprites.crouch)return sprites.crouch;
-      if(p.moving&&root.XtrixMotion&&XtrixMotion.frame){
-        var f=XtrixMotion.frame(id,'walk',p.walk||0);
-        if(f)return f;}
-      if(p.moving&&sprites&&sprites.walk)return sprites.walk;
+      var motion=root.XtrixMotion&&XtrixMotion.data&&
+        XtrixMotion.data[id];
+      if(anim.kind==='fight'&&motion&&motion.run)
+        return motion.run[anim.index%motion.run.length];
+      if(anim.kind==='walk'&&motion&&motion.walk)
+        return motion.walk[anim.index%motion.walk.length];
+      if(anim.kind==='block'&&sprites&&sprites.crouch)
+        return sprites.crouch;
+      if(anim.kind==='use'&&sprites&&sprites.idle)
+        return sprites.idle;
       return sprites?sprites.idle:null;}
     function draw(){
       var W=wrap.clientWidth,H=wrap.clientHeight;
@@ -664,22 +720,25 @@
           c.beginPath();c.ellipse(q.x,q.y,rw*pu,rh*pu,0,0,Math.PI*2);
           c.strokeStyle='rgba(255,179,64,.4)';c.stroke();}});
       drawPlayer(c,lay,P);
-      /* depth: pictured props in front of the Runner redraw over
-         him from the same image — identical look, real occlusion */
+      /* depth: exact prop sprites redraw over the Runner when
+         his feet are behind the prop front edge; that prop's
+         computer animation re-runs on its glass (v365) */
       if(artReady){
         var px=S.player.x/ROOM.w,py=S.player.y/ROOM.h;
-        OCCLUDERS.forEach(function(o){
+        PROP_SPRITES.forEach(function(o){
           if(py<(o.front||o.y+o.h)-0.03&&px>o.x-0.02&&px<o.x+o.w+0.02){
             c.drawImage(art,
               o.x*art.naturalWidth,o.y*art.naturalHeight,
               o.w*art.naturalWidth,o.h*art.naturalHeight,
               lay.ox+o.x*lay.drawW,lay.oy+o.y*lay.drawH,
-              o.w*lay.drawW,o.h*lay.drawH);}});}
+              o.w*lay.drawW,o.h*lay.drawH);
+            drawScreens(c,lay,o.id);}});}
       if(S.power<100){ /* keep dimming consistent over slices */
         c.fillStyle='rgba(0,2,1,'+((100-S.power)/100*0.18)+')';
         c.fillRect(0,0,W,H);}}
-    function drawScreens(c,lay){
+    function drawScreens(c,lay,onlyProp){
       SCREENS.forEach(function(sc,idx){
+        if(onlyProp&&sc.prop!==onlyProp)return;
         var bright=screenBrightness(sc,S);
         var pts=sc.pts.map(function(pt){return {
           x:lay.ox+pt[0]*lay.drawW,y:lay.oy+pt[1]*lay.drawH};});
@@ -702,16 +761,20 @@
           c.fillStyle='rgba(45,255,130,'+(0.09*a)+')';
           c.fillRect(minX,minY,w,h);
           c.shadowBlur=0;
-          /* scrolling code/data bars, deterministic per screen */
+          /* scrolling code bars INSIDE the monitor quad —
+             rows follow the glass slant, zero offset (v365) */
           var rows=Math.max(3,Math.floor(h/7));
-          var off=reducedMotion?0:(S.time*(10+idx*2))%7;
-          for(var r=-1;r<rows;r++){
-            var y=minY+r*7+off;
-            var seed=Math.sin((idx+1)*37.7+r*12.9)*43758.5;
+          var off=reducedMotion?0:((S.time*(0.25+idx*0.04))%1);
+          c.lineCap='round';
+          for(var r=0;r<rows;r++){
+            var v=((r+off)/rows)%1;
+            var seed=Math.sin((idx+1)*37.7+Math.floor(r+off)*12.9)*43758.5;
             var frac=seed-Math.floor(seed);
-            c.fillStyle='rgba(170,255,205,'+(0.42*a)+')';
-            c.fillRect(minX+2+frac*w*0.25,y,
-              Math.max(3,w*(0.25+frac*0.55)),2);}
+            var u0=0.08+frac*0.2,u1=Math.min(0.92,u0+0.3+frac*0.45);
+            var a1=quadPoint(pts,u0,v),a2=quadPoint(pts,u1,v);
+            c.beginPath();c.moveTo(a1.x,a1.y);c.lineTo(a2.x,a2.y);
+            c.strokeStyle='rgba(170,255,205,'+(0.42*a)+')';
+            c.lineWidth=2;c.stroke();}
           /* blinking status light */
           var blink=reducedMotion||Math.sin(S.time*3.4+idx*1.9)>-0.2;
           if(blink){c.beginPath();
@@ -737,7 +800,8 @@
           c.save();
           if(p.flash>0)c.globalAlpha=0.65;
           if(screenFace<0){c.translate(q.x,0);c.scale(-1,1);c.translate(-q.x,0);}
-          c.drawImage(im,q.x-(pose.ax||60)*scale,q.y-(pose.ay||228)*scale,w,h);
+          var bob=animState(S).kind==='idle'&&!reducedMotion?Math.sin(S.time*2.2)*1:0;
+          c.drawImage(im,q.x-(pose.ax||60)*scale,q.y+bob-(pose.ay||228)*scale,w,h);
           c.restore();drawn=true;}}
       if(!drawn){
         c.fillStyle=S.runner==='runnerF'?'#14262b':'#181d1a';

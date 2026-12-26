@@ -5,11 +5,12 @@ Locks #1/#2/#3/#4/#5 cannot change unless D.L. specifically demands that item.
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v364 Board 6 video fixes: whole image + all 3 doors
-  visible SE/Ultra, phone tab only (no peek cover), BLOCK/
-  diamond clear, MOVE visible, rings/collision at props,
-  constant player size/feet all poses, no blue hack object,
-  both Runners (work done, removed from unfinished)
+- [ ] v365 Board 6 animation + exact prop sprites: walk cycle
+  animates both Runners constant size, TAP/KICK/GRAB strike
+  frames, BLOCK crouch, computer code bars inside monitor
+  glass no offset, prop depth at desks/locker/core/crate/
+  wall terminal, doors/UI/phone preserved (work done,
+  removed from unfinished)
 
 - [ ] v354 Board 3 jack-in straight to gameplay (no floor
   select, current floor) + Operator runner report serious/
