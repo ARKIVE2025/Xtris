@@ -36,6 +36,12 @@ v344 redeploy, separately, never bare:
 `firebase deploy --only functions:xtrixFreed --project modals-270fa`
 (and xtrixOperator separately for v344). Until deployed, Board 7
 test play is local-save only and sync calls fail silently.
+v389: the client no longer calls syncBoard7 every 2s — it tries
+only on board open/close and major events (prestige, new
+monitor), with exponential backoff after failures, always
+silent. Local save on the device is the real Board 7 save; the
+payload is aggregate-only, so cloud restore cannot rebuild a
+session even after deploy.
 
 ## Phone TEXT
 

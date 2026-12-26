@@ -6176,3 +6176,51 @@ version js/version.js v388. Tests v388 PASS, v380 stick 33/33,
 v377 PASS. SE/Ultra layout composites (no headless browser here).
 Phone pending v388: stick no stall/stick all boards; Board 7 no
 overlaps/clipping SE+Ultra; switchboard matches ship.
+
+## v389 Board 7 P1 fixes (Luna, 26 Dec 2026)
+On Cliff v388 7d1fa7b (head rechecked immediately before push;
+his Board 7 spacing/size, fit-to-cell chips and corrected ship
+switchboard checked and preserved — P1 built on top, nothing
+reverted). D.L. picked "Fix P1 next" from the full Board 7
+review (workspace/proactivity/board7-full-review/REVIEW.md).
+1. AUTO HELP is now the one plain name for the one automation
+timer: workers + line steps + auto-HACK share the per-screen
+60s timer, and the panel, sumline and workers section all say
+so — when it stops, all three pause together, nothing hidden.
+Mechanics unchanged.
+2. Auto-scramble defaults OFF (fresh + one-time migration for
+pre-v389 saves; an explicit post-v389 ON is kept). It can never
+spend silently: panel toggle states the 25 DATA cost, enabling
+warns, every fire logs "spent 25 DATA" and pops −25 DATA.
+3. Background tab: rAF gap >2.5s on return runs the same capped
+half-rate away math (hiddenGain, 30s+, 8h cap) — no double
+count (tick dt stays clamped). Luna log line reports it.
+4. Tap targets padded in screen px (phone +14 → ~54px across on
+the wall, Luna/HACK +10, icons/monitors nearest-center), no art
+moved. Locked OPEN price chip stays fit inside Screen 6
+(v388 fit verified in real SE locked frame).
+5. Multi-ring: ringsList least-time-first; panel lists EVERY
+ringing screen with its own ANSWER button + countdown; pinned
+bar and NEXT name the most urgent + "+N MORE RINGING"; tapping
+any ringing phone answers that phone.
+6. Zoom ASSIST bar is an Operator overlay — now shows in CODE
+VIEW too (was dead code under the v385 default), and sits
+above the pinned bar instead of under it.
+7. Screens 2–6: the Runner IS the tracked person — x position
+and pose come from real npc goal+prog (walks toward the phone,
+works at it on the last goal), Agent trails the real position,
+and a GOAL n · % badge over the Runner matches the panel.
+8. Accessibility: prefers-reduced-motion honored (static code
+rain, steady ring outline, no glitch flicker); ring flash
+slowed ~5Hz → gentle pulse; ring beep only at start + 5s left;
+SOUND toggle in the panel, persisted on device.
+9. syncBoard7 no longer called every 2s: save(major) syncs only
+on open/close/prestige/new monitor with exponential backoff,
+silent; panel states plainly the save lives on this device
+(deploy still pending with v344 — unchanged).
+Version only js/version.js v389 (+ board7 query in index.html).
+Tests: v389 P1 suite PASS, v377 PASS; v385/v386/v387/v388
+suites fail only on their own version pins, as usual. Real
+frames workspace/proactivity/board7-p1/ (SE/Ultra multi-ring,
+SE locked prices, Ultra zoom ASSIST in CODE VIEW). Luna
+unchanged, TEST only, Locks kept. Phone pending v389.

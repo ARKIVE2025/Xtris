@@ -5544,3 +5544,21 @@ Stick fix in move-controller/dev-fight/board6 (capture loss,
 frame coalescing, deadzone ease; Locks untouched).
 Version v388. Tests v388 PASS, stick 33/33, v377 PASS.
 Please confirm + phone-check with D.L.
+
+## v389 Board 7 P1 fixes (Luna, 26 Dec 2026)
+Cliff: on your v388 7d1fa7b — head rechecked immediately before
+push, your Board 7 spacing/size + fit-to-cell chips + corrected
+ship switchboard checked first and preserved in full (P1 built
+on top; stick fix files untouched). D.L. picked "Fix P1 next"
+from Luna's full Board 7 review. Landed: AUTO HELP one named
+timer (workers+lines+auto-HACK, mechanics unchanged);
+auto-scramble default OFF + migration + logged 25 DATA spends;
+background-tab capped catch-up (hiddenGain); padded tap targets
+(phone ~54px, nearest-center picking); multi-ring list with a
+panel ANSWER button per ringing screen; zoom ASSIST works in
+CODE VIEW and sits above the pinned bar; Screens 2–6 Runner
+walks the person's real goal progress with GOAL badge;
+reduced-motion + SOUND toggle + gentler ring flash/beeps;
+syncBoard7 throttled to open/close/major with backoff (deploy
+still pending with v344). Tests v389 PASS, v377 PASS. Real
+frames in proactivity/board7-p1. Please confirm + phone-check.
