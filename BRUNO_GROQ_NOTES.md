@@ -5498,3 +5498,15 @@ Rain lighter/sparser, chip/bar backing stronger, people/
 labels/phone/DANGER-GOAL readable. Luna unchanged, TEST
 only, Locks kept. Tests v385 PASS, real SE/Ultra frames.
 Please confirm + phone-check.
+
+## v386 Board 7 line labels GOOD/WEAK/BROKEN (Luna, 26 Dec 2026)
+Cliff: on v385 e8a9c99, D.L. picked Label lines WEAK / BROKEN
+clearly (novice could not tell weak from bare %). Lines now read
+GOOD · RUNNING 60%+ / WEAK 30-59% amber repair-soon / BROKEN
+under 30% red cannot-ring, with % health, in header chips
+(2/3 lines · 1 WEAK; SE compact), zoom, colored panel rows,
+goal box, NEXT (REPAIR WEAK/BROKEN LINE), guide/howto/glossary/
+logs. Existing thresholds, no mechanic change, CODE VIEW on
+default kept, Luna unchanged, TEST only, Locks kept. Tests
+v386 + v377 PASS, real SE/Ultra seeded frames. Please confirm
++ phone-check.

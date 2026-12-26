@@ -176,7 +176,34 @@ function automationTick(s,dt,ev){
 var LINES_PER_SCREEN=3,AUTO_RUN_S=60,REPAIR_COST=5;
 var RING_S=12,RING_FIRST_S=20,RING_AUTO_S=6,RING_BASE=15,RING_BONUS=25;
 var LINE_HEALTH=[85,48,16]; /* one good, one weak, one broken */
-function lineStateFor(health){return health>=60?'running':health>=30?'weak':'broken';}
+var LINE_GOOD_MIN=60,LINE_WEAK_MIN=30; /* v386 plain line words */
+function lineStateFor(health){return health>=LINE_GOOD_MIN?'running':
+  health>=LINE_WEAK_MIN?'weak':'broken';}
+/* One plain label per line, used in panel, logs and help so a
+   novice never has to guess from a bare %. GOOD/RUNNING can ring;
+   WEAK still wears and will break if ignored; BROKEN cannot ring. */
+function lineLabel(L){var pct=Math.round(L.health)+'%';
+  if(L.state==='unknown')return 'NOT FOUND — tap NEXT to find it';
+  if(L.state==='found')return 'FOUND — NOT TESTED yet · tap NEXT to test it';
+  if(L.state==='running')return 'GOOD · RUNNING · '+pct+' · can ring the phone';
+  if(L.state==='weak')return 'WEAK · '+pct+' · repair soon — ignored, it breaks';
+  return 'BROKEN · '+pct+' · cannot ring — repair it';}
+function lineColor(state){return state==='running'?'#46ff7a':
+  state==='weak'?'#ffb340':state==='broken'?'#ff5f6d':'#37e0ff';}
+/* Short header summary readable without opening the panel, e.g.
+   "2/3 lines · 1 WEAK", "0/3 lines · BROKEN", "3/3 lines · GOOD". */
+function lineSummaryLabel(sq,compact){
+  if(compact)return sq.running+'/'+LINES_PER_SCREEN+' '+
+    (sq.weak&&sq.broken?'WEAK+BROKEN':sq.broken?'BROKEN':sq.weak?'WEAK':
+     (sq.unknown||sq.found)?'NOT TESTED':'GOOD');
+  var t=sq.running+'/'+LINES_PER_SCREEN+' lines';
+  if(sq.weak&&sq.broken)return t+' · WEAK+BROKEN';
+  if(sq.broken)return t+' · '+(sq.broken>1?sq.broken+' BROKEN':'BROKEN');
+  if(sq.weak)return t+' · '+sq.weak+' WEAK';
+  if(sq.unknown||sq.found)return t+' · NOT TESTED';
+  return t+' · GOOD';}
+function lineSummaryColor(sq){return sq.broken?'#ff5f6d':
+  sq.weak?'#ffb340':(sq.unknown||sq.found)?'#37e0ff':'#46ff7a';}
 function freshLine(i,j){return{health:LINE_HEALTH[(j+i)%3],state:'unknown'};}
 function freshSwitchScreen(i){var lines=[];for(var j=0;j<LINES_PER_SCREEN;j++)lines.push(freshLine(i,j));
   return{lines:lines,autoOn:true,autoLeft:AUTO_RUN_S,autoT:0,checks:0,
@@ -294,26 +321,25 @@ function switchAction(s,i,action,ev){
     if(ti<0)return done(false,{reason:'No untested line. Find a line first.'});
     var L=w.lines[ti];L.state=lineStateFor(L.health);w.tested++;
     var tr=earn(s,L.state==='running'?3:1);
-    log(s,name+': line '+(ti+1)+' tested — '+L.state.toUpperCase()+
-      ' ('+Math.round(L.health)+'%).'+(L.state==='running'?' It can ring the phone.':' Repair it.'));
+    log(s,name+': line '+(ti+1)+' tested — '+lineLabel(L)+'.');
     return done(true,{line:ti,reward:tr,state:L.state});}
   if(action==='repair'){
     var ri=w.lines.findIndex(function(L){return L.state==='broken'||L.state==='weak';});
-    if(ri<0)return done(false,{reason:'No weak or broken line to repair.'});
+    if(ri<0)return done(false,{reason:'No WEAK or BROKEN line to repair. Lines are GOOD.'});
     if(s.data<REPAIR_COST)return done(false,{reason:'Repair costs '+REPAIR_COST+' DATA. Tap HACK to earn DATA.'});
     s.data-=REPAIR_COST;w.lines[ri].health=100;w.lines[ri].state='running';w.repairs++;
-    log(s,name+': line '+(ri+1)+' repaired — RUNNING. Keep it up.');
+    log(s,name+': line '+(ri+1)+' repaired — GOOD · RUNNING · 100%. It can ring the phone.');
     return done(true,{line:ri,reward:0});}
   if(action==='guide'){
     if(w.ring.left>0)return answerRing(s,i,false,ev);
     var gi=w.lines.findIndex(function(L){return L.state==='running';});
-    if(gi<0)return done(false,{reason:'No running line. Find, test, repair a line first — only a running line can ring the phone.'});
+    if(gi<0)return done(false,{reason:'No GOOD line. WEAK/BROKEN lines cannot ring the phone — tap NEXT to repair one first.'});
     var gr=earn(s,15);w.extracts++;
     w.lines[gi].health=Math.max(0,w.lines[gi].health-25);
     w.lines[gi].state=lineStateFor(w.lines[gi].health);
     s.trace[i]=Math.min(100,s.trace[i]+3);
     advanceNpc(s,i,0.34,ev);
-    log(s,name+': guided to the ringing phone — extracted. +'+gr+' DATA. Line '+(gi+1)+' now '+Math.round(w.lines[gi].health)+'%.');
+    log(s,name+': guided to the ringing phone — extracted. +'+gr+' DATA. Line '+(gi+1)+' now '+lineLabel(w.lines[gi])+'.');
     return done(true,{line:gi,reward:gr});}
   if(action==='renew'){
     /* manual check: look at every found line, then renew automation */
@@ -347,7 +373,7 @@ function switchTick(s,dt,ev){
         var before=L.state;L.health=Math.max(0,L.health-decay);
         L.state=lineStateFor(L.health);
         if(L.state!==before){log(s,MONITORS[i].name+': line '+(li+1)+' is now '+
-          L.state.toUpperCase()+' — '+(L.state==='weak'?'repair it soon.':'it cannot ring. Repair it.'));
+          lineLabel(L)+'. Tap NEXT to repair.');
           if(ev)ev.push({type:'line',monitor:i,action:L.state,line:li,amount:0});}}});
     if(!w.autoOn)continue;
     w.autoLeft-=dt;
@@ -547,6 +573,8 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   workerPool:workerPool,workersUsed:workersUsed,queueCap:queueCap,genTask:genTask,
   pgEnergy:pgEnergy,systemStrength:systemStrength,energyFx:energyFx,
   ensureSwitch:ensureSwitch,switchSummary:switchSummary,switchAction:switchAction,
+  lineStateFor:lineStateFor,lineLabel:lineLabel,lineSummaryLabel:lineSummaryLabel,
+  LINE_GOOD_MIN:LINE_GOOD_MIN,LINE_WEAK_MIN:LINE_WEAK_MIN,
   autoSwitchStep:autoSwitchStep,switchTick:switchTick,freshSwitch:freshSwitch,
   LINES_PER_SCREEN:LINES_PER_SCREEN,AUTO_RUN_S:AUTO_RUN_S,REPAIR_COST:REPAIR_COST,
   RING_S:RING_S,RING_AUTO_S:RING_AUTO_S,RING_BASE:RING_BASE,RING_BONUS:RING_BONUS,
@@ -684,9 +712,9 @@ function build(){
   card.appendChild(el('div',null,'You work the physical switchboard on the ship. You watch people on 6 screens. Help them get free.'));
   card.appendChild(el('div','b7-report','DATA = points you earn helping people. Spend DATA to open screens and buy help.'));
   var ol=el('ol');
-  ['FIND a phone line on a screen. TEST it. REPAIR it if weak or broken.',
-   'Only a RUNNING line can ring the phone. GUIDE the person to the ringing phone to extract them. That earns DATA.',
-   'Lines wear down. Keep them running, or they go weak and break.',
+  ['FIND a phone line on a screen. TEST it. Each line reads plain: GOOD, WEAK, or BROKEN, with its % health.',
+   'Only a GOOD · RUNNING line (60%+) can ring the phone. GUIDE the person to the ringing phone to extract them. That earns DATA.',
+   'Lines wear down: GOOD → WEAK (30-59%, repair soon) → BROKEN (under 30%, cannot ring). Ignored, a WEAK line breaks. Tap NEXT to repair.',
    'Automation helps for 60 seconds, then it STOPS. CHECK the lines and RENEW it by hand.',
    'Tap Luna (top right) for the switchboard, help, and goals. Tap (i) any time a word is not clear.']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
@@ -716,9 +744,10 @@ function build(){
    ['Automation','Workers helping for 60 seconds only. Then it stops. You must check the lines and renew it by hand.'],
    ['Switchboard','The physical phone board on the ship. You plug in cords by hand. It is not digital and not in the PG world.'],
    ['Phone line','A line to one screen. Find it, test it, repair it, keep it running.'],
-   ['Find / Test / Repair','Find = locate a line. Test = check if it works. Repair = fix a weak or broken line for 5 DATA.'],
-   ['Running line','A good line (60% or more). Only a running line can ring the phone.'],
-   ['Weak / Broken','Weak = under 60%, broken = under 30%. Neither can ring the phone. Repair them.'],
+   ['Find / Test / Repair','Find = locate a line. Test = check GOOD / WEAK / BROKEN. Repair = fix a WEAK or BROKEN line for 5 DATA.'],
+   ['GOOD line','GOOD · RUNNING, 60% health or more. Only a GOOD line can ring the phone.'],
+   ['WEAK line','WEAK, 30-59% health. Repair soon — ignored, it keeps wearing and breaks. Tap NEXT to repair.'],
+   ['BROKEN line','BROKEN, under 30% health. It cannot ring the phone. Tap NEXT to repair it for 5 DATA.'],
    ['Ringing phone','Guide the person to it to extract them. That earns DATA and moves their goal.'],
    ['Check + Renew','Look at the lines yourself, then restart automation for 60 more seconds.'],
    ['Worker','A helper you assign to a screen. More workers = faster help.'],
@@ -824,11 +853,15 @@ function doHack(){hackFlash=1;var a=manualHack(state);
   pops.push({m:state.focus,text:'+'+a+' DATA',t:0,color:'#46ff7a',big:true});
   panelMsg='HACK worked: +'+a+' DATA. You now have '+fmt(state.data)+' DATA.';
   save();renderPanel();}
+function repairWord(i){var w=state.switch.screens[i];
+  var L=w.lines.filter(function(x){return x.state==='broken'||x.state==='weak';})[0];
+  return L?L.state.toUpperCase():'WEAK/BROKEN';}
 function nextInfo(){var ri=anyRing(state);
   if(ri>=0)return{ring:ri,label:'NEXT: ANSWER '+(ri+1)+' · '+MONITORS[ri].name+' ☎ '+Math.ceil(ringOf(state,ri).left)+'s'};
   var sum=switchSummary(state,state.focus);
   return{action:sum.next,label:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
-    repair:'REPAIR A LINE (5 DATA)',guide:'GUIDE TO RINGING PHONE',
+    repair:'REPAIR '+repairWord(state.focus)+' LINE (5 DATA)',
+    guide:'GUIDE TO RINGING PHONE',
     renew:'CHECK LINES + RENEW AUTO'}[sum.next]+' — '+MONITORS[state.focus].name};}
 function answerFromBar(ri){var r=answerRing(state,ri,false,null);
   panelMsg=r.ok?('Answered: +'+r.reward+' DATA'+(r.bonus?' (fast bonus +'+r.bonus+')':'')+'. Person extracted.'):r.reason;
@@ -869,7 +902,8 @@ function renderPanel(){
   var p=document.getElementById('b7Panel');if(!p)return;
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
   p.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
-  p.appendChild(el('div','b7-guide','GOAL: keep a phone line running → answer the ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+'. Use NEXT at the bottom.'));
+  ensureSwitch(state);
+  p.appendChild(el('div','b7-guide','GOAL: keep a phone line running → answer the ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.'));
   if(panelMsg)p.appendChild(el('div','b7-msg',panelMsg));
   var ringI2=anyRing(state);
   if(ringI2>=0){
@@ -892,14 +926,16 @@ function renderPanel(){
   if(!state.guideDone){
     ensureSwitch(state);var gsum=switchSummary(state,state.focus);
     var gnext=ringOf(state,state.focus).left>0?'ANSWER THE RINGING PHONE ☎':
-      {find:'FIND A LINE',test:'TEST THE LINE',repair:'REPAIR A LINE (5 DATA)',
+      {find:'FIND A LINE',test:'TEST THE LINE',
+      repair:'REPAIR '+repairWord(state.focus)+' LINE (5 DATA)',
       guide:'GUIDE TO RINGING PHONE',renew:'CHECK LINES + RENEW AUTO'}[gsum.next];
     var guide=el('div','b7-guide');
     guide.appendChild(el('div','b7-cap','START HERE — LUNA WILL WALK YOU THROUGH'));
     guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+(state.focus+1)+' · '+MONITORS[state.focus].name+'.'));
     guide.appendChild(el('div',null,'2. Tap NEXT in the pinned bottom bar. It always shows the one right move and never scrolls away.'));
-    guide.appendChild(el('div',null,'3. Tap HACK any time for +DATA right away. DATA is points.'));
-    guide.appendChild(el('div',null,'4. Spend DATA on help below, or open the next screen. Icons: DANGER 25 lowers danger, PANEL opens this help, RESTART needs 10 freed, HELP buys the cheapest help.'));
+    guide.appendChild(el('div',null,'3. Lines read GOOD / WEAK / BROKEN + % health. WEAK breaks if ignored; BROKEN cannot ring. NEXT repairs them.'));
+    guide.appendChild(el('div',null,'4. Tap HACK any time for +DATA right away. DATA is points.'));
+    guide.appendChild(el('div',null,'5. Spend DATA on help below, or open the next screen. Icons: DANGER 25 lowers danger, PANEL opens this help, RESTART needs 10 freed, HELP buys the cheapest help.'));
     var gdb=el('button','b7-btn','GOT IT — HIDE THIS GUIDE');
     gdb.onclick=function(){state.guideDone=true;panelMsg='';save();renderPanel();};
     guide.appendChild(gdb);p.appendChild(guide);}
@@ -950,7 +986,8 @@ function renderPanel(){
   ensureSwitch(state);var sw=state.switch.screens[state.focus];
   var sum=switchSummary(state,state.focus);
   p.appendChild(el('div','b7-cap','LINES FOR PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' (ship switchboard)'));
-  p.appendChild(el('div','b7-log','Physical board on the ship. Find a line, test it, repair it, keep it running. Only a running line can ring the phone.'));
+  p.appendChild(el('div','b7-log','Physical board on the ship. GOOD (60%+) can ring the phone. WEAK (30-59%) repair soon — ignored it breaks. BROKEN (under 30%) cannot ring. Tap NEXT to repair.'));
+  p.appendChild(el('div','b7-log','☎ '+lineSummaryLabel(sum)+' on this screen · '+(sum.autoOn?'AUTO '+sum.autoLeft+'s left':'AUTO OFF — check + renew')));
   var simg=artImg('switchboard');
   if(simg){var wrap=el('div','b7-switchimg');
     var im=document.createElement('img');im.src=simg.src;
@@ -961,14 +998,12 @@ function renderPanel(){
       lamp.style.left=lampPos[li][0]+'%';lamp.style.top=lampPos[li][1]+'%';
       lamp.style.background=L.state==='running'?'#46ff7a':L.state==='weak'?'#ffb340':
         L.state==='broken'?'#ff5f6d':L.state==='found'?'#37e0ff':'rgba(20,20,20,.85)';
-      lamp.title='Line '+(li+1)+' '+L.state;wrap.appendChild(lamp);});
+      lamp.title='Line '+(li+1)+': '+lineLabel(L);wrap.appendChild(lamp);});
     p.appendChild(wrap);}
   sw.lines.forEach(function(L,li){
-    var txt=L.state==='unknown'?'NOT FOUND yet':
-      L.state==='found'?'FOUND — not tested yet':
-      L.state.toUpperCase()+' · '+Math.round(L.health)+'%'+
-      (L.state==='running'?' · can ring the phone':' · repair it');
-    p.appendChild(el('div','b7-log','☎ Line '+(li+1)+': '+txt));});
+    var row=el('div','b7-log','☎ Line '+(li+1)+': '+lineLabel(L));
+    row.style.color=lineColor(L.state);row.style.fontWeight='bold';
+    p.appendChild(row);});
   var autoBar=el('div','b7-meter');var autoFill=el('div');
   autoFill.style.width=(sum.autoOn?sum.autoLeft/AUTO_RUN_S*100:0)+'%';
   autoFill.style.background=sum.autoOn?'#c792ff':'#ff5f6d';
@@ -987,11 +1022,11 @@ var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)');
       save();renderPanel();};
     ms.appendChild(b);return b;}
   var nextLabel={find:'NEXT: FIND A LINE',test:'NEXT: TEST THE LINE',
-    repair:'NEXT: REPAIR A LINE ('+REPAIR_COST+' DATA)',
+    repair:'NEXT: REPAIR '+repairWord(state.focus)+' LINE ('+REPAIR_COST+' DATA)',
     guide:'NEXT: GUIDE TO RINGING PHONE',renew:'NEXT: CHECK LINES + RENEW AUTO'}[sum.next];
   swBtn('1 · FIND A LINE (+DATA)','find',sum.unknown<1);
   swBtn('2 · TEST A LINE (+DATA)','test',sum.found<1);
-  swBtn('3 · REPAIR A LINE ('+REPAIR_COST+' DATA)','repair',(sum.weak+sum.broken)<1);
+  swBtn('3 · REPAIR WEAK/BROKEN LINE ('+REPAIR_COST+' DATA)','repair',(sum.weak+sum.broken)<1);
   swBtn('4 · GUIDE TO RINGING PHONE (+DATA)','guide',sum.running<1);
   swBtn('CHECK LINES + RENEW AUTO ('+AUTO_RUN_S+'s)','renew',false);
   p.appendChild(el('div','b7-log','Extracted on this screen: '+sw.extracts+
@@ -1463,8 +1498,7 @@ function drawMonitorOverlay(i,t){
   ctx.fillRect(bx+44,by+8,(bw-44)*((state.npc[i].goal+state.npc[i].prog)/5),4);
   screenLabel(i,q);drawPhone(i,q,t,false);
   var sq=switchSummary(state,i);
-  chip('☎ '+sq.running+'/'+LINES_PER_SCREEN+' lines '+(sq.autoOn?'AUTO '+sq.autoLeft+'s':'AUTO OFF'),
-    q[0]+10,q[1]+34,sq.autoOn?'#ffb340':'#ff5f6d');
+  chip('☎ '+lineSummaryLabel(sq,q[2]<140),q[0]+10,q[1]+34,lineSummaryColor(sq));
 }
 function frame(ts){
   if(!rootEl)return;
@@ -1515,6 +1549,7 @@ function frame(ts){
   if(state.zoom&&state.focus===0){
     drawScreen1([0,0,r.width,r.height],t,true);
     screenLabel(state.focus,[0,0,r.width,r.height],true);
+    chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
     drawPhone(state.focus,[0,0,r.width,r.height],t,true);
     chip('✕',r.width-14,10,'#37e0ff',true);
   }else if(state.zoom){
@@ -1523,6 +1558,7 @@ function frame(ts){
     drawCodeVision([0,0,r.width,r.height],t,state.focus);
     drawActors(state.focus,[0,0,r.width,r.height],t);
     screenLabel(state.focus,[0,0,r.width,r.height],true);
+    chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
     drawPhone(state.focus,[0,0,r.width,r.height],t,true);
     chip('✕',r.width-14,10,'#37e0ff',true);
   }else{

@@ -6094,3 +6094,19 @@ only js/version.js v385 (+ board7 query). Tests v385
 fresh/migrate/toggle-off PASS, v377 PASS (v384 superseded:
 version pin + clear-default assertions). Real SE/Ultra
 ringing frames. Phone pending v385.
+
+## v386 Board 7 line labels GOOD/WEAK/BROKEN (Luna, 26 Dec 2026)
+On v385 e8a9c99, D.L. picked Label lines WEAK / BROKEN clearly.
+Every line reads plain everywhere: GOOD · RUNNING (60%+, can
+ring), WEAK (30-59%, amber, repair soon — ignored it breaks),
+BROKEN (under 30%, red, cannot ring), each with % health.
+Screen header chip summarizes without panel (2/3 lines · 1 WEAK,
+0/3 lines · BROKEN, WEAK+BROKEN; compact on SE), border color =
+worst state; zoom chip too. Panel rows colored, goal box shows
+picked summary, NEXT names REPAIR WEAK/BROKEN LINE, guide/howto/
+glossary/logs same words. Thresholds = existing wear mechanic,
+no mechanic change. CODE VIEW default ON kept. Luna unchanged,
+TEST only, Locks kept. Version only js/version.js v386
+(+ board7 query). Tests v386 thresholds/header/panel PASS,
+v377 PASS (v382 superseded version pin). Real SE/Ultra frames
+seeded GOOD+WEAK+BROKEN. Phone pending v386.
