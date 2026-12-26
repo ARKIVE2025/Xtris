@@ -5583,3 +5583,13 @@ Locks #1-#5 in BRUNO_GROQ_NOTES.md; to-do lock-confirmation
 item removed. Version v359 only in js/version.js; game/board3/
 version queries v359. Board 6, Locks, storyline untouched,
 v287 held. Phone pending: caught message reads Trace 40.
+
+## v360 Board 6 P0 fit + HUD (Luna, 25 Dec 2026)
+Board 6 layout() reserves HUD band + right button column and
+includes wall height: whole room fits SE/Ultra, cluster/joystick
+shrunk clear of doors/crate, EXIT clear of gear, one objective
+surface, context-only prompt, combo only while fighting,
+feedback toast auto-hides, DEV fab hidden in Board 6, safe-area
+insets. Rendered frames SE + Ultra verified. Tests v360 39/39,
+v356/v357/v358 green (stale pins dynamic). Version v360 only in
+js/version.js; board6 query v360. P1 room art/scale/labels next.

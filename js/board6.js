@@ -1,4 +1,4 @@
-/* BOARD 6 — CUT THE GRID (v358, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v360 P0 fit/HUD, D.L. Dec 25 2026).
    Lock #4: isometric top-down 2.5D builder room, from D.L.'s
    concept image (clean + circled/X markup). First room only:
    exits north / far right / bottom right are real doors, but the
@@ -104,6 +104,27 @@
     return best;}
   function nextStation(S){
     return STATIONS.filter(function(st){return st.step===S.step+1;})[0]||null;}
+  /* P0 fit: whole room incl. wall tops inside the viewport, with
+     a reserved right column for the button cluster so the east /
+     south-east doors and wall terminal are never covered, and a
+     top band for the HUD. Room diamond is 11 tiles wide; total
+     height is floor (5.5 tiles) + wall (2.35 th = 1.175 tiles). */
+  var WALL_H=2.35;
+  function layout(W,H){
+    var small=W<600;
+    var reserveR=small?128:180,top=58,bottom=8,left=8;
+    var tw=Math.min((W-left-reserveR)/11,(H-top-bottom)/6.675);
+    tw=Math.max(12,tw);
+    var th=tw/2;
+    var ox=W-reserveR-6.5*tw; /* right corner clear of cluster */
+    if(ox-4.5*tw<left)ox=left+4.5*tw;
+    var oy=top+WALL_H*th; /* north floor corner; wall top = top */
+    var clusterW=small?122:156,clusterH=small?128:164;
+    return {tw:tw,th:th,ox:ox,oy:oy,wallH:WALL_H,uiScale:small?0.78:1,
+      left:ox-4.5*tw,right:ox+6.5*tw,wallTop:oy-WALL_H*th,
+      floorBottom:oy+11*th,
+      cluster:{x:W-8-clusterW,y:H-8-clusterH,w:clusterW,h:clusterH},
+      joy:{x:10,y:H-10-(small?88:104),w:small?88:104,h:small?88:104}};}
   function objective(S){
     if(S.complete)return 'GRID DOWN — PG LIT, SYSTEM DARK';
     var n=nextStation(S);
@@ -257,7 +278,7 @@
   var LOGIC={ROOM:ROOM,DOORS:DOORS,STATIONS:STATIONS,SOLIDS:SOLIDS,PROPS:PROPS,
     screenToGrid:screenToGrid,gridToScreen:gridToScreen,collide:collide,
     nearestStation:nearestStation,nearestDoor:nearestDoor,
-    nextStation:nextStation,objective:objective,useStation:useStation,
+    nextStation:nextStation,objective:objective,layout:layout,WALL_H:WALL_H,useStation:useStation,
     newState:newState,playerTap:playerTap,playerKick:playerKick,
     playerGrab:playerGrab,stepFoes:stepFoes,comboPrompt:comboPrompt,
     targetInFront:targetInFront,unlocked:unlocked};
@@ -285,33 +306,42 @@
     var cv=el('canvas','b6-canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%';
     wrap.appendChild(cv);
     var hud=el('div','b6-hud');
-    hud.style.cssText='position:absolute;top:8px;left:10px;right:10px;display:flex;'+
+    hud.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);'+
+      'left:calc(env(safe-area-inset-left,0px) + 10px);'+
+      'right:calc(env(safe-area-inset-right,0px) + 72px);display:flex;'+
       'justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px';
-    var title=el('div','','BOARD 6 — CUT THE GRID');
-    title.style.cssText='font:700 15px "Share Tech Mono",monospace;letter-spacing:.18em;color:#46ff7a;'+
-      'background:rgba(1,10,5,.72);border:1px solid rgba(70,255,122,.5);padding:7px 10px';
+    /* one objective surface: title + grid/next-step in one panel */
+    var title=el('div','b6-title');
+    title.style.cssText='font:700 13px "Share Tech Mono",monospace;letter-spacing:.08em;color:#46ff7a;'+
+      'background:rgba(1,10,5,.78);border:1px solid rgba(70,255,122,.5);padding:5px 10px;'+
+      'max-width:min(560px,calc(100vw - 190px));line-height:1.35;white-space:pre-line';
     var exit=el('button','','EXIT');exit.type='button';
     exit.style.cssText='pointer-events:auto;min-height:44px;padding:8px 16px;background:rgba(6,43,22,.9);'+
       'color:#9dffbe;border:1px solid rgba(70,255,122,.7);border-radius:8px;font:700 15px Rajdhani,sans-serif;cursor:pointer';
     hud.appendChild(title);hud.appendChild(exit);wrap.appendChild(hud);
     var msg=el('div','b6-msg');
-    msg.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:56px;'+
-      'max-width:min(680px,92vw);text-align:center;background:rgba(1,10,5,.78);'+
-      'border:1px solid rgba(70,255,122,.45);padding:7px 12px;font-size:16px;line-height:1.3;pointer-events:none';
+    msg.style.cssText='position:absolute;left:calc((100vw - 180px)/2);transform:translateX(-50%);'+
+      'bottom:calc(env(safe-area-inset-bottom,0px) + 52px);display:none;'+
+      'max-width:min(560px,calc(100vw - 300px));text-align:center;background:rgba(1,10,5,.85);'+
+      'border:1px solid rgba(70,255,122,.45);padding:6px 12px;font-size:15px;line-height:1.3;pointer-events:none';
     wrap.appendChild(msg);
     var prompt=el('div','b6-prompt');
-    prompt.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:118px;'+
+    prompt.style.cssText='position:absolute;left:calc((100vw - 180px)/2);transform:translateX(-50%);'+
+      'bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:none;'+
       'background:rgba(1,10,5,.78);border:1px solid rgba(55,224,255,.55);color:#bffcff;'+
       'padding:5px 12px;font:700 13px "Share Tech Mono",monospace;letter-spacing:.06em;pointer-events:none;white-space:pre-line;text-align:center;max-width:94vw';
     wrap.appendChild(prompt);
     /* joystick (screen-relative, isometric inverse in step) */
     var joy=el('div','b6-joy'),nub=el('div','b6-nub');
-    joy.style.cssText='position:absolute;left:18px;bottom:18px;width:118px;height:118px;'+
+    joy.style.cssText='position:absolute;left:calc(env(safe-area-inset-left,0px) + 10px);'+
+      'bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:104px;height:104px;'+
+      'transform-origin:bottom left;'+
       'border:2px solid rgba(70,255,122,.65);border-radius:50%;background:rgba(2,20,10,.45)';
-    nub.style.cssText='position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;'+
+    nub.style.cssText='position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;'+
       'border:2px solid rgba(70,255,122,.9);border-radius:50%;background:rgba(20,90,45,.65)';
     joy.appendChild(nub);wrap.appendChild(joy);
     var move={x:0,y:0},keys={},padBlock=false,padPrev=[];
+    var lastMsg=S.message,msgUntil=0; /* initial line lives in title panel */
     var joyId=null;
     function joySet(e){var r=joy.getBoundingClientRect();
       var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
@@ -330,7 +360,9 @@
     joy.addEventListener('pointercancel',joyEnd);
     /* fight + use buttons, big diamond-ish cluster */
     var btns=el('div','b6-btns');
-    btns.style.cssText='position:absolute;right:14px;bottom:14px;width:196px;height:196px';
+    btns.style.cssText='position:absolute;right:calc(env(safe-area-inset-right,0px) + 8px);'+
+      'bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:156px;height:164px;'+
+      'transform-origin:bottom right;';
     function mkBtn(label,right,bottom,size,fn,hold){
       var b=el('button','',label);b.type='button';
       b.style.cssText='position:absolute;right:'+right+'px;bottom:'+bottom+'px;'+
@@ -345,21 +377,24 @@
         b.addEventListener('pointercancel',off);
         b.addEventListener('pointerleave',off);}
       btns.appendChild(b);return b;}
-    var useBtn=mkBtn('USE',62,128,62,function(){interact();});
-    mkBtn('TAP',62,58,72,function(){playerTap(S,currentMove());});
-    mkBtn('KICK',0,58,62,function(){playerKick(S,currentMove());});
-    mkBtn('GRAB',124,58,62,function(){playerGrab(S,currentMove());});
+    var useBtn=mkBtn('USE',51,110,54,function(){interact();});
+    mkBtn('TAP',47,47,62,function(){playerTap(S,currentMove());});
+    mkBtn('KICK',0,51,54,function(){playerKick(S,currentMove());});
+    mkBtn('GRAB',102,51,54,function(){playerGrab(S,currentMove());});
     var blockHeld=false;
-    mkBtn('BLOCK',62,0,58,function(on){blockHeld=!!on;},true);
+    mkBtn('BLOCK',52,0,52,function(on){blockHeld=!!on;},true);
     wrap.appendChild(btns);
     var restart=el('button','','RESTART');restart.type='button';
-    restart.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:170px;'+
+    restart.style.cssText='position:absolute;left:calc((100vw - 180px)/2);transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);'+
       'display:none;min-height:48px;padding:10px 26px;background:#062b16;color:#9dffbe;'+
       'border:1px solid rgba(70,255,122,.8);border-radius:8px;font:700 17px Rajdhani,sans-serif;cursor:pointer';
     restart.addEventListener('click',function(){
-      S=newState(runnerId);restart.style.display='none';});
+      S=newState(runnerId);lastMsg=S.message;msg.style.display='none';restart.style.display='none';});
     wrap.appendChild(restart);
     doc.body.appendChild(wrap);
+    var devFab=doc.getElementById('xtrixDevFab');
+    var devWasHidden=!devFab||devFab.classList.contains('hidden');
+    if(devFab)devFab.classList.add('hidden'); /* P0: no DEV over room */
     function currentMove(){
       var x=move.x,y=move.y;
       if(keys.ArrowLeft||keys.KeyA)x-=1;
@@ -397,6 +432,7 @@
       cancelAnimationFrame(raf);
       root.removeEventListener('keydown',onKey);
       root.removeEventListener('keyup',onKeyUp);
+      if(devFab&&!devWasHidden)devFab.classList.remove('hidden');
       wrap.remove();}
     exit.addEventListener('click',close);
     function pollPad(){
@@ -435,10 +471,17 @@
       var st=nearestStation(p),dr=nearestDoor(p);
       useBtn.textContent=st?'USE':dr?'DOOR':'USE';
       useBtn.style.borderColor=(st||dr)?'#37e0ff':'rgba(70,255,122,.75)';
+      title.textContent='BOARD 6 — CUT THE GRID\n'+objective(S);
+      if(S.message!==lastMsg){lastMsg=S.message;msgUntil=S.time+4.5;}
       msg.textContent=S.message;
-      prompt.textContent=objective(S)+
-        (st?' · USE: '+st.action:dr?' · '+dr.label+' (locked)':'')+
-        '\n'+comboPrompt(S);
+      msg.style.display=(S.complete||S.over||S.time<msgUntil)?'block':'none';
+      var fighting=S.foes.length>0||p.combo>0||p.catchT>0||p.blocking;
+      var lines=[];
+      if(st)lines.push('USE: '+st.action);
+      else if(dr)lines.push(dr.label+' — LOCKED');
+      if(fighting)lines.push(comboPrompt(S));
+      prompt.textContent=lines.join('\n');
+      prompt.style.display=lines.length?'block':'none';
       restart.textContent=S.complete?'RUN IT AGAIN':'RESTART';
       restart.style.display=(S.over||S.complete)?'block':'none';}
     /* ---- drawing: sprite room + existing locked Runner ---- */
@@ -467,9 +510,10 @@
       var bg=c.createLinearGradient(0,0,0,H);
       bg.addColorStop(0,'#03130b');bg.addColorStop(1,'#010604');
       c.fillStyle=bg;c.fillRect(0,0,W,H);
-      /* fit whole room on phone landscape, clear of HUD/buttons */
-      var tw=Math.min(W/10.35,(H-24)/6.15),th=tw/2;
-      var ox=W/2,oy=Math.max(48,(H-(ROOM.w+ROOM.h)*th/2)/2+th*1.05);
+      /* P0 fit: layout() reserves HUD top + right button column */
+      var lay=layout(W,H),tw=lay.tw,th=lay.th,ox=lay.ox,oy=lay.oy;
+      btns.style.transform='scale('+lay.uiScale+')';
+      joy.style.transform='scale('+lay.uiScale+')';
       function P(gx,gy,z){var s=gridToScreen(gx,gy,tw,th);
         return {x:ox+s.x,y:oy+s.y-(z||0)*th};}
       function poly(pts,fill,stroke){c.beginPath();
@@ -495,7 +539,7 @@
         c.ellipse((a.x+b.x)/2,(a.y+b.y)/2,tw*0.32,th*1.5,0.5,0,Math.PI*2);c.fill();});
       c.restore();
       /* back walls (NW + NE) with panels and screens */
-      var wallH=2.35;
+      var wallH=lay.wallH;
       poly([P(0,0,wallH),P(ROOM.w,0,wallH),P(ROOM.w,0),P(0,0)],
         '#0c2317','rgba(70,255,122,.4)');
       poly([P(0,0,wallH),P(0,ROOM.h,wallH),P(0,ROOM.h),P(0,0)],

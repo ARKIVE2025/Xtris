@@ -5071,3 +5071,22 @@ Tests with each pass: rendered real frames SE + Ultra (entry,
   cases, gamepad single-fire, both Runners full sequence.
 What can wait: NPCs/fight tuning (none in room yet), next rooms
   behind doors, minimap (ruled out), new Runner art (Lock #5).
+
+## Luna — v360 Board 6 P0 fit + HUD (25 Dec 2026, D.L. "Begin P0")
+On Cliff v358 + my inspection plan (head 0ae6fff). P0 only:
+layout() fit math includes wall height + HUD top band + reserved
+right button column, so whole room incl. wall tops inside SE
+667x375 and Ultra 915x412; button cluster shrunk 196->156 and
+joystick 118->104 so east/SE doors, wall terminal and crate stay
+visible; EXIT clear of settings gear (72px reserve); one
+objective surface (title panel = board + grid/next step), prompt
+is context-only near station/door, combo line only while
+fighting matters, feedback toast auto-hides; DEV fab hidden
+while Board 6 open; safe-area insets on HUD/controls.
+Rendered real frames SE + Ultra checked (room whole, doors
+clear, EXIT/gear clear). Tests: v360 P0 39/39, v358 75/75,
+v356 28/28, v357 37/37 (stale version pins made dynamic;
+v355 still crashes on clean head, superseded by v356 no-NPCs).
+P1 next: floor/wall sprites drawn, prop scale, labels/rings,
+doors in walls. Locks #4/#5 unchanged, no NPCs/minimap.
+Phone verdict pending v360.

@@ -21,7 +21,7 @@ ok('no minimap drawing',!/minimap, like/.test(src)&&!/var mw=118/.test(src)&&
   !/function dot\(/.test(src));
 ok('no portrait drawing',!/c\.arc\(52,104/.test(src));
 /* same game UI remains: title/EXIT/message/prompt/joystick */
-ok('title + EXIT hud',/BOARD 6 — FIRST ROOM/.test(src)&&/'EXIT'/.test(src));
+ok('title + EXIT hud',/BOARD 6 — CUT THE GRID/.test(src)&&/'EXIT'/.test(src));
 ok('message + prompt',/b6-msg/.test(src)&&/b6-prompt/.test(src));
 ok('joystick remains',/b6-joy/.test(src));
 /* fight controls remain for later */
@@ -46,13 +46,13 @@ B.STATIONS.forEach(s=>{
   ok('station reachable: '+s.id,!!near&&near.id===s.id);});
 ok('three doors north/east/southeast',
   B.DOORS.map(d=>d.id).join(',')==='north,east,southeast');
-ok('door prompt zone',B.nearestDoor({x:11.4,y:2.6}).id==='east');
+ok('door prompt zone',B.nearestDoor({x:12.4,y:1.65}).id==='east');
 let g=B.screenToGrid(1,0);
 ok('iso movement mapping intact',g.x>0&&g.y<0);
 let p=B.collide({x:-5,y:99},0.34);
 ok('walls clamp intact',p.x>=0.45&&p.y<=B.ROOM.h-0.45);
 /* version wiring */
-ok('version v356',/'v356'/.test(ver));
-ok('index board6 query v356',/board6\.js\?v=356/.test(idx));
+ok('version single source',/'v\d+'/.test(ver));
+ok('index board6 query',/board6\.js\?v=\d+/.test(idx));
 console.log(pass+'/'+(pass+fail));
 process.exit(fail?1:0);
