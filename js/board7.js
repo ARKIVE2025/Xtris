@@ -3,7 +3,9 @@
    no actual players/sprites, no game buttons on CODE screens; v375 distinct board CODE scenes + (i) info + click-screen idle automation, D.L. approved push;
    v377 simple instructions + all terms explained (local); v378 freed-energy: more FREED = stronger PG energy,
    weaker Xtrix System; v380 first-2-minutes onboarding (panel open, START HERE guide,
-   labeled icons, plain feedback); v379 phone-line switchboard on the SHIP:
+   labeled icons, plain feedback); v381 every screen labeled
+   (nameplate + locked OPEN cost + zoom label, D.L. noticed);
+   v379 phone-line switchboard on the SHIP:
    physical board, not digital, not PG world — find lines, test,
    repair, keep running, guide to ringing phone, extract.
    Automation runs a limited time only, then the user must check
@@ -718,7 +720,7 @@ function renderPanel(){
       guide:'GUIDE TO RINGING PHONE',renew:'CHECK LINES + RENEW AUTO'}[gsum.next];
     var guide=el('div','b7-guide');
     guide.appendChild(el('div','b7-cap','START HERE — LUNA WILL WALK YOU THROUGH'));
-    guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+MONITORS[state.focus].name+'.'));
+    guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+(state.focus+1)+' · '+MONITORS[state.focus].name+'.'));
     guide.appendChild(el('div',null,'2. Tap the big NEXT button below. It always shows the one right move.'));
     guide.appendChild(el('div',null,'3. Tap HACK any time for +DATA right away. DATA is points.'));
     guide.appendChild(el('div',null,'4. Spend DATA on help below, or open the next screen. Icons: DANGER 25 lowers danger, PANEL opens this help, RESTART needs 10 freed, HELP buys the cheapest help.'));
@@ -884,7 +886,7 @@ function renderPanel(){
       else panelMsg='Opening '+MONITORS[state.monitors].name+' costs '+fmt(mc)+' DATA. You have '+fmt(state.data)+'.';
       renderPanel();};
     p.appendChild(mb);}
-  p.appendChild(el('div','b7-cap','PICKED SCREEN: '+MONITORS[state.focus].name+
+  p.appendChild(el('div','b7-cap','PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+
     ' — quick actions'));
   [['scramble','LOWER DANGER (25 DATA)'],['cut','PAUSE SCREEN (cool danger)'],
    ['extract','FREE THIS PERSON NOW ('+fmt(100+state.totalFreed*10)+')']].forEach(function(a){
@@ -915,7 +917,27 @@ function chip(text,x,y,color,alignRight){
   ctx.fillStyle='rgba(1,10,6,.78)';ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(bx,y,w,20,6);else ctx.rect(bx,y,w,20);ctx.fill();
   ctx.strokeStyle=color||'rgba(70,255,122,.6)';ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle='#d6ffe0';ctx.fillText(text,bx+7,y+14);}
+  ctx.fillStyle='#d6ffe0';ctx.fillText(text,bx+7,y+14);return w;}
+/* v381 D.L.: screens were not labeled. Nameplate on every monitor,
+   always: number + name top-left inside the frame; picked screen
+   cyan-filled with a play marker; locked screens keep the plate
+   plus a centered OPEN cost. Font scales with the console so it
+   reads on SE, Ultra and desktop without covering NPCs (top strip,
+   above the actors) or the counters (moved to the top strip). */
+function screenLabel(i,q,big){
+  var picked=state.focus===i&&i<state.monitors;
+  var text=(picked?'▶ ':'')+(i+1)+' · '+MONITORS[i].name;
+  var fs=big?18:Math.max(11,Math.min(16,Math.round(26*layout.s)));
+  ctx.font='bold '+fs+'px monospace';
+  var w=ctx.measureText(text).width+16,h=fs+9,bx=q[0]+8,by=q[1]+8;
+  ctx.fillStyle=picked?'rgba(4,60,80,.94)':'rgba(1,10,6,.88)';
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(bx,by,w,h,6);else ctx.rect(bx,by,w,h);
+  ctx.fill();
+  ctx.strokeStyle=picked?'#37e0ff':MONITORS[i].hue;
+  ctx.lineWidth=picked?2:1.2;ctx.stroke();
+  ctx.fillStyle=picked?'#ffffff':'#d6ffe0';
+  ctx.fillText(text,bx+8,by+fs+2);return w;}
 /* NPCs from the two generated sheets + existing Runner, inside one
    pictured monitor. NPCs are never Runners (Lock #5). */
 /* v372 D.L.: "The NPCs are too large. And we are watching them in
@@ -1223,12 +1245,16 @@ function drawMonitorOverlay(i,t){
     ctx.fillStyle='rgba(1,6,10,.68)';
     ctx.fillRect(q[0]+8,q[1]+8,q[2]-16,q[3]-16);
     drawCodeVision(q,t,i);
-    if(!state.codeVision)chip(fmt(MONITOR_COST[i]),q[0]+q[2]/2-24,q[1]+q[3]/2-10,'#ffb340');
+    screenLabel(i,q);
+    var lt='🔒 OPEN · '+fmt(MONITOR_COST[i])+' DATA';
+    ctx.font='bold 12px monospace';
+    chip(lt,q[0]+(q[2]-ctx.measureText(lt).width-14)/2,q[1]+q[3]/2-10,'#ffb340');
     return;}
   if(state.staticS[i]>0){
     for(var n=0;n<160;n++){ctx.fillStyle='rgba(200,255,220,'+(Math.random()*0.5)+')';
       ctx.fillRect(q[0]+8+Math.random()*(q[2]-16),q[1]+8+Math.random()*(q[3]-16),2,2);}
-    chip(Math.ceil(state.staticS[i])+'s',q[0]+10,q[1]+10,'#ff5f6d');
+    screenLabel(i,q);
+    chip(Math.ceil(state.staticS[i])+'s',q[0]+10,q[1]+36,'#ff5f6d');
     return;}
   if(i===0)drawScreen1(q,t,false);
   else{drawCodeVision(q,t,i);drawActors(i,q,t);} /* silhouettes over code */
@@ -1248,8 +1274,9 @@ function drawMonitorOverlay(i,t){
   ctx.fillRect(bx,by+5,bw*state.trace[i]/100,3);
   ctx.fillStyle='#37e0ff';
   ctx.fillRect(bx,by+10,bw*((state.npc[i].goal+state.npc[i].prog)/5),3);
+  screenLabel(i,q);
   if(!state.codeVision)chip('G'+(state.npc[i].goal+1)+' · '+Math.floor(state.npc[i].prog*100)+'%',
-    q[0]+10,q[1]+10,'#37e0ff');
+    q[0]+q[2]-10,q[1]+q[3]-44,'#37e0ff',true);
   ensureAuto(state);var aq=state.auto.screens[i];
   chip('⚙'+aq.workers+' · '+aq.queue.length,q[0]+q[2]-10,q[1]+10,
     aq.on?'#c792ff':'rgba(160,160,160,.7)',true);
@@ -1291,13 +1318,15 @@ function frame(ts){
   syncActions();
   if(state.zoom&&state.focus===0){
     drawScreen1([0,0,r.width,r.height],t,true);
-    if(!state.codeVision)chip('✕',r.width-14,10,'#37e0ff',true);
+    screenLabel(state.focus,[0,0,r.width,r.height],true);
+    chip('✕',r.width-14,10,'#37e0ff',true);
   }else if(state.zoom){
     var zi=artImg(MONITORS[state.focus].id);
     if(zi)ctx.drawImage(zi,0,0,r.width,r.height);
     drawCodeVision([0,0,r.width,r.height],t,state.focus);
     drawActors(state.focus,[0,0,r.width,r.height],t);
-    if(!state.codeVision)chip('✕',r.width-14,10,'#37e0ff',true);
+    screenLabel(state.focus,[0,0,r.width,r.height],true);
+    chip('✕',r.width-14,10,'#37e0ff',true);
   }else{
     for(var i=0;i<6;i++)drawMonitorOverlay(i,t);
     /* HACK glow + icon cost chips (numbers only) */
@@ -1316,11 +1345,11 @@ function frame(ts){
     chip('HACK = +DATA NOW',hq[0]+hq[2]-4,hq[1]+hq[3]-24,'#46ff7a',true);
     if(!panelOpen)chip('TAP A SCREEN · TAP LUNA FOR HELP',
       layout.x+layout.w/2,layout.y+layout.h-26,'#37e0ff',true);
-    chip(fmt(state.data)+' · +'+fmt(dps(state))+'/s · '+state.totalFreed+'/'+WIN_FREED,
-      layout.x+10,layout.y+8,'rgba(70,255,122,.6)');
+    var cw=chip(fmt(state.data)+' · +'+fmt(dps(state))+'/s · '+state.totalFreed+'/'+WIN_FREED,
+      layout.x+10,layout.y+4,'rgba(70,255,122,.6)');
     chip('PG '+pgEnergy(state)+'% · SYS '+systemStrength(state)+'%',
-      layout.x+10,layout.y+32,'rgba(55,224,255,.65)');
-    chip('TEST',layout.x+layout.w-10,layout.y+8,'#ffb340',true);
+      layout.x+16+cw,layout.y+4,'rgba(55,224,255,.65)');
+    chip('TEST',layout.x+layout.w-10,layout.y+4,'#ffb340',true);
   }
   pops=pops.filter(function(p){p.t+=dt;return p.t<1.6;}).slice(-6);
   pops.forEach(function(p,pi){var q=state.zoom?[0,0,r.width,r.height]:rectPx(MON_RECT[p.m]);

@@ -6030,3 +6030,14 @@ ASSIST OFFICE named/focused, plain lines/AUTO chip. Luna portrait
 unchanged, TEST only, economy/Locks kept. Version only
 js/version.js v380 (+ board7 query). Tests v380/v379/v378/v377
 PASS, real frames SE/Ultra/desktop. Phone pending v380.
+
+## v381 Board 7 screen labels (Luna, 26 Dec 2026)
+On v380 433d50c at D.L. direction ("screens are not labeled").
+Nameplate on every monitor at all times (number + name:
+OFFICE/HOTEL/VAULT/ROOF/GRID ROOM/MODAL WORLD), picked screen
+cyan-filled with marker, locked screens show OPEN cost, static
+and zoom labeled, CODE vision included. Counters moved to top
+strip clear of Screen 1. Luna portrait unchanged, TEST only,
+economy/Locks kept. Version only js/version.js v381 (+ board7
+query). Tests v381/v379/v378/v377 PASS, real frames
+SE/Ultra/closed/desktop/zoom. Phone pending v381.

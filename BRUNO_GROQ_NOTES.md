@@ -5427,3 +5427,20 @@ portrait unchanged, Board 7 TEST only, economy/Locks #1-#6 kept.
 Tests v380/v379/v378/v377 PASS; older board7 suites superseded
 (version pins/old wording). Real headless frames SE/Ultra/desktop.
 Please confirm + phone-check first open both phones.
+
+## v381 Board 7 screen labels (Luna, 26 Dec 2026)
+Cliff: on v380 433d50c, D.L. noticed screens were not labeled.
+Every monitor now carries a nameplate at all times, top-left
+inside the frame: 1 OFFICE / 2 HOTEL / 3 VAULT / 4 ROOF /
+5 GRID ROOM / 6 MODAL WORLD (actual MONITORS names). Picked
+screen cyan-filled with play marker; locked screens keep the
+plate plus centered "OPEN - cost DATA"; static/reboot and zoom
+views labeled too, CODE vision included. Font scales with the
+console (SE/Ultra/desktop readable), plate sits in the top strip
+above NPCs; DATA/PG counters moved to the top strip side by side
+so they no longer cover Screen 1; G chip moved bottom-right.
+Panel/guide name picked screen by number. Luna portrait
+unchanged, TEST only, economy/Locks #1-#6 kept. Tests v381 +
+v379/v378/v377 PASS (v380 suite superseded by version pin).
+Real headless frames SE/Ultra/panel-closed/desktop/zoom.
+Please confirm + phone-check labels both phones.
