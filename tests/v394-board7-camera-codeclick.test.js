@@ -9,8 +9,11 @@
      distinct props (desk/copier/cabinet/safe/plant/server/
      locker/shelf) at real positions - no generic boxes.
    - "code view was clickable": Board 7 CODE VIEW canvas taps no
-     longer answer phones / repair faults hidden under the rain
-     (pick only; ANSWER/NEXT/panel still work). Real Board 1: the
+     longer repair faults hidden under the rain (pick only;
+     NEXT/panel still work). [v404: phone answering under the
+     rain was restored by D.L. direction — the ringing phone is
+     drawn flashing on top of the rain, an announced target.]
+     Real Board 1: the
      CODE meter stays display-only (pointer-events:none) and the
      OPERATOR // HOW TO PLAY pill moved to the top-right, clear of
      the CODE bar / Operator HUD / objective text cluster. */
@@ -69,11 +72,17 @@ for(let f=1;f<=4;f++){
    /function b1FaultSpots[\s\S]{0,700}b1CamX\(b,LV\)/.test(src)&&
    /function b1FaultSpots[\s\S]{0,900}Math\.max\(q\[0\]\+18/.test(src));}
 
-/* 4. Board 7 CODE VIEW: canvas taps pick only, no hidden triggers */
-{ck('phone answers blocked under code rain',src.includes('if(ringI>=0&&!state.codeVision){'));
+/* 4. Board 7 CODE VIEW: canvas taps pick only, no hidden triggers.
+   v404 (D.L.: "issue with clicking the phone when ringing"): the
+   PHONE half of this rule was superseded — the ringing phone is
+   drawn flashing ON TOP of the rain with a TAP PHONE chip, so it
+   is an announced target and its tap answers in both views. The
+   FAULT half below still holds exactly as v394 built it. */
+{ck('v404: phone tap no longer gated by code view',
+   !src.includes('if(ringI>=0&&!state.codeVision){')&&src.includes('if(ringI>=0){'));
  ck('fault repairs blocked under code rain',src.includes('if(fq&&!state.codeVision){var fspots=b1FaultSpots(fq);'));
- ck('player told to use ANSWER / NEXT in code view',
-   src.includes('CODE VIEW is on - the rain hides the phone and fault tags'));
+ ck('player told fault tags hide in code view',
+   src.includes('CODE VIEW is on - the rain hides the fault tags'));
  ck('rule documented at the handler',src.includes('"code view was clickable"'));}
 
 /* 5. Real Board 1 HUD cluster (CSS) */
