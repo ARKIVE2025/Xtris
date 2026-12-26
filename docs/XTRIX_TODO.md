@@ -5,6 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v401 phone verdict: Board 7 design-match — Board 3 lobby
+  objective/Operator/GUEST/phones/grates, CODE scene props
+  Boards 1/3, Boards 4/5/6/Modal cast+props match previous
+  design, no rooftop/grid bleed (work done, removed)
+
 - [ ] v400 phone verdict: Board 7 labels read BOARD 1 OFFICE,
   BOARD 3 HOTEL, BOARD 4 VAULT, BOARD 5 ROOF, BOARD 6 GRID
   ROOM, MODAL WORLD (no number); NEXT/panel/how-to match;

@@ -2109,9 +2109,9 @@ function drawCodeProps(i,q,t){
       for(var r2=0;r2<6;r2++){line(fx+0.02,0.38+r2*0.08,fx+0.14,0.38+r2*0.08);
         ctx.fillStyle=(r2+ri)%3?'rgba(70,255,122,.8)':'rgba(255,179,64,.9)';
         ctx.fillRect(x+w*(fx+0.115),y+h*(0.355+r2*0.08),Math.max(2,w*0.012),Math.max(2,h*0.012));}});
-    /* laser grid across the vault aisle — vault only */
-    ctx.strokeStyle='rgba(255,95,109,.75)';
-    for(var lz=0;lz<4;lz++)line(0.04,0.36+lz*0.13,0.96,0.30+lz*0.13);
+    /* Board 4 hack lines to terminals — no invented laser grid */
+    ctx.strokeStyle='rgba(55,224,255,.8)';
+    [0.16,0.38,0.60,0.82].forEach(function(fx){line(fx,0.30,0.5,0.16);rect(fx-0.035,0.20,0.07,0.10);});
     ctx.strokeStyle='rgba(70,255,122,.55)';
   }else if(i===3){ /* rooftop: skyline, gap, ringing phone */
     [0.04,0.16,0.30,0.62,0.76,0.88].forEach(function(fx,bi){
@@ -2126,7 +2126,12 @@ function drawCodeProps(i,q,t){
     ctx.strokeStyle='rgba(143,208,255,.5)';
     for(var rn=0;rn<14;rn++){var rx2=0.05+((rn*61)%88)/100,ry2=0.12+((rn*37)%40)/100;
       line(rx2,ry2,rx2-0.012,ry2+0.07);}
-    ctx.strokeStyle='rgba(70,255,122,.55)'; /* cut the grid: power core + five stations */
+    /* Board 5 trapped PG signal relay + transmit phone */
+    ctx.strokeStyle=accent;rect(0.06,0.62,0.10,0.26);line(0.11,0.62,0.50,0.30);
+    ctx.strokeStyle='rgba(70,255,122,.55)';
+  }else if(i===4){ /* Board 6 isometric room: power core + five stations */
+    ctx.beginPath();ctx.moveTo(x+w*0.5,y+h*0.14);ctx.lineTo(x+w*0.94,y+h*0.52);
+    ctx.lineTo(x+w*0.5,y+h*0.94);ctx.lineTo(x+w*0.06,y+h*0.52);ctx.closePath();ctx.stroke();
     ctx.beginPath();ctx.arc(x+w*0.5,y+h*0.52,h*0.20,0,7);ctx.stroke();
     ctx.beginPath();ctx.arc(x+w*0.5,y+h*0.52,h*(0.10+0.02*Math.sin(t*3)),0,7);ctx.stroke();
     [0.10,0.28,0.46,0.64,0.82].forEach(function(fx,si){
@@ -2162,18 +2167,21 @@ function drawActors(i,q,t){
   var ph=actorH(q,'runner'),nh=actorH(q,'npc');
   ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
   drawCodeProps(i,q,t); /* represented board, silhouette props */
-  /* NPC pair living in the scene, opposite phases, deep in frame */
+  /* Cast matches the represented board: Board 4/5 enforcers, Board 6
+     NO NPCs (D.L. v356), Modal test figures. Never generic guests. */
+  if(i!==4){
   var n1x=x+w*(0.34+Math.sin(t*0.45+i*2.1)*0.10);
   var n2x=x+w*(0.66+Math.sin(t*0.38+i*1.3+2)*0.10);
   shadow(n1x,floor,nh*0.30);shadow(n2x,floor,nh*0.30);
   if(state.codeVision){
     if(!drawMaskArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95,SIL_COLOR.npc))
-      drawSilhouette(n1x,floor,nh,'npc',Math.cos(t*0.45+i*2.1)<0,t*5+i,0.95);
+      drawSilhouette(n1x,floor,nh,(i===2||i===3)?'agent':'npc',Math.cos(t*0.45+i*2.1)<0,t*5+i,0.95);
     if(!drawMaskArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95,SIL_COLOR.npc))
-      drawSilhouette(n2x,floor,nh,'npc',Math.cos(t*0.38+i*1.3+2)<0,t*5+i+2,0.95);
+      drawSilhouette(n2x,floor,nh,(i===2||i===3)?'agent':'npc',Math.cos(t*0.38+i*1.3+2)<0,t*5+i+2,0.95);
   }else{
     drawArt('npcM'+(Math.floor(t*3+i)%4),n1x,floor,nh,Math.cos(t*0.45+i*2.1)<0,0.95);
     drawArt('npcF'+(Math.floor(t*3+i+2)%4),n2x,floor,nh,Math.cos(t*0.38+i*1.3+2)<0,0.95);
+  }
   }
   /* Runner = this screen's tracked person (v389 P1-7). Position and
      pose come from their REAL goal progress, not a sine loop: they
@@ -2207,7 +2215,7 @@ function drawActors(i,q,t){
   var bw2=ctx.measureText(badge).width+8;
   ctx.fillRect(rx-bw2/2,floor-ph-15,bw2,12);
   ctx.fillStyle='#37e0ff';ctx.fillText(badge,rx,floor-ph-5);ctx.textAlign='left';
-  if(state.trace[i]>35){
+  if(false&&state.trace[i]>35){ /* Agents live in Board 1/3 sims only */
     var ax=Math.max(x+w*0.06,rx-w*0.16); /* Agent trails the person's real position */
     shadow(ax,floor,actorH(q,'agent')*0.32);
     if(state.codeVision){
@@ -2260,6 +2268,32 @@ function b1FaultSpots(q){var b=ensureB1(state),LV=B1_LEVELS[b.floor-1],out=[];
    width fitted exactly into the monitor window: no stacking, no
    clipping, no stretch. Characters stand on the real Board 1
    ground line at the real Board 1 relative height. */
+
+/* v401 D.L. design-match rule: CODE VIEW keeps the represented
+   board's scene as line props (silhouettes only, no actual players,
+   no game buttons — his specified exception). */
+function drawCodeScene(i,q,t){
+  var x=q[0],y=q[1],w=q[2],h=q[3];ctx.save();
+  ctx.strokeStyle='rgba(70,255,122,.6)';ctx.lineWidth=Math.max(1,h*0.006);
+  function R(fx,fy,fw,fh){ctx.strokeRect(x+w*fx,y+h*fy,w*fw,h*fh);}
+  function L(a,b,c,d){ctx.beginPath();ctx.moveTo(x+w*a,y+h*b);ctx.lineTo(x+w*c,y+h*d);ctx.stroke();}
+  function T(txt,fx,fy,col){ctx.font='bold '+Math.max(7,Math.round(h*0.038))+'px monospace';
+    ctx.fillStyle=col||'rgba(190,255,210,.85)';ctx.fillText(txt,x+w*fx,y+h*fy);}
+  if(i===0){[0.06,0.36,0.66].forEach(function(fx){R(fx,0.18,0.24,0.48);L(fx+0.12,0.18,fx+0.12,0.66);});
+    R(0.02,0.52,0.07,0.36);T('ESCAPE',0.015,0.50,'#ffb340');
+    [0.18,0.48,0.78].forEach(function(fx){R(fx,0.72,0.16,0.05);R(fx+0.04,0.62,0.08,0.09);});
+    R(0.91,0.42,0.07,0.46);T('LIFT',0.915,0.40);}
+  else{[0.04,0.34,0.64].forEach(function(fx){ctx.beginPath();
+      ctx.arc(x+w*(fx+0.13),y+h*0.34,w*0.13,Math.PI,0);ctx.stroke();
+      L(fx,0.34,fx,0.72);L(fx+0.26,0.34,fx+0.26,0.72);L(fx+0.13,0.10,fx+0.13,0.20);
+      ctx.beginPath();ctx.arc(x+w*(fx+0.13),y+h*0.23,Math.max(2,h*0.025),0,7);ctx.stroke();});
+    L(0.02,0.76,0.98,0.76);[0.16,0.46,0.76].forEach(function(fx){T('☎',fx,0.74,'#ffb340');});
+    [0.24,0.70].forEach(function(fx){for(var g2=0;g2<4;g2++)L(fx,0.86+g2*0.02,fx+0.10,0.86+g2*0.02);});
+    R(0.86,0.48,0.10,0.40);T('MAINTENANCE',0.78,0.45,'#ffb340');
+    T('GUEST',0.30,0.58);T('GUEST',0.58,0.58);
+    T('◎ MAINTENANCE DOOR ▶',0.03,0.14,'#ffb340');
+    T('OPERATOR: two of them in this hotel.',0.03,0.21,'#37e0ff');}
+  ctx.restore();}
 function drawScreen1(q,t,zoomed){
   var x=q[0],y=q[1],w=q[2],h=q[3],b=ensureB1(state);
   var LV=B1_LEVELS[b.floor-1],TH=LV.theme;
@@ -2278,7 +2312,7 @@ function drawScreen1(q,t,zoomed){
   function hash(n){var v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);}
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   var cv=state.codeVision;
-  if(cv)drawCodeVision(q,t,0);
+  if(cv){drawCodeVision(q,t,0);drawCodeScene(0,q,t);}
   else{
     var grd=ctx.createLinearGradient(0,y,0,gy);
     grd.addColorStop(0,TH.wall);grd.addColorStop(.72,TH.wall2);grd.addColorStop(1,TH.wall);
@@ -2544,7 +2578,7 @@ function drawHotel(q,t,zoomed){
   function hash(n){var v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);}
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   var cv=state.codeVision;
-  if(cv)drawCodeVision(q,t,1);
+  if(cv){drawCodeVision(q,t,1);drawCodeScene(1,q,t);}
   else{
     var grd=ctx.createLinearGradient(0,y,0,gy);
     grd.addColorStop(0,TH.wall);grd.addColorStop(.72,TH.wall2);grd.addColorStop(1,TH.wall);
@@ -2609,6 +2643,30 @@ function drawHotel(q,t,zoomed){
         ctx.beginPath();ctx.moveTo(wtx-SW(40),gy-SH(144));ctx.lineTo(wtx-SW(30),gy);
         ctx.moveTo(wtx+SW(40),gy-SH(144));ctx.lineTo(wtx+SW(30),gy);ctx.stroke();}
     }
+    if(b.floor===1){ /* real Board 3 opening: lobby counter phones,
+       chandeliers, GUEST labels, objective + Operator warning */
+      ctx.strokeStyle='rgba(120,240,200,.75)';
+      [700,1500,2300,3100].forEach(function(cx3){var px3=SX(cx3);
+        if(px3<x-40||px3>x+w+40)return;
+        ctx.beginPath();ctx.moveTo(px3,y);ctx.lineTo(px3,y+SH(54));ctx.stroke();
+        ctx.beginPath();ctx.arc(px3,y+SH(72),Math.max(3,SW(34)),0,Math.PI);ctx.stroke();
+        ctx.fillStyle='rgba(140,255,220,.9)';
+        [-24,0,24].forEach(function(o){ctx.beginPath();
+          ctx.arc(px3+SW(o),y+SH(72-Math.abs(o)*0.35),Math.max(1.5,SW(4)),0,7);ctx.fill();});});
+      ctx.fillStyle='#17251a';ctx.fillRect(x,gy-SH(52),w,SH(52));
+      ctx.strokeStyle='rgba(255,179,64,.5)';ctx.strokeRect(x,gy-SH(52),w,SH(52));
+      for(var ph2=420;ph2<B3_WORLD;ph2+=460){var ppx=SX(ph2);
+        if(ppx<x-30||ppx>x+w+30)continue;ctx.fillStyle='#0a0f0c';
+        ctx.fillRect(ppx-SW(22),gy-SH(66),SW(44),SH(14));
+        ctx.strokeStyle='rgba(190,255,210,.6)';ctx.strokeRect(ppx-SW(22),gy-SH(66),SW(44),SH(14));}
+      ctx.font='bold '+Math.max(7,Math.round(SH(10)))+'px monospace';
+      ctx.fillStyle='rgba(190,255,210,.85)';
+      [0.40,0.60].forEach(function(base){var gx2=x+((base*B3_WORLD)-cam)/B1_VW*w;
+        if(gx2>x&&gx2<x+w)ctx.fillText('GUEST',gx2-SW(22),gy-rh*1.08);});
+      ctx.fillStyle='rgba(1,10,6,.88)';ctx.fillRect(x+8,y+34*u,Math.min(w-16,SW(430)),SH(44));
+      ctx.fillStyle='#ffb340';ctx.fillText('◎ MAINTENANCE DOOR ▶',x+14,y+52*u);
+      ctx.fillStyle='#37e0ff';
+      ctx.fillText('OPERATOR: two of them in this hotel. Move.',x+14,y+70*u);}
     /* floor label on clear wall */
     ctx.font='bold '+Math.max(8,Math.round(SH(11)))+'px monospace';
     var flab=LV.name,flw=ctx.measureText(flab).width+10;
@@ -2914,8 +2972,7 @@ function frame(ts){
     if(e.type==='ring'){pops.push({m:e.monitor,text:'☎ RINGING!',t:0,color:'#46ff7a',big:true});
       /* v395: syncRingAudio starts the real ring */
       if(!state.ringTaught){state.ringTaught=true;panelOpen=true;
-        panelMsg='☎ First ringing phone: it is in '+(e.monitor+1)+' · '+
-          MONITORS[e.monitor].name+'. Tap the flashing phone there before '+
+        panelMsg='☎ First ringing phone: it is in '+monitorLabel(e.monitor)+'. Tap the flashing phone there before '+
           'the countdown ends. Fast = bonus DATA. Wrong phone = danger up. '+
           'Too late = missed call, person stays.';
         renderPanel();}}

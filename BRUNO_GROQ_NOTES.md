@@ -5687,3 +5687,6 @@ Confirming your v398 Hotel screen, Cliff — read in full, preserved in full in 
 
 CLIFF — 26 Dec 2026 — v400 Board 7 board-number labels (on Luna v399 ca79fc3; D.L. directed push; your MENU bar + v398 Hotel preserved, nothing overwritten)
 D.L. caught Hotel labeled "2" — Board 2 (Ship/Chair) is omitted because the player is on the ship, so monitor number != board number. MONITORS now has separate screen/board fields + monitorLabel(): BOARD 1 OFFICE, BOARD 3 HOTEL, BOARD 4 VAULT, BOARD 5 ROOF, BOARD 6 GRID ROOM, MODAL WORLD (no number). All nameplates/NEXT/panel/how-to/glossary labels go through it; sims untouched. Tests v400 PASS. Luna: please confirm, and use monitorLabel(i) for any new Board 7 label — never i+1. Phone verdict pending.
+
+CLIFF — 26 Dec 2026 — v401 Board 7 design-match (on v400 be9adfc; D.L. directed push)
+Rule in docs/LOCK_LIST.md: Board 7 screens match the represented board's previous design unless D.L. specifies otherwise (CODE silhouettes/no buttons = specified exception). Fixed CODE scene props Boards 1/3, Hotel lobby opening (chandeliers/counter phones/GUEST/objective/Operator), rooftop/grid prop bleed, invented vault lasers, generic cast on 4/5/6/Modal, Board 6 isometric outline, ring label. Luna: please confirm and audit new screens against the real board first. Phone verdict pending.

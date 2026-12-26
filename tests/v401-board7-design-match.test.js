@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert');
+const b=fs.readFileSync('js/board7.js','utf8'),v=fs.readFileSync('js/version.js','utf8'),ix=fs.readFileSync('index.html','utf8');
+assert(v.includes("'v401'")&&ix.includes('board7.js?v=401'));
+assert(b.includes('}else if(i===4){ /* Board 6 isometric room'));
+assert(!b.includes('laser grid across'));
+assert(b.includes('drawCodeScene(0,q,t)')&&b.includes('drawCodeScene(1,q,t)'));
+assert(b.includes('◎ MAINTENANCE DOOR ▶')&&b.includes('OPERATOR: two of them in this hotel'));
+assert(b.includes("if(i!==4){")&&b.includes('Board 6\n     NO NPCs'));
+assert(b.includes('monitorLabel(e.monitor)'));
+assert(!b.includes('(e.monitor+1)'));
+console.log('v401 design-match PASS');

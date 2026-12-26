@@ -36,6 +36,16 @@ these things cannot be changed unless specifically demanded."
 
 | 6 | Forced latest update | Whole game / entry | v366, 2026-12-25 | D.L.: "Build forced latest update" / "Lock this feature." Every load checks the live version (cache-bypassed) before the splash/intro; a newer build clears old game caches only (saves/auth untouched) and reloads once (session guard, no loop). Found mid-play it shows UPDATE READY; ONE tap anywhere starts the update immediately with visible staged progress (v396, D.L. explicit demand replacing the v383 two-tap arm; mid-board warning rides in the progress state, run may restart, saves/auth kept); a failed update shows UPDATE FAILED — TAP TO RETRY; SW code fetch is cache:'no-store' so the reload cannot be answered the old build from HTTP cache (v396 takeover fix) — automatic update never interrupts mid-game/intro. Offline/timeout plays the cached build. Tests: `tests/v366-forced-update.test.js`, `tests/v396-update-onetap.test.js` (v376/v383 tap assertions superseded by v396 at D.L.'s demand). | D.L. specifically demanding a change to the forced latest update |
 
+## Board 7 design-match rule (2026-12-26, v401)
+
+D.L.: "Lets ensure all boards created in board 7 match it's
+previous design unless otherwise specified." Every Board 7 monitor
+must match its represented board's previous design — layout, props,
+cast, objective and opening read — unless D.L. specifies otherwise.
+Specified exception: CODE VIEW shows silhouettes only, no actual
+players and no game buttons. Board 2 has no monitor (player is on
+the ship). Audit before adding/changing a Board 7 screen.
+
 ## Dated exception — Trace-scaled Agent count (v353, 2026-12-25)
 
 D.L. specifically demanded: "Add Trace-scaled Agents" (after
