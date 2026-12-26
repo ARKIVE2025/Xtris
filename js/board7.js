@@ -5,7 +5,7 @@
    weaker Xtrix System; v380 first-2-minutes onboarding (panel open, START HERE guide,
    labeled icons, plain feedback); v381 every screen labeled
    (nameplate + locked OPEN cost + zoom label, D.L. noticed);
-   v384 simplify UI (pinned NEXT/ANSWER/HACK, drawer panel, collapsed sections, labeled chips/bars, clear-room default); v382 ringing-phone timing (final goal rings, tap right phone
+   v384 simplify UI (pinned NEXT/ANSWER/HACK, drawer panel, collapsed sections, labeled chips/bars, clear-room default); v385 CODE VIEW on by default (D.L. picked; v384 saves migrate once, later toggle-off respected, lighter rain); v382 ringing-phone timing (final goal rings, tap right phone
    fast for bonus, wrong phone danger, missed call retry,
    automation answers slow base, D.L. picked);
    v379 phone-line switchboard on the SHIP:
@@ -364,7 +364,7 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:false,uiSimple:true,screen1:freshScreen1(),
+  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,codeViewV385:true,uiSimple:true,screen1:freshScreen1(),
   auto:freshAutomation(),switch:freshSwitch()};}
 function mult(s){return (1+s.writeAccess*0.25)*(1+energyFx(s).dataBonus/100);}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
@@ -481,7 +481,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch};
+    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,codeViewV385:true,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -523,7 +523,8 @@ function sanitize(raw){
   if(Array.isArray(raw.goalCounts))for(var gi=0;gi<5;gi++)
     s.goalCounts[gi]=isFinite(raw.goalCounts[gi])?Math.max(0,Math.round(raw.goalCounts[gi])):0;
   s.seenHowTo=!!raw.seenHowTo;s.guideDone=!!raw.guideDone;s.ringTaught=!!raw.ringTaught;
-  s.uiSimple=!!raw.uiSimple;s.codeVision=s.uiSimple?raw.codeVision===true:false; /* v384 clear rooms default, once */
+  s.uiSimple=true; /* v385 D.L.: CODE VIEW on by default. Saves from before v385 (incl. v384 clear-room default) migrate ON once; after that the player's own toggle choice is respected. */
+  s.codeViewV385=true;s.codeVision=raw.codeViewV385===true?raw.codeVision===true:true;
   if(raw.screen1&&typeof raw.screen1==='object'){s.screen1=freshScreen1();
     s.screen1.moment=Math.max(0,Math.min(4,Math.round(raw.screen1.moment)||0));
     ['agent','assists','runs','caught'].forEach(function(k){
@@ -907,7 +908,7 @@ function renderPanel(){
   hb.onclick=function(){var hw=document.getElementById('b7HowTo');
     if(hw)hw.className='b7-howto open';};hp.appendChild(hb);
   var cvb=el('button','b7-btn','CODE VIEW (shapes in code): '+(state.codeVision?'ON':'OFF'));
-  cvb.onclick=function(){state.codeVision=!state.codeVision;save();renderPanel();};
+  cvb.onclick=function(){state.codeVision=!state.codeVision;state.codeViewV385=true;save();renderPanel();};
   hp.appendChild(cvb);
   var lstat=state.trace[state.focus]>70?'DANGER HIGH — tap shield to lower it.':
     state.staticS[state.focus]>0?'Screen fuzzy. Wait a moment.':
@@ -1085,7 +1086,7 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
 function chip(text,x,y,color,alignRight){
   ctx.font='bold '+Math.max(9,Math.min(12,Math.round(22*layout.s)))+'px monospace';var w=ctx.measureText(text).width+14;
   var bx=alignRight?x-w:x;
-  ctx.fillStyle='rgba(1,10,6,.78)';ctx.beginPath();
+  ctx.fillStyle='rgba(1,10,6,.90)';ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(bx,y,w,20,6);else ctx.rect(bx,y,w,20);ctx.fill();
   ctx.strokeStyle=color||'rgba(70,255,122,.6)';ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle='#d6ffe0';ctx.fillText(text,bx+7,y+14);return w;}
@@ -1370,19 +1371,19 @@ function drawCodeVision(q,t,i){
   if(!state.codeVision)return;
   var x=q[0],y=q[1],w=q[2],h=q[3];
   ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
-  ctx.fillStyle='rgba(0,6,3,.985)';ctx.fillRect(x,y,w,h); /* world gone, code only */
-  var cols=Math.max(8,Math.floor(w/26)),cw=w/cols;
+  ctx.fillStyle='rgba(0,6,3,.86)';ctx.fillRect(x,y,w,h); /* v385 lighter: people/labels/phone read over rain */
+  var cols=Math.max(7,Math.floor(w/34)),cw=w/cols;
   ctx.font='bold '+Math.max(9,Math.min(15,cw*0.62))+'px monospace';
   for(var c=0;c<cols;c++){
     var speed=18+codeRand(i*31+c)*46,off=(t*speed+codeRand(c*7+i)*h)%(h+80)-40;
     for(var r2=0;r2<9;r2++){
       var gy=y+off-r2*17;if(gy<y||gy>y+h)continue;
-      var a=r2===0?0.95:0.75-r2*0.08;
+      var a=r2===0?0.55:Math.max(0.10,0.42-r2*0.045);
       ctx.fillStyle='rgba(70,255,122,'+a+')';
       ctx.fillText(CODE_GLYPHS[Math.floor(codeRand(c*13+r2*3+Math.floor(t*3)+i)*CODE_GLYPHS.length)],
         x+c*cw+3,gy);}}
   /* code lines: floor grid + links between actable points */
-  ctx.strokeStyle='rgba(70,255,122,.45)';ctx.lineWidth=1;
+  ctx.strokeStyle='rgba(70,255,122,.22)';ctx.lineWidth=1;
   for(var gl=1;gl<5;gl++){ctx.beginPath();
     ctx.moveTo(x+8,y+h*gl/5);ctx.lineTo(x+w-8,y+h*gl/5);ctx.stroke();}
   ctx.restore();
@@ -1453,7 +1454,7 @@ function drawMonitorOverlay(i,t){
     ctx.stroke();}
   /* hack + trace bars along pictured frame bottom */
   var bx=q[0]+14,bw=q[2]-28,by=q[1]+q[3]-16;
-  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2,by-2,bw+4,16);
+  ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(bx-2,by-2,bw+4,16);
   ctx.font='bold 9px monospace';ctx.fillStyle='#ffb340';ctx.fillText('DANGER',bx,by+4);
   ctx.fillStyle=warn?'#ff5f6d':'#ffb340';
   ctx.fillRect(bx+44,by,bw-44,4);

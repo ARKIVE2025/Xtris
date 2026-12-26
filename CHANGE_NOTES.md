@@ -6080,3 +6080,17 @@ removal. Luna portrait unchanged, TEST only, Locks kept.
 Version only js/version.js v384 (+ board7 query). Tests v384
 PASS, real frames SE/Ultra open/closed/ringing/howto/desktop.
 Phone pending v384.
+
+## v385 Board 7 CODE VIEW on by default (Luna, 26 Dec 2026)
+On v384 8ccd23d, D.L. picked Code view on by default.
+Fresh/reset starts CODE VIEW ON. Saves from before v385
+(incl. v384 clear-room default) migrate ON once via
+codeViewV385 flag; toggling OFF after v385 stamps the flag
+and is respected on later loads. Rain lightened/sparser,
+chip + DANGER/GOAL bar backing strengthened so people,
+labels, phone and bars read over code. Toggle unchanged.
+Luna portrait unchanged, TEST only, Locks kept. Version
+only js/version.js v385 (+ board7 query). Tests v385
+fresh/migrate/toggle-off PASS, v377 PASS (v384 superseded:
+version pin + clear-default assertions). Real SE/Ultra
+ringing frames. Phone pending v385.

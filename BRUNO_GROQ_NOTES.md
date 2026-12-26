@@ -5488,3 +5488,13 @@ picked, first ring 20s. No economy/mechanic removal, Luna
 portrait unchanged, TEST only, Locks #1-#6 kept. Tests v384
 PASS (v379 title/v378/v382 superseded by simplify/ringing),
 real SE/Ultra/desktop frames. Please confirm + phone-check.
+
+## v385 Board 7 CODE VIEW on by default (Luna, 26 Dec 2026)
+Cliff: on v384 8ccd23d, D.L. picked Code view on by
+default. Fresh/reset CODE VIEW ON; pre-v385 saves incl.
+v384 clear-room default migrate ON once (codeViewV385
+flag); explicit toggle OFF after v385 is respected.
+Rain lighter/sparser, chip/bar backing stronger, people/
+labels/phone/DANGER-GOAL readable. Luna unchanged, TEST
+only, Locks kept. Tests v385 PASS, real SE/Ultra frames.
+Please confirm + phone-check.
