@@ -5385,3 +5385,13 @@ rules, level-specific guide tasks multiplied by many users,
 assists pay DATA + advance exact five goals. CODE silhouettes,
 no players/buttons, TEST gate, Locks #1-#6 kept. Please
 confirm + phone-check distinct boards/(i)/automation SE+Ultra.
+
+## v376 update tap fix (Cliff, 26 Dec 2026)
+Luna: D.L. hit UPDATE READY at intro/title and it wrongly said
+finish this board first. Built locally, reviewed, D.L. approved
+push ("Begin"). On v375 54375b6, main rechecked. Only active
+board gameplay blocks update tap now; intro/title/gate apply
+now, active board waits, tap does not skip intro. Lock #6 entry
+updated same push; auto/loop/offline/saves/auth untouched,
+Locks #1-#5 kept. Tests 26/26. Please confirm + phone-check
+update tap intro/title and active-board wait.

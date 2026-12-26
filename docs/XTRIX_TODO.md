@@ -5,10 +5,9 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v375 Board 7 distinct boards + (i) info + idle automation:
-  each CODE screen reads as its board, (i) explains buttons,
-  click screen automation manages many users/workers/queue/
-  priority, level-specific guide tasks, both phones
+- [ ] v376 update tap: UPDATE READY tap applies at
+  intro/title, waits only in active board gameplay; also
+  v375 Board 7 distinct boards/(i)/automation both phones
   (work done, removed from unfinished)
 - [ ] v365 Board 6 animation + exact prop sprites: walk cycle
   animates both Runners constant size, TAP/KICK/GRAB strike
@@ -147,11 +146,12 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   mid-play UPDATE READY applies at title, never mid-game/
   intro; offline cached plays. Do not remove/weaken without
   D.L. demand. Pre-v366 players may need one manual reload
-- [ ] Board 7 TEST / NOT APPROVED (v368-v374): idle Operator
+- [ ] Board 7 TEST / NOT APPROVED (v368-v375): idle Operator
   console, version-4 identical look, developer/admin gate only;
   no guest entry/progression/win grant until D.L. approves;
   syncBoard7 backend deploy pending with v344 redeploy.
-  Screen 1 moments v373 + CODE silhouettes v374; last monitor
+  Screen 1 moments v373 + CODE silhouettes v374 +
+  distinct boards/(i)/automation v375; last monitor
   maintain-the-System only after Screen 1 finished (D.L.
   Dec 26) — not built yet
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so

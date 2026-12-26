@@ -1,9 +1,9 @@
 /* XTRIX forced latest update — Lock #6 (D.L., 25 Dec 2026).
    Every load checks the live version before the splash/intro.
    A newer build clears old game caches (saves/auth untouched)
-   and reloads once. Found mid-play, it waits: UPDATE READY,
-   applied at the title / on return from a board, never during
-   play or the intro video. Offline plays the cached build.
+   and reloads once. Found mid-play, it waits: UPDATE READY.
+   Tapping it applies at the intro/title; only active board
+   gameplay waits. Offline plays the cached build.
    Do not remove or weaken without D.L. specifically demanding
    a change to Lock #6. */
 (function(root){
@@ -20,7 +20,7 @@
   }
   /* Pure decision, unit-tested (tests/v366-forced-update.test.js).
      phase: 'entry' (before splash/intro) | 'play' (past entry).
-     safe: at title, no board/entry overlay open. */
+     safe: no active board gameplay open (intro/title are safe). */
   function decide(o){
     if(!o||!o.live)return 'proceed';            /* offline / timeout / bad reply */
     if(!isNewer(o.live,o.current))return 'proceed';
@@ -29,7 +29,12 @@
     if(o.safe&&o.returnedToTitle)return 'apply';/* back at title after a board */
     return 'banner';                            /* mid-play, or title: tap to apply */
   }
+  /* Tap decision: intro/title apply now; active board waits. */
+  function decideTap(o){
+    return (o&&o.activeBoard)?'wait':'apply';
+  }
   var api={parseVersion:parseVersion,isNewer:isNewer,decide:decide,
+    decideTap:decideTap,
     pending:null,ready:false};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root||!root.document||!root.fetch)return;
@@ -77,28 +82,44 @@
       'background:rgba(0,20,8,.92);color:#46ff7a;border:1px solid rgba(70,255,122,.75);'+
       'border-radius:999px;padding:9px 16px;font-family:"Share Tech Mono",monospace;'+
       'font-size:.72rem;letter-spacing:.18em;cursor:pointer;white-space:nowrap';
-    banner.addEventListener('click',function(){
-      if(!isSafe()){banner.textContent='UPDATE READY — FINISH THIS BOARD FIRST';return;}
+    banner.addEventListener('click',function(ev){
+      if(ev){ev.preventDefault();ev.stopPropagation();}
+      if(decideTap({activeBoard:isActiveBoard()})==='wait'){
+        banner.textContent='UPDATE READY — FINISH THIS BOARD FIRST';return;
+      }
       applyUpdate(live);
     });
     (document.body||document.documentElement).appendChild(banner);
   }
   function visible(el){
-    return !!el&&!el.classList.contains('hidden')&&
-      el.style.display!=='none';
-  }
-  function isSafe(){
-    var d=document;
-    if(d.getElementById('companySplash')||d.getElementById('bootLoader')||
-       d.getElementById('xtrixGate'))return false;
-    if(d.querySelector('.overlay.open'))return false;
-    if(visible(d.getElementById('board2'))||visible(d.getElementById('board3')))return false;
-    if(root.XtrixBoard6&&root.XtrixBoard6.isOpen&&root.XtrixBoard6.isOpen())return false;
-    var modal=d.getElementById('xtrixModal');
-    if(modal&&modal.style.display&&modal.style.display!=='none')return false;
-    if(d.querySelector('.xtrix-story'))return false;
+    if(!el||el.classList.contains('hidden'))return false;
+    if(el.style&&el.style.display==='none')return false;
+    try{
+      var cs=root.getComputedStyle?root.getComputedStyle(el):null;
+      if(cs&&(cs.display==='none'||cs.visibility==='hidden'))return false;
+      var r=el.getBoundingClientRect?el.getBoundingClientRect():null;
+      if(r&&r.width===0&&r.height===0)return false;
+    }catch(e){}
     return true;
   }
+  /* Only active board gameplay blocks a tap. Intro splash,
+     boot/title and the access gate are safe to update from:
+     their elements stay in the DOM after entry, so mere
+     existence must never read as "in a board" (v375 bug). */
+  function isActiveBoard(){
+    var d=document;
+    if(visible(d.querySelector('.overlay.open')))return true; /* Board 1 */
+    if(visible(d.getElementById('board2'))||
+       visible(d.getElementById('board3')))return true;       /* Ship / Board 3 */
+    if(visible(d.querySelector('.df-board4')))return true;    /* Boards 4/5 */
+    if(root.XtrixBoard6&&root.XtrixBoard6.isOpen&&
+       root.XtrixBoard6.isOpen())return true;                 /* Board 6 */
+    if(visible(d.getElementById('board7Root')))return true;   /* Board 7 */
+    if(visible(d.getElementById('xtrixModal')))return true;
+    if(visible(d.querySelector('.xtrix-story')))return true;
+    return false;
+  }
+  function isSafe(){return !isActiveBoard();}
   function clearOldCaches(keep){
     if(!root.caches||!caches.keys)return Promise.resolve();
     return caches.keys().then(function(keys){
@@ -121,7 +142,7 @@
      clear + reload; the session guard stops any loop. */
   function applyUpdate(live){
     if(applying)return;applying=true;
-    if(!entryDone)showGate('UPDATING TO '+live+'…');
+    showGate('UPDATING TO '+live+'…');
     if(banner)banner.textContent='UPDATING TO '+live+'…';
     var keep='jack-in-'+live,done=false;
     function finish(){
@@ -171,10 +192,8 @@
     });
   }
   function check(phase){
-    /* Never banner/apply over splash/intro/gate (v336). */
-    if(phase==='play'&&(document.getElementById('companySplash')||
-       document.getElementById('bootLoader')||
-       document.getElementById('xtrixGate')))return Promise.resolve(null);
+    /* Banner may show over intro/title; tap applies there.
+       Auto-apply still never interrupts a board (decide). */
     return fetchLive().then(function(live){
       if(live&&!isNewer(live,current))guardClear();
       var action=decide({live:live,current:current,guard:guardGet(),

@@ -5970,3 +5970,19 @@ Trace. CODE silhouettes/no players/no game buttons, exact
 five goals, economy, console, TEST gate, Locks #1-#6 kept.
 Last monitor maintain-the-System still after Screen 1 finished.
 Tests v375 automation PASS, v374 8/8. Phone pending v375.
+
+## v376 update tap fix (Cliff, 26 Dec 2026)
+D.L. reloaded to v375 and the UPDATE READY banner told him to
+wait until he finished a board while he was at intro/title.
+Root cause: isSafe() treated companySplash/bootLoader/xtrixGate
+merely existing in the DOM as unsafe, though they stay there
+after entry. Built locally first, D.L. reviewed and said
+"Begin" to push. On v375 54375b6, main rechecked before push.
+Fix: only active board gameplay blocks a tap (Board 1 overlay,
+Ship/Board 3, Boards 4/5, Board 6, Board 7, Modal, story;
+visibility-aware). Intro/title/gate tap applies now, tap does
+not skip intro; active board still waits. Lock #6 entry updated
+same push for D.L.'s specific tap direction; auto decisions,
+loop guard, offline fallback, saves/auth untouched. Locks
+#1-#5 untouched. Tests v376 update-tap 26/26. Phone pending
+v376 update tap at intro/title + wait in active board.
