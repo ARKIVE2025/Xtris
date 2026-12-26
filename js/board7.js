@@ -1189,13 +1189,13 @@ function loadArt(){
   function pack(){var a=g.XtrixBoard7Art;if(!a)return;
     Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];ART[k]=im;});}
   if(g.XtrixBoard7Art){pack();return;}
-  var sc=document.createElement('script');sc.src='js/board7-art.js?v=405';
+  var sc=document.createElement('script');sc.src='js/board7-art.js?v=407';
   sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
 /* v405: Luna LIVE FEED. The PG operator loop ships as base64 MP4
    (assets/board7-luna-feed.mp4.b64, same text-asset pattern as the
    intro video), decoded to a blob URL and drawn into the console's
    Luna window. The console art in board7-art.js now has a REAL
-   transparent cut-out at LUNA_WIN, so the per-frame layer order is:
+   transparent cut-out at the Luna glass, so the per-frame layer order is:
    (1) video frame cover-fit into the window, (2) the console graphic
    with its metal bezel around/over the window edges, (3) scanline /
    glass overlay + the LIVE tag on top; the LUNA · OPERATOR status
@@ -1204,7 +1204,35 @@ function loadArt(){
    ANY failure (fetch, decode, play, or reduced-motion) falls back to
    the still Luna portrait ('luna' art) in the window, exactly as the
    panel looked before v405. */
-var LUNA_WIN=[1365,117,1635,383]; /* inner glass of the Luna window, IMG units */
+/* v407 PRIORITY FIX (D.L.: "her video feed is not in alignment with
+   the UI"): the v405 cut-out was punched at [1306,112,1564,366] in
+   art pixels, but the console art's actual glass — measured off the
+   frame's inner trim lines — is [1321,100,1576,365]. The feed was
+   shifted ~15px left and ~12px down against its own frame: it
+   spilled through the bezel's left upright and left baked slivers
+   of the old portrait showing above and right of the video.
+   LUNA_GLASS_ART below is now the ONE source of truth, in the
+   console art's own pixels (1600x900): the art cut-out is punched
+   at exactly this rect (the v407 test decodes the art and measures
+   the alpha), and the draw rect is DERIVED from it through the same
+   IMG transform every pictured rect uses — no second hand-typed
+   rect anywhere. The glass is chamfered; the punch and the canvas
+   clip share the same octagon (LUNA_CHAMFER art px). */
+var LUNA_GLASS_ART=[1321,100,1576,365]; /* x0,y0,x1,y1 in console-art pixels */
+var LUNA_CHAMFER=18; /* art px, the glass's angled corners */
+function lunaWin(){ /* the glass in IMG units, derived — never typed twice */
+  var im=ART.console,aw=im&&im.naturalWidth?im.naturalWidth:1600,
+      ah=im&&im.naturalHeight?im.naturalHeight:900;
+  return[LUNA_GLASS_ART[0]/aw*IMG_W,LUNA_GLASS_ART[1]/ah*IMG_H,
+         LUNA_GLASS_ART[2]/aw*IMG_W,LUNA_GLASS_ART[3]/ah*IMG_H];}
+function lunaGlassPath(q){ /* q = rectPx(lunaWin()); the shared octagon clip */
+  var im=ART.console,aw=im&&im.naturalWidth?im.naturalWidth:1600;
+  var c=Math.min(LUNA_CHAMFER/aw*IMG_W*layout.s,q[2]/3,q[3]/3),
+      x=q[0],y=q[1],x2=q[0]+q[2],y2=q[1]+q[3];
+  ctx.beginPath();
+  ctx.moveTo(x+c,y);ctx.lineTo(x2-c,y);ctx.lineTo(x2,y+c);
+  ctx.lineTo(x2,y2-c);ctx.lineTo(x2-c,y2);ctx.lineTo(x+c,y2);
+  ctx.lineTo(x,y2-c);ctx.lineTo(x,y+c);ctx.closePath();}
 var lunaVid=null,lunaVidState='idle',lunaVidUrl='';
 function loadLunaFeed(){
   if(lunaVidState!=='idle')return;
@@ -1232,17 +1260,19 @@ function lunaFeedPause(){if(lunaVid)lunaVid.pause();}
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',
   function(){if(document.hidden)lunaFeedPause();else lunaFeedPlay();});
 function drawLunaWindow(){
-  var q=rectPx(LUNA_WIN);
+  var q=rectPx(lunaWin()); /* v407: derived from LUNA_GLASS_ART — the art's own cut-out */
   var live=lunaVid&&lunaVidState==='ready'&&lunaVid.readyState>=2&&lunaVid.videoWidth>0;
   ctx.save();
-  ctx.beginPath();ctx.rect(q[0],q[1],q[2],q[3]);ctx.clip();
+  lunaGlassPath(q);ctx.clip(); /* v407: clip = the art's chamfered glass, exactly */
   if(live){
     var vw=lunaVid.videoWidth,vh=lunaVid.videoHeight,a=q[2]/q[3];
     var sw=vh*a,sh=vh;if(sw>vw){sw=vw;sh=vw/a;}
     /* slight zoom, focal-biased to Luna (frame-left, face upper third)
-       so the square window frames her, not the desk */
+       so the window frames her face AND hands, not the desk. The
+       v407 glass is a touch taller than the v405 rect, so more of
+       the frame's height shows — hands stay inside the glass. */
     sw/=1.12;sh/=1.12;
-    ctx.drawImage(lunaVid,(vw-sw)*0.20,(vh-sh)*0.12,sw,sh,q[0],q[1],q[2],q[3]);
+    ctx.drawImage(lunaVid,(vw-sw)*0.20,(vh-sh)*0.15,sw,sh,q[0],q[1],q[2],q[3]);
   }else{
     var im=artImg('luna');
     if(im){var iw=im.naturalWidth,ih=im.naturalHeight,a2=q[2]/q[3];
@@ -1259,9 +1289,13 @@ function drawLunaWindow(){
   gr.addColorStop(1,'rgba(0,0,0,.16)');
   ctx.fillStyle=gr;ctx.fillRect(q[0],q[1],q[2],q[3]);
   ctx.restore();
+  /* v407: the inner shadow line follows the glass octagon, not a
+     rectangle — a rect stroke crossed the bezel's angled corners. */
   ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=2;
-  ctx.strokeRect(q[0]+1,q[1]+1,q[2]-2,q[3]-2);
-  if(live)chip('● LIVE',q[0]+6,q[1]+q[3]-26,'#ff5f6d',false,90);
+  lunaGlassPath(q);ctx.stroke();
+  /* v407: LIVE tag anchored to the glass's inner bottom-left at
+     every size (inside the chamfer, over the desk — never her face) */
+  if(live)chip('● LIVE',q[0]+8,q[1]+q[3]-27,'#ff5f6d',false,Math.min(90,q[2]-16));
 }
 var spriteCache={};
 function sprite(entry){
@@ -1384,13 +1418,28 @@ function build(){
    'overflow-y:auto;padding:12px 12px 20px;scroll-padding-bottom:20px;background:rgba(2,14,10,.96);'+
    'border-left:1px solid rgba(70,255,122,.55);display:none;flex-direction:column;gap:8px}'+
    '.b7-panel.open{display:flex}'+
+   /* v407 fit: visible scrollbar + sticky header + scroll cue —
+      the audit found the panel's lower sections (CLOSE / EXIT /
+      RESET) sat below the fold with no cue they existed and the
+      header scrolled away. The panel already ended at the bar
+      (bottom:66px); what was missing was the wayfinding. */
+   '.b7-panel::-webkit-scrollbar{width:8px}.b7-panel::-webkit-scrollbar-thumb{background:rgba(70,255,122,.45);border-radius:4px}.b7-panel::-webkit-scrollbar-track{background:rgba(70,255,122,.08)}'+
+   '.b7-panel{scrollbar-width:thin;scrollbar-color:rgba(70,255,122,.45) rgba(70,255,122,.08)}'+
+   '.b7-phead{position:sticky;top:-12px;z-index:3;background:rgba(2,14,10,.98);margin:-12px -12px 0;padding:12px 12px 8px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid rgba(70,255,122,.35)}'+
+   '.b7-scrollcue{position:sticky;bottom:-14px;z-index:3;text-align:center;font-size:11px;letter-spacing:.12em;color:#37e0ff;background:rgba(2,14,10,.94);border:1px solid rgba(55,224,255,.5);border-radius:8px;padding:5px 0}'+
+   '.b7-scrollcue.hide{display:none}'+
+   /* v407 fit: the game's settings gear is fixed top-right at
+      z-index 9999 — above Board 7 — and sat on the panel header
+      (and over zoom's ✕). Board 7 open = gear hidden. */
+   'body.b7-open #xtrixSettingsBtn{display:none!important}'+
+   '.b7-info.inbar{position:static;flex:0 0 38px;width:38px;height:38px;align-self:center}'+
    '.b7-btn{background:rgba(6,32,22,.92);color:#d6ffe0;border:1px solid rgba(70,255,122,.5);'+
    'border-radius:8px;font-family:inherit;padding:11px 10px;text-align:left;cursor:pointer;font-size:13px;line-height:1.45;white-space:pre-line}'+
    '.b7-btn:disabled{opacity:.38;cursor:default}'+
    '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:14px;letter-spacing:.06em;white-space:normal;overflow-wrap:break-word}'+'.b7-guide{border:1.5px solid #37e0ff;border-radius:10px;padding:9px 10px;background:rgba(10,50,60,.55);font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px}'+'.b7-msg{border:1px solid #ffb340;color:#ffe1ae;border-radius:8px;padding:8px;font-size:13px;line-height:1.5}'+
    '.b7-cap{font-size:11.5px;letter-spacing:.1em;color:#46ff7a;margin-top:6px;line-height:1.35}'+
    '.b7-log{font-size:12.5px;line-height:1.45;color:#c8f5d2}'+
-   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 66px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 90px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:66px;display:flex;gap:6px;padding:6px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;line-height:1.25;min-height:0;overflow:hidden}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar .b7-btn.small{flex:.7;font-size:12px}'+'.b7-menu{position:absolute;right:6px;bottom:66px;width:min(320px,92vw);display:none;flex-direction:column;gap:6px;padding:8px;box-sizing:border-box;background:rgba(1,10,6,.97);border:1px solid rgba(70,255,122,.55);border-bottom:none;border-radius:10px 10px 0 0;z-index:6}'+'.b7-menu.open{display:flex}'+'.b7-menu .b7-btn{text-align:center;padding:10px 6px}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:66px;display:none;gap:6px;padding:8px;z-index:4}' /* v389: above the pinned bar, not hidden under it */+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
+   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 66px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 90px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:66px;display:flex;gap:6px;padding:6px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;line-height:1.25;min-height:0;overflow:hidden}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar .next{flex:1.45}'+'.b7-bar .b7-btn.small{flex:.7;font-size:12px}'+'.b7-menu{position:absolute;right:6px;bottom:66px;width:min(320px,92vw);display:none;flex-direction:column;gap:6px;padding:8px;box-sizing:border-box;background:rgba(1,10,6,.97);border:1px solid rgba(70,255,122,.55);border-bottom:none;border-radius:10px 10px 0 0;z-index:6}'+'.b7-menu.open{display:flex}'+'.b7-menu .b7-btn{text-align:center;padding:10px 6px}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:66px;display:none;gap:6px;padding:8px;z-index:4}' /* v389: above the pinned bar, not hidden under it */+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
    '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;bottom:74px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}';
   rootEl.appendChild(style);
   canvas=el('canvas','b7-canvas');canvas.id='b7Canvas';rootEl.appendChild(canvas);
@@ -1472,7 +1521,7 @@ function build(){
   [['HACK button','Earn DATA now.'],
    ['Luna portrait','Open help, goals, and buying.'],
    ['Shield','Lower danger (25 DATA).'],
-   ['Gear','Open the Luna panel.'],
+   ['Gear','Open MENU — CODE VIEW + SOUND live there.'],
    ['Chevrons (^^)','Prestige: start over for a bonus.'],
    ['Chip','Buy the cheapest upgrade you can afford.'],
    ['A screen','Tap it to set up workers for that place.'],
@@ -1489,7 +1538,7 @@ function build(){
   rootEl.appendChild(acts);
   var bar=el('div','b7-bar');bar.id='b7Bar';
   ['b7NextBtn','b7AnswerBtn','b7HackBtn','b7PanelBtn','b7MenuBtn'].forEach(function(id){
-    var b=el('button','b7-btn'+(id==='b7AnswerBtn'?' answer':
+    var b=el('button','b7-btn'+(id==='b7AnswerBtn'?' answer':id==='b7NextBtn'?' next':
       (id==='b7PanelBtn'||id==='b7MenuBtn')?' small':''),
       id==='b7PanelBtn'?'PANEL':id==='b7MenuBtn'?'MENU':'');
     b.id=id;bar.appendChild(b);});
@@ -1516,6 +1565,11 @@ function build(){
     syncMenu();renderPanel();};
   menu.appendChild(msb);
   rootEl.appendChild(menu);
+  /* v407 fit: the floating (i) button overlapped the BOARD 5 tile
+     (bottom-left, above the bar). It docks INTO the bar instead —
+     appended after the five bar buttons are wired, so their
+     children[0..4] indices never shift. */
+  bar.appendChild(infoBtn);infoBtn.className='b7-info inbar';
   canvas.addEventListener('pointerup',function(e){
     try{var AC=g.AudioContext||g.webkitAudioContext;
       if(AC){ringAudio=ringAudio||new AC();
@@ -1590,14 +1644,22 @@ function build(){
     var mi2=pickMonitor(px,py);
     for(var i=0;i<6;i++)if(i===mi2){
       if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(MONITOR_COST[i])+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Buy it in Buy help below.';panelOpen=true;renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
-      else{state.focus=i;panelMsg='Picked '+monitorLabel(i)+'. NEXT below shows the one right move.';
+      else{var wasPicked=state.focus===i;state.focus=i;
+        /* v407: a SECOND tap on the already-picked screen zooms it
+           (the audit found zoom unreachable from the wall — it lived
+           only on a panel button, and clicks read as exits). First
+           tap still only picks; CODE VIEW taps still never repair. */
+        if(wasPicked){state.zoom=true;
+          panelMsg='Zoomed '+monitorLabel(i)+'. Tap the screen to go back to all screens.';
+          save();renderPanel();}
+        else{panelMsg='Picked '+monitorLabel(i)+'. NEXT below shows the one right move. Tap it again to zoom in.';
         if(i===0&&!state.b1Taught){state.b1Taught=true;panelMsg='This is Board 1. He plays it alone. You watch one floor at a time — the view follows him. Your job: keep servers up, doors working, phone line alive.';}
         if(i===1&&!state.b3Taught){state.b3Taught=true;panelMsg='This is the Hotel. She plays it alone. You watch one floor at a time — the view follows her. Your job: keep patch cables working, maintenance doors unjammed, cameras/drones reset, phone line alive.';}
         if(state.codeVision&&ringOf(state,i).left>0)
           panelMsg='CODE VIEW is on, but a ringing phone flashes on top of the rain - tap the flashing ☎ on this screen to answer it.';
         else if(state.codeVision&&((i===0&&b1Faults(state).length)||(i===1&&b3Faults(state).length)))
           panelMsg='CODE VIEW is on - the rain hides the fault tags, so tapping the screen only picks it. Use NEXT below (or this panel) to repair.';
-        save();renderPanel();} /* tap screen = pick only */
+        save();renderPanel();}} /* first tap = pick only; second tap = zoom */
       return;}
   });
   document.body.appendChild(rootEl);
@@ -1633,14 +1695,31 @@ function repairWord(i){var w=state.switch.screens[i];
   var L=w.lines.filter(function(x){return x.state==='broken'||x.state==='weak';})[0];
   return L?L.state.toUpperCase():'WEAK/BROKEN';}
 function nextInfo(){var ri=anyRing(state);
+  /* v407 fit: the bar label is SHORT — one line at SE width. The
+     full wording (screen name, exact spot) rides in .detail, which
+     the panel message uses after the tap. The bar was wrapping
+     'NEXT: REPAIR SERVER — L2 TERMINALS SERVER DOWN (10 DATA)'
+     across two lines edge-to-edge. */
   if(ri>=0){var nr=ringsList(state).length;
-    return{ring:ri,label:'NEXT: ANSWER '+monitorLabel(ri)+' ☎ '+Math.ceil(ringOf(state,ri).left)+'s'+(nr>1?' (+'+(nr-1)+' more ringing)':'')};}
+    return{ring:ri,label:'NEXT: ANSWER ☎ '+MONITORS[ri].name.toUpperCase()+' '+Math.ceil(ringOf(state,ri).left)+'s'+(nr>1?' +'+(nr-1):''),
+      detail:'NEXT: ANSWER '+monitorLabel(ri)+' ☎ '+Math.ceil(ringOf(state,ri).left)+'s'+(nr>1?' (+'+(nr-1)+' more ringing)':'')};}
   if(state.focus===0){var blk=b1Block(state);
-    if(blk)return{b1:blk,label:'NEXT: REPAIR '+(blk.kind==='server'?'SERVER':'DOOR')+' — '+blk.label.split(' — ')[0]+' ('+B1_FAULT_COST+' DATA)'};}
+    if(blk)return{b1:blk,label:blk.kind==='server'?
+      'NEXT: FIX '+(blk.idx===0?'L2':'L3')+' SERVER · '+B1_FAULT_COST+' DATA':
+      'NEXT: FIX DOOR L'+(blk.idx+1)+' · '+B1_FAULT_COST+' DATA',
+      detail:'NEXT: REPAIR '+(blk.kind==='server'?'SERVER':'DOOR')+' — '+blk.label.split(' — ')[0]+' ('+B1_FAULT_COST+' DATA)'};}
   if(state.focus===1){var hblk=b3Block(state);
-    if(hblk)return{b3:hblk,label:'NEXT: REPAIR '+(hblk.kind==='cable'?'PATCH CABLES':hblk.kind==='detector'?b3DetectorWord(ensureB3(state).floor):'DOOR')+' — '+hblk.label.split(' — ')[0]+' ('+B3_FAULT_COST+' DATA)'};}
+    if(hblk)return{b3:hblk,label:hblk.kind==='cable'?
+      'NEXT: FIX CABLES · '+B3_FAULT_COST+' DATA':
+      hblk.kind==='detector'?'NEXT: RESET '+b3DetectorWord(ensureB3(state).floor)+' · '+B3_FAULT_COST+' DATA':
+      'NEXT: FIX DOOR F'+(hblk.idx+1)+' · '+B3_FAULT_COST+' DATA',
+      detail:'NEXT: REPAIR '+(hblk.kind==='cable'?'PATCH CABLES':hblk.kind==='detector'?b3DetectorWord(ensureB3(state).floor):'DOOR')+' — '+hblk.label.split(' — ')[0]+' ('+B3_FAULT_COST+' DATA)'};}
   var sum=switchSummary(state,state.focus);
   return{action:sum.next,label:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
+    repair:'REPAIR LINE · 5 DATA',
+    guide:'GUIDE ONWARD',
+    renew:'CHECK + RENEW AUTO'}[sum.next],
+    detail:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
     repair:'REPAIR '+repairWord(state.focus)+' LINE (5 DATA)',
     guide:'GUIDE PERSON ONWARD (no ring yet)',
     renew:'CHECK LINES + RENEW AUTO'}[sum.next]};} /* v388: no screen suffix — clipped in bottom bar; panel names the screen */
@@ -1659,7 +1738,7 @@ function doNext(){var n=nextInfo();
     pops.push({m:1,t:0,color:hr.ok?'#46ff7a':'#ff5f6d',text:hr.ok?'REPAIRED −'+B3_FAULT_COST+' DATA':'NOT YET'});
     save();renderPanel();return;}
   var r=switchAction(state,state.focus,n.action,null);
-  panelMsg=r.ok?('Done: '+n.label+'. Tap NEXT again for the next move.'):(r.reason||'Not yet — follow NEXT.');
+  panelMsg=r.ok?('Done: '+(n.detail||n.label)+'. Tap NEXT again for the next move.'):(r.reason||'Not yet — follow NEXT.');
   pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
     text:r.ok?n.label.replace('NEXT: ','')+(r.reward?' +'+r.reward+' DATA':''):'NOT YET'});
   save();renderPanel();}
@@ -1677,14 +1756,18 @@ function syncBar(){var nb=document.getElementById('b7NextBtn'),
   ab=document.getElementById('b7AnswerBtn'),hb=document.getElementById('b7HackBtn');
   if(!nb||!state)return;var n=nextInfo(),ri=anyRing(state);
   nb.textContent=n.label;
+  /* v407 fit: one line at SE width — the font steps down before
+     the label is ever allowed to wrap. */
+  nb.style.fontSize=n.label.length>30?'10px':n.label.length>24?'11.5px':'13px';
   ab.disabled=ri<0;
-  ab.textContent=ri>=0?('☎ ANSWER '+monitorLabel(ri)+' ('+Math.ceil(ringOf(state,ri).left)+'s)'+(ringsList(state).length>1?' +'+(ringsList(state).length-1)+' MORE RINGING':'')):'☎ NO RINGING PHONE';
+  ab.textContent=ri>=0?('☎ ANSWER '+MONITORS[ri].name.toUpperCase()+' ('+Math.ceil(ringOf(state,ri).left)+'s)'+(ringsList(state).length>1?' +'+(ringsList(state).length-1):'')):'☎ NO RINGING PHONE';
+  ab.style.fontSize=ab.textContent.length>24?'11px':'13px';
   hb.textContent='HACK +DATA';}
 function iconTap(k){
   if(k===0){if(emergency(state,'scramble')){panelMsg='Danger lowered on '+MONITORS[state.focus].name+'.';save();}
     else{panelMsg='LOWER DANGER costs 25 DATA. You have '+fmt(state.data)+'. Tap HACK to earn DATA.';
       pops.push({m:state.focus,text:'NEED 25 DATA',t:0,color:'#ffb340'});panelOpen=true;}}
-  else if(k===1){panelOpen=true;panelMsg='This is the help panel. Start with the blue START HERE box.';}
+  else if(k===1){menuOpen=!menuOpen;syncMenu(); /* v407: gear = MENU (was a second PANEL opener, duplicating the bar button) */}
   else if(k===2){if(prestige(state)){panelMsg='Started over for a permanent bonus.';save(true);}
     else{panelMsg='START OVER needs 10 people freed since your last start over. You have freed '+state.freed+' since then ('+state.totalFreed+' all time).';
       pops.push({m:state.focus,text:'NEED 10 FREED',t:0,color:'#ffb340'});panelOpen=true;}}
@@ -1740,10 +1823,15 @@ function renderPanel(){
   var p=document.getElementById('b7Panel');if(!p)return;
   var keepScroll=p.scrollTop; /* v387 P0-1: never yank the reader */
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
-  p.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
+  /* v407 fit: title + GOAL box live in a sticky header — they stay
+     on screen while the panel scrolls, so the reader never loses
+     context at the bottom (audit item). */
+  var head=el('div','b7-phead');
+  head.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
   ensureSwitch(state);
-  p.appendChild(liveEl('div','b7-guide','GOAL: line running → answer ringing phone → free the person. Picked: '+monitorLabel(state.focus)+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.','goal'));
-  if(panelMsg)p.appendChild(el('div','b7-msg',panelMsg));
+  head.appendChild(liveEl('div','b7-guide','GOAL: line running → answer ringing phone → free the person. Picked: '+monitorLabel(state.focus)+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.','goal'));
+  if(panelMsg)head.appendChild(el('div','b7-msg',panelMsg));
+  p.appendChild(head);
   var ringList=ringsList(state);
   if(ringList.length){
     p.appendChild(liveEl('div','b7-guide',ringListText(),'ringtext'));
@@ -1793,7 +1881,8 @@ function renderPanel(){
     ' = permanent bonus: you earn x'+mult(state).toFixed(2)+' DATA. Screens open '+state.monitors+'/6'+
     (state.win555?' · 555 TEST WIN ONLY':'')));
   var fx=energyFx(state);
-  var ge=sec(p,'goals','GOALS + ENERGY (PG = our power · SYS = enemy System)');
+  var ge=sec(p,'goals','GOALS + ENERGY');
+  ge.appendChild(el('div','b7-cap','PG = our power · SYS = enemy System'));
   ge.appendChild(el('div','b7-cap','ENERGY — FREED PEOPLE POWER PG'));
   ge.appendChild(el('div','b7-log','PG ENERGY '+fx.pg+'% (our power, grows as people are FREED)'));
   var m1=el('div','b7-meter');var f1=el('div');f1.style.width=fx.pg+'%';
@@ -1821,7 +1910,13 @@ function renderPanel(){
   ensureSwitch(state);var sw=state.switch.screens[state.focus];
   var sum=switchSummary(state,state.focus);
   p.appendChild(el('div','b7-cap','LINES FOR PICKED SCREEN: '+monitorLabel(state.focus)+' (ship switchboard)'));
-  p.appendChild(el('div','b7-log','Physical board on the ship. GOOD (60%+) can ring the phone. WEAK (30-59%) repair soon — ignored it breaks. BROKEN (under 30%) cannot ring. Tap NEXT to repair.'));
+  /* v407 fit: one long paragraph became short lines that read in
+     the narrow column. Same words, same rules. */
+  p.appendChild(el('div','b7-log','Physical board on the ship.'));
+  p.appendChild(el('div','b7-log','GOOD (60%+): can ring the phone.'));
+  p.appendChild(el('div','b7-log','WEAK (30-59%): repair soon — ignored, it breaks.'));
+  p.appendChild(el('div','b7-log','BROKEN (under 30%): cannot ring.'));
+  p.appendChild(el('div','b7-log','Tap NEXT to repair.'));
   p.appendChild(liveEl('div','b7-log','☎ '+lineSummaryLabel(sum)+' on this screen · '+autoHelpText(sum),'sumline'));
   var simg=artImg('switchboard');
   if(simg){var wrap=el('div','b7-switchimg');
@@ -2023,8 +2118,16 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
   var hist=sec(p,'log','EVENT HISTORY');
   var lg=el('div','b7-log');lg.innerHTML=state.log.map(function(m){
     return m.replace(/</g,'&lt;');}).join('<br>');hist.appendChild(lg);
+  /* v407 fit: scroll cue — pinned to the panel's bottom edge while
+     more content sits below the fold; hides at the true bottom. */
+  var cue=el('div','b7-scrollcue','▼ SCROLL FOR MORE ▼');cue.id='b7ScrollCue';
+  p.appendChild(cue);
+  p.onscroll=function(){var c=document.getElementById('b7ScrollCue');
+    if(c)c.className='b7-scrollcue'+
+      (p.scrollTop+p.clientHeight>=p.scrollHeight-8?' hide':'');};
   syncBar();syncMenu();
   p.scrollTop=keepScroll; /* v387 P0-1 */
+  if(p.onscroll)p.onscroll();
   lastPanelSig=panelSig();
 }
 /* v387 P0-1: timed refresh — live numbers in place, scroll kept.
@@ -2304,8 +2407,11 @@ function drawActors(i,q,t){
   ctx.fillStyle='rgba(1,10,6,.82)';
   var badge='GOAL '+(pn.goal+1)+' · '+Math.floor(pn.prog*100)+'%';
   var bw2=ctx.measureText(badge).width+8;
-  ctx.fillRect(rx-bw2/2,floor-ph-15,bw2,12);
-  ctx.fillStyle='#37e0ff';ctx.fillText(badge,rx,floor-ph-5);ctx.textAlign='left';
+  /* v407 fit: one badge per person (unchanged) and it clamps
+     inside the tile instead of spilling past the frame. */
+  var bcx2=Math.max(x+bw2/2+4,Math.min(x+w-bw2/2-4,rx));
+  ctx.fillRect(bcx2-bw2/2,floor-ph-15,bw2,12);
+  ctx.fillStyle='#37e0ff';ctx.fillText(badge,bcx2,floor-ph-5);ctx.textAlign='left';
   if(false&&state.trace[i]>35){ /* Agents live in Board 1/3 sims only */
     var ax=Math.max(x+w*0.06,rx-w*0.16); /* Agent trails the person's real position */
     shadow(ax,floor,actorH(q,'agent')*0.32);
@@ -2619,10 +2725,14 @@ function drawScreen1(q,t,zoomed){
   b1OffBadges(q).forEach(function(bg2){
     ctx.font='bold '+Math.max(8,Math.round(h*0.04))+'px monospace';
     var bw3=ctx.measureText(bg2.label).width+12;
-    ctx.fillStyle='rgba(90,8,16,.92)';ctx.fillRect(bg2.x-bw3/2,bg2.y-9,bw3,18);
-    ctx.strokeStyle='#ff5f6d';ctx.lineWidth=1;ctx.strokeRect(bg2.x-bw3/2,bg2.y-9,bw3,18);
+    /* v407 fit: badge center clamps INSIDE the tile — the font
+       scales with the tile but the old fixed anchor did not, so on
+       desktop the badge ran past the right edge ('SERVER DOW'). */
+    var bcx=Math.max(x+bw3/2+3,Math.min(x+w-bw3/2-3,bg2.x));
+    ctx.fillStyle='rgba(90,8,16,.92)';ctx.fillRect(bcx-bw3/2,bg2.y-9,bw3,18);
+    ctx.strokeStyle='#ff5f6d';ctx.lineWidth=1;ctx.strokeRect(bcx-bw3/2,bg2.y-9,bw3,18);
     ctx.fillStyle='#ffb3ba';ctx.textAlign='center';
-    ctx.fillText(bg2.label,bg2.x,bg2.y+3);ctx.textAlign='left';});
+    ctx.fillText(bg2.label,bcx,bg2.y+3);ctx.textAlign='left';});
   /* floor-change flash */
   if(b.floorFlash>0){ctx.font='bold '+Math.round(h*0.11)+'px monospace';
     ctx.textAlign='center';ctx.fillStyle='rgba(1,10,6,.72)';
@@ -3063,10 +3173,14 @@ function drawHotel(q,t,zoomed){
   ctx.font='bold '+Math.max(8,Math.round(h*0.042))+'px monospace';
   ctx.textAlign='center';
   if(b.cable.down){
-    var ctx2=Math.max(x+40,Math.min(x+w-40,x+(LV.doorX-cam)/B1_VW*w));
+    /* v407 fit: clamp by the MEASURED half-width, not a fixed 40px
+       guess — the tag font scales with the tile. */
+    var ctw=ctx.measureText('PATCH CABLES DOWN').width/2+4;
+    var ctx2=Math.max(x+ctw,Math.min(x+w-ctw,x+(LV.doorX-cam)/B1_VW*w));
     ctx.fillStyle='#ff5f6d';ctx.fillText('PATCH CABLES DOWN',ctx2,gy-rh*1.52);}
   if(b.doors[b.floor-1]){
-    var dtx=Math.max(x+40,Math.min(x+w-40,x+(LV.doorX-cam)/B1_VW*w));
+    var dtw=ctx.measureText('DOOR JAMMED').width/2+4;
+    var dtx=Math.max(x+dtw,Math.min(x+w-dtw,x+(LV.doorX-cam)/B1_VW*w));
     ctx.fillStyle='#ff5f6d';ctx.fillText('DOOR JAMMED',dtx,gy-rh*1.18);}
   if(b.detector){
     var etx=Math.max(x+40,Math.min(x+w-40,x+(b.x*B3_WORLD-cam)/B1_VW*w));
@@ -3124,10 +3238,14 @@ function drawHotel(q,t,zoomed){
   b3OffBadges(q).forEach(function(bg2){
     ctx.font='bold '+Math.max(8,Math.round(h*0.04))+'px monospace';
     var bw3=ctx.measureText(bg2.label).width+12;
-    ctx.fillStyle='rgba(90,8,16,.92)';ctx.fillRect(bg2.x-bw3/2,bg2.y-9,bw3,18);
-    ctx.strokeStyle='#ff5f6d';ctx.lineWidth=1;ctx.strokeRect(bg2.x-bw3/2,bg2.y-9,bw3,18);
+    /* v407 fit: badge center clamps INSIDE the tile — the font
+       scales with the tile but the old fixed anchor did not, so on
+       desktop the badge ran past the right edge ('SERVER DOW'). */
+    var bcx=Math.max(x+bw3/2+3,Math.min(x+w-bw3/2-3,bg2.x));
+    ctx.fillStyle='rgba(90,8,16,.92)';ctx.fillRect(bcx-bw3/2,bg2.y-9,bw3,18);
+    ctx.strokeStyle='#ff5f6d';ctx.lineWidth=1;ctx.strokeRect(bcx-bw3/2,bg2.y-9,bw3,18);
     ctx.fillStyle='#ffb3ba';ctx.textAlign='center';
-    ctx.fillText(bg2.label,bg2.x,bg2.y+3);ctx.textAlign='left';});
+    ctx.fillText(bg2.label,bcx,bg2.y+3);ctx.textAlign='left';});
   /* floor-change flash */
   if(b.floorFlash>0){ctx.font='bold '+Math.round(h*0.11)+'px monospace';
     ctx.textAlign='center';ctx.fillStyle='rgba(1,10,6,.72)';
@@ -3219,12 +3337,26 @@ function syncRingAudio(){
 function drawDangerGoal(i,bx,by,bw){
   var warn=state.trace[i]>70,goalFrac=(state.npc[i].goal+state.npc[i].prog)/5;
   ctx.fillStyle='rgba(0,0,0,.88)';ctx.fillRect(bx-2,by-3,bw+4,25);
-  ctx.font='bold 8.5px monospace';ctx.fillStyle='#ffb340';ctx.fillText('DANGER',bx,by+7);
-  var barX=bx+42,barW=Math.max(24,bw-46);
+  /* v407 fit: bars carry their % value (the audit: 'GOAL bar much
+     shorter than red bar with no visible value'). If the strip is
+     too narrow for values, labels shrink before the bars do. */
+  ctx.font='bold 8.5px monospace';
+  var dlab='DANGER '+Math.round(state.trace[i])+'%',
+      glab='GOAL '+Math.round(goalFrac*100)+'%';
+  var labW=Math.max(ctx.measureText(dlab).width,ctx.measureText(glab).width)+6;
+  if(bw-labW-4<26){ /* too narrow for word+value (SE wall): the
+     VALUE alone — that is what the audit asked to see — and the
+     bar keeps a readable width */
+    dlab=Math.round(state.trace[i])+'%';glab=Math.round(goalFrac*100)+'%';
+    labW=Math.max(ctx.measureText(dlab).width,ctx.measureText(glab).width)+6;}
+  if(bw-labW-4<18){dlab='DANGER';glab='GOAL';
+    labW=Math.max(ctx.measureText(dlab).width,ctx.measureText(glab).width)+6;}
+  var barX=bx+labW,barW=Math.max(20,bw-labW-4);
+  ctx.fillStyle='#ffb340';ctx.fillText(dlab,bx,by+7);
   ctx.fillStyle=warn?'#ff5f6d':'#ffb340';
   ctx.fillRect(barX,by+2,barW*state.trace[i]/100,5);
   ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*state.trace[i]/100,by+2,barW*(1-state.trace[i]/100),5);
-  ctx.fillStyle='#37e0ff';ctx.fillText('GOAL',bx,by+18);
+  ctx.fillStyle='#37e0ff';ctx.fillText(glab,bx,by+18);
   ctx.fillRect(barX,by+13,barW*goalFrac,5);
   ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*goalFrac,by+13,barW*(1-goalFrac),5);}
 function drawMonitorOverlay(i,t){
@@ -3241,7 +3373,10 @@ function drawMonitorOverlay(i,t){
     for(var n=0;n<160;n++){ctx.fillStyle='rgba(200,255,220,'+(Math.random()*0.5)+')';
       ctx.fillRect(q[0]+8+Math.random()*(q[2]-16),q[1]+8+Math.random()*(q[3]-16),2,2);}
     screenLabel(i,q);
-    chip('FUZZY — WAIT '+Math.ceil(state.staticS[i])+'s',q[0]+10,q[1]+36,'#ff5f6d');
+    /* v407 fit: FUZZY pill sat ON the nameplate (audit). It now
+       hangs below the label, clear of it at every scale. */
+    chip('FUZZY — WAIT '+Math.ceil(state.staticS[i])+'s',q[0]+10,
+      q[1]+19+Math.max(11,Math.min(16,Math.round(26*layout.s))),'#ff5f6d');
     return;}
   if(i===0)drawScreen1(q,t,false);
   else if(i===1)drawHotel(q,t,false); /* v398: Screen 2 = Hotel sim */
@@ -3256,11 +3391,18 @@ function drawMonitorOverlay(i,t){
     if(ctx.roundRect)ctx.roundRect(q[0]+3,q[1]+3,q[2]-6,q[3]-6,14);
     else ctx.rect(q[0]+3,q[1]+3,q[2]-6,q[3]-6);
     ctx.stroke();}
-  /* hack + trace bars along pictured frame bottom */
-  drawDangerGoal(i,q[0]+8,q[1]+q[3]-26,q[2]-16);
+  /* hack + trace bars along pictured frame bottom.
+     v407 fit: the strip now stops LEFT of the phone button — the
+     DANGER bar used to run underneath the ☎ circle. Width leaves
+     the phone (center 0.88w, radius phr, plus ring) fully clear. */
+  var phr=Math.max(13,Math.min(22,q[2]*0.09));
+  drawDangerGoal(i,q[0]+8,q[1]+q[3]-26,Math.max(70,Math.round(q[2]*0.88)-phr-27));
   screenLabel(i,q);drawPhone(i,q,t,false);
   var sq=switchSummary(state,i);
-  chip('☎ '+lineSummaryLabel(sq,q[2]<150),q[0]+6,q[1]+30,lineSummaryColor(sq),false,q[2]-12);
+  /* v407 fit: line chip clears the nameplate at every scale (the
+     fixed +30 overlapped the label's bottom edge on desktop). */
+  chip('☎ '+lineSummaryLabel(sq,q[2]<150),q[0]+6,
+    q[1]+19+Math.max(11,Math.min(16,Math.round(26*layout.s))),lineSummaryColor(sq),false,q[2]-12);
 }
 function frame(ts){
   if(!rootEl)return;
@@ -3355,17 +3497,20 @@ function frame(ts){
     /* v388: icon cells are ~38px on Ultra, ~29px SE — full words
        overlapped neighbours. Short labels fit the cell; full words
        live in panel + (i) glossary. */
-    var costs=['⚠ 25','PANEL',
+    /* v407 fit: gear cell label is MENU now — the gear opens the
+       MENU sheet (it duplicated the bar's PANEL button before). */
+    var costs=['⚠ 25','MENU',
       prestigeGain(state)>0?'+'+prestigeGain(state):'10',
       fmt(cheapestGen().c)];
     for(var k=0;k<4;k++){var iq=rectPx(ICON_RECT[k]);
-      ctx.font='bold 10px monospace';
+      ctx.font='bold '+Math.max(9,Math.min(12,Math.round(22*layout.s)))+'px monospace';
       var cw2=Math.min(iq[2]-6,ctx.measureText(costs[k]).width+14);
       chip(costs[k],iq[0]+(iq[2]-cw2)/2,iq[1]+iq[3]-24,
         k===3&&state.data>=cheapestGen().c?'#46ff7a':'rgba(70,255,122,.6)',false,iq[2]-6);}
-    ctx.font='bold 11px monospace';
-    var hw2=Math.min(hq[2]-8,ctx.measureText('HACK +DATA').width+14);
-    chip('HACK +DATA',hq[0]+(hq[2]-hw2)/2,hq[1]+hq[3]-24,'#46ff7a',false,hq[2]-8);
+    /* v407 fit: NO 'HACK +DATA' chip on the HACK tile any more —
+       it sat on the art's baked HACK word and hid its lower half
+       (audit). The baked word + the bar's HACK +DATA button carry
+       the label; the tile stays a clean tap target with the glow. */
     if(!panelOpen)chip('TAP A SCREEN · TAP LUNA FOR HELP',
       layout.x+layout.w/2,layout.y+layout.h-26,'#37e0ff',true);
     var cw=chip('DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+state.totalFreed+'/'+WIN_FREED,
@@ -3375,11 +3520,18 @@ function frame(ts){
     chip('TEST',layout.x+layout.w-2,7,'#ffb340',true);
   }
   pops=pops.filter(function(p){p.t+=dt;return p.t<1.6;}).slice(-6);
+  /* v407 fit: identical pops on the same monitor collapse into one
+     (the audit saw 'GOAL 5' stacked six times on the Vault tile
+     during fast automation) and every pop clamps inside its tile. */
+  var seenPop={};pops=pops.filter(function(p){var k=p.m+'|'+p.text;
+    if(seenPop[k])return false;seenPop[k]=1;return true;});
   pops.forEach(function(p,pi){var q=state.zoom?[0,0,r.width,r.height]:rectPx(MON_RECT[p.m]);
     ctx.fillStyle=p.color;ctx.font='bold '+(p.big?19:14)+'px monospace';
     ctx.shadowColor=p.color;ctx.shadowBlur=9;
     var lane=pi%3,col=Math.floor(pi/3);
-    ctx.fillText(p.text,q[0]+q[2]*(0.30+col*0.22),q[1]+q[3]*(0.34+lane*0.13)-p.t*26);
+    var ptw=ctx.measureText(p.text).width;
+    var px2=Math.max(q[0]+4,Math.min(q[0]+q[2]*(0.30+col*0.22),q[0]+q[2]-ptw-4));
+    ctx.fillText(p.text,px2,q[1]+q[3]*(0.34+lane*0.13)-p.t*26);
     ctx.shadowBlur=0;});
   var ri3=anyRing(state);
   if(ri3>=0){var sec=Math.ceil(ringOf(state,ri3).left);
@@ -3396,19 +3548,20 @@ function start(){
   if(rootEl)return true;
   state=load();report=offline(state,Date.now());
   if(report)log(state,'Luna: monitors kept running while you were gone.');
-  panelOpen=true;build(); /* v380 panel open by default */loadArt();loadLunaFeed();lunaFeedPlay();renderPanel();lastT=0;
+  panelOpen=true;build(); /* v380 panel open by default */document.body.classList.add('b7-open'); /* v407: hide the game gear while Board 7 is up */
+  loadArt();loadLunaFeed();lunaFeedPlay();renderPanel();lastT=0;
   if(!state.seenHowTo){var hw=document.getElementById('b7HowTo');
     if(hw)hw.className='b7-howto open';}
   raf=requestAnimationFrame(frame);save(true); /* v389: open = sync point */
   return true;
 }
-function close(){lunaFeedPause();if(g.XtrixPhoneRing)g.XtrixPhoneRing.stop('board7');save(true);if(raf)cancelAnimationFrame(raf);raf=0; /* v389: close = sync point */
+function close(){document.body.classList.remove('b7-open');lunaFeedPause();if(g.XtrixPhoneRing)g.XtrixPhoneRing.stop('board7');save(true);if(raf)cancelAnimationFrame(raf);raf=0; /* v389: close = sync point */
   if(rootEl&&rootEl.parentNode)rootEl.parentNode.removeChild(rootEl);
   rootEl=null;canvas=null;ctx=null;}
 g.XtrixBoard7={start:start,close:close,canOpen:canOpen,_pure:Pure,
   _state:function(){return state;},_layout:computeLayout,
   _rects:{MON_RECT:MON_RECT,LUNA_RECT:LUNA_RECT,HACK_RECT:HACK_RECT,ICON_RECT:ICON_RECT},
-  _lunaFeed:function(){return{state:lunaVidState,win:LUNA_WIN,
+  _lunaFeed:function(){return{state:lunaVidState,win:lunaWin(),glass:LUNA_GLASS_ART,
     attrs:lunaVid?{muted:lunaVid.muted,loop:lunaVid.loop,playsInline:lunaVid.playsInline}:null};},
   _chipRect:function(i){return lockedChipRect(i);},_buyNext:function(){buyNextMonitor(true);},
   _actorScale:ACTOR_SCALE,_floorY:FLOOR_Y,_hitPad:HIT_PAD,
