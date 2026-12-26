@@ -1189,8 +1189,80 @@ function loadArt(){
   function pack(){var a=g.XtrixBoard7Art;if(!a)return;
     Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];ART[k]=im;});}
   if(g.XtrixBoard7Art){pack();return;}
-  var sc=document.createElement('script');sc.src='js/board7-art.js?v=388';
+  var sc=document.createElement('script');sc.src='js/board7-art.js?v=405';
   sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
+/* v405: Luna LIVE FEED. The PG operator loop ships as base64 MP4
+   (assets/board7-luna-feed.mp4.b64, same text-asset pattern as the
+   intro video), decoded to a blob URL and drawn into the console's
+   Luna window. The console art in board7-art.js now has a REAL
+   transparent cut-out at LUNA_WIN, so the per-frame layer order is:
+   (1) video frame cover-fit into the window, (2) the console graphic
+   with its metal bezel around/over the window edges, (3) scanline /
+   glass overlay + the LIVE tag on top; the LUNA · OPERATOR status
+   line stays in the side panel as before. Lazy: the feed is fetched
+   only when Board 7 opens and is NOT in the service-worker precache.
+   ANY failure (fetch, decode, play, or reduced-motion) falls back to
+   the still Luna portrait ('luna' art) in the window, exactly as the
+   panel looked before v405. */
+var LUNA_WIN=[1365,117,1635,383]; /* inner glass of the Luna window, IMG units */
+var lunaVid=null,lunaVidState='idle',lunaVidUrl='';
+function loadLunaFeed(){
+  if(lunaVidState!=='idle')return;
+  if(reducedMotion){lunaVidState='still';return;}
+  lunaVidState='loading';
+  fetch('assets/board7-luna-feed.mp4.b64?v=405').then(function(r){
+    if(!r.ok)throw new Error('feed '+r.status);return r.text();})
+  .then(function(b64){
+    var bin=atob(b64.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    lunaVidUrl=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+    var v=document.createElement('video');
+    v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;
+    v.setAttribute('muted','');v.setAttribute('playsinline','');
+    v.preload='auto';v.src=lunaVidUrl;
+    v.addEventListener('error',function(){lunaVidState='failed';});
+    v.addEventListener('canplay',function(){lunaVidState='ready';lunaFeedPlay();});
+    lunaVid=v;
+  }).catch(function(){lunaVidState='failed';});
+}
+function lunaFeedPlay(){if(lunaVid&&lunaVidState==='ready'&&rootEl&&
+  !(typeof document!=='undefined'&&document.hidden))
+  lunaVid.play().catch(function(){});}
+function lunaFeedPause(){if(lunaVid)lunaVid.pause();}
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',
+  function(){if(document.hidden)lunaFeedPause();else lunaFeedPlay();});
+function drawLunaWindow(){
+  var q=rectPx(LUNA_WIN);
+  var live=lunaVid&&lunaVidState==='ready'&&lunaVid.readyState>=2&&lunaVid.videoWidth>0;
+  ctx.save();
+  ctx.beginPath();ctx.rect(q[0],q[1],q[2],q[3]);ctx.clip();
+  if(live){
+    var vw=lunaVid.videoWidth,vh=lunaVid.videoHeight,a=q[2]/q[3];
+    var sw=vh*a,sh=vh;if(sw>vw){sw=vw;sh=vw/a;}
+    /* slight zoom, focal-biased to Luna (frame-left, face upper third)
+       so the square window frames her, not the desk */
+    sw/=1.12;sh/=1.12;
+    ctx.drawImage(lunaVid,(vw-sw)*0.20,(vh-sh)*0.12,sw,sh,q[0],q[1],q[2],q[3]);
+  }else{
+    var im=artImg('luna');
+    if(im){var iw=im.naturalWidth,ih=im.naturalHeight,a2=q[2]/q[3];
+      var sw2=iw,sh2=iw/a2;if(sh2>ih){sh2=ih;sw2=ih*a2;}
+      ctx.drawImage(im,(iw-sw2)/2,(ih-sh2)/2,sw2,sh2,q[0],q[1],q[2],q[3]);}
+    else{ctx.fillStyle='#02140a';ctx.fillRect(q[0],q[1],q[2],q[3]);}
+  }
+  /* glass + scanlines over the feed, under the panel/status line */
+  ctx.fillStyle='rgba(70,255,170,.05)';ctx.fillRect(q[0],q[1],q[2],q[3]);
+  ctx.fillStyle='rgba(0,0,0,.13)';
+  for(var yy=q[1]+2;yy<q[1]+q[3];yy+=4)ctx.fillRect(q[0],yy,q[2],1);
+  var gr=ctx.createLinearGradient(q[0],q[1],q[0]+q[2],q[1]+q[3]);
+  gr.addColorStop(0,'rgba(255,255,255,.10)');gr.addColorStop(.35,'rgba(255,255,255,0)');
+  gr.addColorStop(1,'rgba(0,0,0,.16)');
+  ctx.fillStyle=gr;ctx.fillRect(q[0],q[1],q[2],q[3]);
+  ctx.restore();
+  ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=2;
+  ctx.strokeRect(q[0]+1,q[1]+1,q[2]-2,q[3]-2);
+  if(live)chip('● LIVE',q[0]+6,q[1]+q[3]-26,'#ff5f6d',false,90);
+}
 var spriteCache={};
 function sprite(entry){
   if(!entry||!entry.src)return null;
@@ -3246,6 +3318,10 @@ function frame(ts){
     ctx.fillStyle='rgba(1,6,4,.68)';ctx.fillRect(0,0,r.width,r.height);
     ctx.drawImage(bg,layout.x,layout.y,layout.w,layout.h);
   }
+  /* v405: Luna window feed/still sits in the console cut-out (wall view
+     only; zoom replaces the console). Drawn after the console so the
+     bezel glass edge + scanlines read over the feed. */
+  if(!state.zoom)drawLunaWindow();
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
   syncActions();syncBar();
   if(state.zoom&&(state.focus===0||state.focus===1)){
@@ -3320,18 +3396,20 @@ function start(){
   if(rootEl)return true;
   state=load();report=offline(state,Date.now());
   if(report)log(state,'Luna: monitors kept running while you were gone.');
-  panelOpen=true;build(); /* v380 panel open by default */loadArt();renderPanel();lastT=0;
+  panelOpen=true;build(); /* v380 panel open by default */loadArt();loadLunaFeed();lunaFeedPlay();renderPanel();lastT=0;
   if(!state.seenHowTo){var hw=document.getElementById('b7HowTo');
     if(hw)hw.className='b7-howto open';}
   raf=requestAnimationFrame(frame);save(true); /* v389: open = sync point */
   return true;
 }
-function close(){if(g.XtrixPhoneRing)g.XtrixPhoneRing.stop('board7');save(true);if(raf)cancelAnimationFrame(raf);raf=0; /* v389: close = sync point */
+function close(){lunaFeedPause();if(g.XtrixPhoneRing)g.XtrixPhoneRing.stop('board7');save(true);if(raf)cancelAnimationFrame(raf);raf=0; /* v389: close = sync point */
   if(rootEl&&rootEl.parentNode)rootEl.parentNode.removeChild(rootEl);
   rootEl=null;canvas=null;ctx=null;}
 g.XtrixBoard7={start:start,close:close,canOpen:canOpen,_pure:Pure,
   _state:function(){return state;},_layout:computeLayout,
   _rects:{MON_RECT:MON_RECT,LUNA_RECT:LUNA_RECT,HACK_RECT:HACK_RECT,ICON_RECT:ICON_RECT},
+  _lunaFeed:function(){return{state:lunaVidState,win:LUNA_WIN,
+    attrs:lunaVid?{muted:lunaVid.muted,loop:lunaVid.loop,playsInline:lunaVid.playsInline}:null};},
   _chipRect:function(i){return lockedChipRect(i);},_buyNext:function(){buyNextMonitor(true);},
   _actorScale:ACTOR_SCALE,_floorY:FLOOR_Y,_hitPad:HIT_PAD,
   _ui:function(){return{reducedMotion:reducedMotion,soundOn:soundOn};}};
