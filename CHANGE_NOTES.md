@@ -6110,3 +6110,42 @@ TEST only, Locks kept. Version only js/version.js v386
 (+ board7 query). Tests v386 thresholds/header/panel PASS,
 v377 PASS (v382 superseded version pin). Real SE/Ultra frames
 seeded GOOD+WEAK+BROKEN. Phone pending v386.
+
+## v387 Board 7 P0 fixes (Luna, 26 Dec 2026)
+On v386 d1d65b3, D.L. picked Fix all P0 bugs from the full
+Board 7 review (workspace/proactivity/board7-full-review).
+P0 only; no P1/P2 touched.
+1) Panel scroll yank fixed: timed refreshes (2s save tick +
+ring countdown seconds) no longer rebuild the panel. Live
+numbers (DATA summary, line %/state, AUTO seconds, ring
+countdown, picked person %, extracts, latest log) update in
+place via data-b7live spans; full renderPanel only after a
+player action or a real state change (panelSig), and it
+preserves scrollTop across any rebuild. Proof frame measured
+panel scroll 506 -> 506 after 5.5s of ticks (SE + Ultra).
+2) GUIDE no-ring lie fixed: with no phone ringing, GUIDE is
+now GUIDE PERSON ONWARD — moves the person closer (+0.34 goal
+progress, line wear/trace unchanged) but pays 0 DATA, does NOT
+increment extracts, and never says "extracted" (log, pops,
+NEXT label, manual button all honest). Ring active: GUIDE
+still answers/extraction exactly as before.
+3) RESET SAVE two-tap arm: first tap explains + arms 8s
+("TAP AGAIN TO ERASE EVERYTHING"), second tap inside the
+window resets; expired arm does nothing. Same pattern as
+force-update (Lock #6 exception untouched).
+4) Auto-answer window honest: automation answers a ring only
+in the LAST 3s if the player has not (was: at 6s elapsed,
+silently halving the window). Player keeps the full ring —
+12s normal, 20s first teach ring (auto also only in its last
+3s; documented in howto/glossary/panel). Monitor chip warns
+"AUTO ANSWERS IN Ns" in the final stretch. RING_AUTO_S
+replaced by RING_AUTO_LEFT=3.
+CODE VIEW default ON (v385) and GOOD/WEAK/BROKEN labels
+(v386) preserved. Luna unchanged, TEST only, Locks kept.
+Version only js/version.js v387 (+ board7 query). Tests:
+v387 P0 (guide honest/auto window/reset arm/scroll wiring)
+PASS, v377 PASS. Superseded by design: v379 guide-extract
+assertions + v382 6s auto-answer assertion (older suites
+also fail only on their version pins, as usual). Real frames
+workspace/proactivity/board7-p0/ (SE/Ultra scroll-preserved,
+Ultra reset-armed). Phone pending v387.

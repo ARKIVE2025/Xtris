@@ -5510,3 +5510,22 @@ logs. Existing thresholds, no mechanic change, CODE VIEW on
 default kept, Luna unchanged, TEST only, Locks kept. Tests
 v386 + v377 PASS, real SE/Ultra seeded frames. Please confirm
 + phone-check.
+
+## v387 Board 7 P0 fixes (Luna, 26 Dec 2026)
+Cliff: on v386 d1d65b3, D.L. picked Fix all P0 from Luna's
+full Board 7 review. P0 only: (1) panel timed refresh no
+longer rebuilds/yanks scroll — live numbers update in place,
+full rebuild only on player action/state change, scrollTop
+preserved (proof measured 506 -> 506 over 5.5s of ticks);
+(2) GUIDE with no ring is now GUIDE PERSON ONWARD — progress
+only, 0 DATA, no extracts count, no "extracted" wording;
+ring answers/extraction unchanged; (3) RESET SAVE two-tap
+arm, 8s window, like force-update; (4) automation answers
+rings only in the LAST 3s (was at 6s), player keeps full
+12s / first-ring 20s, chip warns AUTO ANSWERS IN Ns.
+RING_AUTO_S -> RING_AUTO_LEFT=3 (export renamed). v385 code
+view + v386 line labels preserved, Luna unchanged, TEST
+only, Locks kept. Tests v387 + v377 PASS; v379/v382 old
+guide/auto assertions superseded by these D.L.-picked
+changes. Real SE/Ultra frames in proactivity/board7-p0.
+Please confirm + phone-check.

@@ -7,7 +7,9 @@
    (nameplate + locked OPEN cost + zoom label, D.L. noticed);
    v384 simplify UI (pinned NEXT/ANSWER/HACK, drawer panel, collapsed sections, labeled chips/bars, clear-room default); v385 CODE VIEW on by default (D.L. picked; v384 saves migrate once, later toggle-off respected, lighter rain); v382 ringing-phone timing (final goal rings, tap right phone
    fast for bonus, wrong phone danger, missed call retry,
-   automation answers slow base, D.L. picked);
+   automation answers only in the last 3s, D.L. picked);
+   v387 P0 fixes (panel scroll preserved, GUIDE onward honest,
+   RESET SAVE two-tap confirm, auto-answer last 3s only);
    v379 phone-line switchboard on the SHIP:
    physical board, not digital, not PG world — find lines, test,
    repair, keep running, guide to ringing phone, extract.
@@ -174,7 +176,7 @@ function automationTick(s,dt,ev){
    then STOPS. The user must CHECK the lines and RENEW by hand.
    No check, no automation — lines wear down and go weak/broken. */
 var LINES_PER_SCREEN=3,AUTO_RUN_S=60,REPAIR_COST=5;
-var RING_S=12,RING_FIRST_S=20,RING_AUTO_S=6,RING_BASE=15,RING_BONUS=25;
+var RING_S=12,RING_FIRST_S=20,RING_AUTO_LEFT=3,RING_BASE=15,RING_BONUS=25;
 var LINE_HEALTH=[85,48,16]; /* one good, one weak, one broken */
 var LINE_GOOD_MIN=60,LINE_WEAK_MIN=30; /* v386 plain line words */
 function lineStateFor(health){return health>=LINE_GOOD_MIN?'running':
@@ -243,8 +245,11 @@ function earn(s,base){var n=Math.max(1,Math.round(base*mult(s)));gain(s,n);retur
    flashing phone fast = extract + fast bonus. Wrong phone = wasted
    signal, danger up, ring shorter. Rings out = missed call, person
    stays, Agent closer, retry after the line is checked/repaired.
-   Automation (while its run lasts) answers slow at RING_AUTO_S for
-   base reward only — presence pays, absence is not punished.
+   Automation (while its run lasts) answers only in the LAST
+   RING_AUTO_LEFT seconds if the player has not (v387 P0-4: the
+   player's full ring window is theirs — 12s, 20s on the first
+   teach ring; auto never shortens it). Base reward only —
+   presence pays, absence is not punished.
    Offline progress frees normally at base (no ring while away). */
 function ringOf(s,i){ensureSwitch(s);return s.switch.screens[i].ring;}
 function anyRing(s){ensureSwitch(s);for(var i=0;i<s.monitors;i++)
@@ -289,8 +294,7 @@ function ringTick(s,dt,ev){ensureSwitch(s);ensureNpc(s);
         w.lines.some(function(L){return L.state==='running';}))
         startRing(s,i,ev);
       continue;}
-    if(w.autoOn){r.autoT+=dt;
-      if(r.autoT>=RING_AUTO_S){answerRing(s,i,true,ev);continue;}}
+    if(w.autoOn&&r.left<=RING_AUTO_LEFT){answerRing(s,i,true,ev);continue;}
     r.left-=dt;
     if(r.left<=0){r.left=0;r.autoT=0;r.missed++;
       s.npc[i].prog=0.55;s.trace[i]=Math.min(100,s.trace[i]+10);
@@ -332,15 +336,17 @@ function switchAction(s,i,action,ev){
     return done(true,{line:ri,reward:0});}
   if(action==='guide'){
     if(w.ring.left>0)return answerRing(s,i,false,ev);
+    /* v387 P0-2: no ring = nobody can be extracted. Guide only
+       moves the person closer to the phone — no payout, no
+       extracts count, no "extracted" wording. */
     var gi=w.lines.findIndex(function(L){return L.state==='running';});
     if(gi<0)return done(false,{reason:'No GOOD line. WEAK/BROKEN lines cannot ring the phone — tap NEXT to repair one first.'});
-    var gr=earn(s,15);w.extracts++;
     w.lines[gi].health=Math.max(0,w.lines[gi].health-25);
     w.lines[gi].state=lineStateFor(w.lines[gi].health);
     s.trace[i]=Math.min(100,s.trace[i]+3);
     advanceNpc(s,i,0.34,ev);
-    log(s,name+': guided to the ringing phone — extracted. +'+gr+' DATA. Line '+(gi+1)+' now '+lineLabel(w.lines[gi])+'.');
-    return done(true,{line:gi,reward:gr});}
+    log(s,name+': guided onward — person moved closer to the phone. No extraction yet: the phone rings when they finish their last goal. Line '+(gi+1)+' now '+lineLabel(w.lines[gi])+'.');
+    return done(true,{line:gi,reward:0,guided:true});}
   if(action==='renew'){
     /* manual check: look at every found line, then renew automation */
     w.checks++;var seen=0;
@@ -577,7 +583,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   LINE_GOOD_MIN:LINE_GOOD_MIN,LINE_WEAK_MIN:LINE_WEAK_MIN,
   autoSwitchStep:autoSwitchStep,switchTick:switchTick,freshSwitch:freshSwitch,
   LINES_PER_SCREEN:LINES_PER_SCREEN,AUTO_RUN_S:AUTO_RUN_S,REPAIR_COST:REPAIR_COST,
-  RING_S:RING_S,RING_AUTO_S:RING_AUTO_S,RING_BASE:RING_BASE,RING_BONUS:RING_BONUS,
+  RING_S:RING_S,RING_AUTO_LEFT:RING_AUTO_LEFT,RING_BASE:RING_BASE,RING_BONUS:RING_BONUS,
   RING_FIRST_S:RING_FIRST_S,ringOf:ringOf,anyRing:anyRing,startRing:startRing,answerRing:answerRing,
   tapPhone:tapPhone,ringTick:ringTick,
   MONITORS:MONITORS,GENS:GENS,NPC_GOALS:NPC_GOALS,
@@ -593,6 +599,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
    Words live in the Luna panel (tap Luna portrait); the board
    itself carries only numeric chips. TEST / NOT APPROVED gate kept. */
 var state=null,rootEl=null,canvas=null,ctx=null,raf=0,lastT=0,pops=[],report=null,saveT=0;
+var resetArm=false,resetArmUntil=0; /* v387 P0-3 reset two-tap arm */
 var ART={},hackFlash=0,panelOpen=true,layout=null,panelMsg='';
 /* pictured rects in version-4 image units (1672x941) */
 var IMG_W=1672,IMG_H=941;
@@ -713,9 +720,10 @@ function build(){
   card.appendChild(el('div','b7-report','DATA = points you earn helping people. Spend DATA to open screens and buy help.'));
   var ol=el('ol');
   ['FIND a phone line on a screen. TEST it. Each line reads plain: GOOD, WEAK, or BROKEN, with its % health.',
-   'Only a GOOD · RUNNING line (60%+) can ring the phone. GUIDE the person to the ringing phone to extract them. That earns DATA.',
+   'Only a GOOD · RUNNING line (60%+) can ring the phone. GUIDE moves a person closer to the phone; when they finish their last goal the phone RINGS — answer it to extract them and earn DATA.',
    'Lines wear down: GOOD → WEAK (30-59%, repair soon) → BROKEN (under 30%, cannot ring). Ignored, a WEAK line breaks. Tap NEXT to repair.',
    'Automation helps for 60 seconds, then it STOPS. CHECK the lines and RENEW it by hand.',
+   'When a phone rings you have the full ring time (12s; 20s the first time). Automation answers only in the last 3s if you have not — answer faster yourself for bonus DATA.',
    'Tap Luna (top right) for the switchboard, help, and goals. Tap (i) any time a word is not clear.']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
   card.appendChild(ol);
@@ -748,7 +756,7 @@ function build(){
    ['GOOD line','GOOD · RUNNING, 60% health or more. Only a GOOD line can ring the phone.'],
    ['WEAK line','WEAK, 30-59% health. Repair soon — ignored, it keeps wearing and breaks. Tap NEXT to repair.'],
    ['BROKEN line','BROKEN, under 30% health. It cannot ring the phone. Tap NEXT to repair it for 5 DATA.'],
-   ['Ringing phone','Guide the person to it to extract them. That earns DATA and moves their goal.'],
+   ['Ringing phone','Answer it in time to extract the person and earn DATA. You get the full ring time (12s; 20s the first time) — automation answers only in the last 3s if you have not, for base DATA with no bonus.'],
    ['Check + Renew','Look at the lines yourself, then restart automation for 60 more seconds.'],
    ['Worker','A helper you assign to a screen. More workers = faster help.'],
    ['Queue','Jobs waiting for a worker.'],
@@ -861,7 +869,7 @@ function nextInfo(){var ri=anyRing(state);
   var sum=switchSummary(state,state.focus);
   return{action:sum.next,label:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
     repair:'REPAIR '+repairWord(state.focus)+' LINE (5 DATA)',
-    guide:'GUIDE TO RINGING PHONE',
+    guide:'GUIDE PERSON ONWARD (no ring yet)',
     renew:'CHECK LINES + RENEW AUTO'}[sum.next]+' — '+MONITORS[state.focus].name};}
 function answerFromBar(ri){var r=answerRing(state,ri,false,null);
   panelMsg=r.ok?('Answered: +'+r.reward+' DATA'+(r.bonus?' (fast bonus +'+r.bonus+')':'')+'. Person extracted.'):r.reason;
@@ -898,24 +906,45 @@ var openSecs={};
 function sec(p,id,title){var d=el('details','b7-sec');d.open=!!openSecs[id];
   d.appendChild(el('summary',null,title));
   d.ontoggle=function(){openSecs[id]=d.open;};p.appendChild(d);return d;}
+/* v387 P0-1: the panel used to rebuild itself every 2s (and every
+   ring second), resetting scrollTop and yanking the player to the
+   top. Now timed refreshes update only live numbers in place via
+   [data-b7live] spans; a full renderPanel() happens only after a
+   player action or a real state change (ring start/end, line
+   state change, AUTO stop). renderPanel() itself also preserves
+   scroll position across any rebuild. */
+function liveEl(tag,cls,text,key){var e=el(tag,cls,text);
+  if(key)e.setAttribute('data-b7live',key);return e;}
+function setLive(p,key,text){if(!p)return;
+  var n=p.querySelector('[data-b7live="'+key+'"]');
+  if(n&&n.textContent!==text)n.textContent=text;}
+function panelSig(){ /* cheap state signature: rebuild only on change */
+  var s=state,sum=switchSummary(s,s.focus),ri=anyRing(s);
+  return [s.focus,s.monitors,sum.next,sum.running,sum.weak,sum.broken,
+    sum.unknown,sum.found,sum.autoOn,ri,
+    ri>=0?Math.ceil(ringOf(s,ri).left):0,
+    s.switch.screens[s.focus].extracts,s.guideDone,s.codeVision,
+    s.totalFreed,s.log[0]||''].join('|');}
 function renderPanel(){
   var p=document.getElementById('b7Panel');if(!p)return;
+  var keepScroll=p.scrollTop; /* v387 P0-1: never yank the reader */
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
   p.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
   ensureSwitch(state);
-  p.appendChild(el('div','b7-guide','GOAL: keep a phone line running → answer the ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.'));
+  p.appendChild(liveEl('div','b7-guide','GOAL: keep a phone line running → answer the ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(switchSummary(state,state.focus))+'. Use NEXT at the bottom.','goal'));
   if(panelMsg)p.appendChild(el('div','b7-msg',panelMsg));
   var ringI2=anyRing(state);
   if(ringI2>=0){
     var rl=ringOf(state,ringI2);
-    p.appendChild(el('div','b7-guide',
+    p.appendChild(liveEl('div','b7-guide',
       '☎ PHONE RINGING in '+(ringI2+1)+' · '+MONITORS[ringI2].name+' — '+
       Math.ceil(rl.left)+'s left. Tap the flashing phone in that screen '+
       '(or the button below) before it rings out. Fast answer = bonus '+
       'DATA. Wrong phone = danger up and the ring gets shorter. '+
-      'Automation answers slow for base DATA only.'));
-    var ab=el('button','b7-btn b7-hackbtn',
-      '☎ ANSWER — '+(ringI2+1)+' · '+MONITORS[ringI2].name+' ('+Math.ceil(rl.left)+'s)');
+      'The full ring time is yours — automation only answers in '+
+      'the last '+RING_AUTO_LEFT+'s if you have not, for base DATA only.','ringtext'));
+    var ab=liveEl('button','b7-btn b7-hackbtn',
+      '☎ ANSWER — '+(ringI2+1)+' · '+MONITORS[ringI2].name+' ('+Math.ceil(rl.left)+'s)','ringbtn');
     ab.onclick=function(){var r=answerRing(state,ringI2,false,null);
       panelMsg=r.ok?('Answered: +'+r.reward+' DATA'+
         (r.bonus?' (fast bonus +'+r.bonus+')':'')+'. Person extracted.'):r.reason;
@@ -928,7 +957,7 @@ function renderPanel(){
     var gnext=ringOf(state,state.focus).left>0?'ANSWER THE RINGING PHONE ☎':
       {find:'FIND A LINE',test:'TEST THE LINE',
       repair:'REPAIR '+repairWord(state.focus)+' LINE (5 DATA)',
-      guide:'GUIDE TO RINGING PHONE',renew:'CHECK LINES + RENEW AUTO'}[gsum.next];
+      guide:'GUIDE PERSON ONWARD (no ring yet)',renew:'CHECK LINES + RENEW AUTO'}[gsum.next];
     var guide=el('div','b7-guide');
     guide.appendChild(el('div','b7-cap','START HERE — LUNA WILL WALK YOU THROUGH'));
     guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+(state.focus+1)+' · '+MONITORS[state.focus].name+'.'));
@@ -973,10 +1002,10 @@ function renderPanel(){
   NPC_GOALS.forEach(function(gd,gi){
     ge.appendChild(el('div','b7-log',(gi===state.npc[state.focus].goal?'▶ ':'✓ ')+
       gd.label+' — people finished this step x'+state.goalCounts[gi]));});
-  ge.appendChild(el('div','b7-log','PICKED PERSON ('+MONITORS[state.focus].name+'): '+
+  ge.appendChild(liveEl('div','b7-log','PICKED PERSON ('+MONITORS[state.focus].name+'): '+
     NPC_GOALS[state.npc[state.focus].goal].label+' · '+
     Math.floor(state.npc[state.focus].prog*100)+'% · freed from here x'+
-    state.npc[state.focus].done));
+    state.npc[state.focus].done,'person'));
   for(var mi=0;mi<state.monitors;mi++)if(mi!==state.focus)
     ge.appendChild(el('div','b7-log',MONITORS[mi].name+' person: '+
       NPC_GOALS[state.npc[mi].goal].label+' · '+
@@ -987,7 +1016,7 @@ function renderPanel(){
   var sum=switchSummary(state,state.focus);
   p.appendChild(el('div','b7-cap','LINES FOR PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' (ship switchboard)'));
   p.appendChild(el('div','b7-log','Physical board on the ship. GOOD (60%+) can ring the phone. WEAK (30-59%) repair soon — ignored it breaks. BROKEN (under 30%) cannot ring. Tap NEXT to repair.'));
-  p.appendChild(el('div','b7-log','☎ '+lineSummaryLabel(sum)+' on this screen · '+(sum.autoOn?'AUTO '+sum.autoLeft+'s left':'AUTO OFF — check + renew')));
+  p.appendChild(liveEl('div','b7-log','☎ '+lineSummaryLabel(sum)+' on this screen · '+(sum.autoOn?'AUTO '+sum.autoLeft+'s left':'AUTO OFF — check + renew'),'sumline'));
   var simg=artImg('switchboard');
   if(simg){var wrap=el('div','b7-switchimg');
     var im=document.createElement('img');im.src=simg.src;
@@ -1001,36 +1030,36 @@ function renderPanel(){
       lamp.title='Line '+(li+1)+': '+lineLabel(L);wrap.appendChild(lamp);});
     p.appendChild(wrap);}
   sw.lines.forEach(function(L,li){
-    var row=el('div','b7-log','☎ Line '+(li+1)+': '+lineLabel(L));
+    var row=liveEl('div','b7-log','☎ Line '+(li+1)+': '+lineLabel(L),'line'+li);
     row.style.color=lineColor(L.state);row.style.fontWeight='bold';
     p.appendChild(row);});
   var autoBar=el('div','b7-meter');var autoFill=el('div');
   autoFill.style.width=(sum.autoOn?sum.autoLeft/AUTO_RUN_S*100:0)+'%';
   autoFill.style.background=sum.autoOn?'#c792ff':'#ff5f6d';
   autoBar.appendChild(autoFill);p.appendChild(autoBar);
-  p.appendChild(el('div','b7-log',sum.autoOn?
+  p.appendChild(liveEl('div','b7-log',sum.autoOn?
     'Automation: '+sum.autoLeft+'s left, then it STOPS. Check + renew to keep it going.':
-    'Automation STOPPED. Check the lines and renew it by hand.'));
+    'Automation STOPPED. Check the lines and renew it by hand.','autoline'));
 var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)');
     function swBtn(label,action,disabled){var b=el('button','b7-btn',label);
     /* v380: never dead-disabled; a tap explains plainly */
     b.onclick=function(){var r=switchAction(state,state.focus,action,null);
       panelMsg=r.ok?('Done on '+MONITORS[state.focus].name+'.'):(r.reason||'Not yet.');
       pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
-        text:r.ok?(action==='guide'?'RINGING — EXTRACTED +'+r.reward+' DATA':
+        text:r.ok?(action==='guide'?(r.guided?'GUIDED ONWARD — CLOSER TO PHONE':'☎ EXTRACTED +'+r.reward+' DATA'):
           action.toUpperCase()+(r.reward?' +'+r.reward+' DATA':'')):'NOT YET'});
       save();renderPanel();};
     ms.appendChild(b);return b;}
   var nextLabel={find:'NEXT: FIND A LINE',test:'NEXT: TEST THE LINE',
     repair:'NEXT: REPAIR '+repairWord(state.focus)+' LINE ('+REPAIR_COST+' DATA)',
-    guide:'NEXT: GUIDE TO RINGING PHONE',renew:'NEXT: CHECK LINES + RENEW AUTO'}[sum.next];
+    guide:'NEXT: GUIDE PERSON ONWARD (no ring yet)',renew:'NEXT: CHECK LINES + RENEW AUTO'}[sum.next];
   swBtn('1 · FIND A LINE (+DATA)','find',sum.unknown<1);
   swBtn('2 · TEST A LINE (+DATA)','test',sum.found<1);
   swBtn('3 · REPAIR WEAK/BROKEN LINE ('+REPAIR_COST+' DATA)','repair',(sum.weak+sum.broken)<1);
-  swBtn('4 · GUIDE TO RINGING PHONE (+DATA)','guide',sum.running<1);
+  swBtn('4 · GUIDE PERSON ONWARD (moves them closer)','guide',sum.running<1);
   swBtn('CHECK LINES + RENEW AUTO ('+AUTO_RUN_S+'s)','renew',false);
-  p.appendChild(el('div','b7-log','Extracted on this screen: '+sw.extracts+
-    ' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired));
+  p.appendChild(liveEl('div','b7-log','Extracted on this screen: '+sw.extracts+
+    ' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired,'extracts'));
 var as=sec(p,'assist','ASSIST PICKED SCREEN — '+(state.focus+1)+' · '+MONITORS[state.focus].name);
     var sm1=ensureScreen1(state);
   as.appendChild(el('div','b7-cap','ASSIST STEPS — '+MONITORS[state.focus].name));
@@ -1110,13 +1139,43 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
   var cb=el('button','b7-btn','CLOSE');
   cb.onclick=function(){panelOpen=false;renderPanel();};p.appendChild(cb);
   var xb=el('button','b7-btn','EXIT');xb.onclick=close;p.appendChild(xb);
-  var rb=el('button','b7-btn','RESET SAVE');
-  rb.onclick=function(){state=fresh();report=null;save();renderPanel();};p.appendChild(rb);
-  if(state.log.length)p.appendChild(el('div','b7-log','Latest: '+state.log[0]));
+  var rb=el('button','b7-btn',resetArm&&Date.now()<resetArmUntil?
+    'TAP AGAIN TO ERASE EVERYTHING':'RESET SAVE');
+  rb.onclick=function(){ /* v387 P0-3: two-tap arm, like force-update */
+    if(resetArm&&Date.now()<resetArmUntil){resetArm=false;resetArmUntil=0;
+      state=fresh();report=null;panelMsg='Save erased. Fresh start.';
+      save();renderPanel();return;}
+    resetArm=true;resetArmUntil=Date.now()+8000;
+    panelMsg='RESET SAVE wipes ALL Board 7 progress on this device. '+
+      'Tap RESET SAVE again within 8s to erase everything.';
+    renderPanel();};
+  p.appendChild(rb);
+  if(state.log.length)p.appendChild(liveEl('div','b7-log','Latest: '+state.log[0],'latest'));
   var hist=sec(p,'log','EVENT HISTORY');
   var lg=el('div','b7-log');lg.innerHTML=state.log.map(function(m){
     return m.replace(/</g,'&lt;');}).join('<br>');hist.appendChild(lg);
   syncBar();
+  p.scrollTop=keepScroll; /* v387 P0-1 */
+  lastPanelSig=panelSig();
+}
+/* v387 P0-1: timed refresh — live numbers in place, scroll kept.
+   Full rebuild only when panelSig() says a real state changed. */
+var lastPanelSig='';
+function livePanelTick(){
+  var p=document.getElementById('b7Panel');if(!p||!state)return;
+  if(panelSig()!==lastPanelSig){renderPanel();return;}
+  var sum=switchSummary(state,state.focus),sw=state.switch.screens[state.focus];
+  setLive(p,'goal','GOAL: keep a phone line running → answer the ringing phone → free the person. Picked: '+(state.focus+1)+' · '+MONITORS[state.focus].name+' · ☎ '+lineSummaryLabel(sum)+'. Use NEXT at the bottom.');
+  setLive(p,'sumline','☎ '+lineSummaryLabel(sum)+' on this screen · '+(sum.autoOn?'AUTO '+sum.autoLeft+'s left':'AUTO OFF — check + renew'));
+  sw.lines.forEach(function(L,li){setLive(p,'line'+li,'☎ Line '+(li+1)+': '+lineLabel(L));});
+  setLive(p,'autoline',sum.autoOn?'Automation: '+sum.autoLeft+'s left, then it STOPS. Check + renew to keep it going.':'Automation STOPPED. Check the lines and renew it by hand.');
+  setLive(p,'person','PICKED PERSON ('+MONITORS[state.focus].name+'): '+NPC_GOALS[state.npc[state.focus].goal].label+' · '+Math.floor(state.npc[state.focus].prog*100)+'% · freed from here x'+state.npc[state.focus].done);
+  setLive(p,'extracts','Extracted on this screen: '+sw.extracts+' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired);
+  if(state.log.length)setLive(p,'latest','Latest: '+state.log[0]);
+  var ri=anyRing(state);
+  if(ri>=0){var rl=ringOf(state,ri);
+    setLive(p,'ringtext','☎ PHONE RINGING in '+(ri+1)+' · '+MONITORS[ri].name+' — '+Math.ceil(rl.left)+'s left. Tap the flashing phone in that screen (or the button below) before it rings out. Fast answer = bonus DATA. Wrong phone = danger up and the ring gets shorter. The full ring time is yours — automation only answers in the last '+RING_AUTO_LEFT+'s if you have not, for base DATA only.');
+    setLive(p,'ringbtn','☎ ANSWER — '+(ri+1)+' · '+MONITORS[ri].name+' ('+Math.ceil(rl.left)+'s)');}
 }
 function chip(text,x,y,color,alignRight){
   ctx.font='bold '+Math.max(9,Math.min(12,Math.round(22*layout.s)))+'px monospace';var w=ctx.measureText(text).width+14;
@@ -1440,7 +1499,9 @@ function drawPhone(i,q,t,big){
   ctx.font='bold '+Math.round(sp[2]*1.15)+'px monospace';
   ctx.textAlign='center';ctx.fillText('☎',sp[0],sp[1]+sp[2]*0.42);ctx.textAlign='left';
   ctx.restore();
-  if(ringing){var txt='☎ RINGING '+Math.ceil(r.left)+'s — TAP PHONE';
+  if(ringing){var autoSoon=state.switch&&state.switch.screens[i].autoOn&&r.left<=RING_AUTO_LEFT+2;
+    var txt='☎ RINGING '+Math.ceil(r.left)+'s — TAP PHONE'+
+      (autoSoon?' · AUTO ANSWERS IN '+Math.max(0,Math.ceil(r.left-RING_AUTO_LEFT))+'s':'');
     ctx.font='bold 12px monospace';
     var w=ctx.measureText(txt).width+14;
     chip(txt,Math.max(q[0]+6,Math.min(q[0]+q[2]-w-6,sp[0]-w/2)),
@@ -1528,7 +1589,7 @@ function frame(ts){
     if(e.type==='wrongphone')pops.push({m:e.monitor,t:0,big:true,color:'#ff5f6d',
       text:'WRONG PHONE'});
     if(e.type==='line')pops.push({m:e.monitor,t:0,color:'#ffb340',
-      text:e.action==='guide'?'☎ RINGING +'+e.amount:
+      text:e.action==='guide'?(e.amount>0?'☎ EXTRACTED +'+e.amount:'GUIDED ONWARD'):
         '☎ '+e.action.toUpperCase()+(e.amount?' +'+e.amount:'')});});
   var r=canvas.getBoundingClientRect(),dpr=Math.min(2,g.devicePixelRatio||1);
   if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr;}
@@ -1595,9 +1656,9 @@ function frame(ts){
   var ri3=anyRing(state);
   if(ri3>=0){var sec=Math.ceil(ringOf(state,ri3).left);
     if(sec!==lastRingSec){lastRingSec=sec;ringBeep();
-      if(panelOpen)renderPanel();}}
+      if(panelOpen)livePanelTick(); /* v387 P0-1: no full rebuild */}}
   else lastRingSec=-1;
-  saveT+=dt;if(saveT>2){saveT=0;save();if(panelOpen)renderPanel();}
+  saveT+=dt;if(saveT>2){saveT=0;save();if(panelOpen)livePanelTick();}
   raf=requestAnimationFrame(frame);
 }
 function start(){
