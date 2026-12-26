@@ -1172,6 +1172,13 @@ function build(){
     if(hitPad(px,py,LUNA_RECT,10)){panelOpen=!panelOpen;renderPanel();return;}
     if(hitPad(px,py,HACK_RECT,10)){doHack();return;}
     var ki=nearestHit(px,py,ICON_RECT,10);if(ki>=0){iconTap(ki);return;}
+    /* v393: the OPEN chip on the NEXT locked monitor is a real buy
+       target (it was dead: taps fell through to the pick/explain
+       branch and on the user's save produced no visible result).
+       One tap = one buyNextMonitor attempt; after a buy the monitor
+       is open, so later taps pick it via the normal branch below. */
+    if(!state.zoom&&state.monitors<6&&lockedChipHit(px,py,state.monitors)){
+      buyNextMonitor(true);return;}
     var mi2=pickMonitor(px,py);
     for(var i=0;i<6;i++)if(i===mi2){
       if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(MONITOR_COST[i])+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Buy it in Buy help below.';panelOpen=true;renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
@@ -1518,10 +1525,7 @@ var sh=sec(p,'shop','BUY HELP WITH DATA');
   if(state.monitors<6){var mc=monitorPrice(state);
     var mb=el('button','b7-btn','OPEN '+MONITORS[state.monitors].name+' — '+fmt(mc)+' DATA\n'+
       'Screen '+(state.monitors+1)+' of 6 · New screen AND +'+monitorBoostPct(state)+'% income on everything');
-    mb.onclick=function(){var bp=monitorBoostPct(state);
-      if(buyMonitor(state)){panelMsg='New screen open: '+MONITORS[state.monitors-1].name+'. It cost exactly '+fmtExact(mc)+' DATA. It also boosted ALL income by +'+bp+'%. Tap it to pick it.';save(true);}
-      else panelMsg='Not enough DATA: OPEN '+MONITORS[state.monitors].name+' costs exactly '+fmtExact(mc)+' DATA. Your balance is '+fmtExact(state.data)+' DATA.';
-      renderPanel();};
+    mb.onclick=function(){buyNextMonitor(false);};
     sh.appendChild(mb);}
 var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
     qa.appendChild(el('div','b7-cap','PICKED SCREEN: '+(state.focus+1)+' · '+MONITORS[state.focus].name+
@@ -1596,6 +1600,35 @@ function chip(text,x,y,color,alignRight,maxW){
   if(ctx.roundRect)ctx.roundRect(bx,y,w,20,6);else ctx.rect(bx,y,w,20);ctx.fill();
   ctx.strokeStyle=color||'rgba(70,255,122,.6)';ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle='#d6ffe0';ctx.fillText(text,bx+7,y+14);return w;}
+/* v393: the locked monitor's centered OPEN chip is drawn by
+   drawMonitorOverlay at (q[0]+6, q[1]+q[3]/2-10) with chip()'s own
+   font-shrink + width math. This returns that exact rect in screen
+   px so the tap handler can hit-test the SAME box that is drawn. */
+function lockedChipRect(i){var q=rectPx(MON_RECT[i]);
+  var text='🔒 OPEN '+fmt(MONITOR_COST[i])+' DATA';
+  var fs=Math.max(9,Math.min(12,Math.round(22*layout.s)));
+  ctx.font='bold '+fs+'px monospace';
+  var maxW=q[2]-12;
+  while(fs>8&&ctx.measureText(text).width+12>maxW){fs--;ctx.font='bold '+fs+'px monospace';}
+  var w=ctx.measureText(text).width+14;
+  return[q[0]+6,q[1]+q[3]/2-10,w,20];}
+function lockedChipHit(px,py,i){var r=lockedChipRect(i);
+  return px>=r[0]-HIT_PAD&&px<=r[0]+r[2]+HIT_PAD&&
+         py>=r[1]-HIT_PAD&&py<=r[1]+r[3]+HIT_PAD;}
+/* v393: ONE buy path for the next monitor — the panel BUY HELP
+   button and the locked monitor's OPEN chip both call this, so
+   cost, charge, success text and refusal text can never differ.
+   buyMonitor() itself charges exactly once per call. */
+function buyNextMonitor(fromChip){var mc=monitorPrice(state),bp=monitorBoostPct(state),
+    nm=MONITORS[state.monitors].name,idx=state.monitors;
+  if(buyMonitor(state)){
+    panelMsg='New screen open: '+nm+'. It cost exactly '+fmtExact(mc)+' DATA. It also boosted ALL income by +'+bp+'%. Tap it to pick it.';
+    pops.push({m:idx,t:0,big:true,color:'#46ff7a',text:'OPEN: '+nm+' −'+fmt(mc)+' DATA'});
+    save(true);}
+  else{panelMsg='Not enough DATA: OPEN '+nm+' costs exactly '+fmtExact(mc)+' DATA. Your balance is '+fmtExact(state.data)+' DATA.';
+    if(fromChip)pops.push({m:idx,t:0,big:true,color:'#ffb340',
+      text:'NEED '+fmtExact(mc)+' DATA'});}
+  panelOpen=true;renderPanel();}
 /* v381 D.L.: screens were not labeled. Nameplate on every monitor,
    always: number + name top-left inside the frame; picked screen
    cyan-filled with a play marker; locked screens keep the plate
@@ -2250,6 +2283,7 @@ function close(){save(true);if(raf)cancelAnimationFrame(raf);raf=0; /* v389: clo
 g.XtrixBoard7={start:start,close:close,canOpen:canOpen,_pure:Pure,
   _state:function(){return state;},_layout:computeLayout,
   _rects:{MON_RECT:MON_RECT,LUNA_RECT:LUNA_RECT,HACK_RECT:HACK_RECT,ICON_RECT:ICON_RECT},
+  _chipRect:function(i){return lockedChipRect(i);},_buyNext:function(){buyNextMonitor(true);},
   _actorScale:ACTOR_SCALE,_floorY:FLOOR_Y,_hitPad:HIT_PAD,
   _ui:function(){return{reducedMotion:reducedMotion,soundOn:soundOn};}};
 })(typeof window!=='undefined'?window:this);

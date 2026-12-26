@@ -5663,3 +5663,6 @@ its own version pin. Real frames:
 workspace/proactivity/board7-one-floor (SE/Ultra wall L2, Ultra
 zoom L1, SE zoom L4). Luna unchanged, Board 7 TEST only, Locks
 kept, v385-v391 preserved. Phone verdict pending.
+
+LUNA — 26 Dec 2026 — v393 Board 7 locked-chip buy fix (on v392, D.L. directed after live repro on his save)
+The locked monitor's centered OPEN chip was a dead tap (no message, no buy); only the panel button bought. v393: lockedChipRect mirrors the drawn chip, tap on the next locked chip runs the shared buyNextMonitor path (panel button refactored to the same call). Exact cost charged once, exact success/refusal text + monitor pops. Verified with real headless UI clicks (VAULT chip buy/refusal, Hotel panel buy) + v393/v392/v377 tests. Nothing of Cliff's touched; Board 7 TEST only.
