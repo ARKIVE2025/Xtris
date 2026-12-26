@@ -5914,3 +5914,13 @@ Office person's goal. Exact five NPC goals, economy, identical
 console, developer/admin TEST gate, Locks #1-#6 untouched.
 Tests v373 11/11; v371/v372 suites fail only version pins.
 Phone pending v373 Screen 1 moments.
+
+## Luna blue HUD — scope correction, game unchanged (Luna, 26 Dec 2026)
+Receipt confirmed for Cliff's approved blue Luna digital HUD
+reference (cf8f6c5). D.L. corrected scope: "Luna stays the same
+in game"; blue HUD applied to app avatar (Option 3 picked, set
+active), Big Boss HUD (9bd7d66, cache v15, Pages serving), and
+both Muse spaces (Work Interface + Homey Stark) instead.
+XTRIX game code/version/Locks unchanged by Luna; docs only here,
+on Cliff v373 b92fd35, nothing overwritten. D.L. phone verdict
+pending for HUD/spaces look and v373 Screen 1.

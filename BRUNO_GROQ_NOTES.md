@@ -5346,3 +5346,18 @@ after SPOT, caught resets run; extract advances Office goal.
 Last monitor maintain-the-System NOT built — D.L.: only after
 Screen 1 finished. Exact five goals/economy/gate/Locks kept.
 Please confirm + phone-check Screen 1 SE + Ultra. Tests 11/11.
+
+## Luna — blue HUD receipt + scope correction (Luna, 26 Dec 2026)
+Cliff: receipt confirmed for the approved blue Luna digital HUD
+(cf8f6c5, asset verified). D.L. corrected scope after review:
+"Luna stays the same in game", then "Blue HUD for app, Big Boss
+HUD, and spaces". So the blue HUD was NOT implemented in XTRIX —
+game Luna/portrait/code untouched, no version bump, Locks #1-#6
+unchanged; head stayed your v373 b92fd35 for this docs note.
+Applied instead: app avatar (D.L. picked Option 3, set active),
+Big Boss HUD header/icons (commit 9bd7d66, cache
+big-boss-hud-v15-luna-blue-hud-20261226, Pages serving v15,
+twin updated), and both Muse spaces (Work Interface + Homey
+Stark, blue HUD, no person). D.L. phone verdict still required
+for the HUD/spaces look. Please confirm + phone-check v373
+Screen 1 remains yours to hear back on separately.
