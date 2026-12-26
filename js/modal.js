@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v401 teaching pass: honest loop requirements that can FAIL with Luna explaining why, plain-words teaching at every step, session persist/resume, two-tap confirms on mode switch + EXIT, submit summary, full chip labels, bigger loop floor, developer-only entry labels; v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -8,7 +8,7 @@ window.XtrixModal=(function(){
   var OPTIONS=[
     {id:1,name:'NPC FIX',frags:['SIZE','PATROL','SCATTER','NO CLONES'],
      mission:function(pr){return pr.done.indexOf(1)>=0?'You cleared Meridian. Now make its people move right — same size as you, no bunching, no clones.':'Meridian is still ahead of you. Learn the crowd here first: your size, clean patrols, scatter when the Agent comes.';},
-     diag:function(pr){return (pr.done.indexOf(3)>=0?'Boards 1 and 3 crowds':'Board 1 crowd')+' copied in. Proof: pass props, scatter, Agent passes beside — Locks hold.';}},
+     diag:function(pr){return (pr.done.indexOf(3)>=0?'Boards 1 and 3 crowds':'Board 1 crowd')+' copied in. Proof: pass furniture, scatter, Agent passes beside — Locks hold.';}},
     {id:2,name:'BOARD LOOK',frags:['BACKDROP','PROPS','LIGHTING','COLOR'],
      mission:function(pr){return pr.next?('Board '+pr.next+' keeps its gameplay. We only change how it reads — backdrop, props, light, color.'):'Every board keeps its gameplay. We only change how it reads.';},
      diag:function(pr){return 'Before / after for '+(pr.next?'Board '+pr.next:'the cleared boards')+'. Look only — routes, speeds and rules untouched.';}},
@@ -20,7 +20,7 @@ window.XtrixModal=(function(){
      diag:function(){return 'Cycle copy beside Runner reference. Proof: contact, hurt, kneel and getup all match player scale.';}},
     {id:5,name:'CREATE NEW WORLDS',frags:['SHELL','LAYOUT','OBJECTIVE','EXIT'],devOnly:true,
      mission:function(pr){return pr.dev?'Build the world, complete it yourself in the loop, then submit it credited.':'Earned at the end of the developer path. Locked plainly until then — never bought.';},
-     diag:function(pr){return pr.dev?'Your world, fragment-built. Proof: you can complete it start to exit.':'Developer only. Finish the path to earn world-building.';}}
+     diag:function(pr){return pr.dev?'Your world, built from fix pieces (fragments). Proof: you can complete it start to exit.':'Developer only. Finish the path to earn world-building.';}}
   ];
 
   /* Luna is the Modal expert: she teaches the system while the
@@ -28,21 +28,81 @@ window.XtrixModal=(function(){
      loop proof third, submit last. Text is state/progress derived. */
   var EXPERT={
     1:{watch:'Watch feet, spacing and the Agent pass. If anyone sticks, clones or pops size, the fix is not ready.',
-       why:{'SIZE':'match NPC height to the Runner','PATROL':'clean lanes past props','SCATTER':'sidestep and flee on Agent approach','NO CLONES':'unique faces and outfits'}},
+       why:{'SIZE':'match the height of the people in the game (NPCs) to your character (the Runner)','PATROL':'clean lanes past the furniture','SCATTER':'sidestep and flee on Agent approach','NO CLONES':'unique faces and outfits'}},
     2:{watch:'Compare before/after at phone size. If a route, door or prop reads worse, change look only — never gameplay.',
        why:{'BACKDROP':'city and glass depth','PROPS':'human-scale furniture placement','LIGHTING':'readable floor and faces','COLOR':'green/cyan balance without glare'}},
     3:{watch:'Read the tell before the hit lands. A fair fight gives an answer; mash and stunlock are failure signs.',
        why:{'TELL':'clear windup the player can read','ANSWER':'block, dash or parry window','COMBO':'hit-confirm chain, whiff punished','ROLE':'rusher, blocker and armor stay distinct'}},
     4:{watch:'Check contact, hurt, kneel, down and getup beside the Runner. Feet planted, legs visible, no scale pop.',
-       why:{'CYCLE':'real walk/run/idle frames','ARC':'punch and kick reach on the hit frame','TIMING':'startup, active and recovery match','ANCHOR':'feet and center stay planted'}},
+       why:{'CYCLE':'real walk/run/idle frames','ARC':'the path a move travels — how far a punch or kick reaches','TIMING':'startup, active and recovery match','ANCHOR':'where a character stands — feet stay planted'}},
     5:{watch:'Complete your own world start to exit. If you cannot finish it clean, a player will not either.',
        why:{'SHELL':'rooms, roofs and boundaries','LAYOUT':'route the player can read','OBJECTIVE':'one clear goal','EXIT':'phone or door that ends the loop'}}
   };
+  /* v401 honest loop (D.L., after the blind playtest found the loop
+     passed with any single fragment): every mode states up front
+     what its loop checks, and the loop FAILS when the requirement
+     is unmet — Luna names what failed and what to add. Failing is
+     free: the copy is a safe place to fail, nothing is lost. */
+  var REQUIREMENTS={
+    1:{need:['SIZE','SCATTER'],fault:'NO CLONES',text:'SIZE (the crowd matches your character, the Runner) and SCATTER (the crowd breaks up when the Agent comes). This copy is seeded with an oversized clone, so NO CLONES is the fault here — never load it as a fix'},
+    2:{need:['BACKDROP','LIGHTING'],text:'BACKDROP (the scene reads behind the play) and LIGHTING (floor and faces stay readable)'},
+    3:{need:['TELL','ANSWER'],text:'both sides of a fair fight — TELL (a windup the player can read) and ANSWER (a way out: block, dash or parry)'},
+    4:{need:['CYCLE','ANCHOR'],text:'CYCLE (real walk/run/idle frames) and ANCHOR (where a character stands — feet planted, no sliding)'},
+    5:{need:['SHELL','LAYOUT','OBJECTIVE','EXIT'],text:'all four world pieces — SHELL, LAYOUT, OBJECTIVE and EXIT — plus a valid board package (the board as data) you can complete yourself'}
+  };
+  /* v402 plain-words layer (D.L.): a new player may not know words
+     like NPC, loop or anchor. Every player-facing term gets its
+     plain name first, the term kept small after it; Luna defines
+     each term the first time it appears, and the WORDS panel below
+     can be opened any time. Short and friendly — no walls of text. */
+  var MODE_PLAIN={1:'Fix the people in the game',2:'Change how a board looks',3:'Fix the fighting',4:'Fix how people move',5:'Build a new board'};
+  var FRAG_PLAIN={'SIZE':'same height as you','PATROL':'walking routes','SCATTER':'crowd runs apart','NO CLONES':'no copy people','BACKDROP':'the scene behind','PROPS':'furniture and objects','LIGHTING':'light and shadow','COLOR':'the colors','TELL':'the wind-up sign','ANSWER':'your way out','COMBO':'hit chains','ROLE':'fighter types','CYCLE':'movement frames','ARC':'the path a move travels','TIMING':'speed of moves','ANCHOR':'where the feet stand','SHELL':'the rooms and walls','LAYOUT':'the map layout','OBJECTIVE':'the goal','EXIT':'the way out'};
+  var GLOSSARY=[
+    ['NPC','a person in the game who is not you'],
+    ['Runner','your character — the one you play'],
+    ['Loop','a test run — the copy plays itself to check your fix'],
+    ['Fragment','one fix piece you load into the copy'],
+    ['Test copy','a copy of the live game; the real game is never touched here'],
+    ['Modal','this workshop — fix things safely, then send them for review'],
+    ['Anchor','where a character stands — feet planted, no sliding'],
+    ['Arc','the path a move travels through the air'],
+    ['Model','the 3D figure of a person or thing'],
+    ['Developer','someone who builds the game — here, that is you'],
+    ['Review queue','the list a reviewer checks before anything ships'],
+    ['Submit','send your finished fix for review'],
+    ['Mode','the kind of thing you want to fix'],
+    ['Clear','boards you have finished'],
+    ['Package','a new board wrapped up as data — no code'],
+    ['Agent','the hunter inside the game']
+  ];
+  function loopRequirement(o){return o?REQUIREMENTS[o.id]:null;}
+  function loopCheck(){
+    if(!state.option)return {ok:false,missing:[],bad:[],note:'Pick a mode first — the loop has nothing to test yet.'};
+    var picked=pickedList();
+    if(state.option.id===5){
+      var miss5=REQUIREMENTS[5].need.filter(function(f){return !state.picked[f];});
+      if(miss5.length)return {ok:false,missing:miss5,bad:[],note:'Your world is missing '+miss5.join(' + ')+'. A world needs SHELL + LAYOUT + OBJECTIVE + EXIT loaded before the loop can run it.'};
+      var chk=pkgCheck();
+      if(!chk.ok)return {ok:false,missing:[],bad:[],note:'Your board package (the board as data) is not ready yet: '+chk.errors.join(' ')};
+      return {ok:true,missing:[],bad:[],note:'SHELL + LAYOUT + OBJECTIVE + EXIT held and the package is valid — you completed the world in the copy, start to exit.'};
+    }
+    var req=REQUIREMENTS[state.option.id];
+    var missing=req.need.filter(function(f){return !state.picked[f];});
+    var bad=(req.fault&&picked.indexOf(req.fault)>=0)?[req.fault]:[];
+    if(missing.length||bad.length){
+      var parts=[];
+      if(missing.length)parts.push('missing '+missing.join(' + ')+' — tap those fragment chips to load them');
+      if(bad.length)parts.push(bad.join(' ')+' is loaded, but in this copy that fragment is the fault itself, not a fix — tap it to unload it');
+      return {ok:false,missing:missing,bad:bad,note:'The copy still fails: '+parts.join('; ')+'.'};
+    }
+    return {ok:true,missing:[],bad:[],note:picked.join(' + ')+' held in the copy.'};
+  }
+  /* v401 consistent steps (D.L.): a step is a stage of the job, not
+     a fragment count — 1 open, 2 pick a mode, 3 load fragments,
+     4 run the loop, 5 submit. */
   function expertStep(){
-    if(state.submitted)return 5;
-    if(state.loopPassed)return 5;
-    if(state.option&&pickedList().length)return 4;
-    if(state.option)return 3;
+    if(state.submitted||state.loopPassed)return 5;
+    if(state.option)return pickedList().length?4:3;
     if(state.entered)return 2;
     return 1;
   }
@@ -62,7 +122,31 @@ window.XtrixModal=(function(){
     var why=EXPERT[state.option.id].why[f];
     return f+(why?' — '+why:'');
   }
-  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,submitted:false,guideNote:'',pkg:null,pkgMsg:'',askQ:'',askA:'',askBusy:false,submitMsg:''};
+  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,loopFailed:false,submitted:false,guideNote:'',pkg:null,pkgMsg:'',askQ:'',askA:'',askBusy:false,submitMsg:'',confirmMode:0,confirmExit:false,showWords:false};
+  /* v401 no silent loss (D.L.): the working session — mode,
+     fragments, loop result — is saved on this device as you work.
+     EXIT and re-entry resume it; Luna says so when it happens. */
+  var SESSION_KEY='xtrix-modal-session-v1';
+  function persist(){
+    try{
+      if(state.submitted||!state.option){localStorage.removeItem(SESSION_KEY);return;}
+      localStorage.setItem(SESSION_KEY,JSON.stringify({option:state.option.id,picked:state.picked,loopPassed:!!state.loopPassed}));
+    }catch(e){}
+  }
+  function restore(){
+    try{
+      var raw=localStorage.getItem(SESSION_KEY);if(!raw)return false;
+      var s=JSON.parse(raw);if(!s)return false;
+      var o=OPTIONS.filter(function(x){return x.id===s.option;})[0];
+      if(!o)return false;
+      state.option=o;state.entered=true;
+      state.picked={};Object.keys(s.picked||{}).forEach(function(k){if(o.frags.indexOf(k)>=0&&s.picked[k])state.picked[k]=true;});
+      state.loopPassed=!!s.loopPassed;
+      var pl=pickedList();
+      state.guideNote='Welcome back — I saved your place on this device, so nothing was lost: mode '+o.id+' '+o.name+(pl.length?', fragments '+pl.join(' + ')+' loaded':'')+(state.loopPassed?', and your loop already PASSED — the submit summary is below the cards':'')+'. Pick up right where you left off.';
+      return true;
+    }catch(e){return false;}
+  }
   function pkgApi(){return window.XtrixModalPackage||null;}
   function ensurePkg(){if(!state.pkg&&pkgApi())state.pkg=pkgApi().sample();return state.pkg;}
   function pkgCheck(){var a=pkgApi();if(!a)return {ok:false,errors:['Package system loading.'],package:null};var p=ensurePkg();p.fragments=pickedList();return a.validate(p);}
@@ -91,36 +175,44 @@ window.XtrixModal=(function(){
     return {done:done,next:next,pending:pending,freed:done.length>0,dev:devUnlocked()};
   }
   function pickedList(){return Object.keys(state.picked).filter(function(k){return state.picked[k];});}
+  /* v401 Luna teaches every step in plain words (D.L.): what the
+     player is doing, what the words mean, what happens next — never
+     blind button presses. */
   function missionLine(){
     var pr=progress(),picked=pickedList(),next=nextFragment();
     if(state.guideNote)return state.guideNote;
-    if(state.submitted)return 'Step 5 done — submitted for review. Nothing ships by itself. Pick another mode, or EXIT; I will guide the next fix the same way.';
-    if(state.loopPassed)return 'Step 5: loop proof held with '+picked.join(' + ')+'. Tap SUBMIT '+(state.option&&state.option.id===5?'WORLD':'FIX')+' — review decides, live game stays untouched until approved.';
+    if(state.submitted)return 'Step 5 of 5 — SUBMIT: done. Your fix went to the review queue in the Admin console. A reviewer decides there; the live game stays untouched until they approve. Pick another mode, or EXIT — nothing else happens by itself.';
+    if(state.loopPassed)return 'Step 5 of 5 — SUBMIT: the loop proved '+picked.join(' + ')+' holds in the copy. Read the summary below the cards — it shows exactly what SUBMIT '+(state.option&&state.option.id===5?'WORLD':'FIX')+' sends: this mode, these fragments and the loop result, to the review queue. The live game stays untouched until review approves.';
     if(state.option&&picked.length){
-      var more=next&&picked.length<2?' Expert tip: add '+fragmentAdvice(next)+', or test what you have.':'';
-      return 'Step 4: '+picked.join(' + ')+' loaded.'+more+' Tap LOOP and watch the copy prove it.';
+      var req=loopRequirement(state.option);
+      return 'Step 4 of 5 — RUN THE LOOP: the loop (a test run — the copy plays itself) checks '+(req?req.text:'your fragments')+'. Tap LOOP up top and watch the floor. It passes only if that requirement is met — and if it fails, I will tell you exactly what is missing. Failing costs nothing.';
     }
-    if(state.option)return 'Step 3: '+state.option.diag(pr)+' Start with '+fragmentAdvice(next)+'. Tap fragments to load them.';
+    if(state.option){
+      var req2=loopRequirement(state.option);
+      var firstUse=state.option.id===1?' NPC means a person in the game who is not you; the Runner is your character.':state.option.id===4?' ANCHOR means where a character stands; ARC means the path a move travels.':state.option.id===5?' A package is your new board wrapped up as data — no code.':'';
+      return 'Step 3 of 5 — LOAD FRAGMENTS: a fragment is one fix piece — tap a chip below to load it into the copy (tap again to unload).'+firstUse+' For '+state.option.name+', the loop will check: '+(req2?req2.text:'')+'. Start with '+fragmentAdvice(nextFragment())+'.';
+    }
     if(state.entered){
       var rec=recommendedMode(pr);
-      return 'Step 2: choose a mode. My expert pick for your progress: '+rec.id+' '+rec.name+'. I will diagnose, advise fragments, then we loop-proof it.';
+      return 'Step 2 of 5 — PICK A MODE: a mode is the kind of thing you want to fix. My expert pick for your progress: '+rec.id+' '+rec.name+'. Tap a card and I will tell you what its loop checks before you load anything.';
     }
-    return 'I am Luna, your Modal expert. Step 1: tap OPEN MODAL. We copy the broken piece in, diagnose it, fix with fragments, loop-proof, then submit.';
+    return 'I am Luna, your Modal expert. Modal is a TEST COPY — a copy of the live game where you fix things safely; the real game is never touched here. It is a tool for developers — people who build the game; here, that is you. Step 1 of 5 — OPEN: tap OPEN MODAL and I will walk you through it: pick a mode, load fragments, run the loop, then submit.';
   }
   function guideLine(){return missionLine();}
   function expertCheck(){
     if(!state.option)return 'Luna expert check: choose a mode first. Diagnosis comes before fragments — no guessing.';
-    return 'Luna expert check — '+state.option.diag(progress())+' '+EXPERT[state.option.id].watch;
+    var req=loopRequirement(state.option);
+    return 'Luna expert check — '+state.option.diag(progress())+' '+EXPERT[state.option.id].watch+(req?' This loop checks: '+req.text+'.':'');
   }
   function statusLine(){
     var pr=progress(),picked=pickedList();
-    var bits=['TEST COPY','STEP '+expertStep()+'/5'];
-    bits.push(pr.done.length?('CLEAR '+pr.done.join('/')):'NO CLEAR YET');
+    var bits=['TEST COPY = A COPY OF THE LIVE GAME (REAL GAME UNTOUCHED)','STEP '+expertStep()+'/5'];
+    bits.push(pr.done.length?('CLEAR '+pr.done.join('/')+' = BOARDS YOU HAVE FINISHED'):'NO BOARDS CLEAR YET');
     if(pr.next)bits.push('NEXT BOARD '+pr.next);
-    if(pr.pending)bits.push(pr.pending+' PENDING');
+    if(pr.pending)bits.push(pr.pending+' WAITING FOR REVIEW');
     if(state.option)bits.push('MODE '+state.option.id+' '+state.option.name);
     if(picked.length)bits.push(picked.join('+'));
-    bits.push(state.submitted?'SUBMITTED':state.loopPassed?'LOOP PASSED':state.option?'LOOP NOT RUN':'CHOOSE MODE');
+    bits.push(state.submitted?'SUBMITTED (SENT FOR REVIEW)':state.loopPassed?'LOOP (TEST RUN) PASSED':state.option?'LOOP (TEST RUN) NOT RUN':'CHOOSE MODE');
     return bits.join(' · ');
   }
   function css(){
@@ -345,6 +437,32 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-chip.sel{filter:brightness(1.35)}',
     '#xtrixModal .m-submit{background-image:none!important;background:linear-gradient(180deg,#0a8a34,#04501c);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%);box-shadow:inset 0 0 0 2px #2bff6a,0 0 18px rgba(43,255,106,.5);font-size:clamp(12px,2.6vmin,19px);white-space:nowrap}',
     '#xtrixModal .m-submit:disabled{opacity:.65;filter:grayscale(.6)}',
+    /* v401 teaching pass: loop floor visibly larger so the player
+       can watch the copy prove the fix; LOOP spaced clear of EXIT;
+       chip names never truncate and say LOADED when picked; a
+       mode card armed for switch-confirm is obvious; the submit
+       summary is a full-width bar above the bottom row. */
+    '#xtrixModal .m-bottom{min-height:clamp(150px,34dvh,250px)}',
+    '#xtrixModal .m-frags{min-height:clamp(150px,34dvh,250px)}',
+    '#xtrixModal .m-loop{flex:1 1 46%}',
+    '#xtrixModal .m-frags{flex:1 1 54%}',
+    '#xtrixModal .m-actions{gap:8px}',
+    '#xtrixModal .m-actions .m-btn{padding:0 6px}',
+    '#xtrixModal .m-chip span{width:100%;text-align:center;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}',
+    '#xtrixModal .m-chip .m-chipstate{display:block;font-size:clamp(7px,1.5vmin,10px);letter-spacing:.08em;color:#bffcff;font-weight:700}',
+    '#xtrixModal .m-chip.sel .m-chipstate{color:#fff}',
+    '#xtrixModal .m-card.arm{filter:brightness(1.3) drop-shadow(0 0 16px rgba(255,176,32,.85))}',
+    '#xtrixModal .m-summary{flex:0 0 auto;border:1px solid rgba(255,209,102,.8);background:rgba(24,18,0,.9);padding:7px 12px;font-size:clamp(10px,2.1vmin,13.5px);line-height:1.35;color:#ffe9b0}',
+    '#xtrixModal .m-summary b{color:#ffd166;letter-spacing:.14em}',
+    '#xtrixModal .m-chip .m-chipplain{display:block;font-size:clamp(7px,1.45vmin,9.5px);letter-spacing:.02em;color:#c8ffd8;font-weight:600;line-height:1.1}',
+    '#xtrixModal .m-card .m-cardplain{display:block;font-size:clamp(8.5px,1.8vmin,12px);letter-spacing:.03em;color:#c8ffd8;font-weight:700;line-height:1.15;margin-top:1px}',
+    '#xtrixModal .m-wordsbtn{align-self:flex-start;font-size:clamp(10px,2vmin,13px);padding:7px 16px}',
+    '#xtrixModal .m-words{border:1px solid rgba(43,255,160,.55);background:rgba(0,14,9,.92);padding:8px 12px;columns:2;column-gap:26px}',
+    '#xtrixModal .m-words p{margin:0 0 5px;font-size:clamp(10.5px,2.1vmin,13.5px);line-height:1.3;break-inside:avoid}',
+    '#xtrixModal .m-words b{color:#2bff9a;letter-spacing:.06em}',
+    '@media (max-width:720px){#xtrixModal .m-words{columns:1}}',
+    '@media (max-height:430px){#xtrixModal .m-opmain p{font-size:clamp(9.5px,2vmin,13px);line-height:1.15;margin-top:2%}}',
+    '@media (max-width:720px){#xtrixModal .m-submit{font-size:clamp(10px,2.2vmin,14px)}}',
     '@media (max-width:820px){#xtrixModal .m-card p{white-space:normal;font-size:7.5px;line-height:1.15;bottom:4%}}',
     '@media (orientation:portrait){#xtrixModal{width:100vw;height:100dvh}#xtrixModal .m-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:auto}#xtrixModal .m-op{grid-column:1/-1}#xtrixModal .m-title{height:84px}#xtrixModal .m-actions{height:64px}#xtrixModal .m-frags{grid-template-columns:repeat(4,minmax(0,1fr))}#xtrixModal .m-submit{grid-column:1/-1;min-height:52px}#xtrixModal .m-op{width:100%;height:clamp(96px,18dvh,150px)}#xtrixModal .m-cards{grid-template-columns:repeat(2,1fr);height:auto}#xtrixModal .m-card{min-height:180px}#xtrixModal .m-bottom{flex-direction:column}#xtrixModal .m-ba img{height:clamp(90px,20dvh,180px)}#xtrixModal .m-frags{min-height:120px}}'
     ].join('');
@@ -380,11 +498,22 @@ window.XtrixModal=(function(){
     op.appendChild(face);op.appendChild(opMain);
     var title=el('div','m-title'+(state.option?' long':''));title.appendChild(el('span','m-title-main','MODAL'));if(state.option)title.appendChild(el('span','m-title-mode',state.option.id+'. '+state.option.name));if(A.uiTitle)title.style.backgroundImage='url('+A.uiTitle+')';
     var actions=el('div','m-actions');if(A.uiLoopExit)actions.style.backgroundImage='url('+A.uiLoopExit+')';
-    var loopBtn=el('button','m-btn','LOOP ▸');loopBtn.type='button';
+    var loopBtn=el('button','m-btn m-loopbtn','LOOP ▸');loopBtn.type='button';
     loopBtn.disabled=!state.option;
-    loopBtn.addEventListener('click',function(){runLoop(root);});
-    var exitBtn=el('button','m-btn','EXIT');exitBtn.type='button';
-    exitBtn.addEventListener('click',close);
+    loopBtn.addEventListener('click',function(){state.confirmExit=false;runLoop(root);});
+    /* v401: EXIT never silently drops work — first tap explains
+       (your session is saved on this device and will be restored),
+       second tap labelled SURE? actually leaves. */
+    var exitBtn=el('button','m-btn',state.confirmExit?'SURE?':'EXIT');exitBtn.type='button';
+    exitBtn.addEventListener('click',function(){
+      var hasWork=state.option&&!state.submitted&&(pickedList().length||state.loopPassed);
+      if(hasWork&&!state.confirmExit){
+        state.confirmExit=true;
+        state.guideNote='Before you go: EXIT saves your work on this device — mode '+(state.option?state.option.name:'')+', fragments and loop result — and I will restore it when you come back. Nothing is submitted by exiting. Tap SURE? to leave, or keep working.';
+        render(root);return;
+      }
+      close();
+    });
     actions.appendChild(loopBtn);actions.appendChild(exitBtn);
     top.appendChild(op);top.appendChild(title);top.appendChild(actions);
     root.appendChild(top);
@@ -401,30 +530,68 @@ window.XtrixModal=(function(){
       var ob=el('button','m-btn m-open','OPEN MODAL');ob.type='button';if(A.uiOpen)ob.style.backgroundImage='url('+A.uiOpen+')';
       ob.addEventListener('click',function(){state.entered=true;render(root);});
       entry.appendChild(ob);
+      entry.appendChild(el('p','m-note','DEVELOPER TOOL — for Freed developers and admins only. This is a test copy of the game: the live game is never touched here.'));
       scroll.appendChild(entry);
     }
     scroll.appendChild(el('p','m-status',statusLine()));
+    /* v402 WORDS: the plain-words list, openable any time. Luna
+       defines each term first-use in her lines; this is the
+       always-there backup so no word is ever unexplained. */
+    if(state.entered){
+      var wbtn=el('button','m-btn m-wordsbtn',state.showWords?'WORDS — TAP TO CLOSE':'WORDS — WHAT THE WORDS MEAN');wbtn.type='button';
+      wbtn.addEventListener('click',function(){state.showWords=!state.showWords;render(root);});
+      scroll.appendChild(wbtn);
+      if(state.showWords){
+        var wp=el('div','m-words');
+        GLOSSARY.forEach(function(g){
+          var row=el('p');row.appendChild(el('b',null,g[0]+' '));row.appendChild(document.createTextNode('= '+g[1]));wp.appendChild(row);
+        });
+        scroll.appendChild(wp);
+      }
+    }
     var cards=el('div','m-cards');if(!state.entered)cards.style.display='none';
     OPTIONS.forEach(function(o){
       var locked=o.devOnly&&!devUnlocked();
-      var c=el('button','m-card'+(state.option&&state.option.id===o.id?' sel':'')+(locked?' locked':''));
+      var c=el('button','m-card'+(state.option&&state.option.id===o.id?' sel':'')+(state.confirmMode===o.id?' arm':'')+(locked?' locked':''));
       c.type='button';c.disabled=locked;if(art()['uiCard'+o.id])c.style.backgroundImage='url('+art()['uiCard'+o.id]+')';
       var artKey=(o.id===5&&!locked&&art().card5Open)?'card5Open':'card'+o.id;
       if(art()[artKey]){var ca=el('div','m-art');ca.style.backgroundImage='url('+art()[artKey]+')';c.appendChild(ca);}
       var pad=el('div','m-pad');
       pad.appendChild(el('div','n',String(o.id)));
       pad.appendChild(el('b',null,o.name));
-      var cp=el('p');if(locked&&art().lockIcon){var li=document.createElement('img');li.className='m-ic';li.alt='';li.src=art().lockIcon;cp.appendChild(li);}cp.appendChild(document.createTextNode(locked?'DEVELOPER ONLY':o.frags.join(' · ')));pad.appendChild(cp);
+      if(MODE_PLAIN[o.id])pad.appendChild(el('span','m-cardplain',MODE_PLAIN[o.id]));
+      var cp=el('p');if(locked&&art().lockIcon){var li=document.createElement('img');li.className='m-ic';li.alt='';li.src=art().lockIcon;cp.appendChild(li);}cp.appendChild(document.createTextNode(state.confirmMode===o.id?'TAP AGAIN TO SWITCH — CLEARS YOUR CURRENT WORK':locked?'DEVELOPER ONLY':o.frags.join(' · ')));pad.appendChild(cp);
       c.appendChild(pad);
+      /* v401: switching modes with work in progress is a two-tap
+         confirm — Luna explains the consequence first, nothing is
+         discarded silently. */
       c.addEventListener('click',function(){
-        state.option=o;state.picked={};state.loopPassed=false;state.submitted=false;state.guideNote='';state.submitMsg='';if(o.id===2)state._showBA=true;render(root);
+        var hasWork=state.option&&state.option.id!==o.id&&(pickedList().length||state.loopPassed);
+        if(hasWork&&state.confirmMode!==o.id){
+          state.confirmMode=o.id;state.confirmExit=false;
+          state.guideNote='Switching to '+o.id+' '+o.name+' would clear your current work first — mode '+state.option.id+' '+state.option.name+(pickedList().length?', fragments '+pickedList().join(' + '):'')+(state.loopPassed?', loop already passed':'')+'. Nothing has been submitted. If that is what you want, tap the '+o.name+' card again.';
+          render(root);return;
+        }
+        state.confirmMode=0;state.confirmExit=false;
+        state.option=o;state.picked={};state.loopPassed=false;state.loopFailed=false;state.submitted=false;state.guideNote='';state.submitMsg='';if(o.id===2)state._showBA=true;render(root);
       });
       cards.appendChild(c);
     });
     scroll.appendChild(cards);
+    /* v401 submit summary (D.L.): before SUBMIT FIX can be tapped,
+       the player sees exactly what it sends, in plain words. */
+    if(state.entered&&state.option){
+      var sum=el('div','m-summary');
+      sum.appendChild(el('b',null,'SUBMIT SUMMARY — '));
+      sum.appendChild(document.createTextNode('MODE '+state.option.id+' '+state.option.name+
+        ' · FRAGMENTS: '+(pickedList().length?pickedList().join(' + '):'none loaded yet')+
+        ' · LOOP: '+(state.submitted?'SUBMITTED':state.loopPassed?'PASSED — held in the copy':'not passed yet — run the loop first')+
+        '. SUBMIT '+(state.option.id===5?'WORLD':'FIX')+' sends this to the review queue — the list a reviewer checks in the Admin console. The live game stays untouched until review approves.'));
+      scroll.appendChild(sum);
+    }
     var bottom=el('div','m-bottom');if(!state.entered)bottom.style.display='none';
     var loop=el('div','m-loop');if(!state.entered)loop.style.display='none';loop.id='xtrixModalLoop';
-    var lbg=state.option?art()['loopBg'+state.option.id]:null;if(lbg){var lb=el('div','m-loopbg');lb.style.backgroundImage='url('+lbg+')';loop.appendChild(lb);}var stage=document.createElement('canvas');stage.className='m-stage';stage.id='xtrixModalStage';loop.appendChild(stage);loop.appendChild(el('p','m-note',state.option?('LOOP TEST FLOOR — '+expertCheck()):statusLine()));
+    var lbg=state.option?art()['loopBg'+state.option.id]:null;if(lbg){var lb=el('div','m-loopbg');lb.style.backgroundImage='url('+lbg+')';loop.appendChild(lb);}var stage=document.createElement('canvas');stage.className='m-stage';stage.id='xtrixModalStage';loop.appendChild(stage);loop.appendChild(el('p','m-note',state.option?('TEST RUN (LOOP) FLOOR — the copy plays itself here. '+expertCheck()):statusLine()));
     if(state.option&&state.option.id===2&&art().lookBefore){
       var ba=el('div','m-ba');
       [['BEFORE',art().lookBefore],['AFTER',(pickedList().length&&art()['look'+pickedList()[pickedList().length-1].charAt(0)+pickedList()[pickedList().length-1].slice(1).toLowerCase()])||art().lookAfter]].forEach(function(p){
@@ -439,10 +606,11 @@ window.XtrixModal=(function(){
       loop.appendChild(th);
     }
     if(state.loopPassed){var pp=el('p');if(art().passIcon){var pi=document.createElement('img');pi.className='m-ic';pi.alt='';pi.src=art().passIcon;pp.appendChild(pi);}pp.appendChild(document.createTextNode('LOOP PASSED — '+pickedList().join(' + ')+' held in the copy. Live game unchanged until review approves.'));loop.appendChild(pp);}
+    if(state.loopFailed){var fp=el('p','m-note','LOOP FAILED — nothing lost, nothing charged. Luna explains what is missing in the Operator panel above; fix it and tap LOOP again.');loop.appendChild(fp);}
     if(state.submitted){var sp=el('p');if(art().stampPending){var si=document.createElement('img');si.className='m-stamp';si.alt='Pending';si.src=art().stampPending;sp.appendChild(si);}sp.appendChild(document.createTextNode(' '+(state.submitMsg||('SUBMITTED — '+progress().pending+' pending review. Approved fixes ship credited; nothing auto-applies.'))));loop.appendChild(sp);}
     bottom.appendChild(loop);
     var tray=el('div','m-frags');if(!state.entered)tray.style.flex='1 1 100%';/* v343: baked tray sockets misalign with grid; CSS plate instead */
-    tray.appendChild(el('span','m-note','FRAGMENT LIBRARY'));
+    tray.appendChild(el('span','m-note','FIX PIECES (FRAGMENTS)'));
     var frags=state.option?state.option.frags:[];
     if(!state.option)tray.appendChild(el('span','m-fraghint','PICK A MODE ABOVE'));
     frags.forEach(function(f,fi2){
@@ -450,9 +618,11 @@ window.XtrixModal=(function(){
       var fi='frag_'+f.replace(/ /g,'');if(!art()[fi])fi=['fragChip','fragGrid','fragCube','fragWarn'][frags.indexOf(f)];
       if(art()[fi]){var ic=document.createElement('img');ic.alt='';ic.src=art()[fi];chip.appendChild(ic);}
       chip.appendChild(el('span',null,f));
+      if(FRAG_PLAIN[f])chip.appendChild(el('span','m-chipplain',FRAG_PLAIN[f]));
+      chip.appendChild(el('span','m-chipstate',state.picked[f]?'LOADED ✓':'TAP TO LOAD'));
       chip.title=fragmentAdvice(f);chip.setAttribute('aria-label',fragmentAdvice(f));chip.disabled=!state.option;
       chip.addEventListener('click',function(){
-        state.picked[f]=!state.picked[f];state.loopPassed=false;state.submitted=false;state.guideNote='';state.submitMsg='';render(root);
+        state.picked[f]=!state.picked[f];state.loopPassed=false;state.loopFailed=false;state.submitted=false;state.guideNote='';state.submitMsg='';state.confirmMode=0;state.confirmExit=false;render(root);
       });
       tray.appendChild(chip);
     });
@@ -466,6 +636,7 @@ window.XtrixModal=(function(){
     scroll.scrollTop=state._scroll||0;
     if(state._showBA){state._showBA=false;var baEl=scroll.querySelector('.m-ba');
       if(baEl&&baEl.scrollIntoView)baEl.scrollIntoView({block:'nearest'});}
+    persist();
     drawStage(0);
   }
 
@@ -536,7 +707,7 @@ window.XtrixModal=(function(){
   function devPanel(root){
     var a=pkgApi(),box=el('section','m-devpanel');
     box.appendChild(el('h3',null,'DEVELOPER FLOW — BUILD WITH YOUR MUSE'));
-    box.appendChild(el('p',null,'Freed developers: connect your Muse, build a NEW BOARD package together, import it here, loop-proof it, then submit. Data only — no raw code, nothing ships without review.'));
+    box.appendChild(el('p',null,'Freed developers: connect your Muse, build a NEW BOARD package (a new board wrapped up as data) together, import it here, loop-proof it (run the test run), then submit (send it for review). Data only — no raw code, nothing ships without review.'));
     if(a){
       var inv=el('div','m-invite');
       inv.appendChild(el('b',null,'MUSE INVITE'));
@@ -548,7 +719,7 @@ window.XtrixModal=(function(){
       row.appendChild(copyInv);row.appendChild(join);inv.appendChild(row);box.appendChild(inv);
     }
     if(!state.option||state.option.id!==5){
-      box.appendChild(el('p',null,'Pick 5. CREATE NEW WORLDS to build or import a Modal Package v1 board.'));
+      box.appendChild(el('p',null,'Pick 5. CREATE NEW WORLDS to build or import a Modal Package v1 board — a new board as data, no code.'));
       if(state.submitMsg)box.appendChild(el('p','m-pkgmsg',state.submitMsg));
       if(state.pkgMsg)box.appendChild(el('p','m-pkgmsg',state.pkgMsg));
       box.appendChild(askPanel(root));
@@ -630,7 +801,7 @@ window.XtrixModal=(function(){
         'ms · RANGE '+gun.range+' — LOOP shows firing, ammo and reload.'));
     }
     var check=pkgCheck();
-    box.appendChild(el('p','m-pkgmsg',check.ok?'PACKAGE VALID — load SHELL + LAYOUT + OBJECTIVE + EXIT, then LOOP.':'PACKAGE NEEDS: '+check.errors.join(' ')));
+    box.appendChild(el('p','m-pkgmsg',check.ok?'PACKAGE VALID — load the four world pieces (SHELL + LAYOUT + OBJECTIVE + EXIT), then run the test run (LOOP).':'PACKAGE (your board as data) NEEDS: '+check.errors.join(' ')));
     var importLab=el('label',null,'IMPORT PACKAGE JSON (FROM YOUR MUSE)');
     var importText=document.createElement('textarea');importText.placeholder='Paste Modal Package v1 JSON here';
     importLab.appendChild(importText);box.appendChild(importLab);
@@ -703,21 +874,26 @@ window.XtrixModal=(function(){
       for(var i=0;i<4;i++)g.strokeRect(W*(.55+i*.1),feet-h*(.4+i*.14),W*.08,h*(.4+i*.14));
     }
   }
+  /* v401 honest loop: the loop checks the mode's stated requirement
+     (REQUIREMENTS / loopCheck) and can FAIL. Luna narrates the
+     result either way — what held, or exactly what is missing and
+     what to add. Failing costs nothing and loses nothing. */
   function runLoop(root){
-    var picked=pickedList();
+    state.confirmMode=0;state.guideNote='';
     var t0=Date.now();
     (function anim(){var t=(Date.now()-t0)/900;drawStage(Math.min(1,t));
       if(t<1&&state.open)requestAnimationFrame(anim);})();
     setTimeout(function(){
-      if(state.option&&state.option.id===5){
-        var check=pkgCheck();
-        state.loopPassed=check.ok;
-        if(check.ok){state.pkg=check.package;state.pkg.proof.creatorCompleted=true;}
-        else state.guideNote='Package not ready: '+check.errors.join(' ');
-      }else state.loopPassed=picked.length>0;
-      var loop=document.getElementById('xtrixModalLoop');
-      if(!state.loopPassed){if(!state.guideNote)state.guideNote='Step 3 first: pick a fragment. Start with '+fragmentAdvice(nextFragment())+', then tap LOOP.';render(root);}
-      else render(root);
+      var chk=loopCheck();
+      state.loopPassed=chk.ok;state.loopFailed=!chk.ok;
+      if(chk.ok&&state.option&&state.option.id===5){
+        var c2=pkgCheck();state.pkg=c2.package;
+        if(state.pkg)state.pkg.proof.creatorCompleted=true;
+      }
+      state.guideNote=chk.ok
+        ?'LOOP PASSED. '+chk.note+' A pass proves the fix holds in the copy only — the live game is untouched. Step 5: read the submit summary below the cards, then tap SUBMIT '+(state.option&&state.option.id===5?'WORLD':'FIX')+'.'
+        :'LOOP FAILED — and that is the loop doing its job. '+chk.note+' The copy is a safe place to fail: nothing is lost and nothing costs anything. Fix what I named, then tap LOOP again.';
+      render(root);
     },900);
   }
   function submitFix(root){
@@ -750,11 +926,15 @@ window.XtrixModal=(function(){
     css();
     var root=document.getElementById('xtrixModal');
     if(!root){root=el('div');root.id='xtrixModal';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');document.body.appendChild(root);}
-    root.style.display='flex';state.open=true;render(root);loadArt(function(){if(state.open)render(root);});return true;
+    root.style.display='flex';state.open=true;
+    /* v401: resume the saved session once per page load — Luna
+       greets the player with what was kept (see restore()). */
+    if(!state._restored){state._restored=true;restore();}
+    render(root);loadArt(function(){if(state.open)render(root);});return true;
   }
   function close(){
     var root=document.getElementById('xtrixModal');
-    if(root)root.style.display='none';state.open=false;
+    if(root)root.style.display='none';state.open=false;state.confirmExit=false;state.confirmMode=0;
   }
   function wire(){
     var b=document.getElementById('modalBtn');
@@ -765,5 +945,5 @@ window.XtrixModal=(function(){
     if(!wire._poll)wire._poll=setInterval(refreshEntry,1000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
-  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress,pkgCheck:pkgCheck,devPanel:devPanel,askOperator:askOperator};
+  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress,pkgCheck:pkgCheck,devPanel:devPanel,askOperator:askOperator,loopCheck:loopCheck,loopRequirement:loopRequirement,saveSession:persist,restoreSession:restore,glossary:GLOSSARY,fragPlain:FRAG_PLAIN,modePlain:MODE_PLAIN};
 })();

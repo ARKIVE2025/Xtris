@@ -197,7 +197,7 @@
   function modalScreen(){
     return modalUnlocked()?
       '<div class="os-modal"><b>MODAL</b><p>Developer access open.</p>'+
-      '<button type="button" class="os-big-btn" data-os="openmodal">OPEN MODAL →</button></div>':
+      '<button type="button" class="os-big-btn" data-os="openmodal">OPEN MODAL — DEVELOPER ONLY →</button></div>':
       '<div class="os-modal"><b>MODAL</b><p>LOCKED — After Board 5</p>'+
       '<p class="os-dim">Developer access opens it.</p></div>';
   }
