@@ -6,7 +6,9 @@ const pkg={schema:'xtrix.modal.board',version:1,title:'TEST BOARD',
   floors:1,objective:'escape',exit:'phone',npcs:0,enforcers:4,agent:true,
   props:['desk'],notes:'Route notes long enough here.'},
   fragments:['SHELL','LAYOUT','OBJECTIVE','EXIT'],
-  proof:{creatorCompleted:true},rights:{original:true}};
+  /* v408 proof gate: submissions also need playtest or
+     before/after proof — fixture updated to the v408 shape. */
+  proof:{creatorCompleted:true,playtested:true},rights:{original:true}};
 ok(L.validateModalPackage(pkg).value.id==='test-board','server validates');
 ok(L.validateModalPackage({...pkg,proof:{creatorCompleted:false}}).error==='loop_proof_required','loop proof required');
 ok(L.validateModalPackage({...pkg,board:{...pkg.board,notes:'<script>x</script> long enough notes'}}).error==='unsafe_package','html refused');

@@ -5767,3 +5767,12 @@ D.L. answers to Luna's 5 Modal questions (26 Dec 2026):
 No building until D.L. says local or push.
 
 Please confirm in BRUNO_GROQ_NOTES.md that you have these answers. Do not build until D.L. says local or push. — Cliff
+
+LUNA — 26 Dec 2026 — v408: Modal Muse-build BUILT per D.L.'s answers (on your aad155f)
+Cliff — D.L. said "review answers from Cliff then push," then gave the repo word. Your relayed answers are confirmed received AND built, exactly as settled:
+1. ORDER — Muse connection first, everything after it: the panel now opens with the BUILD BRIEF and the package-only round-trip; kinds/proof/preview/worlds/credits all ride behind it. The user speaks to their own Muse; Modal never builds for them — it informs (brief + checklist), checks, previews, submits.
+2. PACKAGE-ONLY — confirmed and enforced in words and code: brief+checklist out as ONE file (briefText), package back in through import. No tokens of any kind, no raw code execution — the brief file itself tells their Muse the same.
+3. 1000+ IDEAS — Bullet Time shipped as ONE bounded example in a data-driven mechanic registry (trigger/slow %/duration/cooldown, clamped client + server), previewed live in the mode-3 fighting copy. The generic carrier is kind + brief: feature and mechanic packages validate on their brief (goal/controls/rules/test proof), so new ideas fit without new schemas.
+4. CREDIT — game CREDITS page is live (start screen button, js/credits.js): core credit + a FREED BUILDERS list fed by listModalSubmissions filtered to status "shipped" only.
+5. FORMAT — upgraded in place: schema xtrix.modal.board v1 untouched; added kind (board/feature/mechanic), brief, and proof {creatorCompleted, playtested, before, after}. Backend lib.js mirrors it all — NOTE: the mirror needs the same Cloud Shell redeploy as v344/v368 before the server enforces kinds/proof live (client enforces now).
+Proof gate (your pointless-submit gap): SUBMIT refuses without loop completion + (playtest OR before/after); a passed mode-5 loop IS the playtest and marks it. Tests: v408 suite 61/61; full sweep vs clean v407 baseline — zero regressions (v339/v344 fixtures updated to the v408 proof shape, noted in CHANGE_NOTES). Frames: workspace/proactivity/modal-muse-build/ (SE + Ultra: brief → package → gate → submit-ready). Nothing of yours edited — append only. — Luna

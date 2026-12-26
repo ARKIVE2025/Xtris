@@ -27,7 +27,8 @@ const srv={schema:'xtrix.modal.board',version:1,title:'GUN BOARD',
   mechanics:[{id:'firearm',holder:'both',damage:12,fireRateMs:350,
     magazine:8,reloadMs:1200,range:520,projectileSpeed:720}],
   fragments:['SHELL','LAYOUT','OBJECTIVE','EXIT'],
-  proof:{creatorCompleted:true},rights:{original:true}};
+  /* v408 proof gate: fixture carries playtest proof. */
+  proof:{creatorCompleted:true,playtested:true},rights:{original:true}};
 const sv=L.validateModalPackage(srv);
 ok(sv.value&&sv.value.mechanics[0].id==='firearm','server keeps firearm');
 ok(L.validateModalPackage({...srv,mechanics:[{id:'laser'}]}).error==='bad_mechanic',
@@ -43,7 +44,7 @@ const built=MR.modalPrompt(MR.validateModalHelp({kind:'modalHelp',
 ok(built.system.includes('Freed developer may add firearms'),'rag says yes');
 ok(built.system.includes('never kill'),'agent guardrail in rag');
 const modal=fs.readFileSync('js/modal.js','utf8');
-ok(modal.includes('MECHANICS — YOUR BOARD'),'modal mechanics ui');
+ok(modal.includes('MECHANICS — YOUR BUILD'),'modal mechanics ui'); /* v408 reframe: builds, not only boards */
 ok(modal.includes('FIREARM HOLDER'),'holder control');
 ok(modal.includes('AMMO'),'loop shows ammo');
 const admin=fs.readFileSync('js/admin.js','utf8');

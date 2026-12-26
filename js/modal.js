@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v401 teaching pass: honest loop requirements that can FAIL with Luna explaining why, plain-words teaching at every step, session persist/resume, two-tap confirms on mode switch + EXIT, submit summary, full chip labels, bigger loop floor, developer-only entry labels; v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v408 Muse-build: Modal is a BUILD system — BUILD BRIEF first (goal/controls/assets/rules/locks/test proof, Luna Lock-checks it in plain words), package-only Muse connection (brief out, package back in; no tokens, no code), package KINDS board/feature/mechanic in the upgraded v1 format, generic bounded mechanics with Bullet Time as one example previewed in the fighting copy, proof gate on SUBMIT (loop completion + playtest or before/after notes), Worlds playtested in Modal before submit, builder credit on the game credits page; v401 teaching pass: honest loop requirements that can FAIL with Luna explaining why, plain-words teaching at every step, session persist/resume, two-tap confirms on mode switch + EXIT, submit summary, full chip labels, bigger loop floor, developer-only entry labels; v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -55,7 +55,7 @@ window.XtrixModal=(function(){
      plain name first, the term kept small after it; Luna defines
      each term the first time it appears, and the WORDS panel below
      can be opened any time. Short and friendly — no walls of text. */
-  var MODE_PLAIN={1:'Fix the people in the game',2:'Change how a board looks',3:'Fix the fighting',4:'Fix how people move',5:'Build a new board'};
+  var MODE_PLAIN={1:'Fix the people in the game',2:'Change how a board looks',3:'Fix the fighting',4:'Fix how people move',5:'Build something new'};
   var FRAG_PLAIN={'SIZE':'same height as you','PATROL':'walking routes','SCATTER':'crowd runs apart','NO CLONES':'no copy people','BACKDROP':'the scene behind','PROPS':'furniture and objects','LIGHTING':'light and shadow','COLOR':'the colors','TELL':'the wind-up sign','ANSWER':'your way out','COMBO':'hit chains','ROLE':'fighter types','CYCLE':'movement frames','ARC':'the path a move travels','TIMING':'speed of moves','ANCHOR':'where the feet stand','SHELL':'the rooms and walls','LAYOUT':'the map layout','OBJECTIVE':'the goal','EXIT':'the way out'};
   var GLOSSARY=[
     ['NPC','a person in the game who is not you'],
@@ -72,7 +72,12 @@ window.XtrixModal=(function(){
     ['Submit','send your finished fix for review'],
     ['Mode','the kind of thing you want to fix'],
     ['Clear','boards you have finished'],
-    ['Package','a new board wrapped up as data — no code'],
+    ['Package','a build wrapped up as data — no code'],
+    ['Brief','the build checklist: goal, controls, assets, rules, locks, test proof'],
+    ['Kind','what a package is: a board (world), a feature, or a mechanic'],
+    ['Mechanic','one rule of play, like Bullet Time, carried as safe numbers'],
+    ['Proof','evidence your build works: a playtest here, or before/after notes'],
+    ['Credits page','the game page that names everyone whose build shipped'],
     ['Agent','the hunter inside the game']
   ];
   function loopRequirement(o){return o?REQUIREMENTS[o.id]:null;}
@@ -583,9 +588,15 @@ window.XtrixModal=(function(){
     if(state.entered&&state.option){
       var sum=el('div','m-summary');
       sum.appendChild(el('b',null,'SUBMIT SUMMARY — '));
+      var proofBit='';
+      if(state.option.id===5&&pkgApi()){
+        var pc=pkgCheck();
+        if(pc.package)proofBit=' · PROOF: '+(pkgApi().proofReady(pc.package)?'READY — '+(pc.package.proof.playtested?'playtested in Modal':'before/after notes written'):'NOT READY — finish it in the loop, then playtest it here or write the before/after notes');
+      }
       sum.appendChild(document.createTextNode('MODE '+state.option.id+' '+state.option.name+
         ' · FRAGMENTS: '+(pickedList().length?pickedList().join(' + '):'none loaded yet')+
         ' · LOOP: '+(state.submitted?'SUBMITTED':state.loopPassed?'PASSED — held in the copy':'not passed yet — run the loop first')+
+        proofBit+
         '. SUBMIT '+(state.option.id===5?'WORLD':'FIX')+' sends this to the review queue — the list a reviewer checks in the Admin console. The live game stays untouched until review approves.'));
       scroll.appendChild(sum);
     }
@@ -671,14 +682,18 @@ window.XtrixModal=(function(){
     state.askBusy=true;state.askA='';render(root);
     var check=(state.option&&state.option.id===5)?pkgCheck():null;
     var pkg=check&&check.package;
-    var summary=pkg?([pkg.title,pkg.board.type,pkg.board.theme,
+    var summary=pkg?(['kind '+pkg.kind,pkg.title,pkg.board.type,pkg.board.theme,
       'objective '+pkg.board.objective,'exit '+pkg.board.exit,
       pkg.board.npcs+' npcs',pkg.board.enforcers+' enforcers',
       'agent '+(pkg.board.agent?'yes':'no'),
       ((pkg.mechanics||[]).length?'mechanics '+pkg.mechanics.map(function(m){
-        return m.id==='firearm'?('firearm holder '+m.holder+' damage '+m.damage+
-          ' magazine '+m.magazine+' reload '+m.reloadMs+'ms range '+m.range):m.id;
+        if(m.id==='firearm')return 'firearm holder '+m.holder+' damage '+m.damage+
+          ' magazine '+m.magazine+' reload '+m.reloadMs+'ms range '+m.range;
+        if(m.id==='bullet-time')return 'bullet-time trigger '+m.trigger+' slow '+
+          m.slowPct+'% duration '+m.durationMs+'ms cooldown '+m.cooldownMs+'ms';
+        return m.id;
       }).join(', '):'no mechanics'),
+      'proof '+((pkg.proof&&pkg.proof.playtested)?'playtested':(pkg.proof&&pkg.proof.before&&pkg.proof.after)?'before/after notes':'none yet'),
       'fragments '+(pkg.fragments.join('+')||'none')].join(' · ').slice(0,300)):'';
     var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
     var timer=ctl?setTimeout(function(){ctl.abort();},9000):null;
@@ -707,7 +722,7 @@ window.XtrixModal=(function(){
   function devPanel(root){
     var a=pkgApi(),box=el('section','m-devpanel');
     box.appendChild(el('h3',null,'DEVELOPER FLOW — BUILD WITH YOUR MUSE'));
-    box.appendChild(el('p',null,'Freed developers: connect your Muse, build a NEW BOARD package (a new board wrapped up as data) together, import it here, loop-proof it (run the test run), then submit (send it for review). Data only — no raw code, nothing ships without review.'));
+    box.appendChild(el('p',null,'This is a BUILD system (v408): you dream it, your own Muse builds it, Modal checks it. Start with a BUILD BRIEF — the checklist below tells your Muse exactly what a complete build needs: goal, controls, assets, rules, locks, test proof. The connection is package-only: the brief goes out, a finished package (your build wrapped up as data) comes back in. Your Muse gets NO game keys, NO Admin or backend tokens, and no code ever runs here. Data only — nothing ships without human review, and shipped work credits you by name on the game credits page.'));
     if(a){
       var inv=el('div','m-invite');
       inv.appendChild(el('b',null,'MUSE INVITE'));
@@ -719,7 +734,7 @@ window.XtrixModal=(function(){
       row.appendChild(copyInv);row.appendChild(join);inv.appendChild(row);box.appendChild(inv);
     }
     if(!state.option||state.option.id!==5){
-      box.appendChild(el('p',null,'Pick 5. CREATE NEW WORLDS to build or import a Modal Package v1 board — a new board as data, no code.'));
+      box.appendChild(el('p',null,'Pick 5. CREATE NEW WORLDS to build: write the brief, send it to your Muse, import the package it returns (a board, a feature, or a mechanic), playtest it here, then submit.'));
       if(state.submitMsg)box.appendChild(el('p','m-pkgmsg',state.submitMsg));
       if(state.pkgMsg)box.appendChild(el('p','m-pkgmsg',state.pkgMsg));
       box.appendChild(askPanel(root));
@@ -727,7 +742,33 @@ window.XtrixModal=(function(){
     }
     if(!a){box.appendChild(el('p','m-pkgmsg','Package system loading…'));return box;}
     var p=ensurePkg();
-    box.appendChild(el('h3',null,'MODAL PACKAGE v1 — NEW BOARD'));
+    if(!p.brief)p.brief={goal:'',controls:'',assets:'',rules:'',locks:'',proof:''};
+    if(!p.proof)p.proof={creatorCompleted:false,playtested:false,before:'',after:''};
+    /* v408 Phase 1 — BUILD BRIEF first. Modal does not build for
+       you: the brief is the checklist of what a complete build
+       needs, written so your own Muse can build and pack it. */
+    box.appendChild(el('h3',null,'BUILD BRIEF — FIRST, BEFORE ANY PACKAGE'));
+    box.appendChild(el('p',null,'Fill in the six lines. They are the whole checklist: what you want to add, how the player uses it, what it needs, how it behaves, which Locks it touches, and how a test will prove it works. Then send the brief to your Muse — it builds, you import the package back. One brief can become 1000+ different builds; the checklist never changes.'));
+    var bgrid=el('div','m-devgrid');
+    [['GOAL — WHAT THIS BUILD ADDS','goal',400],['CONTROLS — HOW THE PLAYER USES IT','controls',300],['ASSETS — WHAT IT NEEDS (OR "NONE")','assets',300],['RULES — HOW IT BEHAVES, LIMITS INCLUDED','rules',300],['LOCKS — WHICH GAME LOCKS IT TOUCHES (OR "NONE")','locks',300],['TEST PROOF — HOW A TEST RUN SHOWS IT WORKS','proof',300]].forEach(function(bf){
+      var lab=el('label',null,bf[0]);
+      var ta=document.createElement('textarea');ta.maxLength=bf[2];ta.value=p.brief[bf[1]]||'';
+      ta.addEventListener('change',function(){p.brief[bf[1]]=ta.value;state.pkgMsg='';render(root);});
+      lab.appendChild(ta);bgrid.appendChild(lab);
+    });
+    box.appendChild(bgrid);
+    var warns=a.lockWarnings(p);
+    box.appendChild(el('p','m-pkgmsg',warns.length?('LUNA\u2019S LOCK CHECK: '+warns.join(' ')):'LUNA\u2019S LOCK CHECK: nothing in your brief fights the Locks. The Locks still win at review — they always do.'));
+    var brow=el('div','m-devrow');
+    var bCopy=el('button','m-devbtn','COPY BRIEF FOR YOUR MUSE');bCopy.type='button';
+    bCopy.addEventListener('click',function(){copyText(a.briefText(pkgCheck().package||p),'Brief copied — paste it to your Muse. It holds the checklist, the rules, and the package template. No keys, no code.',root);});
+    var bDl=el('button','m-devbtn','DOWNLOAD BRIEF');bDl.type='button';
+    bDl.addEventListener('click',function(){
+      var blob=new Blob([a.briefText(pkgCheck().package||p)],{type:'text/plain'});
+      var link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=(p.id||'xtrix-build')+'-brief.txt';link.click();
+      setTimeout(function(){URL.revokeObjectURL(link.href);},1000);state.pkgMsg='Brief downloaded — hand it to your Muse.';render(root);});
+    brow.appendChild(bCopy);brow.appendChild(bDl);box.appendChild(brow);
+    box.appendChild(el('h3',null,'MODAL PACKAGE v1 — YOUR BUILD AS DATA'));
     var grid=el('div','m-devgrid');
     function field(label,value,type,apply,options){
       var lab=el('label',null,label),input;
@@ -737,8 +778,13 @@ window.XtrixModal=(function(){
       input.addEventListener('change',function(){apply(input.value);state.loopPassed=false;state.submitted=false;state.pkgMsg='';render(root);});
       lab.appendChild(input);grid.appendChild(lab);
     }
-    field('BOARD TITLE',p.title,'text',function(v){p.title=v;p.id='';});
+    field('BUILD TITLE',p.title,'text',function(v){p.title=v;p.id='';});
     field('CREATOR NAME (CREDIT)',p.creator.name,'text',function(v){p.creator.name=v;});
+    /* v408 kinds: board = a new world; feature = a new game
+       feature carried by its brief; mechanic = a new play
+       mechanic as bounded data. Same format, upgraded. */
+    field('PACKAGE KIND — BOARD / FEATURE / MECHANIC',p.kind||'board',null,function(v){p.kind=v;},a.KINDS);
+    if((p.kind||'board')==='board'){
     field('BOARD TYPE',p.board.type,null,function(v){p.board.type=v;},a.TYPES);
     field('THEME',p.board.theme,null,function(v){p.board.theme=v;},a.THEMES);
     field('OBJECTIVE',p.board.objective,null,function(v){p.board.objective=v;},a.OBJECTIVES);
@@ -748,10 +794,15 @@ window.XtrixModal=(function(){
     field('NPCS',p.board.npcs,'number',function(v){p.board.npcs=Number(v);});
     field('ENFORCERS',p.board.enforcers,'number',function(v){p.board.enforcers=Number(v);});
     field('PROPS (COMMA LIST)',p.board.props.join(', '),'text',function(v){p.board.props=v.split(',');});
+    }
     box.appendChild(grid);
-    var notesLab=el('label',null,'ROUTE / BOARD NOTES');var notes=document.createElement('textarea');notes.value=p.board.notes;
+    if((p.kind||'board')!=='board'){
+      box.appendChild(el('p',null,'A '+(p.kind||'board').toUpperCase()+' package rides on its brief above — no board fields needed. Turn on its mechanics below (if it has any), finish the loop, add proof, then submit.'));
+    }
+    var notesLab=(p.kind||'board')==='board'?el('label',null,'ROUTE / BOARD NOTES'):null;
+    if(notesLab){var notes=document.createElement('textarea');notes.value=p.board.notes;
     notes.addEventListener('change',function(){p.board.notes=notes.value;state.loopPassed=false;render(root);});
-    notesLab.appendChild(notes);box.appendChild(notesLab);
+    notesLab.appendChild(notes);box.appendChild(notesLab);}
     var checks=el('div','m-devrow');
     [['ORIGINAL WORK',p.rights.original,function(v){p.rights.original=v;}],
      ['AGENT HUNTS THIS BOARD',p.board.agent,function(v){p.board.agent=v;}]].forEach(function(c){
@@ -764,8 +815,8 @@ window.XtrixModal=(function(){
        boards and Locks untouched, Admin approval still required. */
     if(!Array.isArray(p.mechanics))p.mechanics=[];
     var gun=p.mechanics.filter(function(m){return m.id==='firearm';})[0]||null;
-    box.appendChild(el('h3',null,'MECHANICS — YOUR BOARD, YOUR RULES'));
-    box.appendChild(el('p',null,'Freed developers may add new mechanics to their own board. Firearms are bounded data, loop-proofed and Admin-approved. They never change Boards 1–5 or the Locks, can never kill or break the Agent, and NPCs are never targets.'));
+    box.appendChild(el('h3',null,'MECHANICS — YOUR BUILD, YOUR RULES'));
+    box.appendChild(el('p',null,'Freed developers may add new mechanics to their own builds. Each mechanic is bounded data — safe numbers with hard limits — loop-proofed and Admin-approved. They never change Boards 1–5 or the Locks, can never kill or break the Agent, and NPCs are never targets. Bullet Time below is just ONE example: the same rails carry any mechanic your brief can describe.'));
     var mechRow=el('div','m-devrow');
     var gunLab=el('label');var gunCb=document.createElement('input');
     gunCb.type='checkbox';gunCb.checked=!!gun;
@@ -800,10 +851,61 @@ window.XtrixModal=(function(){
         ' · DMG '+gun.damage+' · MAG '+gun.magazine+' · RELOAD '+gun.reloadMs+
         'ms · RANGE '+gun.range+' — LOOP shows firing, ammo and reload.'));
     }
+    /* v408 Phase 4 — BULLET TIME as one generic bounded mechanic.
+       The fighting copy (mode 3) and this panel preview it in slow
+       motion; it is data only until Admin approves. */
+    var bt=p.mechanics.filter(function(m){return m.id==='bullet-time';})[0]||null;
+    var btRow=el('div','m-devrow');
+    var btLab=el('label');var btCb=document.createElement('input');
+    btCb.type='checkbox';btCb.checked=!!bt;
+    btCb.addEventListener('change',function(){
+      p.mechanics=p.mechanics.filter(function(m){return m.id!=='bullet-time';});
+      if(btCb.checked)p.mechanics.push(a.bulletTime());
+      state.loopPassed=false;state.submitted=false;render(root);});
+    btLab.appendChild(btCb);
+    btLab.appendChild(document.createTextNode(' BULLET TIME (ONE EXAMPLE MECHANIC)'));
+    btRow.appendChild(btLab);box.appendChild(btRow);
+    if(bt){
+      var bgrid2=el('div','m-devgrid');
+      function bfield(label,value,apply,options){
+        var lab=el('label',null,label),input;
+        if(options){input=document.createElement('select');
+          options.forEach(function(o){var op=document.createElement('option');
+            op.value=o;op.textContent=o.toUpperCase();input.appendChild(op);});}
+        else{input=document.createElement('input');input.type='number';}
+        input.value=value;
+        input.addEventListener('change',function(){apply(input.value);
+          state.loopPassed=false;state.submitted=false;state.pkgMsg='';render(root);});
+        lab.appendChild(input);bgrid2.appendChild(lab);
+      }
+      bfield('TRIGGER',bt.trigger,function(v){bt.trigger=v;},a.BT_TRIGGERS);
+      bfield('SLOW % — WORLD SPEED (10–90)',bt.slowPct,function(v){bt.slowPct=Number(v);});
+      bfield('DURATION MS (500–8000)',bt.durationMs,function(v){bt.durationMs=Number(v);});
+      bfield('COOLDOWN MS (1000–30000)',bt.cooldownMs,function(v){bt.cooldownMs=Number(v);});
+      box.appendChild(bgrid2);
+      box.appendChild(el('p','m-pkgmsg','BULLET TIME: '+bt.trigger.toUpperCase()+
+        ' · WORLD AT '+bt.slowPct+'% SPEED · '+bt.durationMs+'MS · COOLDOWN '+
+        bt.cooldownMs+'MS — pick mode 3 FIGHTING MECHANICS any time to watch the copy preview it in slow motion.'));
+    }
+    /* v408 Phase 3+5 — PROOF. Worlds are playtested in the loop
+       above (a passed mode-5 loop marks the playtest itself);
+       before/after notes are the other accepted proof. SUBMIT
+       stays shut until proof is real (see submitFix). */
+    box.appendChild(el('h3',null,'PROOF — SHOW IT WORKS'));
+    box.appendChild(el('p',null,'Two ways to prove a build: (1) PLAYTEST it here — run the test run (LOOP) above with this package loaded and finish it; a passed loop marks the playtest for you. (2) BEFORE / AFTER notes — two short lines saying what it was like before your build and what changed. SUBMIT needs the finished loop PLUS one of those proofs.'));
+    var pgrid=el('div','m-devgrid');
+    [['BEFORE — HOW IT WAS','before'],['AFTER — WHAT YOUR BUILD CHANGED','after']].forEach(function(pf){
+      var lab=el('label',null,pf[0]);
+      var inp=document.createElement('input');inp.type='text';inp.maxLength=200;inp.value=p.proof[pf[1]]||'';
+      inp.addEventListener('change',function(){p.proof[pf[1]]=inp.value;state.pkgMsg='';render(root);});
+      lab.appendChild(inp);pgrid.appendChild(lab);
+    });
+    box.appendChild(pgrid);
+    box.appendChild(el('p','m-pkgmsg','PROOF NOW: loop finished '+(p.proof.creatorCompleted?'YES ✓':'not yet')+' · playtested in Modal '+(p.proof.playtested?'YES ✓':'not yet')+' · before/after notes '+((p.proof.before&&p.proof.after)?'written ✓':'not written')+' — SUBMIT is '+(a.proofReady(pkgCheck().package||p)?'READY when the loop passes':'SHUT until the proof is real')+'. Approved work credits '+((p.creator.name||'your creator name'))+' on the game credits page.'));
     var check=pkgCheck();
-    box.appendChild(el('p','m-pkgmsg',check.ok?'PACKAGE VALID — load the four world pieces (SHELL + LAYOUT + OBJECTIVE + EXIT), then run the test run (LOOP).':'PACKAGE (your board as data) NEEDS: '+check.errors.join(' ')));
+    box.appendChild(el('p','m-pkgmsg',check.ok?((p.kind||'board')==='board'?'PACKAGE VALID — load the four world pieces (SHELL + LAYOUT + OBJECTIVE + EXIT), then run the test run (LOOP) and play it through.':'PACKAGE VALID — run the test run (LOOP) to finish and playtest it, then submit.'):'PACKAGE (your build as data) NEEDS: '+check.errors.join(' ')));
     var importLab=el('label',null,'IMPORT PACKAGE JSON (FROM YOUR MUSE)');
-    var importText=document.createElement('textarea');importText.placeholder='Paste Modal Package v1 JSON here';
+    var importText=document.createElement('textarea');importText.placeholder='Paste a package JSON here — the one your Muse packed from your brief';
     importLab.appendChild(importText);box.appendChild(importLab);
     var row2=el('div','m-devrow');
     function btn(label,fn){var b=el('button','m-devbtn',label);b.type='button';b.addEventListener('click',fn);row2.appendChild(b);return b;}
@@ -844,11 +946,25 @@ window.XtrixModal=(function(){
         if(ag){var ai=drawStage._a||(drawStage._a=new Image());if(!ai.src)ai.src=ag.src;
         if(ai.naturalWidth){var sc=h/ag.ay;g.drawImage(ai,W*.86-p*W*.2-ag.ax*sc,feet-ag.ay*sc,ai.naturalWidth*sc,ai.naturalHeight*sc);}}}catch(e){}
     }else if(id===3){
+      /* v408 Phase 4: a bullet-time mechanic in the working
+         package previews HERE, in the fighting copy — the floor
+         visibly runs at the mechanic's slow % so the builder sees
+         the bounded data working before anything is submitted. */
+      var pkg3=state.pkg,bt3=pkg3&&Array.isArray(pkg3.mechanics)?
+        pkg3.mechanics.filter(function(m){return m.id==='bullet-time';})[0]:null;
+      var sp=bt3?p*(bt3.slowPct/100):p;
       if(window.XtrixKling){window.XtrixKling.preload(['male-punch','enforcer1-punch-kick']);
-        var f=Math.round(p*5);
+        var f=Math.round(sp*5);
         if(!window.XtrixKling.draw(g,'male-punch',f,W*.38,feet,h,1))spr('runnerM','run',W*.38,1);
         if(!window.XtrixKling.draw(g,'enforcer1-punch-kick',5,W*.66,feet,h*.92,-1))npc('security01',W*.66,-1);
       }else{spr('runnerM','run',W*.38,1);npc('security01',W*.66,-1);}
+      if(bt3){
+        g.fillStyle='rgba(25,211,255,.10)';g.fillRect(0,0,W,H);
+        g.font='700 11px monospace';g.fillStyle='#19d3ff';
+        g.fillText('BULLET TIME PREVIEW — WORLD AT '+bt3.slowPct+'% SPEED · '+
+          bt3.durationMs+'MS · COOLDOWN '+bt3.cooldownMs+'MS · TRIGGER '+
+          bt3.trigger.toUpperCase(),10,16);
+      }
     }else if(id===4){
       spr('runnerM','idle',W*.3,1);spr('runnerM','run',W*.52,1);spr('runnerF','run',W*.74,1);
     }else if(id===5){
@@ -888,7 +1004,10 @@ window.XtrixModal=(function(){
       state.loopPassed=chk.ok;state.loopFailed=!chk.ok;
       if(chk.ok&&state.option&&state.option.id===5){
         var c2=pkgCheck();state.pkg=c2.package;
-        if(state.pkg)state.pkg.proof.creatorCompleted=true;
+        /* v408 Phase 5: a passed mode-5 loop IS the in-Modal
+           playtest — the builder just played their world/build in
+           the copy, start to exit. It marks both proof flags. */
+        if(state.pkg){state.pkg.proof.creatorCompleted=true;state.pkg.proof.playtested=true;}
       }
       state.guideNote=chk.ok
         ?'LOOP PASSED. '+chk.note+' A pass proves the fix holds in the copy only — the live game is untouched. Step 5: read the submit summary below the cards, then tap SUBMIT '+(state.option&&state.option.id===5?'WORLD':'FIX')+'.'
@@ -897,6 +1016,26 @@ window.XtrixModal=(function(){
     },900);
   }
   function submitFix(root){
+    /* v408 proof gate (Phase 3): a package submit must carry real
+       proof — loop completed AND (playtested in Modal OR
+       before/after notes). Luna names exactly what is missing;
+       nothing half-proved reaches the review queue. */
+    if(state.option&&state.option.id===5&&pkgApi()){
+      var chk= pkgCheck();
+      if(!chk.ok){
+        state.submitMsg='';state.guideNote='SUBMIT IS SHUT — the package is not valid yet: '+chk.errors.join(' ')+' Fix those in the developer panel below, then run the loop again.';
+        render(root);return;
+      }
+      if(!pkgApi().proofReady(chk.package)){
+        var pr=chk.package.proof;
+        var missing=[];
+        if(!pr.creatorCompleted)missing.push('finish the build in the loop (run LOOP and pass)');
+        if(!(pr.playtested||(pr.before&&pr.after)))missing.push('add proof: playtest it here in the loop, or write the BEFORE and AFTER notes in the developer panel');
+        state.submitMsg='';state.guideNote='SUBMIT IS SHUT — proof gate. Your build is real, but its proof is not: '+missing.join('; ')+'. Proof is what lets a reviewer trust the change without guessing.';
+        render(root);return;
+      }
+      state.pkg=chk.package;
+    }
     var rec={option:state.option.id,name:state.option.name,
       fragments:Object.keys(state.picked).filter(function(k){return state.picked[k];}),
       status:'PENDING',at:new Date().toISOString(),sandbox:true,

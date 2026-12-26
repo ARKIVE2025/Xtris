@@ -417,8 +417,13 @@ const MODAL_OBJECTIVES=["escape","hack","rescue","survive","retrieve"];
 const MODAL_EXITS=["phone","door","elevator","roof-jump"];
 const MODAL_FRAGMENTS=["SHELL","LAYOUT","OBJECTIVE","EXIT"];
 const MODAL_STATUSES=["pending","approved","rejected","needs-changes","shipped"];
-const MODAL_MECHANIC_IDS=["firearm"];
+const MODAL_MECHANIC_IDS=["firearm","bullet-time"];
 const MODAL_FIREARM_HOLDERS=["player","enforcer","both"];
+/* v408 Muse-build mirror: kinds + build brief + bullet-time,
+   same rules as js/modal-package.js. */
+const MODAL_KINDS=["board","feature","mechanic"];
+const MODAL_BRIEF_FIELDS=["goal","controls","assets","rules","locks","proof"];
+const MODAL_BT_TRIGGERS=["manual","on-hack","on-spotted","on-low-health"];
 function modalMechanics(list){
   if(!Array.isArray(list))return [];
   const out=[],seen={};
@@ -434,6 +439,11 @@ function modalMechanics(list){
       reloadMs:modalNum(m.reloadMs,300,4000,1200),
       range:modalNum(m.range,120,900,520),
       projectileSpeed:modalNum(m.projectileSpeed,240,1400,720)});
+    if(m.id==="bullet-time")out.push({id:"bullet-time",
+      trigger:MODAL_BT_TRIGGERS.includes(m.trigger)?m.trigger:"manual",
+      slowPct:modalNum(m.slowPct,10,90,50),
+      durationMs:modalNum(m.durationMs,500,8000,2000),
+      cooldownMs:modalNum(m.cooldownMs,1000,30000,6000)});
   }
   return out.slice(0,4);}
 function modalUnsafe(v,depth){
@@ -457,9 +467,14 @@ function validateModalPackage(input){
   const c=(input.creator&&typeof input.creator==="object")?input.creator:{};
   const proof=(input.proof&&typeof input.proof==="object")?input.proof:{};
   const rights=(input.rights&&typeof input.rights==="object")?input.rights:{};
+  const briefIn=(input.brief&&typeof input.brief==="object")?input.brief:{};
+  const brief={};for(const f of MODAL_BRIEF_FIELDS)
+    brief[f]=clampStr(briefIn[f],f==="goal"?400:300);
   const pkg={schema:"xtrix.modal.board",version:1,
+    kind:MODAL_KINDS.includes(input.kind)?input.kind:"board",
     id:modalSlug(input.id||input.title),title:clampStr(input.title,64).toUpperCase(),
     creator:{name:clampStr(c.name,48)},
+    brief:brief,
     board:{type:MODAL_TYPES.includes(b.type)?b.type:"side-scroller",
       theme:MODAL_THEMES.includes(b.theme)?b.theme:"custom",
       length:modalNum(b.length,1200,8000,2600),floors:modalNum(b.floors,1,6,1),
@@ -471,14 +486,24 @@ function validateModalPackage(input){
       notes:clampStr(b.notes,600)},
     mechanics:modalMechanics(input.mechanics),
     fragments:Array.isArray(input.fragments)?MODAL_FRAGMENTS.filter(f=>input.fragments.includes(f)):[],
-    proof:{creatorCompleted:proof.creatorCompleted===true},
+    proof:{creatorCompleted:proof.creatorCompleted===true,
+      playtested:proof.playtested===true,
+      before:clampStr(proof.before,200),after:clampStr(proof.after,200)},
     rights:{original:rights.original===true,notes:clampStr(rights.notes,300)}};
   if(!pkg.title||pkg.title.length<3||!pkg.id)return {error:"bad_title"};
   if(!pkg.creator.name||looksLikeEmail(pkg.creator.name))return {error:"creator_required"};
-  if(pkg.fragments.length<4)return {error:"missing_fragments"};
-  if(pkg.board.type==="side-scroller"&&pkg.board.npcs<1)return {error:"npcs_required"};
-  if(pkg.board.type!=="side-scroller"&&pkg.board.enforcers<1)return {error:"enforcers_required"};
-  if(pkg.board.notes.length<12)return {error:"notes_required"};
+  if(pkg.kind==="board"){
+    if(pkg.fragments.length<4)return {error:"missing_fragments"};
+    if(pkg.board.type==="side-scroller"&&pkg.board.npcs<1)return {error:"npcs_required"};
+    if(pkg.board.type!=="side-scroller"&&pkg.board.enforcers<1)return {error:"enforcers_required"};
+    if(pkg.board.notes.length<12)return {error:"notes_required"};
+  }else{
+    if(!pkg.brief.goal||pkg.brief.goal.length<12)return {error:"brief_goal_required"};
+    if(!pkg.brief.controls||pkg.brief.controls.length<6)return {error:"brief_controls_required"};
+    if(!pkg.brief.rules||pkg.brief.rules.length<6)return {error:"brief_rules_required"};
+    if(!pkg.brief.proof||pkg.brief.proof.length<6)return {error:"brief_proof_required"};
+    if(pkg.kind==="mechanic"&&pkg.mechanics.length<1)return {error:"mechanic_required"};
+  }
   if(!pkg.rights.original)return {error:"rights_required"};
   if(input.mechanics!==undefined&&!Array.isArray(input.mechanics))
     return {error:"bad_mechanic"};
@@ -492,12 +517,20 @@ function validateModalPackage(input){
       if(m.id==="firearm"&&m.holder!==undefined&&
          !MODAL_FIREARM_HOLDERS.includes(m.holder))
         return {error:"bad_mechanic"};
+      if(m.id==="bullet-time"&&m.trigger!==undefined&&
+         !MODAL_BT_TRIGGERS.includes(m.trigger))
+        return {error:"bad_mechanic"};
     }
   }
   const gun=pkg.mechanics.find(m=>m.id==="firearm");
-  if(gun&&(gun.holder==="enforcer"||gun.holder==="both")&&pkg.board.enforcers<1)
+  if(gun&&(gun.holder==="enforcer"||gun.holder==="both")&&pkg.kind==="board"&&pkg.board.enforcers<1)
     return {error:"enforcers_required"};
+  /* v408 proof gate: a submission must carry real proof — the
+     builder completed it in the loop AND (it was playtested in
+     Modal OR it carries before/after change notes). */
   if(!pkg.proof.creatorCompleted)return {error:"loop_proof_required"};
+  if(!(pkg.proof.playtested||(pkg.proof.before&&pkg.proof.after)))
+    return {error:"proof_required"};
   return {value:pkg};}
 function modalSubmissionView(d,mine){
   return {id:d.id,status:d.status,package:d.package,
