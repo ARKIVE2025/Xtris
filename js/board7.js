@@ -31,6 +31,7 @@
    invented workers "people here" counts removed; zoom keeps
    the DANGER/GOAL bars; a phone never starts ringing on a
    FUZZY/static screen — it waits until the screen is live);
+   v395 real phone ringing (shared bell engine, Settings PHONE RING mute);
    v379 phone-line switchboard on the SHIP:
    physical board, not digital, not PG world — find lines, test,
    repair, keep running, guide to ringing phone, extract.
@@ -1087,7 +1088,7 @@ function build(){
    ['Goal 1-5','The 5 steps each person must finish, in order.'],
    ['Automation / AUTO HELP','One timer, 60 seconds, runs the workers, the line steps and auto-HACK on a screen — all together. Then it stops. You must check the lines and renew it by hand.'],
    ['Auto-scramble','A rule YOU can turn on in the panel: it spends 25 DATA of your DATA to lower danger when danger passes 75, and logs every spend. It is OFF unless you turn it on.'],
-   ['Sound','Ring beeps. Turn them off in HELP + WORDS in the Luna panel. The setting is kept on this device.'],
+   ['Sound','Real phone ringing while a phone rings. Turn it off in HELP + WORDS in the Luna panel, or Settings PHONE RING. The setting is kept on this device.'],
    ['Switchboard','The physical phone board on the ship. You plug in cords by hand. It is not digital and not in the PG world.'],
    ['Phone line','A line to one screen. Find it, test it, repair it, keep it running.'],
    ['Find / Test / Repair','Find = locate a line. Test = check GOOD / WEAK / BROKEN. Repair = fix a WEAK or BROKEN line for 5 DATA.'],
@@ -1370,9 +1371,10 @@ function renderPanel(){
   var cvb=el('button','b7-btn','CODE VIEW (shapes in code): '+(state.codeVision?'ON':'OFF'));
   cvb.onclick=function(){state.codeVision=!state.codeVision;state.codeViewV385=true;save();renderPanel();};
   hp.appendChild(cvb);
-  var sob=el('button','b7-btn','SOUND (ring beeps): '+(soundOn?'ON':'OFF'));
+  var sob=el('button','b7-btn','SOUND (phone ring): '+(soundOn?'ON':'OFF'));
   sob.onclick=function(){soundOn=!soundOn;
     try{g.localStorage.setItem('xtrix-board7-sound',soundOn?'1':'0');}catch(e){}
+    if(!soundOn&&g.XtrixPhoneRing)g.XtrixPhoneRing.stop('board7');
     renderPanel();};
   hp.appendChild(sob);
   hp.appendChild(el('div','b7-report','Board 7 progress saves on THIS device. Cloud sync for Board 7 is not live yet — nothing is uploaded as a backup.'));
@@ -2213,20 +2215,13 @@ function drawPhone(i,q,t,big){
     chip(txt,Math.max(q[0]+6,Math.min(q[0]+q[2]-w-6,sp[0]-w/2)),
       Math.max(q[1]+34,sp[1]-sp[2]-30),flash?'#46ff7a':'#37e0ff');}}
 var ringAudio=null,lastRingSec=-1;
-function ringBeep(){if(!soundOn)return; /* v389 P1-8: SOUND toggle in panel */
-  try{
-  var AC=g.AudioContext||g.webkitAudioContext;if(!AC)return;
-  ringAudio=ringAudio||new AC();
-  if(ringAudio.state==='suspended')ringAudio.resume();
-  [880,660].forEach(function(f,k){
-    var o=ringAudio.createOscillator(),gn=ringAudio.createGain();
-    o.type='sine';o.frequency.value=f;
-    gn.gain.setValueAtTime(0.045,ringAudio.currentTime+k*0.16);
-    gn.gain.exponentialRampToValueAtTime(0.001,ringAudio.currentTime+k*0.16+0.14);
-    o.connect(gn);gn.connect(ringAudio.destination);
-    o.start(ringAudio.currentTime+k*0.16);
-    o.stop(ringAudio.currentTime+k*0.16+0.15);});
-}catch(e){}}
+/* v395: real bell ringing while any Board 7 phone rings (shared
+   XtrixPhoneRing engine; Board 7 SOUND toggle + Settings PHONE
+   RING both mute it). Stops on answer/miss/close. */
+function syncRingAudio(){
+  if(!g.XtrixPhoneRing)return;
+  if(soundOn&&anyRing(state)>=0)g.XtrixPhoneRing.start('board7');
+  else g.XtrixPhoneRing.stop('board7');}
 /* DANGER + GOAL bars for one screen. Used on the wall monitors
    and in zoom (v390 P2-8: zoom used to drop these bars, so
    danger could not be read in the view used for close calls). */
@@ -2302,7 +2297,7 @@ function frame(ts){
     if(e.type==='autoscramble')pops.push({m:e.monitor,text:'AUTO-SCRAMBLE −25 DATA',t:0,color:'#37e0ff'});
     if(e.type==='autoexpired')pops.push({m:e.monitor,text:'AUTO STOPPED — CHECK LINES',t:0,color:'#ff5f6d'});
     if(e.type==='ring'){pops.push({m:e.monitor,text:'☎ RINGING!',t:0,color:'#46ff7a',big:true});
-      ringBeep();
+      /* v395: syncRingAudio starts the real ring */
       if(!state.ringTaught){state.ringTaught=true;panelOpen=true;
         panelMsg='☎ First ringing phone: it is in '+(e.monitor+1)+' · '+
           MONITORS[e.monitor].name+'. Tap the flashing phone there before '+
@@ -2392,9 +2387,10 @@ function frame(ts){
   var ri3=anyRing(state);
   if(ri3>=0){var sec=Math.ceil(ringOf(state,ri3).left);
     if(sec!==lastRingSec){lastRingSec=sec;
-      if(sec===5)ringBeep(); /* v389 P1-8: beep at ring start + 5s left only, not every second */
+      /* v395: real ringing runs the whole ring window */
       if(panelOpen)livePanelTick(); /* v387 P0-1: no full rebuild */}}
   else lastRingSec=-1;
+  syncRingAudio();
   saveT+=dt;if(saveT>2){saveT=0;save();if(panelOpen)livePanelTick();}
   raf=requestAnimationFrame(frame);
 }
@@ -2409,7 +2405,7 @@ function start(){
   raf=requestAnimationFrame(frame);save(true); /* v389: open = sync point */
   return true;
 }
-function close(){save(true);if(raf)cancelAnimationFrame(raf);raf=0; /* v389: close = sync point */
+function close(){if(g.XtrixPhoneRing)g.XtrixPhoneRing.stop('board7');save(true);if(raf)cancelAnimationFrame(raf);raf=0; /* v389: close = sync point */
   if(rootEl&&rootEl.parentNode)rootEl.parentNode.removeChild(rootEl);
   rootEl=null;canvas=null;ctx=null;}
 g.XtrixBoard7={start:start,close:close,canOpen:canOpen,_pure:Pure,

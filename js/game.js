@@ -502,9 +502,16 @@
       if(P.moving)withEngine(function(S){E.movePlayer(S,mv,P.sprinting,dt,my);});
     }
     updatePlayerAnim(dt);
+    /* v395: the Lobby phone really rings — audible as you close
+       in, stops when answered/left/paused (Settings PHONE RING) */
+    if(window.XtrixPhoneRing){
+      if(LV.exit==='phone'&&Math.abs(P.x-LV.finalPhoneX)<1100)
+        XtrixPhoneRing.start('board1');
+      else XtrixPhoneRing.stop('board1');}
     /* exits are checked before the Agent moves: reaching the phone
        or the elevator first is reaching it first */
     if(LV.exit==='phone'&&P.x>LV.finalPhoneX-44){
+      if(window.XtrixPhoneRing)XtrixPhoneRing.stop('board1');
       dead=true;gameRunning=false;endDive(true,'Out clean ✓','');return;
     }
     if(LV.exit==='elevator'&&(objectiveDone()||freedDev())&&P.x>LV.elevatorX-48){
@@ -1623,7 +1630,7 @@
   }
   function gameLoop(ts){
     if(!gameRunning)return;
-    if(rotateBlocking()||(window.JackPause&&JackPause.paused)||(window.XtrixGamepad&&XtrixGamepad.isOpen&&XtrixGamepad.isOpen())||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
+    if(rotateBlocking()||(window.JackPause&&JackPause.paused)||(window.XtrixGamepad&&XtrixGamepad.isOpen&&XtrixGamepad.isOpen())||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){if(window.XtrixPhoneRing)XtrixPhoneRing.stop('board1');lastT=ts;gameRaf=requestAnimationFrame(gameLoop);return;}
     var dt=Math.max(0,Math.min(0.05,(ts-lastT)/1000||0.016));lastT=ts;
     updateGame(dt);
     if(gameRunning)renderGame(elapsed);
@@ -1641,7 +1648,7 @@
     paintThrowBtn(); /* developer mode may only be known by now */
     flash(LV.name.toUpperCase(),'var(--green)');phone('diveStart');if(LV.objective==='escape')phone('lobby');
   }
-  function stopGame(){gameRunning=false;codeVision.on=false;paintTerminal(null);if(window.JackPhone)JackPhone.reset();cancelAnimationFrame(gameRaf);searchWrap.classList.add('hidden');if(tSBtn)tSBtn.classList.remove('ready');if(tHBtn)tHBtn.classList.remove('ready');}
+  function stopGame(){if(window.XtrixPhoneRing)XtrixPhoneRing.stop('board1');gameRunning=false;codeVision.on=false;paintTerminal(null);if(window.JackPhone)JackPhone.reset();cancelAnimationFrame(gameRaf);searchWrap.classList.add('hidden');if(tSBtn)tSBtn.classList.remove('ready');if(tHBtn)tHBtn.classList.remove('ready');}
 
   /* Freed Developer bridge — the only door freed.js has into the engine. */
   window.XtrixFreedGame={

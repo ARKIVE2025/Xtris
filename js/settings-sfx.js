@@ -14,6 +14,7 @@
   function get(k,d){try{var v=save?save.getSetting(k):JSON.parse(localStorage.getItem('xtrix-'+k));return v==null?d:v;}catch(e){return d;}}
   function set(k,v){try{if(save)save.setSetting(k,v);else localStorage.setItem('xtrix-'+k,JSON.stringify(v));}catch(e){}}
   var sfxOn=get('sfx',true)!==false;
+  var phoneRingOn=get('phoneRing',true)!==false; /* v395 D.L.: real ringing, own mute */
   var vibOn=get('vibration',true)!==false;
   var liveOperatorOn=get('liveOperator',true)!==false;
   var opVoiceOn=get('operatorVoice',true)!==false;
@@ -128,6 +129,100 @@
   }
   function buzz(pattern){if(vibOn&&navigator.vibrate)try{navigator.vibrate(pattern);}catch(e){}}
 
+
+  /* ---------- v395: REAL phone ringing (D.L.) ----------
+     A classic dual-bell telephone ring, synthesized so it works
+     offline with no audio file: two resonant bells struck
+     alternately ~20x/sec (complementary amplitude modulation of
+     bell partials + band-passed clapper noise), in real ring
+     cadence — 1.7s ring, 1.3s silence, repeat — for as long as
+     a phone is actually ringing. Sources are named (board1,
+     board3, board4, board5, board7) so overlapping phones share
+     one ring and it stops the moment the last one is answered /
+     left / paused. Muted by SOUND FX off, the PHONE RING
+     setting, Board 7's own SOUND toggle, or a hidden tab. */
+  var ringSources={},ringTimer=0,ringNext=0,ringNodes=[];
+  function ringWanted(){return sfxOn&&phoneRingOn&&
+    Object.keys(ringSources).length>0&&!document.hidden;}
+  function ringStopNodes(){
+    ringNodes.splice(0).forEach(function(n){
+      try{if(n.stop)n.stop();}catch(e){}
+      try{n.disconnect();}catch(e){}});}
+  function ringPause(){
+    if(ringTimer){clearInterval(ringTimer);ringTimer=0;}
+    ringStopNodes();}
+  function ringBurst(at,dur){
+    var c=audio();if(!c)return;
+    var bus=c.createGain();bus.gain.value=0.9;
+    bus.connect(out(0,0.16,0));ringNodes.push(bus);
+    /* bell partials: [freq, vol, bell 0/1] */
+    [[1244,0.105,0],[1866,0.062,0],[2489,0.034,0],
+     [1046,0.095,1],[1568,0.058,1],[2093,0.032,1]].forEach(function(pt){
+      var o=c.createOscillator();o.type='sine';o.frequency.value=pt[0];
+      var g=c.createGain();
+      /* 20Hz clapper: bell A loud while bell B is quiet, swapping */
+      var lfo=c.createOscillator();lfo.type='square';lfo.frequency.value=20;
+      var depth=c.createGain();depth.gain.value=pt[1]*0.48;
+      if(pt[2])depth.gain.value=-depth.gain.value;
+      g.gain.setValueAtTime(pt[1]*0.52,at);
+      lfo.connect(depth);depth.connect(g.gain);
+      var env=c.createGain();
+      env.gain.setValueAtTime(0.0001,at);
+      env.gain.exponentialRampToValueAtTime(1,at+0.012);
+      env.gain.setValueAtTime(1,at+Math.max(0.02,dur-0.05));
+      env.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+      o.connect(g);g.connect(env);env.connect(bus);
+      o.start(at);o.stop(at+dur+0.05);
+      lfo.start(at);lfo.stop(at+dur+0.05);
+      ringNodes.push(o,lfo,g,env,depth);});
+    /* clapper / mechanism noise through a bell-body bandpass */
+    var len=Math.max(1,Math.floor(c.sampleRate*dur));
+    var buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+    var src=c.createBufferSource();src.buffer=buf;
+    var f=c.createBiquadFilter();f.type='bandpass';
+    f.frequency.value=2700;f.Q.value=2.2;
+    var ng=c.createGain();
+    var nlfo=c.createOscillator();nlfo.type='square';nlfo.frequency.value=20;
+    var ndepth=c.createGain();ndepth.gain.value=0.016;
+    ng.gain.setValueAtTime(0.017,at);
+    nlfo.connect(ndepth);ndepth.connect(ng.gain);
+    src.connect(f);f.connect(ng);ng.connect(bus);
+    src.start(at);src.stop(at+dur+0.05);
+    nlfo.start(at);nlfo.stop(at+dur+0.05);
+    ringNodes.push(src,nlfo,f,ng,ndepth);
+  }
+  function ringEnsure(){
+    if(!ringWanted()){ringPause();return;}
+    var c=audio();if(!c)return;
+    if(ringTimer)return;
+    ringNext=c.currentTime+0.02;
+    var tick=function(){
+      if(!ringWanted()){ringPause();return;}
+      var cc=audio();if(!cc){ringPause();return;}
+      if(ringNext<cc.currentTime)ringNext=cc.currentTime+0.02;
+      while(ringNext<cc.currentTime+0.35){
+        ringBurst(ringNext,1.7);ringNext+=3.0; /* ring + silence */
+      }
+      if(ringNodes.length>240)ringNodes=ringNodes.slice(-120);
+    };
+    tick();ringTimer=setInterval(tick,200);
+  }
+  var PhoneRing={
+    start:function(src){if(src)ringSources[src]=1;ringEnsure();},
+    stop:function(src){if(src)delete ringSources[src];
+      if(!Object.keys(ringSources).length)ringPause();},
+    stopAll:function(){ringSources={};ringPause();},
+    setEnabled:function(v){phoneRingOn=!!v;set('phoneRing',phoneRingOn);
+      if(phoneRingOn)ringEnsure();else ringPause();},
+    enabled:function(){return phoneRingOn;},
+    _state:function(){return{sources:Object.keys(ringSources),
+      playing:!!ringTimer,enabled:phoneRingOn,sfxOn:sfxOn};}
+  };
+  window.XtrixPhoneRing=PhoneRing;
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)ringPause();else ringEnsure();});
+
   var FX={
     click:function(){ /* soft glass tap */
       tone(1320,0.09,'sine',0.07,0,880,{wet:0.25,echo:0.3});
@@ -199,10 +294,10 @@
         tone(f,0.7,'square',0.045,0.02,f*0.5,{filter:2600,filterTo:400,pan:-0.4+i*0.4,wet:0.6});});
       noise(0.8,0.06,0.25,700,{filterTo:160,attack:0.15,wet:0.6});
       buzz(300);},
-    phone:function(){ /* modern soft ring, two-tone with space */
-      [0,0.34].forEach(function(w){
-        tone(1046.5,0.26,'sine',0.09,w,null,{pan:-0.2,wet:0.65,echo:0.45,sustain:0.6});
-        tone(1568,0.26,'sine',0.055,w+0.02,null,{pan:0.2,wet:0.65,echo:0.45,sustain:0.6});});},
+    phone:function(){ /* v395: one real bell-ring burst; a looping
+         ringing phone (PhoneRing) already covers it, no double */
+      if(ringTimer||!phoneRingOn)return;
+      var c=audio();if(c)ringBurst(c.currentTime+0.02,1.7);},
     throwFx:function(){ /* whoosh with a body */
       noise(0.32,0.11,0,500,{filterTo:2800,q:1.6,attack:0.06,pan:-0.3,wet:0.3});
       tone(300,0.22,'sine',0.05,0,140,{pan:0.2});},
@@ -311,6 +406,7 @@
   panel.innerHTML='<h3>SETTINGS</h3>'+
     '<label>MUSIC <input type="checkbox" id="xsMusic"></label>'+
     '<label>SOUND FX <input type="checkbox" id="xsSfx"></label>'+
+    '<label>PHONE RING <input type="checkbox" id="xsPhoneRing"></label>'+
     '<label>VIBRATION <input type="checkbox" id="xsVib"></label>'+
     '<label>LIVE OPERATOR <input type="checkbox" id="xsLiveOperator"></label>'+
     '<label>OPERATOR VOICE (ELEVATOR + SHIP / ACT 2) <input type="checkbox" id="xsOpVoice"></label>'+
@@ -326,8 +422,8 @@
   function mount(){
     if(!document.body)return;
     document.body.appendChild(btn);document.body.appendChild(panel);panel.appendChild(fsBtn);
-    var musicBox=panel.querySelector('#xsMusic'),sfxBox=panel.querySelector('#xsSfx'),vibBox=panel.querySelector('#xsVib'),liveBox=panel.querySelector('#xsLiveOperator'),voiceBox=panel.querySelector('#xsOpVoice'),joyBox=panel.querySelector('#xsJoystick');
-    sfxBox.checked=sfxOn;vibBox.checked=vibOn;liveBox.checked=liveOperatorOn;voiceBox.checked=opVoiceOn;joyBox.checked=joystickOn;
+    var musicBox=panel.querySelector('#xsMusic'),sfxBox=panel.querySelector('#xsSfx'),ringBox=panel.querySelector('#xsPhoneRing'),vibBox=panel.querySelector('#xsVib'),liveBox=panel.querySelector('#xsLiveOperator'),voiceBox=panel.querySelector('#xsOpVoice'),joyBox=panel.querySelector('#xsJoystick');
+    sfxBox.checked=sfxOn;ringBox.checked=phoneRingOn;vibBox.checked=vibOn;liveBox.checked=liveOperatorOn;voiceBox.checked=opVoiceOn;joyBox.checked=joystickOn;
     function syncMusic(){
       var muted=false;try{muted=localStorage.getItem('jackin-music-muted')==='1';}catch(e){}
       musicBox.checked=!muted;
@@ -365,7 +461,12 @@
       set('music',musicBox.checked);
     });
     sfxBox.addEventListener('change',function(){
-      sfxOn=sfxBox.checked;set('sfx',sfxOn);if(sfxOn)FX.success();
+      sfxOn=sfxBox.checked;set('sfx',sfxOn);
+      if(sfxOn){FX.success();ringEnsure();}else ringPause();
+    });
+    ringBox.addEventListener('change',function(){
+      PhoneRing.setEnabled(ringBox.checked);
+      if(ringBox.checked)FX.phone(); /* hear what you just turned on */
     });
     vibBox.addEventListener('change',function(){
       vibOn=vibBox.checked;set('vibration',vibOn);if(vibOn)buzz(40);
@@ -384,8 +485,8 @@
     var msg=panel.querySelector('#xsMsg');
     panel.querySelector('#xsResetSettings').addEventListener('click',function(){
       if(save&&save.resetSettings)save.resetSettings();
-      sfxOn=vibOn=liveOperatorOn=opVoiceOn=joystickOn=true;
-      sfxBox.checked=vibBox.checked=liveBox.checked=voiceBox.checked=joyBox.checked=true;
+      sfxOn=phoneRingOn=vibOn=liveOperatorOn=opVoiceOn=joystickOn=true;
+      sfxBox.checked=ringBox.checked=vibBox.checked=liveBox.checked=voiceBox.checked=joyBox.checked=true;
       try{localStorage.removeItem('jackin-music-muted');}catch(e){}
       syncMusic();
       try{window.dispatchEvent(new CustomEvent('xtrix-joystick'));}catch(e){}
@@ -433,5 +534,5 @@
   window.XtrixSfx={play:function(name){if(FX[name])FX[name]();},
     preloadFight:function(){loadPunch();},
     buzz:function(p){buzz(p);},joystickOn:function(){return joystickOn;},
-    setSfx:function(v){sfxOn=!!v;set('sfx',sfxOn);}};
+    setSfx:function(v){sfxOn=!!v;set('sfx',sfxOn);if(sfxOn)ringEnsure();else ringPause();},phoneRing:PhoneRing};
 })();

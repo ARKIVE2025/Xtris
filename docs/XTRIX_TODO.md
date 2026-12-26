@@ -5,6 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v395 phone verdict: real bell ringing on Board 1 Lobby
+  phone (closing in), Board 3 patched phone, Board 4/5 phones,
+  Board 7 ringing monitor; stops on answer/leave/pause;
+  Settings PHONE RING + Board 7 SOUND mute it; loudness/feel
+  is D.L.'s call (work done, removed from unfinished)
 - [ ] v388 phone verdict: movement stick no stall/stick on
   Boards 1/3/4/5/6; Board 7 UI no overlaps/clipping (DEV/ROOF,
   DANGER/GOAL, RESTART/HELP, panel, bottom NEXT) SE + Ultra;

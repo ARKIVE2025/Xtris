@@ -714,7 +714,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     var last=performance.now();
     function loop(now){
       if(!run||gen!==runGen)return; /* a stopped/replaced run never revives */
-      if(runPaused||(window.XtrixGamepad&&XtrixGamepad.isOpen&&XtrixGamepad.isOpen())||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){last=now;runRAF=requestAnimationFrame(loop);return;}
+      if(runPaused||(window.XtrixGamepad&&XtrixGamepad.isOpen&&XtrixGamepad.isOpen())||(window.XtrixCapabilityHud&&XtrixCapabilityHud.isOpen())){if(window.XtrixPhoneRing)XtrixPhoneRing.stop('board3');last=now;runRAF=requestAnimationFrame(loop);return;}
       var dt=Math.min(0.05,(now-last)/1000);last=now;
       if(!updateRun(dt))return; /* handed over: its own loop/screen owns the frame */
       if(!run||gen!==runGen)return;
@@ -727,7 +727,7 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
     runPaused=!!v;runKeys={};kb={};
     if(runUi&&runUi.pause)runUi.pause.classList.toggle('hidden',!runPaused);
   }
-  function stopRun(){run=null;runGen++;runPaused=false;if(runRAF)cancelAnimationFrame(runRAF);runRAF=null;}
+  function stopRun(){if(window.XtrixPhoneRing)XtrixPhoneRing.stop('board3');run=null;runGen++;runPaused=false;if(runRAF)cancelAnimationFrame(runRAF);runRAF=null;}
   /* Paint Level 1's HUD from Board 3 state. Words and bars only. */
   function paintRunUi(){
     if(!run||!runUi)return;
@@ -761,6 +761,10 @@ run.msg=earned?'HACKED ✓ TRACE CUT ✓ +1 SCRAMBLER (◉'+run.decoys+')'
       u.termBar.style.width=Math.min(100,(done?1:run.hackP)*100)+'%';
     }
     var key=!run.patched?'start':run.rings?'ring':'patched';
+    /* v395: patched lines = the escape phone really rings */
+    if(window.XtrixPhoneRing){
+      if(key==='ring')XtrixPhoneRing.start('board3');
+      else XtrixPhoneRing.stop('board3');}
     run.phoneKey=key;
     /* v277: ringing phone is immediate info - Operator text on
        capability phone once, not the normal Operator HUD. */

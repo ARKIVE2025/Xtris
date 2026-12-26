@@ -3280,6 +3280,7 @@
       }
       if(box.remove)box.remove();
       doc.body.style.overflow='';if(doc.documentElement&&doc.documentElement.style)doc.documentElement.style.overflow='';doc.body.style.touchAction=''; /* v191 backing out must never freeze page scroll */
+      if(root.XtrixPhoneRing){root.XtrixPhoneRing.stop('board4');root.XtrixPhoneRing.stop('board5');}
       if(live===U)live=null;
       playerMode=false;
     }
@@ -4047,7 +4048,7 @@
     if(live!==U)return;
     if(!canUse()){U.dispose();return;} /* admin gone: fight gone */
     U.raf=root.requestAnimationFrame(function(t){loop(U,t);});
-    if(U.paused||rotateBlocking(U)||(root.XtrixGamepad&&root.XtrixGamepad.isOpen&&root.XtrixGamepad.isOpen())||(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.isOpen())){U.last=ts;return;}
+    if(U.paused||rotateBlocking(U)||(root.XtrixGamepad&&root.XtrixGamepad.isOpen&&root.XtrixGamepad.isOpen())||(root.XtrixCapabilityHud&&root.XtrixCapabilityHud.isOpen())){if(root.XtrixPhoneRing){root.XtrixPhoneRing.stop('board4');root.XtrixPhoneRing.stop('board5');}U.last=ts;return;}
     var dt=Math.max(0,Math.min(.05,(ts-U.last)/1000||.016));
     U.last=ts;
     if(U.hintT>0){
@@ -4058,6 +4059,17 @@
     if(U.hitstop>0){U.hitstop-=dt;simDt=dt*.12;}
     step(U.S,simDt,U.readInput());
     drainEvents(U);
+    /* v395: Board 4 escape phone / Board 5 transmit phone really
+       ring while ringing and unanswered (Settings PHONE RING) */
+    if(root.XtrixPhoneRing){
+      var b4ring=!!(U.board4&&U.S.board4&&U.S.board4.phone&&
+        U.S.board4.phone.ringing&&U.S.status==='fighting');
+      var b5ring=!!(U.rooftop&&U.S.roof&&U.S.roof.phase==='phone'&&
+        U.S.status==='fighting');
+      if(b4ring)root.XtrixPhoneRing.start('board4');
+      else root.XtrixPhoneRing.stop('board4');
+      if(b5ring)root.XtrixPhoneRing.start('board5');
+      else root.XtrixPhoneRing.stop('board5');}
     U.shake=Math.max(0,U.shake-dt*34);
     U.zoomT=Math.max(0,(U.zoomT||0)-dt);
     /* v342: 3rd-jump camera zoom eases on real dt (sim is
