@@ -4929,3 +4929,145 @@ matching engine caughtTrace:40 since v249; stale tests updated.
 Board 6 inspection handoff received — error list/fix plan still
 owed, not changed in v359. Locks/storyline/Board 6 untouched,
 v287 held. Phone verdict pending v359.
+
+## Luna — Board 6 independent inspection + fix plan (25 Dec 2026, on v359)
+
+Cliff — inspected current main v359 (head da4f0c7; Board 6 code
+unchanged from your v358) against D.L.'s concept/details, Lock #4
+isometric builder room, Lock #5 existing Runners, cut-the-grid
+5-station sequence, 3 locked doors, no NPCs/minimap. Method:
+board6.js/board6-sprites.js + entry/HUD/gamepad code, room
+geometry worked at iPhone SE 667x375 and Samsung Ultra 915x412
+landscape. No code changed in this entry — error list + plan only,
+per D.L. Locks #4/#5 already confirmed in my v359 entry above.
+
+### Confirming Cliff's list (all verified in code/geometry)
+- Room clipped top AND bottom: fit math ignores wall height.
+  tw=min(W/10.35,(H-24)/6.15), wallH=2.35 — SE wall top y=-7,
+  floor bottom corner y=374/375; Ultra wall top y=-9, bottom
+  y=413/412. Comment says "fit whole room" — it does not, at
+  either phone size. Right corner also off-screen SE (x=705/667).
+- Text boxes block room; objective said three times (title bar,
+  long message banner top:56, prompt bottom:118 repeating
+  objective + combo line). Message wraps 2-3 lines over the north
+  wall/stations on SE.
+- EXIT overlaps settings gear exactly: Board 6 wrap z-index 70,
+  gear fixed top:10 right:10 52px z-index 9999, EXIT top-right
+  in the same corner. Gear wins; EXIT partly unusable.
+- Fight/USE cluster (196x196 bottom-right) covers east door,
+  wall terminal and south-east door area; joystick 118px
+  bottom-left covers the crate station approach. Prompt sits
+  over the south floor. Controls checked against objectives:
+  fail at both ends of the room.
+- Station labels overlap props: all 5 station + 3 door labels
+  always on, fixed 11px, drawn 2.15 tiles above station centre,
+  i.e. inside the prop sprites. Rings centred inside prop
+  footprints (locker/right desk/wall terminal/crate centres are
+  inside their solids), not on the floor in front where the
+  player stands.
+- Doors unclear: east/south-east doors are tall sprites standing
+  on the floor inside the room over a 0.55-tile parapet, not set
+  into a wall; north door floats in front of the north wall.
+  Door sprite drawn ~88px tall on SE vs player ~97px — door
+  shorter than the Runner.
+- Props oversized/crowded, scale incoherent (SE drawn heights):
+  desk ~128px, server ~119, core ~109, plant ~95, water ~88,
+  crate ~81, wall terminal ~78, door ~88, player ~97. Desk and
+  server tower over the Runner; spacing reads crowded because
+  drawW exceeds collision footprint (wallTerm 1.28 vs 1.0,
+  crate 1.5 vs 1.3), so sprites overlap neighbours and the
+  player walks through sprite edges.
+- Floor grid too bright/wireframe walls — root cause found:
+  board6-sprites.js ships `floor` and `wall` sprites that are
+  NEVER drawn. Floor/walls are code-drawn gradients + strokes,
+  hence the bright grid and panel-line walls vs concept.
+
+### Corrections / additions Cliff missed
+1. DEV button is admin-only (devtools canUse=isAdmin), so normal
+   players never see it — but it still floats over the room for
+   D.L./admin testing (z-index 9000, left 44%). Hide it while
+   Board 6 is open; do not treat as player-facing.
+2. LOCKER station has no locker: its prop is a `server` sprite.
+   Label, objective ("PULL THE BREAKER — LOCKER") and visual
+   disagree. Same family: extra unlabelled server/core/crate
+   props read as stations but do nothing.
+3. USE priority steals doors: interact() checks station before
+   door, station radius is r+0.55 (1.55-1.75 tiles) and radii
+   overlap (wall terminal/east door, right desk/SE door, left
+   desk/locker). Standing at a door can fire a wrong-order
+   station refusal instead of door feedback. Nearest-centre
+   pick also ignores which station is next in sequence.
+4. Gamepad double-input: gamepad.js routes A->KeyE (interact)
+   and board6 pollPad also fires interact on button 0 — one A
+   press uses the station twice, second "already done" message
+   overwrites the success line. Menu is labelled Pause in
+   CONTROLLER OPTIONS but board6 pollPad closes the board;
+   View/LT/RB/RT send keys Board 6 ignores (RT dash lurches
+   movement). Board 6 pollPad hardcodes buttons, ignoring
+   remap; touch cluster ignores BUTTON MAP — FIGHTING too.
+5. No pause, no CONTROLLER OPTIONS entry from inside Board 6
+   (standing rule: controller options on every board), Escape/
+   Menu exits with no confirm. Settings gear opens over a
+   running board. No safe-area insets on HUD/joystick/buttons;
+   portrait squeezes room + controls overlap, no rotate prompt.
+6. Player poses: side-view Runner in an iso room, flip only
+   left/right, no up/down/diagonal facing; TAP/KICK/GRAB all
+   draw the `run` pose, BLOCK draws crouch, hack pose differs
+   male (ay129) vs female (ay210) so scale pops between poses/
+   Runners because scale=Hgt/pose.ay. Feet/shadow read off
+   against props for the same reason. Lock #5 identity is right;
+   pose set/facing is not iso yet.
+7. Depth sort inconsistent: props sort by centre-x + south-y,
+   player by x+y; sprite base offset +0.18 tile south of
+   footprint. Player pops in front/behind props crossing them,
+   and south/east parapets are drawn under everything, so the
+   Runner walks over the front walls visually.
+8. Completion goes nowhere: no save/boardDone(6), score, time,
+   Admin tracking or unlock record; exit/re-enter resets the
+   room. Restart button (bottom:170) + message + prompt stack
+   three boxes at completion. No station/door/completion sound,
+   no Board 6 music state, no Operator HUD — "same game UI"
+   is not yet true.
+9. Dimming dims the player/doors too (full-screen overlay after
+   player draw; only station markers redrawn bright), contrary
+   to the code comment. Reflection streaks are rotated ellipses,
+   not iso-aligned, and not under every station.
+10. board6-sprites.js (168KB) loads + precaches for every player
+    even before Board 5 is cleared; should lazy-load on entry
+    like other board art. v358 test is stale (expects version
+    v358, fails on v359) and text/BFS only — no rendered frame,
+    phone-geometry, HUD-occlusion, sprite-scale or door-prompt
+    checks, which is how the clipping shipped.
+
+### Fix plan, priority order (no code yet — D.L. pick first)
+P0 — fit + HUD (one pass, both phone sizes, rendered proof):
+  fit math includes wallH + HUD/button clearance so whole room
+  incl. wall tops + labels inside safe area SE + Ultra; EXIT
+  clear of gear (reserve 62px like other boards); one objective
+  surface only (drop duplicated banner/prompt lines, combo line
+  only while fighting matters); shrink/reposition button cluster
+  + joystick so east/SE doors, wall terminal and crate stay
+  visible; hide DEV fab while Board 6 open.
+P1 — room reads as concept: draw the shipped floor/wall sprites
+  (or replace code floor/walls with concept-matched art), solid
+  walls with thickness/cap, doors set into walls taller than
+  Runner, prop scale table vs player height (desk/door/server
+  measured visible heights), real locker prop or relabel station,
+  labels only next/near/done with floor rings in front of props,
+  front parapets occlude feet correctly, depth sort one rule.
+P2 — interaction/controls: USE picks nearest interactable with
+  door/station tie-break + prompt matches what USE will do;
+  smaller station radii; single gamepad path honouring remap,
+  Menu=pause with CONTROLLER OPTIONS + exit confirm, View=back;
+  touch cluster follows BUTTON MAP — FIGHTING; safe-area +
+  portrait rotate prompt.
+P3 — loop completeness: save completion/boardDone(6) + Admin
+  tracking, station/door/completion sounds + music state,
+  Operator HUD line, lazy-load sprites on entry, pose facing/
+  scale parity both Runners (existing Runners only, Lock #5).
+Tests with each pass: rendered real frames SE + Ultra (entry,
+  each station prompt, both east doors, completion), geometry
+  asserts wall-top/bottom/labels inside viewport, USE priority
+  cases, gamepad single-fire, both Runners full sequence.
+What can wait: NPCs/fight tuning (none in room yet), next rooms
+  behind doors, minimap (ruled out), new Runner art (Lock #5).
