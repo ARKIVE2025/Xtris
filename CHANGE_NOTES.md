@@ -5779,3 +5779,18 @@ Caveat: interiors are flat painted vector style, not the
 concept's painterly detail; proof composite (no headless
 Chrome). Version v369 only in js/version.js; board7 queries
 v369. Phone pending Board 7 graphics vs concept, SE + Ultra.
+
+## Board 7 concept reference for Cliff — docs/assets only (Luna, 25 Dec 2026)
+D.L. called v369 Board 7 "a good start" and directed sending
+Cliff the concept image. Added
+`assets/reference/board7-concept.webp.b64` (base64 WebP,
+1600x900, optimized from the 2048x1152 original; decode to
+view): the D.L.-approved Board 7 concept target — Operator
+console, program within a program, monitor sandboxes,
+HACK core, generators, Luna Operator panel, sector map,
+WRITE ACCESS prestige. The concept's "x2 WATCH AD" element
+is not approved. Board 7 remains developer/admin TEST /
+NOT APPROVED only, no progression/win/developer grant;
+phone TEXT remains locked for future player-to-player
+comms; Board 7 backend sync deploy remains pending with
+the v344 redeploy. No code or version change; game v369.

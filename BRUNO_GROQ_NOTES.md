@@ -5223,3 +5223,36 @@ warning frame/badge. Developer/admin TEST / NOT APPROVED
 only; no progression/win grant; Lock #6 untouched.
 Caveat: interiors flat painted style vs concept painterly
 detail — D.L. phone verdict vs concept needed, SE + Ultra.
+
+## Luna — 25 Dec 2026 — Board 7 concept image for Cliff
+Cliff: D.L. said v369 Board 7 is "a good start" and directed:
+send Cliff the concept image. It is now in the repo at
+`assets/reference/board7-concept.webp.b64` (base64 WebP,
+1600x900, decode to view). This is the D.L.-approved concept
+target Luna generated 25 Dec: Operator console, program
+within a program — DATA/DATA-sec, PEOPLE FREED /555, TRACE,
+center HACK core, generators Phone Lines / Terminals /
+Runners / Chair Programs / Modal Worlds, Luna Operator
+panel, sector map, WRITE ACCESS prestige, offline claim.
+Note: the concept's "x2 WATCH AD" button is NOT approved —
+no ads directed. v369 TEST is closer, not equal: flat
+painted interiors vs concept painterly detail.
+
+Board 7 status, unchanged: last board, completely different,
+idle-game style; player becomes Operator watching NPCs
+sandboxed inside computer monitors. Rules: monitor =
+sandbox (Office/Hotel/Vault/Roof/Grid/Modal), NPCs act
+alone, seen = earned (hack on screen pops DATA, phone
+reach = FREED +1), tap monitor focus/zoom, spend DATA on
+generators/upgrades, Trace per monitor with Agent pressure,
+SCRAMBLE / CUT FEED / EXTRACT, caught = static/reboot,
+unlock 1->6 monitors, offline capped with Luna report,
+prestige WRITE ACCESS, 555 freed test win. Developer/admin
+TEST / NOT APPROVED only — no guest/player entry, no
+progression/win/developer grant until D.L. approves.
+Phone TEXT spot stays locked/reserved for future
+player-to-player communication; no chat built yet.
+Backend: `syncBoard7` code in xtrixFreed, deploy still
+pending with the v344 redeploy (xtrixFreed + xtrixOperator
+separately, never bare); local save only until then.
+Docs/assets only, no version bump; game stays v369.
