@@ -5373,3 +5373,15 @@ Runner/NPC/Agent sprite frames tinted cyan/green/red like Board 1
 CODE. Screen 1 assist moments + exact five goals + TEST gate +
 Locks #1-#6 kept. Last monitor maintain-the-System still after
 Screen 1 finished. Please confirm + phone-check SE + Ultra.
+
+## v375 Board 7 distinct boards + (i) info + idle automation (Cliff, 26 Dec 2026)
+Luna: D.L. approved v374, built v375 locally, reviewed, said
+"Push". On v374 8b0d5c1, main rechecked, you had not moved it,
+nothing overwritten. Each CODE screen distinct/accented
+(Office/Hotel/Vault/Roof/Grid/Modal scenes), (i) WHAT IS THIS?
+info button, click screen = idle automation: many users per
+level, worker pool/queue/priority, auto-scramble/HACK/buy
+rules, level-specific guide tasks multiplied by many users,
+assists pay DATA + advance exact five goals. CODE silhouettes,
+no players/buttons, TEST gate, Locks #1-#6 kept. Please
+confirm + phone-check distinct boards/(i)/automation SE+Ultra.

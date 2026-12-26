@@ -5,11 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v374 Board 7 CODE vision: all screens code rain, exact
-  cyan Runner / green NPC / red Agent sprite-mask silhouettes,
-  no actual players, no game buttons on CODE screens; Screen 1
-  assist SPOT/CLEAR/SLOW/OPEN PHONE/EXTRACT from Luna panel,
-  both phones (work done, removed from unfinished)
+- [ ] v375 Board 7 distinct boards + (i) info + idle automation:
+  each CODE screen reads as its board, (i) explains buttons,
+  click screen automation manages many users/workers/queue/
+  priority, level-specific guide tasks, both phones
+  (work done, removed from unfinished)
 - [ ] v365 Board 6 animation + exact prop sprites: walk cycle
   animates both Runners constant size, TAP/KICK/GRAB strike
   frames, BLOCK crouch, computer code bars inside monitor

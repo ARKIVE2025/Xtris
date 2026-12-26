@@ -1,6 +1,6 @@
 /* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals; v372 in-world actor
    scale + how-to-play; v373 Screen 1 actionable moments; v374 CODE vision on all screens — exact game sprite alpha masks tinted as silhouettes only,
-   no actual players/sprites, no game buttons on CODE screens; D.L. approved push 26 Dec 2026).
+   no actual players/sprites, no game buttons on CODE screens; v375 distinct board CODE scenes + (i) info + click-screen idle automation, D.L. approved push).
    TEST / NOT APPROVED: developer space only (admin or Freed developer
    mode). No guest entry, no progression, no win/developer grant.
    Player is the Operator watching NPC sandboxes through monitors.
@@ -49,13 +49,95 @@ var SCREEN1_MOMENTS=[
  {id:'phone',label:'OPEN THE PHONE',note:'Escape phone starts ringing'},
  {id:'extract',label:'EXTRACT',note:'Goal 1 done — they are out'}];
 function freshScreen1(){return{moment:0,agent:0,assists:0,runs:0,caught:0};}
+/* v375 D.L.: click a screen = idle automation for that screen. The
+   Operator manages MANY people per screen, guiding players through
+   that level multiplied by many users, so the work must automate:
+   per-screen workers pull game-specific assist tasks from a queue,
+   priorities decide order, rules auto-scramble/auto-hack/auto-buy. */
+var SCREEN_TASKS=[
+ ['SPOT THE PERSON','CLEAR THE PATH','SLOW THE AGENT','OPEN THE PHONE','EXTRACT'],
+ ['CONNECT THE LINE','HIDE IN GRATE','WATCH THE DOOR','ROUTE THE CALL','ANSWER PHONE'],
+ ['HACK TERMINAL','DODGE THE AGENT','STEAL WRITE ACCESS','WIPE THE LOG','OPEN VAULT'],
+ ['CLEAR THE ROOF','MAKE THE JUMP','HOLD THE RELAY','CARRY THE SIGNAL','TRANSMIT'],
+ ['ISOLATE THE FEED','PULL THE BREAKER','DRAIN THE CELLS','REROUTE PG CLEAR','CUT THE MAIN'],
+ ['COPY THE BUG','DIAGNOSE IN CODE','TEST THE FIX','SUBMIT FOR REVIEW','SHIP THE CHANGE']];
+var PRIORITIES=['balanced','goals','trace','data'];
+function freshAuto(){return{on:true,workers:1,priority:'balanced',queue:[],gen:0,done:0,users:12};}
+function freshAutomation(){return{screens:[freshAuto(),freshAuto(),freshAuto(),freshAuto(),freshAuto(),freshAuto()],
+  autoScramble:true,autoHack:true,autoBuy:false};}
+function workerPool(s){return 5+s.monitors+Math.floor((s.gens.runner||0)/2);}
+function workersUsed(s){ensureAuto(s);return s.auto.screens.reduce(function(a,x){return a+x.workers;},0);}
+function ensureAuto(s){if(!s.auto||typeof s.auto!=='object')s.auto=freshAutomation();
+  if(!Array.isArray(s.auto.screens))s.auto.screens=[];
+  for(var i=0;i<6;i++){var a=s.auto.screens[i];
+    if(!a||typeof a!=='object'){s.auto.screens[i]=freshAuto();continue;}
+    a.on=a.on!==false;a.workers=Math.max(0,Math.min(9,Math.round(a.workers)||0));
+    if(PRIORITIES.indexOf(a.priority)<0)a.priority='balanced';
+    if(!Array.isArray(a.queue))a.queue=[];
+    a.queue=a.queue.filter(function(q){return q&&isFinite(q.task);}).slice(0,24);
+    ['gen','done','users'].forEach(function(k){if(!isFinite(a[k])||a[k]<0)a[k]=k==='users'?12:0;});}
+  ['autoScramble','autoHack','autoBuy'].forEach(function(k){
+    if(typeof s.auto[k]!=='boolean')s.auto[k]=k!=='autoBuy';});
+  return s.auto;}
+function queueCap(a){return 6+a.workers*3;}
+function taskScore(s,i,q){var a=s.auto.screens[i];
+  if(a.priority==='trace')return q.trace*3+q.goal;
+  if(a.priority==='data')return q.data*3+q.goal;
+  if(a.priority==='goals')return q.goal*3+q.trace;
+  return q.goal+q.trace+q.data;}
+function sortQueue(s,i){var a=s.auto.screens[i];
+  a.queue.sort(function(x,y){return taskScore(s,i,y)-taskScore(s,i,x);});}
+function genTask(s,i){var a=s.auto.screens[i];a.gen++;
+  var task=(a.gen-1)%5;
+  return{task:task,label:SCREEN_TASKS[i][task],prog:0,
+    goal:1+((a.gen+i)%3),trace:task===2?3:1+((a.gen*7+i)%3),
+    data:1+((a.gen*3+i)%3),users:3+((a.gen*5+i*2)%9)};}
+function assignWorker(s,i,delta){ensureAuto(s);var a=s.auto.screens[i];
+  if(delta>0&&workersUsed(s)>=workerPool(s))return false;
+  var n=Math.max(0,Math.min(9,a.workers+delta));
+  if(n===a.workers)return false;a.workers=n;return true;}
+function cyclePriority(s,i){ensureAuto(s);var a=s.auto.screens[i];
+  a.priority=PRIORITIES[(PRIORITIES.indexOf(a.priority)+1)%PRIORITIES.length];
+  sortQueue(s,i);return a.priority;}
+/* Workers process the queue: each finished assist guides that many
+   users through one step of the level — DATA in, goal progress up,
+   Trace eased on trace tasks. Returns events for pops. */
+function automationTick(s,dt,ev){
+  ensureAuto(s);
+  for(var i=0;i<s.monitors;i++){var a=s.auto.screens[i];
+    a.users=12+i*18+s.totalFreed; /* many users on this level */
+    if(!a.on||s.staticS[i]>0)continue;
+    a.genT=(a.genT||0)+dt;
+    while(a.genT>=2.2){a.genT-=2.2;
+      if(a.queue.length<queueCap(a)){a.queue.push(genTask(s,i));sortQueue(s,i);}}
+    if(a.workers<1||!a.queue.length)continue;
+    var rate=dt*a.workers*0.22*(1+0.1*(s.gens.terminal||0));
+    var q=a.queue[0];q.prog+=rate;
+    while(q&&q.prog>=1){a.queue.shift();a.done++;
+      var reward=Math.round((2+q.data*2)*mult(s));
+      gain(s,reward);
+      advanceNpc(s,i,0.012*q.goal*(1+q.users/12),ev);
+      if(q.trace>=3)s.trace[i]=Math.max(0,s.trace[i]-6);
+      if(ev)ev.push({type:'auto',monitor:i,amount:reward,label:q.label});
+      q=a.queue[0];if(q)q.prog+=0;}}
+  /* rules */
+  if(s.auto.autoScramble)for(var j=0;j<s.monitors;j++)
+    if(s.trace[j]>75&&s.data>=25){s.data-=25;s.trace[j]=Math.max(0,s.trace[j]-50);
+      log(s,MONITORS[j].name+': auto-scramble fired (Trace rule).');
+      if(ev)ev.push({type:'autoscramble',monitor:j});}
+  if(s.auto.autoBuy){var best=null;
+    GENS.forEach(function(x){var c=genCost(s,x.id);
+      if(!best||c<best.c)best={id:x.id,c:c};});
+    if(best&&s.data>=best.c*2)buyGen(s,best.id);}
+}
 function freshNpc(){return{goal:0,prog:0,done:0};}
 function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   writeAccess:0,monitors:1,gens:{phone:0,terminal:0,runner:0,chair:0,modal:0},
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false,codeVision:true,screen1:freshScreen1()};}
+  goalCounts:[0,0,0,0,0],seenHowTo:false,codeVision:true,screen1:freshScreen1(),
+  auto:freshAutomation()};}
 function mult(s){return 1+s.writeAccess*0.25;}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
   return r*mult(s)*(0.6+0.4*s.monitors);}
@@ -129,6 +211,11 @@ function tick(s,dt){
     if(s.trace[i]>=100){s.trace[i]=40;s.staticS[i]=20;s.cycle[i]=0;
       ev.push({type:'caught',monitor:i});log(s,MONITORS[i].name+': Runner caught — feed static, rebooting.');}
   }
+  automationTick(s,dt,ev);
+  if(s.auto.autoHack&&s.focus<s.monitors&&s.staticS[s.focus]<=0){
+    s.hackT=(s.hackT||0)+dt;
+    if(s.hackT>=4){s.hackT=0;var ha=manualHack(s);
+      ev.push({type:'data',monitor:s.focus,amount:ha});}}
   return ev;
 }
 function manualHack(s){var amt=Math.max(1,Math.round(mult(s)*(1+dps(s)*0.02)));
@@ -155,7 +242,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo,screen1:s.screen1};
+    seenHowTo:s.seenHowTo,screen1:s.screen1,auto:s.auto};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -194,6 +281,7 @@ function sanitize(raw){
     ['agent','assists','runs','caught'].forEach(function(k){
       if(isFinite(raw.screen1[k])&&raw.screen1[k]>=0)s.screen1[k]=raw.screen1[k];});
     s.screen1.agent=Math.min(1,s.screen1.agent);}
+  if(raw.auto&&typeof raw.auto==='object'){s.auto=raw.auto;ensureAuto(s);}
   s.focus=Math.max(0,Math.min(s.monitors-1,Math.round(raw.focus)||0));
   s.win555=!!raw.win555||s.totalFreed>=WIN_FREED;
   s.lastSeen=isFinite(raw.lastSeen)?raw.lastSeen:Date.now();
@@ -204,6 +292,9 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   emergency:emergency,prestige:prestige,prestigeGain:prestigeGain,
   offline:offline,sanitize:sanitize,advanceNpc:advanceNpc,npcRate:npcRate,
   screen1Assist:screen1Assist,ensureScreen1:ensureScreen1,SCREEN1_MOMENTS:SCREEN1_MOMENTS,
+  SCREEN_TASKS:SCREEN_TASKS,PRIORITIES:PRIORITIES,ensureAuto:ensureAuto,
+  automationTick:automationTick,assignWorker:assignWorker,cyclePriority:cyclePriority,
+  workerPool:workerPool,workersUsed:workersUsed,queueCap:queueCap,genTask:genTask,
   MONITORS:MONITORS,GENS:GENS,NPC_GOALS:NPC_GOALS,
   MONITOR_COST:MONITOR_COST,OFFLINE_CAP_S:OFFLINE_CAP_S,WIN_FREED:WIN_FREED};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
@@ -322,7 +413,8 @@ function build(){
    '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:16px;letter-spacing:.2em}'+
    '.b7-cap{font-size:11px;letter-spacing:.16em;color:#46ff7a}'+
    '.b7-log{font-size:11px;line-height:1.5;color:#9fd8ae}'+
-   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:94vh;overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px;font-size:13px;line-height:1.55}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px;z-index:4}'+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}';
+   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:94vh;overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px;font-size:13px;line-height:1.55}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px;z-index:4}'+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
+   '.b7-info{position:absolute;top:8px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}';
   rootEl.appendChild(style);
   canvas=el('canvas','b7-canvas');canvas.id='b7Canvas';rootEl.appendChild(canvas);
   ctx=canvas.getContext('2d');
@@ -333,7 +425,7 @@ function build(){
   card.appendChild(el('div',null,'LUNA: You are the Operator. You watch people living inside 6 monitors. Help each person finish your five goals.'));
   var ol=el('ol');
   ['Tap HACK to earn DATA and push the focused person forward.',
-   'Tap a monitor to focus it. Tap it again to zoom in. Tap a locked monitor to buy it.',
+   'Tap a monitor to open its idle automation: workers guide many users through that level for you. Zoom is in my panel. Tap a locked monitor to buy it.',
    'Tap my portrait (top right) for upgrades and help.',
    'Spend DATA on upgrades and new monitors. Upgrades push their matching goal.',
    'Icons: shield = scramble Trace, gear = my panel, chevrons = prestige, chip = buy cheapest upgrade.',
@@ -347,6 +439,30 @@ function build(){
   var got=el('button','b7-btn b7-hackbtn','GOT IT — START WATCHING');
   got.onclick=function(){state.seenHowTo=true;save();how.className='b7-howto';};
   card.appendChild(got);how.appendChild(card);rootEl.appendChild(how);
+  var infoBtn=el('button','b7-info','i');infoBtn.id='b7InfoBtn';
+  infoBtn.setAttribute('aria-label','What is this button? Board 7 info');
+  infoBtn.onclick=function(){var im=document.getElementById('b7Info');
+    if(im)im.className='b7-howto open';};
+  rootEl.appendChild(infoBtn);
+  var info=el('div','b7-howto');info.id='b7Info';
+  var icard=el('div','b7-howto-card');
+  icard.appendChild(el('h2',null,'(i) WHAT IS THIS? — BOARD 7'));
+  [['HACK (big green button)','Earn DATA now and push the focused person forward.'],
+   ['Luna portrait','Opens my panel: upgrades, goals, automation, help.'],
+   ['Shield icon','Scramble Trace on the focused screen (25 DATA).'],
+   ['Gear icon','Opens my panel.'],
+   ['Chevrons icon','Prestige: reset monitors for Write Access (needs 10 freed).'],
+   ['Chip icon','Buy the cheapest upgrade you can afford.'],
+   ['A monitor screen','Click it: focus that screen and open its idle automation — workers, queue, priority, rules. Zoom is in my panel.'],
+   ['Locked monitor','Click to buy/open that screen with DATA.'],
+   ['Cyan / green / red silhouettes','Runner / NPC / Agent in CODE vision. No actual players, no game buttons on CODE screens.'],
+   ['Bars under a screen','Green = hack cycle, amber/red = Trace, cyan = goal progress.'],
+   ['Numbers top-left','Your DATA, DATA per second, people freed. TEST = not approved for the game yet.'],
+   ['(i) button','This list. HOW TO PLAY in my panel explains the goals.']]
+   .forEach(function(r){icard.appendChild(el('div',null,'• '+r[0]+' — '+r[1]));});
+  var igot=el('button','b7-btn b7-hackbtn','GOT IT');
+  igot.onclick=function(){info.className='b7-howto';};
+  icard.appendChild(igot);info.appendChild(icard);rootEl.appendChild(info);
   var acts=el('div','b7-actions');acts.id='b7Actions';
   SCREEN1_MOMENTS.forEach(function(mm){var b=el('button','b7-btn',mm.label);
     b.setAttribute('data-assist',mm.id);
@@ -362,8 +478,7 @@ function build(){
     for(var i=0;i<6;i++)if(inRect(px,py,MON_RECT[i])){
       if(i>=state.monitors){if(buyMonitor(state)){save();renderPanel();}
         else pops.push({m:i,text:fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
-      else if(state.focus===i)state.zoom=true;
-      else state.focus=i;
+      else{state.focus=i;panelOpen=true;renderPanel();} /* click screen = its idle automation */
       return;}
   });
   document.body.appendChild(rootEl);
@@ -433,6 +548,39 @@ function renderPanel(){
   var ab=el('button','b7-btn','ASSIST: '+SCREEN1_MOMENTS[sm1.moment].label);
   ab.onclick=function(){doAssist(SCREEN1_MOMENTS[ensureScreen1(state).moment].id);};
   p.appendChild(ab);
+  /* v375 idle automation for the clicked/focused screen */
+  ensureAuto(state);var au=state.auto.screens[state.focus];
+  p.appendChild(el('div','b7-cap','IDLE AUTOMATION — '+MONITORS[state.focus].name+
+    ' ('+au.users+' users on this level)'));
+  p.appendChild(el('div','b7-log','Workers guide many users through this level: '+
+    SCREEN_TASKS[state.focus].join(' → ')+'.'));
+  var onb=el('button','b7-btn','AUTOMATION: '+(au.on?'ON':'OFF'));
+  onb.onclick=function(){au.on=!au.on;save();renderPanel();};p.appendChild(onb);
+  p.appendChild(el('div','b7-log','WORKERS here '+au.workers+' · pool '+
+    workersUsed(state)+'/'+workerPool(state)+' · assists done '+au.done+
+    ' · queue '+au.queue.length+'/'+queueCap(au)));
+  var wrow=el('div');wrow.style.display='flex';wrow.style.gap='6px';
+  var wm=el('button','b7-btn','− WORKER');wm.style.flex='1';wm.style.textAlign='center';
+  wm.disabled=au.workers<1;
+  wm.onclick=function(){if(assignWorker(state,state.focus,-1)){save();renderPanel();}};
+  var wp=el('button','b7-btn','+ WORKER');wp.style.flex='1';wp.style.textAlign='center';
+  wp.disabled=workersUsed(state)>=workerPool(state);
+  wp.onclick=function(){if(assignWorker(state,state.focus,1)){save();renderPanel();}};
+  wrow.appendChild(wm);wrow.appendChild(wp);p.appendChild(wrow);
+  var prb=el('button','b7-btn','PRIORITY: '+au.priority.toUpperCase()+
+    ' (tap: balanced → goals → trace → data)');
+  prb.onclick=function(){cyclePriority(state,state.focus);save();renderPanel();};
+  p.appendChild(prb);
+  if(au.queue.length)au.queue.slice(0,5).forEach(function(q,qi){
+    p.appendChild(el('div','b7-log',(qi===0?'▶ ':'· ')+q.label+' · '+q.users+
+      ' users · '+Math.floor(Math.min(1,q.prog)*100)+'%'));});
+  else p.appendChild(el('div','b7-log','Queue empty — assists arrive as users play.'));
+  [['autoScramble','RULE auto-scramble Trace > 75 (25 DATA)'],
+   ['autoHack','RULE auto-HACK focused screen'],
+   ['autoBuy','RULE auto-buy cheapest upgrade (keeps 2x reserve)']].forEach(function(r){
+    var rb2=el('button','b7-btn',r[1]+': '+(state.auto[r[0]]?'ON':'OFF'));
+    rb2.onclick=function(){state.auto[r[0]]=!state.auto[r[0]];save();renderPanel();};
+    p.appendChild(rb2);});
   var hack=el('button','b7-btn b7-hackbtn','HACK +'+fmt(Math.max(1,mult(state))));
   hack.onclick=doHack;p.appendChild(hack);
   p.appendChild(el('div','b7-cap','UPGRADES (chip icon buys cheapest)'));
@@ -535,6 +683,9 @@ function drawCodeProps(i,q,t){
   if(!state.codeVision)return;
   var x=q[0],y=q[1],w=q[2],h=q[3],floor=y+h*FLOOR_Y[i];
   ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
+  var accent=MONITORS[i].hue;
+  ctx.strokeStyle=accent;ctx.globalAlpha=0.85;ctx.lineWidth=Math.max(1.4,h*0.009);
+  ctx.strokeRect(x+8,y+8,w-16,h-16);ctx.globalAlpha=1;
   ctx.strokeStyle='rgba(70,255,122,.55)';ctx.lineWidth=Math.max(1,h*0.006);
   function rect(fx,fy,fw,fh){ctx.strokeRect(x+w*fx,y+h*fy,w*fw,h*fh);}
   function line(fx,fy,fx2,fy2){ctx.beginPath();ctx.moveTo(x+w*fx,y+h*fy);
@@ -544,29 +695,56 @@ function drawCodeProps(i,q,t){
       line(fx+0.02,0.71,fx+0.02,0.88);line(fx+0.16,0.71,fx+0.16,0.88);
       rect(fx+0.05,0.56,0.08,0.09);});
     rect(0.90,0.58,0.05,0.30);
+    /* elevator bank + cubicle walls: Meridian office only */
+    rect(0.02,0.30,0.09,0.58);line(0.065,0.30,0.065,0.88);
+    [0.24,0.56].forEach(function(fx){line(fx,0.52,fx,0.88);line(fx,0.52,fx+0.14,0.52);});
+    ctx.strokeStyle=accent;rect(0.875,0.52,0.10,0.40);ctx.strokeStyle='rgba(70,255,122,.55)';
   }else if(i===1){ /* switchboard hotel: doors + grate hides */
     [0.10,0.34,0.58,0.80].forEach(function(fx){rect(fx,0.42,0.14,0.46);
       ctx.beginPath();ctx.arc(x+w*(fx+0.11),y+h*0.66,Math.max(2,h*0.012),0,7);ctx.stroke();});
     [0.22,0.70].forEach(function(fx){for(var g2=0;g2<4;g2++)
       line(fx,0.84+g2*0.018,fx+0.10,0.84+g2*0.018);});
+    /* switchboard wall: patch cords between jacks — hotel only */
+    ctx.strokeStyle=accent;
+    for(var j2=0;j2<7;j2++){var jx=0.08+j2*0.13;
+      ctx.beginPath();ctx.arc(x+w*jx,y+h*0.20,Math.max(2,h*0.014),0,7);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x+w*jx,y+h*0.20);
+      ctx.quadraticCurveTo(x+w*(jx+0.05),y+h*0.34,x+w*(jx+0.10),y+h*0.20);ctx.stroke();}
+    ctx.strokeStyle='rgba(70,255,122,.55)';
   }else if(i===2){ /* server vault: racks + terminal */
     [0.08,0.30,0.52,0.74].forEach(function(fx,ri){rect(fx,0.30,0.16,0.58);
       for(var r2=0;r2<6;r2++){line(fx+0.02,0.38+r2*0.08,fx+0.14,0.38+r2*0.08);
         ctx.fillStyle=(r2+ri)%3?'rgba(70,255,122,.8)':'rgba(255,179,64,.9)';
         ctx.fillRect(x+w*(fx+0.115),y+h*(0.355+r2*0.08),Math.max(2,w*0.012),Math.max(2,h*0.012));}});
+    /* laser grid across the vault aisle — vault only */
+    ctx.strokeStyle='rgba(255,95,109,.75)';
+    for(var lz=0;lz<4;lz++)line(0.04,0.36+lz*0.13,0.96,0.30+lz*0.13);
+    ctx.strokeStyle='rgba(70,255,122,.55)';
   }else if(i===3){ /* rooftop: skyline, gap, ringing phone */
     [0.04,0.16,0.30,0.62,0.76,0.88].forEach(function(fx,bi){
       rect(fx,0.30+((bi*37)%20)/100,0.10,0.58-((bi*37)%20)/100);});
     line(0.02,0.88,0.42,0.88);line(0.58,0.88,0.98,0.88); /* the gap */
     line(0.42,0.88,0.42,0.96);line(0.58,0.88,0.58,0.96);
     rect(0.90,0.60,0.05,0.28);
-  }else if(i===4){ /* cut the grid: power core + five stations */
+    /* antenna + relay dish + rain — rooftop only */
+    line(0.50,0.88,0.50,0.34);line(0.42,0.44,0.58,0.44);line(0.45,0.54,0.55,0.54);
+    ctx.strokeStyle=accent;ctx.beginPath();
+    ctx.arc(x+w*0.50,y+h*0.30,h*0.07,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+    ctx.strokeStyle='rgba(143,208,255,.5)';
+    for(var rn=0;rn<14;rn++){var rx2=0.05+((rn*61)%88)/100,ry2=0.12+((rn*37)%40)/100;
+      line(rx2,ry2,rx2-0.012,ry2+0.07);}
+    ctx.strokeStyle='rgba(70,255,122,.55)'; /* cut the grid: power core + five stations */
     ctx.beginPath();ctx.arc(x+w*0.5,y+h*0.52,h*0.20,0,7);ctx.stroke();
     ctx.beginPath();ctx.arc(x+w*0.5,y+h*0.52,h*(0.10+0.02*Math.sin(t*3)),0,7);ctx.stroke();
     [0.10,0.28,0.46,0.64,0.82].forEach(function(fx,si){
       rect(fx,0.76,0.09,0.12);
       ctx.strokeStyle=si<2?'rgba(55,224,255,.9)':'rgba(70,255,122,.55)';
       line(fx+0.045,0.76,0.5,0.52);ctx.strokeStyle='rgba(70,255,122,.55)';});
+    /* Board 6 room doors north / far right / bottom right — grid only */
+    ctx.strokeStyle=accent;
+    rect(0.46,0.08,0.08,0.20);rect(0.90,0.34,0.07,0.26);rect(0.86,0.66,0.09,0.22);
+    ctx.strokeStyle='rgba(70,255,122,.55)';
+    line(0.5,0.32,0.5,0.40);line(0.90,0.47,0.70,0.50);line(0.86,0.77,0.66,0.62);
   }else{ /* modal: simulation room inside the room */
     var cx=x+w*0.5,cy=y+h*0.52,R=h*0.30;
     ctx.beginPath();
@@ -576,6 +754,13 @@ function drawCodeProps(i,q,t){
     ctx.closePath();ctx.stroke();
     rect(0.38,0.62,0.24,0.26);line(0.5,0.62,0.5,0.40);
     ctx.beginPath();ctx.arc(cx,cy-h*0.10,h*0.05,0,7);ctx.stroke();
+    /* the Chair + orbiting test worlds — modal only */
+    ctx.strokeStyle=accent;
+    line(0.5,0.88,0.5,0.74);line(0.42,0.88,0.58,0.88);
+    ctx.beginPath();ctx.ellipse(cx,cy,R*1.45,R*0.42,-0.25,0,7);ctx.stroke();
+    [0.14,0.86].forEach(function(fx){ctx.beginPath();
+      ctx.arc(x+w*fx,y+h*0.30,h*0.055,0,7);ctx.stroke();});
+    ctx.strokeStyle='rgba(70,255,122,.55)';
   }
   ctx.restore();
 }
@@ -770,6 +955,9 @@ function drawMonitorOverlay(i,t){
   ctx.fillRect(bx,by+10,bw*((state.npc[i].goal+state.npc[i].prog)/5),3);
   if(!state.codeVision)chip('G'+(state.npc[i].goal+1)+' · '+Math.floor(state.npc[i].prog*100)+'%',
     q[0]+10,q[1]+10,'#37e0ff');
+  ensureAuto(state);var aq=state.auto.screens[i];
+  chip('⚙'+aq.workers+' · '+aq.queue.length,q[0]+q[2]-10,q[1]+10,
+    aq.on?'#c792ff':'rgba(160,160,160,.7)',true);
 }
 function frame(ts){
   if(!rootEl)return;
@@ -780,7 +968,9 @@ function frame(ts){
     if(e.type==='goal')pops.push({m:e.monitor,text:'GOAL '+(e.goal+1)+' ✓',t:0,color:'#37e0ff'});
     if(e.type==='freed')pops.push({m:e.monitor,text:'FREED +1',t:0,color:'#37e0ff'});
     if(e.type==='caught')pops.push({m:e.monitor,text:'CAUGHT',t:0,color:'#ff5f6d'});
-    if(e.type==='screen1caught')pops.push({m:0,text:'AGENT GOT THEM',t:0,color:'#ff5f6d'});});
+    if(e.type==='screen1caught')pops.push({m:0,text:'AGENT GOT THEM',t:0,color:'#ff5f6d'});
+    if(e.type==='auto')pops.push({m:e.monitor,text:e.label+' +'+e.amount,t:0,color:'#c792ff'});
+    if(e.type==='autoscramble')pops.push({m:e.monitor,text:'AUTO-SCRAMBLE',t:0,color:'#37e0ff'});});
   var r=canvas.getBoundingClientRect(),dpr=Math.min(2,g.devicePixelRatio||1);
   if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr;}
   ctx.setTransform(dpr,0,0,dpr,0,0);

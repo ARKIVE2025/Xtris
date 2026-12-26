@@ -5941,3 +5941,32 @@ assist from Luna panel; exact five NPC goals, economy, identical
 console, developer/admin TEST gate, Locks #1-#6 untouched. Last
 monitor maintain-the-System still only after Screen 1 finished.
 Tests v374 codevision pass. Phone pending v374 CODE silhouettes.
+
+## v375 Board 7 distinct boards + (i) info + idle automation (Cliff, 26 Dec 2026)
+D.L. reviewed v374 ("This works") and directed: each board
+looks too similar; UI needs an (i) "what is this" button;
+clicking a screen is where the idle work system works for
+each screen — user manages multiple people, automates a lot
+of the work, game-specific items as if guiding players
+actually playing each level multiplied by many users. Built
+locally first, D.L. reviewed proof and said "Push". On v374
+8b0d5c1, main rechecked before push, Luna had not moved it.
+Each CODE screen now reads as its own board, accent-colored:
+Office elevator/cubicles/phone, Hotel switchboard patch cords/
+doors/grates, Vault racks/laser grid, Roof antenna/rain/gap/
+phone, Grid core/5 stations/Board 6 doors, Modal hexagon/
+Chair/orbiting worlds. (i) button opens WHAT IS THIS?
+explaining HACK, Luna, icons, monitors, silhouettes, bars.
+Click screen = idle automation for that screen (zoom in Luna
+panel): many users per level, worker pool, per-screen queue,
+priority balanced/goals/trace/data, auto-scramble Trace>75,
+auto-HACK focused, auto-buy cheapest with reserve; workers
+guide users through level-specific tasks (Office SPOT..EXTRACT,
+Hotel connect/hide/route/answer, Vault hack/dodge/write/wipe,
+Roof clear/jump/relay/transmit, Grid isolate..cut, Modal
+copy/diagnose/test/submit/ship). Finished assists pay DATA,
+advance that screen's person through exact five goals, ease
+Trace. CODE silhouettes/no players/no game buttons, exact
+five goals, economy, console, TEST gate, Locks #1-#6 kept.
+Last monitor maintain-the-System still after Screen 1 finished.
+Tests v375 automation PASS, v374 8/8. Phone pending v375.
