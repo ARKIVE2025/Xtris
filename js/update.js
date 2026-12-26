@@ -2,11 +2,17 @@
    Every load checks the live version before the splash/intro.
    A newer build clears old game caches (saves/auth untouched)
    and reloads once. Found mid-play, it waits: UPDATE READY.
-   Tapping it applies at the intro/title; active board gameplay
-   waits, unless the player taps again to force it now (v383,
-   D.L. explicit Lock #6 exception: player-chosen only, run may
-   restart, saves/auth kept). Automatic update still never
-   interrupts mid-game/intro. Offline plays the cached build.
+   ONE tap on UPDATE READY anywhere (title, intro, mid-board)
+   starts the update immediately with visible staged progress
+   (v396, D.L. explicit demand replacing the v383 two-tap arm:
+   he clicked 7 times with no visible effect). Mid-board, the
+   progress state itself carries the warning line (run may
+   restart, saves kept) — it never blocks on a second tap.
+   Extra taps while updating are absorbed. A failed update
+   (offline/timeout) shows UPDATE FAILED — TAP TO RETRY, never
+   silence. Automatic update still never interrupts
+   mid-game/intro on its own; only the player's tap forces.
+   Offline plays the cached build.
    Do not remove or weaken without D.L. specifically demanding
    a change to Lock #6. */
 (function(root){
@@ -32,11 +38,11 @@
     if(o.safe&&o.returnedToTitle)return 'apply';/* back at title after a board */
     return 'banner';                            /* mid-play, or title: tap to apply */
   }
-  /* Tap decision: intro/title apply now; active board first tap
-     warns/waits, second tap (forceArmed) forces update now. */
+  /* Tap decision (v396): ONE tap always applies, anywhere.
+     The mid-board warning rides in the progress state, it is
+     not a blocking arm step. No second tap is ever required. */
   function decideTap(o){
-    if(!(o&&o.activeBoard))return 'apply';
-    return o.forceArmed?'force':'wait';
+    return 'apply';
   }
   var api={parseVersion:parseVersion,isNewer:isNewer,decide:decide,
     decideTap:decideTap,
@@ -47,8 +53,10 @@
 
   var current=root.XTRIX_VERSION||null;
   var entryDone=false,applying=false,wasUnsafe=false,banner=null,gateEl=null;
-  var forceArmed=false,forceTimer=0;
+  var bannerLive=null,updateFailed=false;
+  var justUpdated=guardPeek()===current&&!!current;
   var readyWaiters=[];
+  function guardPeek(){try{return root.sessionStorage.getItem(GUARD);}catch(e){return null;}}
   api.whenReady=function(fn){
     if(api.ready){fn();return;}
     readyWaiters.push(fn);
@@ -57,7 +65,23 @@
     if(api.ready)return;api.ready=true;
     if(gateEl&&gateEl.parentNode)gateEl.parentNode.removeChild(gateEl);
     gateEl=null;
+    if(justUpdated){justUpdated=false;showCompletePill();}
     readyWaiters.splice(0).forEach(function(fn){try{fn();}catch(e){}});
+  }
+  /* After the one guarded reload into the new build, confirm it. */
+  function showCompletePill(){
+    try{
+      var pill=document.createElement('div');
+      pill.id='xtrixUpdateComplete';
+      pill.textContent='UPDATE COMPLETE ✓ '+current;
+      pill.style.cssText='position:fixed;left:50%;transform:translateX(-50%);'+
+        'top:calc(env(safe-area-inset-top,0px) + 10px);z-index:250000;'+
+        'background:rgba(0,20,8,.92);color:#46ff7a;border:1px solid rgba(70,255,122,.75);'+
+        'border-radius:999px;padding:9px 16px;font-family:"Share Tech Mono",monospace;'+
+        'font-size:.72rem;letter-spacing:.14em;max-width:92vw;text-align:center;line-height:1.5';
+      (document.body||document.documentElement).appendChild(pill);
+      setTimeout(function(){if(pill.parentNode)pill.parentNode.removeChild(pill);},5000);
+    }catch(e){}
   }
   function guardGet(){try{return root.sessionStorage.getItem(GUARD);}catch(e){return null;}}
   function guardSet(v){try{root.sessionStorage.setItem(GUARD,v);}catch(e){}}
@@ -71,19 +95,22 @@
     gateEl.id='xtrixUpdateGate';
     gateEl.setAttribute('role','status');
     gateEl.style.cssText='position:fixed;inset:0;z-index:300000;background:#000;'+
-      'color:#9dffbe;display:flex;align-items:center;justify-content:center;'+
+      'color:#9dffbe;display:flex;flex-direction:column;align-items:center;justify-content:center;'+
       'font-family:"Share Tech Mono",monospace;font-size:.78rem;letter-spacing:.28em;'+
       'text-align:center;padding:20px;box-sizing:border-box';
     gateEl.textContent=text;
     document.documentElement.appendChild(gateEl);
   }
+  function bannerText(){
+    if(updateFailed)return 'UPDATE FAILED — TAP TO RETRY';
+    return 'UPDATE READY — '+bannerLive+' · TAP TO UPDATE';
+  }
   function showBanner(live){
-    api.pending=live;
-    if(banner){if(!forceArmed)
-      banner.textContent='UPDATE READY — '+live+' · TAP TO UPDATE';return;}
+    api.pending=live;bannerLive=live;
+    if(banner){if(!applying)banner.textContent=bannerText();return;}
     banner=document.createElement('button');
     banner.type='button';banner.id='xtrixUpdateReady';
-    banner.textContent='UPDATE READY — '+live+' · TAP TO UPDATE';
+    banner.textContent=bannerText();
     banner.style.cssText='position:fixed;left:50%;transform:translateX(-50%);'+
       'top:calc(env(safe-area-inset-top,0px) + 10px);z-index:250000;'+
       'background:rgba(0,20,8,.92);color:#46ff7a;border:1px solid rgba(70,255,122,.75);'+
@@ -91,23 +118,61 @@
       'font-size:.72rem;letter-spacing:.14em;cursor:pointer;max-width:92vw;'+'text-align:center;line-height:1.5';
     banner.addEventListener('click',function(ev){
       if(ev){ev.preventDefault();ev.stopPropagation();}
-      var tap=decideTap({activeBoard:isActiveBoard(),forceArmed:forceArmed});
-      if(tap==='wait'){
-        /* first tap: explain + arm force for 8s, no reload */
-        forceArmed=true;
-        banner.textContent='UPDATE READY — FINISH THIS BOARD FIRST · '+
-          'TAP AGAIN TO FORCE UPDATE NOW (run may restart, saves kept)';
-        clearTimeout(forceTimer);
-        forceTimer=setTimeout(function(){forceArmed=false;
-          if(banner&&!applying)
-            banner.textContent='UPDATE READY — '+live+' · TAP TO UPDATE';},8000);
-        return;
-      }
-      /* title tap, or second tap forcing mid-board (player-chosen) */
-      forceArmed=false;clearTimeout(forceTimer);
-      applyUpdate(live);
+      /* Extra taps while updating are absorbed: the one process
+         keeps running and the progress state stays visible. */
+      if(applying)return;
+      /* ONE tap — title, intro or mid-board — starts the update
+         now. Mid-board warning rides in the progress state. */
+      applyUpdate(bannerLive,{activeBoard:isActiveBoard()});
     });
     (document.body||document.documentElement).appendChild(banner);
+  }
+  /* Visible staged progress (v396): CHECKING → DOWNLOADING →
+     CLEARING OLD CACHES → RELOADING, with an animated bar. */
+  var STAGES=['CHECKING…','DOWNLOADING NEW BUILD…','CLEARING OLD CACHES…','RELOADING…'];
+  var STAGE_PCT=[12,55,85,100];
+  var stageWarn=false;
+  function ensureProgressStyle(){
+    if(document.getElementById('xtrixUpdateStyle'))return;
+    try{
+      var st=document.createElement('style');
+      st.id='xtrixUpdateStyle';
+      st.textContent='@keyframes xtrixUpdPulse{0%,100%{opacity:1}50%{opacity:.45}}'+
+        '#xtrixUpdateBar{animation:xtrixUpdPulse 1s ease-in-out infinite}';
+      (document.head||document.documentElement).appendChild(st);
+    }catch(e){}
+  }
+  function setStage(idx,live){
+    var label='UPDATING… '+live+' — '+STAGES[idx];
+    if(banner)banner.textContent=label;
+    ensureProgressStyle();
+    showGate(label); /* sets gate text, wipes children */
+    if(!gateEl)return;
+    gateEl.style.whiteSpace='pre-line';
+    var lines=label;
+    if(stageWarn)lines+='\nUpdating now — this run may restart, saves kept';
+    gateEl.textContent=lines;
+    try{
+      var wrap=document.createElement('div');
+      wrap.style.cssText='margin-top:18px;width:min(320px,70vw);height:8px;'+
+        'border:1px solid rgba(70,255,122,.75);border-radius:99px;overflow:hidden';
+      var bar=document.createElement('div');
+      bar.id='xtrixUpdateBar';
+      bar.style.cssText='height:100%;background:#46ff7a;transition:width .45s ease;'+
+        'width:'+STAGE_PCT[idx]+'%';
+      wrap.appendChild(bar);
+      gateEl.appendChild(wrap);
+    }catch(e){}
+  }
+  /* Failure is never silent: release the gate so the cached
+     build plays, and the pill offers a one-tap retry. */
+  function failUpdate(live){
+    applying=false;updateFailed=true;stageWarn=false;
+    if(gateEl&&gateEl.parentNode)gateEl.parentNode.removeChild(gateEl);
+    gateEl=null;
+    if(!api.ready)setReady(); /* entry proceeds on the cached build */
+    if(!banner)showBanner(live);
+    if(banner)banner.textContent=bannerText();
   }
   function visible(el){
     if(!el||el.classList.contains('hidden'))return false;
@@ -154,30 +219,52 @@
       root.location.replace(u.toString());
     }catch(e){root.location.reload();}
   }
-  /* Let the new service worker install/activate first (its
-     precache bypasses HTTP cache), then drop old caches and
-     reload once into the fresh build. Timeout falls back to
-     clear + reload; the session guard stops any loop. */
-  function applyUpdate(live){
-    if(applying)return;applying=true;
-    showGate('UPDATING TO '+live+'…');
-    if(banner)banner.textContent='UPDATING TO '+live+'…';
-    var keep='jack-in-'+live,done=false;
+  /* Staged update (v396): CHECKING (re-verify the live build is
+     reachable) → DOWNLOADING (new service worker installs /
+     new cache appears) → CLEARING OLD CACHES → RELOADING once
+     (session-guarded). Progress is visible from the first tap.
+     If the build cannot be fetched or never lands, failUpdate
+     offers TAP TO RETRY instead of reloading blind or hanging. */
+  function applyUpdate(live,opts){
+    if(applying)return;applying=true;updateFailed=false;
+    stageWarn=!!(opts&&opts.activeBoard);
+    bannerLive=live;
+    setStage(0,live);
+    fetchLive().then(function(fresh){
+      if(!applying)return;
+      if(!fresh||!isNewer(fresh,current)){failUpdate(live);return;}
+      live=fresh;bannerLive=live;api.pending=live;
+      setStage(1,live);
+      downloadThenFinish(live);
+    });
+  }
+  function downloadThenFinish(live){
+    var keep='jack-in-'+live,done=false,landed=false;
     function finish(){
       if(done)return;done=true;
-      clearOldCaches(keep).then(function(){reloadBusted(live);});
+      setStage(2,live);
+      clearOldCaches(keep).then(function(){
+        setStage(3,live);reloadBusted(live);
+      });
     }
-    var timer=setTimeout(finish,9000);
     function finishSoon(){clearTimeout(timer);setTimeout(finish,250);}
-    if(!('serviceWorker' in navigator)){finishSoon();return;}
+    /* Hard timeout: land only if the new build actually arrived
+       (SW activated or its cache present); otherwise fail loud. */
+    var timer=setTimeout(function(){
+      if(done)return;
+      var hasCache=root.caches?caches.has(keep):Promise.resolve(false);
+      hasCache.then(function(has){if(has||landed)finishSoon();else failUpdate(live);})
+        .catch(function(){failUpdate(live);});
+    },12000);
+    if(!('serviceWorker' in navigator)){landed=true;finishSoon();return;}
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
       .then(function(reg){
-        if(!reg){finishSoon();return;}
+        if(!reg){landed=true;finishSoon();return;}
         try{reg.update();}catch(e){}
         function watch(w){
           if(!w)return;
           w.addEventListener('statechange',function(){
-            if(w.state==='activated')finishSoon();
+            if(w.state==='activated'){landed=true;finishSoon();}
           });
         }
         watch(reg.installing);watch(reg.waiting);
@@ -185,14 +272,19 @@
         /* New cache present + nothing installing = new SW ready. */
         var polls=0;
         (function poll(){
-          if(done)return;
+          if(done||!applying)return;
           var hasCache=root.caches?caches.has(keep):Promise.resolve(false);
           hasCache.then(function(has){
-            if(has&&!reg.installing&&!reg.waiting){finishSoon();return;}
-            if(++polls<36)setTimeout(poll,250);
-          }).catch(function(){if(++polls<36)setTimeout(poll,250);});
+            if(has&&!reg.installing&&!reg.waiting){landed=true;finishSoon();return;}
+            if(++polls<44)setTimeout(poll,250);
+          }).catch(function(){if(++polls<44)setTimeout(poll,250);});
         })();
-      }).catch(finishSoon);
+      }).catch(function(){
+        if(done)return;
+        var hasCache=root.caches?caches.has(keep):Promise.resolve(false);
+        hasCache.then(function(has){if(has){landed=true;finishSoon();}else failUpdate(live);})
+          .catch(function(){failUpdate(live);});
+      });
   }
   function fetchLive(){
     var ctl=root.AbortController?new AbortController():null;

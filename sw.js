@@ -60,7 +60,14 @@ self.addEventListener('fetch',function(e){
     caches.open(CACHE).then(function(c){
       return c.match(e.request,{ignoreSearch:true}).then(function(hit){
         if(cacheFirst&&hit)return hit;
-        return fetch(e.request).then(function(res){
+        /* v396 root-cause fix (Lock #6 takeover loop): network-first
+           must also bypass the HTTP cache. Pages serves js with
+           max-age=600 and script URLs carry a fixed ?v= query, so a
+           default-mode fetch answered from HTTP cache returned the
+           OLD version.js after an update reload — the page landed
+           back on the old build with UPDATE READY still showing,
+           and every tap repeated it. no-store = truly fresh code. */
+        return fetch(e.request,{cache:'no-store'}).then(function(res){
           if(res&&res.ok){var copy=res.clone();c.put(e.request,copy);}
           return res;
         }).catch(function(){return hit;});

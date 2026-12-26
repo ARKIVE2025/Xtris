@@ -34,7 +34,7 @@ these things cannot be changed unless specifically demanded."
 
 | 5 | Existing Runner characters — identity + look | All boards, sprites, art, isometric versions | Design lock, 2026-12-25 (on v356; docs only, no version bump) | D.L. Dec 25, 2026, on generated sprite sheets: "These are new characters" / "Lock our existing characters as well." The existing male and female Runners are the only Runner identities: male coat Runner (short hair, beard, black leather long coat, red lining, armored pants/boots) and female coat Runner (curly ponytail, same coat/outfit), same painted style/proportions as already in the game. No new characters, faces, hairstyles, outfits, or substitute Runners in sprites, boards, portraits, marketing, or generated art. Isometric / Board 6 versions must be the same two people in the same look, only the camera/pose/animation changes. Generated sheets that invent new Runner faces/characters are rejected and must not be integrated. | D.L. specifically demanding a change to the existing Runner characters' identity or look |
 
-| 6 | Forced latest update | Whole game / entry | v366, 2026-12-25 | D.L.: "Build forced latest update" / "Lock this feature." Every load checks the live version (cache-bypassed) before the splash/intro; a newer build clears old game caches only (saves/auth untouched) and reloads once (session guard, no loop). Found mid-play it shows UPDATE READY; tapping it applies at intro/title (D.L. specific tap fix v376, 2026-12-26); active board gameplay first tap warns finish board first, second tap forces update now (v383, D.L. explicit player-chosen exception, run may restart, saves/auth kept) — automatic update never interrupts mid-game/intro. Offline/timeout plays the cached build. Tests: `tests/v366-forced-update.test.js`, `tests/v376-update-tap.test.js`, `tests/v383-force-update.test.js`. | D.L. specifically demanding a change to the forced latest update |
+| 6 | Forced latest update | Whole game / entry | v366, 2026-12-25 | D.L.: "Build forced latest update" / "Lock this feature." Every load checks the live version (cache-bypassed) before the splash/intro; a newer build clears old game caches only (saves/auth untouched) and reloads once (session guard, no loop). Found mid-play it shows UPDATE READY; ONE tap anywhere starts the update immediately with visible staged progress (v396, D.L. explicit demand replacing the v383 two-tap arm; mid-board warning rides in the progress state, run may restart, saves/auth kept); a failed update shows UPDATE FAILED — TAP TO RETRY; SW code fetch is cache:'no-store' so the reload cannot be answered the old build from HTTP cache (v396 takeover fix) — automatic update never interrupts mid-game/intro. Offline/timeout plays the cached build. Tests: `tests/v366-forced-update.test.js`, `tests/v396-update-onetap.test.js` (v376/v383 tap assertions superseded by v396 at D.L.'s demand). | D.L. specifically demanding a change to the forced latest update |
 
 ## Dated exception — Trace-scaled Agent count (v353, 2026-12-25)
 
@@ -98,11 +98,22 @@ D.L. asked how every player gets the latest updates, picked
 - Found during play: UPDATE READY banner; applies at the
   title / on return from a board. Automatic update never
   mid-game, never during the intro video (v336 preserved).
-- Player-chosen force (v383, D.L. explicit exception): tapping
-  UPDATE READY mid-board first explains finish this board first
-  and arms force for 8s; tapping again forces update now
-  (current board run may restart, saves/auth kept, old caches
-  only cleared, one guarded reload).
+- One-tap update (v396, D.L. explicit demand, replacing the
+  v383 two-tap arm): ONE tap on UPDATE READY anywhere — title,
+  intro, or mid-board — starts the update immediately. Visible
+  staged progress from the first tap (UPDATING… CHECKING →
+  DOWNLOADING NEW BUILD → CLEARING OLD CACHES → RELOADING);
+  mid-board, the warning "this run may restart, saves kept"
+  rides in the progress state instead of blocking on a second
+  tap. Extra taps while updating are absorbed. A failed update
+  shows UPDATE FAILED — TAP TO RETRY; never silent. After the
+  reload, UPDATE COMPLETE ✓ shows the landed version.
+- Takeover root-cause fix (v396): the service worker's
+  network-first fetch for code/pages uses cache:'no-store'.
+  Pages serves js with max-age=600 under a fixed ?v= query, so
+  a default-mode fetch answered the update reload with the OLD
+  version.js from HTTP cache — the tap reloaded to the old
+  build with the prompt still up (reproduced on v394→v395).
 - Offline or check timeout: cached build plays; recheck on
   interval / tab visible / back online.
 - Caveat: players on a pre-Lock-#6 build may need one manual
