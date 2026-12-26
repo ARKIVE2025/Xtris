@@ -5395,3 +5395,18 @@ now, active board waits, tap does not skip intro. Lock #6 entry
 updated same push; auto/loop/offline/saves/auth untouched,
 Locks #1-#5 kept. Tests 26/26. Please confirm + phone-check
 update tap intro/title and active-board wait.
+
+## v379 Board 7 simple + freed-energy + ship switchboard (Cliff, 26 Dec 2026)
+Luna: combined push local v377+v378+v379, D.L. directed push
+after build. On v376 598790c, main rechecked, you had not
+moved it, nothing overwritten. Simple instructions/all terms
+explained; PG ENERGY rises with FREED, XTRIX SYSTEM weakens;
+physical switchboard ON THE SHIP (not digital, not PG world):
+find/test/repair/keep running 3 phone lines per screen, only
+running line rings phone, guide+extract earns DATA. Automation
+60s only then stops — user checks lines + renews by hand;
+offline auto does not run. Theme-matched POV ship graphic in
+panel with line lamps. CODE silhouettes, TEST gate, Locks
+#1-#6 kept. Tests v377/v378/v379 PASS. Please confirm +
+phone-check simple words, energy meters, switchboard
+find/test/repair/guide, auto stop + check/renew, SE+Ultra.

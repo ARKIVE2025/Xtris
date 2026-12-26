@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert');
+const s=fs.readFileSync(__dirname+'/../js/board7.js','utf8');
+assert(s.includes('DATA = points you earn helping people'));
+assert(s.includes('Tap (i) any time a word is not clear'));
+['Trace','FREED','Write Access','Automation','Worker','Queue','Priority','Upgrade','Prestige','CODE vision','Scramble','Extract','Cut feed','DATA per second'].forEach(t=>assert(s.includes("'"+t+"'")||s.includes(t),t));
+assert(s.includes('WORDS + BUTTONS'));
+assert(!s.includes('idle automation: workers guide many users'));
+assert(!s.includes('GOT IT — START WATCHING'));
+assert(s.includes('BUY HELP WITH DATA'));
+assert(s.includes('LOWER DANGER (25 DATA)'));
+console.log('v377 simple PASS');

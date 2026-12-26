@@ -5,9 +5,12 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v376 update tap: UPDATE READY tap applies at
-  intro/title, waits only in active board gameplay; also
-  v375 Board 7 distinct boards/(i)/automation both phones
+- [ ] v379 Board 7 simple + freed-energy + ship switchboard:
+  simple words/all terms, PG ENERGY vs XTRIX SYSTEM meters,
+  find/test/repair/keep running phone lines, guide to ringing
+  phone, automation stops after 60s, check + renew by hand,
+  theme-matched POV ship graphic, both phones; also v376
+  update tap + v375 distinct boards/(i)/automation check
   (work done, removed from unfinished)
 - [ ] v365 Board 6 animation + exact prop sprites: walk cycle
   animates both Runners constant size, TAP/KICK/GRAB strike
@@ -146,12 +149,14 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   mid-play UPDATE READY applies at title, never mid-game/
   intro; offline cached plays. Do not remove/weaken without
   D.L. demand. Pre-v366 players may need one manual reload
-- [ ] Board 7 TEST / NOT APPROVED (v368-v375): idle Operator
+- [ ] Board 7 TEST / NOT APPROVED (v368-v379): idle Operator
   console, version-4 identical look, developer/admin gate only;
   no guest entry/progression/win grant until D.L. approves;
   syncBoard7 backend deploy pending with v344 redeploy.
   Screen 1 moments v373 + CODE silhouettes v374 +
-  distinct boards/(i)/automation v375; last monitor
+  distinct boards/(i)/automation v375 + simple/freed-energy/
+  ship switchboard v379 (physical, on ship, not PG world;
+  automation 60s then check+renew); last monitor
   maintain-the-System only after Screen 1 finished (D.L.
   Dec 26) — not built yet
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so

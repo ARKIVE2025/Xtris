@@ -1,6 +1,12 @@
 /* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals; v372 in-world actor
    scale + how-to-play; v373 Screen 1 actionable moments; v374 CODE vision on all screens — exact game sprite alpha masks tinted as silhouettes only,
-   no actual players/sprites, no game buttons on CODE screens; v375 distinct board CODE scenes + (i) info + click-screen idle automation, D.L. approved push).
+   no actual players/sprites, no game buttons on CODE screens; v375 distinct board CODE scenes + (i) info + click-screen idle automation, D.L. approved push;
+   v377 simple instructions + all terms explained (local); v378 freed-energy: more FREED = stronger PG energy,
+   weaker Xtrix System; v379 phone-line switchboard on the SHIP:
+   physical board, not digital, not PG world — find lines, test,
+   repair, keep running, guide to ringing phone, extract.
+   Automation runs a limited time only, then the user must check
+   the lines and renew it by hand).
    TEST / NOT APPROVED: developer space only (admin or Freed developer
    mode). No guest entry, no progression, no win/developer grant.
    Player is the Operator watching NPC sandboxes through monitors.
@@ -25,6 +31,22 @@ var GENS=[
  {id:'chair',name:'CHAIR PROGRAMS',base:12000,rate:47,note:'Goal 2 · Learn real skills'},
  {id:'modal',name:'MODAL WORLDS',base:130000,rate:260,note:'Goal 5 · Free PG / become developer'}];
 var OFFLINE_CAP_S=8*3600, WIN_FREED=555;
+/* v378 D.L.: "The more freed people the strong our energy goals
+   get. And weakens the system. (Xtrix)" PG ENERGY rises with total
+   FREED (kept through prestige); XTRIX SYSTEM strength falls by the
+   same amount. Simple meters, plain effects:
+   - PG energy up: more DATA, goals/automation faster, more workers
+   - Xtrix weaker: danger (Trace) rises slower, Agent closes slower */
+function pgEnergy(s){return Math.min(100,Math.round(100*
+  Math.sqrt(Math.max(0,s.totalFreed||0)/WIN_FREED)));}
+function systemStrength(s){return 100-pgEnergy(s);}
+function energyFx(s){var pg=pgEnergy(s),f=pg/100;
+  return{pg:pg,system:100-pg,dataBonus:Math.round(f*100),
+    goalBonus:Math.round(f*50),traceSlow:Math.round(f*60),
+    workerBonus:Math.floor(pg/25)};}
+function energyNote(s,beforePg){var pg=pgEnergy(s);
+  if(Math.floor(pg/10)>Math.floor(beforePg/10))
+    log(s,'PG ENERGY '+pg+'% — Xtrix System down to '+(100-pg)+'%.');}
 /* v371 D.L.: the NPCs' goals are the player's five core goals, in
    order, original Xtrix wording only. Each monitor tracks one person
    through all five; finishing Goal 5 frees them and the next person
@@ -65,7 +87,7 @@ var PRIORITIES=['balanced','goals','trace','data'];
 function freshAuto(){return{on:true,workers:1,priority:'balanced',queue:[],gen:0,done:0,users:12};}
 function freshAutomation(){return{screens:[freshAuto(),freshAuto(),freshAuto(),freshAuto(),freshAuto(),freshAuto()],
   autoScramble:true,autoHack:true,autoBuy:false};}
-function workerPool(s){return 5+s.monitors+Math.floor((s.gens.runner||0)/2);}
+function workerPool(s){return 5+s.monitors+Math.floor((s.gens.runner||0)/2)+energyFx(s).workerBonus;}
 function workersUsed(s){ensureAuto(s);return s.auto.screens.reduce(function(a,x){return a+x.workers;},0);}
 function ensureAuto(s){if(!s.auto||typeof s.auto!=='object')s.auto=freshAutomation();
   if(!Array.isArray(s.auto.screens))s.auto.screens=[];
@@ -106,12 +128,13 @@ function automationTick(s,dt,ev){
   ensureAuto(s);
   for(var i=0;i<s.monitors;i++){var a=s.auto.screens[i];
     a.users=12+i*18+s.totalFreed; /* many users on this level */
-    if(!a.on||s.staticS[i]>0)continue;
+    ensureSwitch(s);
+    if(!a.on||s.staticS[i]>0||!s.switch.screens[i].autoOn)continue; /* limited automation: stopped until check+renew */
     a.genT=(a.genT||0)+dt;
     while(a.genT>=2.2){a.genT-=2.2;
       if(a.queue.length<queueCap(a)){a.queue.push(genTask(s,i));sortQueue(s,i);}}
     if(a.workers<1||!a.queue.length)continue;
-    var rate=dt*a.workers*0.22*(1+0.1*(s.gens.terminal||0));
+    var rate=dt*a.workers*0.22*(1+0.1*(s.gens.terminal||0))*(1+energyFx(s).goalBonus/100);
     var q=a.queue[0];q.prog+=rate;
     while(q&&q.prog>=1){a.queue.shift();a.done++;
       var reward=Math.round((2+q.data*2)*mult(s));
@@ -121,15 +144,144 @@ function automationTick(s,dt,ev){
       if(ev)ev.push({type:'auto',monitor:i,amount:reward,label:q.label});
       q=a.queue[0];if(q)q.prog+=0;}}
   /* rules */
+  ensureSwitch(s);
   if(s.auto.autoScramble)for(var j=0;j<s.monitors;j++)
-    if(s.trace[j]>75&&s.data>=25){s.data-=25;s.trace[j]=Math.max(0,s.trace[j]-50);
+    if(s.switch.screens[j].autoOn&&s.trace[j]>75&&s.data>=25){s.data-=25;s.trace[j]=Math.max(0,s.trace[j]-50);
       log(s,MONITORS[j].name+': auto-scramble fired (Trace rule).');
       if(ev)ev.push({type:'autoscramble',monitor:j});}
-  if(s.auto.autoBuy){var best=null;
+  if(s.auto.autoBuy&&s.switch.screens[s.focus].autoOn){var best=null;
     GENS.forEach(function(x){var c=genCost(s,x.id);
       if(!best||c<best.c)best={id:x.id,c:c};});
     if(best&&s.data>=best.c*2)buyGen(s,best.id);}
 }
+/* v379 D.L.: "Jack and guide doesn't work for user experience. We
+   need to ensure we are able to find the phone lines and ensure
+   they are up and running." + "We need a switch board simulation
+   that user can automate but only for so long." Correction: the
+   switchboard is PHYSICAL and ON THE SHIP — not digital, not in
+   the PG world. The Operator works the ship's patch board: each
+   screen has 3 phone lines to FIND, TEST, REPAIR and KEEP
+   RUNNING. Only a RUNNING line can ring the escape phone, so
+   helping = keep a line up, guide the person to the ringing
+   phone, extract. That is how DATA is earned.
+   Automation (workers on the board) runs AUTO_RUN_S seconds,
+   then STOPS. The user must CHECK the lines and RENEW by hand.
+   No check, no automation — lines wear down and go weak/broken. */
+var LINES_PER_SCREEN=3,AUTO_RUN_S=60,REPAIR_COST=5;
+var LINE_HEALTH=[85,48,16]; /* one good, one weak, one broken */
+function lineStateFor(health){return health>=60?'running':health>=30?'weak':'broken';}
+function freshLine(i,j){return{health:LINE_HEALTH[(j+i)%3],state:'unknown'};}
+function freshSwitchScreen(i){var lines=[];for(var j=0;j<LINES_PER_SCREEN;j++)lines.push(freshLine(i,j));
+  return{lines:lines,autoOn:true,autoLeft:AUTO_RUN_S,autoT:0,checks:0,
+    found:0,tested:0,repairs:0,extracts:0,expired:0};}
+function freshSwitch(){var a=[];for(var i=0;i<6;i++)a.push(freshSwitchScreen(i));return{screens:a};}
+function ensureSwitch(s){if(!s.switch||typeof s.switch!=='object')s.switch=freshSwitch();
+  if(!Array.isArray(s.switch.screens))s.switch.screens=[];
+  for(var i=0;i<6;i++){var w=s.switch.screens[i];
+    if(!w||typeof w!=='object'){s.switch.screens[i]=freshSwitchScreen(i);continue;}
+    if(!Array.isArray(w.lines))w.lines=[];
+    for(var j=0;j<LINES_PER_SCREEN;j++){var L=w.lines[j];
+      if(!L||typeof L!=='object'){w.lines[j]=freshLine(i,j);continue;}
+      L.health=isFinite(L.health)?Math.max(0,Math.min(100,L.health)):50;
+      if(['unknown','found','running','weak','broken'].indexOf(L.state)<0)L.state='unknown';}
+    w.autoOn=w.autoOn!==false;
+    w.autoLeft=isFinite(w.autoLeft)?Math.max(0,Math.min(AUTO_RUN_S,w.autoLeft)):AUTO_RUN_S;
+    if(w.autoLeft<=0)w.autoOn=false;
+    ['autoT','checks','found','tested','repairs','extracts','expired'].forEach(function(k){
+      if(!isFinite(w[k])||w[k]<0)w[k]=0;});}
+  return s.switch;}
+function switchSummary(s,i){ensureSwitch(s);var w=s.switch.screens[i];
+  var c={unknown:0,found:0,running:0,weak:0,broken:0};
+  w.lines.forEach(function(L){c[L.state]++;});
+  var next=!w.autoOn?'renew':c.running>0?'guide':c.found>0?'test':
+    (c.weak+c.broken)>0?'repair':'find';
+  return{unknown:c.unknown,found:c.found,running:c.running,weak:c.weak,
+    broken:c.broken,autoOn:w.autoOn,autoLeft:Math.ceil(w.autoLeft),
+    next:next,extracts:w.extracts,checks:w.checks};}
+function earn(s,base){var n=Math.max(1,Math.round(base*mult(s)));gain(s,n);return n;}
+/* One switchboard action. action: find|test|repair|guide|renew.
+   Returns {ok,action,reward,line,reason}. Manual and automation
+   use the same rules; automation only calls this while its
+   limited run time lasts. */
+function switchAction(s,i,action,ev){
+  ensureSwitch(s);var w=s.switch.screens[i],name=MONITORS[i].name;
+  function done(ok,extra){var r={ok:ok,action:action,monitor:i};
+    if(extra)Object.keys(extra).forEach(function(k){r[k]=extra[k];});
+    if(ev&&ok)ev.push({type:'line',monitor:i,action:action,
+      amount:r.reward||0,line:r.line});return r;}
+  if(action==='find'){
+    var fi=w.lines.findIndex(function(L){return L.state==='unknown';});
+    if(fi<0)return done(false,{reason:'All lines on this screen are found.'});
+    w.lines[fi].state='found';w.found++;
+    var fr=earn(s,2);log(s,name+': phone line '+(fi+1)+' found. Test it next.');
+    return done(true,{line:fi,reward:fr});}
+  if(action==='test'){
+    var ti=w.lines.findIndex(function(L){return L.state==='found';});
+    if(ti<0)return done(false,{reason:'No untested line. Find a line first.'});
+    var L=w.lines[ti];L.state=lineStateFor(L.health);w.tested++;
+    var tr=earn(s,L.state==='running'?3:1);
+    log(s,name+': line '+(ti+1)+' tested — '+L.state.toUpperCase()+
+      ' ('+Math.round(L.health)+'%).'+(L.state==='running'?' It can ring the phone.':' Repair it.'));
+    return done(true,{line:ti,reward:tr,state:L.state});}
+  if(action==='repair'){
+    var ri=w.lines.findIndex(function(L){return L.state==='broken'||L.state==='weak';});
+    if(ri<0)return done(false,{reason:'No weak or broken line to repair.'});
+    if(s.data<REPAIR_COST)return done(false,{reason:'Repair costs '+REPAIR_COST+' DATA. Tap HACK to earn DATA.'});
+    s.data-=REPAIR_COST;w.lines[ri].health=100;w.lines[ri].state='running';w.repairs++;
+    log(s,name+': line '+(ri+1)+' repaired — RUNNING. Keep it up.');
+    return done(true,{line:ri,reward:0});}
+  if(action==='guide'){
+    var gi=w.lines.findIndex(function(L){return L.state==='running';});
+    if(gi<0)return done(false,{reason:'No running line. Find, test, repair a line first — only a running line can ring the phone.'});
+    var gr=earn(s,15);w.extracts++;
+    w.lines[gi].health=Math.max(0,w.lines[gi].health-25);
+    w.lines[gi].state=lineStateFor(w.lines[gi].health);
+    s.trace[i]=Math.min(100,s.trace[i]+3);
+    advanceNpc(s,i,0.34,ev);
+    log(s,name+': guided to the ringing phone — extracted. +'+gr+' DATA. Line '+(gi+1)+' now '+Math.round(w.lines[gi].health)+'%.');
+    return done(true,{line:gi,reward:gr});}
+  if(action==='renew'){
+    /* manual check: look at every found line, then renew automation */
+    w.checks++;var seen=0;
+    w.lines.forEach(function(L){if(L.state==='found'){L.state=lineStateFor(L.health);seen++;}});
+    w.autoOn=true;w.autoLeft=AUTO_RUN_S;w.autoT=0;
+    log(s,name+': lines checked by hand'+(seen?' ('+seen+' tested)':'')+
+      '. Automation renewed for '+AUTO_RUN_S+'s.');
+    return done(true,{reward:0,checked:seen});}
+  return done(false,{reason:'Unknown switchboard action.'});}
+/* What automation does next on a screen: keep every line up,
+   then guide. Returns the action taken or null. */
+function autoSwitchStep(s,i,ev){
+  ensureSwitch(s);var w=s.switch.screens[i],c=switchSummary(s,i);
+  var order=c.found>0?'test':(c.weak+c.broken)>0?'repair':
+    c.unknown>0?'find':c.running>0?'guide':null;
+  if(!order)return null;
+  var r=switchAction(s,i,order,ev);
+  if(!r.ok&&order==='repair'&&c.running>0)return switchAction(s,i,'guide',ev);
+  return r;}
+/* Lines wear down; automation counts down and stops. Manual
+   check + renew is the only way to restart it. */
+function switchTick(s,dt,ev){
+  ensureSwitch(s);
+  for(var i=0;i<s.monitors;i++){var w=s.switch.screens[i];
+    if(s.staticS[i]>0)continue;
+    var decay=dt*(0.10+s.trace[i]*0.0015)*(0.4+systemStrength(s)/100);
+    w.lines.forEach(function(L,li){
+      if(L.state==='running'||L.state==='weak'){
+        var before=L.state;L.health=Math.max(0,L.health-decay);
+        L.state=lineStateFor(L.health);
+        if(L.state!==before){log(s,MONITORS[i].name+': line '+(li+1)+' is now '+
+          L.state.toUpperCase()+' — '+(L.state==='weak'?'repair it soon.':'it cannot ring. Repair it.'));
+          if(ev)ev.push({type:'line',monitor:i,action:L.state,line:li,amount:0});}}});
+    if(!w.autoOn)continue;
+    w.autoLeft-=dt;
+    if(w.autoLeft<=0){w.autoLeft=0;w.autoOn=false;w.expired++;
+      log(s,MONITORS[i].name+': automation stopped. Check the lines and renew it by hand.');
+      if(ev)ev.push({type:'autoexpired',monitor:i});continue;}
+    ensureAuto(s);var workers=s.auto.screens[i].workers;
+    var interval=Math.max(1.6,4.5-workers*0.5-(s.gens.phone||0)*0.2);
+    w.autoT+=dt;
+    while(w.autoT>=interval){w.autoT-=interval;autoSwitchStep(s,i,ev);}}}
 function freshNpc(){return{goal:0,prog:0,done:0};}
 function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   writeAccess:0,monitors:1,gens:{phone:0,terminal:0,runner:0,chair:0,modal:0},
@@ -137,8 +289,8 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
   goalCounts:[0,0,0,0,0],seenHowTo:false,codeVision:true,screen1:freshScreen1(),
-  auto:freshAutomation()};}
-function mult(s){return 1+s.writeAccess*0.25;}
+  auto:freshAutomation(),switch:freshSwitch()};}
+function mult(s){return (1+s.writeAccess*0.25)*(1+energyFx(s).dataBonus/100);}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
   return r*mult(s)*(0.6+0.4*s.monitors);}
 function genCost(s,id){var x=GENS.filter(function(y){return y.id===id;})[0];
@@ -158,7 +310,7 @@ function advanceNpc(s,i,amount,ev){
   while(n.prog>=1){n.prog-=1;var g=n.goal;s.goalCounts[g]++;
     if(ev)ev.push({type:'goal',monitor:i,goal:g});
     log(s,MONITORS[i].name+': goal done — '+NPC_GOALS[g].label+'.');
-    if(g>=4){n.goal=0;n.done++;s.freed++;s.totalFreed++;
+    if(g>=4){var beforePg=pgEnergy(s);n.goal=0;n.done++;s.freed++;s.totalFreed++;energyNote(s,beforePg);
       if(ev)ev.push({type:'freed',monitor:i,amount:1});
       log(s,MONITORS[i].name+': person freed. FREED '+s.totalFreed+'/'+WIN_FREED);
       if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
@@ -166,7 +318,8 @@ function advanceNpc(s,i,amount,ev){
     else n.goal=g+1;}}
 function npcRate(s,i){ensureNpc(s);var g=NPC_GOALS[s.npc[i].goal];
   return (5/freedInterval(s)/Math.max(1,s.monitors))*
-    (1+0.25*(s.gens[g.gen]||0))*(1+Math.min(1,dps(s)*0.002));}
+    (1+0.25*(s.gens[g.gen]||0))*(1+Math.min(1,dps(s)*0.002))*
+    (1+energyFx(s).goalBonus/100);}
 function ensureScreen1(s){if(!s.screen1||typeof s.screen1!=='object')s.screen1=freshScreen1();
   var m=s.screen1;m.moment=Math.max(0,Math.min(4,Math.round(m.moment)||0));
   ['agent','assists','runs','caught'].forEach(function(k){
@@ -197,13 +350,13 @@ function tick(s,dt){
   for(var i=0;i<s.monitors;i++){
     if(s.staticS[i]>0){s.staticS[i]=Math.max(0,s.staticS[i]-dt);continue;}
     s.cycle[i]+=dt*(0.25+dps(s)*0.01+s.gens.runner*0.02);
-    s.trace[i]=Math.min(100,Math.max(0,s.trace[i]+dt*(0.55+s.monitors*0.12)-dt*0.35));
+    s.trace[i]=Math.min(100,Math.max(0,s.trace[i]+dt*(0.55+s.monitors*0.12)*(1-energyFx(s).traceSlow/100)-dt*0.35));
     if(s.cycle[i]>=1){s.cycle[i]-=1;var amt=Math.max(1,Math.round((2+dps(s)*0.5)*mult(s)));
       gain(s,amt);ev.push({type:'data',monitor:i,amount:amt});}
     advanceNpc(s,i,dt*npcRate(s,i),ev);
     if(i===0){var sm=ensureScreen1(s);
       if(sm.moment>=3)sm.agent=Math.max(0,sm.agent-dt*0.05);
-      else if(sm.moment>0)sm.agent=Math.min(1,sm.agent+dt*(0.014+s.trace[0]*0.0003));
+      else if(sm.moment>0)sm.agent=Math.min(1,sm.agent+dt*(0.014+s.trace[0]*0.0003)*(1-energyFx(s).traceSlow/200));
       if(sm.agent>=1){sm.agent=0;sm.moment=0;sm.caught++;
         s.trace[0]=Math.min(100,s.trace[0]+10);
         ev.push({type:'screen1caught',monitor:0});
@@ -211,8 +364,10 @@ function tick(s,dt){
     if(s.trace[i]>=100){s.trace[i]=40;s.staticS[i]=20;s.cycle[i]=0;
       ev.push({type:'caught',monitor:i});log(s,MONITORS[i].name+': Runner caught — feed static, rebooting.');}
   }
+  switchTick(s,dt,ev);
   automationTick(s,dt,ev);
-  if(s.auto.autoHack&&s.focus<s.monitors&&s.staticS[s.focus]<=0){
+  ensureSwitch(s);
+  if(s.auto.autoHack&&s.switch.screens[s.focus].autoOn&&s.focus<s.monitors&&s.staticS[s.focus]<=0){
     s.hackT=(s.hackT||0)+dt;
     if(s.hackT>=4){s.hackT=0;var ha=manualHack(s);
       ev.push({type:'data',monitor:s.focus,amount:ha});}}
@@ -233,8 +388,8 @@ function emergency(s,kind){var i=s.focus;
     log(s,MONITORS[i].name+': trace scrambled.');advanceNpc(s,i,0.05,null);return true;}
   if(kind==='cut'){s.staticS[i]=10;s.trace[i]=0;log(s,MONITORS[i].name+': feed cut. The System loses the trail.');return true;}
   if(kind==='extract'){var c=100+s.totalFreed*10;if(s.data<c)return false;s.data-=c;
-    ensureNpc(s);s.goalCounts[4]++;s.npc[i].done++;s.npc[i].goal=0;s.npc[i].prog=0;
-    s.freed++;s.totalFreed++;s.trace[i]=Math.min(100,s.trace[i]+20);
+    ensureNpc(s);var bpg=pgEnergy(s);s.goalCounts[4]++;s.npc[i].done++;s.npc[i].goal=0;s.npc[i].prog=0;
+    s.freed++;s.totalFreed++;energyNote(s,bpg);s.trace[i]=Math.min(100,s.trace[i]+20);
     if(s.totalFreed>=WIN_FREED)s.win555=true;
     log(s,MONITORS[i].name+': emergency extract. FREED '+s.totalFreed+'/'+WIN_FREED);return true;}
   return false;}
@@ -242,7 +397,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo,screen1:s.screen1,auto:s.auto};
+    seenHowTo:s.seenHowTo,screen1:s.screen1,auto:s.auto,switch:s.switch};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -253,11 +408,18 @@ function offline(s,now){
   var capped=Math.min(away,OFFLINE_CAP_S);
   var data=Math.floor(dps(s)*capped*0.5);
   var freed=Math.min(50,Math.floor(capped/freedInterval(s)*0.5));
-  gain(s,data);ensureNpc(s);
+  gain(s,data);ensureNpc(s);ensureSwitch(s);
+  var needCheck=0;
+  for(var oi=0;oi<s.monitors;oi++){var ow=s.switch.screens[oi];
+    ow.autoLeft=Math.max(0,ow.autoLeft-capped);
+    if(ow.autoLeft<=0){if(ow.autoOn)needCheck++;ow.autoOn=false;}
+    ow.lines.forEach(function(L){if(L.state==='running'||L.state==='weak'){
+      L.health=Math.max(0,L.health-Math.min(30,capped*0.01));
+      L.state=lineStateFor(L.health);}});}
   for(var k=0;k<freed;k++)advanceNpc(s,k%Math.max(1,s.monitors),5,null);
   if(s.totalFreed>=WIN_FREED)s.win555=true;
   s.lastSeen=now;
-  return{awayS:away,cappedS:capped,data:data,freed:freed};}
+  return{awayS:away,cappedS:capped,data:data,freed:freed,needCheck:needCheck};}
 function sanitize(raw){
   var s=fresh();if(!raw||typeof raw!=='object')return s;
   ['data','totalData','freed','totalFreed','prestige','writeAccess'].forEach(function(k){
@@ -282,6 +444,7 @@ function sanitize(raw){
       if(isFinite(raw.screen1[k])&&raw.screen1[k]>=0)s.screen1[k]=raw.screen1[k];});
     s.screen1.agent=Math.min(1,s.screen1.agent);}
   if(raw.auto&&typeof raw.auto==='object'){s.auto=raw.auto;ensureAuto(s);}
+  if(raw.switch&&typeof raw.switch==='object'){s.switch=raw.switch;ensureSwitch(s);}
   s.focus=Math.max(0,Math.min(s.monitors-1,Math.round(raw.focus)||0));
   s.win555=!!raw.win555||s.totalFreed>=WIN_FREED;
   s.lastSeen=isFinite(raw.lastSeen)?raw.lastSeen:Date.now();
@@ -295,6 +458,10 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   SCREEN_TASKS:SCREEN_TASKS,PRIORITIES:PRIORITIES,ensureAuto:ensureAuto,
   automationTick:automationTick,assignWorker:assignWorker,cyclePriority:cyclePriority,
   workerPool:workerPool,workersUsed:workersUsed,queueCap:queueCap,genTask:genTask,
+  pgEnergy:pgEnergy,systemStrength:systemStrength,energyFx:energyFx,
+  ensureSwitch:ensureSwitch,switchSummary:switchSummary,switchAction:switchAction,
+  autoSwitchStep:autoSwitchStep,switchTick:switchTick,freshSwitch:freshSwitch,
+  LINES_PER_SCREEN:LINES_PER_SCREEN,AUTO_RUN_S:AUTO_RUN_S,REPAIR_COST:REPAIR_COST,
   MONITORS:MONITORS,GENS:GENS,NPC_GOALS:NPC_GOALS,
   MONITOR_COST:MONITOR_COST,OFFLINE_CAP_S:OFFLINE_CAP_S,WIN_FREED:WIN_FREED};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
@@ -321,7 +488,7 @@ function loadArt(){
   function pack(){var a=g.XtrixBoard7Art;if(!a)return;
     Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];ART[k]=im;});}
   if(g.XtrixBoard7Art){pack();return;}
-  var sc=document.createElement('script');sc.src='js/board7-art.js?v=374';
+  var sc=document.createElement('script');sc.src='js/board7-art.js?v=379';
   sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
 var spriteCache={};
 function sprite(entry){
@@ -403,40 +570,40 @@ function build(){
    '.b7-root{position:fixed;inset:0;z-index:900;background:#010604;color:#d6ffe0;'+
    'font-family:"Share Tech Mono",monospace}'+
    '.b7-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}'+
-   '.b7-panel{position:absolute;top:0;right:0;bottom:0;width:min(300px,62vw);'+
-   'overflow-y:auto;padding:10px;background:rgba(2,14,10,.96);'+
-   'border-left:1px solid rgba(70,255,122,.55);display:none;flex-direction:column;gap:6px}'+
+   '.b7-panel{position:absolute;top:0;right:0;bottom:0;width:min(330px,70vw);'+
+   'overflow-y:auto;padding:14px;background:rgba(2,14,10,.96);'+
+   'border-left:1px solid rgba(70,255,122,.55);display:none;flex-direction:column;gap:10px}'+
    '.b7-panel.open{display:flex}'+
    '.b7-btn{background:rgba(6,32,22,.92);color:#d6ffe0;border:1px solid rgba(70,255,122,.5);'+
-   'border-radius:8px;font-family:inherit;padding:9px 8px;text-align:left;cursor:pointer;font-size:12px;white-space:pre-line}'+
+   'border-radius:8px;font-family:inherit;padding:11px 10px;text-align:left;cursor:pointer;font-size:13px;line-height:1.45;white-space:pre-line}'+
    '.b7-btn:disabled{opacity:.38;cursor:default}'+
    '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:16px;letter-spacing:.2em}'+
-   '.b7-cap{font-size:11px;letter-spacing:.16em;color:#46ff7a}'+
-   '.b7-log{font-size:11px;line-height:1.5;color:#9fd8ae}'+
+   '.b7-cap{font-size:12px;letter-spacing:.12em;color:#46ff7a;margin-top:8px}'+
+   '.b7-log{font-size:12.5px;line-height:1.6;color:#c8f5d2}'+
    '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:94vh;overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px;font-size:13px;line-height:1.55}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px;z-index:4}'+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
-   '.b7-info{position:absolute;top:8px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}';
+   '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;top:8px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}';
   rootEl.appendChild(style);
   canvas=el('canvas','b7-canvas');canvas.id='b7Canvas';rootEl.appendChild(canvas);
   ctx=canvas.getContext('2d');
   var panel=el('div','b7-panel');panel.id='b7Panel';rootEl.appendChild(panel);
   var how=el('div','b7-howto');how.id='b7HowTo';
   var card=el('div','b7-howto-card');
-  var h2=el('h2',null,'HOW TO PLAY — BOARD 7');card.appendChild(h2);
-  card.appendChild(el('div',null,'LUNA: You are the Operator. You watch people living inside 6 monitors. Help each person finish your five goals.'));
+  var h2=el('h2',null,'HOW TO PLAY');card.appendChild(h2);
+  card.appendChild(el('div',null,'You work the physical switchboard on the ship. You watch people on 6 screens. Help them get free.'));
+  card.appendChild(el('div','b7-report','DATA = points you earn helping people. Spend DATA to open screens and buy help.'));
   var ol=el('ol');
-  ['Tap HACK to earn DATA and push the focused person forward.',
-   'Tap a monitor to open its idle automation: workers guide many users through that level for you. Zoom is in my panel. Tap a locked monitor to buy it.',
-   'Tap my portrait (top right) for upgrades and help.',
-   'Spend DATA on upgrades and new monitors. Upgrades push their matching goal.',
-   'Icons: shield = scramble Trace, gear = my panel, chevrons = prestige, chip = buy cheapest upgrade.',
-   'CODE vision on every screen: no actual players, no game buttons — cyan Runner, green NPC and red Agent silhouettes in code rain, like pressing CODE in the game. Toggle it in my panel.',
-   'SCREEN 1 (Office): zoom in, then assist from my panel in order — SPOT, CLEAR PATH, SLOW AGENT, OPEN PHONE, EXTRACT. Wrong assist raises Trace. Do not let the Agent reach them.']
+  ['FIND a phone line on a screen. TEST it. REPAIR it if weak or broken.',
+   'Only a RUNNING line can ring the phone. GUIDE the person to the ringing phone to extract them. That earns DATA.',
+   'Lines wear down. Keep them running, or they go weak and break.',
+   'Automation helps for 60 seconds, then it STOPS. CHECK the lines and RENEW it by hand.',
+   'Tap Luna (top right) for the switchboard, help, and goals. Tap (i) any time a word is not clear.']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
   card.appendChild(ol);
-  card.appendChild(el('div','b7-cap','EACH PERSON MUST FINISH, IN ORDER:'));
-  NPC_GOALS.forEach(function(gd){card.appendChild(el('div',null,gd.label));});
-  card.appendChild(el('div',null,'Finish Goal 5 and that person is FREED (+1). The next person starts at Goal 1. Watch the G-chip and cyan bar on each monitor.'));
-  var got=el('button','b7-btn b7-hackbtn','GOT IT — START WATCHING');
+  card.appendChild(el('div','b7-cap','HELP EACH PERSON FINISH 5 GOALS:'));
+  NPC_GOALS.forEach(function(gd,gi){card.appendChild(el('div',null,(gi+1)+'. '+gd.label));});
+  card.appendChild(el('div',null,'Finish goal 5 = that person is FREED. A new person starts.'));
+  card.appendChild(el('div','b7-report','Every person FREED makes PG energy stronger and the Xtrix System weaker.'));
+  var got=el('button','b7-btn b7-hackbtn','START');
   got.onclick=function(){state.seenHowTo=true;save();how.className='b7-howto';};
   card.appendChild(got);how.appendChild(card);rootEl.appendChild(how);
   var infoBtn=el('button','b7-info','i');infoBtn.id='b7InfoBtn';
@@ -446,19 +613,48 @@ function build(){
   rootEl.appendChild(infoBtn);
   var info=el('div','b7-howto');info.id='b7Info';
   var icard=el('div','b7-howto-card');
-  icard.appendChild(el('h2',null,'(i) WHAT IS THIS? — BOARD 7'));
-  [['HACK (big green button)','Earn DATA now and push the focused person forward.'],
-   ['Luna portrait','Opens my panel: upgrades, goals, automation, help.'],
-   ['Shield icon','Scramble Trace on the focused screen (25 DATA).'],
-   ['Gear icon','Opens my panel.'],
-   ['Chevrons icon','Prestige: reset monitors for Write Access (needs 10 freed).'],
-   ['Chip icon','Buy the cheapest upgrade you can afford.'],
-   ['A monitor screen','Click it: focus that screen and open its idle automation — workers, queue, priority, rules. Zoom is in my panel.'],
-   ['Locked monitor','Click to buy/open that screen with DATA.'],
-   ['Cyan / green / red silhouettes','Runner / NPC / Agent in CODE vision. No actual players, no game buttons on CODE screens.'],
-   ['Bars under a screen','Green = hack cycle, amber/red = Trace, cyan = goal progress.'],
-   ['Numbers top-left','Your DATA, DATA per second, people freed. TEST = not approved for the game yet.'],
-   ['(i) button','This list. HOW TO PLAY in my panel explains the goals.']]
+  icard.appendChild(el('h2',null,'(i) WORDS + BUTTONS'));
+  icard.appendChild(el('div','b7-cap','WORDS'));
+  [['DATA','Points you earn helping people. Spend them to open screens and buy help.'],
+   ['HACK','Tap to earn a little DATA. Real help is the phone lines: guide a person to the ringing phone.'],
+   ['Trace','Danger. High Trace = the System is close. Lower it with the shield.'],
+   ['FREED','People who finished all 5 goals.'],
+   ['Write Access','Power to change the System. Earn it by freeing people.'],
+   ['Goal 1-5','The 5 steps each person must finish, in order.'],
+   ['Automation','Workers helping for 60 seconds only. Then it stops. You must check the lines and renew it by hand.'],
+   ['Switchboard','The physical phone board on the ship. You plug in cords by hand. It is not digital and not in the PG world.'],
+   ['Phone line','A line to one screen. Find it, test it, repair it, keep it running.'],
+   ['Find / Test / Repair','Find = locate a line. Test = check if it works. Repair = fix a weak or broken line for 5 DATA.'],
+   ['Running line','A good line (60% or more). Only a running line can ring the phone.'],
+   ['Weak / Broken','Weak = under 60%, broken = under 30%. Neither can ring the phone. Repair them.'],
+   ['Ringing phone','Guide the person to it to extract them. That earns DATA and moves their goal.'],
+   ['Check + Renew','Look at the lines yourself, then restart automation for 60 more seconds.'],
+   ['Worker','A helper you assign to a screen. More workers = faster help.'],
+   ['Queue','Jobs waiting for a worker.'],
+   ['Priority','What workers do first: balanced, goals, danger, or DATA.'],
+   ['Upgrade','Help you buy with DATA. It makes earning or helping faster.'],
+   ['Prestige','Start over for a permanent bonus. Needs 10 freed.'],
+   ['CODE vision','You see people as colored shapes in code, not real players. Cyan = Runner, green = person, red = Agent (danger).'],
+   ['Scramble','Pay 25 DATA to lower danger (Trace) fast.'],
+   ['Extract','Pay DATA to free the picked person now.'],
+   ['Cut feed','Stop a screen for a short time to cool danger down.'],
+   ['Monitor / screen','One place you watch. Locked = buy it with DATA to open it.'],
+   ['Focused / picked','The screen you tapped last. HACK helps this screen.'],
+   ['DATA per second','DATA you earn on its own, without tapping.'],
+   ['PG energy','Our power. It grows every time a person is FREED. Stronger PG energy = more DATA, faster goals, more workers.'],
+   ['Xtrix System','The enemy power. It gets weaker as PG energy grows. Weaker System = danger rises slower and the Agent moves slower.'],
+   ['Energy bonus','The extra help PG energy gives you right now. See the ENERGY bars in the Luna panel.']]
+   .forEach(function(r){icard.appendChild(el('div',null,'• '+r[0]+' — '+r[1]));});
+  icard.appendChild(el('div','b7-cap','BUTTONS'));
+  [['HACK button','Earn DATA now.'],
+   ['Luna portrait','Open help, goals, and buying.'],
+   ['Shield','Lower danger (25 DATA).'],
+   ['Gear','Open the Luna panel.'],
+   ['Chevrons (^^)','Prestige: start over for a bonus.'],
+   ['Chip','Buy the cheapest upgrade you can afford.'],
+   ['A screen','Tap it to set up workers for that place.'],
+   ['Bars','Green = earning, orange/red = danger, cyan = goal progress.'],
+   ['(i)','This list.']]
    .forEach(function(r){icard.appendChild(el('div',null,'• '+r[0]+' — '+r[1]));});
   var igot=el('button','b7-btn b7-hackbtn','GOT IT');
   igot.onclick=function(){info.className='b7-howto';};
@@ -508,29 +704,41 @@ function iconTap(k){
 function renderPanel(){
   var p=document.getElementById('b7Panel');if(!p)return;
   p.className='b7-panel'+(panelOpen?' open':'');p.innerHTML='';
-  p.appendChild(el('div','b7-cap','BOARD 7 — OPERATOR CONSOLE · TEST / NOT APPROVED'));
+  p.appendChild(el('div','b7-cap','BOARD 7 — HELP PEOPLE GET FREE'));
   var hb=el('button','b7-btn','HOW TO PLAY');
   hb.onclick=function(){var hw=document.getElementById('b7HowTo');
     if(hw)hw.className='b7-howto open';};p.appendChild(hb);
-  var cvb=el('button','b7-btn','CODE VISION: '+(state.codeVision?'ON':'OFF'));
+  var cvb=el('button','b7-btn','CODE VIEW (shapes in code): '+(state.codeVision?'ON':'OFF'));
   cvb.onclick=function(){state.codeVision=!state.codeVision;save();renderPanel();};
   p.appendChild(cvb);
-  var lstat=state.trace[state.focus]>70?'TRACE CRITICAL — scramble (shield) or cut the feed.':
-    state.staticS[state.focus]>0?'Feed static. Runner rebooting.':
-    'Signal clean. Tap HACK, buy upgrades, free people.';
+  var lstat=state.trace[state.focus]>70?'DANGER HIGH — tap shield to lower it.':
+    state.staticS[state.focus]>0?'Screen fuzzy. Wait a moment.':
+    'All clear. Tap HACK to earn DATA.';
   p.appendChild(el('div','b7-log','LUNA · OPERATOR — '+lstat));
+  p.appendChild(el('div','b7-report','DATA = points for helping people. Spend DATA to open screens and buy help.'));
   if(report)p.appendChild(el('div','b7-report','LUNA: while you were gone ('+
     Math.round(report.cappedS/60)+' min counted) monitors earned +'+fmt(report.data)+
-    ' DATA and freed '+report.freed+'.'));
+    ' DATA and freed '+report.freed+'. Automation did not run while you were gone — check the phone lines and renew it.'));
   p.appendChild(el('div','b7-log','DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+
     state.totalFreed+'/'+WIN_FREED+' · WRITE ACCESS '+state.writeAccess+
     ' (x'+mult(state).toFixed(2)+') · MONITORS '+state.monitors+'/6'+
     (state.win555?' · 555 TEST WIN ONLY':'')));
-  p.appendChild(el('div','b7-cap','NPC GOALS — YOUR FIVE GOALS, THEIR ROAD'));
+  var fx=energyFx(state);
+  p.appendChild(el('div','b7-cap','ENERGY — FREED PEOPLE POWER PG'));
+  p.appendChild(el('div','b7-log','PG ENERGY '+fx.pg+'% (our power, grows as people are FREED)'));
+  var m1=el('div','b7-meter');var f1=el('div');f1.style.width=fx.pg+'%';
+  f1.style.background='#46ff7a';m1.appendChild(f1);p.appendChild(m1);
+  p.appendChild(el('div','b7-log','XTRIX SYSTEM '+fx.system+'% (enemy power, weaker as PG grows)'));
+  var m2=el('div','b7-meter');var f2=el('div');f2.style.width=fx.system+'%';
+  f2.style.background='#ff5f6d';m2.appendChild(f2);p.appendChild(m2);
+  p.appendChild(el('div','b7-log','Right now: +'+fx.dataBonus+'% DATA · goals +'+
+    fx.goalBonus+'% faster · danger rises '+fx.traceSlow+'% slower · +'+
+    fx.workerBonus+' workers. Free more people to raise PG energy.'));
+  p.appendChild(el('div','b7-cap','5 GOALS FOR EACH PERSON'));
   NPC_GOALS.forEach(function(gd,gi){
     p.appendChild(el('div','b7-log',(gi===state.npc[state.focus].goal?'▶ ':'✓ ')+
       gd.label+' — done x'+state.goalCounts[gi]));});
-  p.appendChild(el('div','b7-log','FOCUSED PERSON ('+MONITORS[state.focus].name+'): '+
+  p.appendChild(el('div','b7-log','PICKED PERSON ('+MONITORS[state.focus].name+'): '+
     NPC_GOALS[state.npc[state.focus].goal].label+' · '+
     Math.floor(state.npc[state.focus].prog*100)+'% · freed from here x'+
     state.npc[state.focus].done));
@@ -538,8 +746,58 @@ function renderPanel(){
     p.appendChild(el('div','b7-log',MONITORS[mi].name+' person: '+
       NPC_GOALS[state.npc[mi].goal].label+' · '+
       Math.floor(state.npc[mi].prog*100)+'%'));
+
+  /* v379 ship switchboard: physical board graphic + line controls */
+  ensureSwitch(state);var sw=state.switch.screens[state.focus];
+  var sum=switchSummary(state,state.focus);
+  p.appendChild(el('div','b7-cap','SHIP SWITCHBOARD — '+MONITORS[state.focus].name+' PHONE LINES'));
+  p.appendChild(el('div','b7-log','Physical board on the ship. Find a line, test it, repair it, keep it running. Only a running line can ring the phone.'));
+  var simg=artImg('switchboard');
+  if(simg){var wrap=el('div','b7-switchimg');
+    var im=document.createElement('img');im.src=simg.src;
+    im.alt='Theme-matched physical switchboard on the ship, gloved hands plugging in cords';
+    wrap.appendChild(im);
+    var lampPos=[[52,32],[58,32],[64,32]];
+    sw.lines.forEach(function(L,li){var lamp=el('div','b7-lamp');
+      lamp.style.left=lampPos[li][0]+'%';lamp.style.top=lampPos[li][1]+'%';
+      lamp.style.background=L.state==='running'?'#46ff7a':L.state==='weak'?'#ffb340':
+        L.state==='broken'?'#ff5f6d':L.state==='found'?'#37e0ff':'rgba(20,20,20,.85)';
+      lamp.title='Line '+(li+1)+' '+L.state;wrap.appendChild(lamp);});
+    p.appendChild(wrap);}
+  sw.lines.forEach(function(L,li){
+    var txt=L.state==='unknown'?'NOT FOUND yet':
+      L.state==='found'?'FOUND — not tested yet':
+      L.state.toUpperCase()+' · '+Math.round(L.health)+'%'+
+      (L.state==='running'?' · can ring the phone':' · repair it');
+    p.appendChild(el('div','b7-log','☎ Line '+(li+1)+': '+txt));});
+  var autoBar=el('div','b7-meter');var autoFill=el('div');
+  autoFill.style.width=(sum.autoOn?sum.autoLeft/AUTO_RUN_S*100:0)+'%';
+  autoFill.style.background=sum.autoOn?'#c792ff':'#ff5f6d';
+  autoBar.appendChild(autoFill);p.appendChild(autoBar);
+  p.appendChild(el('div','b7-log',sum.autoOn?
+    'Automation: '+sum.autoLeft+'s left, then it STOPS. Check + renew to keep it going.':
+    'Automation STOPPED. Check the lines and renew it by hand.'));
+  function swBtn(label,action,disabled){var b=el('button','b7-btn',label);
+    b.disabled=!!disabled;
+    b.onclick=function(){var r=switchAction(state,state.focus,action,null);
+      pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
+        text:r.ok?(action==='guide'?'RINGING — EXTRACTED +'+r.reward:
+          action.toUpperCase()+(r.reward?' +'+r.reward:'')):(r.reason||'NO')});
+      save();renderPanel();};
+    p.appendChild(b);return b;}
+  var nextLabel={find:'NEXT: FIND A LINE',test:'NEXT: TEST THE LINE',
+    repair:'NEXT: REPAIR A LINE ('+REPAIR_COST+' DATA)',
+    guide:'NEXT: GUIDE TO RINGING PHONE',renew:'NEXT: CHECK LINES + RENEW AUTO'}[sum.next];
+  var nb=swBtn(nextLabel,sum.next,false);nb.className='b7-btn b7-hackbtn';
+  swBtn('1 · FIND A LINE (+DATA)','find',sum.unknown<1);
+  swBtn('2 · TEST A LINE (+DATA)','test',sum.found<1);
+  swBtn('3 · REPAIR A LINE ('+REPAIR_COST+' DATA)','repair',(sum.weak+sum.broken)<1);
+  swBtn('4 · GUIDE TO RINGING PHONE (+DATA)','guide',sum.running<1);
+  swBtn('CHECK LINES + RENEW AUTO ('+AUTO_RUN_S+'s)','renew',false);
+  p.appendChild(el('div','b7-log','Extracted on this screen: '+sw.extracts+
+    ' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired));
   var sm1=ensureScreen1(state);
-  p.appendChild(el('div','b7-cap','SCREEN 1 ASSIST — OFFICE RUN (zoom Office for the scene)'));
+  p.appendChild(el('div','b7-cap','SCREEN 1 — OFFICE HELP'));
   SCREEN1_MOMENTS.forEach(function(mm,mi){
     p.appendChild(el('div','b7-log',(mi<sm1.moment?'✓ ':mi===sm1.moment?'▶ ':'· ')+
       mm.label+' — '+mm.note));});
@@ -550,15 +808,15 @@ function renderPanel(){
   p.appendChild(ab);
   /* v375 idle automation for the clicked/focused screen */
   ensureAuto(state);var au=state.auto.screens[state.focus];
-  p.appendChild(el('div','b7-cap','IDLE AUTOMATION — '+MONITORS[state.focus].name+
-    ' ('+au.users+' users on this level)'));
-  p.appendChild(el('div','b7-log','Workers guide many users through this level: '+
+  p.appendChild(el('div','b7-cap','WORKERS — '+MONITORS[state.focus].name+
+    ' ('+au.users+' people here)'));
+  p.appendChild(el('div','b7-log','Workers help people do: '+
     SCREEN_TASKS[state.focus].join(' → ')+'.'));
-  var onb=el('button','b7-btn','AUTOMATION: '+(au.on?'ON':'OFF'));
+  var onb=el('button','b7-btn','WORKERS HELPING: '+(au.on?'ON':'OFF'));
   onb.onclick=function(){au.on=!au.on;save();renderPanel();};p.appendChild(onb);
-  p.appendChild(el('div','b7-log','WORKERS here '+au.workers+' · pool '+
-    workersUsed(state)+'/'+workerPool(state)+' · assists done '+au.done+
-    ' · queue '+au.queue.length+'/'+queueCap(au)));
+  p.appendChild(el('div','b7-log','Workers here '+au.workers+' of '+
+    workersUsed(state)+'/'+workerPool(state)+' · jobs done '+au.done+
+    ' · waiting '+au.queue.length+'/'+queueCap(au)));
   var wrow=el('div');wrow.style.display='flex';wrow.style.gap='6px';
   var wm=el('button','b7-btn','− WORKER');wm.style.flex='1';wm.style.textAlign='center';
   wm.disabled=au.workers<1;
@@ -567,23 +825,23 @@ function renderPanel(){
   wp.disabled=workersUsed(state)>=workerPool(state);
   wp.onclick=function(){if(assignWorker(state,state.focus,1)){save();renderPanel();}};
   wrow.appendChild(wm);wrow.appendChild(wp);p.appendChild(wrow);
-  var prb=el('button','b7-btn','PRIORITY: '+au.priority.toUpperCase()+
-    ' (tap: balanced → goals → trace → data)');
+  var prb=el('button','b7-btn','WORKERS DO FIRST: '+au.priority.toUpperCase()+
+    ' (tap to change)');
   prb.onclick=function(){cyclePriority(state,state.focus);save();renderPanel();};
   p.appendChild(prb);
   if(au.queue.length)au.queue.slice(0,5).forEach(function(q,qi){
     p.appendChild(el('div','b7-log',(qi===0?'▶ ':'· ')+q.label+' · '+q.users+
-      ' users · '+Math.floor(Math.min(1,q.prog)*100)+'%'));});
-  else p.appendChild(el('div','b7-log','Queue empty — assists arrive as users play.'));
-  [['autoScramble','RULE auto-scramble Trace > 75 (25 DATA)'],
-   ['autoHack','RULE auto-HACK focused screen'],
-   ['autoBuy','RULE auto-buy cheapest upgrade (keeps 2x reserve)']].forEach(function(r){
+      ' people · '+Math.floor(Math.min(1,q.prog)*100)+'%'));});
+  else p.appendChild(el('div','b7-log','Nothing waiting. New jobs come as people play.'));
+  [['autoScramble','Auto-lower danger over 75 (25 DATA)'],
+   ['autoHack','Auto-HACK picked screen'],
+   ['autoBuy','Auto-buy cheapest help (keeps savings)']].forEach(function(r){
     var rb2=el('button','b7-btn',r[1]+': '+(state.auto[r[0]]?'ON':'OFF'));
     rb2.onclick=function(){state.auto[r[0]]=!state.auto[r[0]];save();renderPanel();};
     p.appendChild(rb2);});
   var hack=el('button','b7-btn b7-hackbtn','HACK +'+fmt(Math.max(1,mult(state))));
   hack.onclick=doHack;p.appendChild(hack);
-  p.appendChild(el('div','b7-cap','UPGRADES (chip icon buys cheapest)'));
+  p.appendChild(el('div','b7-cap','BUY HELP WITH DATA'));
   GENS.forEach(function(x){var c=genCost(state,x.id);
     var b=el('button','b7-btn',x.name+' Lv'+state.gens[x.id]+' — '+fmt(c)+' DATA\n'+x.note);
     b.disabled=state.data<c;b.onclick=function(){if(buyGen(state,x.id)){save();renderPanel();}};
@@ -593,23 +851,23 @@ function renderPanel(){
       MONITORS[state.monitors].name+' — '+fmt(mc)+' DATA');
     mb.disabled=state.data<mc;mb.onclick=function(){if(buyMonitor(state)){save();renderPanel();}};
     p.appendChild(mb);}
-  p.appendChild(el('div','b7-cap','FOCUSED: '+MONITORS[state.focus].name+
-    ' (shield = scramble, chevrons = prestige)'));
-  [['scramble','SCRAMBLE TRACE (25)'],['cut','CUT FEED'],
-   ['extract','EXTRACT PERSON ('+fmt(100+state.totalFreed*10)+')']].forEach(function(a){
+  p.appendChild(el('div','b7-cap','PICKED SCREEN: '+MONITORS[state.focus].name+
+    ' — quick actions'));
+  [['scramble','LOWER DANGER (25 DATA)'],['cut','PAUSE SCREEN (cool danger)'],
+   ['extract','FREE THIS PERSON NOW ('+fmt(100+state.totalFreed*10)+')']].forEach(function(a){
     var b=el('button','b7-btn',a[1]);
     b.onclick=function(){if(emergency(state,a[0])){save();renderPanel();}};
     p.appendChild(b);});
   var pg=prestigeGain(state);
-  var pb=el('button','b7-btn','PRESTIGE — WRITE ACCESS +'+pg+' (needs 10 freed this run)');
+  var pb=el('button','b7-btn','START OVER FOR BONUS +'+pg+' (needs 10 freed)');
   pb.disabled=pg<1;pb.onclick=function(){if(prestige(state)){save();renderPanel();}};
   p.appendChild(pb);
-  var zb=el('button','b7-btn',state.zoom?'SHOW MONITOR WALL':'ZOOM FOCUSED MONITOR');
+  var zb=el('button','b7-btn',state.zoom?'SHOW ALL SCREENS':'ZOOM PICKED SCREEN');
   zb.onclick=function(){state.zoom=!state.zoom;renderPanel();};p.appendChild(zb);
-  var cb=el('button','b7-btn','CLOSE PANEL');
+  var cb=el('button','b7-btn','CLOSE');
   cb.onclick=function(){panelOpen=false;renderPanel();};p.appendChild(cb);
-  var xb=el('button','b7-btn','EXIT TEST');xb.onclick=close;p.appendChild(xb);
-  var rb=el('button','b7-btn','RESET TEST SAVE');
+  var xb=el('button','b7-btn','EXIT');xb.onclick=close;p.appendChild(xb);
+  var rb=el('button','b7-btn','RESET SAVE');
   rb.onclick=function(){state=fresh();report=null;save();renderPanel();};p.appendChild(rb);
   var lg=el('div','b7-log');lg.innerHTML=state.log.map(function(m){
     return m.replace(/</g,'&lt;');}).join('<br>');p.appendChild(lg);
@@ -958,6 +1216,9 @@ function drawMonitorOverlay(i,t){
   ensureAuto(state);var aq=state.auto.screens[i];
   chip('⚙'+aq.workers+' · '+aq.queue.length,q[0]+q[2]-10,q[1]+10,
     aq.on?'#c792ff':'rgba(160,160,160,.7)',true);
+  var sq=switchSummary(state,i);
+  chip('☎'+sq.running+'/'+LINES_PER_SCREEN+(sq.autoOn?' · '+sq.autoLeft+'s':' · STOP'),
+    q[0]+10,q[1]+34,sq.autoOn?'#ffb340':'#ff5f6d');
 }
 function frame(ts){
   if(!rootEl)return;
@@ -970,7 +1231,11 @@ function frame(ts){
     if(e.type==='caught')pops.push({m:e.monitor,text:'CAUGHT',t:0,color:'#ff5f6d'});
     if(e.type==='screen1caught')pops.push({m:0,text:'AGENT GOT THEM',t:0,color:'#ff5f6d'});
     if(e.type==='auto')pops.push({m:e.monitor,text:e.label+' +'+e.amount,t:0,color:'#c792ff'});
-    if(e.type==='autoscramble')pops.push({m:e.monitor,text:'AUTO-SCRAMBLE',t:0,color:'#37e0ff'});});
+    if(e.type==='autoscramble')pops.push({m:e.monitor,text:'AUTO-SCRAMBLE',t:0,color:'#37e0ff'});
+    if(e.type==='autoexpired')pops.push({m:e.monitor,text:'AUTO STOPPED — CHECK LINES',t:0,color:'#ff5f6d'});
+    if(e.type==='line')pops.push({m:e.monitor,t:0,color:'#ffb340',
+      text:e.action==='guide'?'☎ RINGING +'+e.amount:
+        '☎ '+e.action.toUpperCase()+(e.amount?' +'+e.amount:'')});});
   var r=canvas.getBoundingClientRect(),dpr=Math.min(2,g.devicePixelRatio||1);
   if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr;}
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1012,6 +1277,8 @@ function frame(ts){
         k===3&&state.data>=cheapestGen().c?'#46ff7a':'rgba(70,255,122,.6)',true);}
     chip(fmt(state.data)+' · +'+fmt(dps(state))+'/s · '+state.totalFreed+'/'+WIN_FREED,
       layout.x+10,layout.y+8,'rgba(70,255,122,.6)');
+    chip('PG '+pgEnergy(state)+'% · SYS '+systemStrength(state)+'%',
+      layout.x+10,layout.y+32,'rgba(55,224,255,.65)');
     chip('TEST',layout.x+layout.w-10,layout.y+8,'#ffb340',true);
   }
   pops=pops.filter(function(p){p.t+=dt;return p.t<1.4;});

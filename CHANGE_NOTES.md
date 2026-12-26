@@ -5986,3 +5986,36 @@ same push for D.L.'s specific tap direction; auto decisions,
 loop guard, offline fallback, saves/auth untouched. Locks
 #1-#5 untouched. Tests v376 update-tap 26/26. Phone pending
 v376 update tap at intro/title + wait in active board.
+
+## v379 Board 7 simple + freed-energy + ship switchboard (Cliff, 26 Dec 2026)
+Combined push of local v377 + v378 + v379, D.L. directed push
+after build. On v376 598790c, main rechecked before push,
+Luna had not moved it, nothing overwritten.
+v377 simple: first-time card 4 short steps, "DATA = points you
+earn helping people. Spend DATA to open screens and buy help",
+(i) WORDS + BUTTONS glossary explains every term, panel
+unpacked with plain headings/bigger text.
+v378 freed-energy (D.L.: more freed people = stronger energy
+goals, weakens the System): PG ENERGY % rises with total FREED
+(kept through prestige), XTRIX SYSTEM % falls by same amount;
+effects +DATA, goals/automation faster, danger rises slower,
++workers; simple meters in Luna panel + PG/SYS chip.
+v379 switchboard (D.L.: "Jack and guide doesn't work... find
+the phone lines and ensure they are up and running" + "switch
+board simulation that user can automate but only for so
+long"; correction: switchboard is PHYSICAL and ON THE SHIP,
+not digital, not PG world): each screen 3 phone lines to
+FIND, TEST, REPAIR (5 DATA), KEEP RUNNING — lines wear down
+to weak/broken; only a RUNNING line can ring the phone, so
+helping = GUIDE person to ringing phone, extract, earn DATA,
+advance exact five goals. Automation (workers, queue,
+auto-HACK/scramble/buy) runs 60 seconds only, then STOPS;
+user must CHECK lines + RENEW by hand; offline automation
+does not run, lines need a check on return. Theme-matched POV
+ship switchboard graphic (black/green ship corridor, gloved
+hands plugging cords, wall handsets; warm images rejected)
+in Luna panel with live line lamps; phone chip per monitor
+(running lines + auto seconds / STOP). CODE silhouettes, no
+players/buttons on CODE screens, TEST gate, Locks #1-#6 kept.
+Tests v377 simple PASS, v378 freed-energy PASS, v379
+switchboard PASS. Phone pending v379 both phones.
