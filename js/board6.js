@@ -1,4 +1,4 @@
-/* BOARD 6 — CUT THE GRID (v362, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v363 camera + live computers, D.L. Dec 25 2026).
    Built from D.L.'s generated image: the room art IS his image
    (board6-art.js, baked Runners removed), filling the whole
    screen identical to the picture — same desks, locker, servers,
@@ -76,6 +76,28 @@
     {x:0.86,y:0.305,w:0.045,h:0.17},   /* wall terminal */
     {x:0.175,y:0.635,w:0.15,h:0.22},   /* bottom cabinet */
     {x:0.78,y:0.575,w:0.22,h:0.425}];  /* south-east door frame */
+  /* Live computer screens, normalized polygons on D.L.'s image.
+     step = station that takes that group offline; step 0 stays
+     lit (PG route). Overlays only — the picture is untouched. */
+  var SCREENS=[
+    {id:'left1',step:1,pts:[[0.066,0.318],[0.097,0.300],[0.097,0.405],[0.066,0.425]]},
+    {id:'left2',step:1,pts:[[0.102,0.292],[0.150,0.262],[0.150,0.368],[0.102,0.398]]},
+    {id:'left3',step:1,pts:[[0.156,0.258],[0.200,0.232],[0.200,0.330],[0.156,0.358]]},
+    {id:'locker',step:2,pts:[[0.268,0.128],[0.282,0.124],[0.282,0.158],[0.268,0.162]]},
+    {id:'server1',step:2,pts:[[0.335,0.118],[0.368,0.108],[0.368,0.302],[0.335,0.312]]},
+    {id:'server2',step:2,pts:[[0.372,0.105],[0.405,0.098],[0.405,0.290],[0.372,0.298]]},
+    {id:'core',step:3,pts:[[0.438,0.075],[0.478,0.065],[0.478,0.255],[0.438,0.265]]},
+    {id:'server3',step:3,pts:[[0.515,0.105],[0.548,0.098],[0.548,0.282],[0.515,0.290]]},
+    {id:'right1',step:0,pts:[[0.758,0.252],[0.800,0.232],[0.800,0.330],[0.758,0.352]]},
+    {id:'right2',step:0,pts:[[0.806,0.268],[0.852,0.250],[0.852,0.352],[0.806,0.370]]},
+    {id:'right3',step:0,pts:[[0.857,0.292],[0.886,0.280],[0.886,0.368],[0.857,0.380]]},
+    {id:'wallTerm',step:5,pts:[[0.892,0.408],[0.914,0.398],[0.914,0.478],[0.892,0.488]]},
+    {id:'cabinet',step:5,pts:[[0.288,0.682],[0.312,0.672],[0.312,0.760],[0.288,0.770]]}];
+  function screenBrightness(screen,S){
+    if(!screen||screen.step===0)return 1;
+    if(S&&S.step>=screen.step)return 0.06;
+    /* each earlier cut browns the remaining System screens */
+    return Math.max(0.45,1-((S?S.step:0)*0.12));}
   var PLAYER_H_TILES=2.7,DOOR_DRAW_W=1.55;
   var SPRITE_ASPECT={desk:0.94,server:2.05,core:1.56,crate:0.95,
     wallTerm:1.07,door:1.21,plant:1.67,water:2.14};
@@ -132,20 +154,50 @@
     return null;}
   function nextStation(S){
     return STATIONS.filter(function(st){return st.step===S.step+1;})[0]||null;}
-  /* Full-bleed cover fit: the pictured room fills the screen on
-     every phone; crop is centred so all stations/doors stay in
-     frame at SE (667x375) and Ultra (915x412) sizes. */
-  function layout(W,H){
-    var scale=Math.max(W/ROOM.w,H/ROOM.h);
+  /* Camera fit (v363, D.L.): zoom a little past cover so the
+     screen can move and reveal the FULL image edge to edge,
+     instead of cropping it. Camera gently follows the Runner,
+     clamped so no void ever shows; HUD/controls are DOM and
+     never pan. layout(W,H) with no camera = centred. */
+  var CAMERA_ZOOM=1.12;
+  function layout(W,H,camera){
+    var scale=Math.max(W/ROOM.w,H/ROOM.h)*CAMERA_ZOOM;
     var drawW=ROOM.w*scale,drawH=ROOM.h*scale;
-    var ox=(W-drawW)/2,oy=(H-drawH)/2;
+    var ox=camera?camera.x:(W-drawW)/2;
+    var oy=camera?camera.y:(H-drawH)/2;
+    ox=clamp(ox,Math.min(0,W-drawW),0);
+    oy=clamp(oy,Math.min(0,H-drawH),0);
     var small=H<520;
     return {scale:scale,tw:scale,th:scale,ox:ox,oy:oy,
       drawW:drawW,drawH:drawH,fullBleed:drawW>=W-0.5&&drawH>=H-0.5,
+      cameraZoom:CAMERA_ZOOM,
+      panX:Math.max(0,drawW-W),panY:Math.max(0,drawH-H),
       uiScale:small?0.86:1,
       cluster:{x:W-8-(small?200:232),y:H-8-(small?196:232),
         w:small?200:232,h:small?196:232},
       joy:{x:10,y:H-10-116,w:116,h:116}};}
+  function cameraTarget(W,H,player,camera){
+    var lay=layout(W,H,camera);
+    var ox=lay.ox,oy=lay.oy;
+    var qx=ox+player.x*lay.scale,qy=oy+player.y*lay.scale;
+    /* follow band: room only moves when Runner nears an edge,
+       then pans just enough — gentle, no constant drift */
+    if(qx<W*0.38)ox+=W*0.38-qx;
+    else if(qx>W*0.62)ox-=qx-W*0.62;
+    if(qy<H*0.42)oy+=H*0.42-qy;
+    else if(qy>H*0.68)oy-=qy-H*0.68;
+    return {x:clamp(ox,-lay.panX,0),y:clamp(oy,-lay.panY,0)};}
+  function stepCamera(camera,W,H,player,dt,reduced){
+    var t=cameraTarget(W,H,player,camera);
+    if(!camera)return t;
+    if(reduced||!(dt>0)){camera.x=t.x;camera.y=t.y;return camera;}
+    var k=1-Math.exp(-3.2*dt);
+    camera.x+=(t.x-camera.x)*k;
+    camera.y+=(t.y-camera.y)*k;
+    var lay=layout(W,H);
+    camera.x=clamp(camera.x,-lay.panX,0);
+    camera.y=clamp(camera.y,-lay.panY,0);
+    return camera;}
   function toScreen(lay,gx,gy){
     return {x:lay.ox+gx*lay.scale,y:lay.oy+gy*lay.scale};}
   function objective(S){
@@ -298,7 +350,9 @@
     PROPS:PROPS,FLOOR:FLOOR,OCCLUDERS:OCCLUDERS,inFloor:inFloor,
     screenToGrid:screenToGrid,gridToScreen:gridToScreen,collide:collide,
     nearestStation:nearestStation,nearestDoor:nearestDoor,
-    nearestInteract:nearestInteract,
+    nearestInteract:nearestInteract,SCREENS:SCREENS,
+    screenBrightness:screenBrightness,CAMERA_ZOOM:CAMERA_ZOOM,
+    cameraTarget:cameraTarget,stepCamera:stepCamera,
     nextStation:nextStation,objective:objective,layout:layout,
     toScreen:toScreen,useStation:useStation,
     labelVisible:labelVisible,depthOf:depthOf,
@@ -323,6 +377,8 @@
     var runnerId=root.XtrixCharacters&&XtrixCharacters.runnerId?
       XtrixCharacters.runnerId():'runnerM';
     var S=newState(runnerId),paused=false,savedComplete=false;
+    var camera=null;
+    var reducedMotion=!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var wrap=el('div','xtrix-board6');
     wrap.setAttribute('role','dialog');
     wrap.setAttribute('aria-label','Board 6 cut the grid');
@@ -495,7 +551,7 @@
     pauseBtn.addEventListener('click',function(){setPaused(true);});
     resumeBtn.addEventListener('click',function(){setPaused(false);});
     restartBtn.addEventListener('click',function(){
-      S=newState(runnerId);savedComplete=false;setPaused(false);
+      S=newState(runnerId);savedComplete=false;camera=null;setPaused(false);
       lastPhoneKey='';phoneInfo(false);});
     function onKey(e){
       if(e.code==='Escape'||e.code==='KeyP'){
@@ -558,6 +614,7 @@
         aimDir(S,{x:g.x/m,y:g.y/m});
         p.walk=(p.walk||0)+dt*9;p.moving=true;}
       stepFoes(S,dt);
+      camera=stepCamera(camera,wrap.clientWidth,wrap.clientHeight,S.player,dt,reducedMotion);
       var near=nearestInteract(p);
       useBtn.textContent=near&&near.kind==='door'?'DOOR':'USE';
       useBtn.classList.toggle('ready',!!near);
@@ -586,7 +643,8 @@
       if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){
         cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
       var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-      var lay=layout(W,H);
+      if(!camera)camera=cameraTarget(W,H,S.player);
+      var lay=layout(W,H,camera);
       var art=root.XtrixBoard6Art&&img(XtrixBoard6Art.src);
       var artReady=art&&art.complete&&art.naturalWidth;
       if(artReady){
@@ -598,6 +656,7 @@
       /* lights dim as grid power drops */
       if(S.power<100){c.fillStyle='rgba(0,2,1,'+
         ((100-S.power)/100*0.45)+')';c.fillRect(0,0,W,H);}
+      drawScreens(c,lay);
       function P(gx,gy){return toScreen(lay,gx,gy);}
       /* station rings only — no words on the board */
       STATIONS.forEach(function(st){
@@ -627,6 +686,50 @@
       if(S.power<100){ /* keep dimming consistent over slices */
         c.fillStyle='rgba(0,2,1,'+((100-S.power)/100*0.18)+')';
         c.fillRect(0,0,W,H);}}
+    function drawScreens(c,lay){
+      SCREENS.forEach(function(sc,idx){
+        var bright=screenBrightness(sc,S);
+        var pts=sc.pts.map(function(pt){return {
+          x:lay.ox+pt[0]*lay.drawW,y:lay.oy+pt[1]*lay.drawH};});
+        var minX=Math.min.apply(null,pts.map(function(q){return q.x;}));
+        var maxX=Math.max.apply(null,pts.map(function(q){return q.x;}));
+        var minY=Math.min.apply(null,pts.map(function(q){return q.y;}));
+        var maxY=Math.max.apply(null,pts.map(function(q){return q.y;}));
+        var w=maxX-minX,h=maxY-minY;if(w<3||h<3)return;
+        var flick=reducedMotion?1:
+          0.88+0.12*Math.sin(S.time*7+idx*2.7)+
+          (Math.sin(S.time*23+idx*9)>0.96?-0.25:0);
+        var a=bright*flick;
+        c.save();
+        c.beginPath();pts.forEach(function(q,i){
+          if(i)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y);});
+        c.closePath();c.clip();
+        if(a>0.08){
+          c.shadowColor='rgba(70,255,122,.9)';
+          c.shadowBlur=8*a;
+          c.fillStyle='rgba(45,255,130,'+(0.09*a)+')';
+          c.fillRect(minX,minY,w,h);
+          c.shadowBlur=0;
+          /* scrolling code/data bars, deterministic per screen */
+          var rows=Math.max(3,Math.floor(h/7));
+          var off=reducedMotion?0:(S.time*(10+idx*2))%7;
+          for(var r=-1;r<rows;r++){
+            var y=minY+r*7+off;
+            var seed=Math.sin((idx+1)*37.7+r*12.9)*43758.5;
+            var frac=seed-Math.floor(seed);
+            c.fillStyle='rgba(170,255,205,'+(0.42*a)+')';
+            c.fillRect(minX+2+frac*w*0.25,y,
+              Math.max(3,w*(0.25+frac*0.55)),2);}
+          /* blinking status light */
+          var blink=reducedMotion||Math.sin(S.time*3.4+idx*1.9)>-0.2;
+          if(blink){c.beginPath();
+            c.arc(maxX-4,minY+5,2.2,0,Math.PI*2);
+            c.fillStyle='rgba(190,255,215,'+(0.95*a)+')';c.fill();}}
+        else{
+          /* offline: dark glass over the pictured glow */
+          c.fillStyle='rgba(0,8,4,0.62)';
+          c.fillRect(minX,minY,w,h);}
+        c.restore();});}
     function drawPlayer(c,lay,P){
       var p=S.player,q=P(p.x,p.y);
       var pose=runnerPose();

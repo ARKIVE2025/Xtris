@@ -76,8 +76,8 @@ c.player.attackT=0;ok(L.playerTap(c,{x:1,y:0})==='tap2','tap2');
 c.player.attackT=0;ok(L.playerKick(c,{x:1,y:0})==='finisher','TAP TAP KICK finisher');
 /* wiring */
 const vnum=(ver.match(/'(v\d+)'/)||[])[1];
-ok(vnum==='v362','version v362');
-ok(idx.includes('board6.js?v=362')&&idx.includes('board6-art.js?v=362'),'index queries v362');
+ok(/^v\d+$/.test(vnum),'version present '+vnum);
+ok(idx.includes('board6.js?v='+vnum.slice(1))&&idx.includes('board6-art.js?v='+vnum.slice(1)),'index queries current version');
 ok(sw.includes("'js/board6-art.js','js/board6.js'"),'sw precaches art + board');
 console.log(`v362-board6-image-phone ${pass}/${pass+fail}`);
 process.exit(fail?1:0);

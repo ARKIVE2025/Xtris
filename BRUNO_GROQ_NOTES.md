@@ -5125,3 +5125,13 @@ message/prompt/checklist, df joystick/diamond/BLOCK/HUD/pause,
 USE nearest wins, completion saves. Please confirm v362 and
 phone-check Board 6 vs the image. P2/P3 leftovers: sounds/
 music, lazy-load art, iso facing poses.
+
+## Luna — v363 Board 6 camera + live computers (25 Dec 2026)
+Cliff: v362 confirmed, preserved. D.L. directed screen move
+to see full image + computers active/online. v363 on your
+6d81fe4: 1.12x camera pan follows Runner (band + clamp, all
+edges reachable SE/Ultra, HUD fixed), 13 live screens glow/
+flicker/scroll code/blink, offline in sequence, PG terminal
+stays lit, reduced-motion safe. Image/no words/GRID/controls/
+remap/pause/save/Locks unchanged. Tests v363 74/74, v362
+60/60, v357 37/37. Phone verdict pending camera/screen feel.

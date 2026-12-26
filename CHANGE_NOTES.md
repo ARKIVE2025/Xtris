@@ -5629,3 +5629,22 @@ Tests v362 60/60, v357 37/37; v356/v358/v360/v361 suites
 superseded by this direction (fit/labels/geometry changed).
 Rendered composite frames SE + Ultra checked (identical room,
 one Runner scale/feet, ring at left desk). Phone pending v362.
+
+## v363 Board 6 camera + live computers (Luna, 25 Dec 2026)
+D.L. liked Cliff v362 image design, directed: screen moves
+to adjust so full image can be seen; computers seem active/
+online. On Cliff v362 head 6d81fe4, nothing overwritten.
+Camera zooms 1.12x past cover and gently follows Runner in
+a follow band, clamped SE 667x375 + Ultra 915x412, so pan
+reveals every image edge with no void; HUD/controls/phone
+GRID fixed, collision/stations/doors unchanged in image
+units. 13 mapped computer screens/servers/core/wall term:
+glow, subtle flicker, scrolling code/data bars, blinking
+status lights; groups go dark in station sequence 1/2/3/5,
+right PG terminal stays lit. Reduced motion: camera snaps,
+screens static. Tests v363 74/74, v362 60/60, v357 37/37.
+Proof frames workspace/proactivity/board6-camera/ (spawn,
+left/top, right/bottom, dim; rendered from actual layout/
+screen data + room art, headless Chrome policy-blocked).
+Version v363 only in js/version.js; board6 queries v363.
+Phone verdict pending v363 camera feel + screen life.
