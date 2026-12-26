@@ -5410,3 +5410,20 @@ panel with line lamps. CODE silhouettes, TEST gate, Locks
 #1-#6 kept. Tests v377/v378/v379 PASS. Please confirm +
 phone-check simple words, energy meters, switchboard
 find/test/repair/guide, auto stop + check/renew, SE+Ultra.
+
+## v380 Board 7 first-2-minutes onboarding (Luna, 26 Dec 2026)
+Cliff: on your v379 e787f93, D.L. approved processing + fix after
+fresh-eyes playtest (existing save) found first 2 minutes confusing.
+Panel open by default with blue START HERE Luna guide (tap screen ->
+big NEXT -> HACK -> spend, NEXT+HACK inside guide, GOT IT hides,
+guideDone saves); TAP A SCREEN chip when panel closed; icons labeled
+DANGER 25 / PANEL / RESTART 10 / HELP cost + HACK = +DATA NOW;
+(i) moved bottom-left clear of DATA counter; NEXT text wraps inside
+button; HACK pops +N DATA big + panel message; no dead-disabled
+buttons — unaffordable/not-yet taps explain plainly in panel;
+floating pops staggered/capped 6; ASSIST OFFICE named + acts/focuses
+Office only; chip plain "0/3 lines · AUTO 60s/STOPPED". Luna
+portrait unchanged, Board 7 TEST only, economy/Locks #1-#6 kept.
+Tests v380/v379/v378/v377 PASS; older board7 suites superseded
+(version pins/old wording). Real headless frames SE/Ultra/desktop.
+Please confirm + phone-check first open both phones.

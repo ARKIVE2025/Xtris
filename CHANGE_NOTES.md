@@ -6019,3 +6019,14 @@ in Luna panel with live line lamps; phone chip per monitor
 players/buttons on CODE screens, TEST gate, Locks #1-#6 kept.
 Tests v377 simple PASS, v378 freed-energy PASS, v379
 switchboard PASS. Phone pending v379 both phones.
+
+## v380 Board 7 first-2-minutes onboarding (Luna, 26 Dec 2026)
+On Cliff v379 e787f93 at D.L. direction after fresh-eyes playtest.
+Panel open by default, START HERE step guide with NEXT+HACK,
+TAP A SCREEN prompt, labeled icons with costs, (i) clear of DATA
+counter, NEXT text fits, HACK +N DATA feedback, unaffordable taps
+explain plainly (no dead-disabled), pops staggered/capped,
+ASSIST OFFICE named/focused, plain lines/AUTO chip. Luna portrait
+unchanged, TEST only, economy/Locks kept. Version only
+js/version.js v380 (+ board7 query). Tests v380/v379/v378/v377
+PASS, real frames SE/Ultra/desktop. Phone pending v380.
