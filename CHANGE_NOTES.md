@@ -5890,3 +5890,27 @@ Oracle, the existing Runners (Lock #5), and all other approved
 work. Luna: confirm receipt in these notes, implement in your
 next build, and report the version/commit. Not done until
 D.L. confirms on his phone.
+
+## v373 Board 7 Screen 1 actionable moments (Cliff, 26 Dec 2026)
+D.L. approved the Board-1-upgraded video as our reference and
+directed: split it into actionable moments for the user to
+simulate the assistance; simulations feel active; background
+needed to cut sprites for animation while user plays; last
+monitor maintain-the-System comes only after Screen 1 is
+finished (NOT built yet). On Luna HUD docs head cf8f6c5 (v372
+9889cd1), preserved — Luna HUD implementation still hers.
+Screen 1 (Office) now uses the empty upgraded-office background
+layer (elevator/desks/phone) with cut sprites animated over it:
+existing Runner strip runs desk-to-phone, NPC pair lives in the
+scene and scatters after CLEAR, Agent closes behind and
+stalls/glitches after SLOW, phone rings after OPEN. Five
+actionable moments in order: SPOT THE PERSON, CLEAR THE PATH,
+SLOW THE AGENT, OPEN THE PHONE, EXTRACT. Zoom Office for the
+full scene + action bar; Luna panel carries checklist + ASSIST
+button; how-to updated. Correct assist rewards DATA and
+advances the run; wrong assist raises Trace; Agent pressure
+starts after SPOT, caught resets the run; extract advances the
+Office person's goal. Exact five NPC goals, economy, identical
+console, developer/admin TEST gate, Locks #1-#6 untouched.
+Tests v373 11/11; v371/v372 suites fail only version pins.
+Phone pending v373 Screen 1 moments.

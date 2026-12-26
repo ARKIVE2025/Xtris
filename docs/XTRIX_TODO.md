@@ -5,10 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] v372 Board 7 scale + how-to: NPCs/Runner small inside
-  monitor worlds (not full images), zoom capped, first-time
-  Luna how-to card simple + exact five goals, reopen in panel,
-  both phones (work done, removed from unfinished)
+- [ ] v373 Board 7 Screen 1 actionable moments: zoom Office,
+  upgraded background + cut sprites animate, assist in order
+  SPOT/CLEAR/SLOW/OPEN PHONE/EXTRACT, wrong assist Trace up,
+  Agent pressure/caught reset, extract advances goal, both
+  phones (work done, removed from unfinished)
 - [ ] v365 Board 6 animation + exact prop sprites: walk cycle
   animates both Runners constant size, TAP/KICK/GRAB strike
   frames, BLOCK crouch, computer code bars inside monitor
@@ -158,7 +159,10 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 - [ ] Board 7 TEST / NOT APPROVED (v368-v372): idle Operator
   console, version-4 identical look, developer/admin gate only;
   no guest entry/progression/win grant until D.L. approves;
-  syncBoard7 backend deploy pending with v344 redeploy
+  syncBoard7 backend deploy pending with v344 redeploy.
+  Screen 1 actionable moments built v373; last monitor
+  maintain-the-System only after Screen 1 finished (D.L.
+  Dec 26) — not built yet
 - [ ] PG cast sheet held — do not clean/split/use until D.L. says so
 
 ## Done

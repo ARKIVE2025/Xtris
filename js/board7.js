@@ -1,5 +1,5 @@
 /* XTRIX Board 7 — idle monitor sandbox (v368/v369 Luna; v370 version-4 console; v371 NPC goals; v372 in-world actor
-   scale + how-to-play).
+   scale + how-to-play; v373 Screen 1 actionable moments).
    TEST / NOT APPROVED: developer space only (admin or Freed developer
    mode). No guest entry, no progression, no win/developer grant.
    Player is the Operator watching NPC sandboxes through monitors.
@@ -34,13 +34,27 @@ var NPC_GOALS=[
  {id:'write',label:'3 · EARN WRITE ACCESS',gen:'terminal'},
  {id:'grid',label:'4 · CUT THE SYSTEM POWER GRID',gen:'runner'},
  {id:'free',label:'5 · FREE PG / BECOME DEVELOPER',gen:'modal'}];
+/* v373 D.L.: Screen 1 (Office) split into actionable moments from
+   the Board-1-upgraded video — the Operator simulates assistance
+   while the scene stays active: spot the person, clear the path
+   (NPCs scatter), slow the Agent (scramble), open the escape
+   phone, extract. Correct action in order advances the run;
+   wrong action raises Trace. Last monitor maintain-the-System
+   comes later, after Screen 1 (not built yet). */
+var SCREEN1_MOMENTS=[
+ {id:'spot',label:'SPOT THE PERSON',note:'Lock the camera on them'},
+ {id:'clear',label:'CLEAR THE PATH',note:'NPCs scatter out of the way'},
+ {id:'scramble',label:'SLOW THE AGENT',note:'Scramble Trace, Agent stalls'},
+ {id:'phone',label:'OPEN THE PHONE',note:'Escape phone starts ringing'},
+ {id:'extract',label:'EXTRACT',note:'Goal 1 done — they are out'}];
+function freshScreen1(){return{moment:0,agent:0,assists:0,runs:0,caught:0};}
 function freshNpc(){return{goal:0,prog:0,done:0};}
 function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   writeAccess:0,monitors:1,gens:{phone:0,terminal:0,runner:0,chair:0,modal:0},
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false};}
+  goalCounts:[0,0,0,0,0],seenHowTo:false,screen1:freshScreen1()};}
 function mult(s){return 1+s.writeAccess*0.25;}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
   return r*mult(s)*(0.6+0.4*s.monitors);}
@@ -70,6 +84,28 @@ function advanceNpc(s,i,amount,ev){
 function npcRate(s,i){ensureNpc(s);var g=NPC_GOALS[s.npc[i].goal];
   return (5/freedInterval(s)/Math.max(1,s.monitors))*
     (1+0.25*(s.gens[g.gen]||0))*(1+Math.min(1,dps(s)*0.002));}
+function ensureScreen1(s){if(!s.screen1||typeof s.screen1!=='object')s.screen1=freshScreen1();
+  var m=s.screen1;m.moment=Math.max(0,Math.min(4,Math.round(m.moment)||0));
+  ['agent','assists','runs','caught'].forEach(function(k){
+    if(!isFinite(m[k])||m[k]<0)m[k]=0;});m.agent=Math.min(1,m.agent);return m;}
+/* One Operator assist on Screen 1. Returns {ok,done,reward} or
+   {ok:false} for a wrong/out-of-order action (Trace rises). */
+function screen1Assist(s,action){
+  var m=ensureScreen1(s),want=SCREEN1_MOMENTS[m.moment].id;
+  if(action!==want){s.trace[0]=Math.min(100,s.trace[0]+6);
+    log(s,'OFFICE: wrong assist — Trace up. Next: '+SCREEN1_MOMENTS[m.moment].label+'.');
+    return{ok:false,want:want};}
+  m.assists++;var reward=5+m.moment*5;gain(s,reward);
+  if(action==='scramble'){m.agent=Math.max(0,m.agent-0.45);
+    s.trace[0]=Math.max(0,s.trace[0]-35);}
+  if(action==='extract'){m.runs++;m.moment=0;m.agent=0;
+    advanceNpc(s,0,0.34,null);
+    log(s,'OFFICE: extracted. Screen 1 run '+m.runs+' complete.');
+    return{ok:true,done:true,reward:reward};}
+  m.moment++;
+  log(s,'OFFICE assist: '+SCREEN1_MOMENTS[m.moment-1].label+' done. Next: '+
+    SCREEN1_MOMENTS[m.moment].label+'.');
+  return{ok:true,done:false,reward:reward};}
 /* Pure tick: returns events [{type:'data'|'freed'|'caught',monitor,amount}]
    so the UI can pop/flash exactly where it happened (seen = earned). */
 function tick(s,dt){
@@ -82,6 +118,13 @@ function tick(s,dt){
     if(s.cycle[i]>=1){s.cycle[i]-=1;var amt=Math.max(1,Math.round((2+dps(s)*0.5)*mult(s)));
       gain(s,amt);ev.push({type:'data',monitor:i,amount:amt});}
     advanceNpc(s,i,dt*npcRate(s,i),ev);
+    if(i===0){var sm=ensureScreen1(s);
+      if(sm.moment>=3)sm.agent=Math.max(0,sm.agent-dt*0.05);
+      else if(sm.moment>0)sm.agent=Math.min(1,sm.agent+dt*(0.014+s.trace[0]*0.0003));
+      if(sm.agent>=1){sm.agent=0;sm.moment=0;sm.caught++;
+        s.trace[0]=Math.min(100,s.trace[0]+10);
+        ev.push({type:'screen1caught',monitor:0});
+        log(s,'OFFICE: Agent reached them — run reset. Assist faster.');}}
     if(s.trace[i]>=100){s.trace[i]=40;s.staticS[i]=20;s.cycle[i]=0;
       ev.push({type:'caught',monitor:i});log(s,MONITORS[i].name+': Runner caught — feed static, rebooting.');}
   }
@@ -111,7 +154,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo};
+    seenHowTo:s.seenHowTo,screen1:s.screen1};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -144,6 +187,11 @@ function sanitize(raw){
   if(Array.isArray(raw.goalCounts))for(var gi=0;gi<5;gi++)
     s.goalCounts[gi]=isFinite(raw.goalCounts[gi])?Math.max(0,Math.round(raw.goalCounts[gi])):0;
   s.seenHowTo=!!raw.seenHowTo;
+  if(raw.screen1&&typeof raw.screen1==='object'){s.screen1=freshScreen1();
+    s.screen1.moment=Math.max(0,Math.min(4,Math.round(raw.screen1.moment)||0));
+    ['agent','assists','runs','caught'].forEach(function(k){
+      if(isFinite(raw.screen1[k])&&raw.screen1[k]>=0)s.screen1[k]=raw.screen1[k];});
+    s.screen1.agent=Math.min(1,s.screen1.agent);}
   s.focus=Math.max(0,Math.min(s.monitors-1,Math.round(raw.focus)||0));
   s.win555=!!raw.win555||s.totalFreed>=WIN_FREED;
   s.lastSeen=isFinite(raw.lastSeen)?raw.lastSeen:Date.now();
@@ -153,6 +201,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   manualHack:manualHack,buyGen:buyGen,buyMonitor:buyMonitor,
   emergency:emergency,prestige:prestige,prestigeGain:prestigeGain,
   offline:offline,sanitize:sanitize,advanceNpc:advanceNpc,npcRate:npcRate,
+  screen1Assist:screen1Assist,ensureScreen1:ensureScreen1,SCREEN1_MOMENTS:SCREEN1_MOMENTS,
   MONITORS:MONITORS,GENS:GENS,NPC_GOALS:NPC_GOALS,
   MONITOR_COST:MONITOR_COST,OFFLINE_CAP_S:OFFLINE_CAP_S,WIN_FREED:WIN_FREED};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
@@ -179,7 +228,7 @@ function loadArt(){
   function pack(){var a=g.XtrixBoard7Art;if(!a)return;
     Object.keys(a).forEach(function(k){var im=new Image();im.src=a[k];ART[k]=im;});}
   if(g.XtrixBoard7Art){pack();return;}
-  var sc=document.createElement('script');sc.src='js/board7-art.js?v=372';
+  var sc=document.createElement('script');sc.src='js/board7-art.js?v=373';
   sc.onload=pack;sc.onerror=function(){};document.head.appendChild(sc);}
 var spriteCache={};
 function sprite(entry){
@@ -244,7 +293,7 @@ function build(){
    '.b7-hackbtn{background:rgba(70,255,122,.28);text-align:center;font-size:16px;letter-spacing:.2em}'+
    '.b7-cap{font-size:11px;letter-spacing:.16em;color:#46ff7a}'+
    '.b7-log{font-size:11px;line-height:1.5;color:#9fd8ae}'+
-   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:94vh;overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px;font-size:13px;line-height:1.55}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}';
+   '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:5;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:94vh;overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px;font-size:13px;line-height:1.55}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px;z-index:4}'+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}';
   rootEl.appendChild(style);
   canvas=el('canvas','b7-canvas');canvas.id='b7Canvas';rootEl.appendChild(canvas);
   ctx=canvas.getContext('2d');
@@ -258,7 +307,8 @@ function build(){
    'Tap a monitor to focus it. Tap it again to zoom in. Tap a locked monitor to buy it.',
    'Tap my portrait (top right) for upgrades and help.',
    'Spend DATA on upgrades and new monitors. Upgrades push their matching goal.',
-   'Icons: shield = scramble Trace, gear = my panel, chevrons = prestige, chip = buy cheapest upgrade.']
+   'Icons: shield = scramble Trace, gear = my panel, chevrons = prestige, chip = buy cheapest upgrade.',
+   'SCREEN 1 (Office): zoom in and assist in order — SPOT, CLEAR PATH, SLOW AGENT, OPEN PHONE, EXTRACT. Wrong assist raises Trace. Do not let the Agent reach them.']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
   card.appendChild(ol);
   card.appendChild(el('div','b7-cap','EACH PERSON MUST FINISH, IN ORDER:'));
@@ -267,6 +317,11 @@ function build(){
   var got=el('button','b7-btn b7-hackbtn','GOT IT — START WATCHING');
   got.onclick=function(){state.seenHowTo=true;save();how.className='b7-howto';};
   card.appendChild(got);how.appendChild(card);rootEl.appendChild(how);
+  var acts=el('div','b7-actions');acts.id='b7Actions';
+  SCREEN1_MOMENTS.forEach(function(mm){var b=el('button','b7-btn',mm.label);
+    b.setAttribute('data-assist',mm.id);
+    b.onclick=function(){doAssist(mm.id);};acts.appendChild(b);});
+  rootEl.appendChild(acts);
   canvas.addEventListener('pointerup',function(e){
     var r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     if(!layout)return;
@@ -283,6 +338,16 @@ function build(){
   });
   document.body.appendChild(rootEl);
 }
+function doAssist(action){var r=screen1Assist(state,action);
+  pops.push({m:0,t:0,color:r.ok?'#37e0ff':'#ff5f6d',
+    text:r.ok?(r.done?'EXTRACTED +'+r.reward:'+'+r.reward):'WRONG — TRACE UP'});
+  save();renderPanel();}
+function syncActions(){var a=document.getElementById('b7Actions');if(!a||!state)return;
+  var open=state.zoom&&state.focus===0;
+  a.className='b7-actions'+(open?' open':'');
+  if(open){var m=ensureScreen1(state).moment;
+    Array.prototype.forEach.call(a.children,function(b,i){
+      b.className='b7-btn'+(i===m?' next':'');});}}
 function doHack(){hackFlash=1;var a=manualHack(state);
   pops.push({m:state.focus,text:'+'+a,t:0,color:'#46ff7a'});renderPanel();}
 function iconTap(k){
@@ -325,6 +390,16 @@ function renderPanel(){
     p.appendChild(el('div','b7-log',MONITORS[mi].name+' person: '+
       NPC_GOALS[state.npc[mi].goal].label+' · '+
       Math.floor(state.npc[mi].prog*100)+'%'));
+  var sm1=ensureScreen1(state);
+  p.appendChild(el('div','b7-cap','SCREEN 1 ASSIST — OFFICE RUN (zoom Office for the scene)'));
+  SCREEN1_MOMENTS.forEach(function(mm,mi){
+    p.appendChild(el('div','b7-log',(mi<sm1.moment?'✓ ':mi===sm1.moment?'▶ ':'· ')+
+      mm.label+' — '+mm.note));});
+  p.appendChild(el('div','b7-log','Agent closing: '+Math.floor(sm1.agent*100)+
+    '% · runs done '+sm1.runs+' · caught '+sm1.caught));
+  var ab=el('button','b7-btn','ASSIST: '+SCREEN1_MOMENTS[sm1.moment].label);
+  ab.onclick=function(){doAssist(SCREEN1_MOMENTS[ensureScreen1(state).moment].id);};
+  p.appendChild(ab);
   var hack=el('button','b7-btn b7-hackbtn','HACK +'+fmt(Math.max(1,mult(state))));
   hack.onclick=doHack;p.appendChild(hack);
   p.appendChild(el('div','b7-cap','UPGRADES (chip icon buys cheapest)'));
@@ -408,6 +483,50 @@ function drawActors(i,q,t){
     drawSprite(asp,ax,floor,actorH(q,'agent'),Math.cos(t*0.7+i*1.7-0.9)<0,1,244);}
   ctx.restore();
 }
+/* v373 Screen 1 scene: empty Board-1-upgraded office background
+   layer, cut sprites animated over it while the user plays.
+   Runner advances desk-to-phone as moments complete; NPCs scatter
+   after CLEAR; Agent stalls/glitches after SLOW; phone rings
+   after OPEN. Small in-world scale on the wall, larger in zoom. */
+function drawScreen1(q,t,zoomed){
+  var x=q[0],y=q[1],w=q[2],h=q[3],m=ensureScreen1(state);
+  var bg=artImg('screen1');
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  if(bg){var sc=Math.max(w/bg.naturalWidth,h/bg.naturalHeight);
+    ctx.drawImage(bg,x+(w-bg.naturalWidth*sc)/2,y+(h-bg.naturalHeight*sc)/2,
+      bg.naturalWidth*sc,bg.naturalHeight*sc);}
+  var floor=y+h*(zoomed?0.86:0.88);
+  var ph=h*(zoomed?0.52:0.34),nh=ph*0.88;
+  var prog=[0.16,0.34,0.52,0.70,0.84][m.moment];
+  var rx=x+w*prog,running=m.moment<4;
+  /* NPC pair: living in scene, scatter to the sides after CLEAR */
+  var scat=m.moment>=2?0.16:0;
+  var n1x=x+w*(0.36-scat+Math.sin(t*0.6)*0.015);
+  var n2x=x+w*(0.60+scat*0.4+Math.sin(t*0.5+2)*0.015);
+  shadow(n1x,floor,nh*0.3);shadow(n2x,floor,nh*0.3);
+  drawArt('npcF'+(Math.floor(t*3)%4),n1x,floor,nh,m.moment>=2,0.96);
+  drawArt('npcM'+(Math.floor(t*3+2)%4),n2x,floor,nh,false,0.96);
+  /* Agent behind: closes with pressure, stalls after SLOW */
+  var ax=x+w*Math.max(0.05,prog-0.20+m.agent*0.13);
+  var asp=g.XtrixAgentSprites&&sprite(m.moment>=3?g.XtrixAgentSprites.walk:g.XtrixAgentSprites.chase);
+  shadow(ax,floor,ph*0.32);
+  drawSprite(asp,ax,floor,ph*0.98,false,m.moment>=3?(Math.sin(t*14)>0?0.55:0.9):1,244);
+  /* Runner: version-1 cut sprite strip, run cycle while playing */
+  shadow(rx,floor,ph*0.32);
+  var fr=m.moment>=3&&Math.sin(t*2)>0.6?'sprite-hack':'sprite'+(Math.floor(t*(running?9:4))%8);
+  drawArt(fr,rx,floor-Math.abs(Math.sin(t*9))*h*0.008,ph,false,1);
+  /* escape phone glow/ring after OPEN */
+  if(m.moment>=3){var px=x+w*0.925,py=y+h*0.66;
+    ctx.strokeStyle='rgba(70,255,122,'+(0.5+0.5*Math.sin(t*6))+')';ctx.lineWidth=2;
+    for(var rr=0;rr<3;rr++){ctx.beginPath();
+      ctx.arc(px,py,(10+rr*9+((t*30)%9))*(zoomed?1.6:0.8),-0.9,0.9);ctx.stroke();}}
+  ctx.restore();
+  /* moment prompt + Agent pressure bar */
+  chip((m.moment+1)+'/5 '+SCREEN1_MOMENTS[m.moment].label,x+10,y+10,'#37e0ff');
+  var bw=w-28;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x+12,y+h-14,bw+4,8);
+  ctx.fillStyle=m.agent>0.7?'#ff5f6d':'#ffb340';
+  ctx.fillRect(x+14,y+h-12,bw*m.agent,4);
+}
 function drawMonitorOverlay(i,t){
   var q=rectPx(MON_RECT[i]),locked=i>=state.monitors;
   if(locked){
@@ -420,7 +539,7 @@ function drawMonitorOverlay(i,t){
       ctx.fillRect(q[0]+8+Math.random()*(q[2]-16),q[1]+8+Math.random()*(q[3]-16),2,2);}
     chip(Math.ceil(state.staticS[i])+'s',q[0]+10,q[1]+10,'#ff5f6d');
     return;}
-  drawActors(i,q,t);
+  if(i===0)drawScreen1(q,t,false);else drawActors(i,q,t);
   /* focus / warning ring on pictured frame */
   var warn=state.trace[i]>70;
   if(state.focus===i||warn){
@@ -448,7 +567,8 @@ function frame(ts){
     if(e.type==='data')pops.push({m:e.monitor,text:'+'+e.amount,t:0,color:'#46ff7a'});
     if(e.type==='goal')pops.push({m:e.monitor,text:'GOAL '+(e.goal+1)+' ✓',t:0,color:'#37e0ff'});
     if(e.type==='freed')pops.push({m:e.monitor,text:'FREED +1',t:0,color:'#37e0ff'});
-    if(e.type==='caught')pops.push({m:e.monitor,text:'CAUGHT',t:0,color:'#ff5f6d'});});
+    if(e.type==='caught')pops.push({m:e.monitor,text:'CAUGHT',t:0,color:'#ff5f6d'});
+    if(e.type==='screen1caught')pops.push({m:0,text:'AGENT GOT THEM',t:0,color:'#ff5f6d'});});
   var r=canvas.getBoundingClientRect(),dpr=Math.min(2,g.devicePixelRatio||1);
   if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr;}
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -464,7 +584,11 @@ function frame(ts){
     ctx.drawImage(bg,layout.x,layout.y,layout.w,layout.h);
   }
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
-  if(state.zoom){
+  syncActions();
+  if(state.zoom&&state.focus===0){
+    drawScreen1([0,0,r.width,r.height],t,true);
+    chip('✕',r.width-14,10,'#37e0ff',true);
+  }else if(state.zoom){
     var zi=artImg(MONITORS[state.focus].id);
     if(zi)ctx.drawImage(zi,0,0,r.width,r.height);
     drawActors(state.focus,[0,0,r.width,r.height],t);

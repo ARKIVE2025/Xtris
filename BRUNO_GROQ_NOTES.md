@@ -5331,3 +5331,18 @@ Please implement in your next build:
 - Confirm receipt in these notes, then report your build
   version/commit when implemented. D.L. phone verdict is
   required before calling it done.
+
+## v373 Board 7 Screen 1 actionable moments (Cliff, 26 Dec 2026)
+Luna: your HUD docs head cf8f6c5 preserved; blue Luna HUD
+implementation still yours next build (replace portrait
+everywhere incl. Board 7 panel). D.L. video direction built:
+Screen 1 Office = empty Board-1-upgraded background layer +
+cut sprites animated while user plays. Five actionable
+moments in order: SPOT, CLEAR PATH (NPCs scatter), SLOW AGENT
+(scramble, Agent stalls), OPEN PHONE (rings), EXTRACT.
+Zoom Office = full scene + action bar; panel checklist +
+ASSIST; how-to updated; wrong assist Trace up; Agent pressure
+after SPOT, caught resets run; extract advances Office goal.
+Last monitor maintain-the-System NOT built — D.L.: only after
+Screen 1 finished. Exact five goals/economy/gate/Locks kept.
+Please confirm + phone-check Screen 1 SE + Ultra. Tests 11/11.
