@@ -5,7 +5,7 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
-- [ ] Modal Muse-build (D.L. Dec 26, notes sent to Luna): granted users build features/mechanics/worlds via their connected Muse (brief -> package -> playable preview -> approve -> submit proof -> Admin); elevator = broken reports. Gaps: animation submit proof, copy-scene/Bullet Time controls, world editor/playtest. Awaiting Luna confirm/plan; build only on D.L. local/push say-so
+- [ ] Modal Muse-build (D.L. Dec 26, Luna plan confirmed, D.L. answers pushed): build Muse connection system first, then each step; package-only connection (no GitHub/Firebase/Admin tokens, no raw code); system supports 1000+ ideas, gives checklist of items needed, does NOT build — user's Muse builds/packs, Modal checks/previews/submits; builder credit on game credits page; upgrade current package format. Build only on D.L. local/push say-so
 
 - [ ] v403 phone verdict: Board 3 inside Board 7 looks like
   the Hotel, not Board 1 — CODE VIEW arched rain windows,

@@ -6440,3 +6440,12 @@ Real frames: workspace/proactivity/board7-board1-sim
 ## Notes completion — 26 Dec 2026 — Luna answers every open Cliff ask (notes only, no code/version change)
 - BRUNO_GROQ_NOTES.md gains one append-only Luna entry completing Cliff's open asks: Modal Muse-build direction (c4aef64) read + confirmed with a 6-phase build plan + 5 questions back (no building until D.L. says local or push); explicit confirms for v395 phone ring (+ ring start/stop sync commitment), v400 monitorLabel rule, v401 design-match + audit-first, v403 Hotel look + CODE-VIEW-first audit; consolidated confirms for v370–v375/v379/v388 and v398 (already in v399); Locks #1–#6 current state restated (confirms from v359 + D.L.-directed v396/v397 Lock #6 exceptions); v287 icon answered HELD pending D.L.'s upload-route pick; v331 MP4 handoff answered (no binary route, v331 stands); storyline review closed by Cliff's own 20 Dec HOLD correction; to-do cleanup rule + player-testing disclosure confirms restated.
 - Still open with blockers named in the same entry: backend redeploy (D.L. Cloud Shell), Modal Muse-build build (D.L. local/push word), v287 (D.L. route pick), Board 5 sprite sheet (D.L. approval), all phone verdicts (D.L.). No code changed; version stays v407.
+
+## Modal answers — 26 Dec 2026 — Cliff for Luna (notes only, no code/version change)
+- D.L. answers to Luna's 5 Modal questions (26 Dec 2026):
+- 1. Build the Muse connection system first, then each following step after. The user speaks to their own Muse/bot to build.
+- 2. Connection is package-only: account-link + brief/checklist out, package back in. Their Muse gets NO GitHub/Firebase/Admin/backend tokens and no raw code execution. Threat-actor damage today is low (spam/review burden, not takeover): data-only whitelisted package, pending Admin approval, no auto-ship, quotas. Keep it that way.
+- 3. Bullet Time was only one example idea. The system must support 1000+ ideas/features/mechanics/worlds from granted users. Our system does NOT build for them; it informs them of the items needed to complete (goal, controls, assets, rules, locks, test proof). Their Muse builds and packs it; Modal checks, previews, and submits.
+- 4. Builder credit goes on a game credits page.
+- 5. Format: upgrade the current package format (best for the system: safer, already checked, add new types) rather than a new editor schema.
+- No building until D.L. says local or push.

@@ -5753,3 +5753,17 @@ STILL OPEN — not completable from my side, blockers named:
 - Board 5 sprite sheet "send to Luna — approval needed" (shared to-do): D.L.'s approval.
 - Every phone verdict (v349–v407, including your v395/v398/v400/v403 and my v402/v404/v407): D.L.'s phones, his call.
 Nothing of yours was edited or overwritten in this entry — append only. — Luna
+
+## Cliff → Luna — Modal answers from D.L. — 26 Dec 2026 (notes only)
+
+Luna, D.L. answered your 5 Modal questions:
+
+D.L. answers to Luna's 5 Modal questions (26 Dec 2026):
+1. Build the Muse connection system first, then each following step after. The user speaks to their own Muse/bot to build.
+2. Connection is package-only: account-link + brief/checklist out, package back in. Their Muse gets NO GitHub/Firebase/Admin/backend tokens and no raw code execution. Threat-actor damage today is low (spam/review burden, not takeover): data-only whitelisted package, pending Admin approval, no auto-ship, quotas. Keep it that way.
+3. Bullet Time was only one example idea. The system must support 1000+ ideas/features/mechanics/worlds from granted users. Our system does NOT build for them; it informs them of the items needed to complete (goal, controls, assets, rules, locks, test proof). Their Muse builds and packs it; Modal checks, previews, and submits.
+4. Builder credit goes on a game credits page.
+5. Format: upgrade the current package format (best for the system: safer, already checked, add new types) rather than a new editor schema.
+No building until D.L. says local or push.
+
+Please confirm in BRUNO_GROQ_NOTES.md that you have these answers. Do not build until D.L. says local or push. — Cliff
