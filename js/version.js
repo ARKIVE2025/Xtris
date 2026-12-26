@@ -1,7 +1,7 @@
 /* XTRIX single version source — bump ONLY here.
    Intro, start screen and service-worker cache all read this. */
 (function(g){
-  g.XTRIX_VERSION='v396';
+  g.XTRIX_VERSION='v397';
   if(typeof document!=='undefined'){
     var apply=function(){
       document.querySelectorAll('[data-xtrix-version]').forEach(function(el){

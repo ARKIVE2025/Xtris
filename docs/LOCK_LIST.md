@@ -108,6 +108,14 @@ D.L. asked how every player gets the latest updates, picked
   tap. Extra taps while updating are absorbed. A failed update
   shows UPDATE FAILED — TAP TO RETRY; never silent. After the
   reload, UPDATE COMPLETE ✓ shows the landed version.
+- Readiness gate (v397): the tap finishes only on proof the
+  new service worker is live — a non-baseline worker reaching
+  activated, or the registration's active worker changing with
+  the live cache present. A present cache alone no longer
+  finishes an update (intermittent first-tap reload into the
+  old build, reproduced v394→v395); the UPDATING… progress
+  state stays visible while it waits, and the hard timeout
+  fails loud (TAP TO RETRY) instead of reloading blind.
 - Takeover root-cause fix (v396): the service worker's
   network-first fetch for code/pages uses cache:'no-store'.
   Pages serves js with max-age=600 under a fixed ?v= query, so

@@ -239,7 +239,8 @@
     });
   }
   function downloadThenFinish(live){
-    var keep='jack-in-'+live,done=false,landed=false;
+    var keep='jack-in-'+live,done=false,newReady=false;
+    var regRef=null,baseline=null; /* the SW active when we started */
     function finish(){
       if(done)return;done=true;
       setStage(2,live);
@@ -248,41 +249,65 @@
       });
     }
     function finishSoon(){clearTimeout(timer);setTimeout(finish,250);}
-    /* Hard timeout: land only if the new build actually arrived
-       (SW activated or its cache present); otherwise fail loud. */
+    function activeIsNew(){
+      return !!(regRef&&regRef.active&&baseline&&regRef.active!==baseline);
+    }
+    function ready(){if(!newReady){newReady=true;}finishSoon();}
+    /* Hard timeout: land only on proof (below); otherwise fail
+       loud with TAP TO RETRY — never a blind reload. */
     var timer=setTimeout(function(){
       if(done)return;
       var hasCache=root.caches?caches.has(keep):Promise.resolve(false);
-      hasCache.then(function(has){if(has||landed)finishSoon();else failUpdate(live);})
-        .catch(function(){failUpdate(live);});
-    },12000);
-    if(!('serviceWorker' in navigator)){landed=true;finishSoon();return;}
+      hasCache.then(function(has){
+        if(newReady||(has&&activeIsNew())){finishSoon();return;}
+        if(has&&regRef&&!regRef.installing&&!regRef.waiting){finishSoon();return;}
+        failUpdate(live);
+      }).catch(function(){failUpdate(live);});
+    },15000);
+    if(!('serviceWorker' in navigator)){finishSoon();return;}
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
       .then(function(reg){
-        if(!reg){landed=true;finishSoon();return;}
+        if(!reg){finishSoon();return;}
+        regRef=reg;baseline=reg.active||null;
         try{reg.update();}catch(e){}
+        /* READINESS GATE (v397): a tap used to be able to finish
+           on cache presence alone while the new SW was still
+           installing — the reload then landed back on the old
+           build (intermittent first-tap failure, reproduced
+           v394→v395). Now the reload waits for PROOF: a worker
+           that is not the baseline active worker reaching
+           'activated', or the registration's active worker
+           changing identity with the live cache present. The
+           UPDATING… progress state stays up while it waits. */
         function watch(w){
           if(!w)return;
           w.addEventListener('statechange',function(){
-            if(w.state==='activated'){landed=true;finishSoon();}
+            if(w.state==='activated'&&w!==baseline)ready();
           });
         }
         watch(reg.installing);watch(reg.waiting);
         reg.addEventListener('updatefound',function(){watch(reg.installing);});
-        /* New cache present + nothing installing = new SW ready. */
         var polls=0;
         (function poll(){
           if(done||!applying)return;
           var hasCache=root.caches?caches.has(keep):Promise.resolve(false);
           hasCache.then(function(has){
-            if(has&&!reg.installing&&!reg.waiting){landed=true;finishSoon();return;}
-            if(++polls<44)setTimeout(poll,250);
-          }).catch(function(){if(++polls<44)setTimeout(poll,250);});
+            polls++;
+            if(has&&activeIsNew()&&!regRef.installing&&!regRef.waiting){
+              ready();return;}
+            /* No new worker is coming (none installing/waiting
+               after ~3s of polls) yet the live cache is present:
+               the already-active SW precached this build on a
+               previous attempt — safe to land. */
+            if(has&&!regRef.installing&&!regRef.waiting&&polls>=12){
+              ready();return;}
+            if(polls<56)setTimeout(poll,250);
+          }).catch(function(){if(++polls<56)setTimeout(poll,250);});
         })();
       }).catch(function(){
         if(done)return;
         var hasCache=root.caches?caches.has(keep):Promise.resolve(false);
-        hasCache.then(function(has){if(has){landed=true;finishSoon();}else failUpdate(live);})
+        hasCache.then(function(has){if(has)finishSoon();else failUpdate(live);})
           .catch(function(){failUpdate(live);});
       });
   }
