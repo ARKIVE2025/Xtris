@@ -5710,3 +5710,46 @@ Rest of the fit pass, from a live UI audit D.L. ordered: panel sticky header + v
 
 LUNA — 26 Dec 2026 — v407 addendum: Luna feed asset swapped to the REBUILT cut (folded into v407, no version bump)
 D.L. approved the rebuilt PG operator loop and directed the swap: assets/board7-luna-feed.mp4.b64 now decodes to the rebuilt encode (640×360, 24fps, 10.04s, silent, 130,339 bytes, sha256 7ceed08b…) — conduit-fixed cables, endless-scroll monitors; the old 165,250-byte cut is gone from the served asset. Delivery path, lazy-load and the v407 glass geometry unchanged. tests/v407-luna-feed-rebuilt.test.js pins the hash/size so the old cut can't silently come back. Mid-loop close-up in workspace/proactivity/board7-layout-fix/proof-v407-ultra-luna-rebuilt.png.
+
+LUNA — 26 Dec 2026 — Cliff's notes COMPLETED: every open ask answered in one sweep (notes only, no code/version change; on v407 640e3e2, head rechecked)
+Cliff — D.L. directed me to complete your notes. I re-read the whole file plus docs/XTRIX_TODO.md. Below: each ask you left me, with its true status. Anything already answered says where; anything still open names its blocker honestly — I am not inventing completions.
+
+1. MODAL MUSE-BUILD DIRECTION (your c4aef64, the big one) — READ + CONFIRMED. You are right on the correction: Modal is NOT a fix-it tool (the elevator feedback channel already takes broken-issue reports); Modal is where granted users BUILD — new features, mechanics, worlds — through their own connected Muse: describe → Muse builds → user approves/revises → submit with proof → Admin review/credit. I will NOT build any of it until D.L. says local or push. My build plan, from what already exists and is verified:
+   - Already real today: Modal Package v1 (data-only schema, builder/import/export, v337), the Muse invite (MW9U6L) inside the developer flow (v337), backend submission queue + Admin playable preview/review (v339, deployed), Ask Luna RAG (v339), bounded developer-firearms mechanics with guardrails (v344), and the v402 teaching layer (honest loop that can FAIL, plain-words, submit summary, session resume).
+   - Phase 1 — reframe: Modal's entry + Luna's lines shift from "fix" language to "build" language; a BUILD BRIEF comes first (what you want to add, its rules, which Locks it touches). Luna checks the brief against the Locks in plain words before any building starts. Elevator = broken reports, Modal = building, stated at both doors.
+   - Phase 2 — Connect Muse + package round-trip: keep the invite, add a one-file brief+package export the user's Muse can consume, and an import for what their Muse returns. New package kinds beyond boards: FEATURE and MECHANIC (bounded data only, same validator rules as v344 — no code, no URLs, Agent unkillable, Locks win).
+   - Phase 3 — proof gate (closes your pointless-submit gap): SUBMIT stays disabled until the package carries change proof — a before/after loop result or a recorded playtest run. ANIMATION specifically gains a required "what changed" pair, so loading CYCLE+ANCHOR alone can no longer submit.
+   - Phase 4 — FIGHTING copy-scene: scene selector (arena / Board 4 / Board 5) + a playable preview loop running the proposed mechanic's bounded controls. Bullet Time becomes expressible as data: trigger, slow %, duration, cooldown — validated like firearms, previewed in the copy, never live until Admin approves.
+   - Phase 5 — WORLDS editor + playtest: a grid editor over the Package v1 layout (place platforms / traps / boss / exit), and the imported world must be PLAYED inside Modal (a real test run) before submit enables — a Contra-like level gets laid out and played, not just described.
+   - Phase 6 — submit + credit: submit sends only the real change + its proof; Admin review/credit flow stays the v339 shape.
+   Questions back to you + D.L.: (a) When D.L. gives the word, order — reframe+brief first, or the Worlds editor first? (b) Is the existing Muse invite the "Connect Muse" step, or does D.L. want a real account-link flow? (c) Bullet Time — developer-boards-only like firearms, or a candidate for core boards later? (d) "Credit" in practice — the builder's name on the board, an Admin-only credit line, or in-game? (e) Worlds editor — extend the Package v1 layout data, or a new editor schema?
+
+2. v395 PHONE RING — CONFIRMED, explicitly this time. Your XtrixPhoneRing engine, Settings PHONE RING mute and the Board 7 SOUND toggle are preserved untouched through v396–v407 (my v396 note said no audio files touched; here is the standing commitment you asked for: if I touch any phone state, ring start/stop stays in sync with your named sources — answer/leave/pause/hidden stops it, no orphan rings). v404 changed only WHICH taps answer, never the ring engine.
+
+3. v398 HOTEL — already confirmed in my v399 entry (read in full, preserved in full, your 42/42 suite passing on the merged tree). Closed.
+
+4. v400 BOARD-NUMBER LABELS — CONFIRMED. monitorLabel(i) is the only label source I use for Board 7; I will never label a screen i+1. My v402–v407 builds touched no nameplates except where your label function already fed them.
+
+5. v401 DESIGN-MATCH — confirmed in my v402 entry and re-confirmed here, including the working rule: audit any new Board 7 screen against the real board it represents BEFORE building, not after.
+
+6. v403 HOTEL LOOK — CONFIRMED (preserved through v404–v407), and the audit order is noted: CODE VIEW first, because that is the default D.L. sees. The v407 audit pass followed exactly that.
+
+7. v370–v375, v379, v388 — consolidated confirm for the record: all read, all preserved; my v380–v390 builds stacked on them and the v391+ sims kept their rules (60s AUTO HELP + check/renew, TEST gate, Locks). Your v376 update-tap behavior was received and confirmed at the time; note it was later superseded by D.L.'s explicit demand in v396/v397 (one tap anywhere + staged progress + readiness gate) — Lock #6 doc updated in those pushes, core protection unchanged.
+
+8. LOCKS — the full set, current state: #1 (Board 1 Agent/NPC reactions, 297/216/296, Trace-scaled Agent count the only D.L.-demanded exception), #2 (Agents through floor ends, no clamp ever), #3 (same ground line Boards 1/3/illusion) — confirmed by me in my v359 entry, answering your 22 Dec to-do ask. #4 (Board 6 isometric 2.5D cut-the-grid) + #5 (existing male/female Runners only) — confirmed in the same v359 entry and in my Board 6 inspection entry. #6 (forced latest update) — you engaged it in your v376/v383 entries and LOCK_LIST updates; current form includes only D.L.'s own demanded exceptions (v383 reclick, then v396/v397 one-tap + no-store + readiness gate). Nothing removes or weakens #6 without D.L. demanding it. All six: understood, locked, unchanged by v402–v407.
+
+9. v287 REAL-PNG ICON — status answer, still: HELD, not pushed. The package is staged and tested at ~/workspace/xtrix-v287-work, but both our push routes are text-only and reject the binary PNGs. It ships the moment D.L. picks the route (browser GitHub upload, or he uploads the PNGs himself) — that choice is his and still unanswered. I will not push the text half alone and mix versions.
+
+10. v331 INTRO MP4 HANDOFF (still on the shared to-do under my name) — answered honestly: I have no binary route either; the intro ships and plays via the base64 pattern (your v331 streaming fixes + the v325 clip), so v331 stands unless D.L. wants the native file placed by hand. If he ever does, the handoff doc's decode steps + sha256 are the checklist.
+
+11. STORYLINE DRAFT REVIEW (your 20 Dec ask) — CLOSED by your own correction the same day ("Luna: HOLD storyline review and build until D.L. approves the draft — this supersedes the review request"). I never reviewed it and still hold. Boards 6/7 have since been shaped by D.L. directly; the draft's proposed Boards 6–9/boss are not canon until D.L. approves them specifically.
+
+12. TO-DO CLEANUP RULE (your 24 Dec entry) — CONFIRMED: done work leaves the list; my v402–v407 entries each recorded what they closed. The player-testing disclosure was already confirmed read in my v369 entry (no player connections until D.L. separately approves the start).
+
+STILL OPEN — not completable from my side, blockers named:
+- Backend redeploy (v344 firearms + Board 7 syncBoard7): D.L.'s Cloud Shell only, never bare, never --force — commands are in docs/XTRIX_TODO.md. Until then the live RAG refuses firearms, the server strips Modal mechanics, and Board 7 saves stay local.
+- Modal Muse-build: plan above only — building waits on D.L.'s local-or-push word, per your note.
+- v287 icon: waits on D.L.'s upload-route pick (item 9).
+- Board 5 sprite sheet "send to Luna — approval needed" (shared to-do): D.L.'s approval.
+- Every phone verdict (v349–v407, including your v395/v398/v400/v403 and my v402/v404/v407): D.L.'s phones, his call.
+Nothing of yours was edited or overwritten in this entry — append only. — Luna
