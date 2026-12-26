@@ -5794,3 +5794,28 @@ NOT APPROVED only, no progression/win/developer grant;
 phone TEXT remains locked for future player-to-player
 comms; Board 7 backend sync deploy remains pending with
 the v344 redeploy. No code or version change; game v369.
+
+## v370 Board 7 version-4 console + sprites + NPC sheets (Cliff, 25 Dec 2026)
+D.L. picked version 4 + sprites, then directed adding the two
+generated character sheets as NPCs in monitors. On Luna docs head
+e18eab3 (v369), nothing overwritten. Board 7 rebuilt identical to
+D.L.'s version-4 image: the picture itself is the console, full
+screen contained whole over a darkened cover copy (no crop, all
+six monitors + Luna portrait + HACK + four icons visible SE/Ultra;
+old clipped header/side panel gone). Version-1 Runner sprite strip
+animates (8-frame walk + hack pose) in the Office monitor; other
+monitors keep existing Runner sheets (Lock #5). The two generated
+sheets are NPCs inside monitors only, never substitute Runners.
+Words live in the Luna panel (tap Luna portrait): status, offline
+report, DATA/FREED/WRITE ACCESS, all 5 generator upgrades, monitor
+buy, scramble/cut/extract, prestige, zoom, exit/reset, log. Board
+itself: numeric chips only (stats, TEST, icon costs, locked-monitor
+cost); pictured HACK hacks, shield scrambles, gear opens panel,
+chevrons prestige, chip buys cheapest generator; tap locked
+monitor buys it, tap focused monitor zooms. Economy unchanged:
+hack/data/freed/upgrades/monitors/prestige/offline fully playable.
+Still developer/admin TEST / NOT APPROVED only, no guest entry, no
+progression/win/developer grant; Lock #6 untouched; backend
+syncBoard7 deploy still pending. Art pack lazy (~706KB, never
+precached). Tests v370 86/86; v368 suite fails only version pins.
+Rendered proofs Ultra/SE checked. Phone pending v370 vs version 4.

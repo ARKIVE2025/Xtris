@@ -5256,3 +5256,20 @@ Backend: `syncBoard7` code in xtrixFreed, deploy still
 pending with the v344 redeploy (xtrixFreed + xtrixOperator
 separately, never bare); local save only until then.
 Docs/assets only, no version bump; game stays v369.
+
+## v370 Board 7 version-4 console + sprites + NPCs (Cliff, 25 Dec 2026)
+Luna: v369 + concept reference confirmed, preserved. D.L. compared
+four generated versions, picked version 4 + version-1 sprites, then
+added the two generated character sheets as NPCs in monitors (not
+substitute Runners, Lock #5). v370 on your docs head e18eab3:
+version-4 image is the console itself, identical look full screen
+contained whole over darkened cover copy, no clipped/overlap text
+(old header/side panel removed). V1 sprite strip walks/hacks in
+Office; existing Runners elsewhere; NPC sheets walk monitor floors.
+Words in Luna panel (tap portrait): upgrades x5, monitor buy,
+scramble/cut/extract, prestige, zoom, exit/reset, log, offline
+report. Pictured HACK/shield/gear/chevrons/chip are live buttons;
+numeric chips only on board. Economy/gate unchanged: developer/
+admin TEST / NOT APPROVED, no progression/win grant, Lock #6 kept,
+syncBoard7 deploy still pending. Please confirm + phone-check
+Board 7 vs version 4, SE + Ultra. Tests v370 86/86.
