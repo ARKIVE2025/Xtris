@@ -251,6 +251,11 @@
 
   /* ---------- XTRIX tech: phone, terminal, code vision, runners ---------- */
   .runner-select{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  /* v394 D.L.: "code view was clickable" - the CODE meter is a
+     DISPLAY-ONLY charge bar (pointer-events:none, taps fall through
+     to the game). Code Vision toggles ONLY from the CODE pill button
+     (#tC, js/controls.js) or the C/V keys - never from this meter,
+     the Operator HUD, or the HOW TO PLAY pill. */
   #codeWrap,.b3-codeWrap,.b2i-codeWrap{position:absolute;top:8px;left:10px;z-index:6;width:92px;font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;color:var(--muted);pointer-events:none}
   #codeBar,.b3-codeBar,.b2i-codeBar{display:block;height:100%;width:100%;background:#37e0ff}
   /* v256 Operator HUD (D.L. mock style, Luna portrait): angular
@@ -277,7 +282,7 @@
   #termLog,.b3-termLog,.b2i-termLog{margin:5px 0;font-family:var(--mono);font-size:.66rem;line-height:1.4;color:var(--green-pale);white-space:pre-wrap}
   #termBar,.b3-termBar,.b2i-termBar{display:block;height:100%;width:0;background:#37e0ff}
   @media (orientation:landscape) and (max-height:520px){
-    #phoneHud,.b3-phoneHud,.b2i-phoneHud,.df-opHud{left:104px;width:min(272px,44vw);padding:6px 8px 6px 6px}.op-hud-cell{flex-basis:44px}.op-portrait{width:44px;height:44px}#phoneBody,.b3-phoneBody,.b2i-phoneBody,.df-opBody{font-size:.66rem}
+    #phoneHud,.b3-phoneHud,.b2i-phoneHud,.df-opHud{left:112px;width:min(272px,44vw);padding:6px 8px 6px 6px}.op-hud-cell{flex-basis:44px}.op-portrait{width:44px;height:44px}#phoneBody,.b3-phoneBody,.b2i-phoneBody,.df-opBody{font-size:.66rem}
     #termLog,.b3-termLog,.b2i-termLog{font-size:.6rem;line-height:1.3}
   }
 
@@ -472,9 +477,12 @@
   .chip{box-shadow:inset 0 0 12px rgba(70,255,122,.06)}
 
 /* ---------- OPERATOR // HOW TO PLAY (D.L., 2026-12-13) ----------
-   On the game screen from Floor 14, under the CODE bar so the crowded
-   HUD and the Freed row keep their space; the briefing pauses play. */
-#howtoBtn{position:absolute;top:54px;left:max(10px,env(safe-area-inset-left,0px));z-index:7;
+   On the game screen from Floor 14; the briefing pauses play.
+   v394: moved to the TOP-RIGHT of the game wrap. It used to sit at
+   top-left under the CODE bar, where it covered room-label/objective
+   text and made the whole CODE cluster feel clickable. Top-left now
+   holds only the display-only CODE meter and the Operator HUD. */
+#howtoBtn{position:absolute;top:54px;left:auto;right:max(10px,env(safe-area-inset-right,0px));z-index:7;
   min-height:44px;padding:8px 12px;font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
   color:#d6ffe0;background:rgba(3,10,7,.92);border:1px solid var(--green);border-radius:999px;
   cursor:pointer;box-shadow:0 0 16px rgba(70,255,122,.28)}

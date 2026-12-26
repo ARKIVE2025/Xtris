@@ -118,30 +118,37 @@ var B1_OBJ=[
 var B1_FAULT_COST=10;
 /* v392 D.L.: Screen 1 shows ONE Board 1 floor at a time, drawn from
    the ACTUAL Board 1 level data (levels/level1-4.js: world width,
-   start/elevator/phone x, room labels, search spots, terminals and
-   floor themes), scaled to fit the monitor window exactly. The view
-   follows the Runner: when he rides the elevator, the monitor
-   switches to his new floor. Ground line + Runner height use the
-   real Board 1 proportions (js/game.js: GW 960 x GH 420, FLOOR 356,
-   GROUND = FLOOR+18, cast height 114). */
+   start/escape/elevator/phone x, room labels, search spots, hide
+   doors, terminals and floor themes). v394 (D.L. screenshot): the
+   monitor shows a CAMERA SECTION of the floor at real Board 1
+   proportions - a 960-unit viewport that follows the Runner and
+   clamps at the level ends - NOT the whole level squeezed in
+   (v392's fit miniaturised everything ~4x). When he rides the
+   elevator, the monitor switches to his new floor. Ground line +
+   Runner height use the real Board 1 proportions (js/game.js:
+   GW 960 x GH 420, FLOOR 356, GROUND = FLOOR+18, cast height 114). */
 var B1_GROUND=374/420,B1_RUNNER_H=114/420;
 var B1_LEVELS=[
- {short:'OFFICE',floorNo:14,world:4140,startX:220,elevatorX:4070,phoneX:0,
+ {short:'OFFICE',floorNo:14,world:4140,startX:220,escapeX:64,elevatorX:4070,phoneX:0,
+  hides:[500,1200,2000,2800,3600],
   theme:{wall:'#0c1610',wall2:'#16281a',floor:'#1c261d',accent:'#46ff7a',win:'city'},
   rooms:[[150,'RECEPTION'],[800,'CUBICLES'],[1650,'GLASS OFFICE'],[2450,'SERVER'],[3150,'BREAK'],[3800,'LIFT']],
   spots:[[600,'desk'],[1000,'copier'],[1400,'cabinet'],[1800,'desk'],[2200,'safe'],[2600,'plant'],[3000,'server'],[3400,'locker'],[3800,'shelf']],
   terminals:[820,1640,2460,3280],objX:2200,serverX:3000},
- {short:'SECURITY',floorNo:9,world:4350,startX:220,elevatorX:4280,phoneX:0,
+ {short:'SECURITY',floorNo:9,world:4350,startX:220,escapeX:64,elevatorX:4280,phoneX:0,
+  hides:[720,1450,2180,2920,3600,4100],
   theme:{wall:'#0a0f16',wall2:'#101826',floor:'#141a24',accent:'#ff5040',win:'slit'},
   rooms:[[150,'CHECKPOINT'],[900,'MONITORS'],[1850,'SECURITY'],[2800,'CAMERAS'],[3750,'LIFT']],
   spots:[[560,'desk'],[1280,'server'],[1810,'cabinet'],[2680,'safe'],[3380,'locker'],[4020,'shelf']],
   terminals:[900,1680,2460,3700],objX:900,serverX:1280},
- {short:'SERVERS',floorNo:5,world:4350,startX:220,elevatorX:4280,phoneX:0,
+ {short:'SERVERS',floorNo:5,world:4350,startX:220,escapeX:64,elevatorX:4280,phoneX:0,
+  hides:[750,1450,2200,2950,3650,4100],
   theme:{wall:'#050b0d',wall2:'#081417',floor:'#0c1618',accent:'#37e0ff',win:'racks'},
   rooms:[[150,'COOLING'],[900,'RACKS A'],[1950,'RACKS B'],[2950,'VAULT'],[3800,'LIFT']],
   spots:[[650,'server'],[1150,'server'],[1650,'locker'],[2150,'server'],[2650,'server'],[3200,'safe'],[3800,'cabinet']],
   terminals:[900,1900,2900,3600],objX:2650,serverX:1150},
- {short:'LOBBY',floorNo:1,world:3900,startX:220,elevatorX:0,phoneX:3820,
+ {short:'LOBBY',floorNo:1,world:3900,startX:220,escapeX:64,elevatorX:0,phoneX:3820,
+  hides:[800,1550,2400,3150,3650],
   theme:{wall:'#141a12',wall2:'#1e2618',floor:'#232a1e',accent:'#ffb340',win:'atrium'},
   rooms:[[150,'LIFT'],[800,'LOBBY'],[1800,'ATRIUM'],[2750,'DESK'],[3500,'PHONE']],
   spots:[[650,'plant'],[1450,'desk'],[2180,'plant'],[3200,'desk']],
@@ -151,9 +158,14 @@ function b1ObjX(b){var LV=B1_LEVELS[b.floor-1];
   return LV.objX/LV.world;}
 function b1ElevFrac(f){var LV=B1_LEVELS[f-1];
   return LV.elevatorX?LV.elevatorX/LV.world:150/LV.world;}
+var B1_VW=960; /* real Board 1 viewport width in world units (GW) */
+function b1CamX(b,LV){LV=LV||B1_LEVELS[b.floor-1];
+  var focus=(b.phase==='ride'?(LV.elevatorX||b.x*LV.world):b.x*LV.world);
+  var cam=focus-B1_VW/2,max=Math.max(0,LV.world-B1_VW);
+  return Math.max(0,Math.min(max,cam));}
 function b1View(s){var b=ensureB1(s),LV=B1_LEVELS[b.floor-1];
   return{floor:b.floor,floorNo:LV.floorNo,short:LV.short,level:LV,
-    groundFrac:B1_GROUND,runnerFrac:B1_RUNNER_H};}
+    groundFrac:B1_GROUND,runnerFrac:B1_RUNNER_H,camX:b1CamX(b,LV),viewW:B1_VW};}
 function freshB1(){return{floor:1,x:220/4140,phase:'goObj',objProg:0,termIdx:0,floorFlash:0,
   agentX:0.85,agentFloor:1,hiding:false,hideT:0,hideCd:0,rideT:0,
   servers:[{health:100,down:false},{health:100,down:false}],
@@ -858,7 +870,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   emergency:emergency,prestige:prestige,prestigeGain:prestigeGain,
   offline:offline,hiddenGain:hiddenGain,sanitize:sanitize,advanceNpc:advanceNpc,npcRate:npcRate,
   screen1Assist:screen1Assist,ensureScreen1:ensureScreen1,SCREEN1_MOMENTS:SCREEN1_MOMENTS,
-  ensureB1:ensureB1,b1Tick:b1Tick,b1Repair:b1Repair,b1Block:b1Block,b1Faults:b1Faults,b1Status:b1Status,B1_OBJ:B1_OBJ,B1_FAULT_COST:B1_FAULT_COST,freshB1:freshB1,B1_LEVELS:B1_LEVELS,b1View:b1View,b1ObjX:b1ObjX,fmt:fmt,fmtExact:fmtExact,monitorPrice:monitorPrice,
+  ensureB1:ensureB1,b1Tick:b1Tick,b1Repair:b1Repair,b1Block:b1Block,b1Faults:b1Faults,b1Status:b1Status,B1_OBJ:B1_OBJ,B1_FAULT_COST:B1_FAULT_COST,freshB1:freshB1,B1_LEVELS:B1_LEVELS,b1View:b1View,b1CamX:b1CamX,B1_VW:B1_VW,b1ObjX:b1ObjX,fmt:fmt,fmtExact:fmtExact,monitorPrice:monitorPrice,
   SCREEN_TASKS:SCREEN_TASKS,PRIORITIES:PRIORITIES,ensureAuto:ensureAuto,
   automationTick:automationTick,assignWorker:assignWorker,cyclePriority:cyclePriority,
   workerPool:workerPool,workersUsed:workersUsed,queueCap:queueCap,genTask:genTask,
@@ -1137,7 +1149,13 @@ function build(){
     var r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     if(!layout)return;
     var ringI=anyRing(state);
-    if(ringI>=0){
+    /* v394 D.L.: "code view was clickable" - in CODE VIEW the rain
+       hides the phone and the fault tags, so canvas taps must NOT
+       silently answer/repair targets the player cannot see. In
+       CODE VIEW a monitor tap only picks the screen (or exits
+       zoom); answers and repairs go through the visible ANSWER /
+       NEXT bar and the panel. */
+    if(ringI>=0&&!state.codeVision){
       var spots=state.zoom?[[state.focus,phoneSpot([0,0,r.width,r.height],true,state.focus)]]:
         MON_RECT.map(function(mr,mi){return[mi,phoneSpot(rectPx(mr),false,mi)];})
           .filter(function(x){return x[0]<state.monitors;});
@@ -1160,7 +1178,7 @@ function build(){
     /* v390: tapping an active fault tag on Screen 1 repairs it */
     var fq=state.zoom?(state.focus===0?[0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H]:null):
       (state.monitors>=1?rectPx(MON_RECT[0]):null);
-    if(fq){var fspots=b1FaultSpots(fq);
+    if(fq&&!state.codeVision){var fspots=b1FaultSpots(fq);
       for(var fi=0;fi<fspots.length;fi++){var fsp=fspots[fi];
         if(Math.hypot(px-fsp.x,py-fsp.y)<=fsp.r+HIT_PAD){
           var fr2=b1Repair(state,fsp.kind,fsp.idx);
@@ -1183,7 +1201,10 @@ function build(){
     for(var i=0;i<6;i++)if(i===mi2){
       if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(MONITOR_COST[i])+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Buy it in Buy help below.';panelOpen=true;renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
       else{state.focus=i;panelMsg='Picked '+(i+1)+' · '+MONITORS[i].name+'. NEXT below shows the one right move.';
-        if(i===0&&!state.b1Taught){state.b1Taught=true;panelMsg='This is Board 1. He plays it alone. You watch one floor at a time — the view follows him. Your job: keep servers up, doors working, phone line alive.';}save();renderPanel();} /* tap screen = pick only */
+        if(i===0&&!state.b1Taught){state.b1Taught=true;panelMsg='This is Board 1. He plays it alone. You watch one floor at a time — the view follows him. Your job: keep servers up, doors working, phone line alive.';}
+        if(state.codeVision&&(ringOf(state,i).left>0||(i===0&&b1Faults(state).length)))
+          panelMsg='CODE VIEW is on - the rain hides the phone and fault tags, so tapping the screen only picks it. Use ANSWER / NEXT below (or this panel) to answer and repair.';
+        save();renderPanel();} /* tap screen = pick only */
       return;}
   });
   document.body.appendChild(rootEl);
@@ -1871,11 +1892,17 @@ function b1OffBadges(q){var b=ensureB1(state),out=[];
     label:'\u26a0 L'+ft.floor+' '+(ft.kind==='server'?'SERVER DOWN':'DOOR JAMMED')};});}
 function b1FaultSpots(q){var b=ensureB1(state),LV=B1_LEVELS[b.floor-1],out=[];
   var gy=q[1]+q[3]*B1_GROUND,rh=q[3]*B1_RUNNER_H;
+  /* v394: camera transform (same math as drawScreen1). A fault whose
+     real spot is off-camera clamps to the view edge so its tag stays
+     visible + tappable instead of pointing into the void. */
+  var cam=b1CamX(b,LV);
+  function sx(wx){var px=q[0]+(wx-cam)/B1_VW*q[2];
+    return Math.max(q[0]+18,Math.min(q[0]+q[2]-18,px));}
   b.servers.forEach(function(sv,i){if(sv.down&&(i+2)===b.floor)
     out.push({kind:'server',idx:i,
-      x:q[0]+q[2]*(LV.serverX/LV.world),y:gy-rh*1.25,r:Math.max(16,q[3]*0.085)});});
+      x:sx(LV.serverX),y:gy-rh*1.25,r:Math.max(16,q[3]*0.085)});});
   if(b.doors[b.floor-1])out.push({kind:'door',idx:b.floor-1,
-    x:q[0]+q[2]*b1ElevFrac(b.floor),y:gy-rh*1.05,r:Math.max(16,q[3]*0.085)});
+    x:sx(b.floor===4?150:LV.elevatorX),y:gy-rh*1.05,r:Math.max(16,q[3]*0.085)});
   return out.concat(b1OffBadges(q));}
 /* v392 D.L.: Screen 1 draws ONE Board 1 floor at a time — the
    Runner's current floor, using the real level design (theme,
@@ -1887,98 +1914,203 @@ function drawScreen1(q,t,zoomed){
   var x=q[0],y=q[1],w=q[2],h=q[3],b=ensureB1(state);
   var LV=B1_LEVELS[b.floor-1],TH=LV.theme;
   var gy=y+h*B1_GROUND,rh=h*B1_RUNNER_H;
+  /* v394: CAMERA SECTION at real Board 1 proportions. The real game
+     canvas is 960x420 world units; the monitor shows a 960-unit
+     slice of the floor, camera centred on the Runner and clamped
+     at the level ends. Vertical scale: h px = 420 world units
+     (FLOOR 356, GROUND 374, cast 114). Layout, prop kinds and
+     positions come from levels/level1-4.js, drawn the way
+     js/game.js draws them (booth, glass, doors, distinct props). */
+  var u=h*(1/420),flY=y+356*u,cam=b1CamX(b,LV);
+  function SX(wx){return x+(wx-cam)/B1_VW*w;}
+  function SW(ww){return ww/B1_VW*w;}
+  function SH(hh){return hh*u;}
+  function hash(n){var v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);}
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   var cv=state.codeVision;
   if(cv)drawCodeVision(q,t,0);
   else{
     var grd=ctx.createLinearGradient(0,y,0,gy);
-    grd.addColorStop(0,TH.wall2);grd.addColorStop(1,TH.wall);
+    grd.addColorStop(0,TH.wall);grd.addColorStop(.72,TH.wall2);grd.addColorStop(1,TH.wall);
     ctx.fillStyle=grd;ctx.fillRect(x,y,w,gy-y);
-    ctx.fillStyle=TH.floor;ctx.fillRect(x,gy,w,y+h-gy);
+    ctx.fillStyle=TH.floor;ctx.fillRect(x,flY,w,y+h-flY);
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x,flY-SH(10),w,SH(10));
     ctx.fillStyle=TH.light||'rgba(255,255,255,.10)';
     ctx.fillRect(x,gy,w,2);
-    /* windows by floor theme, like the real board */
-    ctx.fillStyle=TH.accent;ctx.globalAlpha=0.20;
-    if(LV.theme.win==='city'){for(var wx=0;wx<14;wx++)for(var wy=0;wy<3;wy++)
-      if((wx*7+wy*13+b.floor)%3)ctx.fillRect(x+w*(0.06+wx*0.066),y+h*(0.10+wy*0.13),w*0.034,h*0.075);}
-    else if(LV.theme.win==='slit'){for(var sx2=0;sx2<5;sx2++)
-      ctx.fillRect(x+w*(0.08+sx2*0.19),y+h*0.20,w*0.11,h*0.035);}
-    else if(LV.theme.win==='racks'){ctx.globalAlpha=0.35;ctx.fillStyle='#000';
-      for(var kx=0;kx<8;kx++)ctx.fillRect(x+w*(0.05+kx*0.12),y+h*0.16,w*0.075,gy-y-h*0.18);}
-    else{for(var ax2=0;ax2<5;ax2++){ctx.fillRect(x+w*(0.07+ax2*0.19),y+h*0.09,w*0.10,gy-y-h*0.14);}}
-    ctx.globalAlpha=1;
-    /* room labels, like the real board's room signs */
-    ctx.font='bold '+Math.max(8,Math.round(h*0.042))+'px monospace';
-    ctx.fillStyle='rgba(214,255,224,.80)';
-    LV.rooms.forEach(function(rm){ctx.fillText(rm[1],x+w*(rm[0]/LV.world)+3,gy-rh*1.62);});
-    /* search spots as themed props on the ground line */
-    LV.spots.forEach(function(sp2){
-      var px=x+w*(sp2[0]/LV.world),kind=sp2[1];
-      var ph2=rh*(kind==='server'?0.95:kind==='locker'||kind==='cabinet'||kind==='shelf'?0.82:0.5);
-      var pw=Math.max(6,rh*0.62);
-      ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(px-pw/2,gy-ph2,pw,ph2);
-      ctx.strokeStyle=TH.accent;ctx.globalAlpha=0.55;ctx.lineWidth=1;
-      ctx.strokeRect(px-pw/2,gy-ph2,pw,ph2);ctx.globalAlpha=1;
-      if(kind==='server'){ctx.fillStyle=TH.accent;
-        for(var ld=0;ld<3;ld++)if((ld+Math.floor(t*2))%2)
-          ctx.fillRect(px-pw/2+2,gy-ph2+3+ld*4,2,2);}
-      if(kind==='plant'){ctx.strokeStyle='#46ff7a';ctx.beginPath();
-        ctx.moveTo(px,gy-ph2*0.4);ctx.lineTo(px-3,gy-ph2);ctx.moveTo(px,gy-ph2*0.4);
-        ctx.lineTo(px+3,gy-ph2);ctx.stroke();}
-      if(b.floor!==2&&sp2[0]===LV.objX){ /* objective spot glow */
+    /* windows / backdrop by floor theme, at the real layout rhythm */
+    if(LV.theme.win==='city'||LV.theme.win==='atrium'){
+      var atr=LV.theme.win==='atrium',wstep=atr?460:380,ww2=atr?300:220,
+          wtop=atr?24:40,wbot=356-(atr?120:168);
+      for(var wx=80;wx<LV.world;wx+=wstep){
+        var px=SX(wx),pw=SW(ww2),pt=y+wtop*u,ph2=(wbot-wtop)*u;
+        if(px+pw<x-8||px>x+w+8)continue;
+        ctx.fillStyle='#06120c';ctx.fillRect(px,pt,pw,ph2);
+        for(var bk=0;bk<5;bk++){ /* code skyline inside the pane */
+          var bw2=pw/5,bh2=ph2*(0.30+0.55*hash(wx*0.37+bk*3.1));
+          ctx.fillStyle=bk%2?'#0d2e1c':'#0a2214';
+          ctx.fillRect(px+bk*bw2,pt+ph2-bh2,bw2-1,bh2);
+          ctx.fillStyle='rgba(70,255,122,.5)';
+          for(var wy2=0;wy2<4;wy2++)for(var wx2=0;wx2<2;wx2++)
+            if(hash(wx+bk*17+wy2*7+wx2*3)>0.55)
+              ctx.fillRect(px+bk*bw2+3+wx2*bw2*0.45,pt+ph2-bh2+4+wy2*bh2*0.2,2,2);}
+        ctx.fillStyle='rgba(8,26,18,.42)';ctx.fillRect(px,pt,pw,ph2);
+        ctx.strokeStyle=atr?'#ffb340':TH.accent;ctx.globalAlpha=.55;
+        ctx.lineWidth=Math.max(1,SW(2));ctx.strokeRect(px,pt,pw,ph2);
+        ctx.beginPath();ctx.moveTo(px+pw/2,pt);ctx.lineTo(px+pw/2,pt+ph2);
+        ctx.moveTo(px,pt+ph2*.45);ctx.lineTo(px+pw,pt+ph2*.45);ctx.stroke();
+        ctx.globalAlpha=1;ctx.fillStyle='#1b2a1f';
+        ctx.fillRect(px-SW(6),pt+ph2,pw+SW(12),Math.max(2,SH(6)));}
+      if(atr){for(var colx=40;colx<LV.world;colx+=460){ /* marble columns */
+        var csx=SX(colx),cw2=SW(34);if(csx+cw2<x||csx>x+w)continue;
+        ctx.fillStyle='#2a2f28';ctx.fillRect(csx,y,cw2,flY-y);
+        ctx.fillStyle='rgba(255,179,64,.35)';
+        ctx.fillRect(csx,y,Math.max(1,SW(3)),flY-y);
+        ctx.fillRect(csx+cw2-Math.max(1,SW(3)),y,Math.max(1,SW(3)),flY-y);}}
+    }else if(LV.theme.win==='slit'){ /* SECURITY: slit windows */
+      for(var mx3=120;mx3<LV.world;mx3+=520){
+        var msx=SX(mx3),mw3=SW(340);if(msx+mw3<x||msx>x+w)continue;
+        ctx.fillStyle='#0a0e14';ctx.fillRect(msx,y+34*u,mw3,SH(26));
+        ctx.strokeStyle=TH.accent;ctx.globalAlpha=.4;
+        ctx.strokeRect(msx,y+34*u,mw3,SH(26));ctx.globalAlpha=1;}
+    }else if(LV.theme.win==='racks'){ /* SERVERS: backdrop rack rows */
+      for(var kx2=60;kx2<LV.world;kx2+=300){
+        var kpx=SX(kx2),kw2=SW(120);if(kpx+kw2<x||kpx>x+w)continue;
+        ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(kpx,y+90*u,kw2,flY-(y+90*u));
+        ctx.fillStyle='rgba(55,224,255,.35)';
+        for(var kd=0;kd<6;kd++)if(hash(kx2+kd*5)>0.4)
+          ctx.fillRect(kpx+4,(y+90*u)+kd*SH(22)+4,2,2);}}
+    /* room labels on clear wall, like the real board (FLOOR-196 band) */
+    ctx.font='bold '+Math.max(8,Math.round(SH(11)))+'px monospace';
+    LV.rooms.forEach(function(rm){var lx=SX(rm[0]);
+      if(lx<x-70||lx>x+w)return;
+      var lw=ctx.measureText(rm[1]).width+10;
+      ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(lx-5,y+160*u,lw,Math.max(10,SH(16)));
+      ctx.fillStyle=TH.accent;ctx.fillRect(lx-5,y+160*u,2,Math.max(10,SH(16)));
+      ctx.fillStyle='rgba(214,255,224,.9)';ctx.fillText(rm[1],lx,y+160*u+Math.max(9,SH(12)));});
+    /* escape phone booth at the real escapeX (start of the floor) */
+    function booth(bwx,label,col){
+      var bx=SX(bwx),bw3=SW(76),bh3=SH(142);
+      if(bx+bw3<x||bx-bw3>x+w)return;
+      ctx.fillStyle='#10160f';ctx.fillRect(bx-bw3/2,gy-bh3,bw3,bh3);
+      ctx.fillStyle='rgba(120,220,170,.22)';ctx.fillRect(bx-bw3/2+3,gy-bh3+3,bw3-6,bh3-6);
+      ctx.fillStyle='rgba(255,179,64,.14)';ctx.fillRect(bx-bw3/2+3,gy-bh3+3,bw3-6,bh3*0.4);
+      ctx.strokeStyle=col;ctx.lineWidth=Math.max(1,SW(2));
+      ctx.strokeRect(bx-bw3/2,gy-bh3,bw3,bh3);
+      ctx.fillStyle=col;ctx.font='bold '+Math.max(10,Math.round(SH(26)))+'px monospace';
+      ctx.textAlign='center';ctx.fillText('\u260e',bx,gy-bh3*0.42);
+      ctx.font='bold '+Math.max(7,Math.round(SH(9)))+'px monospace';
+      var blw=ctx.measureText(label).width+8;
+      ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(bx-blw/2,gy-bh3-SH(17),blw,Math.max(10,SH(13)));
+      ctx.fillStyle=col;ctx.fillText(label,bx,gy-bh3-SH(7));ctx.textAlign='left';}
+    booth(LV.escapeX,'ESCAPE','#ffb340');
+    if(b.floor===4)booth(LV.phoneX,'PHONE',TH.accent);
+    /* elevator at its real x (floors 1-3), doors like the real lift */
+    if(b.floor<4){var ex=SX(LV.elevatorX),ew=SW(84),eh=SH(206);
+      if(ex+ew>x&&ex-ew<x+w){
+        ctx.fillStyle='#1b211c';ctx.fillRect(ex-ew/2,gy-eh,ew,eh);
+        ctx.strokeStyle=b.doors[b.floor-1]?'#ff5f6d':'#46544a';
+        ctx.lineWidth=Math.max(1,SW(2));ctx.strokeRect(ex-ew/2,gy-eh,ew,eh);
+        ctx.beginPath();ctx.moveTo(ex,gy-eh);ctx.lineTo(ex,gy);ctx.stroke();
+        ctx.fillStyle=b.doors[b.floor-1]?'#ff5f6d':'#7a5a16';
+        ctx.fillRect(ex-SW(3),gy-eh-SH(12),SW(6),SH(6));
+        ctx.fillStyle='rgba(214,255,224,.8)';
+        ctx.font='bold '+Math.max(7,Math.round(SH(10)))+'px monospace';
+        ctx.textAlign='center';ctx.fillText('LIFT',ex,gy-eh-SH(16));ctx.textAlign='left';}}
+    /* hide doors at the real hide spots: a door, not a box */
+    (LV.hides||[]).forEach(function(hx){
+      var dx=SX(hx),dw=SW(54),dh=SH(162);
+      if(dx+dw<x||dx-dw>x+w)return;
+      ctx.fillStyle='#141a15';ctx.fillRect(dx-dw/2,gy-dh,dw,dh);
+      ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=1;
+      ctx.strokeRect(dx-dw/2+SW(5),gy-dh+SH(6),dw-SW(10),dh-SH(6));
+      if(b.floor===4){ctx.fillStyle='rgba(255,179,64,.35)';
+        ctx.fillRect(dx-dw/2,gy-dh,dw,Math.max(1,SH(4)));}
+      ctx.fillStyle='#9db8a3';ctx.beginPath();
+      ctx.arc(dx+dw/2-SW(10),gy-dh*0.45,Math.max(1.5,SW(3.5)),0,7);ctx.fill();});
+    /* search spots: DISTINCT props, shaped like the real drawProp */
+    function prop(px,kind){
+      if(px<x-50||px>x+w+50)return;
+      function R(rx2,ry2,rw2,rh2,fill){ctx.fillStyle=fill;ctx.fillRect(px+SW(rx2),gy-SH(ry2),SW(rw2),SH(rh2));}
+      if(kind==='desk'){R(-44,54,88,8,'#55483a');R(-41,46,30,46,'#2a2018');R(12,46,28,46,'#2a2018');
+        R(-20,86,40,27,'#0a0f0c');ctx.strokeStyle='#2f5a38';ctx.lineWidth=1;
+        ctx.strokeRect(px-SW(20),gy-SH(86),SW(40),SH(27));
+        ctx.fillStyle='#46ff7a';ctx.fillRect(px-SW(14),gy-SH(79),SW(22),2);
+        ctx.fillRect(px-SW(14),gy-SH(73),SW(15),2);ctx.fillRect(px-SW(14),gy-SH(67),SW(19),2);}
+      else if(kind==='copier'){R(-30,58,60,58,'#525e54');R(-24,78,50,10,'#232a25');
+        R(-16,84,30,7,'#eef4e8');R(-20,50,40,11,'#141a15');R(-22,30,44,22,'#313a33');
+        ctx.fillStyle='#46ff7a';ctx.fillRect(px+SW(12),gy-SH(63),SW(8),2);}
+      else if(kind==='cabinet'){R(-20,84,40,84,'#4a524a');ctx.strokeStyle='#20261f';
+        for(var dr2=0;dr2<4;dr2++){ctx.strokeRect(px-SW(16),gy-SH(80-dr2*20),SW(32),SH(16));
+          ctx.fillStyle='#20261f';ctx.fillRect(px-SW(4),gy-SH(72-dr2*20),SW(8),Math.max(1,SH(3)));}}
+      else if(kind==='safe'){R(-22,62,44,62,'#23282a');ctx.strokeStyle='#4a555a';
+        ctx.strokeRect(px-SW(18),gy-SH(58),SW(36),SH(54));
+        ctx.beginPath();ctx.arc(px,gy-SH(34),Math.max(3,SW(9)),0,7);ctx.stroke();
+        ctx.fillStyle='#ffb340';ctx.fillRect(px-SW(2),gy-SH(56),SW(4),SH(4));}
+      else if(kind==='plant'){R(-13,22,26,22,'#6b4a2f');ctx.strokeStyle='#2e8b47';
+        ctx.lineWidth=Math.max(1,SW(3));
+        for(var lj=-2;lj<=2;lj++){ctx.beginPath();ctx.moveTo(px,gy-SH(22));
+          ctx.quadraticCurveTo(px+SW(lj*7),gy-SH(44),px+SW(lj*11),gy-SH(56-Math.abs(lj)*2));ctx.stroke();}
+        ctx.lineWidth=1;}
+      else if(kind==='server'){R(-24,96,48,96,'#141a16');ctx.strokeStyle='#2f5a38';
+        ctx.strokeRect(px-SW(24),gy-SH(96),SW(48),SH(96));
+        for(var rr=0;rr<6;rr++){ctx.fillStyle=(Math.floor(t*2)+rr)%3?'#1d7a38':'#46ff7a';
+          ctx.fillRect(px-SW(18),gy-SH(88-rr*15),Math.max(2,SW(5)),Math.max(2,SH(5)));
+          ctx.fillStyle='#223528';ctx.fillRect(px-SW(9),gy-SH(88-rr*15),SW(26),Math.max(1,SH(3)));}}
+      else if(kind==='locker'){R(-24,88,48,88,'#3d4a42');ctx.strokeStyle='#1c231e';
+        ctx.strokeRect(px-SW(20),gy-SH(84),SW(18),SH(80));
+        ctx.strokeRect(px+SW(2),gy-SH(84),SW(18),SH(80));
+        ctx.fillStyle='#141a16';ctx.fillRect(px-SW(16),gy-SH(76),SW(10),Math.max(1,SH(3)));
+        ctx.fillRect(px+SW(6),gy-SH(76),SW(10),Math.max(1,SH(3)));}
+      else{R(-30,30,60,5,'#39413a');R(-30,54,60,5,'#39413a');R(-30,78,60,5,'#39413a');
+        R(-26,52,16,20,'#5a4632');R(-4,76,18,20,'#31435a');R(12,52,14,20,'#59323a');}
+      if(b.floor!==2&&px===SX(LV.objX)){ /* objective spot glow */
         ctx.strokeStyle='#ffd778';ctx.lineWidth=1.6;
-        ctx.beginPath();ctx.arc(px,gy-ph2-6,Math.max(4,rh*0.13),0,7);ctx.stroke();
+        ctx.beginPath();ctx.arc(px,gy-SH(104),Math.max(4,rh*0.13),0,7);ctx.stroke();
         ctx.fillStyle='#ffd778';ctx.font='bold '+Math.max(8,Math.round(h*0.04))+'px monospace';
-        ctx.textAlign='center';ctx.fillText('\u25ce',px,gy-ph2-2);ctx.textAlign='left';}
-    });
-    /* terminals */
+        ctx.textAlign='center';ctx.fillText('\u25ce',px,gy-SH(100));ctx.textAlign='left';}}
+    LV.spots.forEach(function(sp2){prop(SX(sp2[0]),sp2[1]);});
+    /* terminals: post + screen with code lines, like the real board */
     LV.terminals.forEach(function(tx2,ti){
-      var px2=x+w*(tx2/LV.world),tw2=Math.max(5,rh*0.4),th2=rh*0.52;
+      var px2=SX(tx2);if(px2<x-40||px2>x+w+40)return;
       var done=b.floor===2&&ti<(b.termIdx||0);
-      ctx.fillStyle=done?'rgba(20,60,35,.9)':'rgba(4,30,44,.9)';
-      ctx.fillRect(px2-tw2/2,gy-th2,tw2,th2);
+      ctx.fillStyle='#2c352e';ctx.fillRect(px2-SW(3),gy-SH(42),SW(6),SH(42));
+      ctx.fillStyle='#0d1710';ctx.fillRect(px2-SW(17),gy-SH(78),SW(34),SH(36));
       ctx.strokeStyle=done?'#46ff7a':TH.accent;ctx.lineWidth=1;
-      ctx.strokeRect(px2-tw2/2,gy-th2,tw2,th2);
-      if(done){ctx.fillStyle='#46ff7a';ctx.font='bold '+Math.max(8,Math.round(h*0.045))+'px monospace';
-        ctx.textAlign='center';ctx.fillText('\u2713',px2,gy-th2+10);ctx.textAlign='left';}
-    });
-    /* elevator at its real x (L4: the LIFT you arrive in, at left) */
-    var ex=x+w*b1ElevFrac(b.floor),ew=Math.max(12,w*0.05),eh=rh*1.9;
-    ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(ex-ew/2,gy-eh,ew,eh);
-    ctx.strokeStyle=b.doors[b.floor-1]?'#ff5f6d':TH.accent;ctx.lineWidth=1.4;
-    ctx.strokeRect(ex-ew/2,gy-eh,ew,eh);
-    ctx.beginPath();ctx.moveTo(ex,gy-eh);ctx.lineTo(ex,gy);ctx.stroke();
-    /* Lobby phone at its real x */
-    if(b.floor===4){var pxp=x+w*(LV.phoneX/LV.world);
-      ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(pxp-6,gy-rh*0.95,12,rh*0.95);
-      ctx.strokeStyle=TH.accent;ctx.strokeRect(pxp-6,gy-rh*0.95,12,rh*0.95);
-      ctx.fillStyle='#fff';ctx.font='bold '+Math.max(9,Math.round(h*0.055))+'px monospace';
-      ctx.textAlign='center';ctx.fillText('\u260e',pxp,gy-rh*0.55);ctx.textAlign='left';}
+      ctx.strokeRect(px2-SW(17),gy-SH(78),SW(34),SH(36));
+      if(done){ctx.fillStyle='#46ff7a';ctx.font='bold '+Math.max(8,Math.round(SH(10)))+'px monospace';
+        ctx.textAlign='center';ctx.fillText('\u2713',px2,gy-SH(54));ctx.textAlign='left';}
+      else{ctx.fillStyle=TH.accent;
+        ctx.fillRect(px2-SW(12),gy-SH(72),SW(24),2);ctx.fillRect(px2-SW(12),gy-SH(65),SW(16),2);
+        ctx.fillRect(px2-SW(12),gy-SH(58),SW(20),2);
+        ctx.fillStyle='rgba(157,184,163,.85)';
+        ctx.font='bold '+Math.max(7,Math.round(SH(10)))+'px monospace';
+        ctx.textAlign='center';ctx.fillText('\u26a1',px2,gy-SH(84));ctx.textAlign='left';}});
   }
   /* server status tag on this floor's server spot (L2/L3) */
   var svIdx=b.floor-2;
   if(svIdx>=0&&svIdx<=1){var sv=b.servers[svIdx];
-    var stx=x+w*(LV.serverX/LV.world);
+    var stx=Math.max(x+30,Math.min(x+w-30,x+(LV.serverX-cam)/B1_VW*w));
     ctx.font='bold '+Math.max(8,Math.round(h*0.042))+'px monospace';ctx.textAlign='center';
     ctx.fillStyle=sv.down?'#ff5f6d':'#46ff7a';
     ctx.fillText(sv.down?'SERVER DOWN':'SERVER OK',stx,gy-rh*1.28);ctx.textAlign='left';}
-  if(b.doors[b.floor-1]){var ex2=x+w*b1ElevFrac(b.floor);
+  if(b.doors[b.floor-1]){var ex2=Math.max(x+30,Math.min(x+w-30,
+    x+(((b.floor===4?150:LV.elevatorX))-cam)/B1_VW*w));
     ctx.font='bold '+Math.max(8,Math.round(h*0.042))+'px monospace';ctx.textAlign='center';
     ctx.fillStyle='#ff5f6d';ctx.fillText('DOOR JAMMED',ex2,gy-rh*2.02);ctx.textAlign='left';}
   /* NPCs wandering this floor */
-  [0.40,0.60].forEach(function(base,k){var nx=x+w*(base+Math.sin(t*0.4+b.floor*2+k*2.4)*0.05);
+  [0.40,0.60].forEach(function(base,k){var nx=x+((base*LV.world+Math.sin(t*0.4+b.floor*2+k*2.4)*150)-cam)/B1_VW*w;
     shadow(nx,gy,rh*0.28);
     if(cv)drawSilhouette(nx,gy,rh*0.95,'npc',Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);
     else if(!drawArt((k?'npcF':'npcM')+(Math.floor(t*3+b.floor+k)%4),nx,gy,rh*0.95,Math.cos(t*0.4+b.floor)<0,0.9))
       drawSilhouette(nx,gy,rh*0.95,'npc',Math.cos(t*0.4+b.floor)<0,t*5+b.floor+k,0.9);});
   /* Agent on the Runner's floor */
-  var ax=x+w*b.agentX;shadow(ax,gy,rh*0.30);
+  var ax=x+(b.agentX*LV.world-cam)/B1_VW*w;shadow(ax,gy,rh*0.30);
   if(cv)drawSilhouette(ax,gy,rh*1.03,'agent',b.agentX>b.x,t*6,1);
   else{var asp=g.XtrixAgentSprites&&sprite(g.XtrixAgentSprites.chase);
     if(!drawSprite(asp,ax,gy,rh*1.03,b.agentX>b.x,1,244))
       drawSilhouette(ax,gy,rh*1.03,'agent',b.agentX>b.x,t*6,1);}
   /* the automated Runner (in the elevator while riding) */
-  var rx=b.phase==='ride'?x+w*b1ElevFrac(b.floor):x+w*b.x;
+  var rx=x+(((b.phase==='ride'?(LV.elevatorX||b.x*LV.world):b.x*LV.world))-cam)/B1_VW*w;
   shadow(rx,gy,rh*0.30);
   var pose=b.hiding?'crouch':b.phase==='work'?'hack':b.blocked?'idle':'walk';
   if(cv)drawSilhouette(rx,gy,rh,'runner',false,t*6,1);
@@ -2203,7 +2335,7 @@ function frame(ts){
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
   syncActions();syncBar();
   if(state.zoom&&state.focus===0){
-    drawScreen1([0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H],t,true); /* v392: fitted to the visible window (panel excluded) so the whole level — elevator included — is on screen */
+    drawScreen1([0,54,r.width-(panelOpen?panelW():0),r.height-54-B7_BAR_H],t,true); /* v394: zoom window (panel excluded); camera section at real proportions, follows the Runner */
     screenLabel(state.focus,[0,0,r.width,r.height],true);
     chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
     drawDangerGoal(state.focus,10,64,Math.min(380,r.width-20)); /* v390 P2-8 */
