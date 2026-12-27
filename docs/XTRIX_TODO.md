@@ -5,6 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v418 phone verdict: Board 7 plays D.L.'s "Trinity
+  Dreams" track on entry, main music returns on close;
+  mute + hidden-tab pause still work; loudness is D.L.'s
+  call (work done, removed from unfinished)
+
 - [x] Board 7 LOST count + virus attack (D.L. Dec 27, notes
   to Luna): BUILT v417 (Luna) — LOST on missed ring or caught
   at max danger; impact = D.L. pick (a): +1% System strength

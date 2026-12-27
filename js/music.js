@@ -3,6 +3,10 @@
    Boards 4 + 5 track (credit: jsmaff):
    assets/xtrix-board34.mp3.b64.part1-4 (split text, so it
    pushes via snapshot; joined + decoded to a blob URL).
+   Board 7 track (D.L. supplied "Trinity Dreams", v418):
+   assets/xtrix-board7.mp3.b64.part1-3, same split/joined
+   scheme; lazy-loads on Board 7 entry (body.b7-open),
+   never precached, so non-Board-7 players never fetch it.
    Main track decodes at load (as before v202) so the first
    tap can play inside the gesture (iOS blocks async play);
    Board 4+5 track lazy-loads on board entry. Decode once,
@@ -22,7 +26,10 @@
     board34:['assets/xtrix-board34.mp3.b64.part1',
              'assets/xtrix-board34.mp3.b64.part2',
              'assets/xtrix-board34.mp3.b64.part3',
-             'assets/xtrix-board34.mp3.b64.part4']
+             'assets/xtrix-board34.mp3.b64.part4'],
+    board7:['assets/xtrix-board7.mp3.b64.part1',
+            'assets/xtrix-board7.mp3.b64.part2',
+            'assets/xtrix-board7.mp3.b64.part3']
   };
   var muted=false,wasPlaying=false,gestured=false;
   /* v229 tone: tracks were loudness-mismatched at one volume
@@ -31,7 +38,10 @@
      Main asset re-mastered darker/louder; per-track profile
      matches levels. Stealth main plays slow/dark (rate .94,
      pitch follows), Trace>=75 lifts rate/volume (chase). */
-  var PROFILE={main:{volume:0.65,rate:0.94},board34:{volume:0.34,rate:1}};
+  var PROFILE={main:{volume:0.65,rate:0.94},board34:{volume:0.34,rate:1},
+    /* v418: Trinity Dreams measured -14.7 LUFS (hot), so a
+       lower profile volume matches the other tracks. */
+    board7:{volume:0.30,rate:1}};
   var ducked=false;
   function baseVolume(){return PROFILE[current||'main'].volume;}
   function traceHigh(){var el=document.getElementById('tracePct');
@@ -54,7 +64,14 @@
        main track, same as menu/Boards 1-2. */
     return !!document.querySelector('.df-board4,.df-roof');
   }
-  function wantedTrack(){return nextTrackActive()?'board34':'main';}
+  function wantedTrack(){
+    /* v418: Board 7 (Operator Console, body.b7-open) gets
+       its own track; closing it returns to main/board34.
+       The class MutationObserver below already watches
+       class changes, so entry/exit switch with no poll lag. */
+    if(document.body&&document.body.classList.contains('b7-open'))return 'board7';
+    return nextTrackActive()?'board34':'main';
+  }
 
   function load(name){
     if(urls[name])return Promise.resolve(urls[name]);
@@ -172,8 +189,12 @@
   load(current).then(function(){ensureSrc(current);render();});
   /* v205: decode the Boards 4/5 track up front too, so
      entering Board 5 switches src synchronously instead of
-     fetch-then-play outside the gesture. */
-  load(current==='board34'?'main':'board34');
+     fetch-then-play outside the gesture. v418: Board 7's
+     track is NOT preloaded for everyone (TEST-only board,
+     2.4MB of b64); it lazy-loads on entry and the poll/tap
+     retry in checkBoard recovers play if iOS rejects the
+     first async play(). */
+  if(current!=='board7')load(current==='board34'?'main':'board34');
   render();
 
   window.XtrixMusic={
