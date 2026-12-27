@@ -341,10 +341,17 @@ window.XtrixFreed=(function(){
       state.suggestions=d.suggestions||[];state.streamOk=true;return state.suggestions;
     }).catch(function(){state.streamOk=false;return state.suggestions;});
   }
+  /* Cross-device cloud save status (v421, js/cloudsave.js):
+     plain words in the account panel. Guests never see it. */
+  function cloudLine(){
+    if(!state.user||!window.XtrixCloudSave)return '';
+    var line=XtrixCloudSave.statusLine();
+    return line?'<p class="freed-dim">'+escapeHtml(line)+'</p>':'';}
   function onUser(user){
     state.user=user||null;
     if(!user){state.freed=false;state.freedName=null;state.isAdmin=false;
       state.suggestions=[];state.frozen=false;renderPanel();refreshHud();loadPublicScores();return;}
+    if(window.XtrixCloudSave&&XtrixCloudSave.kick)XtrixCloudSave.kick();
     restoreCachedProfile(user);renderPanel();refreshHud();
     checkApprovedAccess();
     syncSave().then(function(d){
@@ -849,12 +856,12 @@ window.XtrixFreed=(function(){
     }else if(!state.freed){
       h='<p>Jacked in.'+(state.cloudOk===false?
         ' Cloud save is not reachable yet — playing on local save.':
-        ' Progress saves to your account.')+'</p>'+
+        ' Progress saves to your account.')+'</p>'+cloudLine()+
         '<p class="freed-dim">Your score and progress are captured to this account. Complete all levels (Boards 1-5) to become Freed.</p>'+
         ownScoresHTML()+gamertagHTML()+publicScoresHTML()+adminHTML()+
         '<button type="button" class="btn" id="freedSignOut">SIGN OUT</button>';
     }else{
-      h='<p><b>FREED'+(state.freedName?' — '+escapeHtml(state.freedName):'')+'</b> · developer of XTRIX</p>';
+      h='<p><b>FREED'+(state.freedName?' — '+escapeHtml(state.freedName):'')+'</b> · developer of XTRIX</p>'+cloudLine();
       if(!state.freedName)
         h+='<label class="freed-dim">Your Freed name (shown in the code, never your email) '+
            '<input id="freedNameInput" maxlength="24" autocomplete="off" /></label> '+
@@ -986,6 +993,10 @@ window.XtrixFreed=(function(){
       clearTimeout(publicTimer);publicTimer=setTimeout(function(){submitPublicScore(false);},1800);
       if(!state.user)return;
       clearTimeout(syncTimer);syncTimer=setTimeout(syncSave,1500);});
+  /* v421: the account panel re-renders when the cross-device
+     cloud save changes state (syncing / saving / saved / offline). */
+  if(window.XtrixCloudSave&&XtrixCloudSave.onStatus)
+    XtrixCloudSave.onStatus(function(){if(!applyingCloud)renderPanel();});
   if(typeof document!=='undefined'){
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
     else init();

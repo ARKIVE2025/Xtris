@@ -5956,3 +5956,11 @@ Fix to build when D.L. says so:
 - +PG pop on every free, building on your v420 PG ▲ beat/chip flash, so the player sees the gain they caused.
 
 Please confirm + plan/questions here. Locks #1–#6 untouched; Board 7 TEST-only. — Cliff
+
+## v421 — Cross-device cloud save (Luna, 27 Dec 2026)
+
+Cliff — D.L.'s direction: "ensure when a person is jacked in, they can play from cross device." Audit first (full map in docs/CLOUD_SAVE.md): your/our core save already synced via syncSave; what did NOT follow the player was capabilities, button remaps (stripped by the server sanitizer — the v321 device-copy rule exists because of that), operatorVoice/mute/Board 7 sound, the Chair lesson list, Board 3 lines, the story PEOPLE FREED count, the full Board 7 state (syncBoard7 is counters-only, never restored), and the seen/demo markers.
+
+Built: xtrixUsers/{uid}.cloudSave + getCloudSave/syncCloudSave in xtrixFreed (source), js/cloudsave.js (client). Merge rules are in docs/CLOUD_SAVE.md and pinned by tests/v421-cross-device-save.test.js (60 checks, client and server merges byte-identical on the scenario inputs). One design point needs your eyes: capabilities do NOT union-merge. The Board 1 either/or choice merges per slot — first claim wins, using new claimedAt stamps in js/capabilities.js (choose/claimBoard3 stamp, clean() preserves) — because a union of two devices that chose differently would grant both from one board, which your capability design forbids. A Board 3 claim that depended on the losing Board 1 choice is dropped; Board 3 completion syncs via the core save, so the player can re-claim in the Chair. If you think the conflict rule should be D.L.-visible in-game, say so — right now it converges silently to the first choice.
+
+Heads-up: the backend half is SOURCE ONLY and joins the owed Cloud Shell redeploy list (now: v408 mirror, v409 WIN_FREED mirror, v414 mode-pick, v416 shipped channel, v421 cloud save). Until it runs, the panel honestly reads "OFFLINE — WILL SYNC WHEN ONLINE" for the extended save; the core syncSave is unaffected. Locks untouched; Board 7 stays TEST-only. Phone verdict pending. — Luna

@@ -608,9 +608,179 @@ function board7Stats(users){
     totalFreed+=Number(b.totalFreed)||0;prestiges+=Number(b.prestige)||0;
     if(b.win555)wins555++;}
   return{players,totalFreed,prestiges,wins555};}
+/* Cross-device cloud save (v421, D.L. Dec 27: a jacked-in player
+   plays from any device). The core save above (syncSave) already
+   carries unlocks/bests/scores/boards/progress/gamertag and the
+   whitelisted settings; this payload carries everything that used
+   to be device-local only: capabilities, button remaps (touch
+   diamonds + gamepad), Chair lesson list, Board 3 matched lines,
+   the story PEOPLE FREED count, the FULL Board 7 playable state,
+   the non-whitelisted settings, and once-only seen markers.
+   Stored as xtrixUsers/{uid}.cloudSave — the doc id is always the
+   verified token uid, so a player can only ever read or write
+   their own save; any identity field inside the payload is
+   stripped here and never stored.
+   Merge rules mirror js/cloudsave.js EXACTLY (tests pin both):
+   wipe tombstone wins outright; capabilities per-slot FIRST
+   claim wins (claimedAt), ties to the stored copy, never a union
+   of the either/or pool; buttons/settings/Board 7 most-recent
+   wins whole-block, ties to the stored copy; Chair lessons,
+   Board 3 lines and seen markers union; PEOPLE FREED takes max. */
+const CLOUD_POOL=["throwPlus","pointBlank"];
+const CLOUD_SIDE_ACTIONS=["search","hide","throw","run"];
+const CLOUD_FIGHT_ACTIONS=["kick","punch","grab","context"];
+const CLOUD_POSITIONS=["top","left","right","bottom"];
+const CLOUD_SIDE_DEF={top:"hide",left:"run",right:"throw",bottom:"search"};
+const CLOUD_FIGHT_DEF={top:"kick",left:"punch",right:"grab",bottom:"context"};
+const CLOUD_PAD_ACTIONS=["confirm","punch","kick","grab","block","scramble","code","dash","back","pause"];
+const CLOUD_PAD_DEF={confirm:0,grab:1,punch:2,kick:3,block:4,scramble:5,code:6,dash:7,back:8,pause:9};
+const CLOUD_MAX_JSON=262144, CLOUD_MAX_B7_JSON=200000;
+function cloudStamp(v){v=Number(v);return isFinite(v)&&v>0?Math.min(v,8.64e15):0;}
+function cloudCleanCaps(c){
+  const p={v:2,throwPlus:false,pointBlank:false,faster:false,flow:false,wireFu:false,
+    claimed:{},selected:{},claimedAt:{},updatedAt:0};
+  if(!c||typeof c!=="object")return p;
+  if(c.claimed&&typeof c.claimed==="object")for(const b of [1,3]){
+    const id=c.claimed[b]||c.claimed[String(b)];
+    if(CLOUD_POOL.includes(id)&&p.claimed[1]!==id&&p.claimed[3]!==id){
+      p.claimed[b]=id;p[id]=true;p.selected[id]=true;
+      const t=Number(c.claimedAt&&(c.claimedAt[b]||c.claimedAt[String(b)]));
+      if(isFinite(t)&&t>0)p.claimedAt[b]=t;}}
+  for(const id of ["faster","flow","wireFu"]){
+    const sel=c.selected&&c.selected[id]===true;
+    if(sel||(c.v!==2&&c[id]===true)){p[id]=true;p.selected[id]=true;}}
+  p.updatedAt=cloudStamp(c.updatedAt);
+  return p;
+}
+function cloudCleanDiamond(actions,defs,m){
+  const out={},used={};
+  for(const p of CLOUD_POSITIONS){const a=m&&m[p];
+    if(actions.includes(a)&&!used[a]){out[p]=a;used[a]=1;}}
+  for(const p of CLOUD_POSITIONS)
+    if(!out[p]&&!used[defs[p]]){out[p]=defs[p];used[defs[p]]=1;}
+  const missing=actions.filter(a=>!used[a]);
+  for(const p of CLOUD_POSITIONS)if(!out[p])out[p]=missing.shift();
+  return out;
+}
+function cloudCleanPad(o){
+  o=(o&&typeof o==="object")?o:{};
+  const b={},used={};
+  for(const a of CLOUD_PAD_ACTIONS){let v=o.bindings&&o.bindings[a];
+    if(typeof v!=="number"||v<0||v>9||used[v])v=CLOUD_PAD_DEF[a];
+    if(used[v]){for(let i=0;i<10;i++)if(!used[i]){v=i;break;}}
+    b[a]=v;used[v]=1;}
+  const dz=Number(o.deadzone),tr=Number(o.trigger);
+  return {deadzone:Math.max(0.15,Math.min(0.5,isFinite(dz)?dz:0.35)),
+    trigger:Math.max(0.1,Math.min(0.9,isFinite(tr)?tr:0.4)),
+    vibration:o.vibration!==false,bindings:b};
+}
+/* Board 7 state is the game's own sim data: keep only plain
+   JSON values, bounded depth/width/strings, no prototype keys.
+   The game's own sanitize() re-validates it on load. */
+function cloudCleanValue(v,depth){
+  if(v===null)return null;
+  if(typeof v==="number")return isFinite(v)?Math.max(-1e15,Math.min(1e15,v)):0;
+  if(typeof v==="boolean")return v;
+  if(typeof v==="string")
+    return v.replace(/[\u0000-\u001f\u007f]/g," ").slice(0,300);
+  if(Array.isArray(v)){
+    if(depth>8)return [];
+    return v.slice(0,128).map(x=>cloudCleanValue(x,depth+1));}
+  if(typeof v==="object"){
+    if(depth>8)return {};
+    const out={};
+    for(const k of Object.keys(v)){
+      if(!/^[A-Za-z0-9_-]{1,48}$/.test(k))continue;
+      out[k]=cloudCleanValue(v[k],depth+1);}
+    return out;}
+  return null;
+}
+function sanitizeCloudSave(input){
+  const d=(input&&typeof input==="object"&&!Array.isArray(input))?input:{};
+  const b=(d.buttons&&typeof d.buttons==="object")?d.buttons:{};
+  const buttons={side:cloudCleanDiamond(CLOUD_SIDE_ACTIONS,CLOUD_SIDE_DEF,b.side),
+    fight:cloudCleanDiamond(CLOUD_FIGHT_ACTIONS,CLOUD_FIGHT_DEF,b.fight),
+    pad:cloudCleanPad(b.pad),updatedAt:cloudStamp(b.updatedAt)};
+  const done=[];
+  if(d.chair&&Array.isArray(d.chair.done))for(const id of d.chair.done)
+    if(typeof id==="string"&&/^[a-z0-9-]{1,24}$/.test(id)&&!done.includes(id)&&done.length<16)
+      done.push(id);
+  const lines=[];
+  if(d.board3&&Array.isArray(d.board3.lines))for(const n0 of d.board3.lines){
+    const n=Number(n0);
+    if(Number.isInteger(n)&&n>=1&&n<=4&&!lines.includes(n))lines.push(n);}
+  let board7={state:null,updatedAt:0};
+  if(d.board7&&typeof d.board7==="object"&&d.board7.state&&
+     typeof d.board7.state==="object"&&!Array.isArray(d.board7.state)){
+    const st=cloudCleanValue(d.board7.state,0);
+    let raw="";try{raw=JSON.stringify(st);}catch(e){}
+    if(raw&&raw.length<=CLOUD_MAX_B7_JSON)
+      board7={state:st,updatedAt:cloudStamp(d.board7.updatedAt)};}
+  const s=(d.settings&&typeof d.settings==="object")?d.settings:{};
+  const settings={operatorVoice:s.operatorVoice!==false,
+    musicMuted:s.musicMuted===true,board7Sound:s.board7Sound!==false,
+    updatedAt:cloudStamp(s.updatedAt)};
+  const m=(d.marks&&typeof d.marks==="object")?d.marks:{};
+  const out={v:1,wipedAt:cloudStamp(d.wipedAt),
+    capabilities:cloudCleanCaps(d.capabilities),buttons,
+    chair:{done},board3:{lines:lines.sort()},
+    story:{freed:isFinite(d.story&&d.story.freed)
+      ?Math.max(0,Math.min(1000000,Math.floor(Number(d.story.freed)))):0},
+    board7,settings,
+    marks:{capDemo:m.capDemo===true,artsDemo:m.artsDemo===true,
+      act3Story:m.act3Story===true,illusion:m.illusion===true}};
+  out.updatedAt=Math.max(out.wipedAt,out.capabilities.updatedAt,
+    buttons.updatedAt,settings.updatedAt,board7.updatedAt);
+  return out;
+}
+function cloudMergeCaps(a,b){
+  const out={v:2,throwPlus:false,pointBlank:false,faster:false,flow:false,wireFu:false,
+    claimed:{},selected:{},claimedAt:{},
+    updatedAt:Math.max(a.updatedAt,b.updatedAt)};
+  for(const slot of [1,3]){
+    const ca=a.claimed[slot],cb=b.claimed[slot];
+    if(ca&&cb&&ca!==cb){
+      const ta=a.claimedAt[slot]||0,tb=b.claimedAt[slot]||0;
+      if(tb&&(!ta||tb<ta)){out.claimed[slot]=cb;out.claimedAt[slot]=tb;}
+      else{out.claimed[slot]=ca;if(ta)out.claimedAt[slot]=ta;}
+    }else if(ca||cb){
+      out.claimed[slot]=ca||cb;
+      const t=(ca?a.claimedAt[slot]:0)||(cb?b.claimedAt[slot]:0);
+      if(t)out.claimedAt[slot]=t;
+    }}
+  if(out.claimed[1]&&out.claimed[1]===out.claimed[3]){
+    delete out.claimed[3];delete out.claimedAt[3];}
+  for(const k of Object.keys(out.claimed)){
+    const id=out.claimed[k];out[id]=true;out.selected[id]=true;}
+  for(const id of ["faster","flow","wireFu"])
+    if(a[id]||b[id]){out[id]=true;out.selected[id]=true;}
+  return out;
+}
+/* a = the stored account copy (wins ties), b = the challenger. */
+function mergeCloudSave(aIn,bIn){
+  const a=sanitizeCloudSave(aIn),b=sanitizeCloudSave(bIn);
+  if(b.wipedAt>a.updatedAt)return b;
+  if(a.wipedAt>b.updatedAt)return a;
+  const out={v:1,wipedAt:Math.max(a.wipedAt,b.wipedAt),
+    capabilities:cloudMergeCaps(a.capabilities,b.capabilities),
+    buttons:b.buttons.updatedAt>a.buttons.updatedAt?b.buttons:a.buttons,
+    chair:{done:[...a.chair.done,...b.chair.done.filter(id=>!a.chair.done.includes(id))]},
+    board3:{lines:[...new Set([...a.board3.lines,...b.board3.lines])].sort()},
+    story:{freed:Math.max(a.story.freed,b.story.freed)},
+    board7:b.board7.updatedAt>a.board7.updatedAt?b.board7:a.board7,
+    settings:b.settings.updatedAt>a.settings.updatedAt?b.settings:a.settings,
+    marks:{capDemo:a.marks.capDemo||b.marks.capDemo,
+      artsDemo:a.marks.artsDemo||b.marks.artsDemo,
+      act3Story:a.marks.act3Story||b.marks.act3Story,
+      illusion:a.marks.illusion||b.marks.illusion}};
+  out.updatedAt=Math.max(out.wipedAt,out.capabilities.updatedAt,
+    out.buttons.updatedAt,out.settings.updatedAt,out.board7.updatedAt);
+  return out;
+}
 function validPlayerId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{16,64}$/.test(v);}
 module.exports={cleanProgress,progressRank,sanitizePublicScore,mergePublicEntry,publicEntryView,sortPublicEntries,validPlayerId,CATEGORIES,STATUSES,FLOORS,clampStr,looksLikeEmail,sanitizeSave,
   earlyAccessId,isApprovedAccess,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,allBoardsDone,effectiveFreed,ALL_BOARDS,
   isAdminToken,adminStats,adminPlayers,pendingBreakdown,publicStats,
-  validateModalPackage,modalSubmissionView,shippedModalView,shippedModalList,modalShippedInvalid,MODAL_STATUSES,sanitizeBoard7,board7Stats,board7Dps};
+  validateModalPackage,modalSubmissionView,shippedModalView,shippedModalList,modalShippedInvalid,MODAL_STATUSES,sanitizeBoard7,board7Stats,board7Dps,
+  sanitizeCloudSave,mergeCloudSave,CLOUD_MAX_JSON};

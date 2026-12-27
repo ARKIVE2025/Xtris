@@ -10,6 +10,11 @@
    only ever written here, and no email is stored in any document.
    Collections (all xtrix-prefixed, the project may serve another app):
      xtrixUsers/{uid}        save, freed, freedName, submit counters
+     xtrixUsers/{uid}.cloudSave  cross-device extended save (v421):
+                             capabilities, button remaps, Chair
+                             lessons, Board 3 lines, story freed
+                             count, full Board 7 state, settings,
+                             seen markers — own-uid access only
      xtrixPublicScores/{id}  public high-score list, guests included:
                              gamertag only on SHOW opt-in, else GUEST,
                              highest board completed + BOARD/LEVEL +
@@ -387,6 +392,26 @@ exports.xtrixFreed=onRequest(
         await mRef.set({status:body.status,reviewNote:note,
           updatedAt:now,reviewedAt:now},{merge:true});
         return res.json({id:mRef.id,status:body.status,reviewNote:note});}
+      if(body.action==="getCloudSave"){
+        /* Cross-device cloud save (v421): the caller's OWN extended
+           save only — the doc is keyed by the verified token uid,
+           and no uid is ever taken from the payload. Null when the
+           account has never synced one. */
+        return res.json({cloudSave:(data&&data.cloudSave)
+          ?L.sanitizeCloudSave(data.cloudSave):null,serverAt:now});}
+      if(body.action==="syncCloudSave"){
+        /* The client sends its device-local sections; the server
+           sanitizes, union/recency-merges with the stored copy
+           (lib.mergeCloudSave — same rules as the client) and
+           returns the merged save, so two devices converge and
+           neither side's newer progress is silently overwritten. */
+        const incoming=L.sanitizeCloudSave(body.cloudSave);
+        if(JSON.stringify(incoming).length>L.CLOUD_MAX_JSON)
+          return res.status(400).json({error:"cloud_save_too_large"});
+        const merged=L.mergeCloudSave(data&&data.cloudSave,incoming);
+        await ref.set({cloudSave:merged,cloudSaveAt:now,updatedAt:now,
+          lastSeen:now,createdAt:(data&&data.createdAt)||now},{merge:true});
+        return res.json({cloudSave:merged,serverAt:now});}
       if(body.action==="syncBoard7"){
         /* Board 7 TEST sync (v368): signed-in developer-space test
            state only. Server timestamp + bounds in lib; never

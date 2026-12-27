@@ -27,7 +27,17 @@
    in jackin-save-v1 would be stripped on a cloud round trip, and
    a union merge of two devices that chose differently could grant
    both. Boards still sync, so a new device with boards[1] can
-   claim the one Board 1 choice there - never both from Board 1. */
+   claim the one Board 1 choice there - never both from Board 1.
+
+   v421 (D.L. Dec 27: cross-device play): capabilities now ride
+   the account cloud save (js/cloudsave.js), but NOT by union
+   merge. Claims carry claimedAt stamps (stamped above, kept by
+   clean()); the cloud merge decides each board slot on its own —
+   the FIRST claim wins, a tie or missing stamps goes to the
+   choice already on the account — so two devices that chose
+   differently still can never hold both from one board. FASTER
+   RUN / XTRIX ARTS are learn-once booleans and merge by union.
+   See docs/CLOUD_SAVE.md. */
 "use strict";
 (function(root){
   var KEY='xtrix-capabilities-v1';
@@ -47,7 +57,7 @@
   function storageOf(s){return s||root.localStorage;}
   /* wireFu field kept only so v346 saves parse; v347 removed
      Wire Fu jumping/capability - arena Wire Fu needs no claim. */
-  function fresh(){return {v:2,throwPlus:false,pointBlank:false,faster:false,flow:false,wireFu:false,claimed:{},selected:{}};}
+  function fresh(){return {v:2,throwPlus:false,pointBlank:false,faster:false,flow:false,wireFu:false,claimed:{},selected:{},claimedAt:{}};}
   function clean(d){
     var p=fresh();if(!d||typeof d!=='object')return p;
     /* Decoy pool: claimed[board] IS the selection record. Owned
@@ -60,6 +70,12 @@
       var id=d.claimed[b]||d.claimed[String(b)];
       if(POOL.indexOf(id)>=0&&p.claimed[1]!==id&&p.claimed[3]!==id){
         p.claimed[b]=id;p[id]=true;p.selected[id]=true;
+        /* v421: claim timestamps survive clean() for claims that
+           survive — the cross-device cloud save (js/cloudsave.js)
+           uses them to decide which device's either/or choice was
+           FIRST when two devices chose differently. */
+        var t=d.claimedAt&&(d.claimedAt[b]||d.claimedAt[String(b)]);
+        if(isFinite(t)&&t>0)p.claimedAt[b]=+t;
       }});
     /* FASTER RUN / XTRIX ARTS: selected{} is the record from
        v274. A pre-v274 owned flag is ambiguous (LEARN tap vs the
@@ -145,6 +161,7 @@
     if(!st.canChoose||POOL.indexOf(id)<0)return null;
     var d=devTest(storage),ov=d?d.capability():null;
     var p=ov?clean(Object.assign({v:2},ov)):load(storage);p[id]=true;p.claimed[1]=id;p.selected[id]=true;
+    if(!p.claimedAt)p.claimedAt={};if(!p.claimedAt[1])p.claimedAt[1]=Date.now();
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
@@ -154,6 +171,7 @@
     var d=devTest(storage),ov=d?d.capability():null;
     var p=ov?clean(Object.assign({v:1},ov)):load(storage);
     p[st.board3Ability]=true;p.claimed[3]=st.board3Ability;p.selected[st.board3Ability]=true;
+    if(!p.claimedAt)p.claimedAt={};if(!p.claimedAt[3])p.claimedAt[3]=Date.now();
     if(d)d.noteCapability(p);else persist(p,storage);
     return status(boards,storage);
   }
