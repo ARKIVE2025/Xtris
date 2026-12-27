@@ -165,6 +165,29 @@ function autoAssign(s,freed,cap){cap=cap||capacity(100);
       if((s.crews[c.id]||0)<cap&&(best===null||s.crews[c.id]<s.crews[best]))best=c.id;});
     if(!best)break;s.crews[best]++;}
   return s.crews;}
+/* v426 D.L.: "The freed number in board 7b freed has to match
+   the number from board 7 frees." ONE source of truth: Board 7
+   totalFreed (live state, else its save). 7B keeps NO freed
+   counter of its own. reconcile() makes the crew counts obey
+   that number: assigned can never exceed freed (or station
+   capacity) — excess returns to the unassigned pool, so
+   ASSIGNED + UNASSIGNED always equals Board 7 FREED. New
+   frees land in UNASSIGNED until the player assigns them. */
+function totalsFrom(b,raw){var src=b||raw||{};
+  function n(v){v=Math.floor(+v||0);return isFinite(v)&&v>0?v:0;}
+  return{freed:n(src.totalFreed),lost:n(src.totalLost),data:n(src.data)};}
+function reconcile(s,freed,cap){freed=Math.max(0,Math.floor(freed||0));
+  cap=cap||capacity(100);var changed=false;
+  CREWS.forEach(function(c){var v=Math.max(0,Math.floor(s.crews[c.id]||0));
+    if(v>cap){v=cap;changed=true;}
+    if(v!==(s.crews[c.id]||0))changed=true;s.crews[c.id]=v;});
+  var excess=assigned(s)-freed;
+  while(excess>0){var best=null;
+    CREWS.forEach(function(c){if(s.crews[c.id]>0&&
+      (best===null||s.crews[c.id]>=s.crews[best]))best=c.id;});
+    if(!best)break;var take=Math.min(excess,s.crews[best]);
+    s.crews[best]-=take;excess-=take;changed=true;}
+  return changed;}
 /* One tick of the 7B sim (dt seconds, tab OPEN — the virus
    clock never runs while away). Returns DATA earned (float). */
 function tickPure(s,dt,freed){if(!(dt>0))return 0;
@@ -266,7 +289,7 @@ var Pure={fresh:fresh,sanitize:sanitize,CREWS:CREWS,assigned:assigned,
   unassigned:unassigned,capacity:capacity,pgLocal:pgLocal,crewLevel:crewLevel,
   levelMult:levelMult,powerBonus:powerBonus,medicSoft:medicSoft,lostDrag:lostDrag,
   rate:rate,warnS:warnS,virusHpMax:virusHpMax,assign:assign,unassign:unassign,
-  autoAssign:autoAssign,tickPure:tickPure,virusTap:virusTap,virusEnd:virusEnd,
+  autoAssign:autoAssign,totalsFrom:totalsFrom,reconcile:reconcile,tickPure:tickPure,virusTap:virusTap,virusEnd:virusEnd,
   awayGain:awayGain,coverRect:coverRect,WORLD:WORLD,findPath:findPath,onWalkable:onWalkable,levelH:levelH,repCount:repCount,desiredAgents:desiredAgents,makeAgent:makeAgent,routeTo:routeTo,sendToWork:sendToWork,sendWander:sendWander,stepAgents:stepAgents,workSpot:workSpot,
   PROPS:PROPS,FX:FX,LIFE_CROPS:LIFE_CROPS,spriteCensus:spriteCensus,SAVE_KEY:SAVE_KEY,VIRUS_TAP_HP:VIRUS_TAP_HP,LEVEL_S:LEVEL_S};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
@@ -280,12 +303,17 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function fmt(n){n=Math.floor(n||0);return n.toLocaleString('en-US');}
 function b7State(){try{return g.XtrixBoard7&&g.XtrixBoard7._state?
   g.XtrixBoard7._state():null;}catch(e){return null;}}
-function totals(){var b=b7State();
-  if(b)return{freed:b.totalFreed||0,lost:b.totalLost||0,data:b.data||0};
-  try{var raw=JSON.parse(g.localStorage.getItem('xtrix-board7-test-v1')||'null');
-    if(raw)return{freed:raw.totalFreed||0,lost:raw.totalLost||0,data:raw.data||0};
-  }catch(e){}
-  return{freed:0,lost:0,data:0};}
+function totals(){var b=b7State();if(b)return totalsFrom(b,null);
+  try{return totalsFrom(null,
+    JSON.parse(g.localStorage.getItem('xtrix-board7-test-v1')||'null'));}
+  catch(e){return totalsFrom(null,null);}}
+/* v426: run before every UI sync + on open, so freeing a person
+   in Board 7 (or away/prestige/LOST changes) shows in 7B within
+   one UI tick, and stale crew counts can never outnumber FREED. */
+function syncCounts(){if(!state)return totals();
+  var t=totals();
+  if(reconcile(state,t.freed,capacity(pgNow(t))))save();
+  return t;}
 function pgNow(t){var b=b7State();
   if(b&&g.XtrixBoard7&&g.XtrixBoard7._pure)return g.XtrixBoard7._pure.pgEnergy(b);
   return pgLocal(t.freed,t.lost);}
@@ -483,7 +511,7 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
   if(powerBonus(state)>0)p.appendChild(el('div','b7b-log','Power crew bonus: +'+powerBonus(state).toFixed(1)+'% PG shown here in 7B. Crews do not change Board 7\u2019s own PG number.'));
   p.appendChild(el('div','b7b-log','Crews have earned '+fmt(state.totalCredited)+' DATA for Board 7 so far. Board 7B is TEST only — its crew counts are kept on this device.'));
   p.className='b7b-panel'+(panelOpen?' open':'');}
-function syncUi(force){syncTop();syncPanel();
+function syncUi(force){syncCounts();syncTop();syncPanel();
   var t=totals();
   CREWS.forEach(function(c){var m=document.getElementById('b7bMark-'+c.id);
     if(m){m.className='b7b-marker'+(sel===c.id?' sel':'');
@@ -720,7 +748,7 @@ function open(){if(!state)state=load();
       Math.round(aw.seconds/60)+' min counted) and earned +'+fmt(aw.earned)+' DATA. Unassigned Freed did nothing away.';}
   else awayNote=null;
   flushBank();
-  var t0=totals();
+  var t0=syncCounts();
   if(assigned(state)===0&&t0.freed>0)autoAssign(state,t0.freed,capacity(pgNow(t0)));
   rootEl.className='b7b-root open';sel=sel||'power';
   if(hintEl)hintEl.style.display=state.seenHelp?'none':'block';

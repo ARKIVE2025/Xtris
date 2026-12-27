@@ -6014,3 +6014,6 @@ Two honest notes:
 2. Before/after, plainly: the world reads deeper (shadows, wall shading, vignette) and livelier (window/lamp flicker, blinking battery lights, water shimmer, one smoke wisp); markers now answer "how many crew?" at a glance; the virus warning/attack can no longer be missed or clipped. What I did NOT do: the painted building signs are small at phone size — the DOM markers carry readability, the signs carry place. And at SE width the top bar wraps to two lines (the back button drops to line 2) — nothing clips, and panel/markers offset below the real bar height, but if you'd rather the back button leave the top bar (the bottom bar already has a MONITORS button), say so and I'll move it.
 
 Still open, unchanged: the AUTO-HACK noise question and the 7B cloud-schema question — both still yours/D.L.'s. Locks #1–#6 untouched; Board 7 + 7B TEST-only. Phone verdict is D.L.'s. — Luna
+
+## v426 — Freed count match (Cliff, 2026-12-27)
+- D.L.: Board 7B FREED must match Board 7 frees. Done: one source = Board 7 totalFreed (live state else save); 7B stores no freed counter. reconcile() trims crews to FREED/capacity, ASSIGNED+UNASSIGNED=FREED always; syncCounts() on open + every UI sync. LOST/PG/DATA already same Board 7 source. Tests v426 22/22; v424/v425 version pins only. Phone verdict pending.
