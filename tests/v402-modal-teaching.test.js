@@ -70,10 +70,13 @@ st.picked={CYCLE:true,ANCHOR:true};ok(M.loopCheck().ok,'anim pair passes');
 ok(/TELL/.test(M.loopRequirement(opt(3)).text)&&/ANSWER/.test(M.loopRequirement(opt(3)).text),'fighting requirement stated');
 ok(/NO CLONES is the fault/.test(M.loopRequirement(opt(1)).text),'npc fault named up front');
 
-/* consistent steps: 1 open, 2 mode, 3 fragments, 4 loop, 5 submit */
+/* consistent steps: 1 open, 2 mode, 3 fragments, 4 loop, 5 submit
+   (v413 renumber, D.L.: 1 = the brief — see v413 suite. The two
+   step pins below were updated for that directed change.) */
 st.option=null;st.picked={};st.entered=false;st.loopPassed=false;st.submitted=false;st.guideNote='';
 ok(M.expertStep()===1&&/TEST COPY/.test(M.guideLine())&&/Step 1 of 5/.test(M.guideLine()),'step1 open + TEST COPY taught');
-st.entered=true;ok(M.expertStep()===2&&/Step 2 of 5/.test(M.guideLine()),'step2 pick a mode');
+st.entered=true;ok(M.expertStep()===1&&/Step 1 of 5/.test(M.guideLine())&&/WRITE YOUR BRIEF/.test(M.guideLine()),'step1 is the brief now (v413)');
+st.briefMade=true;ok(M.expertStep()===2&&/Step 2 of 5/.test(M.guideLine()),'step2 pick a mode (brief made)');
 st.option=opt(3);ok(M.expertStep()===3&&/a fragment is one fix piece/.test(M.guideLine())&&/loop will check/.test(M.guideLine()),'step3 fragments + requirement taught');
 st.picked={TELL:true};ok(M.expertStep()===4&&/Step 4 of 5/.test(M.guideLine())&&/costs nothing/.test(M.guideLine()),'step4 run the loop (one fragment still step 4, not a pass)');
 st.picked={TELL:true,ANSWER:true,COMBO:true,ROLE:true};ok(M.expertStep()===4,'step stays 4 with four fragments — steps are stages, not counts');

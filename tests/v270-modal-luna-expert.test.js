@@ -20,7 +20,7 @@ sandbox.window.JackSave={data:()=>({}),boardDone:n=>done.includes(n)};
 vm.createContext(sandbox);vm.runInContext(m,sandbox);
 const M=sandbox.window.XtrixModal,st=M.state();
 ok(M.expertStep()===1&&/Modal expert/.test(M.guideLine())&&/Step 1/.test(M.guideLine()),'step1 open guide');
-st.entered=true;ok(M.expertStep()===2&&/expert pick/.test(M.guideLine())&&/1 NPC FIX/.test(M.guideLine()),'step2 recommendation by progress');
+st.entered=true;st.briefMade=true;ok(M.expertStep()===2&&/expert pick/.test(M.guideLine())&&/1 NPC FIX/.test(M.guideLine()),'step2 recommendation by progress (v413: step 1 is the brief, marked made)');
 st.option=M.options[0];ok(M.expertStep()===3&&/Step 3/.test(M.guideLine())&&/SIZE/.test(M.guideLine()),'step3 diagnosis + first fragment');
 ok(/Luna expert check/.test(M.expertCheck())&&/Agent pass/.test(M.expertCheck()),'expert check watch');
 st.picked={SIZE:true};ok(M.expertStep()===4&&/Step 4/.test(M.guideLine())&&/PATROL/.test(M.guideLine())&&/LOOP/.test(M.guideLine()),'step4 fragment tip + loop');

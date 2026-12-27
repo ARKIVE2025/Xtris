@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v408 Muse-build: Modal is a BUILD system — BUILD BRIEF first (goal/controls/assets/rules/locks/test proof, Luna Lock-checks it in plain words), package-only Muse connection (brief out, package back in; no tokens, no code), package KINDS board/feature/mechanic in the upgraded v1 format, generic bounded mechanics with Bullet Time as one example previewed in the fighting copy, proof gate on SUBMIT (loop completion + playtest or before/after notes), Worlds playtested in Modal before submit, builder credit on the game credits page; v401 teaching pass: honest loop requirements that can FAIL with Luna explaining why, plain-words teaching at every step, session persist/resume, two-tap confirms on mode switch + EXIT, submit summary, full chip labels, bigger loop floor, developer-only entry labels; v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v413 beginner-flow pass (D.L., from Luna's naive-user playtest on v411): the BUILD BRIEF is a real form at Step 1 in the flow — plain-words fields, prefilled per mode, MAKE MY BRIEF via the briefText() copy/download path — with a labelled IMPORT PACKAGE control (paste or file) and Luna's plain-words verdict; the expert pick follows the builder's stated GOAL (walking/animation → ANIMATION, never against the goal); per-mode PROOF text (the contact/hurt/kneel/getup scale text belongs to FIGHTING; Animation's proof is feet/cycle/no-skating); steps renumbered 1 brief, 2 mode, 3 fragments, 4 loop, 5 submit — every counted step visible and doable; fragment chips arm-to-unload (first tap on a LOADED chip only arms, second tap unloads); no hard-coded version in player-facing text (live XTRIX_VERSION); v408 Muse-build: Modal is a BUILD system — BUILD BRIEF first (goal/controls/assets/rules/locks/test proof, Luna Lock-checks it in plain words), package-only Muse connection (brief out, package back in; no tokens, no code), package KINDS board/feature/mechanic in the upgraded v1 format, generic bounded mechanics with Bullet Time as one example previewed in the fighting copy, proof gate on SUBMIT (loop completion + playtest or before/after notes), Worlds playtested in Modal before submit, builder credit on the game credits page; v401 teaching pass: honest loop requirements that can FAIL with Luna explaining why, plain-words teaching at every step, session persist/resume, two-tap confirms on mode switch + EXIT, submit summary, full chip labels, bigger loop floor, developer-only entry labels; v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -17,7 +17,7 @@ window.XtrixModal=(function(){
      diag:function(pr){return 'Modal arena copy. Proof: every tell is answerable, combos cancel on hit, roles stay readable.';}},
     {id:4,name:'ANIMATION',frags:['CYCLE','ARC','TIMING','ANCHOR'],
      mission:function(){return 'Stand them beside the Runner. Legs visible, feet planted, no size pop between poses.';},
-     diag:function(){return 'Cycle copy beside Runner reference. Proof: contact, hurt, kneel and getup all match player scale.';}},
+     diag:function(){return 'Cycle copy beside Runner reference.';}},
     {id:5,name:'CREATE NEW WORLDS',frags:['SHELL','LAYOUT','OBJECTIVE','EXIT'],devOnly:true,
      mission:function(pr){return pr.dev?'Build the world, complete it yourself in the loop, then submit it credited.':'Earned at the end of the developer path. Locked plainly until then — never bought.';},
      diag:function(pr){return pr.dev?'Your world, built from fix pieces (fragments). Proof: you can complete it start to exit.':'Developer only. Finish the path to earn world-building.';}}
@@ -33,7 +33,7 @@ window.XtrixModal=(function(){
        why:{'BACKDROP':'city and glass depth','PROPS':'human-scale furniture placement','LIGHTING':'readable floor and faces','COLOR':'green/cyan balance without glare'}},
     3:{watch:'Read the tell before the hit lands. A fair fight gives an answer; mash and stunlock are failure signs.',
        why:{'TELL':'clear windup the player can read','ANSWER':'block, dash or parry window','COMBO':'hit-confirm chain, whiff punished','ROLE':'rusher, blocker and armor stay distinct'}},
-    4:{watch:'Check contact, hurt, kneel, down and getup beside the Runner. Feet planted, legs visible, no scale pop.',
+    4:{watch:'Watch the feet: planted at every contact, no slide between frames, legs visible, and the cycle returns to its first frame without a pop.',
        why:{'CYCLE':'real walk/run/idle frames','ARC':'the path a move travels — how far a punch or kick reaches','TIMING':'startup, active and recovery match','ANCHOR':'where a character stands — feet stay planted'}},
     5:{watch:'Complete your own world start to exit. If you cannot finish it clean, a player will not either.',
        why:{'SHELL':'rooms, roofs and boundaries','LAYOUT':'route the player can read','OBJECTIVE':'one clear goal','EXIT':'phone or door that ends the loop'}}
@@ -50,6 +50,19 @@ window.XtrixModal=(function(){
     4:{need:['CYCLE','ANCHOR'],text:'CYCLE (real walk/run/idle frames) and ANCHOR (where a character stands — feet planted, no sliding)'},
     5:{need:['SHELL','LAYOUT','OBJECTIVE','EXIT'],text:'all four world pieces — SHELL, LAYOUT, OBJECTIVE and EXIT — plus a valid board package (the board as data) you can complete yourself'}
   };
+  /* v413 per-mode proof (D.L., from the naive playtest): the proof
+     text a mode shows must describe THAT mode's change. The
+     contact/hurt/kneel/getup scale text is a FIGHTING proof; the
+     Animation proof is feet, cycles and skating. Luna reads the
+     mode's own proof in the expert check on the loop floor. */
+  var PROOF={
+    1:'the people match the Runner in size, pass the furniture cleanly, scatter when the Agent comes and let the Agent pass beside them — no clones, no bunching',
+    2:'before and after, side by side at phone size — routes, doors and props still read clearly, and only the look changed, never the gameplay',
+    3:'contact, hurt, kneel and getup all match player scale; every tell has an answer, combos cancel on hit, and the fighter types stay readable',
+    4:'feet planted with no skating or sliding, the full cycle loops clean from its first frame back to its first, legs visible in every pose, and the mover matches the Runner standing beside them',
+    5:'you can finish it yourself, start to exit, in the copy — and the package is valid data'
+  };
+  function proofText(o){return o?PROOF[o.id]||'':'';}
   /* v402 plain-words layer (D.L.): a new player may not know words
      like NPC, loop or anchor. Every player-facing term gets its
      plain name first, the term kept small after it; Luna defines
@@ -73,6 +86,7 @@ window.XtrixModal=(function(){
     ['Mode','the kind of thing you want to fix'],
     ['Clear','boards you have finished'],
     ['Package','a build wrapped up as data — no code'],
+    ['Import','bring a finished package back into Modal — paste it or pick the file, and Modal checks it'],
     ['Brief','the build checklist: goal, controls, assets, rules, locks, test proof'],
     ['Kind','what a package is: a board (world), a feature, or a mechanic'],
     ['Mechanic','one rule of play, like Bullet Time, carried as safe numbers'],
@@ -102,20 +116,67 @@ window.XtrixModal=(function(){
     }
     return {ok:true,missing:[],bad:[],note:picked.join(' + ')+' held in the copy.'};
   }
-  /* v401 consistent steps (D.L.): a step is a stage of the job, not
-     a fragment count — 1 open, 2 pick a mode, 3 load fragments,
-     4 run the loop, 5 submit. */
+  /* v413 consistent steps (D.L.): a step is a stage of the job,
+     not a fragment count — 1 write the brief, 2 pick a mode,
+     3 load fragments, 4 run the loop, 5 submit. Step 1 used to be
+     "open", which the playtest never saw (Modal opened already
+     showing STEP 2/5); the brief is now a visible, doable Step 1,
+     and the counter only advances when its work exists. */
+  function briefReady(){
+    return !!(state.briefMade||String((state.brief&&state.brief.goal)||'').trim());
+  }
   function expertStep(){
     if(state.submitted||state.loopPassed)return 5;
     if(state.option)return pickedList().length?4:3;
-    if(state.entered)return 2;
+    if(state.entered&&briefReady())return 2;
     return 1;
   }
+  /* v413 goal-aware expert pick (D.L., from the naive playtest):
+     Luna's recommendation follows the goal the builder wrote in
+     the brief — never against it. The playtest goal was "improve
+     the walking animation of the NPCs" and the old progress pick
+     said FIGHTING; movement words are therefore checked before
+     people words, so that goal lands on ANIMATION. With no goal
+     written, the progress-based pick below is the fallback. */
+  function goalMode(){
+    var g='';
+    try{g=String((state.brief&&state.brief.goal)||'').toLowerCase();}catch(e){}
+    if(!g)return null;
+    function has(words){return words.some(function(w){return g.indexOf(w)>=0;});}
+    if(has(['walk','anim','cycle','gait','stride','skating','sliding','movement','feet']))return OPTIONS[3];
+    if(has(['fight','combat','punch','kick','parry','combo','takedown']))return OPTIONS[2];
+    if(has(['look','color','colour','light','backdrop','paint','scene','visual']))return OPTIONS[1];
+    if(has(['npc','people','crowd','patrol','behavio','clone','bunch']))return OPTIONS[0];
+    if(has(['world','board','level','map','room','roof']))return OPTIONS[4];
+    if(has(['move','moving','motion']))return OPTIONS[3];
+    return null;
+  }
   function recommendedMode(pr){
+    var gm=goalMode();
+    if(gm)return gm;
     if(pr.done.indexOf(1)<0)return OPTIONS[0];
     if(pr.done.indexOf(4)>=0)return OPTIONS[2];
     if(pr.next)return OPTIONS[1];
     return OPTIONS[3];
+  }
+  /* v413 brief prefill: picking a mode fills the brief's EMPTY
+     lines with a plain-words starter for that mode, so the form
+     is never a blank page. Anything the builder already wrote is
+     never overwritten. */
+  var BRIEF_PREFILL={
+    1:{goal:'Make the people in the game (NPCs) move right — same size as me, clean walking routes, no clones.',controls:'No new controls — the people move on their own.',assets:'The people already in the game.',rules:'Pass the furniture, scatter when the Agent comes, no bunching.',locks:'Lock #1 (how the crowd reacts) and Lock #3 (feet on the same ground line).',proof:'The crowd walks clean routes, scatters for the Agent, and he passes beside them.'},
+    2:{goal:'Change how a board looks — backdrop, props, light and color. Gameplay stays exactly the same.',controls:'No new controls — look only.',assets:'Backdrop art, props and lighting for the board.',rules:'Routes, speeds and rules never change — only how it reads.',locks:'None — look only. The Locks still win at review.',proof:'Before and after read clearly at phone size; every route and door still shows.'},
+    3:{goal:'Tune the fighting — clear tells, a fair answer to every move, combos that cancel on hit.',controls:'The same fight buttons as the live game.',assets:'The fighter poses already in the game.',rules:'Every tell can be answered; no mash, no stunlock.',locks:'None. The Agent can never be structure-broken — that rule stays.',proof:'Contact, hurt, kneel and getup match player scale beside the Runner.'},
+    4:{goal:'Improve the walking animation of the people in the game (NPCs) — a clean walk cycle that loops smoothly.',controls:'No new controls — walking plays on its own.',assets:'The walk, run and idle frames already in the game.',rules:'Feet stay planted, no sliding or skating; the cycle returns to its first frame with no pop; sizes never change.',locks:'Lock #3 — feet stay on the same ground line as the Runner.',proof:'The cycle plays beside the Runner: feet planted, no skating, legs visible.'},
+    5:{goal:'Build a new world of my own, start to exit.',controls:'The same controller as the live game.',assets:'Rooms, a route, one clear goal and an exit — built from the four world pieces.',rules:'I can finish it myself, start to exit, before anyone else is asked to.',locks:'All of them — the Locks win over every package.',proof:'I complete the world in the loop here, start to exit.'}
+  };
+  function prefillBrief(o){
+    if(!o||!BRIEF_PREFILL[o.id])return;
+    var pre=BRIEF_PREFILL[o.id];
+    ['goal','controls','assets','rules','locks','proof'].forEach(function(f){
+      if(!String(state.brief[f]||'').trim())state.brief[f]=pre[f];
+    });
+    syncBrief();
   }
   function nextFragment(){
     if(!state.option)return null;
@@ -127,23 +188,38 @@ window.XtrixModal=(function(){
     var why=EXPERT[state.option.id].why[f];
     return f+(why?' — '+why:'');
   }
-  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,loopFailed:false,submitted:false,guideNote:'',pkg:null,pkgMsg:'',askQ:'',askA:'',askBusy:false,submitMsg:'',confirmMode:0,confirmExit:false,showWords:false};
+  var state={open:false,entered:false,option:null,picked:{},loopPassed:false,loopFailed:false,submitted:false,guideNote:'',pkg:null,pkgMsg:'',askQ:'',askA:'',askBusy:false,submitMsg:'',confirmMode:0,confirmExit:false,showWords:false,
+    /* v413: the Step 1 brief lives in state (mirrored into the
+       package brief by syncBrief), briefMade marks MAKE MY BRIEF,
+       unloadArm is the armed fragment chip, importMsg is Luna's
+       plain-words verdict on the last package import. */
+    brief:{goal:'',controls:'',assets:'',rules:'',locks:'',proof:''},briefMade:false,unloadArm:null,importMsg:''};
   /* v401 no silent loss (D.L.): the working session — mode,
      fragments, loop result — is saved on this device as you work.
      EXIT and re-entry resume it; Luna says so when it happens. */
   var SESSION_KEY='xtrix-modal-session-v1';
   function persist(){
     try{
-      if(state.submitted||!state.option){localStorage.removeItem(SESSION_KEY);return;}
-      localStorage.setItem(SESSION_KEY,JSON.stringify({option:state.option.id,picked:state.picked,loopPassed:!!state.loopPassed}));
+      if(state.submitted||(!state.option&&!briefReady())){localStorage.removeItem(SESSION_KEY);return;}
+      localStorage.setItem(SESSION_KEY,JSON.stringify({option:state.option?state.option.id:null,picked:state.picked,loopPassed:!!state.loopPassed,brief:state.brief,briefMade:!!state.briefMade}));
     }catch(e){}
   }
   function restore(){
     try{
       var raw=localStorage.getItem(SESSION_KEY);if(!raw)return false;
       var s=JSON.parse(raw);if(!s)return false;
+      if(s.brief)['goal','controls','assets','rules','locks','proof'].forEach(function(f){
+        if(typeof s.brief[f]==='string')state.brief[f]=s.brief[f];});
+      if(s.briefMade)state.briefMade=true;
       var o=OPTIONS.filter(function(x){return x.id===s.option;})[0];
-      if(!o)return false;
+      if(!o){
+        if(state.briefMade||String(state.brief.goal||'').trim()){
+          state.entered=true;
+          state.guideNote='Welcome back — I saved your brief on this device, so nothing was lost. It is in the Step 1 form below; pick up right where you left off.';
+          return true;
+        }
+        return false;
+      }
       state.option=o;state.entered=true;
       state.picked={};Object.keys(s.picked||{}).forEach(function(k){if(o.frags.indexOf(k)>=0&&s.picked[k])state.picked[k]=true;});
       state.loopPassed=!!s.loopPassed;
@@ -154,6 +230,33 @@ window.XtrixModal=(function(){
   }
   function pkgApi(){return window.XtrixModalPackage||null;}
   function ensurePkg(){if(!state.pkg&&pkgApi())state.pkg=pkgApi().sample();return state.pkg;}
+  /* v413: the Step 1 flow brief and the mode-5 package brief are
+     the same brief. Keep them in step field by field — a non-empty
+     line is never overwritten by an empty one. */
+  function syncBrief(){
+    var a=pkgApi();if(!a)return;
+    var p=ensurePkg();if(!p)return;
+    if(!p.brief)p.brief={goal:'',controls:'',assets:'',rules:'',locks:'',proof:''};
+    ['goal','controls','assets','rules','locks','proof'].forEach(function(f){
+      if(!String(state.brief[f]||'').trim()&&String(p.brief[f]||'').trim())state.brief[f]=p.brief[f];
+      if(!String(p.brief[f]||'').trim()&&String(state.brief[f]||'').trim())p.brief[f]=state.brief[f];
+    });
+  }
+  /* v413: one import path for paste + file. The verdict comes
+     back in plain words either way; a good package loads its
+     pieces and marks the brief as made (the brief came home). */
+  function importPackageText(text){
+    var a=pkgApi();
+    if(!a)return {ok:false,msg:'NOT IMPORTED — the package checker is still loading. Give it a second and try again.'};
+    var r=a.parse(String(text==null?'':text));
+    if(!r.ok)return {ok:false,msg:'NOT IMPORTED — '+r.errors.join(' ')+' A package is the data file (JSON) your Muse packs from your brief: paste the whole thing, nothing else.'};
+    state.pkg=r.package;state.picked={};
+    (r.package.fragments||[]).forEach(function(f){state.picked[f]=true;});
+    state.loopPassed=false;state.submitted=false;state.briefMade=true;state.unloadArm=null;
+    if(r.package.brief)['goal','controls','assets','rules','locks','proof'].forEach(function(f){
+      if(String(r.package.brief[f]||'').trim())state.brief[f]=r.package.brief[f];});
+    return {ok:true,msg:'IMPORTED ✓ — "'+r.package.title+'" is a valid '+(r.package.kind||'board')+' package, and its pieces are loaded. To finish it: open 5. CREATE NEW WORLDS to check its proof, run the LOOP (Step 4), then SUBMIT (Step 5). Nothing ships without Admin review.'};
+  }
   function pkgCheck(){var a=pkgApi();if(!a)return {ok:false,errors:['Package system loading.'],package:null};var p=ensurePkg();p.fragments=pickedList();return a.validate(p);}
   function devUnlocked(){
     try{return !!(window.XtrixFreed&&((window.XtrixFreed.developerMode&&window.XtrixFreed.developerMode())||(window.XtrixFreed.isAdmin&&window.XtrixFreed.isAdmin())));}catch(e){return false;}
@@ -180,6 +283,20 @@ window.XtrixModal=(function(){
     return {done:done,next:next,pending:pending,freed:done.length>0,dev:devUnlocked()};
   }
   function pickedList(){return Object.keys(state.picked).filter(function(k){return state.picked[k];});}
+  /* v413 arm-to-unload (D.L., from the naive playtest): tapping a
+     LOADED chip used to unload it silently — the playtest only
+     found out by accident. Now the first tap only ARMS the unload
+     (the chip says TAP AGAIN TO UNLOAD and Luna explains); the
+     second tap unloads. A first tap on an unloaded chip still
+     loads instantly. Arming changes nothing: the loop result and
+     all work stay exactly as they were. */
+  function toggleFragment(f){
+    if(state.picked[f]&&state.unloadArm!==f){state.unloadArm=f;return 'armed';}
+    state.unloadArm=null;
+    state.picked[f]=!state.picked[f];
+    state.loopPassed=false;state.loopFailed=false;state.submitted=false;state.submitMsg='';
+    return state.picked[f]?'loaded':'unloaded';
+  }
   /* v401 Luna teaches every step in plain words (D.L.): what the
      player is doing, what the words mean, what happens next — never
      blind button presses. */
@@ -195,19 +312,26 @@ window.XtrixModal=(function(){
     if(state.option){
       var req2=loopRequirement(state.option);
       var firstUse=state.option.id===1?' NPC means a person in the game who is not you; the Runner is your character.':state.option.id===4?' ANCHOR means where a character stands; ARC means the path a move travels.':state.option.id===5?' A package is your new board wrapped up as data — no code.':'';
-      return 'Step 3 of 5 — LOAD FRAGMENTS: a fragment is one fix piece — tap a chip below to load it into the copy (tap again to unload).'+firstUse+' For '+state.option.name+', the loop will check: '+(req2?req2.text:'')+'. Start with '+fragmentAdvice(nextFragment())+'.';
+      return 'Step 3 of 5 — LOAD FRAGMENTS: a fragment is one fix piece — tap a chip below to load it into the copy. To unload a loaded piece, tap its chip twice: the first tap only arms it, so a piece is never dropped by accident.'+firstUse+' For '+state.option.name+', the loop will check: '+(req2?req2.text:'')+'. Start with '+fragmentAdvice(nextFragment())+'.';
     }
     if(state.entered){
+      if(!briefReady()){
+        return 'Step 1 of 5 — WRITE YOUR BRIEF: a brief is a short note that says what you want, in plain words. The form is right below — six short lines: GOAL (what you want to build or fix), CONTROLS (how the player uses it), ASSETS (what it needs), RULES (how it behaves), LOCKS (which game rules it touches) and TEST PROOF (how a test shows it works). Fill in what you can — the GOAL line matters most — then tap MAKE MY BRIEF. I turn it into one brief you hand to your own Muse; your Muse builds it and packs it as data, and you bring the package back with IMPORT PACKAGE, right under the form.';
+      }
       var rec=recommendedMode(pr);
+      var goal=String((state.brief&&state.brief.goal)||'').trim();
+      if(goal&&goalMode()){
+        return 'Step 2 of 5 — PICK A MODE: a mode is the kind of thing you want to fix. Your brief says: "'+goal+'". For that goal, my expert pick is: '+rec.id+' '+rec.name+' — '+(MODE_PLAIN[rec.id]||'')+'. Tap that card and I will tell you what its loop checks before you load anything.';
+      }
       return 'Step 2 of 5 — PICK A MODE: a mode is the kind of thing you want to fix. My expert pick for your progress: '+rec.id+' '+rec.name+'. Tap a card and I will tell you what its loop checks before you load anything.';
     }
-    return 'I am Luna, your Modal expert. Modal is a TEST COPY — a copy of the live game where you fix things safely; the real game is never touched here. It is a tool for developers — people who build the game; here, that is you. Step 1 of 5 — OPEN: tap OPEN MODAL and I will walk you through it: pick a mode, load fragments, run the loop, then submit.';
+    return 'I am Luna, your Modal expert. Modal is a TEST COPY — a copy of the live game where you fix things safely; the real game is never touched here. It is a tool for developers — people who build the game; here, that is you. Step 1 of 5 — WRITE YOUR BRIEF: tap OPEN MODAL and I will walk you through it — brief first, then a mode, fragments, the loop, and submit.';
   }
   function guideLine(){return missionLine();}
   function expertCheck(){
     if(!state.option)return 'Luna expert check: choose a mode first. Diagnosis comes before fragments — no guessing.';
     var req=loopRequirement(state.option);
-    return 'Luna expert check — '+state.option.diag(progress())+' '+EXPERT[state.option.id].watch+(req?' This loop checks: '+req.text+'.':'');
+    return 'Luna expert check — '+state.option.diag(progress())+' '+EXPERT[state.option.id].watch+' Proof for this mode: '+PROOF[state.option.id]+'.'+(req?' This loop checks: '+req.text+'.':'');
   }
   function statusLine(){
     var pr=progress(),picked=pickedList();
@@ -457,6 +581,7 @@ window.XtrixModal=(function(){
     '#xtrixModal .m-chip .m-chipstate{display:block;font-size:clamp(7px,1.5vmin,10px);letter-spacing:.08em;color:#bffcff;font-weight:700}',
     '#xtrixModal .m-chip.sel .m-chipstate{color:#fff}',
     '#xtrixModal .m-card.arm{filter:brightness(1.3) drop-shadow(0 0 16px rgba(255,176,32,.85))}',
+    '#xtrixModal .m-chip.arm{box-shadow:inset 0 0 0 2px #ffb020,0 0 16px rgba(255,176,32,.85);filter:brightness(1.35)}',
     '#xtrixModal .m-summary{flex:0 0 auto;border:1px solid rgba(255,209,102,.8);background:rgba(24,18,0,.9);padding:7px 12px;font-size:clamp(10px,2.1vmin,13.5px);line-height:1.35;color:#ffe9b0}',
     '#xtrixModal .m-summary b{color:#ffd166;letter-spacing:.14em}',
     '#xtrixModal .m-chip .m-chipplain{display:block;font-size:clamp(7px,1.45vmin,9.5px);letter-spacing:.02em;color:#c8ffd8;font-weight:600;line-height:1.1}',
@@ -554,6 +679,9 @@ window.XtrixModal=(function(){
         scroll.appendChild(wp);
       }
     }
+    /* v413: Step 1 lives in the flow — brief form + import,
+       above the mode cards, the moment Modal is entered. */
+    if(state.entered){syncBrief();scroll.appendChild(flowPanel(root));}
     var cards=el('div','m-cards');if(!state.entered)cards.style.display='none';
     OPTIONS.forEach(function(o){
       var locked=o.devOnly&&!devUnlocked();
@@ -578,7 +706,7 @@ window.XtrixModal=(function(){
           render(root);return;
         }
         state.confirmMode=0;state.confirmExit=false;
-        state.option=o;state.picked={};state.loopPassed=false;state.loopFailed=false;state.submitted=false;state.guideNote='';state.submitMsg='';if(o.id===2)state._showBA=true;render(root);
+        state.option=o;state.picked={};state.loopPassed=false;state.loopFailed=false;state.submitted=false;state.guideNote='';state.submitMsg='';state.unloadArm=null;prefillBrief(o);if(o.id===2)state._showBA=true;render(root);
       });
       cards.appendChild(c);
     });
@@ -625,15 +753,20 @@ window.XtrixModal=(function(){
     var frags=state.option?state.option.frags:[];
     if(!state.option)tray.appendChild(el('span','m-fraghint','PICK A MODE ABOVE'));
     frags.forEach(function(f,fi2){
-      var chip=el('button','m-chip'+(state.picked[f]?' sel':''));chip.type='button';
+      var chip=el('button','m-chip'+(state.picked[f]?' sel':'')+(state.unloadArm===f?' arm':''));chip.type='button';
       var fi='frag_'+f.replace(/ /g,'');if(!art()[fi])fi=['fragChip','fragGrid','fragCube','fragWarn'][frags.indexOf(f)];
       if(art()[fi]){var ic=document.createElement('img');ic.alt='';ic.src=art()[fi];chip.appendChild(ic);}
       chip.appendChild(el('span',null,f));
       if(FRAG_PLAIN[f])chip.appendChild(el('span','m-chipplain',FRAG_PLAIN[f]));
-      chip.appendChild(el('span','m-chipstate',state.picked[f]?'LOADED ✓':'TAP TO LOAD'));
+      chip.appendChild(el('span','m-chipstate',state.unloadArm===f?'TAP AGAIN TO UNLOAD':(state.picked[f]?'LOADED ✓':'TAP TO LOAD')));
       chip.title=fragmentAdvice(f);chip.setAttribute('aria-label',fragmentAdvice(f));chip.disabled=!state.option;
       chip.addEventListener('click',function(){
-        state.picked[f]=!state.picked[f];state.loopPassed=false;state.loopFailed=false;state.submitted=false;state.guideNote='';state.submitMsg='';state.confirmMode=0;state.confirmExit=false;render(root);
+        state.confirmMode=0;state.confirmExit=false;
+        var r=toggleFragment(f);
+        state.guideNote=(r==='armed')
+          ?'Careful — '+f+' is LOADED. That tap only armed the unload: tap the '+f+' chip once more to unload it, or tap anything else to keep it. I never drop a loaded piece on a single tap.'
+          :'';
+        render(root);
       });
       tray.appendChild(chip);
     });
@@ -719,10 +852,95 @@ window.XtrixModal=(function(){
       return state.askA;
     });
   }
+  /* v413 Step 1 in the flow (D.L.): the BUILD BRIEF as a real
+     form at the top of Modal — not buried in the mode-5 panel —
+     plus the IMPORT PACKAGE control the returning package comes
+     home through. Luna's walk: brief → your Muse → package
+     back → import → loop → submit. MAKE MY BRIEF produces the
+     brief through the same briefText() the developer panel uses
+     (copy + download); the import verdict is plain words. */
+  function flowPanel(root){
+    var box=el('section','m-devpanel');box.id='xtrixModalFlow';
+    box.appendChild(el('h3',null,'STEP 1 — BUILD BRIEF: SAY WHAT YOU WANT'));
+    box.appendChild(el('p',null,'A brief is a short note in plain words: what you want to build or fix. Fill the lines you can — the GOAL line matters most, and picking a mode below fills the empty lines with a starter for that mode. MAKE MY BRIEF turns your lines into one brief for your own Muse: your Muse builds it and packs it as data (a package), and you bring that package back with IMPORT PACKAGE below. Modal never builds for you and no code ever runs here — Modal checks, you decide, Admin review ships.'));
+    var grid=el('div','m-devgrid');
+    [['GOAL — WHAT YOU WANT TO BUILD OR FIX','goal',400],['CONTROLS — HOW THE PLAYER USES IT','controls',300],['ASSETS — WHAT IT NEEDS (OR "NONE")','assets',300],['RULES — HOW IT BEHAVES, LIMITS INCLUDED','rules',300],['LOCKS — WHICH GAME LOCKS IT TOUCHES (OR "NONE")','locks',300],['TEST PROOF — HOW A TEST RUN SHOWS IT WORKS','proof',300]].forEach(function(bf){
+      var lab=el('label',null,bf[0]);
+      var ta=document.createElement('textarea');ta.maxLength=bf[2];ta.value=state.brief[bf[1]]||'';
+      ta.setAttribute('data-brief-field',bf[1]);
+      ta.addEventListener('change',function(){
+        state.brief[bf[1]]=ta.value;
+        var p=ensurePkg();if(p){if(!p.brief)p.brief={goal:'',controls:'',assets:'',rules:'',locks:'',proof:''};p.brief[bf[1]]=ta.value;}
+        render(root);
+      });
+      lab.appendChild(ta);grid.appendChild(lab);
+    });
+    box.appendChild(grid);
+    var a=pkgApi();
+    if(a){
+      var warns=a.lockWarnings({brief:state.brief,board:{notes:''},mechanics:(state.pkg&&state.pkg.mechanics)||[]});
+      box.appendChild(el('p','m-pkgmsg',warns.length?('LUNA\u2019S LOCK CHECK: '+warns.join(' ')):'LUNA\u2019S LOCK CHECK: nothing in your brief fights the Locks. The Locks still win at review — they always do.'));
+    }
+    function briefPackage(){
+      syncBrief();
+      var p=ensurePkg();if(!p)return null;
+      p.brief={goal:state.brief.goal,controls:state.brief.controls,assets:state.brief.assets,rules:state.brief.rules,locks:state.brief.locks,proof:state.brief.proof};
+      if(state.option&&state.option.id!==5)p.kind='feature';
+      return pkgCheck().package||p;
+    }
+    var row=el('div','m-devrow');
+    var mk=el('button','m-devbtn','MAKE MY BRIEF');mk.type='button';mk.id='xtrixModalMakeBrief';
+    mk.addEventListener('click',function(){
+      if(!pkgApi()){state.importMsg='The package checker is still loading — give it a second and tap MAKE MY BRIEF again.';render(root);return;}
+      state.briefMade=true;
+      var bp=briefPackage();
+      var rec=recommendedMode(progress());
+      state.guideNote='Brief made — I copied it for you. Next: hand the brief to your own Muse — it builds your idea and packs it as data. Bring that package back here with IMPORT PACKAGE, below the brief, and we check it together: loop, proof, submit. And Step 2 is ready when you are: '+(goalMode()?('for your goal, my expert pick is: '+rec.id+' '+rec.name+' — tap that card.'):('my expert pick for your progress is '+rec.id+' '+rec.name+' — tap a card to start.'));
+      copyText(pkgApi().briefText(bp),'Brief copied — paste it to your Muse. It holds your six lines, the hard rules and the package template. No keys, no code.',root);
+    });
+    row.appendChild(mk);
+    var dl=el('button','m-devbtn','DOWNLOAD BRIEF');dl.type='button';
+    dl.addEventListener('click',function(){
+      if(!pkgApi()){state.importMsg='The package checker is still loading — try the download again in a second.';render(root);return;}
+      state.briefMade=true;
+      var blob=new Blob([pkgApi().briefText(briefPackage())],{type:'text/plain'});
+      var link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='xtrix-build-brief.txt';link.click();
+      setTimeout(function(){URL.revokeObjectURL(link.href);},1000);
+      state.importMsg='Brief downloaded — hand the file to your Muse.';render(root);});
+    row.appendChild(dl);box.appendChild(row);
+    box.appendChild(el('h3',null,'IMPORT PACKAGE — THE PACKAGE YOUR MUSE MADE'));
+    box.appendChild(el('p',null,'When your Muse has packed your build as data, bring it back here: paste the package text, or pick the package file. I check it and tell you in plain words whether it is a package Modal can use.'));
+    var ilab=el('label',null,'PASTE PACKAGE TEXT (JSON — DATA ONLY)');
+    var ita=document.createElement('textarea');ita.id='xtrixModalImportText';ita.placeholder='Paste the whole package here — the JSON your Muse packed from your brief';
+    ilab.appendChild(ita);box.appendChild(ilab);
+    var irow=el('div','m-devrow');
+    var ib=el('button','m-devbtn','IMPORT PACKAGE');ib.type='button';ib.id='xtrixModalImportBtn';
+    ib.addEventListener('click',function(){
+      var res=importPackageText(ita.value);
+      state.importMsg=res.msg;
+      if(res.ok)state.guideNote=res.msg;
+      render(root);
+    });
+    irow.appendChild(ib);
+    var flab=el('label',null,'OR PICK THE PACKAGE FILE');
+    var fin=document.createElement('input');fin.type='file';fin.id='xtrixModalImportFile';fin.accept='.json,application/json';
+    fin.addEventListener('change',function(){
+      var f=fin.files&&fin.files[0];if(!f)return;
+      var rd=new FileReader();
+      rd.onload=function(){var res=importPackageText(String(rd.result||''));state.importMsg=res.msg;if(res.ok)state.guideNote=res.msg;render(root);};
+      rd.onerror=function(){state.importMsg='That file could not be read — try pasting the package text instead.';render(root);};
+      rd.readAsText(f);
+    });
+    flab.appendChild(fin);irow.appendChild(flab);
+    box.appendChild(irow);
+    if(state.importMsg)box.appendChild(el('p','m-pkgmsg',state.importMsg));
+    return box;
+  }
   function devPanel(root){
     var a=pkgApi(),box=el('section','m-devpanel');
     box.appendChild(el('h3',null,'DEVELOPER FLOW — BUILD WITH YOUR MUSE'));
-    box.appendChild(el('p',null,'This is a BUILD system (v408): you dream it, your own Muse builds it, Modal checks it. Start with a BUILD BRIEF — the checklist below tells your Muse exactly what a complete build needs: goal, controls, assets, rules, locks, test proof. The connection is package-only: the brief goes out, a finished package (your build wrapped up as data) comes back in. Your Muse gets NO game keys, NO Admin or backend tokens, and no code ever runs here. Data only — nothing ships without human review, and shipped work credits you by name on the game credits page.'));
+    var ver=(typeof window!=='undefined'&&window.XTRIX_VERSION)||'';
+    box.appendChild(el('p',null,'This is a BUILD system'+(ver?' ('+ver+')':'')+': you dream it, your own Muse builds it, Modal checks it. Start with a BUILD BRIEF — the checklist below tells your Muse exactly what a complete build needs: goal, controls, assets, rules, locks, test proof. The connection is package-only: the brief goes out, a finished package (your build wrapped up as data) comes back in. Your Muse gets NO game keys, NO Admin or backend tokens, and no code ever runs here. Data only — nothing ships without human review, and shipped work credits you by name on the game credits page.'));
     if(a){
       var inv=el('div','m-invite');
       inv.appendChild(el('b',null,'MUSE INVITE'));
@@ -995,7 +1213,7 @@ window.XtrixModal=(function(){
      result either way — what held, or exactly what is missing and
      what to add. Failing costs nothing and loses nothing. */
   function runLoop(root){
-    state.confirmMode=0;state.guideNote='';
+    state.confirmMode=0;state.guideNote='';state.unloadArm=null;
     var t0=Date.now();
     (function anim(){var t=(Date.now()-t0)/900;drawStage(Math.min(1,t));
       if(t<1&&state.open)requestAnimationFrame(anim);})();
@@ -1084,5 +1302,7 @@ window.XtrixModal=(function(){
     if(!wire._poll)wire._poll=setInterval(refreshEntry,1000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
-  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress,pkgCheck:pkgCheck,devPanel:devPanel,askOperator:askOperator,loopCheck:loopCheck,loopRequirement:loopRequirement,saveSession:persist,restoreSession:restore,glossary:GLOSSARY,fragPlain:FRAG_PLAIN,modePlain:MODE_PLAIN};
+  return {open:open,close:close,options:OPTIONS,state:function(){return state;},devUnlocked:devUnlocked,canOpen:canOpen,refreshEntry:refreshEntry,missionLine:missionLine,guideLine:guideLine,expertStep:expertStep,expertCheck:expertCheck,fragmentAdvice:fragmentAdvice,statusLine:statusLine,progress:progress,pkgCheck:pkgCheck,devPanel:devPanel,askOperator:askOperator,loopCheck:loopCheck,loopRequirement:loopRequirement,saveSession:persist,restoreSession:restore,glossary:GLOSSARY,fragPlain:FRAG_PLAIN,modePlain:MODE_PLAIN,
+    /* v413 beginner-flow surface */
+    goalMode:goalMode,recommendedMode:recommendedMode,briefReady:briefReady,prefillBrief:prefillBrief,importPackage:importPackageText,toggleFragment:toggleFragment,modeProof:PROOF,proofText:proofText,flowPanel:flowPanel};
 })();
