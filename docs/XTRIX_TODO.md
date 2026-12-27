@@ -18,27 +18,9 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   30 DATA ends it, 60s burnout. NO move-safe-broadcast.
   Phone verdict pending
 
-- [ ] Board 7B PG (D.L. Dec 27, package to Luna): MDs
-  `docs/XTRIX_BOARD7B_PG_MD.md` +
-  `docs/XTRIX_BOARD7B_PG_SPRITES_MD.md`, city image +
-  sprite sheet in `assets/reference/board7b-pg-*-20261227.jpg.b64`.
-  Chosen PG image confirmed by D.L. Dec 27, pushed to Luna
-  same day, supersedes prior city image (same asset path).
-  One large PG screen, Board 7-style UI (UI can be green,
-  city warm/not green, patched not too advanced), five
-  Freed jobs (Power/Ship/Security/Builders/Medics, no
-  Guides), tap station + assign/− remove, AUTO-ASSIGN,
-  animated work/city alive. Own new file(s), no backend
-  touch. Luna confirm receipt/plan; build only on D.L.
-  local/push say-so
+- [ ] v423 phone verdict: Board 7B fills screen, all crews/props working in city, bottom bar + assignment usable (built v422, fit/sprites fixed v423; work done, removed from unfinished)
 
-- [ ] Board 7 PG power fix (D.L. Dec 27, notes to Luna):
-  freeing people but PG not growing — sqrt curve makes
-  each free tiny (+0.07% at 51 freed) and LOST -1%/cap-30
-  wipes ~15 frees, pins PG 0% (10 lost = 0% until 100+
-  freed). Fix: faster early growth, every free visible,
-  slows late; LOST -0.1% each cap -10%; +PG pop on free.
-  Build only on D.L. local/push say-so
+- [ ] v422 phone verdict: PG power curve — every free visibly moves PG % (built v422; work done, removed from unfinished)
 
 - [ ] Board 7 HACK fix (D.L. Dec 27, notes to Luna): HACK
   needs cost + cooldown; player must see what they are
