@@ -1,4 +1,4 @@
-/* XTRIX MODAL shell (v414 re-test pass (D.L., from the v413 live re-test): Ask Luna answers a "which mode" question from the SAME goal-to-mode table as the expert pick (walking -> ANIMATION) before any backend call, so she can never contradict herself — the re-test caught the backend chat saying NPC FIX for the walking goal while the brief pick said ANIMATION; Modal opens at the earliest unfinished step and scrolls that step's section to the top of the panel (fresh = Step 1 brief, returning = their next step, in view); brief fields start BLANK — the per-mode starter lines are grey example HINTS only (placeholders), becoming content solely by the builder's own typing or the explicit USE EXAMPLE LINES tap, and MAKE MY BRIEF names any line still blank instead of shipping an example; v413 beginner-flow pass (D.L., from Luna's naive-user playtest on v411): the BUILD BRIEF is a real form at Step 1 in the flow — plain-words fields, prefilled per mode, MAKE MY BRIEF via the briefText() copy/download path — with a labelled IMPORT PACKAGE control (paste or file) and Luna's plain-words verdict; the expert pick follows the builder's stated GOAL (walking/animation → ANIMATION, never against the goal); per-mode PROOF text (the contact/hurt/kneel/getup scale text belongs to FIGHTING; Animation's proof is feet/cycle/no-skating); steps renumbered 1 brief, 2 mode, 3 fragments, 4 loop, 5 submit — every counted step visible and doable; fragment chips arm-to-unload (first tap on a LOADED chip only arms, second tap unloads); no hard-coded version in player-facing text (live XTRIX_VERSION); v408 Muse-build: Modal is a BUILD system — BUILD BRIEF first (goal/controls/assets/rules/locks/test proof, Luna Lock-checks it in plain words), package-only Muse connection (brief out, package back in; no tokens, no code), package KINDS board/feature/mechanic in the upgraded v1 format, generic bounded mechanics with Bullet Time as one example previewed in the fighting copy, proof gate on SUBMIT (loop completion + playtest or before/after notes), Worlds playtested in Modal before submit, builder credit on the game credits page; v401 teaching pass: honest loop requirements that can FAIL with Luna explaining why, plain-words teaching at every step, session persist/resume, two-tap confirms on mode switch + EXIT, submit summary, full chip labels, bigger loop floor, developer-only entry labels; v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
+/* XTRIX MODAL shell (v416 completion pass (D.L.: "complete it all"): the loop is now closed end to end — submit → Admin review → SHIP → the build goes LIVE in the game (SHIPPED BUILDS section below plays shipped board packages on a data-only runner, shipped mechanics join the fighting-copy preview list, shipped features are listed with honest "needs a game update" wording where they need engine code) → builder credited on the credits page from the same shipped channel → Admin can UNSHIP and it leaves the game; a shipped package that fails validation on read is skipped and flagged in Admin, never served; v414 re-test pass (D.L., from the v413 live re-test): Ask Luna answers a "which mode" question from the SAME goal-to-mode table as the expert pick (walking -> ANIMATION) before any backend call, so she can never contradict herself — the re-test caught the backend chat saying NPC FIX for the walking goal while the brief pick said ANIMATION; Modal opens at the earliest unfinished step and scrolls that step's section to the top of the panel (fresh = Step 1 brief, returning = their next step, in view); brief fields start BLANK — the per-mode starter lines are grey example HINTS only (placeholders), becoming content solely by the builder's own typing or the explicit USE EXAMPLE LINES tap, and MAKE MY BRIEF names any line still blank instead of shipping an example; v413 beginner-flow pass (D.L., from Luna's naive-user playtest on v411): the BUILD BRIEF is a real form at Step 1 in the flow — plain-words fields, prefilled per mode, MAKE MY BRIEF via the briefText() copy/download path — with a labelled IMPORT PACKAGE control (paste or file) and Luna's plain-words verdict; the expert pick follows the builder's stated GOAL (walking/animation → ANIMATION, never against the goal); per-mode PROOF text (the contact/hurt/kneel/getup scale text belongs to FIGHTING; Animation's proof is feet/cycle/no-skating); steps renumbered 1 brief, 2 mode, 3 fragments, 4 loop, 5 submit — every counted step visible and doable; fragment chips arm-to-unload (first tap on a LOADED chip only arms, second tap unloads); no hard-coded version in player-facing text (live XTRIX_VERSION); v408 Muse-build: Modal is a BUILD system — BUILD BRIEF first (goal/controls/assets/rules/locks/test proof, Luna Lock-checks it in plain words), package-only Muse connection (brief out, package back in; no tokens, no code), package KINDS board/feature/mechanic in the upgraded v1 format, generic bounded mechanics with Bullet Time as one example previewed in the fighting copy, proof gate on SUBMIT (loop completion + playtest or before/after notes), Worlds playtested in Modal before submit, builder credit on the game credits page; v401 teaching pass: honest loop requirements that can FAIL with Luna explaining why, plain-words teaching at every step, session persist/resume, two-tap confirms on mode switch + EXIT, submit summary, full chip labels, bigger loop floor, developer-only entry labels; v274 scroll + Board Look before/after visible; v270 Luna expert guide; v269 Android fit; v268 developers-only lock; v267 responsive stage (SE/Ultra); v266 entry overlap fix; v265, D.L. HUD asset-sheet plates at mock proportions; v264 loop sprites).
    Simulation inside the simulation: copy the broken thing into a
    looped test floor, fix with fragments, loop proves it, SUBMIT FIX
    to review. Sandbox only - no live edit, no raw code. Lock #1/#2
@@ -91,6 +91,7 @@ window.XtrixModal=(function(){
     ['Kind','what a package is: a board (world), a feature, or a mechanic'],
     ['Mechanic','one rule of play, like Bullet Time, carried as safe numbers'],
     ['Proof','evidence your build works: a playtest here, or before/after notes'],
+    ['Shipped','live in the game — a reviewer shipped it, players can play it, and the builder is named on the credits page'],
     ['Credits page','the game page that names everyone whose build shipped'],
     ['Agent','the hunter inside the game']
   ];
@@ -1025,7 +1026,7 @@ window.XtrixModal=(function(){
     var a=pkgApi(),box=el('section','m-devpanel');
     box.appendChild(el('h3',null,'DEVELOPER FLOW — BUILD WITH YOUR MUSE'));
     var ver=(typeof window!=='undefined'&&window.XTRIX_VERSION)||'';
-    box.appendChild(el('p',null,'This is a BUILD system'+(ver?' ('+ver+')':'')+': you dream it, your own Muse builds it, Modal checks it. Start with a BUILD BRIEF — the checklist below tells your Muse exactly what a complete build needs: goal, controls, assets, rules, locks, test proof. The connection is package-only: the brief goes out, a finished package (your build wrapped up as data) comes back in. Your Muse gets NO game keys, NO Admin or backend tokens, and no code ever runs here. Data only — nothing ships without human review, and shipped work credits you by name on the game credits page.'));
+    box.appendChild(el('p',null,'This is a BUILD system'+(ver?' ('+ver+')':'')+': you dream it, your own Muse builds it, Modal checks it. Start with a BUILD BRIEF — the checklist below tells your Muse exactly what a complete build needs: goal, controls, assets, rules, locks, test proof. The connection is package-only: the brief goes out, a finished package (your build wrapped up as data) comes back in. Your Muse gets NO game keys, NO Admin or backend tokens, and no code ever runs here. Data only — nothing ships without human review. The whole road, in order: brief → your Muse builds → package back → loop + proof → SUBMIT → a reviewer checks it → SHIP. SHIPPED means LIVE IN THE GAME: your board can be played below, your name lands on the game credits page, and a reviewer can unship it if it ever needs to come back out.'));
     if(a){
       var inv=el('div','m-invite');
       inv.appendChild(el('b',null,'MUSE INVITE'));
@@ -1040,6 +1041,7 @@ window.XtrixModal=(function(){
       box.appendChild(el('p',null,'Pick 5. CREATE NEW WORLDS to build: write the brief, send it to your Muse, import the package it returns (a board, a feature, or a mechanic), playtest it here, then submit.'));
       if(state.submitMsg)box.appendChild(el('p','m-pkgmsg',state.submitMsg));
       if(state.pkgMsg)box.appendChild(el('p','m-pkgmsg',state.pkgMsg));
+      if(window.XtrixShipped)box.appendChild(window.XtrixShipped.section());
       box.appendChild(askPanel(root));
       return box;
     }
@@ -1225,6 +1227,7 @@ window.XtrixModal=(function(){
     box.appendChild(row2);
     if(state.submitMsg)box.appendChild(el('p','m-pkgmsg',state.submitMsg));
     if(state.pkgMsg)box.appendChild(el('p','m-pkgmsg',state.pkgMsg));
+    if(window.XtrixShipped)box.appendChild(window.XtrixShipped.section());
     box.appendChild(askPanel(root));
     return box;
   }
@@ -1255,6 +1258,11 @@ window.XtrixModal=(function(){
          the bounded data working before anything is submitted. */
       var pkg3=state.pkg,bt3=pkg3&&Array.isArray(pkg3.mechanics)?
         pkg3.mechanics.filter(function(m){return m.id==='bullet-time';})[0]:null;
+      /* v416: a SHIPPED mechanic chosen in the SHIPPED BUILDS
+         section previews here too — the preview list is for
+         everyone, not only the package in hand. */
+      if(!bt3&&window.XtrixShipped&&window.XtrixShipped.previewMechanic)
+        bt3=window.XtrixShipped.previewMechanic();
       var sp=bt3?p*(bt3.slowPct/100):p;
       if(window.XtrixKling){window.XtrixKling.preload(['male-punch','enforcer1-punch-kick']);
         var f=Math.round(sp*5);
@@ -1393,6 +1401,11 @@ window.XtrixModal=(function(){
   function wire(){
     var b=document.getElementById('modalBtn');
     if(b&&!b.dataset.wired){b.dataset.wired='1';b.addEventListener('click',open);}
+    /* v416: choosing a shipped mechanic to preview re-renders so
+       the fighting copy picks it up on the loop floor. */
+    if(!wire._shipPrev){wire._shipPrev=true;
+      document.addEventListener('xtrix-shipped-preview',function(){
+        if(state.open){var r=document.getElementById('xtrixModal');if(r)render(r);}});}
     refreshEntry();
     /* Auth/profile resolves async (admin/Freed): re-check entry
        visibility until it settles, and close if access is lost. */

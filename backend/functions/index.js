@@ -140,6 +140,23 @@ exports.xtrixFreed=onRequest(
       console.error("xtrixPublicScores",e&&e.message);
       return res.status(500).json({error:"server_error"});
     }}
+    /* Shipped Modal builds (v416): PUBLIC read — the channel that
+       makes an Admin SHIP decision live in the game. No sign-in:
+       the list is public-safe by construction (lib.shippedModalList
+       returns creator name + re-validated package data only; never
+       uid, freedName or email; never pending/approved/rejected).
+       Packages are re-validated on every read; one that fails is
+       skipped here and flagged for Admin, never served. */
+    if(earlyBody.action==="listShippedModalBuilds"){try{
+      const snap=await db.collection("xtrixModalSubmissions")
+        .where("status","==","shipped")
+        .orderBy("updatedAt","desc").limit(100).get();
+      const out=L.shippedModalList(snap.docs.map(d=>({id:d.id,...d.data()})));
+      return res.json({builds:out.items,invalidCount:out.invalid.length});
+    }catch(e){
+      console.error("listShippedModalBuilds",e&&e.message);
+      return res.status(500).json({error:"server_error"});
+    }}
     const m=/^Bearer (.+)$/.exec(req.get("authorization")||"");
     if(!m)return res.status(401).json({error:"sign_in_required"});
     let token;
@@ -352,7 +369,12 @@ exports.xtrixFreed=onRequest(
           .orderBy("createdAt","desc").limit(100).get();
         const items=snap.docs.map(d=>({id:d.id,...d.data()}))
           .filter(d=>isAdmin||d.uid===uid)
-          .map(d=>L.modalSubmissionView(d,d.uid===uid));
+          .map(d=>{
+            const view=L.modalSubmissionView(d,d.uid===uid);
+            /* v416: Admin only — a shipped package that fails
+               validation on read is flagged, never silently live. */
+            if(isAdmin&&L.modalShippedInvalid(d))view.shippedInvalid=true;
+            return view;});
         return res.json({submissions:items});}
       if(body.action==="reviewModalSubmission"){
         if(!isAdmin)return res.status(403).json({error:"not_admin"});

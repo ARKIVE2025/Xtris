@@ -186,13 +186,17 @@
           return m.id==='firearm'?('FIREARM holder '+m.holder+' · dmg '+m.damage+
             ' · fire '+m.fireRateMs+'ms · mag '+m.magazine+' · reload '+
             m.reloadMs+'ms · range '+m.range+' · projectile '+m.projectileSpeed+
-            ' · Agent unkillable · NPCs not targets'):m.id;}).join('; ')
+            ' · Agent unkillable · NPCs not targets')
+            :m.id==='bullet-time'?('BULLET TIME trigger '+m.trigger+' · world '+
+              m.slowPct+'% · '+m.durationMs+'ms · cooldown '+m.cooldownMs+'ms'):m.id;}).join('; ')
           :'no mechanics')]
         .filter(Boolean).join(' · ');
       return '<div class="item'+(isPending?' pending':'')+'"><div class="item-main">'+
         '<b>'+escapeHtml(pkg.title||'UNTITLED BOARD')+'</b>'+
         (isPending?'<span class="pending-badge">PENDING</span>':'')+
-        '<span class="dim">'+escapeHtml(x.status||'')+' · by '+
+        (x.status==='shipped'?'<span class="pending-badge">SHIPPED — LIVE IN THE GAME</span>':'')+
+        (x.shippedInvalid?'<span class="pending-badge">⚠ SHIPPED BUT INVALID — NOT LIVE, UNSHIP IT</span>':'')+
+        '<span class="dim">'+escapeHtml(x.status||'')+' · kind '+escapeHtml(pkg.kind||'board')+' · by '+
         escapeHtml(x.creatorName||(pkg.creator&&pkg.creator.name)||'FREED')+
         (x.freedName?' ('+escapeHtml(x.freedName)+')':'')+
         (x.createdAt?' · '+escapeHtml(new Date(x.createdAt).toLocaleDateString()):'')+
@@ -209,6 +213,8 @@
         '<div class="item-actions">'+
         '<button type="button" class="btn" data-modal-play="'+i+'">PLAY LOOP</button>'+
         '<button type="button" class="btn" data-modal-review="approved" data-id="'+escapeHtml(x.id)+'">APPROVE</button>'+
+        (x.status==='approved'?'<button type="button" class="btn" data-modal-review="shipped" data-id="'+escapeHtml(x.id)+'">🚀 SHIP — GO LIVE IN THE GAME</button>':'')+
+        (x.status==='shipped'?'<button type="button" class="btn" data-modal-review="approved" data-id="'+escapeHtml(x.id)+'">UNSHIP — TAKE OUT OF THE GAME</button>':'')+
         '<button type="button" class="btn" data-modal-review="needs-changes" data-id="'+escapeHtml(x.id)+'">NEEDS CHANGES</button>'+
         '<button type="button" class="btn" data-modal-review="rejected" data-id="'+escapeHtml(x.id)+'">REJECT</button>'+
         '</div></div>';}).join('');
@@ -428,6 +434,13 @@
       box.querySelectorAll('[data-modal-review]').forEach(function(btn){
         btn.addEventListener('click',function(){
           var status=btn.getAttribute('data-modal-review');
+          /* v416: SHIP is the one action that changes the live
+             game — say exactly what it does before it happens.
+             UNSHIP is the same button path back to approved. */
+          if(status==='shipped'&&!window.confirm(
+            'SHIP this build? It goes LIVE in the game: playable from the SHIPPED BUILDS list, and the builder is credited on the credits page. You can unship it later.'))return;
+          if(status==='approved'&&btn.textContent.indexOf('UNSHIP')===0&&!window.confirm(
+            'UNSHIP this build? It leaves the game list on the next read and the builder credit comes off the credits page. The submission stays approved.'))return;
           var note=window.prompt('Review note for this board ('+status+
             ')? Nothing ships by itself either way.','');
           if(note===null)return;

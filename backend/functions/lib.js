@@ -537,6 +537,35 @@ function modalSubmissionView(d,mine){
     creatorName:(d.package&&d.package.creator&&d.package.creator.name)||"FREED",
     freedName:d.freedName||null,reviewNote:d.reviewNote||null,
     createdAt:d.createdAt,updatedAt:d.updatedAt,mine:!!mine};}
+/* Shipped channel (v416, D.L.: "complete it all"): the public read
+   path that turns an Admin SHIP decision into a build that is live
+   in the game. ONLY status "shipped" documents are ever passed in
+   by the handler, and every package is RE-VALIDATED here on read —
+   a package that no longer validates is skipped, never served, and
+   its id is reported back so Admin can see it (shippedInvalid).
+   The view carries NO uid, NO freedName, NO email: creator name +
+   package data only, because this list is public. */
+function shippedModalView(d){
+  if(!d||typeof d!=="object"||d.status!=="shipped")return null;
+  const v=validateModalPackage(d.package);
+  if(v.error)return null;
+  return {id:typeof d.id==="string"?d.id.slice(0,64):"",
+    kind:v.value.kind,title:v.value.title,
+    creatorName:v.value.creator.name,package:v.value,
+    shippedAt:Number(d.reviewedAt)||Number(d.updatedAt)||null,
+    updatedAt:Number(d.updatedAt)||null};}
+function shippedModalList(docs){
+  const items=[],invalid=[];
+  for(const d of (Array.isArray(docs)?docs:[])){
+    if(!d||typeof d!=="object"||d.status!=="shipped")continue;
+    const view=shippedModalView(d);
+    if(view)items.push(view);else invalid.push(typeof d.id==="string"?d.id.slice(0,64):"");
+  }
+  return {items,invalid};}
+/* Admin flag: a shipped doc whose stored package fails validation
+   on read is broken, not live — Admin sees it and can unship it. */
+function modalShippedInvalid(d){
+  return !!(d&&d.status==="shipped"&&validateModalPackage(d.package).error);}
 /* Board 7 idle sandbox sync (v368, TEST / not approved for game).
    Server timestamp is the clock: offline counted max 8h at half
    rate, DATA/freed jumps bounded by elapsed time, prestige and
@@ -584,4 +613,4 @@ module.exports={cleanProgress,progressRank,sanitizePublicScore,mergePublicEntry,
   earlyAccessId,isApprovedAccess,
   mergeSave,sanitizeFreedName,validateFreedClaim,validateSuggestion,allBoardsDone,effectiveFreed,ALL_BOARDS,
   isAdminToken,adminStats,adminPlayers,pendingBreakdown,publicStats,
-  validateModalPackage,modalSubmissionView,MODAL_STATUSES,sanitizeBoard7,board7Stats,board7Dps};
+  validateModalPackage,modalSubmissionView,shippedModalView,shippedModalList,modalShippedInvalid,MODAL_STATUSES,sanitizeBoard7,board7Stats,board7Dps};

@@ -24,9 +24,17 @@ window.XtrixCredits=(function(){
   }
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function shippedBuilders(cb){
-    /* Signed-in Freed/admin only: the backend lists submissions;
-       guests and signed-out players simply see the standing note.
-       Only status "shipped" earns a credit line (D.L.). */
+    /* v416: credit reads the SAME public shipped channel the
+       game plays from (XtrixShipped) — one source of truth, so a
+       builder is credited exactly while their build is live, and
+       unshipping removes the credit on the next read. Only status
+       "shipped" earns a credit line (D.L.). */
+    if(window.XtrixShipped&&window.XtrixShipped.fetchBuilds){
+      window.XtrixShipped.fetchBuilds()
+        .then(function(res){cb((res&&res.builds)||[]);})
+        .catch(function(){cb([]);});
+      return;
+    }
     if(!(window.XtrixFreed&&window.XtrixFreed.backendApi))return cb([]);
     window.XtrixFreed.backendApi('listModalSubmissions',{})
       .then(function(d){
