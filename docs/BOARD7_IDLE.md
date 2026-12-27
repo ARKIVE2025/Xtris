@@ -192,7 +192,8 @@ text/numbers. NPCs use existing sprite sheets scaled down.
     "person stays" rule) or their screen's Runner is caught at
     max danger (Trace 100). LOST counts beside FREED (counters
     chip, GOALS summary + body). Every person lost gives the
-    System +1% strength, capped at +30%, taken straight off PG
+    System +0.1% strength, capped at +10% (v422, Cliff 8ad78dc;
+    was +1%/+30% through v421), taken straight off PG
     energy (lostPenalty inside pgEnergy) — SYS% climbs and
     PG's bonuses shrink until freed people outgrow it.
     (c) REWARD PASS (presentation only — no economy or freeing

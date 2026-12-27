@@ -12,7 +12,8 @@
    strength): a person is LOST when their phone rings out
    (missed ring) or their screen's Runner is caught at max
    danger (Trace 100). LOST counts beside FREED. Every person
-   lost gives the System +1% strength, capped +30% — that
+   lost gives the System +0.1% strength, capped +10% (v422,
+   Cliff 8ad78dc — was +1%/+30% in v417) — that
    strength comes straight off PG energy (pgEnergy), so SYS%
    climbs and PG's bonuses shrink until freed people outgrow
    it. Numbers stated in the panel + WORDS.
@@ -170,24 +171,26 @@ var OFFLINE_CAP_S=8*3600, WIN_FREED=10000; /* v409 D.L.: the Board 7
    - PG energy up: more DATA, goals/automation faster, more workers
    - Xtrix weaker: danger (Trace) rises slower, Agent closes slower */
 function pgEnergy(s){var base=Math.min(100,Math.round(1000*
-  Math.sqrt(Math.max(0,s.totalFreed||0)/WIN_FREED))/10);
-  /* v417 (Cliff c5eccb6, D.L. pick (a)): LOST people feed the
-     System. Each person lost takes LOST_SYS_PER % off PG energy
-     (so SYS = 100 − PG climbs by the same), capped at
-     LOST_SYS_CAP %. Freeing more people outgrows it — the sqrt
-     curve keeps rising while the penalty is capped. */
-  /* v420 (D.L. report: "PG power has not moved"): PG carries ONE
-     DECIMAL now. Root cause was the old integer Math.round: the
-     sqrt curve gives 51 freed = 7.141%, 52 = 7.211%, 53 = 7.280%
-     — every one displayed "7%", so frees were invisible while
-     each LOST took a visible full −1%. Same curve, same anchors
-     (555 → 23.6 ≈ 24%, 2,500 → 50.0%, 5,000 → 70.7 ≈ 71%,
-     10,000 → 100%): only the rounding changed, so 51/52/53 now
-     read 7.1 / 7.2 / 7.3 and every free moves the number. */
+  Math.pow(Math.max(0,s.totalFreed||0)/WIN_FREED,0.35))/10);
+  /* v422 (Cliff 8ad78dc PG fix, D.L. approved "build both"):
+     the v420 decimal DISPLAY was right, but the sqrt CURVE was
+     the problem — each free ≈ +0.07% at 51 freed, and the v417
+     LOST penalty (−1.0%/lost, cap −30) dwarfed it: one LOST
+     ≈ 15 frees, 10 LOST pinned PG at 0% until 100+ freed, 30
+     LOST until 900+. New curve: PG = 100 × (freed/10000)^0.35,
+     fast early, slow late, 100% ceiling kept. Anchors:
+     53 → 16.0%, 555 → 36.3%, 2,500 → 61.6%, 5,000 → 78.5%,
+     10,000 → 100%. Per-free gain at low counts ≈ +0.1% — every
+     free visibly moves the one-decimal display (the +PG pop on
+     the v420 beat/chip flash now shows a real delta). LOST
+     penalty is now −0.1% per lost, capped −10%: a few lost
+     must never pin PG at 0 (10 lost at 53 freed leaves ≈15%).
+     pgEnergy stays a PURE function of totalFreed/totalLost —
+     no save migration. */
   return Math.max(0,Math.round((base-lostPenalty(s))*10)/10);}
-var LOST_SYS_PER=1,LOST_SYS_CAP=30;
+var LOST_SYS_PER=0.1,LOST_SYS_CAP=10;
 function lostPenalty(s){return Math.min(LOST_SYS_CAP,
-  Math.max(0,Math.round((s&&s.totalLost)||0))*LOST_SYS_PER);}
+  Math.round(Math.max(0,Math.round((s&&s.totalLost)||0))*LOST_SYS_PER*10)/10);}
 function systemStrength(s){return 100-pgEnergy(s);}
 /* v420: the one-decimal display form of a PG / SYS value —
    every place the player reads PG or SYS uses this, so the
@@ -2169,7 +2172,7 @@ function build(){
   NPC_GOALS.forEach(function(gd,gi){card.appendChild(el('div',null,(gi+1)+'. '+gd.label));});
   card.appendChild(el('div',null,'Finish goal 5 = that person is FREED. A new person starts.'));
   card.appendChild(el('div','b7-report','Every person FREED makes PG energy stronger and the Xtrix System weaker.'));
-  card.appendChild(el('div','b7-report','LOST: if a phone rings out unanswered, or a Runner is caught at full danger, that person is LOST — and every person lost gives the System +1% strength (max +30%), taken straight off PG energy.'));
+  card.appendChild(el('div','b7-report','LOST: if a phone rings out unanswered, or a Runner is caught at full danger, that person is LOST — and every person lost gives the System +0.1% strength (max +10%), taken straight off PG energy.'));
   card.appendChild(el('div','b7-report','VIRUS: now and then the System attacks YOUR systems. Luna warns you first. While a virus is in, your DATA and the people\u2019s progress run at HALF. PURGE it for 30 DATA (panel VIRUS section, or the zoom row) to end it at once.'));
   var got=el('button','b7-btn b7-hackbtn','START');
   got.onclick=function(){state.seenHowTo=true;panelOpen=true;save();how.className='b7-howto';renderPanel();};
@@ -2199,7 +2202,7 @@ function build(){
    ['WEAK line','WEAK, 30-59% health. Repair soon — ignored, it keeps wearing and breaks. Tap NEXT to repair.'],
    ['BROKEN line','BROKEN, under 30% health. It cannot ring the phone. Tap NEXT to repair it for 5 DATA.'],
    ['Ringing phone','Answer it in time to extract the person and earn DATA. You get the full ring time (12s; 20s the first time) — automation answers only in the last 3s if you have not, for base DATA with no bonus. If it rings out unanswered, that person is LOST.'],
-   ['LOST','A person who did not get out: their phone rang out unanswered, or their Runner was caught at full danger (100%). LOST counts beside FREED. Every person lost gives the System +1% strength (max +30%) — that strength comes straight off PG energy, so SYS climbs and PG\u2019s bonuses shrink until you free enough people to outgrow it.'],
+   ['LOST','A person who did not get out: their phone rang out unanswered, or their Runner was caught at full danger (100%). LOST counts beside FREED. Every person lost gives the System +0.1% strength (max +10%) — that strength comes straight off PG energy, so SYS climbs and PG\u2019s bonuses shrink until you free enough people to outgrow it.'],
    ['Virus','A System attack on YOUR systems. Luna always warns you first (about 10 seconds). While a virus is in, generator DATA runs at half and people\u2019s goal progress runs at half — only while the attack lasts. It never touches anything else.'],
    ['PURGE','Kill the virus for 30 DATA. During the warning, a purge means it never lands. During the attack, a purge ends the half-power effect that second. Unpurged, a virus burns out on its own after 60s. The PURGE button is in the panel VIRUS section and in the zoom row while a virus is live.'],
    ['Check + Renew','Look at the lines yourself, then restart automation for 60 more seconds.'],
