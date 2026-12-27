@@ -5,6 +5,14 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] Board 7 HACK fix (D.L. Dec 27, notes to Luna): HACK
+  needs cost + cooldown; player must see what they are
+  hacking (target screen/board/system) and system effect
+  before/after press — DATA, danger, goal/person, phone
+  line (plain no-change where true). Current HACK is
+  instant DATA only, no cost/cooldown/effect. Build only
+  on D.L. local/push say-so
+
 - [ ] v412 phone verdict: Board 1 Agent passes hidden door
   facing travel (not backwards), close Agent behind keeps
   chasing (no turn-back to NPC), exit hidden fairly close
