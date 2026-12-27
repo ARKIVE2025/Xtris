@@ -1,4 +1,14 @@
-/* v411 Board 7 bigger UI + sliding side panel (Cliff, D.L.
+/* v414 Board 7 panel-tap fix (Luna, D.L. report: "clicking
+   screens and phone sometimes opens the panel — and it should
+   not"): the canvas tap paths carried panelOpen=true side
+   effects — answering the ringing phone by tapping it, repairing
+   a fault tag, tapping a locked screen, the OPEN chip buy, and
+   can't-afford icon taps all opened the drawer, and the Luna
+   window was a tap-to-toggle. All removed: canvas taps NEVER
+   open the panel; it opens only from the PANEL bar button, the
+   how-to GOT IT entry, and starts open by design (v380). The
+   Luna window is a feed again, and her tooltip says so.
+   v411 Board 7 bigger UI + sliding side panel (Cliff, D.L.
    screenshot directed push): panel is an overlay drawer sliding
    from the right, no reserved layout width; console fits its
    content rect (dead art margins cropped) so monitors read ~16%
@@ -1467,8 +1477,9 @@ if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
    Runner sprite strip animates in the Office monitor; the two
    generated sheets are NPCs inside monitors only — never Runners
    (Lock #5: existing male/female Runners stay the only Runners).
-   Words live in the Luna panel (tap Luna portrait); the board
-   itself carries only numeric chips. TEST / NOT APPROVED gate kept. */
+   Words live in the Luna panel (PANEL button below; since v414
+   the Luna window itself is a feed, never a panel toggle); the
+   board itself carries only numeric chips. TEST / NOT APPROVED gate kept. */
 var state=null,rootEl=null,canvas=null,ctx=null,raf=0,lastT=0,pops=[],report=null,saveT=0;
 var resetArm=false,resetArmUntil=0; /* v387 P0-3 reset two-tap arm */
 var reducedMotion=false,soundOn=true; /* v389 P1-8 accessibility */
@@ -1821,7 +1832,7 @@ function build(){
    'Lines wear down: GOOD → WEAK (30-59%, repair soon) → BROKEN (under 30%, cannot ring). Ignored, a WEAK line breaks. Tap NEXT to repair.',
    'AUTO HELP (workers + line steps + auto-HACK) runs on ONE 60-second timer per screen, then it STOPS. CHECK the lines and RENEW it by hand.',
    'When a phone rings you have the full ring time (12s; 20s the first time). Automation answers only in the last 3s if you have not — answer faster yourself for bonus DATA.',
-   'Tap Luna (top right) for the switchboard, help, and goals. Tap (i) any time a word is not clear.',
+   'Tap PANEL (bottom bar) for the switchboard, help, and goals. Tap (i) any time a word is not clear.',
    'BOARD 3 IS THE HOTEL: an automated Runner plays it alone — patch calls floor by floor (6, 8, 10, 8), then the escape phone. You watch ONE floor at a time — the view follows her. Look ahead: keep PATCH CABLES working, MAINTENANCE DOORS unjammed, and reset a locked CAMERA (drone on the roof), or she stalls, gets blocked, or gets pinned. The phone only rings when every floor is patched AND a line is running. Tap a fault tag, tap NEXT, or use the panel to repair (10 DATA).',
    'BOARD 1 IS THE OFFICE: an automated Runner plays it alone — search (L1), hack (L2), search (L3), escape phone (L4). You watch ONE floor at a time — the view follows him floor to floor, drawn like the real Board 1 level and fitted to this window. Look ahead: keep SERVERS up, DOORS working, and a phone LINE running, or he stalls, gets blocked, or the phone never rings. Tap a SERVER DOWN / DOOR JAMMED tag, tap NEXT, or use the panel to repair (10 DATA).',
    'BOARD 4 IS THE VAULT: an automated Runner plays it alone — 4 terminals, each a 6-second hack (a hit pauses it, progress kept), enforcers she fights past, and a 90-SECOND CLOCK. Every knockdown buys +1 second (max +12). All 4 hacked = she runs to the escape phone. If the CLOCK hits ZERO the Agent reaches the phone first: the run resets AND the hacked terminals reset with it. Look ahead: repair a TERMINAL OFFLINE (its hack is lost — she must re-hack it), unjam the VAULT DOOR, and stop a CLOCK SURGE (clock drains double) — tap NEXT or use the panel to repair (10 DATA).']
@@ -1894,7 +1905,7 @@ function build(){
    ['PANEL button','Open Luna\u2019s panel: the switchboard, help, goals and everything you can buy.'],
    ['MENU button','CODE VIEW + SOUND switches live here.'],
    ['HACK button','Earn DATA now.'],
-   ['Luna portrait','Open help, goals, and buying.'],
+   ['Luna portrait','Her live feed — she works the screens with you. Not a button: the panel opens from PANEL below.'],
    ['Any button','Not sure what a button does? On a computer, hover it. On a phone, press and HOLD it (about half a second) — a small note says what it is for, and the button does NOT fire. A quick tap works as normal.'],
    ['Shield','Lower danger (25 DATA).'],
    ['Gear','Open MENU — CODE VIEW + SOUND live there.'],
@@ -1980,7 +1991,7 @@ function build(){
           return'REPAIR \u2014 fix this fault, costs 10 DATA. Or tap NEXT and it is done for you.';
       return monitorLabel(state.focus)+' \u2014 this screen, zoomed. Tap empty space to go back.';}
     if(hitPad(px,py,LUNA_RECT,10))
-      return'LUNA \u2014 tap to open her panel: the switchboard, help, goals, and buying.';
+      return'LUNA \u2014 her live feed from the ship; she works the screens with you. This window is not a button: her panel opens from the PANEL button below.';
     if(hitPad(px,py,HACK_RECT,10))
       return'HACK \u2014 tap to earn DATA by hand right now.';
     var ki=nearestHit(px,py,ICON_RECT,10);
@@ -2072,7 +2083,11 @@ function build(){
             color:tr.ok?'#46ff7a':'#ff5f6d',
             text:tr.ok?'☎ ANSWERED +'+tr.reward:'WRONG PHONE'});
           if(tr.ok)state.focus=spots[si][0];
-          panelOpen=true;save();renderPanel();return;}}
+          /* v414: answering by tapping the phone must NOT open
+             the panel (D.L.: "clicking the phone sometimes opens
+             the panel — it should not"). The pop + panelMsg carry
+             the result; the drawer opens only from its controls. */
+          save();renderPanel();return;}}
       if(!state.zoom){var rlist=ringsList(state);
         for(var rj=0;rj<rlist.length;rj++)
           if(inRect(px,py,MON_RECT[rlist[rj]])){
@@ -2102,9 +2117,16 @@ function build(){
               'Door unjammed.')+' Cost '+fcost+' DATA.'):fr2.reason;
             pops.push({m:fsx,t:0,big:true,color:fr2.ok?'#46ff7a':'#ffb340',
               text:fr2.ok?'REPAIRED −'+fcost+' DATA':'NOT YET'});
-            panelOpen=true;save();renderPanel();return;}}}}
+            /* v414: a fault-tag tap is a screen tap — it repairs,
+               it never opens the panel. */
+            save();renderPanel();return;}}}}
     if(state.zoom){state.zoom=false;return;}
-    if(hitPad(px,py,LUNA_RECT,10)){panelOpen=!panelOpen;renderPanel();return;}
+    /* v414: the Luna window is a live feed, not a button — her
+       tap-to-toggle-the-panel branch is REMOVED (D.L.: clicking
+       screens sometimes opens the panel; it should not). A tap
+       here falls through to the normal pick logic and does
+       nothing. The panel opens only from the PANEL bar button
+       and the entries designed for it. */
     if(hitPad(px,py,HACK_RECT,10)){doHack();return;}
     var ki=nearestHit(px,py,ICON_RECT,10);if(ki>=0){iconTap(ki);return;}
     /* v393: the OPEN chip on the NEXT locked monitor is a real buy
@@ -2116,7 +2138,7 @@ function build(){
       buyNextMonitor(true);return;}
     var mi2=pickMonitor(px,py);
     for(var i=0;i<6;i++)if(i===mi2){
-      if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(MONITOR_COST[i])+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Buy it in Buy help below.';panelOpen=true;renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
+      if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(MONITOR_COST[i])+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Tap PANEL below and use Buy help to open it.';renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
       else{var wasPicked=state.focus===i;state.focus=i;
         /* v407: a SECOND tap on the already-picked screen zooms it
            (the audit found zoom unreachable from the wall — it lived
@@ -2248,17 +2270,19 @@ function syncBar(){var nb=document.getElementById('b7NextBtn'),
   ab.style.fontSize=ab.textContent.length>24?'11px':'13px';
   hb.textContent='HACK +DATA';}
 function iconTap(k){
+  /* v414: icon taps are canvas taps — their can't-afford paths
+     no longer open the panel either (the NEED pops say it all). */
   if(k===0){if(emergency(state,'scramble')){panelMsg='Danger lowered on '+MONITORS[state.focus].name+'.';save();}
     else{panelMsg='LOWER DANGER costs 25 DATA. You have '+fmt(state.data)+'. Tap HACK to earn DATA.';
-      pops.push({m:state.focus,text:'NEED 25 DATA',t:0,color:'#ffb340'});panelOpen=true;}}
+      pops.push({m:state.focus,text:'NEED 25 DATA',t:0,color:'#ffb340'});}}
   else if(k===1){menuOpen=!menuOpen;syncMenu(); /* v407: gear = MENU (was a second PANEL opener, duplicating the bar button) */}
   else if(k===2){if(prestige(state)){panelMsg='Started over for a permanent bonus.';save(true);}
     else{panelMsg='START OVER needs 10 people freed since your last start over. You have freed '+state.freed+' since then ('+state.totalFreed+' all time).';
-      pops.push({m:state.focus,text:'NEED 10 FREED',t:0,color:'#ffb340'});panelOpen=true;}}
+      pops.push({m:state.focus,text:'NEED 10 FREED',t:0,color:'#ffb340'});}}
   else{var b=cheapestGen();
     if(b&&buyGen(state,b.id)){panelMsg='Bought help. It earns DATA on its own now.';save();}
     else if(b){panelMsg='BUY HELP costs '+fmt(b.c)+' DATA. You have '+fmt(state.data)+'. Tap HACK or guide a person to earn more.';
-      pops.push({m:state.focus,text:'NEED '+fmt(b.c)+' DATA',t:0,color:'#ffb340'});panelOpen=true;}}
+      pops.push({m:state.focus,text:'NEED '+fmt(b.c)+' DATA',t:0,color:'#ffb340'});}}
   renderPanel();}
 var openSecs={};
 function sec(p,id,title){var d=el('details','b7-sec');d.open=!!openSecs[id];
@@ -2722,7 +2746,10 @@ function buyNextMonitor(fromChip){var mc=monitorPrice(state),bp=monitorBoostPct(
   else{panelMsg='Not enough DATA: OPEN '+nm+' costs exactly '+fmtExact(mc)+' DATA. Your balance is '+fmtExact(state.data)+' DATA.';
     if(fromChip)pops.push({m:idx,t:0,big:true,color:'#ffb340',
       text:'NEED '+fmtExact(mc)+' DATA'});}
-  panelOpen=true;renderPanel();}
+  /* v414: the panel-button path keeps the drawer open (it is
+     already open — the button lives there); the canvas OPEN-chip
+     path must NOT open it (a screen tap is not a panel control). */
+  if(!fromChip)panelOpen=true;renderPanel();}
 /* v381 D.L.: screens were not labeled. Nameplate on every monitor,
    always: number + name top-left inside the frame; picked screen
    cyan-filled with a play marker; locked screens keep the plate
