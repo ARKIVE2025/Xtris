@@ -49,12 +49,14 @@
     scrambleTime:3.5,scrambleTimePlus:4.5,scrambleTimeClose:1.0,
     decoyPassClear:90,decoyPassGrace:1.0,
     hideBypassDist:560,hideBypassMin:4.0,hideExitGrace:2.8,
-    /* Hide-exit recognition (D.L. Dec 20 2026): exiting behind
-       him was heard within 170px, following his way within
-       320px - too far, he recognised the exit from down the
-       floor. Halved: 85 / 160. Still danger exiting right
-       beside/behind him or tailing him close. */
-    hideExitHearDist:85,hideExitFollowDist:160,
+    /* Hide-exit recognition: Dec 20 2026 halved 170/320 to
+       85/160 (recognised from down the floor). Dec 27 2026
+       D.L. phone: exiting fairly close behind him, he never
+       returned to chase - 85 was too deaf. Now heard within
+       200px behind him, following his way within 260px;
+       check-back scan, then chase if he sees you. Far exit
+       (320+) stays safe. */
+    hideExitHearDist:200,hideExitFollowDist:260,
     hideTraceCut:35,giveUpTraceCut:35,transformTrace:75,
     pointBlank:72,hostSpawnDist:520,touchDist:30,caughtFreeze:1.7,
     /* Fight-controller lanes everywhere (D.L. Dec 19 2026):
@@ -269,6 +271,14 @@
         var th=S.traceAgents[(X.slot||0)-base];
         if(th!=null&&S.trace>=th-5)continue; /* hysteresis */
         if(X.state==='trapped'||X.bypass)continue;
+        /* v412 (D.L. phone Dec 27): never release a close,
+           actively hunting extra back into an NPC - the hide
+           Trace cut could drop Trace under the threshold while
+           he was right behind the player chasing. He is only
+           released once far / no longer hunting. */
+        if((X.transformed&&(X.state==='chase'||X.state==='seek'))||
+           ((X.transformed||X.state==='glitch')&&
+            Math.abs(X.x-S.player.x)<420))continue;
         S.agents.splice(i,1);
         if(X.host){X.host.host=false;X.host.pauseT=2;
           X.host.target=randomPatrolX(S);}
@@ -793,8 +803,8 @@
     }
     A.state='bypass';
     /* Exiting and following him is not a free tail: behind him
-       within hideExitHearDist (85, was 170), or moving his way
-       within hideExitFollowDist (160, was 320) after 0.6s, and
+       within hideExitHearDist (200, v412), or moving his way
+       within hideExitFollowDist (260, v412) after 0.6s, and
        he checks back. Exiting away keeps full grace. */
     if(!P.hidden&&b.t>=0.6&&(P.x-A.x)*b.dir<0&&
         (Math.abs(A.x-P.x)<RULES.hideExitHearDist||
@@ -803,11 +813,16 @@
       A.state=A.transformed?'seek':'host';
       A.checkbackT=RULES.checkbackTime;
       if(A.transformed){A.seekPhase='look';A.seekT=0;A.seekDir=-b.dir;A.checkX=null;}
-      emit(S,'heard');syncHost(S);return;
+      emit(S,'heard');syncHost(S,A);return;
     }
     var sp=A.transformed?172:Math.max(105,tune(S).hostSpeed+45);
+    /* v412 (D.L. phone Dec 27): facing IS the pass direction
+       for the whole bypass - never walk past the door
+       backwards on a stale dir. */
+    A.dir=b.dir;
     var arrived=!moveToward(A,b.targetX,sp,dt);
-    if(arrived)A.dir=b.dir; /* facing away from the door, never back at it */
+    A.dir=b.dir; /* facing away from the door, never back at it */
+    syncHost(S,A);
     if(arrived&&b.t>=RULES.hideBypassMin&&b.graceT<=0){
       var dir=b.dir;A.bypass=null;A.lostT=0;A.lastSeen=A.x;A.cycle=0;
       A.state=A.transformed?'patrol':'host';
@@ -845,7 +860,13 @@
     else S.dash=Math.max(0,S.dash-120*dt);
     if(S.cooldown>0||S.dash<dashLimit(S))return;
     var A=agents.filter(function(X){
+      /* v412 (D.L. phone Dec 27): intercept is for an Agent
+         already passed/lost - never steal one close behind
+         the player actively chasing/seeking/glitching, or he
+         visibly turns back into an NPC instead of chasing. */
       return !X.bypass&&X.state!=='trapped'&&
+        !(X.transformed&&(X.state==='chase'||X.state==='seek'||
+          Math.abs(X.x-P.x)<420))&&X.state!=='glitch'&&
         !(S.noise&&(S.noise.pull||X.state==='decoy'));})[0];
     if(!A)return;
     var finalX=S.intercept.finalX;

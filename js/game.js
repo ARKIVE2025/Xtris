@@ -758,15 +758,20 @@
 
   /* Agent sprites: transformed Agent only. The untransformed host
      stays an ordinary code-drawn worker, so possession stays hidden. */
-  function agentPose(){
+  /* v412 (D.L. phone Dec 27): pose/facing/phase are PER AGENT.
+     Trace extras were drawn with the primary Agent's dir, so an
+     extra passing the hidden door walked backwards. */
+  function agentPose(X){
+    X=X||A;
     if(caughtT>=0)return 'grab';
-    if(A.state==='glitch')return 'transform';
-    if(!A.moving)return 'idle';
-    if(A.state==='chase')return 'chase';
+    if(X.state==='glitch')return 'transform';
+    if(!X.moving)return 'idle';
+    if(X.state==='chase')return 'chase';
     return 'walk';
   }
-  function drawAgentSprite(x,feet){
-    var pose=agentPose();
+  function drawAgentSprite(x,feet,X){
+    X=X||A;
+    var pose=agentPose(X);
     /* v206 Kling Agent transform/grab (lazy, fallback below).
        Grab sheet is staged (Agent + male Runner): flag suppresses
        the separate player draw this frame. */
@@ -776,28 +781,28 @@
       if(pose==='transform'){
         XtrixKling.load('agent-transform');
         var gp2=1-Math.max(0,Math.min(1,
-          A.glitchT/E.tune({floor:LV.id}).transformTime));
+          X.glitchT/E.tune({floor:LV.id}).transformTime));
         if(XtrixKling.draw(gx,'agent-transform',
-            XtrixKling.frameFor(gp2),x,feet,118,A.dir,0.5))return true;
+            XtrixKling.frameFor(gp2),x,feet,118,X.dir,0.5))return true;
       }else if(male){
         XtrixKling.load('agent-grab');
         if(XtrixKling.draw(gx,'agent-grab',
             XtrixKling.frameFor(Math.min(1,caughtT/1.2)),
-            x,feet,118,A.dir,0.36)){window.__klingStaged=true;return true;}
+            x,feet,118,X.dir,0.36)){window.__klingStaged=true;return true;}
       }
     }
     var mf=pose==='chase'&&window.XtrixMotion?
-      XtrixMotion.frame('agent','chase',A.phase):null;
+      XtrixMotion.frame('agent','chase',X.phase):null;
     var d=mf||(window.XtrixAgentSprites&&XtrixAgentSprites[pose]);
     var img=mf?spriteImage('agent',mf._key):spriteImage('agent',pose);
     if(mf&&(!img||img._failed||!img.complete||!img.naturalWidth)){
       d=window.XtrixAgentSprites&&XtrixAgentSprites[pose];
       img=spriteImage('agent',pose);mf=null;}
     if(!d||!img||img._failed||!img.complete||!img.naturalWidth)return false;
-    var bob=pose==='walk'?-Math.abs(Math.sin(A.phase))*2:
-      pose==='chase'?(mf?-Math.abs(Math.sin(A.phase))*0.8:-5-Math.abs(Math.sin(A.phase))*3):0;
+    var bob=pose==='walk'?-Math.abs(Math.sin(X.phase))*2:
+      pose==='chase'?(mf?-Math.abs(Math.sin(X.phase))*0.8:-5-Math.abs(Math.sin(X.phase))*3):0;
     gx.save();gx.translate(x,feet);
-    gx.scale(A.dir<0?-1:1,1);
+    gx.scale(X.dir<0?-1:1,1);
     if(pose==='chase')gx.rotate(0.025);
     var src=codeVision.on?tintedSprite('agent:'+(mf?mf._key:pose),img,'rgba(255,70,50,.92)'):img;
     gx.drawImage(src,-d.ax/2,-d.ay/2+bob,img.naturalWidth/2,img.naturalHeight/2);
@@ -1548,7 +1553,7 @@
       var gp=1-Math.max(0,Math.min(1,X.glitchT/E.tune({floor:LV.id}).transformTime));
       var hostY=(X.host&&X.host.lane===0)?BACK_GROUND:GROUND;
       var hostS=(X.host&&X.host.lane===0)?0.90:0.95;
-      if(!drawAgentSprite(X.x-cam+(Math.random()-0.5)*8,hostY+(aGround-hostY)*gp))for(var g2=0;g2<3;g2++){
+      if(!drawAgentSprite(X.x-cam+(Math.random()-0.5)*8,hostY+(aGround-hostY)*gp,X))for(var g2=0;g2<3;g2++){
         drawFigure(X.x-cam+(Math.random()-0.5)*14,hostY+(aGround-hostY)*gp,X.dir,X.phase,
           {coat:g2?'#123d22':'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',
            agent:!!g2,moving:false,crouch:false,scale:hostS+(1-hostS)*gp,alpha:g2?0.45:0.9});
@@ -1556,7 +1561,7 @@
       gx.fillStyle='#46ff7a';gx.font='13px monospace';gx.textAlign='center';
       for(var gc=0;gc<10;gc++)gx.fillText('01アイウ'[gc%5],X.x-cam+((gc*37)%60)-30,GROUND-((gc*29)%120));
     }else if(X.transformed){
-      if(!drawAgentSprite(X.x-cam,aGround))drawFigure(X.x-cam,aGround,X.dir,X.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:X.moving,crouch:false},true));
+      if(!drawAgentSprite(X.x-cam,aGround,X))drawFigure(X.x-cam,aGround,X.dir,X.phase,codeLook({coat:'#101012',pants:'#0c0c0e',skin:'#d9b08c',hair:'#1a1a1a',agent:true,moving:X.moving,crouch:false},true));
       if(X.state==='chase'){gx.fillStyle='#ff3b30';gx.font='bold 22px monospace';gx.textAlign='center';gx.fillText('!',X.x-cam,aGround-128+Math.sin(t*8)*3);}
     }
     });

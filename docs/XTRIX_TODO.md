@@ -5,6 +5,12 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v412 phone verdict: Board 1 Agent passes hidden door
+  facing travel (not backwards), close Agent behind keeps
+  chasing (no turn-back to NPC), exit hidden fairly close
+  he checks back and returns to chase; far exit safe
+  (work done, removed from unfinished)
+
 - [ ] Modal Muse-build (D.L. Dec 26, Luna plan confirmed, D.L. answers pushed): build Muse connection system first, then each step; package-only connection (no GitHub/Firebase/Admin tokens, no raw code); system supports 1000+ ideas, gives checklist of items needed, does NOT build — user's Muse builds/packs, Modal checks/previews/submits; builder credit on game credits page; upgrade current package format. Build only on D.L. local/push say-so
 
 - [ ] v403 phone verdict: Board 3 inside Board 7 looks like
