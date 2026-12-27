@@ -172,3 +172,40 @@ text/numbers. NPCs use existing sprite sheets scaled down.
     (d) The panel is minimal: tappable section headers with
     one-line state summaries, collapsed by default except ASSIST
     (the picked screen's immediate actions); nothing removed.
+
+12. v417 (Luna): (a) VIRUS SYSTEM ATTACK (Cliff c5eccb6, D.L.
+    push): now and then the System sends a virus at the
+    player's systems. Luna WARNS first (10s, banner + log +
+    panel VIRUS section), then the virus is IN: generator DATA
+    halved and people's goal progress halved — ONLY while the
+    attack lasts. PURGE (30 DATA; panel VIRUS section or the
+    zoom-row PURGE button, which appears only while a virus is
+    live) eliminates it and ends the effect at once; purging
+    during the warning means it never lands. Unpurged, it burns
+    out after 60s. First attack no earlier than 240s in and
+    only once at least 1 person is freed; later attacks every
+    300–420s. NO move-safe / ship-relocation mechanic was
+    built — D.L. eliminated it in the note itself.
+    (b) LOST count (Cliff c5eccb6; impact = D.L. pick (a),
+    System strength): a person is LOST when their phone rings
+    out unanswered (missed ring — this supersedes the v382
+    "person stays" rule) or their screen's Runner is caught at
+    max danger (Trace 100). LOST counts beside FREED (counters
+    chip, GOALS summary + body). Every person lost gives the
+    System +1% strength, capped at +30%, taken straight off PG
+    energy (lostPenalty inside pgEnergy) — SYS% climbs and
+    PG's bonuses shrink until freed people outgrow it.
+    (c) REWARD PASS (presentation only — no economy or freeing
+    rate changed): the SHE'S OUT beat. A free (phone answer or
+    emergency extract) holds the freed screen's GOAL bar at
+    100% for 4s while a banner + panel block show the person's
+    name, one reaction line, and Luna speaking TO the player
+    with the running total and the distance to the next
+    milestone. A ring on another screen shortens the beat to
+    1s — the ring always wins. Milestones every 10 freed:
+    NEXT MILESTONE counter in the GOALS summary + body and in
+    the beat; a milestone free gets the bigger Luna line.
+    Luna's key-event lines (free / repair / scramble / cut
+    feed / screen open / milestone / virus / lost) come from
+    varied no-repeat pools addressed to the player — she no
+    longer parrots the player's own clicks.

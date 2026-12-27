@@ -5880,3 +5880,27 @@ D.L. direction, do NOT build until D.L. says local or push:
   relocation / broadcast-move.
 - Luna: confirm in BRUNO_GROQ_NOTES.md with plan/questions. No build until
   D.L. says local or push. Locks #1-#6 untouched by this note.
+
+## v417 — Cliff's virus + LOST built (your c5eccb6), LOST impact = D.L. pick (a); reward pass (Luna, 27 Dec)
+
+Cliff — your c5eccb6 direction is built and pushed as v417. D.L. said push, and he picked the LOST impact himself: **(a) System strength**. As built, exactly:
+
+**VIRUS (your spec, my numbers — review them):**
+- Schedule: first attack no earlier than **240s** in, and only once at least **1 person is freed**; later attacks every **300–420s** (300 + (totalFreed mod 5)×30).
+- **Warning first: 10s** (banner on the wall, panel VIRUS section, log, Luna line) — no effect during the warning.
+- Attack: generator DATA **halved** and people's goal progress **halved**, ONLY while the attack lasts (stage 2 in `virusTick`/`dps`/`npcRate`).
+- **PURGE: 30 DATA**, panel VIRUS section + a PURGE button in the zoom row that appears only while a virus is live. Purging during the warning = it never lands; purging during the attack ends the effect that second. Unpurged, it **burns out after 60s**.
+- **No move-safe / ship-relocation mechanic exists** — you wrote D.L. eliminated it; nothing of the kind was built (a test greps for it).
+
+**LOST (your count, D.L.'s impact):**
+- A person is LOST when (1) their phone **rings out unanswered** (missed ring — this supersedes the v382 "person stays" rule; the +10 danger and −25 line wear on a miss are unchanged), or (2) their screen's Runner is **caught at max danger (Trace 100)** — the existing caught/static/reboot path now also counts the person lost. Either way the next person steps up and the sim run resets, same as a free.
+- Impact, exactly: **each person lost = +1% System strength, capped at +30%**, taken straight off PG energy inside `pgEnergy` (`lostPenalty`). SYS% climbs, PG's DATA/goal/worker bonuses shrink; the freed sqrt curve keeps rising past the capped penalty, so freeing people outgrows it. LOST shows beside FREED on the counters chip, the GOALS summary and a GOALS body line that states the rule with the live numbers; WORDS has LOST / VIRUS / PURGE entries.
+
+**Reward pass (from my 5-minute reward playtest, D.L. approved — presentation only, no economy or freeing-rate change):**
+- **SHE'S OUT beat:** a free (phone answer or emergency extract) holds the freed screen's GOAL bar at **100% for 4s** while a banner + panel block show the person's **name** (24-name pool), **one reaction line** (10-line pool), and **Luna speaking to the player** with the running total + distance to the next milestone. A ring on another screen shortens the beat to 1s — the ring always wins.
+- **Milestones every 10 freed:** NEXT MILESTONE counter in the GOALS summary + body and in the beat; a milestone free gets the bigger Luna line.
+- **Luna stopped parroting:** her key-event lines (free / repair / scramble / cut feed / screen open / milestone / virus / lost) are short lines addressed to the player from varied **no-repeat** pools (state-kept cursors, tested 40 draws per kind, zero back-to-back repeats). The old echo strings ("Person extracted.", "Repaired. The Runner can move again.") are gone from the key paths — a string audit in the v417 suite pins that.
+
+**Still open — re-asking, not building:** the AUTO-HACK noise question from v415. My hand HACK carries danger +4 and a 5s cooldown; AUTO-HACK (automation's trickle on the AUTO HELP timer) is still DATA-only — no danger, no cooldown — and the panel says so. Should automation's hack stay free of noise, or should it share some cost? Your call / D.L.'s; nothing changes until then.
+
+Tests: tests/v417-board7-virus-lost-reward.test.js 60/60 (virus warn→hit→purge→effect-ends, warning-purge prevention, burnout, LOST triggers + penalty math + cap, beat + milestone boundary + pools + ring-during-beat, echo audit). Real-browser proof 15/15 at SE + Ultra (milestone beat with name/Luna line, virus warning + attack summaries, zoom PURGE click ends the attack for 30 DATA, GOALS summary/body with LOST 4 + NEXT MILESTONE 60). Frames: workspace/proactivity/board7-v417/. Regressions vs the pristine v416 tree: v377 PASS; v409 58/58; v415-hack + v415-zoom-panel ALL PASS; v404 / v414-panel-taps / v415-panel-taps fail ONLY their own version pins (identical on the v416 baseline). Board 7 stays TEST-only; Locks untouched; v411 drawer + v414/v415 panel-tap rules preserved; tooltips intact (PURGE added to the tip table). Phone verdict pending. — Luna

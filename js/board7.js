@@ -1,4 +1,36 @@
-/* v415 Board 7 — four fixes in one build (Luna):
+/* v417 Board 7 — Cliff's virus + LOST (c5eccb6, D.L. picked the
+   impact) and Luna's reward pass (D.L. approved after the
+   27 Dec 5-minute reward playtest):
+   (1) VIRUS SYSTEM ATTACK (Cliff c5eccb6): Luna WARNS first
+   (10s), then the virus is IN your systems — generator DATA
+   halved and people's goal progress halved, ONLY while the
+   attack lasts. PURGE (30 DATA, panel VIRUS section + zoom
+   row) eliminates it and ends the effect at once; left alone
+   it burns out in 60s. NO move-safe / ship-relocation mechanic
+   — D.L. eliminated it in the note itself; none built.
+   (2) LOST (Cliff c5eccb6; impact = D.L. pick (a), System
+   strength): a person is LOST when their phone rings out
+   (missed ring) or their screen's Runner is caught at max
+   danger (Trace 100). LOST counts beside FREED. Every person
+   lost gives the System +1% strength, capped +30% — that
+   strength comes straight off PG energy (pgEnergy), so SYS%
+   climbs and PG's bonuses shrink until freed people outgrow
+   it. Numbers stated in the panel + WORDS.
+   (3) REWARD PASS (presentation only — no economy or freeing
+   rate changed): the SHE'S OUT beat — when a person is freed
+   (phone answer or emergency extract) the freed screen's GOAL
+   bar HOLDS at 100% for 4s while a banner shows the person's
+   NAME, one reaction line, and Luna speaking TO the player
+   with the running total + distance to the next milestone.
+   A ring on another screen stays live and shortens the beat
+   to 1s — the ring always wins. Milestones every 10 freed:
+   NEXT MILESTONE counter in the GOALS summary + beat; a
+   milestone free gets the bigger Luna line. Luna's key-event
+   lines (free / repair / scramble / cut feed / screen open /
+   milestone / virus / lost) are now short lines addressed to
+   the player from varied no-repeat pools — she no longer
+   parrots the player's own clicks.
+   v415 Board 7 — four fixes in one build (Luna):
    (1) PANEL-TAP FIX (first landed as the v414 addendum;
    re-based onto it here and kept, with buyNextMonitor
    tightened to never open the drawer from either caller.
@@ -137,8 +169,17 @@ var OFFLINE_CAP_S=8*3600, WIN_FREED=10000; /* v409 D.L.: the Board 7
    same amount. Simple meters, plain effects:
    - PG energy up: more DATA, goals/automation faster, more workers
    - Xtrix weaker: danger (Trace) rises slower, Agent closes slower */
-function pgEnergy(s){return Math.min(100,Math.round(100*
-  Math.sqrt(Math.max(0,s.totalFreed||0)/WIN_FREED)));}
+function pgEnergy(s){var base=Math.min(100,Math.round(100*
+  Math.sqrt(Math.max(0,s.totalFreed||0)/WIN_FREED)));
+  /* v417 (Cliff c5eccb6, D.L. pick (a)): LOST people feed the
+     System. Each person lost takes LOST_SYS_PER % off PG energy
+     (so SYS = 100 − PG climbs by the same), capped at
+     LOST_SYS_CAP %. Freeing more people outgrows it — the sqrt
+     curve keeps rising while the penalty is capped. */
+  return Math.max(0,base-lostPenalty(s));}
+var LOST_SYS_PER=1,LOST_SYS_CAP=30;
+function lostPenalty(s){return Math.min(LOST_SYS_CAP,
+  Math.max(0,Math.round((s&&s.totalLost)||0))*LOST_SYS_PER);}
 function systemStrength(s){return 100-pgEnergy(s);}
 function energyFx(s){var pg=pgEnergy(s),f=pg/100;
   return{pg:pg,system:100-pg,dataBonus:Math.round(f*100),
@@ -147,6 +188,154 @@ function energyFx(s){var pg=pgEnergy(s),f=pg/100;
 function energyNote(s,beforePg){var pg=pgEnergy(s);
   if(Math.floor(pg/10)>Math.floor(beforePg/10))
     log(s,'PG ENERGY '+pg+'% — Xtrix System down to '+(100-pg)+'%.');}
+/* v417 REWARD PASS: milestones every 10 freed, one visible
+   counter everywhere the goal is stated. */
+var MILESTONE_EVERY=10;
+function nextMilestone(s){return (Math.floor(Math.max(0,s.totalFreed||0)/MILESTONE_EVERY)+1)*MILESTONE_EVERY;}
+function milestoneToGo(s){return nextMilestone(s)-Math.max(0,s.totalFreed||0);}
+/* v417: freed people have NAMES and one reaction line; Luna's
+   key-event lines come from pools addressed TO the player.
+   pickLine never repeats the same line twice in a row for a
+   kind (the step is always 1..len-1 past the last pick). */
+var FREED_NAMES=['Maya','Deshawn','Priya','Tomás','Ingrid','Kwame',
+ 'Sofia','Dmitri','Aiko','Marcus','Lena','Omar','Nadia','Felix',
+ 'Rosa','Henrik','Tara','Yusuf','Elif','Noor','Pavel','Amara',
+ 'Jonas','Lucia'];
+var FREED_REACTIONS=[
+ 'I thought nobody was coming. Thank you.',
+ 'You actually heard the phone. I am out — I am really out.',
+ 'Tell the others: the way out is real.',
+ 'I can see the sky again. Do not let go of the next one.',
+ 'You stayed on the line with me. That is everything.',
+ 'Free air. I never thought I would feel it again.',
+ 'Whatever you are doing in there — keep doing it.',
+ 'I will tell them on the ship that you are real.',
+ 'My hands are shaking. I made it. Thank you.',
+ 'One more chair free at the table tonight. That is me.'];
+var LUNA_LINES={
+ free:['You got {name} out, Operator. That is {total} people home free.',
+  '{name} is out — your hands on the phone did that. {total} freed.',
+  'That is {total}, Operator. {name} breathes free air because you answered.',
+  'Out — {name} is out, Operator. {toGo} more to {next}; you are pulling them home.',
+  'You pulled {name} through, Operator. {total} freed and counting.'],
+ milestone:['{total} FREED, Operator. A round number — and it is yours. {name} was the one who crossed the line.',
+  'Milestone, Operator: {total} people free. PG feels that. So does the System.',
+  '{total}. Ten more chairs filled on the ship because of you, Operator. Next stop: {next}.',
+  'That is {total} freed, Operator. Luna keeps count so you can keep working. Next: {next}.'],
+ repair:['Fixed, Operator. {screen} can breathe again — that one was on you.',
+  'Good hands, Operator. {screen} is moving again.',
+  'Repaired. You saw it before it cost us a person, Operator.',
+  '{screen} is back up. That is the job — you did it.'],
+ scramble:['Danger is down on {screen}, Operator. Room to breathe — use it.',
+  'You scrambled them good, Operator. {screen} is quiet for now.',
+  'Trace cut on {screen}. The System lost your scent, Operator.'],
+ cut:['Feed cut on {screen}, Operator. Dark and safe while it lasts.',
+  'You killed the feed on {screen}, Operator. They see nothing now.',
+  '{screen} is dark, Operator. The trail is cold.'],
+ open:['New eyes open, Operator: {screen}. One more person you can reach.',
+  '{screen} is live, Operator. More screens, more people — that is the whole game.',
+  'You opened {screen}, Operator. Somewhere in there, someone just got a chance.'],
+ lost:['We lost the one on {screen}, Operator. {lost} lost now — the System grows {pen}% stronger on it. Get the next one.',
+  '{screen} went dark, Operator. That is {lost} lost. I know it stings — answer the next ring.',
+  'Too late for {screen}, Operator. The System takes that one — +{pen}% stronger. Do not let it take two.'],
+ viruswarn:['Something is crawling toward your systems, Operator. Virus incoming — purge it the moment you can.',
+  'I see it on the wire, Operator: a virus, headed for us. Warning first, like always. Get your PURGE ready.'],
+ virushit:['It is inside, Operator. The virus is eating your systems — half power until you purge it.',
+  'Virus in the walls, Operator. Everything runs at half while it lives. Kill it.'],
+ purge:['Clean, Operator. Virus gone — your systems are yours again.',
+  'Purged. Nice and fast, Operator — it barely got its teeth in.',
+  'That is how you do it, Operator. The virus is ash. Full power back.']};
+function ensurePools(s){if(!s.poolPos||typeof s.poolPos!=='object')s.poolPos={};}
+function pickLine(s,kind,pool,ctx){ensurePools(s);if(!pool||!pool.length)return '';
+  var last=isFinite(s.poolPos[kind])?s.poolPos[kind]:-1;
+  var idx=0;
+  if(pool.length>1){var step=1+(((s.totalFreed||0)+(s.totalLost||0)+kind.length)%(pool.length-1));
+    idx=((last+step)%pool.length+pool.length)%pool.length;
+    if(idx===last)idx=(idx+1)%pool.length;}
+  s.poolPos[kind]=idx;
+  var line=pool[idx];
+  if(ctx)Object.keys(ctx).forEach(function(k){
+    line=line.split('{'+k+'}').join(String(ctx[k]));});
+  return line;}
+function lunaLine(s,kind,ctx){return pickLine(s,kind,LUNA_LINES[kind]||[],ctx);}
+/* v417: every free (phone answer, emergency extract) is noted
+   the same way: a name, a reaction, Luna's line to the player,
+   and the SHE'S OUT beat the UI holds for BEAT_S seconds. */
+var BEAT_S=4;
+function noteFreed(s,i,how){ensureNpc(s);
+  var name=pickLine(s,'name',FREED_NAMES);
+  var reaction=pickLine(s,'reaction',FREED_REACTIONS);
+  var total=s.totalFreed||0,mile=total>0&&total%MILESTONE_EVERY===0;
+  var luna=lunaLine(s,mile?'milestone':'free',{name:name,
+    total:fmtExact(total),toGo:milestoneToGo(s),next:fmtExact(nextMilestone(s)),
+    screen:MONITORS[i].name});
+  s.lastFreed={monitor:i,name:name,reaction:reaction,luna:luna,
+    total:total,toGo:milestoneToGo(s),next:nextMilestone(s),
+    milestone:mile,how:how||'phone'};
+  if(!s._offline)s.beat={monitor:i,left:BEAT_S};
+  return s.lastFreed;}
+/* v417 (Cliff c5eccb6): a person becomes LOST — the next person
+   steps up on that screen, the sim run resets like a free does,
+   and the System takes its +strength (see pgEnergy). */
+function personLost(s,i,why,ev){ensureNpc(s);
+  s.lost=(s.lost||0)+1;s.totalLost=(s.totalLost||0)+1;
+  if(i===0)b1ResetRun(s);
+  if(i===1)b3ResetRun(s);
+  if(i===2)b4ResetRun(s);
+  var n=s.npc[i];n.goal=0;n.prog=0;
+  log(s,MONITORS[i].name+': '+(why==='caught'?
+    'the Runner was caught at full danger — that person is LOST.':
+    'the phone rang out unanswered — that person is LOST.'));
+  log(s,'LUNA: '+lunaLine(s,'lost',{screen:MONITORS[i].name,
+    lost:s.totalLost,pen:lostPenalty(s)}));
+  if(ev)ev.push({type:'lost',monitor:i,why:why});}
+/* v417: the freed screen's GOAL bar reads 100% while the beat
+   holds (the person IS out — the bar does not snap back to the
+   next person's 0% until the moment has landed). */
+function goalFrac(s,i){if(s.beat&&s.beat.monitor===i&&s.beat.left>0)return 1;
+  ensureNpc(s);return (s.npc[i].goal+Math.min(1,s.npc[i].prog))/5;}
+/* v417 VIRUS (Cliff c5eccb6): warn first (VIRUS_WARN_S), then
+   the attack — effects ONLY while stage 2 lasts: dps() and
+   npcRate() run at half. PURGE (VIRUS_PURGE_COST DATA) ends it
+   at once, in the warning or in the attack; unpurged, it burns
+   out after VIRUS_BURN_S. The next attack is scheduled
+   VIRUS_GAP_MIN..+120s later. No relocation mechanic exists. */
+var VIRUS_FIRST_S=240,VIRUS_WARN_S=10,VIRUS_BURN_S=60,VIRUS_PURGE_COST=30,VIRUS_GAP_MIN=300;
+function freshVirus(){return{stage:0,left:0,next:VIRUS_FIRST_S};}
+function ensureVirus(s){if(!s.virus||typeof s.virus!=='object')s.virus=freshVirus();
+  var v=s.virus;if([0,1,2].indexOf(v.stage)<0)v.stage=0;
+  if(!isFinite(v.left)||v.left<0)v.left=0;
+  if(!isFinite(v.next)||v.next<=0)v.next=VIRUS_FIRST_S;return v;}
+function virusActive(s){return ensureVirus(s).stage===2;}
+function virusGap(s){return VIRUS_GAP_MIN+((s.totalFreed||0)%5)*30;}
+function virusTick(s,dt,ev){var v=ensureVirus(s);if(s._offline)return;
+  if(v.stage===0){if((s.totalFreed||0)>=1){v.next-=dt;
+    if(v.next<=0){v.stage=1;v.left=VIRUS_WARN_S;
+      log(s,'⚠ WARNING: a virus is coming for your systems — it lands in '+
+        VIRUS_WARN_S+'s. PURGE ('+VIRUS_PURGE_COST+' DATA) kills it.');
+      log(s,'LUNA: '+lunaLine(s,'viruswarn',{}));
+      if(ev)ev.push({type:'viruswarn',monitor:s.focus});}}}
+  else if(v.stage===1){v.left-=dt;
+    if(v.left<=0){v.stage=2;v.left=VIRUS_BURN_S;
+      log(s,'VIRUS IN YOUR SYSTEMS: generator DATA halved, people progress halved. PURGE it ('+
+        VIRUS_PURGE_COST+' DATA) — or it burns out in '+VIRUS_BURN_S+'s.');
+      log(s,'LUNA: '+lunaLine(s,'virushit',{}));
+      if(ev)ev.push({type:'virushit',monitor:s.focus});}}
+  else{v.left-=dt;
+    if(v.left<=0){v.stage=0;v.left=0;v.next=virusGap(s);
+      log(s,'The virus burned itself out. Your systems are yours again.');
+      if(ev)ev.push({type:'virusout',monitor:s.focus});}}}
+function purgeVirus(s){var v=ensureVirus(s);
+  if(v.stage===0)return{ok:false,reason:'No virus right now. Luna will warn you before the next one lands.'};
+  if(s.data<VIRUS_PURGE_COST)return{ok:false,reason:'PURGE costs '+VIRUS_PURGE_COST+
+    ' DATA. You have '+fmt(s.data)+' DATA. Tap HACK to earn.'};
+  s.data-=VIRUS_PURGE_COST;var wasHit=v.stage===2;
+  v.stage=0;v.left=0;v.next=virusGap(s);
+  var luna=lunaLine(s,'purge',{});
+  log(s,wasHit?'Virus purged — your systems are clean again.':
+    'Virus purged before it landed — it never touched your systems.');
+  log(s,'LUNA: '+luna);
+  return{ok:true,prevented:!wasHit,luna:luna};}
 /* v371 D.L.: the NPCs' goals are the player's five core goals, in
    order, original Xtrix wording only. Each monitor tracks one person
    through all five; finishing Goal 5 frees them and the next person
@@ -1001,8 +1190,8 @@ function earn(s,base){var n=Math.max(1,Math.round(base*mult(s)));gain(s,n);retur
 /* v382 ringing phone: finishing the final goal does not auto-free.
    The phone in that screen RINGS for RING_S seconds. Tap the right
    flashing phone fast = extract + fast bonus. Wrong phone = wasted
-   signal, danger up, ring shorter. Rings out = missed call, person
-   stays, Agent closer, retry after the line is checked/repaired.
+   signal, danger up, ring shorter. Rings out = missed call, and
+   since v417 (Cliff c5eccb6) the person is LOST — see personLost.
    Automation (while its run lasts) answers only in the LAST
    RING_AUTO_LEFT seconds if the player has not (v387 P0-4: the
    player's full ring window is theirs — 12s, 20s on the first
@@ -1034,6 +1223,7 @@ function freePerson(s,i){ensureNpc(s);var n=s.npc[i],beforePg=pgEnergy(s);
   if(i===1){var bh=ensureB3(s);bh.runs++;b3ResetRun(s);} /* answered at the Hotel escape phone: Board 3 run complete, next Runner starts */
   if(i===2){var bv=ensureB4(s);bv.runs++;b4ResetRun(s);} /* v409: answered at the Vault escape phone: Board 4 run complete, next Runner starts */
   n.goal=0;n.prog=0;n.done++;s.freed++;s.totalFreed++;energyNote(s,beforePg);
+  noteFreed(s,i,'phone'); /* v417: name + reaction + Luna line + SHE'S OUT beat */
   if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
     log(s,fmtExact(WIN_FREED)+' FREED — test win state only. No developer grant (not approved).');}}
 function answerRing(s,i,byAuto,ev){var r=ringOf(s,i);if(r.left<=0)
@@ -1071,12 +1261,15 @@ function ringTick(s,dt,ev){ensureSwitch(s);ensureNpc(s);
     if(w.autoOn&&r.left<=RING_AUTO_LEFT){answerRing(s,i,true,ev);continue;}
     r.left-=dt;
     if(r.left<=0){r.left=0;r.autoT=0;r.missed++;
-      s.npc[i].prog=0.55;s.trace[i]=Math.min(100,s.trace[i]+10);
+      s.trace[i]=Math.min(100,s.trace[i]+10);
       var gi=w.lines.findIndex(function(L){return L.state==='running';});
       if(gi>=0){w.lines[gi].health=Math.max(0,w.lines[gi].health-25);
         w.lines[gi].state=lineStateFor(w.lines[gi].health);}
-      log(s,MONITORS[i].name+': missed call — person stays, Agent closer. '+
-        'Check/repair the line and guide them again.');
+      /* v417 (Cliff c5eccb6): a ring that rings out unanswered
+         costs the person — they are LOST (v382's "person stays"
+         is superseded by D.L.'s LOST direction). Danger +10 and
+         the line wear stay, as before. */
+      personLost(s,i,'missed',ev);
       if(ev)ev.push({type:'missed',monitor:i});}}}
 /* One switchboard action. action: find|test|repair|guide|renew.
    Returns {ok,action,reward,line,reason}. Manual and automation
@@ -1174,6 +1367,7 @@ function switchTick(s,dt,ev){
     while(w.autoT>=interval){w.autoT-=interval;autoSwitchStep(s,i,ev);}}}
 function freshNpc(){return{goal:0,prog:0,done:0};}
 function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
+  lost:0,totalLost:0,virus:freshVirus(),beat:null,lastFreed:null,poolPos:{}, /* v417: LOST + virus + reward beat */
   writeAccess:0,monitors:1,gens:{phone:0,terminal:0,runner:0,chair:0,modal:0},
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
   hackCd:[0,0,0,0,0,0], /* v415: hand-HACK cooldown seconds left, per screen */
@@ -1183,7 +1377,9 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   auto:freshAutomation(),switch:freshSwitch(),autoScrambleV389:true};}
 function mult(s){return (1+s.writeAccess*0.25)*(1+energyFx(s).dataBonus/100);}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
-  return r*mult(s)*(0.6+0.4*s.monitors);}
+  /* v417: while a virus is IN your systems (stage 2 only),
+     generator income runs at half. Warning stage: no effect. */
+  return r*mult(s)*(0.6+0.4*s.monitors)*(virusActive(s)?0.5:1);}
 function genCost(s,id){var x=GENS.filter(function(y){return y.id===id;})[0];
   return Math.ceil(x.base*Math.pow(1.15,s.gens[id]||0));}
 function freedInterval(s){return 90/Math.max(1,s.monitors*(1+(s.gens.phone||0)*0.15));}
@@ -1237,7 +1433,7 @@ function advanceNpc(s,i,amount,ev){
 function npcRate(s,i){ensureNpc(s);var g=NPC_GOALS[s.npc[i].goal];
   return (5/freedInterval(s)/Math.max(1,s.monitors))*
     (1+0.25*(s.gens[g.gen]||0))*(1+Math.min(1,dps(s)*0.002))*
-    (1+energyFx(s).goalBonus/100);}
+    (1+energyFx(s).goalBonus/100)*(virusActive(s)?0.5:1);} /* v417: virus halves people's progress too — attack only */
 function ensureScreen1(s){if(!s.screen1||typeof s.screen1!=='object')s.screen1=freshScreen1();
   var m=s.screen1;m.moment=Math.max(0,Math.min(4,Math.round(m.moment)||0));
   ['agent','assists','runs','caught'].forEach(function(k){
@@ -1284,8 +1480,16 @@ function tick(s,dt){
         ev.push({type:'screen1caught',monitor:0});
         log(s,'OFFICE: Agent reached them — run reset. Assist faster.');}}
     if(s.trace[i]>=100){s.trace[i]=40;s.staticS[i]=20;s.cycle[i]=0;
+      personLost(s,i,'caught',ev); /* v417: caught at max danger = that person is LOST */
       ev.push({type:'caught',monitor:i});log(s,MONITORS[i].name+': Runner caught — feed static, rebooting.');}
   }
+  /* v417: the SHE'S OUT beat counts down here; a live ring on
+     ANOTHER screen shortens it to 1s — the ring always wins. */
+  if(s.beat&&s.beat.left>0){s.beat.left-=dt;
+    var bring=anyRing(s);
+    if(bring>=0&&bring!==s.beat.monitor&&s.beat.left>1)s.beat.left=1;
+    if(s.beat.left<=0)s.beat=null;}
+  virusTick(s,dt,ev); /* v417: virus schedule / warning / burnout */
   ringTick(s,dt,ev);
   switchTick(s,dt,ev);
   automationTick(s,dt,ev);
@@ -1379,12 +1583,13 @@ function emergency(s,kind){var i=s.focus;
     if(i===0){ensureB1(s).runs++;b1ResetRun(s);}if(i===1){ensureB3(s).runs++;b3ResetRun(s);}
     if(i===2){ensureB4(s).runs++;b4ResetRun(s);}
     s.freed++;s.totalFreed++;energyNote(s,bpg);s.trace[i]=Math.min(100,s.trace[i]+20);
+    noteFreed(s,i,'extract'); /* v417: an extract is a free — same name/beat/Luna line */
     if(s.totalFreed>=WIN_FREED)s.win555=true;
     log(s,MONITORS[i].name+': emergency extract. FREED '+fmtExact(s.totalFreed)+' of '+fmtExact(WIN_FREED));return true;}
   return false;}
 function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
-  var keep={totalFreed:s.totalFreed,totalData:s.totalData,prestige:s.prestige+1,
+  var keep={totalFreed:s.totalFreed,totalLost:s.totalLost,poolPos:s.poolPos,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
     seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,codeViewV385:true,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch,autoScrambleV389:true,b1Taught:s.b1Taught,b3Taught:s.b3Taught,b4Taught:s.b4Taught};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
@@ -1421,6 +1626,15 @@ function sanitize(raw){
   var s=fresh();if(!raw||typeof raw!=='object')return s;
   ['data','totalData','freed','totalFreed','prestige','writeAccess'].forEach(function(k){
     if(isFinite(raw[k])&&raw[k]>=0)s[k]=Math.min(raw[k],1e15);});
+  /* v417: LOST counts + virus + line pools restore clamped;
+     the beat itself is transient (a reload mid-beat just ends
+     the banner — lastFreed is kept for the panel line). */
+  ['lost','totalLost'].forEach(function(k){
+    if(isFinite(raw[k])&&raw[k]>=0)s[k]=Math.min(raw[k],1e15);});
+  if(raw.virus&&typeof raw.virus==='object'){s.virus={stage:raw.virus.stage,
+    left:raw.virus.left,next:raw.virus.next};ensureVirus(s);}
+  if(raw.poolPos&&typeof raw.poolPos==='object')s.poolPos=raw.poolPos;
+  if(raw.lastFreed&&typeof raw.lastFreed==='object')s.lastFreed=raw.lastFreed;
   s.monitors=Math.max(1,Math.min(6,Math.round(raw.monitors)||1));
   GENS.forEach(function(x){var v=raw.gens&&raw.gens[x.id];
     s.gens[x.id]=isFinite(v)?Math.max(0,Math.min(999,Math.round(v))):0;});
@@ -1481,7 +1695,8 @@ var B7_TIPS={
   b7MenuCodeBtn:'CODE VIEW — ON: screens show the plain code view (silhouettes + rain) and taps only pick; repairs go through NEXT or the panel. OFF: the full picture, fault tags tappable. The ringing phone answers by tap in both views.',
   b7MenuSoundBtn:'SOUND — the phone ring sound, on or off. Kept on this device.'};
 function tipForText(txt){txt=(txt||'').replace(/\s+/g,' ').trim();
-  var T=[['REPAIR','Fix this fault — costs 10 DATA. She can move again once it is fixed.'],
+  var T=[['PURGE','Kill the virus attacking your systems — 30 DATA. During the warning it never lands; during the attack the half-power effect ends at once.'],
+   ['REPAIR','Fix this fault — costs 10 DATA. She can move again once it is fixed.'],
    ['UNJAM','Unjam this door — costs 10 DATA.'],
    ['RESET','Reset this — costs 10 DATA.'],
    ['ANSWER','Answer this ringing phone to free the person. Fast answers earn bonus DATA.'],
@@ -1534,6 +1749,14 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   automationTick:automationTick,assignWorker:assignWorker,cyclePriority:cyclePriority,
   workerPool:workerPool,workersUsed:workersUsed,queueCap:queueCap,genTask:genTask,
   pgEnergy:pgEnergy,systemStrength:systemStrength,energyFx:energyFx,
+  lostPenalty:lostPenalty,LOST_SYS_PER:LOST_SYS_PER,LOST_SYS_CAP:LOST_SYS_CAP,
+  personLost:personLost,noteFreed:noteFreed,goalFrac:goalFrac,BEAT_S:BEAT_S,
+  nextMilestone:nextMilestone,milestoneToGo:milestoneToGo,MILESTONE_EVERY:MILESTONE_EVERY,
+  lunaLine:lunaLine,pickLine:pickLine,LUNA_LINES:LUNA_LINES,
+  FREED_NAMES:FREED_NAMES,FREED_REACTIONS:FREED_REACTIONS,
+  ensureVirus:ensureVirus,virusActive:virusActive,virusTick:virusTick,
+  purgeVirus:purgeVirus,freshVirus:freshVirus,VIRUS_FIRST_S:VIRUS_FIRST_S,
+  VIRUS_WARN_S:VIRUS_WARN_S,VIRUS_BURN_S:VIRUS_BURN_S,VIRUS_PURGE_COST:VIRUS_PURGE_COST,
   ensureSwitch:ensureSwitch,switchSummary:switchSummary,switchAction:switchAction,
   lineStateFor:lineStateFor,lineLabel:lineLabel,lineSummaryLabel:lineSummaryLabel,
   LINE_GOOD_MIN:LINE_GOOD_MIN,LINE_WEAK_MIN:LINE_WEAK_MIN,
@@ -1922,6 +2145,8 @@ function build(){
   NPC_GOALS.forEach(function(gd,gi){card.appendChild(el('div',null,(gi+1)+'. '+gd.label));});
   card.appendChild(el('div',null,'Finish goal 5 = that person is FREED. A new person starts.'));
   card.appendChild(el('div','b7-report','Every person FREED makes PG energy stronger and the Xtrix System weaker.'));
+  card.appendChild(el('div','b7-report','LOST: if a phone rings out unanswered, or a Runner is caught at full danger, that person is LOST — and every person lost gives the System +1% strength (max +30%), taken straight off PG energy.'));
+  card.appendChild(el('div','b7-report','VIRUS: now and then the System attacks YOUR systems. Luna warns you first. While a virus is in, your DATA and the people\u2019s progress run at HALF. PURGE it for 30 DATA (panel VIRUS section, or the zoom row) to end it at once.'));
   var got=el('button','b7-btn b7-hackbtn','START');
   got.onclick=function(){state.seenHowTo=true;panelOpen=true;save();how.className='b7-howto';renderPanel();};
   card.appendChild(got);how.appendChild(card);rootEl.appendChild(how);
@@ -1949,7 +2174,10 @@ function build(){
    ['GOOD line','GOOD · RUNNING, 60% health or more. Only a GOOD line can ring the phone.'],
    ['WEAK line','WEAK, 30-59% health. Repair soon — ignored, it keeps wearing and breaks. Tap NEXT to repair.'],
    ['BROKEN line','BROKEN, under 30% health. It cannot ring the phone. Tap NEXT to repair it for 5 DATA.'],
-   ['Ringing phone','Answer it in time to extract the person and earn DATA. You get the full ring time (12s; 20s the first time) — automation answers only in the last 3s if you have not, for base DATA with no bonus.'],
+   ['Ringing phone','Answer it in time to extract the person and earn DATA. You get the full ring time (12s; 20s the first time) — automation answers only in the last 3s if you have not, for base DATA with no bonus. If it rings out unanswered, that person is LOST.'],
+   ['LOST','A person who did not get out: their phone rang out unanswered, or their Runner was caught at full danger (100%). LOST counts beside FREED. Every person lost gives the System +1% strength (max +30%) — that strength comes straight off PG energy, so SYS climbs and PG\u2019s bonuses shrink until you free enough people to outgrow it.'],
+   ['Virus','A System attack on YOUR systems. Luna always warns you first (about 10 seconds). While a virus is in, generator DATA runs at half and people\u2019s goal progress runs at half — only while the attack lasts. It never touches anything else.'],
+   ['PURGE','Kill the virus for 30 DATA. During the warning, a purge means it never lands. During the attack, a purge ends the half-power effect that second. Unpurged, a virus burns out on its own after 60s. The PURGE button is in the panel VIRUS section and in the zoom row while a virus is live.'],
    ['Check + Renew','Look at the lines yourself, then restart automation for 60 more seconds.'],
    ['Worker','A helper you assign to a screen. More workers = faster help.'],
    ['Queue','Jobs waiting for a worker.'],
@@ -2017,6 +2245,11 @@ function build(){
   zbar.children[1].onclick=function(){doZoomEmergency('scramble');};
   zbar.children[2].onclick=function(){doZoomEmergency('cut');};
   zbar.children[3].onclick=function(){doZoomEmergency('extract');};
+  /* v417: a fifth zoom-row button — PURGE, shown only while a
+     virus is incoming or in your systems (syncZoomBar owns it,
+     like REPAIR shows only with an active fault). */
+  var zp=el('button','b7-btn','PURGE');zp.id='b7ZoomPurge';
+  zp.onclick=doZoomPurge;zbar.appendChild(zp);
   rootEl.appendChild(zbar);
   var bar=el('div','b7-bar');bar.id='b7Bar';
   ['b7NextBtn','b7AnswerBtn','b7HackBtn','b7PanelBtn','b7MenuBtn'].forEach(function(id){
@@ -2173,7 +2406,7 @@ function build(){
         if(Math.hypot(px-sp[0],py-sp[1])<=sp[2]+HIT_PAD){
           var tr=tapPhone(state,spots[si][0],null);
           panelMsg=tr.ok?('Answered in time: +'+fmt(tr.reward)+' DATA'+
-            (tr.bonus?' (fast bonus +'+fmt(tr.bonus)+')':'')+'. Person extracted.'):
+            (tr.bonus?' (fast bonus +'+fmt(tr.bonus)+')':'')+'. '+(state.lastFreed?('LUNA: '+state.lastFreed.luna):'Person is out.')):
             tr.reason+' Danger up, ring shorter.';
           pops.push({m:spots[si][0],t:0,big:true,
             color:tr.ok?'#46ff7a':'#ff5f6d',
@@ -2205,12 +2438,7 @@ function build(){
               fsx===1?b3Repair(state,fsp.kind,fsp.idx):
               b4Repair(state,fsp.kind,fsp.idx);
             var fcost=fsx===0?B1_FAULT_COST:fsx===1?B3_FAULT_COST:B4_FAULT_COST;
-            panelMsg=fr2.ok?((fsp.kind==='server'?'Server back up.':
-              fsp.kind==='cable'?'Patch cables repaired.':
-              fsp.kind==='detector'?'Detector reset — lock cleared.':
-              fsp.kind==='offline'?'Terminal back online — she must re-hack it.':
-              fsp.kind==='surge'?'Clock surge stopped.':
-              'Door unjammed.')+' Cost '+fcost+' DATA.'):fr2.reason;
+            panelMsg=fr2.ok?(lunaMsg('repair',{screen:MONITORS[fsx].name})+' Cost '+fcost+' DATA.'):fr2.reason;
             pops.push({m:fsx,t:0,big:true,color:fr2.ok?'#46ff7a':'#ffb340',
               text:fr2.ok?'REPAIRED −'+fcost+' DATA':'NOT YET'});
             /* v415: a fault-tag tap is a screen tap — it repairs,
@@ -2299,29 +2527,45 @@ function zoomFault(){var i=state.focus;
   if(i===2)return b4Block(state);
   var sum=switchSummary(state,i);
   return (sum.weak+sum.broken)>0?{kind:'line'}:null;}
+/* v417: Luna speaks TO the player on key events — one helper,
+   every key panelMsg goes through it. */
+function lunaMsg(kind,ctx){return 'LUNA: '+lunaLine(state,kind,ctx||{});}
 function doZoomRepair(){var i=state.focus,f=zoomFault();if(!f)return;
   var r;
   if(i===0)r=b1Repair(state,f.kind,f.idx);
   else if(i===1)r=b3Repair(state,f.kind,f.idx);
   else if(i===2)r=b4Repair(state,f.kind,f.idx);
   else r=switchAction(state,i,'repair',null);
-  panelMsg=r.ok?('Repaired on '+MONITORS[i].name+'. The Runner can move again.'):
-    (r.reason||'Not yet.');
+  panelMsg=r.ok?lunaMsg('repair',{screen:MONITORS[i].name}):(r.reason||'Not yet.');
   pops.push({m:i,t:0,big:true,color:r.ok?'#46ff7a':'#ff5f6d',
     text:r.ok?('REPAIRED −'+(i<=2?10:REPAIR_COST)+' DATA'):'NOT YET'});
   save();renderPanel();}
 function doZoomEmergency(kind){var i=state.focus;
-  if(emergency(state,kind)){panelMsg='Done on '+MONITORS[i].name+'.';
+  if(emergency(state,kind)){panelMsg=kind==='extract'?(state.lastFreed?('LUNA: '+state.lastFreed.luna):'Freed.'):
+      lunaMsg(kind==='cut'?'cut':'scramble',{screen:MONITORS[i].name});
     pops.push({m:i,t:0,big:true,color:'#46ff7a',
       text:kind==='scramble'?'DANGER DOWN':kind==='cut'?'FEED CUT':'FREED +1'});}
   else{panelMsg='Not enough DATA for that yet. You have '+fmt(state.data)+' DATA. Tap HACK to earn.';
     pops.push({m:i,t:0,big:true,color:'#ffb340',
       text:'NEED '+(kind==='scramble'?SCRAMBLE_COST:(100+state.totalFreed*10))+' DATA'});}
   save();renderPanel();}
+function doZoomPurge(){var r=purgeVirus(state);
+  panelMsg=r.ok?('LUNA: '+(r.luna||'Purged.')):r.reason;
+  pops.push({m:state.focus,t:0,big:true,color:r.ok?'#46ff7a':'#ffb340',
+    text:r.ok?'VIRUS PURGED':'NOT YET'});
+  save();renderPanel();}
 function syncZoomBar(){var zb=document.getElementById('b7ZoomBar');
   if(!zb||!state)return;var open=!!state.zoom;
   zb.className='b7-zoombar'+(open?' open':'');
   if(rootEl)rootEl.classList.toggle('zbopen',open);
+  var pb=zb.children[4]; /* v417 PURGE: only while a virus is live */
+  if(pb){var vv2=ensureVirus(state);
+    pb.style.display=vv2.stage>0?'':'none';
+    if(vv2.stage>0){pb.textContent=vv2.stage===1?
+      'PURGE · '+VIRUS_PURGE_COST+' DATA (INCOMING)':
+      'PURGE · '+VIRUS_PURGE_COST+' DATA';
+      pb.setAttribute('data-tip','PURGE — pay '+VIRUS_PURGE_COST+
+        ' DATA to eliminate the virus. During the warning it never lands; during the attack the half-power effect ends at once.');}}
   if(!open)return;
   var i=state.focus,f=zoomFault(),rb=zb.children[0];
   rb.style.display=f?'':'none'; /* REPAIR shows only with an active fault */
@@ -2377,25 +2621,25 @@ function nextInfo(){var ri=anyRing(state);
     guide:'GUIDE PERSON ONWARD (no ring yet)',
     renew:'CHECK LINES + RENEW AUTO'}[sum.next]};} /* v388: no screen suffix — clipped in bottom bar; panel names the screen */
 function answerFromBar(ri){var r=answerRing(state,ri,false,null);
-  panelMsg=r.ok?('Answered: +'+fmt(r.reward)+' DATA'+(r.bonus?' (fast bonus +'+fmt(r.bonus)+')':'')+'. Person extracted.'):r.reason;
+  panelMsg=r.ok?('Answered: +'+fmt(r.reward)+' DATA'+(r.bonus?' (fast bonus +'+fmt(r.bonus)+')':'')+'. '+(state.lastFreed?('LUNA: '+state.lastFreed.luna):'Person is out.')):r.reason;
   pops.push({m:ri,t:0,big:true,color:'#46ff7a',text:'☎ ANSWERED +'+(r.reward||0)});
   state.focus=ri;save();renderPanel();}
 function doNext(){var n=nextInfo();
   if(n.ring!=null){answerFromBar(n.ring);return;}
   if(n.b1){var br=b1Repair(state,n.b1.kind,n.b1.idx);
-    panelMsg=br.ok?('Repaired. The Runner can move again.'):br.reason;
+    panelMsg=br.ok?lunaMsg('repair',{screen:MONITORS[0].name}):br.reason;
     pops.push({m:0,t:0,color:br.ok?'#46ff7a':'#ff5f6d',text:br.ok?'REPAIRED −'+B1_FAULT_COST+' DATA':'NOT YET'});
     save();renderPanel();return;}
   if(n.b3){var hr=b3Repair(state,n.b3.kind,n.b3.idx);
-    panelMsg=hr.ok?('Repaired. She can move again.'):hr.reason;
+    panelMsg=hr.ok?lunaMsg('repair',{screen:MONITORS[1].name}):hr.reason;
     pops.push({m:1,t:0,color:hr.ok?'#46ff7a':'#ff5f6d',text:hr.ok?'REPAIRED −'+B3_FAULT_COST+' DATA':'NOT YET'});
     save();renderPanel();return;}
   if(n.b4){var vr=b4Repair(state,n.b4.kind,n.b4.idx);
-    panelMsg=vr.ok?('Repaired. She can move again.'):vr.reason;
+    panelMsg=vr.ok?lunaMsg('repair',{screen:MONITORS[2].name}):vr.reason;
     pops.push({m:2,t:0,color:vr.ok?'#46ff7a':'#ff5f6d',text:vr.ok?'REPAIRED −'+B4_FAULT_COST+' DATA':'NOT YET'});
     save();renderPanel();return;}
   var r=switchAction(state,state.focus,n.action,null);
-  panelMsg=r.ok?('Done: '+(n.detail||n.label)+'. Tap NEXT again for the next move.'):(r.reason||'Not yet — follow NEXT.');
+  panelMsg=r.ok?(n.action==='repair'?lunaMsg('repair',{screen:MONITORS[state.focus].name}):('Done: '+(n.detail||n.label)+'. Tap NEXT again for the next move.')):(r.reason||'Not yet — follow NEXT.');
   pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
     text:r.ok?n.label.replace('NEXT: ','')+(r.reward?' +'+r.reward+' DATA':''):'NOT YET'});
   save();renderPanel();}
@@ -2430,7 +2674,7 @@ function syncBar(){var nb=document.getElementById('b7NextBtn'),
 function iconTap(k){
   /* v415: icon taps are canvas taps — their can't-afford paths
      no longer open the panel either (the NEED pops say it all). */
-  if(k===0){if(emergency(state,'scramble')){panelMsg='Danger lowered on '+MONITORS[state.focus].name+'.';save();}
+  if(k===0){if(emergency(state,'scramble')){panelMsg=lunaMsg('scramble',{screen:MONITORS[state.focus].name});save();}
     else{panelMsg='LOWER DANGER costs 25 DATA. You have '+fmt(state.data)+'. Tap HACK to earn DATA.';
       pops.push({m:state.focus,text:'NEED 25 DATA',t:0,color:'#ffb340'});}}
   else if(k===1){menuOpen=!menuOpen;syncMenu(); /* v407: gear = MENU (was a second PANEL opener, duplicating the bar button) */}
@@ -2484,7 +2728,9 @@ function panelSig(){ /* cheap state signature: rebuild only on change */
     ensureB4(s).phase,ensureB4(s).termIdx,b4HackedCount(ensureB4(s)),
     Math.ceil(ensureB4(s).clock),ensureB4(s).offline,ensureB4(s).door,
     ensureB4(s).surge,b4Faults(s).length,
-    Math.ceil((s.hackCd||[])[s.focus]||0),Math.round(s.trace[s.focus])].join('|');} /* v415: HACK cooldown + danger feed the section summaries */
+    Math.ceil((s.hackCd||[])[s.focus]||0),Math.round(s.trace[s.focus]),
+    s.totalLost||0,ensureVirus(s).stage,Math.ceil(ensureVirus(s).left),
+    s.beat?Math.ceil(s.beat.left):0,s.lastFreed?s.lastFreed.total:0].join('|');} /* v415: HACK cooldown + danger feed the section summaries; v417: LOST + virus + beat join them */
 /* v389 P1-1: ONE name for the one automation timer. AUTO HELP runs
    the workers, the line steps AND auto-HACK on a screen — when it
    stops, all three pause together. Same words everywhere. */
@@ -2524,11 +2770,20 @@ function renderPanel(){
         '☎ ANSWER — '+monitorLabel(ringI2)+' ('+Math.ceil(ringOf(state,ringI2).left)+'s)','ringbtn'+ringI2);
       ab.onclick=function(){var r=answerRing(state,ringI2,false,null);
         panelMsg=r.ok?('Answered: +'+fmt(r.reward)+' DATA'+
-          (r.bonus?' (fast bonus +'+fmt(r.bonus)+')':'')+'. Person extracted.'):r.reason;
+          (r.bonus?' (fast bonus +'+fmt(r.bonus)+')':'')+'. '+(state.lastFreed?('LUNA: '+state.lastFreed.luna):'Person is out.')):r.reason;
         pops.push({m:ringI2,t:0,big:true,color:'#46ff7a',
           text:'☎ ANSWERED +'+(r.reward||0)});
         state.focus=ringI2;save();renderPanel();};
       p.appendChild(ab);});}
+  /* v417: the SHE'S OUT beat also lives in the panel while it
+     holds — name, reaction, Luna's line, the milestone distance. */
+  if(state.beat&&state.beat.left>0&&state.lastFreed){var lf2=state.lastFreed;
+    var bb2=el('div','b7-guide');
+    bb2.appendChild(el('div','b7-cap',(lf2.milestone?'★ MILESTONE — ':'')+'☎ '+lf2.name.toUpperCase()+' IS OUT'));
+    bb2.appendChild(el('div',null,'\u201C'+lf2.reaction+'\u201D'));
+    bb2.appendChild(el('div',null,'LUNA: '+lf2.luna));
+    bb2.appendChild(el('div',null,'FREED '+fmtExact(lf2.total)+' of '+fmtExact(WIN_FREED)+' · '+lf2.toGo+' to the next milestone ('+fmtExact(lf2.next)+').'));
+    p.appendChild(bb2);}
   if(!state.guideDone){
     ensureSwitch(state);var gsum=switchSummary(state,state.focus);
     var gnext=ringOf(state,state.focus).left>0?'ANSWER THE RINGING PHONE ☎':
@@ -2542,6 +2797,7 @@ function renderPanel(){
     guide.appendChild(el('div',null,'3. Lines read GOOD / WEAK / BROKEN + % health. WEAK breaks if ignored; BROKEN cannot ring. NEXT repairs them.'));
     guide.appendChild(el('div',null,'4. Tap HACK for +DATA right away — but hacking is noisy: danger +4 on that screen, and that screen then needs 5s to cool down. DATA is points.'));
     guide.appendChild(el('div',null,'5. Spend DATA on help below, or open the next screen.'));
+    guide.appendChild(el('div',null,'6. If a phone rings out, that person is LOST — and every person lost makes the System stronger. A virus will come for your systems now and then: Luna warns you first. PURGE it fast.'));
     var gdb=el('button','b7-btn','GOT IT — HIDE THIS GUIDE');
     gdb.onclick=function(){state.guideDone=true;panelMsg='';save();renderPanel();};
     guide.appendChild(gdb);p.appendChild(guide);}
@@ -2565,7 +2821,7 @@ function renderPanel(){
     ' = permanent bonus: you earn x'+mult(state).toFixed(2)+' DATA. Screens open '+state.monitors+'/6'+
     (state.win555?' · '+fmtExact(WIN_FREED)+' TEST WIN ONLY':'')));
   var fx=energyFx(state);
-  var ge=sec(p,'goals','GOALS + ENERGY','PG '+fx.pg+'% · SYS '+fx.system+'% · freed '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED));
+  var ge=sec(p,'goals','GOALS + ENERGY','PG '+fx.pg+'% · SYS '+fx.system+'% · freed '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED)+' · lost '+fmtExact(state.totalLost||0)+' · next milestone '+fmtExact(nextMilestone(state))+' ('+milestoneToGo(state)+' to go)');
   ge.appendChild(el('div','b7-cap','PG = our power · SYS = enemy System'));
   ge.appendChild(el('div','b7-cap','ENERGY — FREED PEOPLE POWER PG'));
   ge.appendChild(el('div','b7-log','PG ENERGY '+fx.pg+'% (our power, grows as people are FREED)'));
@@ -2577,6 +2833,13 @@ function renderPanel(){
   ge.appendChild(el('div','b7-log','Right now: +'+fx.dataBonus+'% DATA · goals +'+
     fx.goalBonus+'% faster · danger rises '+fx.traceSlow+'% slower · +'+
     fx.workerBonus+' workers. Free more people to raise PG energy.'));
+  /* v417: LOST + NEXT MILESTONE, stated with the real numbers */
+  ge.appendChild(el('div','b7-log','LOST '+fmtExact(state.totalLost||0)+
+    ' — a person is lost when their phone rings out, or their Runner is caught at full danger. Every person lost gives the System +'+
+    LOST_SYS_PER+'% strength (max +'+LOST_SYS_CAP+'%) — that comes straight off PG energy above. Right now the System holds +'+
+    lostPenalty(state)+'% from the lost.'));
+  ge.appendChild(el('div','b7-log','NEXT MILESTONE: '+fmtExact(nextMilestone(state))+
+    ' freed — '+milestoneToGo(state)+' to go. Every '+MILESTONE_EVERY+' freed is a milestone. The goal is '+fmtExact(WIN_FREED)+'.'));
   ge.appendChild(el('div','b7-cap','5 GOALS FOR EACH PERSON'));
   NPC_GOALS.forEach(function(gd,gi){
     ge.appendChild(el('div','b7-log',(gi===state.npc[state.focus].goal?'▶ ':'✓ ')+
@@ -2589,6 +2852,25 @@ function renderPanel(){
     ge.appendChild(el('div','b7-log',MONITORS[mi].name+' person: '+
       NPC_GOALS[state.npc[mi].goal].label+' · '+
       Math.floor(state.npc[mi].prog*100)+'%'));
+  /* v417 VIRUS section (Cliff c5eccb6): the warning, the effect
+     while it lasts, and the PURGE that ends it — one home. */
+  var vv=ensureVirus(state);
+  var vs=sec(p,'virus','VIRUS — SYSTEM ATTACK',
+    vv.stage===1?('⚠ INCOMING — lands in '+Math.ceil(vv.left)+'s · PURGE '+VIRUS_PURGE_COST+' DATA stops it'):
+    vv.stage===2?('IN YOUR SYSTEMS — half power · PURGE '+VIRUS_PURGE_COST+' DATA ends it · burns out in '+Math.ceil(vv.left)+'s'):
+    'no virus — Luna warns you before one lands');
+  vs.appendChild(el('div','b7-log','Now and then the System sends a virus at YOUR systems. Luna always warns you first — about '+VIRUS_WARN_S+' seconds before it lands.'));
+  vs.appendChild(el('div','b7-log','While a virus is in: generator DATA runs at HALF, and people\u2019s goal progress runs at HALF. Nothing else changes, and only while the attack lasts.'));
+  vs.appendChild(el('div','b7-log','PURGE ('+VIRUS_PURGE_COST+' DATA) kills it at once — during the warning (it never lands) or during the attack (the effect ends that second). Left alone, it burns out in '+VIRUS_BURN_S+'s.'));
+  if(vv.stage>0){var pb2=el('button','b7-btn b7-hackbtn',
+    vv.stage===1?('PURGE THE VIRUS BEFORE IT LANDS ('+VIRUS_PURGE_COST+' DATA)'):
+    ('PURGE THE VIRUS NOW ('+VIRUS_PURGE_COST+' DATA)'));
+    pb2.onclick=function(){var r=purgeVirus(state);
+      panelMsg=r.ok?('LUNA: '+(r.luna||'Purged.')):r.reason;
+      if(r.ok)pops.push({m:state.focus,t:0,big:true,color:'#46ff7a',text:'VIRUS PURGED'});
+      save();renderPanel();};
+    vs.appendChild(pb2);}
+  else vs.appendChild(el('div','b7-log','No virus right now. The PURGE button appears here — and in the zoom row — the moment one is coming.'));
 
   /* v415: the HACK section — target / cost / cooldown / effect,
      from the ONE readout source (hackReadout). The header
@@ -2643,7 +2925,7 @@ var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)','NEXT does th
     function swBtn(label,action,disabled){var b=el('button','b7-btn',label);
     /* v380: never dead-disabled; a tap explains plainly */
     b.onclick=function(){var r=switchAction(state,state.focus,action,null);
-      panelMsg=r.ok?('Done on '+MONITORS[state.focus].name+'.'):(r.reason||'Not yet.');
+      panelMsg=r.ok?(action==='repair'?lunaMsg('repair',{screen:MONITORS[state.focus].name}):('Done on '+MONITORS[state.focus].name+'.')):(r.reason||'Not yet.');
       pops.push({m:state.focus,t:0,color:r.ok?'#ffb340':'#ff5f6d',
         text:r.ok?(action==='guide'?(r.guided?'GUIDED ONWARD — CLOSER TO PHONE':'☎ EXTRACTED +'+fmt(r.reward)+' DATA'):
           action.toUpperCase()+(r.reward?' +'+fmt(r.reward)+' DATA':'')):'NOT YET'});
@@ -2681,14 +2963,14 @@ var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus),asSu
     srow.style.color=sv.down?'#ff5f6d':'#46ff7a';as.appendChild(srow);
     if(sv.down){var sbtn=el('button','b7-btn','REPAIR SERVER ('+B1_FAULT_COST+' DATA)');
       sbtn.onclick=function(){var r=b1Repair(state,'server',si);
-        panelMsg=r.ok?'Server back up.':r.reason;save();renderPanel();};
+        panelMsg=r.ok?lunaMsg('repair',{screen:MONITORS[state.focus].name}):r.reason;save();renderPanel();};
       as.appendChild(sbtn);}});
   bb.doors.forEach(function(jm,di){
     var drow=el('div','b7-log','DOOR L'+(di+1)+': '+(jm?'JAMMED — repair it':'WORKING'));
     drow.style.color=jm?'#ff5f6d':'#46ff7a';as.appendChild(drow);
     if(jm){var dbtn=el('button','b7-btn','UNJAM DOOR L'+(di+1)+' ('+B1_FAULT_COST+' DATA)');
       dbtn.onclick=function(){var r=b1Repair(state,'door',di);
-        panelMsg=r.ok?'Door unjammed.':r.reason;save();renderPanel();};
+        panelMsg=r.ok?lunaMsg('repair',{screen:MONITORS[state.focus].name}):r.reason;save();renderPanel();};
       as.appendChild(dbtn);}});
   as.appendChild(el('div','b7-log','The Lobby phone (L4) rings on this screen\u2019s phone lines below — a BROKEN line means it will not ring when he arrives. Keep one GOOD line running.'));
   }else if(state.focus===1){
@@ -2705,21 +2987,21 @@ var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus),asSu
   crow.style.color=hb2.cable.down?'#ff5f6d':'#46ff7a';as.appendChild(crow);
   if(hb2.cable.down){var cbtn=el('button','b7-btn','REPAIR PATCH CABLES ('+B3_FAULT_COST+' DATA)');
     cbtn.onclick=function(){var r=b3Repair(state,'cable',0);
-      panelMsg=r.ok?'Patch cables repaired.':r.reason;save();renderPanel();};
+      panelMsg=r.ok?lunaMsg('repair',{screen:MONITORS[state.focus].name}):r.reason;save();renderPanel();};
     as.appendChild(cbtn);}
   hb2.doors.forEach(function(jm,di){
     var drow=el('div','b7-log','MAINTENANCE DOOR F'+(di+1)+': '+(jm?'JAMMED — repair it':'WORKING'));
     drow.style.color=jm?'#ff5f6d':'#46ff7a';as.appendChild(drow);
     if(jm){var dbtn=el('button','b7-btn','UNJAM DOOR F'+(di+1)+' ('+B3_FAULT_COST+' DATA)');
       dbtn.onclick=function(){var r=b3Repair(state,'door',di);
-        panelMsg=r.ok?'Door unjammed.':r.reason;save();renderPanel();};
+        panelMsg=r.ok?lunaMsg('repair',{screen:MONITORS[state.focus].name}):r.reason;save();renderPanel();};
       as.appendChild(dbtn);}});
   var erow=el('div','b7-log',b3DetectorWord(hb2.floor)+': '+
     (hb2.detector?'LOCKED ON HER — reset it':'CLEAR'));
   erow.style.color=hb2.detector?'#ff5f6d':'#46ff7a';as.appendChild(erow);
   if(hb2.detector){var ebtn=el('button','b7-btn','RESET '+b3DetectorWord(hb2.floor)+' ('+B3_FAULT_COST+' DATA)');
     ebtn.onclick=function(){var r=b3Repair(state,'detector',0);
-      panelMsg=r.ok?'Detector reset — lock cleared.':r.reason;save();renderPanel();};
+      panelMsg=r.ok?lunaMsg('repair',{screen:MONITORS[state.focus].name}):r.reason;save();renderPanel();};
     as.appendChild(ebtn);}
   as.appendChild(el('div','b7-log','The escape phone (F4) rings on this screen\u2019s phone lines below — it only rings when every floor is patched AND one GOOD line is running.'));
   }else if(state.focus===2){
@@ -2744,19 +3026,19 @@ var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus),asSu
     as.appendChild(trow);});
   if(vb2.offline>=0){var obtn=el('button','b7-btn','REPAIR TERMINAL '+(vb2.offline+1)+' ('+B4_FAULT_COST+' DATA)');
     obtn.onclick=function(){var r=b4Repair(state,'offline',ensureB4(state).offline);
-      panelMsg=r.ok?'Terminal back online — she still has to hack it again.':r.reason;save();renderPanel();};
+      panelMsg=r.ok?(lunaMsg('repair',{screen:MONITORS[state.focus].name})+' The terminal is back — she still has to hack it again.'):r.reason;save();renderPanel();};
     as.appendChild(obtn);}
   var drow2=el('div','b7-log','VAULT DOOR: '+(vb2.door?'JAMMED — repair it':'WORKING'));
   drow2.style.color=vb2.door?'#ff5f6d':'#46ff7a';as.appendChild(drow2);
   if(vb2.door){var ddbtn=el('button','b7-btn','UNJAM VAULT DOOR ('+B4_FAULT_COST+' DATA)');
     ddbtn.onclick=function(){var r=b4Repair(state,'door',0);
-      panelMsg=r.ok?'Vault door unjammed.':r.reason;save();renderPanel();};
+      panelMsg=r.ok?lunaMsg('repair',{screen:MONITORS[state.focus].name}):r.reason;save();renderPanel();};
     as.appendChild(ddbtn);}
   var srow2=el('div','b7-log','CLOCK SURGE: '+(vb2.surge?'ACTIVE — the clock drains DOUBLE':'NONE'));
   srow2.style.color=vb2.surge?'#ff5f6d':'#46ff7a';as.appendChild(srow2);
   if(vb2.surge){var ssbtn=el('button','b7-btn','STOP CLOCK SURGE ('+B4_FAULT_COST+' DATA)');
     ssbtn.onclick=function(){var r=b4Repair(state,'surge',0);
-      panelMsg=r.ok?'Surge stopped — clock back to normal.':r.reason;save();renderPanel();};
+      panelMsg=r.ok?(lunaMsg('repair',{screen:MONITORS[state.focus].name})+' The clock runs normal again.'):r.reason;save();renderPanel();};
     as.appendChild(ssbtn);}
   as.appendChild(el('div','b7-log','The escape phone rings on this screen\u2019s phone lines below — it only rings when all 4 terminals are hacked AND one GOOD line is running.'));
   }else{
@@ -2829,7 +3111,7 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN','danger '+Math.round(state.trace[s
   [['scramble','LOWER DANGER (25 DATA)'],['cut','PAUSE SCREEN (cool danger)'],
    ['extract','FREE THIS PERSON NOW ('+fmt(100+state.totalFreed*10)+')']].forEach(function(a){
     var b=el('button','b7-btn',a[1]);
-    b.onclick=function(){if(emergency(state,a[0])){panelMsg='Done on '+MONITORS[state.focus].name+'.';save();}
+    b.onclick=function(){if(emergency(state,a[0])){panelMsg=a[0]==='extract'?(state.lastFreed?('LUNA: '+state.lastFreed.luna):'Freed.'):lunaMsg(a[0]==='cut'?'cut':'scramble',{screen:MONITORS[state.focus].name});save();}
       else panelMsg='Not enough DATA for that yet. You have '+fmt(state.data)+' DATA. Tap HACK to earn.';
       renderPanel();};
     qa.appendChild(b);});
@@ -2937,7 +3219,8 @@ function lockedChipHit(px,py,i){var r=lockedChipRect(i);
 function buyNextMonitor(fromChip){var mc=monitorPrice(state),bp=monitorBoostPct(state),
     nm=MONITORS[state.monitors].name,idx=state.monitors;
   if(buyMonitor(state)){
-    panelMsg='New screen open: '+nm+'. It cost exactly '+fmtExact(mc)+' DATA. It also boosted ALL income by +'+bp+'%. Tap it to pick it.';
+    panelMsg=lunaMsg('open',{screen:nm})+' ';
+    panelMsg+='New screen open: '+nm+'. It cost exactly '+fmtExact(mc)+' DATA. It also boosted ALL income by +'+bp+'%. Tap it to pick it.';
     pops.push({m:idx,t:0,big:true,color:'#46ff7a',text:'OPEN: '+nm+' −'+fmt(mc)+' DATA'});
     save(true);}
   else{panelMsg='Not enough DATA: OPEN '+nm+' costs exactly '+fmtExact(mc)+' DATA. Your balance is '+fmtExact(state.data)+' DATA.';
@@ -4286,19 +4569,19 @@ function syncRingAudio(){
    and in zoom (v390 P2-8: zoom used to drop these bars, so
    danger could not be read in the view used for close calls). */
 function drawDangerGoal(i,bx,by,bw){
-  var warn=state.trace[i]>70,goalFrac=(state.npc[i].goal+state.npc[i].prog)/5;
+  var warn=state.trace[i]>70,gFrac=goalFrac(state,i); /* v417: holds at 1 during the SHE'S OUT beat */
   ctx.fillStyle='rgba(0,0,0,.88)';ctx.fillRect(bx-2,by-3,bw+4,25);
   /* v407 fit: bars carry their % value (the audit: 'GOAL bar much
      shorter than red bar with no visible value'). If the strip is
      too narrow for values, labels shrink before the bars do. */
   ctx.font='bold 8.5px monospace';
   var dlab='DANGER '+Math.round(state.trace[i])+'%',
-      glab='GOAL '+Math.round(goalFrac*100)+'%';
+      glab='GOAL '+Math.round(gFrac*100)+'%';
   var labW=Math.max(ctx.measureText(dlab).width,ctx.measureText(glab).width)+6;
   if(bw-labW-4<26){ /* too narrow for word+value (SE wall): the
      VALUE alone — that is what the audit asked to see — and the
      bar keeps a readable width */
-    dlab=Math.round(state.trace[i])+'%';glab=Math.round(goalFrac*100)+'%';
+    dlab=Math.round(state.trace[i])+'%';glab=Math.round(gFrac*100)+'%';
     labW=Math.max(ctx.measureText(dlab).width,ctx.measureText(glab).width)+6;}
   if(bw-labW-4<18){dlab='DANGER';glab='GOAL';
     labW=Math.max(ctx.measureText(dlab).width,ctx.measureText(glab).width)+6;}
@@ -4308,8 +4591,8 @@ function drawDangerGoal(i,bx,by,bw){
   ctx.fillRect(barX,by+2,barW*state.trace[i]/100,5);
   ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*state.trace[i]/100,by+2,barW*(1-state.trace[i]/100),5);
   ctx.fillStyle='#37e0ff';ctx.fillText(glab,bx,by+18);
-  ctx.fillRect(barX,by+13,barW*goalFrac,5);
-  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*goalFrac,by+13,barW*(1-goalFrac),5);}
+  ctx.fillRect(barX,by+13,barW*gFrac,5);
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(barX+barW*gFrac,by+13,barW*(1-gFrac),5);}
 function drawMonitorOverlay(i,t){
   var q=rectPx(MON_RECT[i]),locked=i>=state.monitors;
   if(locked){
@@ -4356,6 +4639,49 @@ function drawMonitorOverlay(i,t){
   chip('☎ '+lineSummaryLabel(sq,q[2]<150),q[0]+6,
     q[1]+19+Math.max(11,Math.min(16,Math.round(26*layout.s))),lineSummaryColor(sq),false,q[2]-12);
 }
+/* v417: the SHE'S OUT beat banner — name, reaction, Luna's line
+   to the player, the running total and the distance to the next
+   milestone. Drawn over the wall AND in zoom (top center, clear
+   of the chips row). It never blocks taps: it is paint only, and
+   tick() has already shortened it if another screen is ringing. */
+function drawBeatBanner(r){
+  if(!state||!state.beat||state.beat.left<=0||!state.lastFreed)return;
+  var lf=state.lastFreed;
+  var lines=[(lf.milestone?'★ MILESTONE · ':'')+'☎ '+lf.name.toUpperCase()+' IS OUT',
+    '\u201C'+lf.reaction+'\u201D',
+    'LUNA: '+lf.luna,
+    'FREED '+fmtExact(lf.total)+' · '+lf.toGo+' TO '+fmtExact(lf.next)];
+  ctx.font='bold 13px monospace';
+  var tw=0;lines.forEach(function(L){tw=Math.max(tw,ctx.measureText(L).width);});
+  var fs=13;while(fs>9&&tw>r.width-40){fs--;ctx.font='bold '+fs+'px monospace';
+    tw=0;lines.forEach(function(L){tw=Math.max(tw,ctx.measureText(L).width);});}
+  var bw=Math.min(r.width-16,tw+28),bh=lines.length*17+16;
+  var bx=(r.width-bw)/2,by=B7_TOP_H+6;
+  ctx.fillStyle=lf.milestone?'rgba(24,16,2,.94)':'rgba(2,20,10,.94)';
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,10);else ctx.rect(bx,by,bw,bh);ctx.fill();
+  ctx.strokeStyle=lf.milestone?'#ffb340':'#46ff7a';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=lf.milestone?'#ffb340':'#46ff7a';ctx.textAlign='center';
+  lines.forEach(function(L,li){
+    ctx.fillStyle=li===0?(lf.milestone?'#ffb340':'#46ff7a'):li===2?'#37e0ff':'#d6ffe0';
+    ctx.fillText(L,r.width/2,by+20+li*17);});
+  ctx.textAlign='left';}
+/* v417: the virus state is always readable at a glance — amber
+   while it is incoming, red while it is in your systems. */
+function drawVirusBanner(r){
+  if(!state||!state.virus||!state.virus.stage)return;
+  var v=state.virus,warn=v.stage===1;
+  var txt=warn?('⚠ VIRUS INCOMING — '+Math.ceil(v.left)+'s — PURGE READY ('+VIRUS_PURGE_COST+' DATA)'):
+    ('VIRUS IN YOUR SYSTEMS — HALF POWER — PURGE ('+VIRUS_PURGE_COST+' DATA)'+(v.left>0?' · BURNS OUT '+Math.ceil(v.left)+'s':''));
+  ctx.font='bold 12px monospace';
+  var w=Math.min(r.width-16,ctx.measureText(txt).width+22);
+  var bx=(r.width-w)/2,by=r.height-B7_BAR_H-(state.zoom?54:30);
+  ctx.fillStyle=warn?'rgba(24,16,2,.92)':'rgba(26,2,4,.92)';
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(bx,by,w,22,6);else ctx.rect(bx,by,w,22);ctx.fill();
+  ctx.strokeStyle=warn?'#ffb340':'#ff5f6d';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle=warn?'#ffb340':'#ff5f6d';ctx.textAlign='center';
+  ctx.fillText(txt,r.width/2,by+15);ctx.textAlign='left';}
 function frame(ts){
   if(!rootEl)return;
   /* v389 P1-3: rAF stops in a hidden tab. If the gap since the last
@@ -4387,12 +4713,20 @@ function frame(ts){
       if(!state.ringTaught){state.ringTaught=true;panelOpen=true;
         panelMsg='☎ First ringing phone: it is in '+monitorLabel(e.monitor)+'. Tap the flashing phone there before '+
           'the countdown ends. Fast = bonus DATA. Wrong phone = danger up. '+
-          'Too late = missed call, person stays.';
+          'Too late = the phone rings out and that person is LOST — and every person lost makes the System stronger.';
         renderPanel();}}
     if(e.type==='answered')pops.push({m:e.monitor,t:0,big:true,color:'#46ff7a',
       text:'☎ EXTRACTED +'+e.amount+(e.bonus?' (fast +'+e.bonus+')':'')});
     if(e.type==='missed')pops.push({m:e.monitor,t:0,big:true,color:'#ff5f6d',
       text:'MISSED CALL'});
+    if(e.type==='lost')pops.push({m:e.monitor,t:0,big:true,color:'#ff5f6d',
+      text:'✖ PERSON LOST'});
+    if(e.type==='viruswarn')pops.push({m:e.monitor,t:0,big:true,color:'#ffb340',
+      text:'⚠ VIRUS INCOMING'});
+    if(e.type==='virushit')pops.push({m:e.monitor,t:0,big:true,color:'#ff5f6d',
+      text:'VIRUS IN YOUR SYSTEMS — PURGE IT'});
+    if(e.type==='virusout')pops.push({m:e.monitor,t:0,big:true,color:'#37e0ff',
+      text:'VIRUS BURNED OUT'});
     if(e.type==='wrongphone')pops.push({m:e.monitor,t:0,big:true,color:'#ff5f6d',
       text:'WRONG PHONE'});
     if(e.type==='line')pops.push({m:e.monitor,t:0,color:'#ffb340',
@@ -4483,7 +4817,7 @@ function frame(ts){
        the label; the tile stays a clean tap target with the glow. */
     if(!panelOpen)chip('TAP A SCREEN · TAP LUNA FOR HELP',
       layout.x+layout.w/2,layout.y+layout.h-26,'#37e0ff',true);
-    var cw=chip('DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED),
+    var cw=chip('DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED)+' · LOST '+fmtExact(state.totalLost||0),
       8,7,'rgba(70,255,122,.6)');
     if(r.width>=620)chip('PG our power '+pgEnergy(state)+'% · SYS enemy '+systemStrength(state)+'%',
       14+cw,7,'rgba(55,224,255,.65)');
@@ -4503,6 +4837,7 @@ function frame(ts){
     var px2=Math.max(q[0]+4,Math.min(q[0]+q[2]*(0.30+col*0.22),q[0]+q[2]-ptw-4));
     ctx.fillText(p.text,px2,q[1]+q[3]*(0.34+lane*0.13)-p.t*26);
     ctx.shadowBlur=0;});
+  drawBeatBanner(r);drawVirusBanner(r); /* v417 */
   var ri3=anyRing(state);
   if(ri3>=0){var sec=Math.ceil(ringOf(state,ri3).left);
     if(sec!==lastRingSec){lastRingSec=sec;
