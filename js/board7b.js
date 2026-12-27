@@ -54,29 +54,40 @@
    and 7B state is LOCAL ONLY (localStorage xtrix-board7b-v1)
    — it is NOT in the v421 cloud save; cloud carry waits on
    schema confirmation (stated to Cliff in the notes).
-   Board 7B is TEST-only, like Board 7. */
+   Board 7B is TEST-only, like Board 7.
+
+   v425 (Luna, D.L. "Improve UI of board 7b. Improve graphics"):
+   PRESENTATION ONLY pass on Cliff's v424 sandbox — his path
+   graph, crew rates, capacity, levels, virus spec, away math
+   and assignment logic are untouched. Deeper drawn world
+   (grounded contact shadows, wall-base shading, surface
+   detail, painted station signs, living water/light), NPC
+   polish (crew ring cues, dimmer civilians), station markers
+   at 44px with live count badges, clearer counter hierarchy,
+   a world-level virus banner that always fits the visible
+   screen, and a one-time plain-words hint on first open. */
 (function(g){
 'use strict';
 var SAVE_KEY='xtrix-board7b-v1';
 var SPRITES_B64='assets/reference/board7b-pg-sprites-20261227.jpg.b64';
 var CREWS=[
- {id:'power',name:'Power Crew',short:'POWER',icon:'⚡',
+ {id:'power',name:'Power Crew',short:'POWER',icon:'⚡',trim:'#ffb340',fxShort:'Makes DATA and PG power.',
   rate:0.010,fx:'Solar, batteries, grid. +0.010 DATA/s each into Board 7, and +0.1% PG crew bonus each (max +10%) shown here.',
   at:[140,132],tag:[140,54],
   crops:[[13,14,90,183],[103,15,175,182],[460,24,584,195],[604,18,684,180],[693,19,772,183]]},
- {id:'ship',name:'Ship Crew',short:'SHIP',icon:'📡',
+ {id:'ship',name:'Ship Crew',short:'SHIP',icon:'📡',trim:'#ff8c5a',fxShort:'Keeps the phone lines running.',
   rate:0.006,fx:'Switchboard and phone lines for PG. +0.006 DATA/s each into Board 7 — lines kept running, fewer stalls.',
   at:[422,132],tag:[422,54],
   crops:[[785,24,868,183],[888,23,976,180],[1032,25,1115,180],[884,23,976,179]]},
- {id:'security',name:'Security',short:'SECURITY',icon:'🛡',
+ {id:'security',name:'Security',short:'SECURITY',icon:'🛡',trim:'#cfd4d8',fxShort:'Fights the virus.',
   rate:0.002,fx:'Virus and robot defense. Longer virus warning (+2s each, max +20s), and they drain the virus while it attacks (0.3 HP/s each). +0.002 DATA/s each.',
   at:[712,132],tag:[712,54],
   crops:[[1134,22,1216,180],[1222,25,1308,181],[1315,39,1437,183],[1440,24,1515,181],[1435,206,1506,360]]},
- {id:'builders',name:'Builders',short:'BUILDERS',icon:'⛏',
+ {id:'builders',name:'Builders',short:'BUILDERS',icon:'⛏',trim:'#c98d5f',fxShort:'Builds PG and Modal worlds.',
   rate:0.005,fx:'They build PG — and Modal worlds. +0.005 DATA/s each into Board 7 (helper DATA).',
   at:[155,232],tag:[155,154],
   crops:[[9,199,82,359],[94,199,193,358],[204,196,410,359],[416,194,524,359],[508,212,705,360],[708,217,772,360]]},
- {id:'medics',name:'Medics',short:'MEDICS',icon:'✚',
+ {id:'medics',name:'Medics',short:'MEDICS',icon:'✚',trim:'#ff7a6b',fxShort:'Softens the LOST drag.',
   rate:0.002,fx:'Recover the lost and injured. Each Medic softens the LOST drag shown here by 2% (max -50%). +0.002 DATA/s each.',
   at:[700,232],tag:[700,154],
   crops:[[785,216,999,360],[1004,206,1064,360],[1082,206,1162,361],[1200,206,1274,362],[1310,209,1396,364]]}];
@@ -263,7 +274,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
 /* ---------------- UI (browser only) ---------------- */
 var state=null,rootEl=null,canvas=null,ctx=null,raf=0,lastT=0,sel='power',
   sheetCv=null,panelOpen=false,uiT=0,saveT=0,awayNote=null,
-  tabBtn=null,tabTimer=0;
+  tabBtn=null,tabTimer=0,virusBannerEl=null,hintEl=null;
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;
   if(text!=null)e.textContent=text;return e;}
 function fmt(n){n=Math.floor(n||0);return n.toLocaleString('en-US');}
@@ -317,11 +328,13 @@ function build(){
    '.b7b-root{position:fixed;inset:0;z-index:9750;background:#0a0805;color:#ffe9c4;'+
    'font-family:"Share Tech Mono",monospace;display:none}'+
    '.b7b-root.open{display:block}'+
-   '.b7b-top{position:absolute;top:0;left:0;right:0;z-index:7;display:flex;gap:5px;align-items:center;padding:5px;background:linear-gradient(rgba(6,20,12,.95),rgba(6,20,12,.72));overflow-x:auto;scrollbar-width:none}'+
+   '.b7b-top{position:absolute;top:0;left:0;right:0;z-index:7;display:flex;gap:5px;align-items:center;padding:5px;background:linear-gradient(rgba(6,20,12,.95),rgba(6,20,12,.72));flex-wrap:wrap;row-gap:5px}'+
    '.b7b-chip{border:1px solid rgba(70,255,122,.45);border-radius:8px;padding:4px 8px;'+
    'font-size:12px;color:#d6ffe0;display:flex;align-items:center;gap:5px}'+
    '.b7b-chip b{color:#46ff7a}.b7b-chip.warn{border-color:#ffb340;color:#ffe1ae}'+
    '.b7b-chip.bad{border-color:#ff5f6d;color:#ffc4c9}'+
+   '.b7b-chip.hero{border-color:#46ff7a;background:rgba(10,50,26,.92);font-size:13px}'+
+   '.b7b-chip.sys{border-color:rgba(55,224,255,.5);color:#cfeeff}.b7b-chip.sys b{color:#37e0ff}'+
    '.b7b-tabbtn{margin-left:auto;background:rgba(6,32,22,.92);color:#d6ffe0;'+
    'border:1px solid rgba(70,255,122,.5);border-radius:8px;font-family:inherit;'+
    'padding:6px 10px;cursor:pointer;font-size:12px}'+
@@ -329,8 +342,10 @@ function build(){
    '.b7b-canvas{position:absolute;inset:0;width:100%;height:100%}'+
    '.b7b-marker{position:absolute;transform:translate(-50%,0);background:rgba(2,14,10,.88);'+
    'color:#d6ffe0;border:1.5px solid rgba(70,255,122,.7);border-radius:8px;font-family:inherit;'+
-   'font-size:12px;padding:4px 8px;cursor:pointer;white-space:nowrap;z-index:3;min-height:34px}'+
-   '.b7b-marker.sel{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
+   'font-size:12px;padding:4px 8px;cursor:pointer;white-space:nowrap;z-index:3;min-height:44px;'+
+   'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}'+
+   '.b7b-marker.sel{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92);box-shadow:0 0 0 2px rgba(55,224,255,.35)}'+
+   '.b7b-marker b{color:#46ff7a;font-size:14px}'+
    '.b7b-marker small{display:block;color:#9fe8b1;font-size:10.5px;text-align:center}'+
    '.b7b-panel{position:absolute;top:44px;right:0;bottom:58px;width:min(310px,46vw);z-index:5;'+
    'background:rgba(2,14,10,.96);border-left:1px solid rgba(70,255,122,.55);'+
@@ -345,7 +360,8 @@ function build(){
    'line-height:1.4;text-align:center}'+
    '.b7b-btn:disabled{opacity:.38;cursor:default}'+
    '.b7b-btn.big{font-size:15px;font-weight:bold}'+
-   '.b7b-btn.auto{border-color:#37e0ff;color:#bffcff}'+
+   '.b7b-btn.auto{border:2px solid #37e0ff;color:#bffcff;background:rgba(8,60,40,.95);font-weight:bold}'+
+   '.b7b-btn.step{font-size:19px;font-weight:bold;min-height:50px}'+
    '.b7b-row{display:flex;gap:6px}.b7b-row .b7b-btn{flex:1}'+
    '.b7b-bar{position:absolute;left:0;right:0;bottom:0;z-index:7;display:flex;gap:5px;padding:5px;background:linear-gradient(rgba(6,20,12,.72),rgba(6,20,12,.97))}'+
    '.b7b-bar .b7b-btn{flex:1;padding:9px 2px;font-size:12px;min-height:44px;white-space:nowrap}'+
@@ -355,6 +371,17 @@ function build(){
    '.b7b-virus.on{display:block}'+
    '.b7b-meter{height:10px;border:1px solid rgba(255,95,109,.7);border-radius:5px;overflow:hidden}'+
    '.b7b-meter>div{height:100%;background:#ff5f6d}'+
+   '.b7b-vbanner{position:absolute;left:8px;right:8px;bottom:62px;z-index:6;display:none;'+
+   'padding:8px 10px;border-radius:8px;font-size:12.5px;line-height:1.4;box-sizing:border-box}'+
+   '.b7b-vbanner.warn{display:block;background:rgba(50,32,4,.94);border:1.5px solid #ffb340;color:#ffe1ae}'+
+   '.b7b-vbanner.attack{display:block;background:rgba(52,6,12,.94);border:1.5px solid #ff5f6d;color:#ffc4c9}'+
+   '.b7b-vbtn{margin-left:8px;background:#ff5f6d;color:#fff;border:none;border-radius:6px;'+
+   'font-family:inherit;font-size:12px;padding:6px 10px;cursor:pointer;font-weight:bold}'+
+   '.b7b-hint{position:absolute;left:50%;transform:translateX(-50%);z-index:6;'+
+   'width:min(520px,92%);background:rgba(2,20,12,.96);border:1.5px solid rgba(70,255,122,.7);'+
+   'border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;color:#d6ffe0;'+
+   'display:none;box-sizing:border-box}'+
+   '.b7b-hint .b7b-btn{margin-top:8px;width:100%}'+
    /* the tab this file injects into Board 7's root */
    '.b7b-tab{position:absolute;left:0;top:44%;z-index:6;background:rgba(2,14,10,.92);'+
    'color:#46ff7a;border:1.5px solid rgba(70,255,122,.7);border-left:none;'+
@@ -389,18 +416,26 @@ function build(){
   bb.onclick=function(){close();};
   bar.appendChild(bb);
   rootEl.appendChild(bar);
+  virusBannerEl=el('div','b7b-vbanner');virusBannerEl.id='b7bVirusBanner';
+  rootEl.appendChild(virusBannerEl);
+  hintEl=el('div','b7b-hint');hintEl.id='b7bHint';
+  hintEl.appendChild(el('div',null,'Give every Freed person a job. Tap a station (or a crew button below), then + ASSIGN — or tap AUTO-ASSIGN and the crews are balanced for you. Crews keep PG running and safe, and earn DATA for Board 7 while they work.'));
+  var hb=el('button','b7b-btn','GOT IT');
+  hb.onclick=function(){if(state)state.seenHelp=true;save();
+    if(hintEl)hintEl.style.display='none';};
+  hintEl.appendChild(hb);rootEl.appendChild(hintEl);
   document.body.appendChild(rootEl);
   loadAsset(SPRITES_B64,function(im){sheetCv=keySheet(im);});}
 function syncTop(){var top=document.getElementById('b7bTop');if(!top)return;
   var t=totals(),pg=pgNow(t),as=assigned(state),un=unassigned(state,t.freed);
   top.innerHTML='';
   function chip(txt,cls){var c=el('div','b7b-chip'+(cls?' '+cls:''));c.innerHTML=txt;top.appendChild(c);}
-  chip('FREED <b>'+fmt(t.freed)+'</b>');
+  chip('FREED <b>'+fmt(t.freed)+'</b>','hero');
   chip('ASSIGNED <b>'+fmt(as)+'</b>');
   chip('UNASSIGNED <b>'+fmt(un)+'</b>',un>0?'warn':'');
   chip('LOST <b>'+fmt(t.lost)+'</b>',t.lost>0?'bad':'');
-  chip('PG ENERGY <b>'+pg.toFixed(1)+'%</b>'+(powerBonus(state)>0?' (+'+powerBonus(state).toFixed(1)+' crew)':''));
-  chip('CREWS EARN <b>+'+rate(state).toFixed(2)+' DATA/s</b>');
+  chip('PG ENERGY <b>'+pg.toFixed(1)+'%</b>','sys');
+  chip('EARN <b>+'+rate(state).toFixed(2)+' DATA/s</b>','sys');
   var back=el('button','b7b-tabbtn','◂ BOARD 7 — MONITORS');
   back.onclick=function(){close();};
   top.appendChild(back);}
@@ -427,9 +462,9 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
   p.appendChild(el('div','b7b-log','Crew: '+fmt(state.crews[c.id])+' / '+cap+' at this station · Lv '+crewLevel(state,c.id)+' (workers level up at the same job)'));
   p.appendChild(el('div','b7b-log',c.fx));
   var row=el('div','b7b-row');
-  var minus=el('button','b7b-btn big','− REMOVE');minus.disabled=state.crews[c.id]<=0;
+  var minus=el('button','b7b-btn big step','− REMOVE');minus.disabled=state.crews[c.id]<=0;
   minus.onclick=function(){if(unassign(state,c.id)){save();syncUi(true);}};
-  var plus=el('button','b7b-btn big','+ ASSIGN');plus.disabled=unassigned(state,t.freed)<=0||state.crews[c.id]>=cap;
+  var plus=el('button','b7b-btn big step','+ ASSIGN');plus.disabled=unassigned(state,t.freed)<=0||state.crews[c.id]>=cap;
   plus.onclick=function(){if(assign(state,c.id,t.freed,cap)){save();syncUi(true);}};
   row.appendChild(minus);row.appendChild(plus);p.appendChild(row);
   p.appendChild(el('div','b7b-log','Unassigned Freed: '+fmt(unassigned(state,t.freed))+' — unassigned Freed give no bonus. Every Freed needs a job.'));
@@ -437,20 +472,22 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
   ab.onclick=function(){autoAssign(state,t.freed,cap);save();syncUi(true);};
   p.appendChild(ab);
   p.appendChild(el('div','b7b-h','ALL STATIONS'));
-  CREWS.forEach(function(x){var b=el('button','b7b-btn',
-    x.icon+' '+x.name+' — '+fmt(state.crews[x.id])+' · Lv '+crewLevel(state,x.id));
+  CREWS.forEach(function(x){var b=el('button','b7b-btn');
+    b.innerHTML=x.icon+' '+x.name+' — '+fmt(state.crews[x.id])+' · Lv '+crewLevel(state,x.id)+
+     '<small style="display:block;color:#9fe8b1;font-size:11px">'+x.fxShort+'</small>';
     b.onclick=function(){sel=x.id;syncUi(true);};p.appendChild(b);});
   p.appendChild(el('div','b7b-h','PG — PLAIN WORDS'));
   p.appendChild(el('div','b7b-log','FREED = people out. ASSIGNED = Freed with a job. LOST = people not freed. STATION = a work place in PG. PG ENERGY = our power. VIRUS = a System attack on our systems.'));
   p.appendChild(el('div','b7b-log','LOST drag on PG: −'+lostDrag(t.freed,t.lost,state).toFixed(1)+'%'+
     (medicSoft(state)>0?' (Medics soften it — full drag would be −'+Math.min(10,Math.round(t.lost*0.1*10)/10).toFixed(1)+'%)':'')));
+  if(powerBonus(state)>0)p.appendChild(el('div','b7b-log','Power crew bonus: +'+powerBonus(state).toFixed(1)+'% PG shown here in 7B. Crews do not change Board 7\u2019s own PG number.'));
   p.appendChild(el('div','b7b-log','Crews have earned '+fmt(state.totalCredited)+' DATA for Board 7 so far. Board 7B is TEST only — its crew counts are kept on this device.'));
   p.className='b7b-panel'+(panelOpen?' open':'');}
 function syncUi(force){syncTop();syncPanel();
   var t=totals();
   CREWS.forEach(function(c){var m=document.getElementById('b7bMark-'+c.id);
     if(m){m.className='b7b-marker'+(sel===c.id?' sel':'');
-      m.innerHTML=c.icon+' '+c.short+'<small>'+fmt(state.crews[c.id])+' crew</small>';}
+      m.innerHTML=c.icon+' '+c.short+' <b>'+fmt(state.crews[c.id])+'</b><small>'+c.name+' · Lv '+crewLevel(state,c.id)+'</small>';}
     var b=document.getElementById('b7bBar-'+c.id);
     if(b){b.className='b7b-btn'+(sel===c.id?' sel':'');
       b.textContent=c.icon+' '+c.short+' '+fmt(state.crews[c.id]);}});
@@ -458,19 +495,54 @@ function syncUi(force){syncTop();syncPanel();
   if(stage&&canvas){var r=stage.getBoundingClientRect();
     if(r.width>0&&(canvas.width!==Math.round(r.width)||canvas.height!==Math.round(r.height))){
       canvas.width=Math.round(r.width);canvas.height=Math.round(r.height);}}
-  positionMarkers();}
+  positionMarkers();syncChrome();}
+/* v425: chrome that must fit the VISIBLE screen — the panel
+   starts below the real top bar (which wraps at narrow
+   widths), markers never slide under it, and the world virus
+   banner sits above the real bottom bar and clear of the
+   open panel (Board 7 v419 banner fit rules). */
+function syncChrome(){var topEl=document.getElementById('b7bTop');
+  var topH=topEl?topEl.offsetHeight:0;
+  var pn=document.getElementById('b7bPanel');
+  if(pn)pn.style.top=topH+'px';
+  var barEl=document.getElementById('b7bBar');
+  var barH=barEl?barEl.offsetHeight:56;
+  if(hintEl)hintEl.style.top=(topH+8)+'px';
+  if(!virusBannerEl)return;
+  virusBannerEl.style.bottom=(barH+6)+'px';
+  virusBannerEl.style.right=(panelOpen&&pn)?(pn.offsetWidth+8)+'px':'8px';
+  var v=state?state.virus:{stage:0,left:0,hp:0,hpMax:0};
+  if(v.stage===1){virusBannerEl.className='b7b-vbanner warn';
+    virusBannerEl.innerHTML='⚠ <b>VIRUS INCOMING</b> — attack in '+Math.ceil(v.left)+
+     's · crew DATA will run at HALF · Security is watching';}
+  else if(v.stage===2){virusBannerEl.className='b7b-vbanner attack';
+    virusBannerEl.innerHTML='🦠 <b>VIRUS ATTACK</b> — crew DATA at HALF · virus HP '+
+     Math.ceil(v.hp)+' / '+Math.round(v.hpMax);
+    var eb=el('button','b7b-vbtn','ELIMINATE −'+VIRUS_TAP_HP+' HP');
+    eb.onclick=function(){virusTap(state);save();syncUi(true);};
+    virusBannerEl.appendChild(eb);}
+  else virusBannerEl.className='b7b-vbanner';}
 function positionMarkers(){var stage=document.getElementById('b7bStage');
   if(!stage)return;var r=stage.getBoundingClientRect();if(r.width<=0)return;
+  var topEl=document.getElementById('b7bTop');
+  var minTop=(topEl?topEl.offsetHeight:0)+4;
   CREWS.forEach(function(c){var m=document.getElementById('b7bMark-'+c.id);
     if(!m)return;m.style.left=(c.tag[0]/844*r.width)+'px';
-    m.style.top=(c.tag[1]/390*r.height)+'px';});}
+    m.style.top=Math.max(c.tag[1]/390*r.height,minTop)+'px';});}
 var reduced=false;
 try{reduced=g.matchMedia&&g.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
-function drawFig(crop,x,y,h,flip,bob){if(!sheetCv)return;
+function drawFig(crop,x,y,h,flip,bob,opt){if(!sheetCv)return;opt=opt||{};
   var w=h*(crop[2]-crop[0])/(crop[3]-crop[1]);
-  ctx.save();ctx.translate(x,y+(bob||0));
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
-  ctx.ellipse(0,0,w*0.42,3,0,0,7);ctx.fill();
+  ctx.save();
+  /* v425: soft contact shadow stays on the ground line even
+     while the figure bobs; optional crew ring cue at the feet */
+  var sg=ctx.createRadialGradient(x,y,1,x,y,Math.max(2,w*0.52));
+  sg.addColorStop(0,'rgba(0,0,0,.40)');sg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(x,y,w*0.52,4.2,0,0,7);ctx.fill();
+  if(opt.ring){ctx.strokeStyle=opt.ring;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(x,y,w*0.48,4.6,0,0,7);ctx.stroke();}
+  ctx.translate(x,y+(bob||0));
+  if(opt.dim)ctx.globalAlpha=0.78;
   if(flip)ctx.scale(-1,1);
   ctx.drawImage(sheetCv,crop[0],crop[1],crop[2]-crop[0],crop[3]-crop[1],-w/2,-h,w,h);
   ctx.restore();}
@@ -502,17 +574,26 @@ function drawWorld(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
   ctx.fillStyle='#241a12';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,Y(26));
   for(var rx=844;rx>=0;rx-=64)ctx.lineTo(X(rx),Y(20+((rx*7)%22)));ctx.lineTo(0,Y(30));ctx.closePath();ctx.fill();
   for(var i=0;i<46;i++){var wx=(i*97)%830+8,wy=44+((i*53)%250);
-    if(wy>120&&wy<140)continue;R(wx,wy,5,7,i%3?'rgba(255,190,90,.5)':'rgba(255,220,150,.75)');}
-  /* station rooms (back walls) */
-  function room(x,y,w,h,wall){R(x,y,w,h,wall);R(x,y,w,5,'#171008');L(x,y+h,x+w,y+h,'#0f0a06',3);}
-  room(28,60,230,72,'#4a3826');room(302,60,240,72,'#3e3428');room(592,60,232,72,'#42362a');
-  room(28,160,264,72,'#453322');room(330,160,215,72,'#4d3a28');room(585,160,239,72,'#463a2c');
+    if(wy>120&&wy<140)continue;var fl=reduced?1:(0.82+0.18*Math.sin(now*1.7+i*1.3));
+    R(wx,wy,5,7,i%3?'rgba(255,190,90,'+(0.5*fl).toFixed(2)+')':'rgba(255,220,150,'+(0.75*fl).toFixed(2)+')');}
+  /* station rooms (back walls) — v425: crew trim line, beam
+     rivets, ambient shading where the wall meets the floor */
+  function room(x,y,w,h,wall,trim){R(x,y,w,h,wall);R(x,y,w,5,'#171008');
+    if(trim)R(x,y+5,w,3,trim);
+    for(var rv=x+10;rv<x+w-6;rv+=18)circ(rv,y+2.5,1.2,'rgba(230,200,145,.55)');
+    var sg2=ctx.createLinearGradient(0,Y(y+h-18),0,Y(y+h));
+    sg2.addColorStop(0,'rgba(0,0,0,0)');sg2.addColorStop(1,'rgba(0,0,0,.34)');
+    ctx.fillStyle=sg2;ctx.fillRect(X(x),Y(y+h-18),w*sx,18*sy);
+    L(x,y+h,x+w,y+h,'#0f0a06',3);}
+  room(28,60,230,72,'#4a3826','#ffb340');room(302,60,240,72,'#3e3428','#ff8c5a');room(592,60,232,72,'#42362a','#cfd4d8');
+  room(28,160,264,72,'#453322','#c98d5f');room(330,160,215,72,'#4d3a28','#8a7355');room(585,160,239,72,'#463a2c','#ff7a6b');
   /* POWER: solar + batteries + pipes */
   for(i=0;i<3;i++){ctx.save();ctx.translate(X(52+i*46),Y(92));ctx.rotate(-.32);
     ctx.fillStyle='#1d3a5f';ctx.fillRect(-20*S,-13*S,40*S,26*S);
     ctx.strokeStyle='#7fb2e5';ctx.lineWidth=S;ctx.strokeRect(-20*S,-13*S,40*S,26*S);
     ctx.beginPath();ctx.moveTo(-20*S,0);ctx.lineTo(20*S,0);ctx.moveTo(0,-13*S);ctx.lineTo(0,13*S);ctx.stroke();ctx.restore();}
-  for(i=0;i<4;i++){R(196+i*15,96,12,34,'#2c2c30');R(198+i*15,100,8,20,'#ffb340');}
+  for(i=0;i<4;i++){R(196+i*15,96,12,34,'#2c2c30');
+    R(198+i*15,100,8,20,(!reduced&&Math.sin(now*2.4+i*1.7)<0)?'#8a5f1d':'#ffb340');}
   L(40,72,250,72,'#8a5a33',4);L(250,72,250,96,'#8a5a33',4);
   /* SHIP: switchboard + desks + monitors */
   R(452,74,76,44,'#2e2a26');for(i=0;i<12;i++)circ(462+(i%6)*12,84+Math.floor(i/6)*16,2.4,i%2?'#46ff7a':'#ffb340');
@@ -521,7 +602,7 @@ function drawWorld(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
   R(612,78,86,54,'#33302c');for(i=0;i<7;i++)L(620+i*12,80,620+i*12,130,'#9aa0a6',2.5);
   R(748,52,44,80,'#4a3b2a');ctx.fillStyle='#241a12';ctx.beginPath();
   ctx.moveTo(X(742),Y(54));ctx.lineTo(X(770),Y(38));ctx.lineTo(X(798),Y(54));ctx.closePath();ctx.fill();
-  R(758,62,24,18,'#ffd98a');for(i=0;i<4;i++)R(706+i*11,120,10,12,'#7a6a4a');
+  R(758,62,24,18,(!reduced&&Math.sin(now*1.8)<-0.4)?'#c9a24d':'#ffd98a');for(i=0;i<4;i++)R(706+i*11,120,10,12,'#7a6a4a');
   /* BUILDERS: scaffold + lumber + half wall */
   for(i=0;i<4;i++)L(48+i*44,172,48+i*44,230,'#8a6a42',3);
   L(42,186,186,186,'#8a6a42',3);L(42,208,186,208,'#8a6a42',3);L(48,230,92,186,'#6e5433',2);L(136,230,180,186,'#6e5433',2);
@@ -530,16 +611,30 @@ function drawWorld(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
   /* HOMES / STALLS */
   for(i=0;i<3;i++){var hx=348+i*68;R(hx,182,52,50,'#54402c');R(hx+16,198,20,34,'#2a1c10');
     ctx.fillStyle=i%2?'#7a4a2e':'#5f6e46';ctx.beginPath();ctx.moveTo(X(hx-4),Y(184));
-    ctx.lineTo(X(hx+26),Y(168));ctx.lineTo(X(hx+56),Y(184));ctx.closePath();ctx.fill();R(hx+6,188,10,10,'#ffd98a');}
+    ctx.lineTo(X(hx+26),Y(168));ctx.lineTo(X(hx+56),Y(184));ctx.closePath();ctx.fill();R(hx+3,185,16,16,'rgba(255,190,90,.16)');R(hx+6,188,10,10,'#ffd98a');}
   /* MEDICS: clinic tent + beds + cross */
   ctx.fillStyle='#8a7a5c';ctx.beginPath();ctx.moveTo(X(600),Y(196));ctx.lineTo(X(700),Y(164));
   ctx.lineTo(X(812),Y(196));ctx.lineTo(X(812),Y(232));ctx.lineTo(X(600),Y(232));ctx.closePath();ctx.fill();
   R(612,198,188,34,'#6e604a');for(i=0;i<3;i++){R(626+i*58,216,44,7,'#cfd8dc');R(626+i*58,223,5,9,'#666');R(665+i*58,223,5,9,'#666');}
   R(748,172,10,30,'#d33');R(738,182,30,10,'#d33');
+  /* v425: station signs painted on the buildings themselves,
+     in each crew's trim colour — the DOM markers carry the
+     live counts, the signs carry the place */
+  function sign(cx,cy,label,trim){var wpx=label.length*8.4+16;
+    ctx.fillStyle='rgba(18,12,6,.88)';ctx.fillRect(X(cx-wpx/2),Y(cy-8),wpx*sx,16*sy);
+    ctx.strokeStyle=trim;ctx.lineWidth=1.6*S;ctx.strokeRect(X(cx-wpx/2),Y(cy-8),wpx*sx,16*sy);
+    ctx.fillStyle=trim;ctx.font='bold '+(11*S)+'px "Share Tech Mono",monospace';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,X(cx),Y(cy+0.5));}
+  CREWS.forEach(function(c){sign(c.at[0],c.at[1]<180?68:172,c.short,c.trim);});
   /* platforms / walkways / dock */
   function slab(y){R(14,y,816,10,'#5c5148');R(14,y,816,3,'#a08b6d');R(14,y+10,816,7,'#33291f');
+    for(var sx2=60;sx2<830;sx2+=46)L(sx2,y+3,sx2,y+10,'rgba(0,0,0,.28)',1);
+    L(120,y+4,138,y+7,'rgba(0,0,0,.3)',1);L(560,y+5,576,y+3,'rgba(0,0,0,.3)',1);
     for(var px=40;px<830;px+=92)L(px,y+17,px-10,y+34,'#2a2018',4);}
   slab(132);slab(232);slab(318);
+  /* dock planks: seams + nail dots over the dock slab */
+  for(var dp=30;dp<830;dp+=26){L(dp,318,dp,328,'rgba(30,20,10,.35)',1.2);
+    circ(dp+13,323,1.1,'rgba(20,12,6,.6)');}
   /* railings */
   [132,232,318].forEach(function(y){L(18,y-16,826,y-16,'rgba(190,160,110,.55)',1.6);
     for(var px=24;px<826;px+=42)L(px,y-16,px,y,'rgba(190,160,110,.4)',1.2);});
@@ -551,13 +646,24 @@ function drawWorld(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
     L(a[0]-11,a[1]-14,b[0]-11,b[1]-14,'#c9a86a',2);L(a[0]+11,a[1]-14,b[0]+11,b[1]-14,'#c9a86a',2);});
   /* string lights + lamps */
   for(i=0;i<26;i++){var lx=30+i*32,ly=148+Math.sin(i*1.2)*5;circ(lx,ly,2.2,'rgba(255,205,110,.9)');}
-  for(i=0;i<7;i++){var px2=70+i*118;L(px2,318,px2,292,'#222',3);circ(px2,289,4,'#ffd98a');}
+  /* one stack wisp over the Power room — PG is lived-in */
+  for(var sw=0;sw<3;sw++){var sAge=reduced?(sw*14):((now*9+sw*14)%42);
+    var sAl=Math.max(0,0.20*(1-sAge/42));if(sAl<=0)continue;
+    ctx.fillStyle='rgba(205,195,180,'+sAl.toFixed(2)+')';
+    ctx.beginPath();ctx.ellipse(X(254+sAge*0.35+Math.sin(now+sw)*2),Y(46-sAge),(7+sAge*0.22)*S,4.5*S,0,0,7);ctx.fill();}
+  for(i=0;i<7;i++){var px2=70+i*118;L(px2,318,px2,292,'#222',3);
+    var lg=reduced?0.13:(0.12+0.04*Math.sin(now*3+px2));
+    circ(px2,289,10,'rgba(255,217,138,'+lg.toFixed(2)+')');circ(px2,289,4,'#ffd98a');}
   /* water + boat */
   var wg=ctx.createLinearGradient(0,Y(328),0,H);wg.addColorStop(0,'#1d4a56');wg.addColorStop(1,'#0d2733');
   ctx.fillStyle=wg;ctx.fillRect(0,Y(328),W,H-Y(328));
   ctx.strokeStyle='rgba(150,220,235,.5)';ctx.lineWidth=1.4*S;
   for(i=0;i<9;i++){ctx.beginPath();var wy2=336+i*6;
     for(var wx2=0;wx2<=844;wx2+=28)ctx.lineTo(X(wx2),Y(wy2+Math.sin(wx2/40+now*1.6+i)*1.6));ctx.stroke();}
+  /* drifting shimmer glints on the water */
+  ctx.strokeStyle='rgba(190,235,245,.55)';ctx.lineWidth=1.4*S;
+  for(i=0;i<12;i++){var gx2=((i*149+now*26*(1+(i%3)))%860)-8,gy2=334+(i*37)%46;
+    ctx.beginPath();ctx.moveTo(X(gx2),Y(gy2));ctx.lineTo(X(gx2+9),Y(gy2));ctx.stroke();}
   /* props from the sheet, grounded on their level */
   if(sheetCv){PROPS.forEach(function(pr){if(pr.at[1]===318&&pr.h>1.2)return; /* crane/boat drawn by scale below */
     drawFig(pr.crop,X(pr.at[0]),Y(pr.at[1]),levelH(pr.at[1])*pr.h*0.72*S,false,0);});
@@ -577,8 +683,18 @@ function drawWorld(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
     if(a.kind==='crew'){var c=CREWS.filter(function(x){return x.id===a.crew;})[0];
       crop=c.crops[(a.slot+(a.mode==='work'?Math.floor(a.workT/1.4):0))%c.crops.length];}
     else crop=LIFE_CROPS[(a.slot*2+a.seed)%LIFE_CROPS.length];
-    var bob=(!reduced&&a.mode==='walk')?Math.abs(Math.sin(now*9+a.seed))*2.2*S:0;
-    drawFig(crop,X(a.x),Y(a.y)-bob,levelH(a.y)*S,a.face<0,0);});
+    var bob=0;
+    if(!reduced&&a.mode==='walk')bob=-Math.abs(Math.sin(now*9+a.seed))*2.2*S;
+    else if(!reduced&&a.mode==='work')bob=Math.sin(now*2.2+a.seed)*0.5*S;
+    var opt=null;
+    if(a.kind==='crew'){var cc=CREWS.filter(function(x){return x.id===a.crew;})[0];
+      if(cc)opt={ring:cc.trim};}
+    else if(a.kind==='civilian')opt={dim:true};
+    drawFig(crop,X(a.x),Y(a.y),levelH(a.y)*S,a.face<0,bob,opt);});
+  /* vignette: the world sits in a place, not on a card */
+  var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.74);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.30)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(state.virus.stage===2){ctx.fillStyle='rgba(255,40,60,.10)';ctx.fillRect(0,0,W,H);}
 }
 function frame(ts){if(!rootEl)return;
@@ -607,6 +723,7 @@ function open(){if(!state)state=load();
   var t0=totals();
   if(assigned(state)===0&&t0.freed>0)autoAssign(state,t0.freed,capacity(pgNow(t0)));
   rootEl.className='b7b-root open';sel=sel||'power';
+  if(hintEl)hintEl.style.display=state.seenHelp?'none':'block';
   lastT=0;syncUi(true);save();
   raf=requestAnimationFrame(frame);return true;}
 function close(){if(rootEl)rootEl.className='b7b-root';
