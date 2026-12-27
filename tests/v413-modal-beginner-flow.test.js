@@ -109,14 +109,17 @@ ok(/Proof for this mode: feet planted/.test(M.expertCheck())&&!/kneel and getup 
 st.option=opt(3);
 ok(/kneel and getup all match player scale/.test(M.expertCheck()),'expert check reads the FIGHTING proof for fighting');
 
-/* fix 1: prefill fills only empty lines, never overwrites */
-st.brief={goal:'',controls:'',assets:'',rules:'',locks:'',proof:''};
+/* fix 1 prefill — SUPERSEDED by v414 fix 3 (directed pin update,
+   noted in CHANGE_NOTES v414): picking a mode no longer fills
+   the brief at all. It sets the mode's starter lines as example
+   HINTS; the brief stays exactly what the builder typed. */
+st.brief={goal:'',controls:'',assets:'',rules:'',locks:'',proof:''};st.briefHints=null;
 M.prefillBrief(opt(4));
-ok(/walking animation/.test(st.brief.goal)&&/feet planted/.test(st.brief.proof),'animation prefill fills the brief');
+ok(st.brief.goal===''&&st.brief.proof===''&&st.briefHints&&/walking animation/.test(st.briefHints.goal)&&/feet planted/.test(st.briefHints.proof),'v414: animation starter is a hint — the brief itself stays blank');
 st.brief.goal='my own goal text';st.brief.assets='';
 M.prefillBrief(opt(1));
-ok(st.brief.goal==='my own goal text','prefill never overwrites a written line');
-ok(st.brief.assets==='The people already in the game.','prefill fills a still-empty line from the new mode');
+ok(st.brief.goal==='my own goal text','v414: a written line is never overwritten');
+ok(st.brief.assets===''&&/people already in the game/.test(st.briefHints.assets),'v414: hints swap to the new mode; blanks stay blank');
 
 /* fix 1: import verdict in plain words, both ways */
 st.brief={goal:'',controls:'',assets:'',rules:'',locks:'',proof:''};st.briefMade=false;

@@ -267,6 +267,13 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
     if (!checked.ok) return sendJson(res, 400, { error: checked.error });
     if (!rateLimiter(clientIp(req))) return sendJson(res, 429, { error: "rate_limited" });
 
+    /* v414: a plain "which mode" question is answered from the
+       deterministic goal-to-mode table (the same one the Modal
+       client's expert pick uses) — no model call, so the answer
+       can never drift from the in-Modal pick again. */
+    const modalPick = modal && checked.ok ? MR.modePickAnswer(checked.value.question) : null;
+    if (modalPick) return sendJson(res, 200, { text: modalPick, sources: ["mode-pick"] });
+
     let apiKey;
     try { apiKey = getApiKey && getApiKey(); } catch { apiKey = null; }
     if (typeof apiKey === "string") apiKey = apiKey.trim();
