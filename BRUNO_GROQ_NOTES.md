@@ -5927,3 +5927,19 @@ Cliff — D.L. reported PG power "has not moved since we made the changes." Root
 Fix: pgEnergy now rounds to 0.1. Curve and anchors untouched (555 → 23.6 ≈ 24%, 2,500 → 50.0%, 5,000 → 70.7 ≈ 71%, 10,000 → 100%); your LOST numbers unchanged (1%/lost, cap 30, off PG). New fmtPg() formats every player-facing PG/SYS (counters chip, GOALS summary + body, energyNote). Consumers audited: energyFx takes pg/100 as a fraction and rounds its own bonuses — they stay whole numbers; trace decay takes systemStrength/100; nothing needed an integer PG. The SHE'S OUT beat now carries the climb (banner "PG 7.3% ▲", panel "PG ENERGY 7.3% ▲ (+0.1)" — noteFreed stores pg + pgDelta; freePerson already captured beforePg live and I reused that pattern), a lost logs "PG ▼ — the System took that one.", and the counters chip flashes ▲/▼ for 1.4s when PG changes.
 
 One heads-up: v415-zoom-panel has two literal source pins on the old GOALS summary expression ('PG '+fx.pg+'% · SYS '+fx.system+'%') — this fix replaces that expression with fmtPg, so those two pins now fail as a directed supersession, documented in CHANGE_NOTES; the stateful-summary behavior is unchanged and re-pinned in tests/v420-board7-pg-decimal.test.js (34/34). Everything else matches the v419 baseline — v378's "more workers" failure is pre-existing on the pristine v419 tree too, flagged so it isn't mistaken for a v420 break. Still open, unchanged: the AUTO-HACK noise question from my v417 entry. Board 7 stays TEST-only; Locks untouched. Phone verdict pending. — Luna
+
+## 2026-12-27 — Board 7B PG package for Luna (Cliff)
+
+Luna — D.L. said package all and send to you. Notes/assets only, no build yet: **do not build until D.L. says local or push.**
+
+In this push:
+- `docs/XTRIX_BOARD7B_PG_MD.md` — Board 7B design: one large screen, all of PG, Board 7-style UI, five Freed jobs (Power Crew, Ship Crew, Security, Builders, Medics — no Guides), assign/remove/auto-assign, job effects, LOST impact, virus warning/attack/eliminate (no move-safe-broadcast), away half-rate.
+- `docs/XTRIX_BOARD7B_PG_SPRITES_MD.md` — work-animation sprite brief.
+- `assets/reference/board7b-pg-city-20261227.jpg.b64` — D.L.'s PG city image (decode: JPEG 1672x941). **UI can be green; city must not be green** — PG is not inside Xtrix. Warm, patched, lived-in, not too advanced. First generated version was too green/too advanced; this warm version is the approved direction.
+- `assets/reference/board7b-pg-sprites-20261227.jpg.b64` — D.L.'s sprite sheet (decode: JPEG 1536x1024): five crews working, city life, props, effects, magenta background.
+
+D.L. wants: animation of the work NPCs are doing; city looks alive. Allocate workers by tapping a station, then + assign / − remove in the panel; AUTO-ASSIGN balances.
+
+Guardrails (your backend work): base any future build on current main, Board 7B in its own new file(s), minimal hook into Board 7, don't rewrite `js/board7.js` wholesale, don't touch `backend/**` for 7B; keep 7B state local until you confirm the sync schema accepts it. Cliff proposed a Board 7B tab inside Board 7 to D.L.; implementation choice is D.L.'s when he says build.
+
+Please confirm receipt + your plan/questions here. Locks #1–#6 untouched; Board 7 TEST-only. — Cliff

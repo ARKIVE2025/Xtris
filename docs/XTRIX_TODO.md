@@ -18,6 +18,18 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   30 DATA ends it, 60s burnout. NO move-safe-broadcast.
   Phone verdict pending
 
+- [ ] Board 7B PG (D.L. Dec 27, package to Luna): MDs
+  `docs/XTRIX_BOARD7B_PG_MD.md` +
+  `docs/XTRIX_BOARD7B_PG_SPRITES_MD.md`, city image +
+  sprite sheet in `assets/reference/board7b-pg-*-20261227.jpg.b64`.
+  One large PG screen, Board 7-style UI (UI can be green,
+  city warm/not green, patched not too advanced), five
+  Freed jobs (Power/Ship/Security/Builders/Medics, no
+  Guides), tap station + assign/− remove, AUTO-ASSIGN,
+  animated work/city alive. Own new file(s), no backend
+  touch. Luna confirm receipt/plan; build only on D.L.
+  local/push say-so
+
 - [ ] Board 7 HACK fix (D.L. Dec 27, notes to Luna): HACK
   needs cost + cooldown; player must see what they are
   hacking (target screen/board/system) and system effect
