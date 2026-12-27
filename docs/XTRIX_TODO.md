@@ -30,6 +30,14 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   touch. Luna confirm receipt/plan; build only on D.L.
   local/push say-so
 
+- [ ] Board 7 PG power fix (D.L. Dec 27, notes to Luna):
+  freeing people but PG not growing — sqrt curve makes
+  each free tiny (+0.07% at 51 freed) and LOST -1%/cap-30
+  wipes ~15 frees, pins PG 0% (10 lost = 0% until 100+
+  freed). Fix: faster early growth, every free visible,
+  slows late; LOST -0.1% each cap -10%; +PG pop on free.
+  Build only on D.L. local/push say-so
+
 - [ ] Board 7 HACK fix (D.L. Dec 27, notes to Luna): HACK
   needs cost + cooldown; player must see what they are
   hacking (target screen/board/system) and system effect

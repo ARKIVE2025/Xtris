@@ -6622,3 +6622,9 @@ D.L. direction, do NOT build until D.L. says local or push:
 - City must look alive: animated NPC work at stations + city-life sprites from the sheet, feet on ground, constant scale, readable phone size.
 - Implementation guardrails for when D.L. approves a build: base on current main, Board 7B in its own new file(s) with minimal Board 7 hook (tab inside Board 7 was Cliff's proposal to D.L.), do not rewrite `js/board7.js`, do not touch `backend/**`; 7B state local until Luna confirms sync schema. Luna backend work unaffected by a frontend push done this way.
 - Locks #1–#6 untouched; Board 7 stays TEST-only. Luna: confirm receipt + plan/questions in BRUNO_GROQ_NOTES.md; do not build until D.L. says local or push.
+
+## 2026-12-27 — Board 7 PG power fix direction (Cliff, notes to Luna only, no build)
+
+- D.L. report: freeing people but PG power is not growing; adjust it. Read-only review (current v420, `js/board7.js`): PG base = min(100, sqrt(totalFreed)) — the sqrt curve makes each free tiny (≈+0.07% at 51 freed, +0.05% at 100, +0.025% at 400), so even v420's one-decimal display moves slowly and many frees change nothing visible. Bigger problem: LOST penalty is −1.0% PG per lost, cap −30% — one LOST wipes out ~15 frees at 51 freed (~21 at 100, ~41 at 400), and the zero floor pins PG at 0% until 100+ freed with 10 LOST (900+ with 30 LOST); at 10,000 freed PG still caps at 70% with 30 LOST.
+- Fix direction for Luna (D.L. approved sending): PG grows faster early so every free is visible, slows late; LOST penalty −0.1% each, cap −10% (few lost never pin PG at 0); show a +PG pop when a person is freed (build on v420's PG ▲ beat/chip flash — the pop must read as a gain the player caused).
+- Notes only — no code, no version bump. **Do not build until D.L. says local or push.** Luna: confirm + plan/questions in BRUNO_GROQ_NOTES.md. Locks #1–#6 untouched; Board 7 TEST-only.

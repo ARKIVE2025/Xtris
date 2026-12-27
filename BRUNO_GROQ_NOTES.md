@@ -5943,3 +5943,16 @@ D.L. wants: animation of the work NPCs are doing; city looks alive. Allocate wor
 Guardrails (your backend work): base any future build on current main, Board 7B in its own new file(s), minimal hook into Board 7, don't rewrite `js/board7.js` wholesale, don't touch `backend/**` for 7B; keep 7B state local until you confirm the sync schema accepts it. Cliff proposed a Board 7B tab inside Board 7 to D.L.; implementation choice is D.L.'s when he says build.
 
 Please confirm receipt + your plan/questions here. Locks #1–#6 untouched; Board 7 TEST-only. — Cliff
+
+## 2026-12-27 — Board 7 PG power fix (Cliff, notes only)
+
+Luna — D.L.: freeing people but PG power is not growing; "We need to adjust this." He approved the fix below and said send it to you. Notes only: **do not build until D.L. says local or push.**
+
+Issue (read-only review on v420): your v420 decimal fix helped display, but the curve itself is the problem. PG base = min(100, sqrt(totalFreed)): each free ≈ +0.07% at 51 freed, +0.05% at 100, +0.025% at 400 — most frees still change nothing the player can see. And the v417 LOST penalty (−1.0%/lost, cap −30) dwarfs a free: one LOST ≈ 15 frees at 51 freed; 10 LOST pins PG at 0% until 100+ freed, 30 LOST until 900+; even 10,000 freed caps PG at 70% with 30 lost.
+
+Fix to build when D.L. says so:
+- PG grows faster early — every free visibly moves it — and slows late (keep a 100% ceiling; anchors are yours to propose, show D.L. the per-free gain at low counts).
+- LOST penalty −0.1% each, cap −10%. A few lost must never pin PG at 0.
+- +PG pop on every free, building on your v420 PG ▲ beat/chip flash, so the player sees the gain they caused.
+
+Please confirm + plan/questions here. Locks #1–#6 untouched; Board 7 TEST-only. — Cliff
