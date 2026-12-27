@@ -38,7 +38,11 @@ function oldS(w,h,panel){return Math.min((w-(panel?310:0)-8)/IMG_W,(h-66-34)/IMG
   ok(L.x+35*L.s>=0&&L.x+1642*L.s<=w+0.5,w+'x'+h+' console width fits screen');
 });
 /* zoom full width + drawer slides away */
-ok(b7.includes('var zq=[0,54,r.width,r.height-54-B7_BAR_H]'),'zoom full width');
+/* v415 pin update (directed): the zoom window is now the shared
+   zoomRect — still full width (x=0, w) with the drawer sliding
+   away; only the height also reserves the zoom action band. */
+ok(b7.includes('function zoomRect(w,h)')&&
+   b7.includes('return[0,54,w,h-54-B7_BAR_H-B7_ZOOMBAR_H-16];'),'zoom full width');
 ok(b7.includes("panelOpen=false;panelMsg='Zoomed '"),'zoom closes drawer');
 /* console draw clipped to strip */
 ok(b7.includes('ctx.rect(0,B7_TOP_H,r.width,r.height-B7_TOP_H-B7_BAR_H);ctx.clip()'),'console clipped to strip');

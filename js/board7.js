@@ -1,13 +1,35 @@
-/* v414 Board 7 panel-tap fix (Luna, D.L. report: "clicking
-   screens and phone sometimes opens the panel — and it should
-   not"): the canvas tap paths carried panelOpen=true side
-   effects — answering the ringing phone by tapping it, repairing
-   a fault tag, tapping a locked screen, the OPEN chip buy, and
-   can't-afford icon taps all opened the drawer, and the Luna
-   window was a tap-to-toggle. All removed: canvas taps NEVER
-   open the panel; it opens only from the PANEL bar button, the
-   how-to GOT IT entry, and starts open by design (v380). The
-   Luna window is a feed again, and her tooltip says so.
+/* v415 Board 7 — four fixes in one build (Luna):
+   (1) PANEL-TAP FIX (first landed as the v414 addendum;
+   re-based onto it here and kept, with buyNextMonitor
+   tightened to never open the drawer from either caller.
+   D.L. report: "clicking screens and phone
+   sometimes opens the panel — and it should not"): the canvas
+   tap paths carried panelOpen=true side effects — answering the
+   ringing phone by tapping it, repairing a fault tag, tapping a
+   locked screen, the OPEN chip buy, and can't-afford icon taps
+   all opened the drawer, and the Luna window was a tap-to-toggle.
+   All removed: canvas taps NEVER open the panel; it opens only
+   from the PANEL bar button, the how-to GOT IT entry, and starts
+   open by design (v380). The Luna window is a feed again, and
+   her tooltip says so.
+   (2) HACK COST + COOLDOWN (Cliff b39c5b8, D.L. push): the hand
+   HACK is no longer free/instant — danger +4 (HACK_TRACE_COST)
+   on the hacked screen, then a 5s per-screen cooldown
+   (HACK_COOLDOWN_S); the player sees target/cost/cooldown/effect
+   BEFORE pressing (panel HACK section, bar button state, HACK
+   tile chip, zoom line, tooltips) and the result after. DATA
+   payout unchanged (v390). AUTO-HACK unchanged (automation's
+   quiet trickle, DATA only) — stated in the panel.
+   (3) ZOOM ACTION ROW (D.L. screenshot: Hotel zoom, danger 87%,
+   no way to act): REPAIR (active fault only) / SCRAMBLE / CUT
+   FEED / EXTRACT for the focused screen, in a band the shared
+   zoomRect now reserves above the bottom bar — Runner, fault
+   tags and phone all live above it (draw + taps share the rect).
+   (4) MINIMAL PANEL (D.L.: too much text): every panel section
+   is a tappable header row with a one-line state summary;
+   sections start collapsed except ASSIST (the picked screen's
+   immediate actions). The lines block moved into a section.
+   Nothing removed — everything is one tap deeper at most.
    v411 Board 7 bigger UI + sliding side panel (Cliff, D.L.
    screenshot directed push): panel is an overlay drawer sliding
    from the right, no reserved layout width; console fits its
@@ -1154,6 +1176,7 @@ function freshNpc(){return{goal:0,prog:0,done:0};}
 function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   writeAccess:0,monitors:1,gens:{phone:0,terminal:0,runner:0,chair:0,modal:0},
   trace:[0,0,0,0,0,0],staticS:[0,0,0,0,0,0],cycle:[0,0,0,0,0,0],
+  hackCd:[0,0,0,0,0,0], /* v415: hand-HACK cooldown seconds left, per screen */
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
   goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,codeViewV385:true,uiSimple:true,screen1:freshScreen1(),b1:freshB1(),b1Taught:false,b3:freshB3(),b3Taught:false,b4:freshB4(),b4Taught:false,
@@ -1243,6 +1266,7 @@ function tick(s,dt){
   var ev=[];if(!(dt>0))return ev;dt=Math.min(dt,5);
   gain(s,dps(s)*dt);
   for(var i=0;i<s.monitors;i++){
+    if(Array.isArray(s.hackCd)&&s.hackCd[i]>0)s.hackCd[i]=Math.max(0,s.hackCd[i]-dt); /* v415: hand-HACK cooldown lapses in real time, static or not */
     if(s.staticS[i]>0){s.staticS[i]=Math.max(0,s.staticS[i]-dt);continue;}
     s.cycle[i]+=dt*(0.25+dps(s)*0.01+s.gens.runner*0.02);
     s.trace[i]=Math.min(100,Math.max(0,s.trace[i]+dt*(0.55+s.monitors*0.12)*(1-energyFx(s).traceSlow/100)-dt*0.35));
@@ -1277,8 +1301,53 @@ function tick(s,dt){
    person +0.04 of a goal — nowhere explained. Removed; goal
    progress comes from guiding, workers and generators, all of
    which say so. Auto-HACK uses this too, so it is DATA only. */
-function manualHack(s){var amt=Math.max(1,Math.round(mult(s)*(1+dps(s)*0.02)));
-  gain(s,amt);return amt;}
+function hackGain(s){return Math.max(1,Math.round(mult(s)*(1+dps(s)*0.02)));}
+function manualHack(s){var amt=hackGain(s);gain(s,amt);return amt;}
+/* v415 (Cliff b39c5b8, D.L. push): the HAND on the HACK button is
+   no longer free and instant. Hacking is NOISE: every hand hack
+   raises danger (Trace) on the hacked screen by HACK_TRACE_COST,
+   and that screen then needs HACK_COOLDOWN_S seconds before a
+   hand can hack it again (other screens stay hackable). The DATA
+   payout is the v390 scaling, unchanged (hackGain/manualHack).
+   AUTO-HACK is NOT changed: it is the automation's own quiet
+   trickle on the AUTO HELP timer (v389/v390 rules), DATA only,
+   no danger, no cooldown — the panel says so in plain words.
+   doManualHack is the ONLY path the bar button + HACK tile use. */
+var HACK_TRACE_COST=4,HACK_COOLDOWN_S=5;
+function ensureHackCd(s){if(!Array.isArray(s.hackCd))s.hackCd=[0,0,0,0,0,0];
+  for(var i=0;i<6;i++)if(!isFinite(s.hackCd[i])||s.hackCd[i]<0)s.hackCd[i]=0;
+  return s.hackCd;}
+function hackInfo(s,i){ensureHackCd(s);
+  return{gain:hackGain(s),cost:HACK_TRACE_COST,cdMax:HACK_COOLDOWN_S,
+    cdLeft:Math.max(0,s.hackCd[i]||0),trace:Math.round(s.trace[i]),
+    open:i<s.monitors,static:s.staticS[i]>0,
+    ready:i<s.monitors&&s.staticS[i]<=0&&!(s.hackCd[i]>0)};}
+/* The plain-words readout, ONE source for the panel HACK section:
+   target, cost, cooldown/ready, and the effect on DATA, danger,
+   the person and the phone lines — "no change" said out loud. */
+function hackReadout(s,i){var hi=hackInfo(s,i);
+  var tgt='TARGET: '+monitorLabel(i)+' — '+MONITORS[i].cam+'.';
+  if(!hi.open)return tgt+' This screen is not open yet — open it in BUY HELP below, then HACK works on it.';
+  var eff='EFFECT if you tap HACK: +'+hi.gain+' DATA · danger +'+hi.cost+
+    ' on THIS screen (now '+hi.trace+'/100) · the person: no change · the phone lines: no change.';
+  var cost='COST: no DATA. The cost is the noise — danger rises on this screen.';
+  if(hi.static)return tgt+' This screen is rebooting (static) — HACK waits until the feed is back. '+eff;
+  if(hi.cdLeft>0)return tgt+' COOLING DOWN: wait '+Math.ceil(hi.cdLeft)+
+    's — this screen was just hacked. Other screens can be hacked now. '+cost+' '+eff;
+  return tgt+' READY. '+cost+' '+eff+' Then this screen needs '+
+    hi.cdMax+'s to cool down before a hand can hack it again.';}
+function doManualHack(s,i){ensureHackCd(s);
+  if(i==null)i=s.focus;
+  if(i>=s.monitors)return{ok:false,i:i,reason:'That screen is not open yet. Open it in BUY HELP first.'};
+  if(s.staticS[i]>0)return{ok:false,i:i,reason:MONITORS[i].name+' is rebooting (static) — wait for the feed to come back, then HACK works.'};
+  if(s.hackCd[i]>0)return{ok:false,i:i,cdLeft:s.hackCd[i],
+    reason:'HACK is cooling down on '+MONITORS[i].name+' — wait '+Math.ceil(s.hackCd[i])+'s. Other screens can be hacked now.'};
+  var amt=manualHack(s);
+  s.trace[i]=Math.min(100,s.trace[i]+HACK_TRACE_COST);
+  s.hackCd[i]=HACK_COOLDOWN_S;
+  log(s,MONITORS[i].name+': hacked by hand. +'+amt+' DATA · danger +'+HACK_TRACE_COST+
+    ' there (now '+Math.round(s.trace[i])+'/100) · person: no change · lines: no change.');
+  return{ok:true,i:i,amt:amt,traceCost:HACK_TRACE_COST,trace:s.trace[i]};}
 function buyGen(s,id){var c=genCost(s,id);if(s.data<c)return false;
   s.data-=c;s.gens[id]++;log(s,GENS.filter(function(x){return x.id===id;})[0].name+' level '+s.gens[id]+'.');
   ensureNpc(s);for(var i=0;i<s.monitors;i++)
@@ -1358,6 +1427,10 @@ function sanitize(raw){
   ['trace','staticS','cycle'].forEach(function(k){
     if(Array.isArray(raw[k]))for(var i=0;i<6;i++)
       s[k][i]=isFinite(raw[k][i])?Math.max(0,Math.min(k==='trace'?100:60,raw[k][i])):0;});
+  /* v415: hand-HACK cooldowns restore clamped (a few seconds at
+     most — a reload can never hand back a long lockout). */
+  if(Array.isArray(raw.hackCd))for(var hi2=0;hi2<6;hi2++)
+    s.hackCd[hi2]=isFinite(raw.hackCd[hi2])?Math.max(0,Math.min(HACK_COOLDOWN_S,raw.hackCd[hi2])):0;
   if(Array.isArray(raw.npc))for(var ni=0;ni<6;ni++){var rn=raw.npc[ni];
     if(rn&&typeof rn==='object'){s.npc[ni].goal=Math.max(0,Math.min(4,Math.round(rn.goal)||0));
       s.npc[ni].prog=isFinite(rn.prog)?Math.max(0,Math.min(0.999,rn.prog)):0;
@@ -1401,7 +1474,7 @@ function sanitize(raw){
 var B7_TIPS={
   b7NextBtn:'NEXT — do the one next step for the picked screen (repair a fault, test a line, guide the person). When in doubt, tap NEXT.',
   b7AnswerBtn:'ANSWER — answer the ringing phone on the picked screen to free the person. Only works while a phone is ringing.',
-  b7HackBtn:'HACK — tap to earn DATA by hand right now. Small and steady; guiding a person to a ringing phone earns far more.',
+  b7HackBtn:'HACK — tap to earn DATA by hand on the picked screen. Hacking is noisy: danger +4 on that screen, then that screen needs 5s to cool down before a hand can hack it again. The person and the phone lines do not change. Small and steady; guiding a person to a ringing phone earns far more.',
   b7PanelBtn:'PANEL — open Luna\u2019s panel: the switchboard, help, goals, and everything you can buy.',
   b7MenuBtn:'MENU — the CODE VIEW and SOUND switches live here.',
   b7InfoBtn:'(i) WORDS + BUTTONS — plain-words meanings for every word and button in Board 7.',
@@ -1417,7 +1490,7 @@ function tipForText(txt){txt=(txt||'').replace(/\s+/g,' ').trim();
    ['CHECK LINES','Check every line on this screen and renew AUTO HELP (the 60-second timer).'],
    ['GUIDE','Move this person one goal closer to the phone.'],
    ['FIND','Find a phone line on this screen.'],
-   ['HACK','Earn DATA by hand.'],
+   ['HACK','Earn DATA by hand on the picked screen. Noisy: danger +4 there, then a 5s cool down on that screen.'],
    ['START OVER','Prestige: start Board 7 over for a permanent WRITE ACCESS bonus. Needs 10 people freed since the last start over.'],
    ['RESET SAVE','Erase ALL Board 7 progress on this device. Tap once to arm it, again to erase.'],
    ['FREE THIS PERSON','Emergency extract: pay DATA to free the picked person right now.'],
@@ -1445,7 +1518,9 @@ function applyTips(scope){if(!scope||!scope.querySelectorAll)return;
     if(b.getAttribute('data-tip'))return;
     b.setAttribute('data-tip',(b.id&&B7_TIPS[b.id])||tipForText(b.textContent));});}
 var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
-  manualHack:manualHack,buyGen:buyGen,buyMonitor:buyMonitor,monitorBoostPct:monitorBoostPct,
+  manualHack:manualHack,hackGain:hackGain,hackInfo:hackInfo,hackReadout:hackReadout,
+  doManualHack:doManualHack,HACK_TRACE_COST:HACK_TRACE_COST,HACK_COOLDOWN_S:HACK_COOLDOWN_S,
+  buyGen:buyGen,buyMonitor:buyMonitor,monitorBoostPct:monitorBoostPct,
   emergency:emergency,prestige:prestige,prestigeGain:prestigeGain,
   offline:offline,hiddenGain:hiddenGain,sanitize:sanitize,advanceNpc:advanceNpc,npcRate:npcRate,
   screen1Assist:screen1Assist,ensureScreen1:ensureScreen1,SCREEN1_MOMENTS:SCREEN1_MOMENTS,
@@ -1810,6 +1885,11 @@ function build(){
    '.b7-cap{font-size:11.5px;letter-spacing:.1em;color:#46ff7a;margin-top:6px;line-height:1.35}'+
    '.b7-log{font-size:12.5px;line-height:1.45;color:#c8f5d2}'+
    '.b7-report{color:#37e0ff;font-size:12px;border:1px solid rgba(55,224,255,.5);padding:7px}'+'.b7-howto{position:absolute;inset:0 0 56px 0;display:none;align-items:center;justify-content:center;'+'background:rgba(1,8,5,.72);z-index:10;padding:12px}'+'.b7-howto.open{display:flex}'+'.b7-howto-card{width:min(560px,94vw);max-height:calc(100vh - 90px);overflow-y:auto;'+'background:rgba(2,16,11,.97);border:1px solid rgba(70,255,122,.65);border-radius:12px;'+'padding:14px 16px 70px;font-size:13px;line-height:1.55}'+'.b7-howto-card .b7-btn{position:sticky;bottom:0}'+'.b7-bar{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;gap:6px;padding:5px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:7}'+'.b7-bar .b7-btn{flex:1;text-align:center;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:4px 6px;font-size:13px;line-height:1.25;min-height:0;overflow:hidden}'+'.b7-bar .answer{flex:1.2}'+'.b7-bar .next{flex:1.45}'+'.b7-bar .b7-btn.small{flex:.7;font-size:12px}'+'.b7-menu{position:absolute;right:6px;bottom:56px;width:min(320px,92vw);display:none;flex-direction:column;gap:6px;padding:8px;box-sizing:border-box;background:rgba(1,10,6,.97);border:1px solid rgba(70,255,122,.55);border-bottom:none;border-radius:10px 10px 0 0;z-index:9}'+'.b7-menu.open{display:flex}'+'.b7-menu .b7-btn{text-align:center;padding:10px 6px}'+'.b7-bar button:disabled{opacity:.45}'+'details.b7-sec{border:1px solid rgba(70,255,122,.35);border-radius:8px;padding:8px}details.b7-sec summary{cursor:pointer;color:#46ff7a;letter-spacing:.08em;font-size:12px}details.b7-sec>*{margin-top:8px}'+'.b7-howto-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.14em;color:#46ff7a}'+'.b7-howto-card ol{margin:6px 0;padding-left:20px}'+'.b7-howto-card .b7-btn{width:100%;text-align:center;margin-top:10px}'+'.b7-actions{position:absolute;left:0;right:0;bottom:56px;display:none;gap:6px;padding:8px;z-index:4}' /* v389: above the pinned bar, not hidden under it */+'.b7-actions.open{display:flex}'+'.b7-actions .b7-btn{flex:1;text-align:center;font-size:11px;padding:12px 2px}'+'.b7-actions .b7-btn.next{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
+   '.b7-zoombar{position:absolute;left:0;right:0;bottom:56px;height:46px;display:none;gap:6px;padding:5px;box-sizing:border-box;background:rgba(1,10,6,.97);border-top:1px solid rgba(70,255,122,.55);z-index:6}'+
+   '.b7-zoombar.open{display:flex}'+
+   '.b7-zoombar .b7-btn{flex:1;text-align:center;font-weight:bold;font-size:11px;padding:4px 2px;display:flex;align-items:center;justify-content:center;line-height:1.2}'+
+   '.b7-root.zbopen .b7-actions{bottom:102px}'+ /* v415: the generic-zoom moments row stacks above the zoom action band */
+   '.b7-sec-s{display:block;color:#9fe8b1;font-size:11px;letter-spacing:0;margin-top:2px}'+ /* v415: section one-line summaries */
    '.b7-switchimg{position:relative;border:1px solid rgba(255,179,64,.65);border-radius:8px;overflow:hidden}'+'.b7-switchimg img{display:block;width:100%}'+'.b7-lamp{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.7);transform:translate(-50%,-50%)}'+'.b7-meter{height:12px;border:1px solid rgba(70,255,122,.55);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.5)}'+'.b7-meter>div{height:100%}'+'.b7-info{position:absolute;bottom:64px;left:8px;z-index:6;width:34px;height:34px;border-radius:50%;'+'background:rgba(2,16,11,.92);color:#37e0ff;border:1.5px solid #37e0ff;font-family:inherit;'+'font-size:17px;font-style:italic;cursor:pointer}'+
    /* v409: the ONE shared tooltip (hover / press-and-hold) */
    '.b7-tip{position:absolute;z-index:40;max-width:min(300px,86vw);'+
@@ -1855,7 +1935,7 @@ function build(){
   icard.appendChild(el('h2',null,'(i) WORDS + BUTTONS'));
   icard.appendChild(el('div','b7-cap','WORDS'));
   [['DATA','Points you earn helping people. Spend them to open screens and buy help. Costs are written the same way as your balance: 150 means 150 DATA, 1.5K means 1,500, 150.0K means 150,000. Buy buttons and refusal messages also spell the exact number.'],
-   ['HACK','Tap to earn a little DATA. Real help is the phone lines: guide a person to the ringing phone.'],
+   ['HACK','Tap to earn a little DATA on the picked screen. Hacking is noisy: danger (Trace) +4 on that screen, and that screen needs 5s to cool down before a hand can hack it again. The person and the phone lines do not change. Real help is the phone lines: guide a person to the ringing phone.'],
    ['Trace','Danger. High Trace = the System is close. Lower it with the shield.'],
    ['FREED','People who finished all 5 goals.'],
    ['Write Access','Power to change the System. Earn it by freeing people.'],
@@ -1923,6 +2003,21 @@ function build(){
     b.setAttribute('data-assist',mm.id);
     b.onclick=function(){doAssist(mm.id);};acts.appendChild(b);});
   rootEl.appendChild(acts);
+  /* v415: the zoom action row — REPAIR / SCRAMBLE / CUT FEED /
+     EXTRACT for the FOCUSED screen, usable in zoom without
+     opening the panel (D.L.: in zoom you could watch the Runner
+     in trouble but not act on that screen). It lives in the band
+     zoomRect reserves above the bottom bar, so it never covers
+     the Runner or the phone. syncZoomBar owns labels + tips. */
+  var zbar=el('div','b7-zoombar');zbar.id='b7ZoomBar';
+  [['b7ZoomRepair','REPAIR'],['b7ZoomScramble','SCRAMBLE'],
+   ['b7ZoomCut','CUT FEED'],['b7ZoomExtract','EXTRACT']].forEach(function(zbd){
+    var b=el('button','b7-btn',zbd[1]);b.id=zbd[0];zbar.appendChild(b);});
+  zbar.children[0].onclick=doZoomRepair;
+  zbar.children[1].onclick=function(){doZoomEmergency('scramble');};
+  zbar.children[2].onclick=function(){doZoomEmergency('cut');};
+  zbar.children[3].onclick=function(){doZoomEmergency('extract');};
+  rootEl.appendChild(zbar);
   var bar=el('div','b7-bar');bar.id='b7Bar';
   ['b7NextBtn','b7AnswerBtn','b7HackBtn','b7PanelBtn','b7MenuBtn'].forEach(function(id){
     var b=el('button','b7-btn'+(id==='b7AnswerBtn'?' answer':id==='b7NextBtn'?' next':
@@ -1976,7 +2071,7 @@ function build(){
   function hideTip(){tipEl.className='b7-tip';}
   function tipAt(px,py){ /* canvas purposes, same geometry as taps */
     var r=canvas.getBoundingClientRect();
-    if(state.zoom){var zq=[0,54,r.width,r.height-54-B7_BAR_H]; /* v411: drawer overlays, zoom uses full width */
+    if(state.zoom){var zq=zoomRect(r.width,r.height); /* v415: shared zoom window (action band reserved) */
       if(Math.abs(px-(r.width-24))<34&&Math.abs(py-24)<34)
         return'\u2715 \u2014 back to all 6 screens.';
       var zp=phoneSpot(zoomPhoneRect(r.width,r.height),true,state.focus),
@@ -1992,8 +2087,9 @@ function build(){
       return monitorLabel(state.focus)+' \u2014 this screen, zoomed. Tap empty space to go back.';}
     if(hitPad(px,py,LUNA_RECT,10))
       return'LUNA \u2014 her live feed from the ship; she works the screens with you. This window is not a button: her panel opens from the PANEL button below.';
-    if(hitPad(px,py,HACK_RECT,10))
-      return'HACK \u2014 tap to earn DATA by hand right now.';
+    if(hitPad(px,py,HACK_RECT,10)){var chi=hackInfo(state,state.focus);
+      return chi.cdLeft>0?('HACK \u2014 cooling down on '+MONITORS[state.focus].name+': wait '+Math.ceil(chi.cdLeft)+'s. Other screens can be hacked now.'):
+        ('HACK \u2014 tap to earn +'+chi.gain+' DATA by hand on '+MONITORS[state.focus].name+'. Noisy: danger +'+chi.cost+' on that screen, then '+chi.cdMax+'s cool down. Person and lines: no change.');}
     var ki=nearestHit(px,py,ICON_RECT,10);
     if(ki>=0)return['SHIELD \u2014 spend 25 DATA to lower danger (Trace) on every screen.',
       'MENU \u2014 the CODE VIEW and SOUND switches live here.',
@@ -2083,7 +2179,7 @@ function build(){
             color:tr.ok?'#46ff7a':'#ff5f6d',
             text:tr.ok?'☎ ANSWERED +'+tr.reward:'WRONG PHONE'});
           if(tr.ok)state.focus=spots[si][0];
-          /* v414: answering by tapping the phone must NOT open
+          /* v415: answering by tapping the phone must NOT open
              the panel (D.L.: "clicking the phone sometimes opens
              the panel — it should not"). The pop + panelMsg carry
              the result; the drawer opens only from its controls. */
@@ -2098,7 +2194,7 @@ function build(){
     var faultScreens=state.zoom?(state.focus<=2?[state.focus]:[]):[0,1,2];
     for(var fsi=0;fsi<faultScreens.length;fsi++){var fsx=faultScreens[fsi];
       if(fsx>=state.monitors)continue;
-      var fq=state.zoom?[0,54,r.width,r.height-54-B7_BAR_H]:
+      var fq=state.zoom?zoomRect(r.width,r.height):
         rectPx(MON_RECT[fsx]);
       if(fq&&!state.codeVision){var fspots=b1FaultSpots(fq);
         if(fsx===1)fspots=b3FaultSpots(fq);
@@ -2117,11 +2213,11 @@ function build(){
               'Door unjammed.')+' Cost '+fcost+' DATA.'):fr2.reason;
             pops.push({m:fsx,t:0,big:true,color:fr2.ok?'#46ff7a':'#ffb340',
               text:fr2.ok?'REPAIRED −'+fcost+' DATA':'NOT YET'});
-            /* v414: a fault-tag tap is a screen tap — it repairs,
+            /* v415: a fault-tag tap is a screen tap — it repairs,
                it never opens the panel. */
             save();renderPanel();return;}}}}
     if(state.zoom){state.zoom=false;return;}
-    /* v414: the Luna window is a live feed, not a button — her
+    /* v415: the Luna window is a live feed, not a button — her
        tap-to-toggle-the-panel branch is REMOVED (D.L.: clicking
        screens sometimes opens the panel; it should not). A tap
        here falls through to the normal pick logic and does
@@ -2183,10 +2279,65 @@ function syncActions(){var a=document.getElementById('b7Actions');if(!a||!state)
     Array.prototype.forEach.call(a.children,function(b,i){
       b.textContent=SCREEN_TASKS[state.focus][i];
       b.className='b7-btn'+(i===m?' next':'');});}}
-function doHack(){hackFlash=1;var a=manualHack(state);
-  pops.push({m:state.focus,text:'+'+fmt(a)+' DATA',t:0,color:'#46ff7a',big:true});
-  panelMsg='HACK worked: +'+a+' DATA. You now have '+fmt(state.data)+' DATA.';
+function doHack(){ /* v415: the hand HACK goes through doManualHack — cost (danger) + per-screen cooldown, result confirmed in words */
+  var r=doManualHack(state,state.focus);
+  if(r.ok){hackFlash=1;
+    pops.push({m:state.focus,text:'+'+fmt(r.amt)+' DATA',t:0,color:'#46ff7a',big:true});
+    pops.push({m:state.focus,text:'DANGER +'+r.traceCost,t:0.9,color:'#ffb340'});
+    panelMsg='HACKED '+MONITORS[state.focus].name+': +'+r.amt+' DATA (you now have '+
+      fmt(state.data)+'). Danger +'+r.traceCost+' on that screen — hacking is noisy (now '+
+      Math.round(r.trace)+'/100). Person: no change. Lines: no change. That screen needs '+
+      HACK_COOLDOWN_S+'s to cool down.';}
+  else{panelMsg=r.reason;
+    pops.push({m:state.focus,text:r.cdLeft?'WAIT '+Math.ceil(r.cdLeft)+'s':'NOT YET',t:0,color:'#ffb340'});}
   save();renderPanel();}
+/* v415: zoom action row logic — every action acts on the
+   FOCUSED screen only, costs shown on the buttons themselves. */
+function zoomFault(){var i=state.focus;
+  if(i===0)return b1Block(state);
+  if(i===1)return b3Block(state);
+  if(i===2)return b4Block(state);
+  var sum=switchSummary(state,i);
+  return (sum.weak+sum.broken)>0?{kind:'line'}:null;}
+function doZoomRepair(){var i=state.focus,f=zoomFault();if(!f)return;
+  var r;
+  if(i===0)r=b1Repair(state,f.kind,f.idx);
+  else if(i===1)r=b3Repair(state,f.kind,f.idx);
+  else if(i===2)r=b4Repair(state,f.kind,f.idx);
+  else r=switchAction(state,i,'repair',null);
+  panelMsg=r.ok?('Repaired on '+MONITORS[i].name+'. The Runner can move again.'):
+    (r.reason||'Not yet.');
+  pops.push({m:i,t:0,big:true,color:r.ok?'#46ff7a':'#ff5f6d',
+    text:r.ok?('REPAIRED −'+(i<=2?10:REPAIR_COST)+' DATA'):'NOT YET'});
+  save();renderPanel();}
+function doZoomEmergency(kind){var i=state.focus;
+  if(emergency(state,kind)){panelMsg='Done on '+MONITORS[i].name+'.';
+    pops.push({m:i,t:0,big:true,color:'#46ff7a',
+      text:kind==='scramble'?'DANGER DOWN':kind==='cut'?'FEED CUT':'FREED +1'});}
+  else{panelMsg='Not enough DATA for that yet. You have '+fmt(state.data)+' DATA. Tap HACK to earn.';
+    pops.push({m:i,t:0,big:true,color:'#ffb340',
+      text:'NEED '+(kind==='scramble'?SCRAMBLE_COST:(100+state.totalFreed*10))+' DATA'});}
+  save();renderPanel();}
+function syncZoomBar(){var zb=document.getElementById('b7ZoomBar');
+  if(!zb||!state)return;var open=!!state.zoom;
+  zb.className='b7-zoombar'+(open?' open':'');
+  if(rootEl)rootEl.classList.toggle('zbopen',open);
+  if(!open)return;
+  var i=state.focus,f=zoomFault(),rb=zb.children[0];
+  rb.style.display=f?'':'none'; /* REPAIR shows only with an active fault */
+  if(f){rb.textContent=i<=2?'REPAIR · 10 DATA':'REPAIR LINE · '+REPAIR_COST+' DATA';
+    rb.setAttribute('data-tip',i<=2?
+      'REPAIR — fix the fault blocking this screen\u2019s Runner (10 DATA). Acts on '+MONITORS[i].name+' only.':
+      'REPAIR — fix a WEAK or BROKEN phone line on this screen ('+REPAIR_COST+' DATA). Acts on '+MONITORS[i].name+' only.');}
+  zb.children[1].textContent='SCRAMBLE · '+SCRAMBLE_COST+' DATA';
+  zb.children[1].setAttribute('data-tip','SCRAMBLE — spend '+SCRAMBLE_COST+
+    ' DATA to cut danger (Trace) by 50 on '+MONITORS[i].name+' only.');
+  zb.children[2].textContent='CUT FEED · FREE';
+  zb.children[2].setAttribute('data-tip','CUT FEED — free. Stops this screen\u2019s feed for 10s and clears its danger to zero. The Runner pauses while the feed is cut. '+MONITORS[i].name+' only.');
+  var xc=100+state.totalFreed*10;
+  zb.children[3].textContent='EXTRACT · '+fmt(xc)+' DATA';
+  zb.children[3].setAttribute('data-tip','EXTRACT — pay '+fmt(xc)+
+    ' DATA to free the person on '+MONITORS[i].name+' right now, without waiting for their goals. This screen only.');}
 function repairWord(i){var w=state.switch.screens[i];
   var L=w.lines.filter(function(x){return x.state==='broken'||x.state==='weak';})[0];
   return L?L.state.toUpperCase():'WEAK/BROKEN';}
@@ -2268,9 +2419,16 @@ function syncBar(){var nb=document.getElementById('b7NextBtn'),
   ab.disabled=ri<0;
   ab.textContent=ri>=0?('☎ ANSWER '+MONITORS[ri].name.toUpperCase()+' ('+Math.ceil(ringOf(state,ri).left)+'s)'+(ringsList(state).length>1?' +'+(ringsList(state).length-1):'')):'☎ NO RINGING PHONE';
   ab.style.fontSize=ab.textContent.length>24?'11px':'13px';
-  hb.textContent='HACK +DATA';}
+  /* v415: the HACK button carries its state — what a press pays
+     when ready, WAIT Ns (disabled) while the picked screen cools
+     down. The canvas HACK tile still answers a tap with the plain
+     reason, so a disabled button here is never a dead end. */
+  var hi=hackInfo(state,state.focus);
+  hb.disabled=hi.cdLeft>0;
+  hb.textContent=hi.cdLeft>0?('HACK WAIT '+Math.ceil(hi.cdLeft)+'s'):
+    ('HACK +'+hi.gain+' DATA');}
 function iconTap(k){
-  /* v414: icon taps are canvas taps — their can't-afford paths
+  /* v415: icon taps are canvas taps — their can't-afford paths
      no longer open the panel either (the NEED pops say it all). */
   if(k===0){if(emergency(state,'scramble')){panelMsg='Danger lowered on '+MONITORS[state.focus].name+'.';save();}
     else{panelMsg='LOWER DANGER costs 25 DATA. You have '+fmt(state.data)+'. Tap HACK to earn DATA.';
@@ -2285,8 +2443,22 @@ function iconTap(k){
       pops.push({m:state.focus,text:'NEED '+fmt(b.c)+' DATA',t:0,color:'#ffb340'});}}
   renderPanel();}
 var openSecs={};
-function sec(p,id,title){var d=el('details','b7-sec');d.open=!!openSecs[id];
-  d.appendChild(el('summary',null,title));
+/* v415: the panel is a short list of tappable header rows. Every
+   section header carries a ONE-LINE summary of its state; the
+   full content expands only when the header is tapped, and
+   collapses on re-tap. Untouched sections start collapsed —
+   except ASSIST, the picked screen's immediate actions. Nothing
+   was removed: every feature and line still lives inside its
+   section. (The sticky header, the ringing-phone box and the
+   first-run START HERE guide stay outside sections on purpose:
+   they are the always-now information, not reference text.) */
+var B7_DEFAULT_OPEN_SEC='assist';
+function sec(p,id,title,summary){var d=el('details','b7-sec');
+  if(!(id in openSecs))openSecs[id]=(id===B7_DEFAULT_OPEN_SEC);
+  d.open=!!openSecs[id];
+  var sm=el('summary',null,title);
+  if(summary)sm.appendChild(el('span','b7-sec-s',summary));
+  d.appendChild(sm);
   d.ontoggle=function(){openSecs[id]=d.open;};p.appendChild(d);return d;}
 /* v387 P0-1: the panel used to rebuild itself every 2s (and every
    ring second), resetting scrollTop and yanking the player to the
@@ -2311,7 +2483,8 @@ function panelSig(){ /* cheap state signature: rebuild only on change */
     ensureB3(s).patchIdx,ensureB3(s).blocked,b3Faults(s).length,
     ensureB4(s).phase,ensureB4(s).termIdx,b4HackedCount(ensureB4(s)),
     Math.ceil(ensureB4(s).clock),ensureB4(s).offline,ensureB4(s).door,
-    ensureB4(s).surge,b4Faults(s).length].join('|');}
+    ensureB4(s).surge,b4Faults(s).length,
+    Math.ceil((s.hackCd||[])[s.focus]||0),Math.round(s.trace[s.focus])].join('|');} /* v415: HACK cooldown + danger feed the section summaries */
 /* v389 P1-1: ONE name for the one automation timer. AUTO HELP runs
    the workers, the line steps AND auto-HACK on a screen — when it
    stops, all three pause together. Same words everywhere. */
@@ -2367,12 +2540,12 @@ function renderPanel(){
     guide.appendChild(el('div',null,'1. TAP A SCREEN to pick a place. Picked now: '+monitorLabel(state.focus)+'.'));
     guide.appendChild(el('div',null,'2. Tap NEXT at the bottom — always the one right move.'));
     guide.appendChild(el('div',null,'3. Lines read GOOD / WEAK / BROKEN + % health. WEAK breaks if ignored; BROKEN cannot ring. NEXT repairs them.'));
-    guide.appendChild(el('div',null,'4. Tap HACK any time for +DATA right away. DATA is points.'));
+    guide.appendChild(el('div',null,'4. Tap HACK for +DATA right away — but hacking is noisy: danger +4 on that screen, and that screen then needs 5s to cool down. DATA is points.'));
     guide.appendChild(el('div',null,'5. Spend DATA on help below, or open the next screen.'));
     var gdb=el('button','b7-btn','GOT IT — HIDE THIS GUIDE');
     gdb.onclick=function(){state.guideDone=true;panelMsg='';save();renderPanel();};
     guide.appendChild(gdb);p.appendChild(guide);}
-  var hp=sec(p,'help','HELP + WORDS');
+  var hp=sec(p,'help','HELP + WORDS','HOW TO PLAY · Luna\u2019s read · what DATA is');
   var hb=el('button','b7-btn','HOW TO PLAY');
   hb.onclick=function(){var hw=document.getElementById('b7HowTo');
     if(hw)hw.className='b7-howto open';};hp.appendChild(hb);
@@ -2382,7 +2555,7 @@ function renderPanel(){
   hp.appendChild(el('div','b7-report','Board 7 progress saves on THIS device. Cloud sync for Board 7 is not live yet — nothing is uploaded as a backup.'));
   var lstat=state.trace[state.focus]>70?'DANGER HIGH — tap shield to lower it.':
     state.staticS[state.focus]>0?'Screen fuzzy. Wait a moment.':
-    'All clear. Tap HACK to earn DATA.';
+    'All clear. Tap HACK to earn DATA (noisy — danger rises on that screen).';
   hp.appendChild(el('div','b7-log','LUNA · OPERATOR — '+lstat));
   hp.appendChild(el('div','b7-report','DATA = points for helping people. Spend DATA to open screens and buy help.'));
   if(report)hp.appendChild(el('div','b7-report','LUNA: while you were gone ('+
@@ -2392,7 +2565,7 @@ function renderPanel(){
     ' = permanent bonus: you earn x'+mult(state).toFixed(2)+' DATA. Screens open '+state.monitors+'/6'+
     (state.win555?' · '+fmtExact(WIN_FREED)+' TEST WIN ONLY':'')));
   var fx=energyFx(state);
-  var ge=sec(p,'goals','GOALS + ENERGY');
+  var ge=sec(p,'goals','GOALS + ENERGY','PG '+fx.pg+'% · SYS '+fx.system+'% · freed '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED));
   ge.appendChild(el('div','b7-cap','PG = our power · SYS = enemy System'));
   ge.appendChild(el('div','b7-cap','ENERGY — FREED PEOPLE POWER PG'));
   ge.appendChild(el('div','b7-log','PG ENERGY '+fx.pg+'% (our power, grows as people are FREED)'));
@@ -2417,18 +2590,34 @@ function renderPanel(){
       NPC_GOALS[state.npc[mi].goal].label+' · '+
       Math.floor(state.npc[mi].prog*100)+'%'));
 
-  /* v379 ship switchboard: physical board graphic + line controls */
+  /* v415: the HACK section — target / cost / cooldown / effect,
+     from the ONE readout source (hackReadout). The header
+     summary carries the short form; the body carries it all,
+     plus the AUTO-HACK note so the two are never confused. */
+  var hhi2=hackInfo(state,state.focus);
+  var hk=sec(p,'hack','HACK — BY HAND',
+    'on '+MONITORS[state.focus].name+' · '+(hhi2.cdLeft>0?
+      'cooling down · '+Math.ceil(hhi2.cdLeft)+'s left':
+      'ready · +'+hhi2.gain+' DATA · danger +'+hhi2.cost));
+  hk.appendChild(liveEl('div','b7-log',hackReadout(state,state.focus),'hackread'));
+  hk.appendChild(el('div','b7-log','AUTO-HACK (in AUTO HELP below) is different: it is the machine\u2019s own quiet trickle on the AUTO HELP timer — DATA only, no danger, no cooldown. The noise and the cooldown are only for YOUR hand on the HACK button.'));
+  /* v379 ship switchboard: physical board graphic + line controls.
+     v415: this block now lives inside its own tap-to-expand
+     section like everything else (it used to sit open in the
+     panel, a big part of the "too much text" complaint). */
   ensureSwitch(state);var sw=state.switch.screens[state.focus];
   var sum=switchSummary(state,state.focus);
-  p.appendChild(el('div','b7-cap','LINES FOR PICKED SCREEN: '+monitorLabel(state.focus)+' (ship switchboard)'));
+  var ln=sec(p,'lines','PHONE LINES — '+monitorLabel(state.focus),
+    '☎ '+lineSummaryLabel(sum)+' · '+(sum.autoOn?('AUTO HELP '+sum.autoLeft+'s left'):'AUTO HELP STOPPED'));
+  ln.appendChild(el('div','b7-cap','LINES FOR PICKED SCREEN: '+monitorLabel(state.focus)+' (ship switchboard)'));
   /* v407 fit: one long paragraph became short lines that read in
      the narrow column. Same words, same rules. */
-  p.appendChild(el('div','b7-log','Physical board on the ship.'));
-  p.appendChild(el('div','b7-log','GOOD (60%+): can ring the phone.'));
-  p.appendChild(el('div','b7-log','WEAK (30-59%): repair soon — ignored, it breaks.'));
-  p.appendChild(el('div','b7-log','BROKEN (under 30%): cannot ring.'));
-  p.appendChild(el('div','b7-log','Tap NEXT to repair.'));
-  p.appendChild(liveEl('div','b7-log','☎ '+lineSummaryLabel(sum)+' on this screen · '+autoHelpText(sum),'sumline'));
+  ln.appendChild(el('div','b7-log','Physical board on the ship.'));
+  ln.appendChild(el('div','b7-log','GOOD (60%+): can ring the phone.'));
+  ln.appendChild(el('div','b7-log','WEAK (30-59%): repair soon — ignored, it breaks.'));
+  ln.appendChild(el('div','b7-log','BROKEN (under 30%): cannot ring.'));
+  ln.appendChild(el('div','b7-log','Tap NEXT to repair.'));
+  ln.appendChild(liveEl('div','b7-log','☎ '+lineSummaryLabel(sum)+' on this screen · '+autoHelpText(sum),'sumline'));
   var simg=artImg('switchboard');
   if(simg){var wrap=el('div','b7-switchimg');
     var im=document.createElement('img');im.src=simg.src;
@@ -2440,17 +2629,17 @@ function renderPanel(){
       lamp.style.background=L.state==='running'?'#46ff7a':L.state==='weak'?'#ffb340':
         L.state==='broken'?'#ff5f6d':L.state==='found'?'#37e0ff':'rgba(20,20,20,.85)';
       lamp.title='Line '+(li+1)+': '+lineLabel(L);wrap.appendChild(lamp);});
-    p.appendChild(wrap);}
+    ln.appendChild(wrap);}
   sw.lines.forEach(function(L,li){
     var row=liveEl('div','b7-log','☎ Line '+(li+1)+': '+lineLabel(L),'line'+li);
     row.style.color=lineColor(L.state);row.style.fontWeight='bold';
-    p.appendChild(row);});
+    ln.appendChild(row);});
   var autoBar=el('div','b7-meter');var autoFill=el('div');
   autoFill.style.width=(sum.autoOn?sum.autoLeft/AUTO_RUN_S*100:0)+'%';
   autoFill.style.background=sum.autoOn?'#c792ff':'#ff5f6d';
-  autoBar.appendChild(autoFill);p.appendChild(autoBar);
-  p.appendChild(liveEl('div','b7-log',autoHelpLine(sum),'autoline'));
-var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)');
+  autoBar.appendChild(autoFill);ln.appendChild(autoBar);
+  ln.appendChild(liveEl('div','b7-log',autoHelpLine(sum),'autoline'));
+var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)','NEXT does these for you — or tap a step by hand');
     function swBtn(label,action,disabled){var b=el('button','b7-btn',label);
     /* v380: never dead-disabled; a tap explains plainly */
     b.onclick=function(){var r=switchAction(state,state.focus,action,null);
@@ -2468,9 +2657,14 @@ var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)');
   swBtn('3 · REPAIR WEAK/BROKEN LINE ('+REPAIR_COST+' DATA)','repair',(sum.weak+sum.broken)<1);
   swBtn('4 · GUIDE PERSON ONWARD (moves them closer)','guide',sum.running<1);
   swBtn('CHECK LINES + RENEW AUTO ('+AUTO_RUN_S+'s)','renew',false);
-  p.appendChild(liveEl('div','b7-log','Extracted on this screen: '+sw.extracts+
+  ms.appendChild(liveEl('div','b7-log','Extracted on this screen: '+sw.extracts+
     ' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired,'extracts'));
-var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus));
+var asSum=state.focus===0?('Runner: '+b1Status(state).label):
+  state.focus===1?('Runner: '+b3Status(state).label):
+  state.focus===2?('Runner: '+b4Status(state).label):
+  ('Person: '+NPC_GOALS[state.npc[state.focus].goal].label+' · '+
+   Math.floor(state.npc[state.focus].prog*100)+'%');
+var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus),asSum);
   if(state.focus===0){
   /* v390: Screen 1 = real Board 1 sim. Operator maintenance panel. */
   var bb=ensureB1(state),bst=b1Status(state);
@@ -2576,7 +2770,9 @@ var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus));
   var ab=el('button','b7-btn','ASSIST '+MONITORS[state.focus].name+': '+SCREEN_TASKS[state.focus][sm1.moment]);
   ab.onclick=function(){doAssist(SCREEN1_MOMENTS[ensureScreen1(state).moment].id);};
   as.appendChild(ab);}
-var wk=sec(p,'workers','AUTO HELP — WORKERS + LINES + AUTO-HACK');
+var wk=sec(p,'workers','AUTO HELP — WORKERS + LINES + AUTO-HACK',
+  (sum.autoOn?('AUTO HELP '+sum.autoLeft+'s left on this screen'):'AUTO HELP STOPPED on this screen')+
+  ' · workers here: '+((state.auto&&state.auto.screens&&state.auto.screens[state.focus])?state.auto.screens[state.focus].workers:0));
     ensureAuto(state);var au=state.auto.screens[state.focus];
   /* v390 P2-7: no invented "people here" count — it was a made-up
      number (12 + screen×18 + totalFreed), not users or NPCs. */
@@ -2614,7 +2810,7 @@ var wk=sec(p,'workers','AUTO HELP — WORKERS + LINES + AUTO-HACK');
         'AUTO-SCRAMBLE OFF: no DATA will be spent by that rule.';
       save();renderPanel();};
     wk.appendChild(rb2);});
-var sh=sec(p,'shop','BUY HELP WITH DATA');
+var sh=sec(p,'shop','BUY HELP WITH DATA',state.monitors+'/6 screens open · cheapest help '+fmt(cheapestGen().c)+' DATA · you have '+fmt(state.data)+' DATA');
     sh.appendChild(el('div','b7-cap','BUY HELP WITH DATA'));
   GENS.forEach(function(x){var c=genCost(state,x.id);
     var b=el('button','b7-btn',x.name+' Lv'+state.gens[x.id]+' — '+fmt(c)+' DATA\n'+x.note);
@@ -2627,7 +2823,7 @@ var sh=sec(p,'shop','BUY HELP WITH DATA');
       'Screen '+(state.monitors+1)+' of 6 · New screen AND +'+monitorBoostPct(state)+'% income on everything');
     mb.onclick=function(){buyNextMonitor(false);};
     sh.appendChild(mb);}
-var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
+var qa=sec(p,'quick','QUICK ACTIONS + SCREEN','danger '+Math.round(state.trace[state.focus])+'% on '+MONITORS[state.focus].name+' · scramble / cut feed / extract / zoom');
     qa.appendChild(el('div','b7-cap','PICKED SCREEN: '+monitorLabel(state.focus)+
     ' — quick actions'));
   [['scramble','LOWER DANGER (25 DATA)'],['cut','PAUSE SCREEN (cool danger)'],
@@ -2663,7 +2859,7 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN');
     renderPanel();};
   p.appendChild(rb);
   if(state.log.length)p.appendChild(liveEl('div','b7-log','Latest: '+state.log[0],'latest'));
-  var hist=sec(p,'log','EVENT HISTORY');
+  var hist=sec(p,'log','EVENT HISTORY',state.log.length?('latest: '+state.log[0].slice(0,64)):'nothing yet');
   var lg=el('div','b7-log');lg.innerHTML=state.log.map(function(m){
     return m.replace(/</g,'&lt;');}).join('<br>');hist.appendChild(lg);
   /* v407 fit: scroll cue — pinned to the panel's bottom edge while
@@ -2702,6 +2898,7 @@ function livePanelTick(){
       ' · CLOCK '+vs3.clock+'s'+(vb3.surge?' · SURGE ×2':'')+
       (vb3.blocked?' · BLOCKED':'')+' · runs done '+vb3.runs+' · clock-outs '+vb3.timeouts);}
   setLive(p,'extracts','Extracted on this screen: '+sw.extracts+' · hand checks: '+sw.checks+' · automation stops so far: '+sw.expired);
+  setLive(p,'hackread',hackReadout(state,state.focus)); /* v415: HACK readout counts down in place */
   if(state.log.length)setLive(p,'latest','Latest: '+state.log[0]);
   var rl2=ringsList(state);
   if(rl2.length){setLive(p,'ringtext',ringListText());
@@ -2746,10 +2943,12 @@ function buyNextMonitor(fromChip){var mc=monitorPrice(state),bp=monitorBoostPct(
   else{panelMsg='Not enough DATA: OPEN '+nm+' costs exactly '+fmtExact(mc)+' DATA. Your balance is '+fmtExact(state.data)+' DATA.';
     if(fromChip)pops.push({m:idx,t:0,big:true,color:'#ffb340',
       text:'NEED '+fmtExact(mc)+' DATA'});}
-  /* v414: the panel-button path keeps the drawer open (it is
-     already open — the button lives there); the canvas OPEN-chip
-     path must NOT open it (a screen tap is not a panel control). */
-  if(!fromChip)panelOpen=true;renderPanel();}
+  /* v415: NEITHER path opens the drawer here. The panel-button
+     path is already inside the open panel; the canvas path is a
+     SCREEN TAP — D.L.: clicking screens must not open the panel.
+     The buy pop + panelMsg (read next time the panel opens)
+     confirm the purchase on their own. */
+  renderPanel();}
 /* v381 D.L.: screens were not labeled. Nameplate on every monitor,
    always: number + name top-left inside the frame; picked screen
    cyan-filled with a play marker; locked screens keep the plate
@@ -4028,10 +4227,27 @@ function drawCodeVision(q,t,i){
    open panel) is the phone's home there; other screens keep the
    full-canvas spot. Draw + tap hit-test share this one rect so
    they can never drift apart. */
-function zoomPhoneRect(w,h){
+/* v415: ONE zoom window for every zoom user (sim draw, generic
+   phone, fault spots, tips, taps). It now also reserves the zoom
+   ACTION band (B7_ZOOMBAR_H) above the bottom bar — the row of
+   REPAIR / SCRAMBLE / CUT FEED / EXTRACT buttons lives in that
+   band, so nothing in the window is ever covered by it: the
+   Runner, the fault tags and the phone all sit above the band.
+   Sims keep a +16 guard so the phone's full circle + glow clear
+   the band (the v404 lesson: draw and hit-test share this rect). */
+var B7_ZOOMBAR_H=46;
+function zoomRect(w,h){
   if(state&&state.focus<=2) /* v409: Vault zoom is a sim window too */
-    return[0,54,w,h-54-B7_BAR_H]; /* v411: full width, panel slides over */
-  return[0,0,w,h];}
+    return[0,54,w,h-54-B7_BAR_H-B7_ZOOMBAR_H-16]; /* v411: full width, panel slides over */
+  return[0,0,w,h-B7_BAR_H-B7_ZOOMBAR_H];}
+function zoomPhoneRect(w,h){return zoomRect(w,h);}
+/* v415: the compact HACK line inside zoom — target, payout,
+   danger cost, ready/wait — pinned to the zoom window's bottom,
+   above the action band. Same words as the panel HACK section. */
+function drawHackLine(q){var hi=hackInfo(state,state.focus);
+  var txt=hi.cdLeft>0?('HACK · '+MONITORS[state.focus].name+' · WAIT '+Math.ceil(hi.cdLeft)+'s'):
+    ('HACK · '+MONITORS[state.focus].name+' · +'+hi.gain+' DATA · DANGER +'+hi.cost+' · READY');
+  chip(txt,q[0]+10,q[1]+q[3]-28,hi.cdLeft>0?'#ffb340':'rgba(70,255,122,.7)',false,320);}
 /* v382 phone in every open screen; flashing + countdown when ringing */
 function phoneSpot(q,big,i){return[q[0]+q[2]*0.88,q[1]+q[3]*(i<=2?0.90:0.68),
   big?36:Math.max(13,Math.min(22,q[2]*0.09))];}
@@ -4206,9 +4422,9 @@ function frame(ts){
      bezel glass edge + scanlines read over the feed. */
   if(!state.zoom)drawLunaWindow();
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
-  syncActions();syncBar();
+  syncActions();syncBar();syncZoomBar();
   if(state.zoom&&(state.focus===0||state.focus===1||state.focus===2)){
-    var zq=[0,54,r.width,r.height-54-B7_BAR_H]; /* v411: drawer overlays, zoom uses full width */
+    var zq=zoomRect(r.width,r.height); /* v415: shared zoom window (action band reserved) */
     if(state.focus===0)drawScreen1(zq,t,true); /* v394: zoom window (panel excluded); camera section at real proportions, follows the Runner */
     else if(state.focus===1)drawHotel(zq,t,true); /* v398: Hotel zoom, same camera method */
     else drawVault(zq,t,true); /* v409: Vault zoom, same camera method */
@@ -4216,6 +4432,7 @@ function frame(ts){
     chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
     drawDangerGoal(state.focus,10,64,Math.min(380,r.width-20)); /* v390 P2-8 */
     drawPhone(state.focus,zq,t,true); /* v404: visible sim window, not under the bar */
+    drawHackLine(zq); /* v415 */
     chip('✕',r.width-14,10,'#37e0ff',true);
   }else if(state.zoom){
     var zi=artImg(MONITORS[state.focus].id);
@@ -4225,7 +4442,8 @@ function frame(ts){
     screenLabel(state.focus,[0,0,r.width,r.height],true);
     chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
     drawDangerGoal(state.focus,10,64,Math.min(380,r.width-20)); /* v390 P2-8 */
-    drawPhone(state.focus,[0,0,r.width,r.height],t,true);
+    drawPhone(state.focus,zoomRect(r.width,r.height),t,true); /* v415: phone lives above the zoom action band, same rect as taps */
+    drawHackLine(zoomRect(r.width,r.height)); /* v415 */
     chip('✕',r.width-14,10,'#37e0ff',true);
   }else{
     for(var i=0;i<6;i++)drawMonitorOverlay(i,t);
@@ -4236,6 +4454,16 @@ function frame(ts){
       if(ctx.roundRect)ctx.roundRect(hq[0]+3,hq[1]+3,hq[2]-6,hq[3]-6,14);
       else ctx.rect(hq[0]+3,hq[1]+3,hq[2]-6,hq[3]-6);
       ctx.stroke();}
+    /* v415: the HACK tile carries its state at its bottom edge,
+       clear of the baked HACK word above it (v407 rule): WAIT Ns
+       while the picked screen cools down, +N · DANGER +cost when
+       a press is ready. */
+    var hhi=hackInfo(state,state.focus);
+    var htxt=hhi.cdLeft>0?('WAIT '+Math.ceil(hhi.cdLeft)+'s'):('+'+hhi.gain+' · DANGER +'+hhi.cost);
+    ctx.font='bold '+Math.max(9,Math.min(12,Math.round(22*layout.s)))+'px monospace';
+    var hw2=Math.min(hq[2]-6,ctx.measureText(htxt).width+14);
+    chip(htxt,hq[0]+(hq[2]-hw2)/2,hq[1]+hq[3]-24,
+      hhi.cdLeft>0?'#ffb340':'rgba(70,255,122,.65)',false,hq[2]-6);
     /* v388: icon cells are ~38px on Ultra, ~29px SE — full words
        overlapped neighbours. Short labels fit the cell; full words
        live in panel + (i) glossary. */

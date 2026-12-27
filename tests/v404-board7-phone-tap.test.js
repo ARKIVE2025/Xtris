@@ -54,16 +54,20 @@ ck('pick message no longer claims the phone is hidden',
    spot sat at 90% of the FULL canvas height — underneath the
    DOM bottom bar / open panel — so real taps hit bar buttons.
    Draw + hit-test now share zoomPhoneRect (visible sim window). */
+/* v415 pin update (directed): zoomPhoneRect now delegates to the
+   ONE shared zoomRect, which also reserves the zoom action band.
+   The v404 rule is unchanged and stronger — draw + hit-test share
+   the rect; the phone can never sit under the bar OR the new
+   action row. (The old body pin was already stale since v411.) */
 ck('zoomPhoneRect helper defined (visible sim window for Screens 1-2)',
-  src.includes('function zoomPhoneRect(w,h)')&&
-  src.includes('return[0,54,w-(panelOpen?panelW():0),h-54-B7_BAR_H];')&&
-  src.includes('return[0,0,w,h];}'));
+  src.includes('function zoomPhoneRect(w,h){return zoomRect(w,h);}')&&
+  src.includes('return[0,54,w,h-54-B7_BAR_H-B7_ZOOMBAR_H-16];'));
 ck('tap hit-test uses zoomPhoneRect',
   src.includes('phoneSpot(zoomPhoneRect(r.width,r.height),true,state.focus)'));
 ck('sim zoom draws the phone into the same window (zq)',
   src.includes('drawPhone(state.focus,zq,t,true);'));
-ck('generic zoom keeps the full-canvas phone',
-  src.includes('drawPhone(state.focus,[0,0,r.width,r.height],t,true);'));
+ck('generic zoom phone lives in the shared zoomRect (v415: above the action band)',
+  src.includes('drawPhone(state.focus,zoomRect(r.width,r.height),t,true);'));
 
 /* 4. tap answers THAT screen — in either view state */
 for(const cv of [false,true]){

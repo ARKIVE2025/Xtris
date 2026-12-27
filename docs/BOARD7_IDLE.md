@@ -150,3 +150,25 @@ text/numbers. NPCs use existing sprite sheets scaled down.
    cost and exact balance in plain numbers (fmtExact). Hotel's
    true cost is 150 DATA (MONITOR_COST[1]); a 4,400 balance buys
    it — regression-tested in tests/v392-board7-one-floor.test.js.
+
+11. v415 (Luna): (a) Canvas taps never open the side panel — the
+    panel opens only from the PANEL bar button, the how-to GOT IT
+    entry, and the open-by-default start. Root cause was
+    panelOpen=true side effects on the phone-answer, fault-repair,
+    locked-screen, OPEN-chip and can't-afford icon tap paths,
+    plus a Luna-window tap-to-toggle. (b) Hand HACK has a cost and
+    a cooldown (Cliff's direction, D.L. push): danger +4
+    (HACK_TRACE_COST) on the hacked screen and a 5s per-screen
+    cooldown (HACK_COOLDOWN_S) before that screen can be hand-
+    hacked again; target/cost/cooldown/effect are shown before
+    the press (panel HACK section, bar button, HACK tile, zoom
+    line, tooltips) and confirmed after. DATA payout unchanged;
+    AUTO-HACK unchanged (automation's trickle, DATA only).
+    Cooldowns are stored in the save clamped to at most the 5s
+    maximum, so a reload can never hand back a long lockout.
+    (c) Zoom has an action row for the focused screen — REPAIR
+    (only with an active fault), SCRAMBLE, CUT FEED, EXTRACT —
+    in a band the shared zoomRect reserves above the bottom bar.
+    (d) The panel is minimal: tappable section headers with
+    one-line state summaries, collapsed by default except ASSIST
+    (the picked screen's immediate actions); nothing removed.
