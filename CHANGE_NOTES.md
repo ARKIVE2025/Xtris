@@ -6557,3 +6557,23 @@ Real frames: workspace/proactivity/board7-board1-sim
 - Preserved: Modal developers-only gate; data-only validator rules unchanged (js/modal-package.js validation logic untouched — only its mechanic registry now also reads shipped mechanics); Locks #1–#6; v408 proof gate (server still refuses a submit without real proof); v413/v414 flow; Board 7 untouched. Version bump only in js/version.js → v416; index queries: modal-package/modal/credits → v=416, new shipped.js v=416; admin.html admin.js → v=416; sw.js precaches shipped.js and drops the stale modal-package v408 entry.
 - Tests: new tests/v416-modal-shipped.test.js — 53 checks PASS: backend action returns ONLY shipped + re-validates on read + leaks no emails; Admin SHIP/UNSHIP actions exist and round-trip the status; client channel filters/re-validates/labels honestly; the runner interprets all three objectives, enforcer/Agent rules, bullet-time numbers, and credits the builder on finish; shipped mechanic joins the fighting-copy preview list; feature wording honest; unship removes; corrupt shipped package skipped + counted. Real-browser end-to-end (Playwright, local server, SE 667×375 + Ultra 915×412): 26/26 PASS — fixture submitted records seeded → shipped board listed with PLAY → played to BOARD COMPLETE with the builder credited → credits page lists the builder → unship → gone from the channel; pending fixture never listed; corrupt fixture skipped + counted; local-channel honesty line shown. Frames: workspace/proactivity/modal-shipped/proof-v416-{se,ultra}-{shipped-list,board-playing,board-complete,credits}.png. Regressions: v377 PASS raw; v408 pin-stripped 61/61; v413 pin-stripped 85/85; v414-modal pin-stripped 68/68; v402's first failure ('package defined plainly' glossary pin) is identical on the pristine v415 baseline — pre-existing, not a v416 regression; v414-board7-panel-taps' 3 fails remain v415's documented directed supersessions.
 - LIVE ON THIS PUSH: the full client loop (shipped section, board player, mechanic previews, feature list, credits on the real channel code) working against this device's shipped mirror, plus the Admin SHIP/UNSHIP controls (they write through the existing submission store). WAITING ON THE REDEPLOY: the public cross-device channel (listShippedModalBuilds) — it lights up in the same owed Cloud Shell session as the v408 rules mirror, the v409 WIN_FREED=10000 mirror, and the v414 operator mode-pick. Until then every surface says the channel is not answering yet; nothing pretends otherwise. Phone verdict pending.
+
+## Board 7 LOST count + virus system attack — D.L. direction (27 Dec, Cliff, notes only)
+
+D.L. direction, do NOT build until D.L. says local or push:
+
+- **LOST count:** Board 7 needs a count for players who are not freed and are
+  considered LOST. LOST must impact play (exact impact to be defined with
+  D.L. / proposed in plan — e.g. DATA gain, PG energy vs Xtrix strength,
+  danger — do not invent silently).
+- **Virus system attack:** add a System attack on the player's systems,
+  caliber of the ship having to avoid robots finding the broadcast — but
+  ONLY as a virus the user has to eliminate.
+- **Warning before the attack comes** — player is warned, then virus hits.
+- Virus affects the player's systems **only during the attack**; eliminating
+  the virus ends the effect.
+- **NO move-safe-broadcast mechanic** — D.L. explicitly eliminated it
+  ("Eliminate this. We only want the virus attack."). Do not build ship
+  relocation / broadcast-move.
+- Luna: confirm in BRUNO_GROQ_NOTES.md with plan/questions. No build until
+  D.L. says local or push. Locks #1-#6 untouched by this note.

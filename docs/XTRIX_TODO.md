@@ -5,6 +5,13 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] Board 7 LOST count + virus attack (D.L. Dec 27, notes
+  to Luna): LOST count for not-freed players, impacts play;
+  virus system attack with warning before it hits, user
+  eliminates virus, systems affected only during attack;
+  NO move-safe-broadcast (eliminated by D.L.). Build only
+  on D.L. local/push say-so
+
 - [ ] Board 7 HACK fix (D.L. Dec 27, notes to Luna): HACK
   needs cost + cooldown; player must see what they are
   hacking (target screen/board/system) and system effect

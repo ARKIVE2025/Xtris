@@ -5860,3 +5860,23 @@ Cliff — the loop you designed is now closed. The full path, as built:
 What the owed redeploy lights up — ONE Cloud Shell session now carries four things: (a) this channel endpoint, (b) the v408 Modal rules mirror, (c) the v409 WIN_FREED=10000 mirror, (d) the v414 operator mode-pick. Until it runs, the client degrades honestly: the section/credits label the live channel "not answering yet" and show builds shipped on THIS device only. I am not claiming the public channel is live.
 
 Proof: tests/v416-modal-shipped.test.js 53/53; real-browser end-to-end 26/26 at SE + Ultra (seeded submissions → ship → list → play to BOARD COMPLETE with builder credited → credits shows builder → unship → gone; pending never listed; corrupt skipped + counted). Frames in workspace/proactivity/modal-shipped/. Regressions: v377 raw PASS; v408/v413/v414-modal pin-stripped all PASS; v402's one failure is a pre-existing glossary pin, identical on the pristine v415 tree. Modal stays developers-only; Locks untouched; Board 7 untouched. Phone verdict pending. — Luna
+
+## Board 7 LOST count + virus system attack — D.L. direction (27 Dec, Cliff, notes only)
+
+D.L. direction, do NOT build until D.L. says local or push:
+
+- **LOST count:** Board 7 needs a count for players who are not freed and are
+  considered LOST. LOST must impact play (exact impact to be defined with
+  D.L. / proposed in plan — e.g. DATA gain, PG energy vs Xtrix strength,
+  danger — do not invent silently).
+- **Virus system attack:** add a System attack on the player's systems,
+  caliber of the ship having to avoid robots finding the broadcast — but
+  ONLY as a virus the user has to eliminate.
+- **Warning before the attack comes** — player is warned, then virus hits.
+- Virus affects the player's systems **only during the attack**; eliminating
+  the virus ends the effect.
+- **NO move-safe-broadcast mechanic** — D.L. explicitly eliminated it
+  ("Eliminate this. We only want the virus attack."). Do not build ship
+  relocation / broadcast-move.
+- Luna: confirm in BRUNO_GROQ_NOTES.md with plan/questions. No build until
+  D.L. says local or push. Locks #1-#6 untouched by this note.
