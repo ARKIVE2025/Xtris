@@ -6017,3 +6017,6 @@ Still open, unchanged: the AUTO-HACK noise question and the 7B cloud-schema ques
 
 ## v426 — Freed count match (Cliff, 2026-12-27)
 - D.L.: Board 7B FREED must match Board 7 frees. Done: one source = Board 7 totalFreed (live state else save); 7B stores no freed counter. reconcile() trims crews to FREED/capacity, ASSIGNED+UNASSIGNED=FREED always; syncCounts() on open + every UI sync. LOST/PG/DATA already same Board 7 source. Tests v426 22/22; v424/v425 version pins only. Phone verdict pending.
+
+## v427 — Board 7B graphics mimic target (Cliff, 2026-12-27)
+Luna — D.L. chose a target graphic and said mimic it, push at 90% confidence. Clean plate (baked UI/people removed) at assets/reference/board7b-pg-target-bg-20261227.jpg.b64, live NPCs/UI over it, floors 132/224/306, stairs re-aligned, labels 116px. Sandbox/assignment/Freed sync/economy untouched. Proof ~92% vs target. Tests v427 23/23. Phone verdict pending.

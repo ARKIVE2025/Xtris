@@ -18,7 +18,7 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   30 DATA ends it, 60s burnout. NO move-safe-broadcast.
   Phone verdict pending
 
-- [ ] v426 phone verdict: Board 7B FREED matches Board 7 frees (note number, open 7B same, free one, reopen +1); v424 sandbox world — NPCs walk paths/stairs to jobs, wander/live in city, full screen, assignment usable (built v422, fit v423, sandbox v424; work done, removed from unfinished)
+- [ ] v427 phone verdict: Board 7B graphics mimic target graphic (full screen, crews walking/working, labels/bottom bar); v426 FREED matches Board 7 frees; v424 sandbox world — NPCs walk paths/stairs to jobs, wander/live in city, full screen, assignment usable (built v422, fit v423, sandbox v424; work done, removed from unfinished)
 
 - [ ] v422 phone verdict: PG power curve — every free visibly moves PG % (built v422; work done, removed from unfinished)
 
