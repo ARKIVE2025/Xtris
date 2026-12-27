@@ -73,3 +73,10 @@ No Guides job.
 - Allocate workers: tap station → panel crew count → + assign / − remove from unassigned Freed; AUTO-ASSIGN balances all five.
 - Animation of the work the NPCs are doing; the city must look alive (see sprite MD + sheet).
 - Package sent to Luna notes/assets only. Do not build until D.L. says local or push. Own new file(s), minimal Board 7 hook, no backend touch.
+
+## Sandbox world — BUILT v424 (2026-12-27)
+D.L. video reference is perfect; saved as cutscene, not wired in.
+Board 7B is a drawn layered sandbox: Power/Ship/Security top level,
+Builders/homes-stalls/Medics below, dock+water bottom, stairs between
+levels. Walkable path graph; NPCs travel to jobs, wander unassigned,
+civilians live in the city. Blocked: water, walls, equipment, edges.

@@ -1,4 +1,6 @@
-/* XTRIX Board 7B — PG (v423 fix of v422, Luna build of Cliff's 92c6971
+/* XTRIX Board 7B — PG SANDBOX WORLD (v424, D.L. Dec 27: "board created
+   where the NPCs can walk around it, like a sandbox world"; his video
+   is the perfect reference — cutscene saved, not wired in). Built on v423.
    package + D.L. clarifications 27 Dec 2026; D.L. picked the
    TAB shape: "Build both: PG fix + Board 7B as a tab").
 
@@ -56,32 +58,27 @@
 (function(g){
 'use strict';
 var SAVE_KEY='xtrix-board7b-v1';
-var CITY_B64='assets/reference/board7b-pg-city-20261227.jpg.b64';
 var SPRITES_B64='assets/reference/board7b-pg-sprites-20261227.jpg.b64';
-/* City crop inside Cliff's chosen image: the warm city itself,
-   without the concept's baked top bar / right panel / bottom
-   bar (our live UI replaces those). Source px of 1672x941. */
-var CITY_CROP={x:0,y:86,w:1392,h:762};
 var CREWS=[
  {id:'power',name:'Power Crew',short:'POWER',icon:'⚡',
   rate:0.010,fx:'Solar, batteries, grid. +0.010 DATA/s each into Board 7, and +0.1% PG crew bonus each (max +10%) shown here.',
-  at:[0.165,0.163],tag:[0.165,0.163],
+  at:[140,132],tag:[140,54],
   crops:[[13,14,90,183],[103,15,175,182],[460,24,584,195],[604,18,684,180],[693,19,772,183]]},
  {id:'ship',name:'Ship Crew',short:'SHIP',icon:'📡',
   rate:0.006,fx:'Switchboard and phone lines for PG. +0.006 DATA/s each into Board 7 — lines kept running, fewer stalls.',
-  at:[0.718,0.196],tag:[0.718,0.196],
+  at:[422,132],tag:[422,54],
   crops:[[785,24,868,183],[888,23,976,180],[1032,25,1115,180],[884,23,976,179]]},
  {id:'security',name:'Security',short:'SECURITY',icon:'🛡',
   rate:0.002,fx:'Virus and robot defense. Longer virus warning (+2s each, max +20s), and they drain the virus while it attacks (0.3 HP/s each). +0.002 DATA/s each.',
-  at:[0.862,0.268],tag:[0.862,0.268],
+  at:[712,132],tag:[712,54],
   crops:[[1134,22,1216,180],[1222,25,1308,181],[1315,39,1437,183],[1440,24,1515,181],[1435,206,1506,360]]},
  {id:'builders',name:'Builders',short:'BUILDERS',icon:'⛏',
   rate:0.005,fx:'They build PG — and Modal worlds. +0.005 DATA/s each into Board 7 (helper DATA).',
-  at:[0.216,0.451],tag:[0.216,0.451],
+  at:[155,232],tag:[155,154],
   crops:[[9,199,82,359],[94,199,193,358],[204,196,410,359],[416,194,524,359],[508,212,705,360],[708,217,772,360]]},
  {id:'medics',name:'Medics',short:'MEDICS',icon:'✚',
   rate:0.002,fx:'Recover the lost and injured. Each Medic softens the LOST drag shown here by 2% (max -50%). +0.002 DATA/s each.',
-  at:[0.726,0.675],tag:[0.726,0.675],
+  at:[700,232],tag:[700,154],
   crops:[[785,216,999,360],[1004,206,1064,360],[1082,206,1162,361],[1200,206,1274,362],[1310,209,1396,364]]}];
 var LIFE_CROPS=[[15,375,72,541],[89,376,147,540],[169,376,234,540],
  [253,379,306,541],[338,382,400,541],[420,378,492,540],[517,384,576,540],
@@ -91,19 +88,19 @@ var LIFE_CROPS=[[15,375,72,541],[89,376,147,540],[169,376,234,540],
 /* Props + effects from the same sheet (rows 4-6), placed in
    the city so the whole sheet is used, not one walker. */
 var PROPS=[
- {crop:[8,567,287,711],at:[0.075,0.30],h:1.5},      /* solar array */
- {crop:[290,570,440,703],at:[0.255,0.30],h:1.25},   /* battery cabinets */
- {crop:[863,566,956,704],at:[0.345,0.30],h:1.2},    /* valve wheel */
- {crop:[494,731,696,851],at:[0.655,0.34],h:1.05},   /* switchboard desk */
- {crop:[1126,552,1211,756],at:[0.935,0.42],h:1.9},  /* watch tower */
- {crop:[907,722,1103,862],at:[0.815,0.47],h:1.25},  /* security gate */
- {crop:[1218,556,1386,755],at:[0.565,0.78],h:1.8},  /* crane */
- {crop:[1314,600,1529,752],at:[0.875,0.82],h:1.35}, /* dock boat */
- {crop:[960,604,1120,703],at:[0.435,0.80],h:0.95},  /* forklift */
- {crop:[7,750,143,854],at:[0.625,0.80],h:0.8},      /* stretcher */
- {crop:[241,717,404,855],at:[0.79,0.80],h:1.1},     /* medical monitors */
- {crop:[416,724,478,848],at:[0.845,0.80],h:1.05},   /* supply shelves */
- {crop:[1105,768,1529,874],at:[0.30,0.90],h:0.85}]; /* bridge */
+ {crop:[8,567,287,711],at:[70,132],h:1.5},      /* solar array */
+ {crop:[290,570,440,703],at:[228,132],h:1.25},   /* battery cabinets */
+ {crop:[863,566,956,704],at:[255,132],h:1.2},    /* valve wheel */
+ {crop:[494,731,696,851],at:[500,132],h:1.05},   /* switchboard desk */
+ {crop:[1126,552,1211,756],at:[795,132],h:1.9},  /* watch tower */
+ {crop:[907,722,1103,862],at:[640,132],h:1.25},  /* security gate */
+ {crop:[1218,556,1386,755],at:[330,318],h:1.8},  /* crane */
+ {crop:[1314,600,1529,752],at:[760,318],h:1.35}, /* dock boat */
+ {crop:[960,604,1120,703],at:[270,232],h:0.95},  /* forklift */
+ {crop:[7,750,143,854],at:[625,232],h:0.8},      /* stretcher */
+ {crop:[241,717,404,855],at:[770,232],h:1.1},     /* medical monitors */
+ {crop:[416,724,478,848],at:[800,232],h:1.05},   /* supply shelves */
+ {crop:[1105,768,1529,874],at:[422,318],h:0.85}]; /* bridge */
 var FX={
  battery:[119,884,225,912],sparks:[390,884,529,925],
  shield:[654,869,727,950],heal:[777,882,837,942],
@@ -174,13 +171,79 @@ function virusTap(s){var v=s.virus;if(v.stage!==2)return false;
   v.hp-=VIRUS_TAP_HP;if(v.hp<=0)virusEnd(s);return true;}
 function virusEnd(s){var v=s.virus;v.stage=0;v.hp=0;v.hpMax=0;
   v.next=VIRUS_GAP_MIN+Math.random()*120;}
-/* COVER fit (v423, D.L. phone video): city fills the whole
-   stage edge-to-edge — no black side bars. Top/bottom UI is
-   overlay, so the stage is the full phone screen and every
-   station stays inside the visible crop. */
-function coverRect(w,h){var iw=CITY_CROP.w,ih=CITY_CROP.h;
-  var sc=Math.max(w/iw,h/ih);
-  return{x:(w-iw*sc)/2,y:(h-ih*sc)*0.15,w:iw*sc,h:ih*sc};}
+/* ---- SANDBOX WORLD (v424) ------------------------------------
+   PG is a place NPCs walk around in, not a picture. Logical
+   world 844x390 (phone landscape), scaled to the full stage.
+   Walkable ground = the path graph below: three levels
+   (station level, yard/clinic level, dock) joined by stairs.
+   Everything else — walls, water, equipment, edges — is
+   blocked because no path goes there. Feet sit on the path
+   line; scale is constant per level. */
+var WORLD={w:844,h:390,topBar:40,bottomBar:56,
+ levels:[{y:132,h:46},{y:232,h:52},{y:318,h:56}],
+ nodes:{
+  aL:[36,132],aPow:[140,132],aS1:[282,132],aShip:[422,132],aS2:[562,132],aSec:[712,132],aR:[808,132],
+  bL:[36,232],bBuild:[155,232],bS1:[315,232],bStairDock1:[360,232],bHome:[422,232],bStairDock2:[485,232],bS2:[530,232],bMed:[700,232],bR:[808,232],
+  dL:[36,318],dS1:[390,318],dMid:[422,318],dS2:[455,318],dR:[808,318]},
+ edges:[['aL','aPow'],['aPow','aS1'],['aS1','aShip'],['aShip','aS2'],['aS2','aSec'],['aSec','aR'],
+  ['bL','bBuild'],['bBuild','bS1'],['bS1','bStairDock1'],['bStairDock1','bHome'],['bHome','bStairDock2'],['bStairDock2','bS2'],['bS2','bMed'],['bMed','bR'],
+  ['dL','dS1'],['dS1','dMid'],['dMid','dS2'],['dS2','dR'],
+  ['aS1','bS1'],['aS2','bS2'],['bStairDock1','dS1'],['bStairDock2','dS2']],
+ stationNode:{power:'aPow',ship:'aShip',security:'aSec',builders:'bBuild',medics:'bMed'},
+ homes:['bHome','dMid','aShip','bBuild','dL','dR','aL','bR']};
+function findPath(from,to){if(from===to)return[from];
+  var prev={},q=[from];prev[from]=null;
+  while(q.length){var cur=q.shift();
+    for(var i=0;i<WORLD.edges.length;i++){var e=WORLD.edges[i],nx=null;
+      if(e[0]===cur)nx=e[1];else if(e[1]===cur)nx=e[0];
+      if(nx&&!(nx in prev)){prev[nx]=cur;if(nx===to){var path=[to],c=to;
+        while(prev[c]){c=prev[c];path.unshift(c);}return path;}q.push(nx);}}}
+  return[];}
+function segDist(px,py,a,b){var vx=b[0]-a[0],vy=b[1]-a[1],L=vx*vx+vy*vy||1;
+  var t=Math.max(0,Math.min(1,((px-a[0])*vx+(py-a[1])*vy)/L));
+  var dx=px-(a[0]+vx*t),dy=py-(a[1]+vy*t);return Math.sqrt(dx*dx+dy*dy);}
+function onWalkable(x,y){for(var i=0;i<WORLD.edges.length;i++){var e=WORLD.edges[i];
+    if(segDist(x,y,WORLD.nodes[e[0]],WORLD.nodes[e[1]])<2.5)return true;}
+  /* station work floors: feet may spread along the floor line */
+  for(var k in WORLD.stationNode){var n=WORLD.nodes[WORLD.stationNode[k]];
+    if(Math.abs(y-n[1])<2.5&&Math.abs(x-n[0])<95)return true;}
+  return false;}
+function levelH(y){return y<180?46:(y<275?52:56);}
+function repCount(n){n=n||0;return n<=0?0:Math.min(6,Math.max(1,Math.round(n/3)));}
+function desiredAgents(crews,un){var d={civilians:12,wanderers:Math.min(6,Math.max(0,un||0))};
+  CREWS.forEach(function(c){d[c.id]=repCount(crews?crews[c.id]:0);});return d;}
+var agentSeq=0;
+function makeAgent(kind,crew,slot,node,seed){var n=WORLD.nodes[node];
+  return{id:++agentSeq,kind:kind,crew:crew||null,slot:slot||0,node:node,
+   x:n[0],y:n[1],path:[],final:null,mode:'idle',face:1,wait:(seed||0)%3,
+   speed:52+((seed||0)*7)%26,seed:seed||0,workT:0};}
+function routeTo(a,node,final){var from=a.path.length?a.path[0]:a.node;
+  var p=findPath(from,node);if(!p.length)return false;
+  a.path=p.slice(a.path.length?0:1);a.dest=node;a.final=final||null;a.mode='walk';return true;}
+function workSpot(crew,slot){var c=CREWS.filter(function(x){return x.id===crew;})[0];
+  var off=[-62,-38,-14,14,38,62][slot%6];return[c.at[0]+off,c.at[1]];}
+function sendToWork(a){return routeTo(a,WORLD.stationNode[a.crew],workSpot(a.crew,a.slot));}
+function sendWander(a,rng){var t=WORLD.homes[Math.floor(rng()*WORLD.homes.length)];
+  if(t===a.node)t='dMid';return routeTo(a,t,null);}
+function stepAgents(agents,dt,rng){rng=rng||Math.random;
+  agents.forEach(function(a){
+    if(a.mode==='walk'){
+      var tgt=a.path.length?WORLD.nodes[a.path[0]]:a.final;
+      if(!tgt){a.mode=a.crew?'work':'idle';a.wait=2+rng()*4;return;}
+      var dx=tgt[0]-a.x,dy=tgt[1]-a.y,d=Math.sqrt(dx*dx+dy*dy),step=a.speed*dt;
+      if(d<=step){a.x=tgt[0];a.y=tgt[1];
+        if(a.path.length){a.node=a.path.shift();}
+        else{a.final=null;a.mode=a.crew?'work':'idle';a.wait=2+rng()*5;}}
+      else{a.x+=dx/d*step;a.y+=dy/d*step;if(Math.abs(dx)>1)a.face=dx>0?1:-1;}
+    }else if(a.mode==='work'){a.workT+=dt;
+      /* small shuffle along the work floor, feet stay on the line */
+      var sp=workSpot(a.crew,a.slot);
+      a.x=sp[0]+Math.sin(a.workT*0.35+a.seed)*5;a.y=sp[1];
+      a.face=Math.sin(a.workT*0.35+a.seed)>0?1:-1;
+    }else{a.wait-=dt;if(a.wait<=0)sendWander(a,rng);}
+  });return agents;}
+/* world fills the whole stage edge-to-edge (no black bars) */
+function coverRect(w,h){return{x:0,y:0,w:w,h:h};}
 function spriteCensus(){var n=LIFE_CROPS.length+PROPS.length+
   Object.keys(FX).length;CREWS.forEach(function(c){n+=c.crops.length;});
   return n;}
@@ -193,13 +256,13 @@ var Pure={fresh:fresh,sanitize:sanitize,CREWS:CREWS,assigned:assigned,
   levelMult:levelMult,powerBonus:powerBonus,medicSoft:medicSoft,lostDrag:lostDrag,
   rate:rate,warnS:warnS,virusHpMax:virusHpMax,assign:assign,unassign:unassign,
   autoAssign:autoAssign,tickPure:tickPure,virusTap:virusTap,virusEnd:virusEnd,
-  awayGain:awayGain,coverRect:coverRect,CITY_CROP:CITY_CROP,
+  awayGain:awayGain,coverRect:coverRect,WORLD:WORLD,findPath:findPath,onWalkable:onWalkable,levelH:levelH,repCount:repCount,desiredAgents:desiredAgents,makeAgent:makeAgent,routeTo:routeTo,sendToWork:sendToWork,sendWander:sendWander,stepAgents:stepAgents,workSpot:workSpot,
   PROPS:PROPS,FX:FX,LIFE_CROPS:LIFE_CROPS,spriteCensus:spriteCensus,SAVE_KEY:SAVE_KEY,VIRUS_TAP_HP:VIRUS_TAP_HP,LEVEL_S:LEVEL_S};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
 
 /* ---------------- UI (browser only) ---------------- */
 var state=null,rootEl=null,canvas=null,ctx=null,raf=0,lastT=0,sel='power',
-  cityImg=null,sheetCv=null,panelOpen=false,uiT=0,saveT=0,awayNote=null,
+  sheetCv=null,panelOpen=false,uiT=0,saveT=0,awayNote=null,
   tabBtn=null,tabTimer=0;
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;
   if(text!=null)e.textContent=text;return e;}
@@ -264,9 +327,9 @@ function build(){
    'padding:6px 10px;cursor:pointer;font-size:12px}'+
    '.b7b-stage{position:absolute;inset:0;overflow:hidden;background:#171310}'+
    '.b7b-canvas{position:absolute;inset:0;width:100%;height:100%}'+
-   '.b7b-marker{position:absolute;transform:translate(-50%,4px);background:rgba(2,14,10,.88);'+
+   '.b7b-marker{position:absolute;transform:translate(-50%,0);background:rgba(2,14,10,.88);'+
    'color:#d6ffe0;border:1.5px solid rgba(70,255,122,.7);border-radius:8px;font-family:inherit;'+
-   'font-size:13px;padding:7px 10px;cursor:pointer;white-space:nowrap;z-index:3;min-height:40px}'+
+   'font-size:12px;padding:4px 8px;cursor:pointer;white-space:nowrap;z-index:3;min-height:34px}'+
    '.b7b-marker.sel{border-color:#37e0ff;color:#bffcff;background:rgba(10,50,60,.92)}'+
    '.b7b-marker small{display:block;color:#9fe8b1;font-size:10.5px;text-align:center}'+
    '.b7b-panel{position:absolute;top:44px;right:0;bottom:58px;width:min(310px,46vw);z-index:5;'+
@@ -327,7 +390,6 @@ function build(){
   bar.appendChild(bb);
   rootEl.appendChild(bar);
   document.body.appendChild(rootEl);
-  loadAsset(CITY_B64,function(im){cityImg=im;});
   loadAsset(SPRITES_B64,function(im){sheetCv=keySheet(im);});}
 function syncTop(){var top=document.getElementById('b7bTop');if(!top)return;
   var t=totals(),pg=pgNow(t),as=assigned(state),un=unassigned(state,t.freed);
@@ -399,10 +461,9 @@ function syncUi(force){syncTop();syncPanel();
   positionMarkers();}
 function positionMarkers(){var stage=document.getElementById('b7bStage');
   if(!stage)return;var r=stage.getBoundingClientRect();if(r.width<=0)return;
-  var cov=coverRect(r.width,r.height);
   CREWS.forEach(function(c){var m=document.getElementById('b7bMark-'+c.id);
-    if(!m)return;m.style.left=(cov.x+c.tag[0]*cov.w)+'px';
-    m.style.top=(cov.y+c.tag[1]*cov.h)+'px';});}
+    if(!m)return;m.style.left=(c.tag[0]/844*r.width)+'px';
+    m.style.top=(c.tag[1]/390*r.height)+'px';});}
 var reduced=false;
 try{reduced=g.matchMedia&&g.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 function drawFig(crop,x,y,h,flip,bob){if(!sheetCv)return;
@@ -413,48 +474,125 @@ function drawFig(crop,x,y,h,flip,bob){if(!sheetCv)return;
   if(flip)ctx.scale(-1,1);
   ctx.drawImage(sheetCv,crop[0],crop[1],crop[2]-crop[0],crop[3]-crop[1],-w/2,-h,w,h);
   ctx.restore();}
+var agents=[],spawnIx=0;
+function syncAgents(){var t=totals(),d=desiredAgents(state.crews,unassigned(state,t.freed));
+  function count(kind,crew){return agents.filter(function(a){return a.kind===kind&&a.crew===crew;}).length;}
+  CREWS.forEach(function(c){
+    while(count('crew',c.id)<d[c.id]){var slot=count('crew',c.id);
+      var a=makeAgent('crew',c.id,slot,WORLD.homes[spawnIx++%WORLD.homes.length],spawnIx*3+slot);
+      agents.push(a);sendToWork(a);}
+    var mine=agents.filter(function(a){return a.kind==='crew'&&a.crew===c.id;});
+    while(mine.length>d[c.id]){var ex=mine.pop();ex.kind='wander';ex.crew=null;ex.mode='idle';ex.wait=0.5;}
+  });
+  while(count('wander',null)<d.wanderers){var w=makeAgent('wander',null,count('wander',null),
+    WORLD.homes[spawnIx++%WORLD.homes.length],spawnIx*5);agents.push(w);sendWander(w,Math.random);}
+  while(count('civilian',null)<d.civilians){var cv=makeAgent('civilian',null,count('civilian',null),
+    WORLD.homes[spawnIx++%WORLD.homes.length],spawnIx*7);agents.push(cv);sendWander(cv,Math.random);}
+  agents=agents.filter(function(a){return a.kind!=='wander'||count('wander',null)<=d.wanderers||a.mode==='walk';});
+}
+function drawWorld(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
+  function X(x){return x*sx;}function Y(y){return y*sy;}
+  function R(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(X(x),Y(y),w*sx,h*sy);}
+  function L(x1,y1,x2,y2,col,lw){ctx.strokeStyle=col;ctx.lineWidth=(lw||2)*S;
+    ctx.beginPath();ctx.moveTo(X(x1),Y(y1));ctx.lineTo(X(x2),Y(y2));ctx.stroke();}
+  function circ(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(x),Y(y),r*S,0,7);ctx.fill();}
+  var gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2b2118');gr.addColorStop(.55,'#3a2c1e');gr.addColorStop(1,'#1c2a30');
+  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  /* cave rock + distant homes */
+  ctx.fillStyle='#241a12';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,Y(26));
+  for(var rx=844;rx>=0;rx-=64)ctx.lineTo(X(rx),Y(20+((rx*7)%22)));ctx.lineTo(0,Y(30));ctx.closePath();ctx.fill();
+  for(var i=0;i<46;i++){var wx=(i*97)%830+8,wy=44+((i*53)%250);
+    if(wy>120&&wy<140)continue;R(wx,wy,5,7,i%3?'rgba(255,190,90,.5)':'rgba(255,220,150,.75)');}
+  /* station rooms (back walls) */
+  function room(x,y,w,h,wall){R(x,y,w,h,wall);R(x,y,w,5,'#171008');L(x,y+h,x+w,y+h,'#0f0a06',3);}
+  room(28,60,230,72,'#4a3826');room(302,60,240,72,'#3e3428');room(592,60,232,72,'#42362a');
+  room(28,160,264,72,'#453322');room(330,160,215,72,'#4d3a28');room(585,160,239,72,'#463a2c');
+  /* POWER: solar + batteries + pipes */
+  for(i=0;i<3;i++){ctx.save();ctx.translate(X(52+i*46),Y(92));ctx.rotate(-.32);
+    ctx.fillStyle='#1d3a5f';ctx.fillRect(-20*S,-13*S,40*S,26*S);
+    ctx.strokeStyle='#7fb2e5';ctx.lineWidth=S;ctx.strokeRect(-20*S,-13*S,40*S,26*S);
+    ctx.beginPath();ctx.moveTo(-20*S,0);ctx.lineTo(20*S,0);ctx.moveTo(0,-13*S);ctx.lineTo(0,13*S);ctx.stroke();ctx.restore();}
+  for(i=0;i<4;i++){R(196+i*15,96,12,34,'#2c2c30');R(198+i*15,100,8,20,'#ffb340');}
+  L(40,72,250,72,'#8a5a33',4);L(250,72,250,96,'#8a5a33',4);
+  /* SHIP: switchboard + desks + monitors */
+  R(452,74,76,44,'#2e2a26');for(i=0;i<12;i++)circ(462+(i%6)*12,84+Math.floor(i/6)*16,2.4,i%2?'#46ff7a':'#ffb340');
+  for(i=0;i<3;i++){R(322+i*44,108,38,8,'#5a4630');R(328+i*44,88,26,18,'#12303a');R(331+i*44,91,20,12,'#37b6d9');}
+  /* SECURITY: gate + tower */
+  R(612,78,86,54,'#33302c');for(i=0;i<7;i++)L(620+i*12,80,620+i*12,130,'#9aa0a6',2.5);
+  R(748,52,44,80,'#4a3b2a');ctx.fillStyle='#241a12';ctx.beginPath();
+  ctx.moveTo(X(742),Y(54));ctx.lineTo(X(770),Y(38));ctx.lineTo(X(798),Y(54));ctx.closePath();ctx.fill();
+  R(758,62,24,18,'#ffd98a');for(i=0;i<4;i++)R(706+i*11,120,10,12,'#7a6a4a');
+  /* BUILDERS: scaffold + lumber + half wall */
+  for(i=0;i<4;i++)L(48+i*44,172,48+i*44,230,'#8a6a42',3);
+  L(42,186,186,186,'#8a6a42',3);L(42,208,186,208,'#8a6a42',3);L(48,230,92,186,'#6e5433',2);L(136,230,180,186,'#6e5433',2);
+  for(i=0;i<4;i++)R(196,218-i*7,58,6,'#a97c4c');
+  for(i=0;i<5;i++)for(var j=0;j<3;j++)R(258+j*11+(i%2)*5,222-i*8,10,7,'#9c8d7a');
+  /* HOMES / STALLS */
+  for(i=0;i<3;i++){var hx=348+i*68;R(hx,182,52,50,'#54402c');R(hx+16,198,20,34,'#2a1c10');
+    ctx.fillStyle=i%2?'#7a4a2e':'#5f6e46';ctx.beginPath();ctx.moveTo(X(hx-4),Y(184));
+    ctx.lineTo(X(hx+26),Y(168));ctx.lineTo(X(hx+56),Y(184));ctx.closePath();ctx.fill();R(hx+6,188,10,10,'#ffd98a');}
+  /* MEDICS: clinic tent + beds + cross */
+  ctx.fillStyle='#8a7a5c';ctx.beginPath();ctx.moveTo(X(600),Y(196));ctx.lineTo(X(700),Y(164));
+  ctx.lineTo(X(812),Y(196));ctx.lineTo(X(812),Y(232));ctx.lineTo(X(600),Y(232));ctx.closePath();ctx.fill();
+  R(612,198,188,34,'#6e604a');for(i=0;i<3;i++){R(626+i*58,216,44,7,'#cfd8dc');R(626+i*58,223,5,9,'#666');R(665+i*58,223,5,9,'#666');}
+  R(748,172,10,30,'#d33');R(738,182,30,10,'#d33');
+  /* platforms / walkways / dock */
+  function slab(y){R(14,y,816,10,'#5c5148');R(14,y,816,3,'#a08b6d');R(14,y+10,816,7,'#33291f');
+    for(var px=40;px<830;px+=92)L(px,y+17,px-10,y+34,'#2a2018',4);}
+  slab(132);slab(232);slab(318);
+  /* railings */
+  [132,232,318].forEach(function(y){L(18,y-16,826,y-16,'rgba(190,160,110,.55)',1.6);
+    for(var px=24;px<826;px+=42)L(px,y-16,px,y,'rgba(190,160,110,.4)',1.2);});
+  /* stairs between levels (the graph edges NPCs use) */
+  [['aS1','bS1'],['aS2','bS2'],['bStairDock1','dS1'],['bStairDock2','dS2']].forEach(function(e){
+    var a=WORLD.nodes[e[0]],b=WORLD.nodes[e[1]];
+    for(var st=0;st<=8;st++){var t=st/8;L(a[0]+(b[0]-a[0])*t-9,a[1]+(b[1]-a[1])*t,
+      a[0]+(b[0]-a[0])*t+9,a[1]+(b[1]-a[1])*t,'#8a7355',2.4);}
+    L(a[0]-11,a[1]-14,b[0]-11,b[1]-14,'#c9a86a',2);L(a[0]+11,a[1]-14,b[0]+11,b[1]-14,'#c9a86a',2);});
+  /* string lights + lamps */
+  for(i=0;i<26;i++){var lx=30+i*32,ly=148+Math.sin(i*1.2)*5;circ(lx,ly,2.2,'rgba(255,205,110,.9)');}
+  for(i=0;i<7;i++){var px2=70+i*118;L(px2,318,px2,292,'#222',3);circ(px2,289,4,'#ffd98a');}
+  /* water + boat */
+  var wg=ctx.createLinearGradient(0,Y(328),0,H);wg.addColorStop(0,'#1d4a56');wg.addColorStop(1,'#0d2733');
+  ctx.fillStyle=wg;ctx.fillRect(0,Y(328),W,H-Y(328));
+  ctx.strokeStyle='rgba(150,220,235,.5)';ctx.lineWidth=1.4*S;
+  for(i=0;i<9;i++){ctx.beginPath();var wy2=336+i*6;
+    for(var wx2=0;wx2<=844;wx2+=28)ctx.lineTo(X(wx2),Y(wy2+Math.sin(wx2/40+now*1.6+i)*1.6));ctx.stroke();}
+  /* props from the sheet, grounded on their level */
+  if(sheetCv){PROPS.forEach(function(pr){if(pr.at[1]===318&&pr.h>1.2)return; /* crane/boat drawn by scale below */
+    drawFig(pr.crop,X(pr.at[0]),Y(pr.at[1]),levelH(pr.at[1])*pr.h*0.72*S,false,0);});
+    drawFig(PROPS[6].crop,X(330),Y(318),64*S,false,0);       /* crane on dock */
+    drawFig(PROPS[7].crop,X(745),Y(336),44*S,false,Math.sin(now*1.3)*1.5*S); /* boat on water */
+  }
+  /* effects at stations */
+  var pulse=reduced?1:(0.82+0.18*Math.sin(now*3));
+  if(sheetCv){drawFig(FX.battery,X(140),Y(128),20*S*pulse,false,0);
+    drawFig(FX.shield,X(712),Y(128),30*S*pulse,false,0);
+    drawFig(FX.heal,X(700),Y(228),24*S*pulse,false,0);
+    if(!reduced&&Math.sin(now*7)>0.55)drawFig(FX.sparks,X(205),Y(224),22*S,false,0);
+    if(state.virus.stage>0)drawFig(FX.virus,X(422),Y(96),46*S*pulse,false,0);}
+  /* NPCs: sorted by feet line, constant scale per level */
+  var sorted=agents.slice().sort(function(a,b){return a.y-b.y;});
+  sorted.forEach(function(a){var crop;
+    if(a.kind==='crew'){var c=CREWS.filter(function(x){return x.id===a.crew;})[0];
+      crop=c.crops[(a.slot+(a.mode==='work'?Math.floor(a.workT/1.4):0))%c.crops.length];}
+    else crop=LIFE_CROPS[(a.slot*2+a.seed)%LIFE_CROPS.length];
+    var bob=(!reduced&&a.mode==='walk')?Math.abs(Math.sin(now*9+a.seed))*2.2*S:0;
+    drawFig(crop,X(a.x),Y(a.y)-bob,levelH(a.y)*S,a.face<0,0);});
+  if(state.virus.stage===2){ctx.fillStyle='rgba(255,40,60,.10)';ctx.fillRect(0,0,W,H);}
+}
 function frame(ts){if(!rootEl)return;
   var dt=Math.min(0.1,lastT?((ts-lastT)/1000):0.016);lastT=ts;
   var t=totals();
   var earned=tickPure(state,dt,t.freed);
   if(earned>0)credit(earned);
   flushBank();
+  syncAgents();stepAgents(agents,reduced?dt*0.6:dt,Math.random);
   var stage=document.getElementById('b7bStage');
   if(stage&&ctx){var r=stage.getBoundingClientRect();
     if(r.width>0){if(canvas.width!==Math.round(r.width)||canvas.height!==Math.round(r.height)){
       canvas.width=Math.round(r.width);canvas.height=Math.round(r.height);positionMarkers();}
-    var W=canvas.width,H=canvas.height,cov=coverRect(W,H);
-    ctx.fillStyle='#171310';ctx.fillRect(0,0,W,H);
-    if(cityImg)ctx.drawImage(cityImg,CITY_CROP.x,CITY_CROP.y,CITY_CROP.w,CITY_CROP.h,cov.x,cov.y,cov.w,cov.h);
-    else{ctx.fillStyle='#241b12';ctx.fillRect(cov.x,cov.y,cov.w,cov.h);}
-    var fh=Math.max(38,Math.min(72,H*0.13)),now=ts/1000;
-    PROPS.forEach(function(pr){drawFig(pr.crop,cov.x+pr.at[0]*cov.w,
-      cov.y+pr.at[1]*cov.h,fh*pr.h,false,0);});
-    var pulse=reduced?1:(0.82+0.18*Math.sin(now*3));
-    drawFig(FX.battery,cov.x+0.165*cov.w,cov.y+0.335*cov.h,fh*0.42*pulse,false,0);
-    drawFig(FX.shield,cov.x+0.862*cov.w,cov.y+0.42*cov.h,fh*0.62*pulse,false,0);
-    drawFig(FX.heal,cov.x+0.726*cov.w,cov.y+0.80*cov.h,fh*0.5*pulse,false,0);
-    drawFig(FX.lamp,cov.x+0.52*cov.w,cov.y+0.62*cov.h,fh*0.7,false,0);
-    drawFig(FX.water,cov.x+0.97*cov.w,cov.y+0.99*cov.h,fh*0.8,false,0);
-    if(!reduced&&Math.sin(now*7)>0.55)drawFig(FX.sparks,
-      cov.x+0.216*cov.w,cov.y+0.52*cov.h,fh*0.45,false,0);
-    if(state.virus.stage>0)drawFig(FX.virus,cov.x+0.5*cov.w,
-      cov.y+0.30*cov.h,fh*0.95*pulse,false,0);
-    /* city life: walkers on the dock path, feet on the ground line */
-    for(var li=0;li<8;li++){var ph=((now*(reduced?0:0.008+li*0.0016))+(li*0.23))%1.2-0.1;
-      var lx=cov.x+(0.04+((ph+0.1)%1.1)/1.1*0.92)*cov.w,ly=cov.y+(li%2?0.795:0.75)*cov.h;
-      drawFig(LIFE_CROPS[(li*2+Math.floor(now/6))%LIFE_CROPS.length],lx,ly,fh*0.92,li%2===1,Math.sin(now*6+li)*1.2);}
-    /* crews at their stations: up to 6 figures shown, real count on the marker */
-    CREWS.forEach(function(c,ci){var n=Math.min(6,state.crews[c.id]||0);
-      var gx=cov.x+c.at[0]*cov.w,gy=cov.y+c.at[1]*cov.h;
-      for(var k=0;k<n;k++){var row=k>2?1:0,kk=row?k-3:k,nn=row?Math.min(3,n-3):Math.min(3,n);
-        var ox=(kk-(nn-1)/2)*(fh*0.95);
-        var bob=reduced?0:Math.sin(now*3.2+k*1.7+ci*2.1)*1.6;
-        drawFig(c.crops[(k+Math.floor(now/4))%c.crops.length],gx+ox,gy-row*fh*0.22,
-          fh*(row?0.86:1),k%2===1,bob);}});
-    if(state.virus.stage===2){ctx.fillStyle='rgba(255,40,60,.10)';
-      ctx.fillRect(0,0,W,H);}
-    }}
+    drawWorld(canvas.width,canvas.height,ts/1000);}}
   uiT+=dt;if(uiT>0.25){uiT=0;syncUi();}
   saveT+=dt;if(saveT>5){saveT=0;save();}
   raf=requestAnimationFrame(frame);}

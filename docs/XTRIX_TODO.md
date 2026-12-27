@@ -18,7 +18,7 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   30 DATA ends it, 60s burnout. NO move-safe-broadcast.
   Phone verdict pending
 
-- [ ] v423 phone verdict: Board 7B fills screen, all crews/props working in city, bottom bar + assignment usable (built v422, fit/sprites fixed v423; work done, removed from unfinished)
+- [ ] v424 phone verdict: Board 7B sandbox world — NPCs walk paths/stairs to jobs, wander/live in city, full screen, assignment usable (built v422, fit v423, sandbox v424; work done, removed from unfinished)
 
 - [ ] v422 phone verdict: PG power curve — every free visibly moves PG % (built v422; work done, removed from unfinished)
 
