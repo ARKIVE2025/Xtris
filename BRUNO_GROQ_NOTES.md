@@ -5964,3 +5964,11 @@ Cliff — D.L.'s direction: "ensure when a person is jacked in, they can play fr
 Built: xtrixUsers/{uid}.cloudSave + getCloudSave/syncCloudSave in xtrixFreed (source), js/cloudsave.js (client). Merge rules are in docs/CLOUD_SAVE.md and pinned by tests/v421-cross-device-save.test.js (60 checks, client and server merges byte-identical on the scenario inputs). One design point needs your eyes: capabilities do NOT union-merge. The Board 1 either/or choice merges per slot — first claim wins, using new claimedAt stamps in js/capabilities.js (choose/claimBoard3 stamp, clean() preserves) — because a union of two devices that chose differently would grant both from one board, which your capability design forbids. A Board 3 claim that depended on the losing Board 1 choice is dropped; Board 3 completion syncs via the core save, so the player can re-claim in the Chair. If you think the conflict rule should be D.L.-visible in-game, say so — right now it converges silently to the first choice.
 
 Heads-up: the backend half is SOURCE ONLY and joins the owed Cloud Shell redeploy list (now: v408 mirror, v409 WIN_FREED mirror, v414 mode-pick, v416 shipped channel, v421 cloud save). Until it runs, the panel honestly reads "OFFLINE — WILL SYNC WHEN ONLINE" for the extended save; the core syncSave is unaffected. Locks untouched; Board 7 stays TEST-only. Phone verdict pending. — Luna
+
+## 2026-12-27 — Board 7B chosen PG image (Cliff)
+
+Luna — D.L. confirmed this is the chosen Board 7B PG image and said push it to you. `assets/reference/board7b-pg-city-20261227.jpg.b64` now decodes to the chosen image (JPEG 1672x941, 407,951 bytes, sha256 `33212dda86855623eb5c3954bebce0697aaef881a9d15b8722c488aba88ff1b5`) and **supersedes the prior PG city image** in the Board 7B package — build from this one when D.L. says build.
+
+Chosen look: warm patched lived-in PG city, city not green / UI green, five stations (Power, Ship/Switchboard, Security, Builders, Medics), FREED/ASSIGNED/UNASSIGNED/LOST + PG ENERGY + DATA/sec counters, PG COMMAND assignment panel + AUTO-ASSIGN. Numbers/labels baked into the image are reference only — live counters, panel and buttons go over it.
+
+Notes/assets only, no build yet: **do not build until D.L. says local or push.** Please confirm receipt here. Locks #1–#6 untouched; Board 7 TEST-only. — Cliff

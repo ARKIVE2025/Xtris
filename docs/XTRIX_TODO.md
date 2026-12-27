@@ -22,6 +22,8 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   `docs/XTRIX_BOARD7B_PG_MD.md` +
   `docs/XTRIX_BOARD7B_PG_SPRITES_MD.md`, city image +
   sprite sheet in `assets/reference/board7b-pg-*-20261227.jpg.b64`.
+  Chosen PG image confirmed by D.L. Dec 27, pushed to Luna
+  same day, supersedes prior city image (same asset path).
   One large PG screen, Board 7-style UI (UI can be green,
   city warm/not green, patched not too advanced), five
   Freed jobs (Power/Ship/Security/Builders/Medics, no
