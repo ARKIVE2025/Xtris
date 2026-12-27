@@ -4639,49 +4639,99 @@ function drawMonitorOverlay(i,t){
   chip('☎ '+lineSummaryLabel(sq,q[2]<150),q[0]+6,
     q[1]+19+Math.max(11,Math.min(16,Math.round(26*layout.s))),lineSummaryColor(sq),false,q[2]-12);
 }
+/* v419 fit: canvas banners must live in the VISIBLE wall. The
+   panel drawer is opaque (z-index 8) and overlays the right
+   min(340px,40vw) of the canvas while open, but v417 centered the
+   banners on the FULL canvas width — so at phone sizes their
+   right-hand text ran under the drawer and was cut off (D.L.
+   report, 27 Dec: "virus information is cut off — the bottom of
+   screen. There are text cut off"). Measured on v418: SE attack
+   banner text ran to x=576 with the visible wall ending at
+   x=400; Ultra to x=700 vs 575. visW() is the one width every
+   banner centers + fits against (panel closed = full width). */
+function visW(r){var pw=0;
+  if(panelOpen){var p=document.getElementById('b7Panel');
+    if(p)pw=p.offsetWidth||0;}
+  return Math.max(200,r.width-pw);}
+function fitFont(lines,maxW,baseFs,minFs){
+  var fs=baseFs,tw=0;
+  var measure=function(){tw=0;ctx.font='bold '+fs+'px monospace';
+    lines.forEach(function(L){tw=Math.max(tw,ctx.measureText(L).width);});};
+  measure();
+  while(fs>minFs&&tw>maxW){fs--;measure();}
+  return{fs:fs,tw:tw};}
 /* v417: the SHE'S OUT beat banner — name, reaction, Luna's line
    to the player, the running total and the distance to the next
    milestone. Drawn over the wall AND in zoom (top center, clear
    of the chips row). It never blocks taps: it is paint only, and
-   tick() has already shortened it if another screen is ringing. */
+   tick() has already shortened it if another screen is ringing.
+   v419: centered + fitted against the VISIBLE wall (visW), and a
+   line that still cannot fit at 9px wraps at a word boundary —
+   the banner grows downward, no word is ever clipped. */
 function drawBeatBanner(r){
   if(!state||!state.beat||state.beat.left<=0||!state.lastFreed)return;
   var lf=state.lastFreed;
-  var lines=[(lf.milestone?'★ MILESTONE · ':'')+'☎ '+lf.name.toUpperCase()+' IS OUT',
-    '\u201C'+lf.reaction+'\u201D',
-    'LUNA: '+lf.luna,
-    'FREED '+fmtExact(lf.total)+' · '+lf.toGo+' TO '+fmtExact(lf.next)];
-  ctx.font='bold 13px monospace';
-  var tw=0;lines.forEach(function(L){tw=Math.max(tw,ctx.measureText(L).width);});
-  var fs=13;while(fs>9&&tw>r.width-40){fs--;ctx.font='bold '+fs+'px monospace';
-    tw=0;lines.forEach(function(L){tw=Math.max(tw,ctx.measureText(L).width);});}
-  var bw=Math.min(r.width-16,tw+28),bh=lines.length*17+16;
-  var bx=(r.width-bw)/2,by=B7_TOP_H+6;
+  var lines=[{t:(lf.milestone?'★ MILESTONE · ':'')+'☎ '+lf.name.toUpperCase()+' IS OUT',role:0},
+    {t:'\u201C'+lf.reaction+'\u201D',role:1},
+    {t:'LUNA: '+lf.luna,role:2},
+    {t:'FREED '+fmtExact(lf.total)+' · '+lf.toGo+' TO '+fmtExact(lf.next),role:1}];
+  var vw=visW(r),maxW=vw-16;
+  var texts=lines.map(function(L){return L.t;});
+  var fit=fitFont(texts,maxW,13,9),fs=fit.fs,tw=fit.tw;
+  if(tw>maxW){ /* wrap long lines at word boundaries, roles kept */
+    var wrapped=[];
+    lines.forEach(function(L){
+      if(ctx.measureText(L.t).width<=maxW){wrapped.push(L);return;}
+      var words=L.t.split(' '),cur='';
+      words.forEach(function(wd){
+        var t=cur?cur+' '+wd:wd;
+        if(ctx.measureText(t).width>maxW&&cur){wrapped.push({t:cur,role:L.role});cur=wd;}
+        else cur=t;});
+      if(cur)wrapped.push({t:cur,role:L.role});});
+    lines=wrapped;texts=lines.map(function(L){return L.t;});
+    fit=fitFont(texts,maxW,fs,9);fs=fit.fs;tw=fit.tw;}
+  var bw=Math.min(maxW,tw+28),bh=lines.length*17+16;
+  var bx=(vw-bw)/2,by=B7_TOP_H+6;
   ctx.fillStyle=lf.milestone?'rgba(24,16,2,.94)':'rgba(2,20,10,.94)';
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,10);else ctx.rect(bx,by,bw,bh);ctx.fill();
   ctx.strokeStyle=lf.milestone?'#ffb340':'#46ff7a';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle=lf.milestone?'#ffb340':'#46ff7a';ctx.textAlign='center';
+  ctx.textAlign='center';
   lines.forEach(function(L,li){
-    ctx.fillStyle=li===0?(lf.milestone?'#ffb340':'#46ff7a'):li===2?'#37e0ff':'#d6ffe0';
-    ctx.fillText(L,r.width/2,by+20+li*17);});
+    ctx.fillStyle=L.role===0?(lf.milestone?'#ffb340':'#46ff7a'):L.role===2?'#37e0ff':'#d6ffe0';
+    ctx.fillText(L.t,vw/2,by+20+li*17);});
   ctx.textAlign='left';}
 /* v417: the virus state is always readable at a glance — amber
-   while it is incoming, red while it is in your systems. */
+   while it is incoming, red while it is in your systems.
+   v419 fit (D.L. report above): centered + fitted against the
+   VISIBLE wall, and anchored by its BOTTOM edge — in the wall it
+   sits 8px above the bottom bar; in zoom it also clears the 46px
+   zoom action bar (v417's zoom offset put the banner's lower
+   14px, text included, under that bar at every size). If the
+   one-line form cannot fit at a readable size it splits into
+   two lines at the dash — same words, nothing dropped. */
 function drawVirusBanner(r){
   if(!state||!state.virus||!state.virus.stage)return;
   var v=state.virus,warn=v.stage===1;
-  var txt=warn?('⚠ VIRUS INCOMING — '+Math.ceil(v.left)+'s — PURGE READY ('+VIRUS_PURGE_COST+' DATA)'):
-    ('VIRUS IN YOUR SYSTEMS — HALF POWER — PURGE ('+VIRUS_PURGE_COST+' DATA)'+(v.left>0?' · BURNS OUT '+Math.ceil(v.left)+'s':''));
-  ctx.font='bold 12px monospace';
-  var w=Math.min(r.width-16,ctx.measureText(txt).width+22);
-  var bx=(r.width-w)/2,by=r.height-B7_BAR_H-(state.zoom?54:30);
+  var lines=warn?['⚠ VIRUS INCOMING — '+Math.ceil(v.left)+'s — PURGE READY ('+VIRUS_PURGE_COST+' DATA)']:
+    ['VIRUS IN YOUR SYSTEMS — HALF POWER — PURGE ('+VIRUS_PURGE_COST+' DATA)'+(v.left>0?' · BURNS OUT '+Math.ceil(v.left)+'s':'')];
+  var vw=visW(r),maxW=vw-16;
+  var fit=fitFont(lines,maxW,12,10),fs=fit.fs,tw=fit.tw;
+  if(tw>maxW){ /* two-line form: same words, split at the dash */
+    lines=warn?['⚠ VIRUS INCOMING — '+Math.ceil(v.left)+'s','PURGE READY ('+VIRUS_PURGE_COST+' DATA)']:
+      ['VIRUS IN YOUR SYSTEMS — HALF POWER','PURGE ('+VIRUS_PURGE_COST+' DATA)'+(v.left>0?' · BURNS OUT '+Math.ceil(v.left)+'s':'')];
+    fit=fitFont(lines,maxW,12,9);fs=fit.fs;tw=fit.tw;}
+  var lh=fs+5,bw=Math.min(maxW,tw+22),bh=lines.length*lh+9;
+  var bx=(vw-bw)/2;
+  var bottom=r.height-B7_BAR_H-(state.zoom?46+6:8);
+  var by=bottom-bh;
   ctx.fillStyle=warn?'rgba(24,16,2,.92)':'rgba(26,2,4,.92)';
   ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(bx,by,w,22,6);else ctx.rect(bx,by,w,22);ctx.fill();
+  if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,6);else ctx.rect(bx,by,bw,bh);ctx.fill();
   ctx.strokeStyle=warn?'#ffb340':'#ff5f6d';ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle=warn?'#ffb340':'#ff5f6d';ctx.textAlign='center';
-  ctx.fillText(txt,r.width/2,by+15);ctx.textAlign='left';}
+  lines.forEach(function(L,li){ctx.fillText(L,vw/2,by+lh-3+li*lh);});
+  ctx.textAlign='left';}
 function frame(ts){
   if(!rootEl)return;
   /* v389 P1-3: rAF stops in a hidden tab. If the gap since the last
