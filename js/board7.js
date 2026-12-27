@@ -169,25 +169,37 @@ var OFFLINE_CAP_S=8*3600, WIN_FREED=10000; /* v409 D.L.: the Board 7
    same amount. Simple meters, plain effects:
    - PG energy up: more DATA, goals/automation faster, more workers
    - Xtrix weaker: danger (Trace) rises slower, Agent closes slower */
-function pgEnergy(s){var base=Math.min(100,Math.round(100*
-  Math.sqrt(Math.max(0,s.totalFreed||0)/WIN_FREED)));
+function pgEnergy(s){var base=Math.min(100,Math.round(1000*
+  Math.sqrt(Math.max(0,s.totalFreed||0)/WIN_FREED))/10);
   /* v417 (Cliff c5eccb6, D.L. pick (a)): LOST people feed the
      System. Each person lost takes LOST_SYS_PER % off PG energy
      (so SYS = 100 − PG climbs by the same), capped at
      LOST_SYS_CAP %. Freeing more people outgrows it — the sqrt
      curve keeps rising while the penalty is capped. */
-  return Math.max(0,base-lostPenalty(s));}
+  /* v420 (D.L. report: "PG power has not moved"): PG carries ONE
+     DECIMAL now. Root cause was the old integer Math.round: the
+     sqrt curve gives 51 freed = 7.141%, 52 = 7.211%, 53 = 7.280%
+     — every one displayed "7%", so frees were invisible while
+     each LOST took a visible full −1%. Same curve, same anchors
+     (555 → 23.6 ≈ 24%, 2,500 → 50.0%, 5,000 → 70.7 ≈ 71%,
+     10,000 → 100%): only the rounding changed, so 51/52/53 now
+     read 7.1 / 7.2 / 7.3 and every free moves the number. */
+  return Math.max(0,Math.round((base-lostPenalty(s))*10)/10);}
 var LOST_SYS_PER=1,LOST_SYS_CAP=30;
 function lostPenalty(s){return Math.min(LOST_SYS_CAP,
   Math.max(0,Math.round((s&&s.totalLost)||0))*LOST_SYS_PER);}
 function systemStrength(s){return 100-pgEnergy(s);}
+/* v420: the one-decimal display form of a PG / SYS value —
+   every place the player reads PG or SYS uses this, so the
+   number they see is the number that moved. */
+function fmtPg(x){return (Math.round((+x||0)*10)/10).toFixed(1);}
 function energyFx(s){var pg=pgEnergy(s),f=pg/100;
   return{pg:pg,system:100-pg,dataBonus:Math.round(f*100),
     goalBonus:Math.round(f*50),traceSlow:Math.round(f*60),
     workerBonus:Math.floor(pg/25)};}
 function energyNote(s,beforePg){var pg=pgEnergy(s);
   if(Math.floor(pg/10)>Math.floor(beforePg/10))
-    log(s,'PG ENERGY '+pg+'% — Xtrix System down to '+(100-pg)+'%.');}
+    log(s,'PG ENERGY '+fmtPg(pg)+'% — Xtrix System down to '+fmtPg(100-pg)+'%.');}
 /* v417 REWARD PASS: milestones every 10 freed, one visible
    counter everywhere the goal is stated. */
 var MILESTONE_EVERY=10;
@@ -266,12 +278,17 @@ function noteFreed(s,i,how){ensureNpc(s);
   var name=pickLine(s,'name',FREED_NAMES);
   var reaction=pickLine(s,'reaction',FREED_REACTIONS);
   var total=s.totalFreed||0,mile=total>0&&total%MILESTONE_EVERY===0;
+  /* v420: PG before/after THIS free (totalFreed is already
+     counted when noteFreed runs) — the beat shows the climb. */
+  var pgNow=pgEnergy(s),pgPrev=pgNow;
+  if(total>0){s.totalFreed=total-1;pgPrev=pgEnergy(s);s.totalFreed=total;}
   var luna=lunaLine(s,mile?'milestone':'free',{name:name,
     total:fmtExact(total),toGo:milestoneToGo(s),next:fmtExact(nextMilestone(s)),
     screen:MONITORS[i].name});
   s.lastFreed={monitor:i,name:name,reaction:reaction,luna:luna,
     total:total,toGo:milestoneToGo(s),next:nextMilestone(s),
-    milestone:mile,how:how||'phone'};
+    milestone:mile,how:how||'phone',pg:pgNow,
+    pgDelta:Math.round((pgNow-pgPrev)*10)/10};
   if(!s._offline)s.beat={monitor:i,left:BEAT_S};
   return s.lastFreed;}
 /* v417 (Cliff c5eccb6): a person becomes LOST — the next person
@@ -288,6 +305,9 @@ function personLost(s,i,why,ev){ensureNpc(s);
     'the phone rang out unanswered — that person is LOST.'));
   log(s,'LUNA: '+lunaLine(s,'lost',{screen:MONITORS[i].name,
     lost:s.totalLost,pen:lostPenalty(s)}));
+  /* v420: the lost lands on PG where the player can see it —
+     the mirror of the beat's PG ▲ line on a free. */
+  log(s,'PG '+fmtPg(pgEnergy(s))+'% ▼ — the System took that one.');
   if(ev)ev.push({type:'lost',monitor:i,why:why});}
 /* v417: the freed screen's GOAL bar reads 100% while the beat
    holds (the person IS out — the bar does not snap back to the
@@ -1748,7 +1768,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   SCREEN_TASKS:SCREEN_TASKS,PRIORITIES:PRIORITIES,ensureAuto:ensureAuto,
   automationTick:automationTick,assignWorker:assignWorker,cyclePriority:cyclePriority,
   workerPool:workerPool,workersUsed:workersUsed,queueCap:queueCap,genTask:genTask,
-  pgEnergy:pgEnergy,systemStrength:systemStrength,energyFx:energyFx,
+  pgEnergy:pgEnergy,systemStrength:systemStrength,energyFx:energyFx,fmtPg:fmtPg,
   lostPenalty:lostPenalty,LOST_SYS_PER:LOST_SYS_PER,LOST_SYS_CAP:LOST_SYS_CAP,
   personLost:personLost,noteFreed:noteFreed,goalFrac:goalFrac,BEAT_S:BEAT_S,
   nextMilestone:nextMilestone,milestoneToGo:milestoneToGo,MILESTONE_EVERY:MILESTONE_EVERY,
@@ -1779,6 +1799,10 @@ if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
    the Luna window itself is a feed, never a panel toggle); the
    board itself carries only numeric chips. TEST / NOT APPROVED gate kept. */
 var state=null,rootEl=null,canvas=null,ctx=null,raf=0,lastT=0,pops=[],report=null,saveT=0;
+/* v420: PG chip flash — the last PG value drawn, and a brief
+   ▲/▼ flash (existing chip styling, brighter colour) the moment
+   the value changes, so a free or a lost is seen landing. */
+var pgChipLast=null,pgChipFlashT=0,pgChipDir=0;
 var resetArm=false,resetArmUntil=0; /* v387 P0-3 reset two-tap arm */
 var reducedMotion=false,soundOn=true; /* v389 P1-8 accessibility */
 try{reducedMotion=!!(g.matchMedia&&g.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -2783,6 +2807,7 @@ function renderPanel(){
     bb2.appendChild(el('div',null,'\u201C'+lf2.reaction+'\u201D'));
     bb2.appendChild(el('div',null,'LUNA: '+lf2.luna));
     bb2.appendChild(el('div',null,'FREED '+fmtExact(lf2.total)+' of '+fmtExact(WIN_FREED)+' · '+lf2.toGo+' to the next milestone ('+fmtExact(lf2.next)+').'));
+    if(isFinite(lf2.pg))bb2.appendChild(el('div',null,'PG ENERGY '+fmtPg(lf2.pg)+'% ▲'+(lf2.pgDelta>0?' (+'+fmtPg(lf2.pgDelta)+')':'')));
     p.appendChild(bb2);}
   if(!state.guideDone){
     ensureSwitch(state);var gsum=switchSummary(state,state.focus);
@@ -2821,13 +2846,13 @@ function renderPanel(){
     ' = permanent bonus: you earn x'+mult(state).toFixed(2)+' DATA. Screens open '+state.monitors+'/6'+
     (state.win555?' · '+fmtExact(WIN_FREED)+' TEST WIN ONLY':'')));
   var fx=energyFx(state);
-  var ge=sec(p,'goals','GOALS + ENERGY','PG '+fx.pg+'% · SYS '+fx.system+'% · freed '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED)+' · lost '+fmtExact(state.totalLost||0)+' · next milestone '+fmtExact(nextMilestone(state))+' ('+milestoneToGo(state)+' to go)');
+  var ge=sec(p,'goals','GOALS + ENERGY','PG '+fmtPg(fx.pg)+'% · SYS '+fmtPg(fx.system)+'% · freed '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED)+' · lost '+fmtExact(state.totalLost||0)+' · next milestone '+fmtExact(nextMilestone(state))+' ('+milestoneToGo(state)+' to go)');
   ge.appendChild(el('div','b7-cap','PG = our power · SYS = enemy System'));
   ge.appendChild(el('div','b7-cap','ENERGY — FREED PEOPLE POWER PG'));
-  ge.appendChild(el('div','b7-log','PG ENERGY '+fx.pg+'% (our power, grows as people are FREED)'));
+  ge.appendChild(el('div','b7-log','PG ENERGY '+fmtPg(fx.pg)+'% (our power, grows as people are FREED)'));
   var m1=el('div','b7-meter');var f1=el('div');f1.style.width=fx.pg+'%';
   f1.style.background='#46ff7a';m1.appendChild(f1);ge.appendChild(m1);
-  ge.appendChild(el('div','b7-log','XTRIX SYSTEM '+fx.system+'% (enemy power, weaker as PG grows)'));
+  ge.appendChild(el('div','b7-log','XTRIX SYSTEM '+fmtPg(fx.system)+'% (enemy power, weaker as PG grows)'));
   var m2=el('div','b7-meter');var f2=el('div');f2.style.width=fx.system+'%';
   f2.style.background='#ff5f6d';m2.appendChild(f2);ge.appendChild(m2);
   ge.appendChild(el('div','b7-log','Right now: +'+fx.dataBonus+'% DATA · goals +'+
@@ -4675,6 +4700,10 @@ function drawBeatBanner(r){
     {t:'\u201C'+lf.reaction+'\u201D',role:1},
     {t:'LUNA: '+lf.luna,role:2},
     {t:'FREED '+fmtExact(lf.total)+' · '+lf.toGo+' TO '+fmtExact(lf.next),role:1}];
+  /* v420: the beat names what the free did to PG — one decimal,
+     so it moved even at low counts. Old saves' lastFreed has no
+     pg field; those beats simply skip the line. */
+  if(isFinite(lf.pg))lines.push({t:'PG '+fmtPg(lf.pg)+'% ▲',role:2});
   var vw=visW(r),maxW=vw-16;
   var texts=lines.map(function(L){return L.t;});
   var fit=fitFont(texts,maxW,13,9),fs=fit.fs,tw=fit.tw;
@@ -4869,8 +4898,15 @@ function frame(ts){
       layout.x+layout.w/2,layout.y+layout.h-26,'#37e0ff',true);
     var cw=chip('DATA '+fmt(state.data)+' (+'+fmt(dps(state))+'/s) · FREED '+fmtExact(state.totalFreed)+' / '+fmtExact(WIN_FREED)+' · LOST '+fmtExact(state.totalLost||0),
       8,7,'rgba(70,255,122,.6)');
-    if(r.width>=620)chip('PG our power '+pgEnergy(state)+'% · SYS enemy '+systemStrength(state)+'%',
-      14+cw,7,'rgba(55,224,255,.65)');
+    /* v420: one-decimal PG/SYS + the ▲/▼ flash on change */
+    var pgNowV420=pgEnergy(state);
+    if(pgChipLast!==null&&pgNowV420!==pgChipLast){
+      pgChipDir=pgNowV420>pgChipLast?1:-1;pgChipFlashT=1.4;}
+    pgChipLast=pgNowV420;
+    if(pgChipFlashT>0)pgChipFlashT=Math.max(0,pgChipFlashT-dt);
+    if(r.width>=620)chip('PG our power '+fmtPg(pgNowV420)+'% · SYS enemy '+fmtPg(systemStrength(state))+'%'+
+      (pgChipFlashT>0?(pgChipDir>0?' ▲':' ▼'):''),
+      14+cw,7,pgChipFlashT>0?(pgChipDir>0?'#46ff7a':'#ff5f6d'):'rgba(55,224,255,.65)');
     chip('TEST',layout.x+layout.w-2,7,'#ffb340',true);
   }
   pops=pops.filter(function(p){p.t+=dt;return p.t<1.6;}).slice(-6);
