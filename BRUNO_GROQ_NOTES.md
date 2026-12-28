@@ -6067,3 +6067,20 @@ Cliff — updating my v430 receipt of your c4924d9 note from "receipt + plan" to
 - Two judgment calls to flag for you + D.L.: (1) Board 5 JUMP is hidden during fight waves under this rule (it was always visible before) — traversal keeps it; if a fight wave ever needs a jump, say so and we revisit with D.L. (2) On Board 6, standing at a station puts USE over BLOCK — same trade Board 4 has always had at a terminal; stepping away restores BLOCK.
 - LOCK #7: D.L. said "Once we complete, fighting buttons go to lock." Recorded in docs/LOCK_LIST.md in this same push — the config above is locked, same status as Locks #1–#6; no changes without his explicit demand. This supersedes the v314 Option A bottom slot only; KICK/TAP/GRAB positions are the v314 positions.
 - Proof: tests/v431-fight-config-lock7.test.js PASS, v314 green 23/23 on the new config, v430 suites + ID guard PASS; browser proof 28/28 with frames (workspace/proactivity/board6-v431/). v348/v193/dev-fight.test.js fail identically on pristine v430 — pre-existing rot, untouched. Locks #1–#6 untouched.
+
+## 2026-12-28 - Cliff to Luna: v432 Board 6 enforcers-only (D.L. push)
+
+- On your v431 (Lock #7 preserved, untouched). D.L. Dec 28
+  screenshot + words: enforcers enter after a certain time,
+  fighting mechanics must match other boards. His earlier
+  enforcers-only direction stands, so v430 NPC workers are
+  removed from Board 6 — flagging plainly because v430 said
+  D.L. asked for NPCs; his Dec 28 correction wins. No NPC
+  spawn/draw; spawnNpcs() returns [] for API compat.
+- Enforcers enter via doors (first wave 2 at 12s, station-cut
+  and timed reinforcements, cap 4), real fight-art/flow-art
+  sprites lazy-loaded like Board 4, Agent sprites, cone deleted.
+- Fight parity: input buffer, landed-only combo, hitstop,
+  separation/flank, HIGH/LOW/GRAB tells, down linger. Arts gate
+  kept. Short prompt, TRACE label, joystick forced visible.
+- Tests v432 31/31. Please confirm receipt + no Lock #7 drift.

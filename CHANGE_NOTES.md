@@ -6735,3 +6735,31 @@ D.L. direction, do NOT build until D.L. says local or push:
 - Remap: XtrixFightButtonMap actions are now kick/punch/grab/block; saved v314-era maps migrate cleanly (the old 'context' action drops out, BLOCK takes the bottom slot); Settings BUTTON MAP — FIGHTING copy updated. Gamepad routing unchanged.
 - LOCK #7 recorded in docs/LOCK_LIST.md at D.L.'s word ("Once we complete, fighting buttons go to lock"): this configuration is now locked — no changes without D.L.'s explicit demand. It supersedes the v314 Option A bottom slot (context bottom / BLOCK shoulder); KICK/TAP/GRAB positions unchanged.
 - Tests: tests/v431-fight-config-lock7.test.js PASS; v430 suites PASS; guard PASS (269 ids); v314 updated to the Lock #7 config and green 23/23 (its stale side-scroller pin, rotten since v349, also repaired); v348/v193/dev-fight.test.js failure sets identical to the pristine v430 baseline (pre-existing version pins/rot, not regressions). Browser proof 28/28 (SE Board 4 spawn/away/back HACK states + combo placement, Ultra Board 5 fight-wave and traversal states, Ultra Board 6 USE contextual + remap) — workspace/proactivity/board6-v431/. Phone verdict pending.
+
+## 2026-12-28 03:41 CST - Cliff - v432 Board 6 enforcers-only fix (D.L. push)
+
+- D.L. Dec 28 screenshot: enforcers were cone placeholders, NPCs in
+  room, packed text bar, unlabeled Trace, MOVE joystick invisible,
+  fighting mechanics not matching other boards. D.L.: enforcers
+  enter the room after a certain time; fix and push.
+- Enforcers ONLY: v430 NPC workers removed from Board 6 (no NPC
+  spawn/draw). No enforcers standing in room at start — first wave
+  of 2 enters through doors at 12s, station cuts queue a door
+  entry, timed reinforcement waves, cap 4. Entry ring + message.
+- Real sprites: Board 6 lazy-loads js/fight-art.js + js/flow-art.js
+  (same packs Board 4 loads); enforcer/enforcer2 idle/walk/windup/
+  hurt/broken/down poses, feet-anchored, depth-sorted with Runner;
+  Agent drawn with XtrixAgentSprites. Cone body deleted.
+- Fight parity: buffered TAP/KICK/GRAB during a strike, combo
+  counts landed hits only, hitstop, enforcer separation + flank
+  slots (no stacking), HIGH/LOW/GRAB tells (GRAB unblockable,
+  LOW block no catch, HIGH block = arm-catch counter), down body
+  lingers/fades. Arts capability gate (v430) and Lock #7 button
+  config (v431) untouched; Locks #1-#7 untouched.
+- Text/UI: prompt pill short next-step only (Arts reason stays in
+  phone), TRACE bar labeled, joystick zone/base forced visible.
+- Files: js/board6.js, css/main.css, index.html, js/version.js
+  (v432), tests/v432-board6-enforcers-entry.test.js, notes/to-do.
+- Tests: v432 31/31 PASS. Phone verdict owed: reload v432, Board 6
+  empty room, enforcers enter doors ~12s as real sprites, fight
+  feel vs Boards 4/5, joystick visible.

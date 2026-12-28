@@ -72,7 +72,9 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
   corrected ship switchboard graphic matches ship/Chair;
   plus v380-v387 Board 7 onboarding/labels/P0 checks and v379
   simple/freed-energy/switchboard (work done, removed)
-- [ ] v429 Board 6 enforcers/Trace/Agent/RANK phone verdict
+- [ ] v432 Board 6 phone verdict: empty room at start, enforcers
+  enter doors ~12s as real sprites (no NPCs/cones), fight feel
+  vs Boards 4/5, joystick visible, TRACE labeled
 - [ ] v365 Board 6 animation + exact prop sprites: walk cycle
   animates both Runners constant size, TAP/KICK/GRAB strike
   frames, BLOCK crouch, computer code bars inside monitor

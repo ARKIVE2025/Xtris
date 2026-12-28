@@ -1,5 +1,6 @@
-/* BOARD 6 — CUT THE GRID (v430 NPC workers + capability-gated
-   fighting; v429 enforcers/Trace/Agent + fighting controls; v367 code-only hack animations at the props, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v432 enforcers-only timed entry +
+   real fight sprites + other-board fight mechanics; v430
+   capability-gated fighting; v429 Trace/Agent + controls; v367 code-only hack animations at the props, D.L. Dec 25 2026).
    Built from D.L.'s generated image: the room art IS his image
    (board6-art.js, baked Runners removed), filling the whole
    screen identical to the picture — same desks, locker, servers,
@@ -18,9 +19,12 @@
    PG rerouted clear and stays lit. Five stations in sequence,
    grid 100 -> 0, room lights dim as it drops. Doors locked
    until next rooms are built. No top-right map.
-   v430: NPC WORKERS (existing XtrixNpc cast only — Lock #5)
-   work the room, yield to the Runner and scatter when a fight
-   breaks out; they are never fight targets. Fighting follows
+   v432 (D.L. Dec 28 screenshot): ENFORCERS ONLY — no NPC
+   workers in the room (v430 cast removed), no cone
+   placeholders. Enforcers ENTER through the doors after a
+   set time, drawn with the real Boards 4/5 fight sprites
+   (js/fight-art.js + js/flow-art.js, lazy-loaded like
+   Board 4); the Agent uses XtrixAgentSprites. Fighting follows
    D.L.'s capability rule: XTRIX ARTS moves (structure /
    BROKEN / takedown / parry-catch) work only when Arts is
    LEARNED and SELECTED in the Chair; everyone else gets the
@@ -272,8 +276,7 @@
       return 'wrong-order';}
     S.checked[id]=true;S.step=st.step;S.power=st.power;
     S.trace=clamp((S.trace||0)+8,0,100);
-    var alive=S.foes.filter(function(f){return f.kind==='enforcer'&&!f.down;}).length;
-    if(alive<4&&S.power>0)S.foes.push(spawnEnforcer(10.75,2.9));
+    if(S.power>0)queueEnforcers(S,1,2.5); /* enter via door, timed */
     S.message=st.line;
     if(S.power<=0){S.complete=true;S.won=true;
       S.message=st.line+' Doors stay locked until the next rooms are built.';}
@@ -321,7 +324,42 @@
   function newFighter(x,y,hp){return {x:x,y:y,hp:hp,maxHp:hp,
     structure:0,state:'idle',t:0,face:1,faceY:0,down:false,
     windup:0,cool:0,flash:0};}
-  function spawnEnforcer(x,y){var f=newFighter(x,y,60);f.kind='enforcer';return f;}
+  var ENFORCER_FIRST_AT=12,ENFORCER_WAVE_EVERY=45;
+  var ENTRY_DOORS=[{x:10.75,y:2.55,tx:10.2,ty:3.6},
+    {x:14.7,y:4.8,tx:13.4,ty:5.2},{x:12.5,y:7.7,tx:11.6,ty:6.9}];
+  var enforcerSeq=0;
+  function spawnEnforcer(x,y){var f=newFighter(x,y,60);f.kind='enforcer';
+    f.variant=(enforcerSeq++%3===2)?'enforcer2':'enforcer';
+    f.tell=null;f.enterT=0;f.downT=0;f.slot=enforcerSeq%4;return f;}
+  /* Enforcers enter the room after a set time (D.L. Dec 28):
+     queued, then they walk in through a door — never already
+     standing in the room at start, never on the Runner. */
+  function queueEnforcers(S,n,delay){
+    S.entryQueue=(S.entryQueue||0)+n;
+    if(S.entryAt==null)S.entryAt=S.time+(delay==null?0:delay);
+    return S.entryQueue;}
+  function stepEntry(S,dt){
+    if(S.complete||S.over)return;
+    if(S.time>=ENFORCER_FIRST_AT&&!S.firstWaveDone){
+      S.firstWaveDone=true;queueEnforcers(S,2,0);
+      S.message='ENFORCERS ENTERING — doors north and east. '+
+        'Fight, or keep cutting the grid.';}
+    if(S.firstWaveDone&&S.power>0&&
+       S.time>=(S.nextWaveAt||1e9)){
+      S.nextWaveAt=S.time+ENFORCER_WAVE_EVERY;
+      var alive=S.foes.filter(function(f){
+        return f.kind==='enforcer'&&!f.down;}).length;
+      if(alive<3)queueEnforcers(S,1,0);}
+    if(!S.entryQueue||S.time<(S.entryAt||0))return;
+    var alive2=S.foes.filter(function(f){
+      return f.kind==='enforcer'&&!f.down;}).length;
+    if(alive2>=4)return;
+    S.entryQueue--;S.entryAt=S.time+1.6;
+    var d=ENTRY_DOORS[(S.entryCount=(S.entryCount||0)+1)%ENTRY_DOORS.length];
+    var f=spawnEnforcer(d.x,d.y);
+    f.state='enter';f.enterT=1.4;f.tx=d.tx;f.ty=d.ty;
+    f.face=d.tx>=d.x?1:-1;f.faceY=0;
+    S.foes.push(f);}
   function spawnAgent(S){if(S.agent)return S.agent;
     var a=newFighter(10.75,2.7,Infinity);a.kind='agent';a.state='hunt';
     S.agent=a;S.foes.push(a);
@@ -348,12 +386,7 @@
     {x:12.3,y:5.6},{x:5.6,y:6.9}];
   var NPC_SCATTER=[{x:1.7,y:5.5},{x:5.4,y:3.45},{x:8.0,y:7.9},
     {x:14.55,y:5.55},{x:11.8,y:7.6}];
-  function spawnNpcs(){
-    return NPC_KEYS.map(function(key,i){
-      var s=NPC_SPOTS[i],sc=NPC_SCATTER[i];
-      return {key:key,x:s.x,y:s.y,spot:i,home:{x:s.x,y:s.y},
-        scatter:{x:sc.x,y:sc.y},state:'work',t:5+i*1.7,
-        calm:0,react:0,delay:0.06+i*0.07,dir:i%2?1:-1,moving:false};});}
+  function spawnNpcs(){return [];} /* v432: enforcers only */
   function npcDanger(S,n){
     if(S.agent)return true;
     if(S.player.attackT>0.1&&dist(S.player,n)<2.6)return true;
@@ -365,7 +398,7 @@
     n.dir=dx>=0?1:-1;n.moving=true;
     n.x+=dx/d*sp*dt;n.y+=dy/d*sp*dt;collide(n,0.3);return false;}
   function stepNpcs(S,dt){
-    if(!S.npcs)return;
+    if(!S.npcs||!S.npcs.length)return;
     var p=S.player;
     S.npcs.forEach(function(n,i){
       var danger=npcDanger(S,n);
@@ -437,8 +470,10 @@
     var S={runner:runnerId==='runnerF'?'runnerF':'runnerM',
       player:Object.assign(newFighter(7.6,5.9,100),{combo:0,comboT:0,
         blocking:false,attackT:0,attackKind:null,catchT:0,hidden:false}),
-      foes:[spawnEnforcer(10.75,2.9),spawnEnforcer(14.2,5.2)],
-      npcs:spawnNpcs(),arts:arts,
+      foes:[],npcs:spawnNpcs(),arts:arts,
+      entryQueue:0,entryAt:null,entryCount:0,firstWaveDone:false,
+      nextWaveAt:ENFORCER_FIRST_AT+ENFORCER_WAVE_EVERY,
+      buffer:null,hitstop:0,
       trace:18,agent:null,agentTrace:75,hideT:0,caught:false,
       checked:{},power:100,step:0,complete:false,hack:null,hackFlash:0,hackFlashAt:null,hackFlashKind:null,
       message:'BOARD 6 — CUT THE GRID. PG has the route from the roof. '+
@@ -477,26 +512,33 @@
     var p=S.player,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1;
     f.x+=dx/d*(launch?0.85:0.32);f.y+=dy/d*(launch?0.85:0.32);
     collide(f,0.3);
-    if(f.hp<=0||f.structure>=100){f.down=true;f.state='down';f.hp=Math.max(0,f.hp);}
+    if(f.hp<=0||f.structure>=100){f.down=true;f.state='down';f.downT=2.2;f.hp=Math.max(0,f.hp);}
     else{f.state='hurt';f.t=0.28;f.windup=0;}
     var enf=S.foes.filter(function(e){return e.kind==='enforcer';});
     if(enf.length&&enf.every(function(e){return e.down;})&&!S.agent){
       S.message='ENFORCERS DOWN — stations and doors are yours to check.';}
   }
+  function bufferInput(S,kind,move){
+    S.buffer={kind:kind,move:move?{x:move.x,y:move.y}:null,t:0.35};
+    return 'buffered';}
   function playerTap(S,move){
-    var p=S.player;if(S.hack||S.over||p.attackT>0.12)return null;
+    var p=S.player;if(S.hack||S.over)return null;
+    if(p.attackT>0.12)return bufferInput(S,'tap',move);
     aimDir(S,move);
     if(p.catchT>0){
       var c=targetInFront(S,1.6);p.catchT=0;p.attackT=0.3;p.attackKind='counter';
       if(c)hitFoe(S,c,10,24,false);return 'counter';}
-    p.combo=(p.comboT>0)?Math.min(3,p.combo+1):1;p.comboT=1.1;
-    p.attackT=0.3;p.attackKind='tap'+p.combo;
+    var step=(p.comboT>0)?Math.min(3,p.combo+1):1;
+    p.attackT=0.3;p.attackKind='tap'+step;
     var f=targetInFront(S,1.55);
-    if(f)hitFoe(S,f,p.combo===3?12:8,p.combo===3?22:14,p.combo===3);
+    if(f){p.combo=step;p.comboT=1.1;S.hitstop=step===3?0.07:0.04;
+      hitFoe(S,f,step===3?12:8,step===3?22:14,step===3);}
+    else p.combo=0; /* combo counts landed hits only */
     if(p.combo>=3)p.combo=0;
     return p.attackKind;}
   function playerKick(S,move){
-    var p=S.player;if(S.hack||S.over||p.attackT>0.12)return null;
+    var p=S.player;if(S.hack||S.over)return null;
+    if(p.attackT>0.12)return bufferInput(S,'kick',move);
     aimDir(S,move);
     if(p.catchT>0){var c=targetInFront(S,1.7);p.catchT=0;
       p.attackT=0.38;p.attackKind='counterKick';
@@ -504,11 +546,13 @@
     var finisher=p.combo>=2;
     p.attackT=0.4;p.attackKind=finisher?'finisher':'kick';
     var f=targetInFront(S,1.75);
-    if(f)hitFoe(S,f,finisher?18:11,finisher?34:18,finisher);
+    if(f){S.hitstop=finisher?0.09:0.05;
+      hitFoe(S,f,finisher?18:11,finisher?34:18,finisher);}
     p.combo=0;p.comboT=0;
     return p.attackKind;}
   function playerGrab(S,move){
-    var p=S.player;if(S.hack||S.over||p.attackT>0.12)return null;
+    var p=S.player;if(S.hack||S.over)return null;
+    if(p.attackT>0.12)return bufferInput(S,'grab',move);
     aimDir(S,move);
     var f=targetInFront(S,1.5);
     p.attackT=0.42;
@@ -524,8 +568,31 @@
     return 'grab';}
   function stepFoes(S,dt){
     var p=S.player;
+    stepEntry(S,dt);
+    /* separation: enforcers never stack/climb each other or
+       stand inside the Runner (other-board fight parity) */
     S.foes.forEach(function(f){
-      if(f.down)return;
+      if(f.down||f.kind!=='enforcer')return;
+      S.foes.forEach(function(o){
+        if(o===f||o.down||o.kind!=='enforcer')return;
+        var dx=f.x-o.x,dy=f.y-o.y,d=Math.hypot(dx,dy);
+        if(d<0.62){var push=(0.62-d)*0.5;
+          if(d<=0.01){dx=(f.slot%2)?1:-1;dy=0.4;d=Math.hypot(dx,dy);push=0.31;}
+          f.x+=dx/d*push;f.y+=dy/d*push;collide(f,0.3);}});
+      var pd=dist(p,f);
+      if(pd>0.01&&pd<0.55&&f.state!=='enter'){
+        f.x+=(f.x-p.x)/pd*(0.55-pd);f.y+=(f.y-p.y)/pd*(0.55-pd);
+        collide(f,0.3);}});
+    S.foes.forEach(function(f){
+      if(f.down){f.downT=Math.max(0,(f.downT||0)-dt);return;}
+      if(f.state==='enter'){
+        f.flash=Math.max(0,f.flash-dt);
+        var edx=f.tx-f.x,edy=f.ty-f.y,ed=Math.hypot(edx,edy);
+        if(ed>0.05){f.face=edx/ed;f.faceY=edy/ed;
+          f.x+=f.face*1.7*dt;f.y+=f.faceY*1.7*dt;collide(f,0.3);}
+        f.enterT-=dt;
+        if(f.enterT<=0||ed<=0.05){f.state='idle';f.cool=0.5;}
+        return;}
       if(f.kind==='agent'){
         f.flash=Math.max(0,f.flash-dt);
         var ad=dist(p,f),adx=p.x-f.x,ady=p.y-f.y;
@@ -538,7 +605,7 @@
           return;}
         var asp=3.85;f.x+=f.face*asp*dt;f.y+=f.faceY*asp*dt;
         collide(f,0.3);return;}
-      f.flash=Math.max(0,f.flash-dt);f.cool-=dt;
+      f.flash=Math.max(0,f.flash-dt);f.cool-=dt;if(f.windup<=0)f.tell=f.tell;
       if(f.state==='hurt'){f.t-=dt;if(f.t<=0)f.state='idle';return;}
       var d=dist(p,f),dx=p.x-f.x,dy=p.y-f.y;
       if(d>0.01){f.face=dx/d;f.faceY=dy/d;}
@@ -547,7 +614,16 @@
         if(f.windup<=0){
           f.cool=1.15;
           if(d<1.45){
-            if(p.blocking&&!(S.arts&&S.arts.on)){
+            if(f.tell==='GRAB'){
+              /* GRAB tell is unblockable (other boards): move */
+              p.hp-=9;p.flash=0.25;p.combo=0;
+              S.message='GRABBED — GRAB tell cannot be blocked. Move off it.';
+              if(p.hp<=0){p.hp=0;S.over=true;
+                S.message='DOWN — tap RESTART to run the room again.';}}
+            else if(p.blocking&&f.tell==='LOW'){
+              p.flash=0.1;f.cool=Math.max(f.cool,0.6);
+              S.message='LOW BLOCKED — no catch on a low strike.';}
+            else if(p.blocking&&!(S.arts&&S.arts.on)){
               /* v430 plain BLOCK (no Arts selected): the hit is
                  stopped, no damage — but parry/catch is an Arts
                  move, so no counter window opens. */
@@ -558,7 +634,7 @@
               p.face=f.face*-1;p.faceY=f.faceY*-1;p.catchT=0.85;
               f.state='caught';f.t=0.85;
               S.message='CAUGHT — TAP, KICK or GRAB to counter!';}
-            else{p.hp-=11;p.flash=0.25;p.combo=0;
+            else{p.hp-=f.tell==='LOW'?8:11;p.flash=0.25;p.combo=0;
               S.message='HIT — hold BLOCK, then counter.';
               if(p.hp<=0){p.hp=0;S.over=true;
                 S.message='DOWN — tap RESTART to run the room again.';}}
@@ -566,17 +642,28 @@
         }
         return;}
       if(f.state==='caught'){f.t-=dt;if(f.t<=0)f.state='idle';return;}
-      if(d>1.15){var sp=d>3.4?1.55:1.15;
-        f.x+=f.face*sp*dt;f.y+=f.faceY*sp*dt;collide(f,0.3);
-        f.state='walk';}
-      else if(f.cool<=0&&!S.over){f.windup=0.55;f.state='windup';}
+      if(d>1.15){
+        /* flank slot: approach offset around the Runner so two
+           enforcers do not queue on one line */
+        var ang=Math.atan2(p.y-f.y,p.x-f.x)+
+          ((f.slot%2)?0.55:-0.55)*(d>2.2?1:0.3);
+        var sp=d>3.4?1.55:1.15;
+        f.x+=Math.cos(ang)*sp*dt;f.y+=Math.sin(ang)*sp*dt;
+        collide(f,0.3);f.state='walk';}
+      else if(f.cool<=0&&!S.over){
+        f.windup=0.55;f.state='windup';
+        f.tell=(f.slot%4===3)?'GRAB':(f.slot%4===1)?'LOW':'HIGH';
+        f.slot++;}
       else f.state='idle';
     });}
   function comboPrompt(S){
     var p=S.player;
     if(S.over)return S.caught?'CAUGHT — RESTART':'DOWN — RESTART';
-    if(S.arts&&!S.arts.on)return 'BASE MOVES — TAP TAP TAP · KICK · '+
-      'GRAB (XTRIX ARTS OFF — CHAIR)';
+    if(!S.firstWaveDone&&!S.foes.length)
+      return 'CUT THE GRID — ENFORCERS IN '+
+        Math.max(0,Math.ceil(ENFORCER_FIRST_AT-S.time))+'s';
+    if(S.arts&&!S.arts.on&&p.combo===0&&!S.agent)
+      return 'TAP TAP TAP · TAP TAP KICK';
     if(S.agent)return S.player.hidden?'HIDDEN — STAY STILL':'AGENT — RUN · HIDE CABINET/CRATE';
     if(p.catchT>0)return 'COUNTER: TAP · KICK · GRAB';
     var broken=S.foes.some(function(f){return !f.down&&f.structure>=70;});
@@ -600,7 +687,8 @@
     SPRITE_ASPECT:SPRITE_ASPECT,
     newState:newState,playerTap:playerTap,playerKick:playerKick,
     playerGrab:playerGrab,stepFoes:stepFoes,comboPrompt:comboPrompt,stepTrace:stepTrace,spawnAgent:spawnAgent,agentLeaves:agentLeaves,inHideSpot:inHideSpot,HIDE_SPOTS:HIDE_SPOTS,
-    targetInFront:targetInFront,unlocked:unlocked,
+    targetInFront:targetInFront,hitFoe:hitFoe,unlocked:unlocked,queueEnforcers:queueEnforcers,
+    stepEntry:stepEntry,ENFORCER_FIRST_AT:ENFORCER_FIRST_AT,ENTRY_DOORS:ENTRY_DOORS,
     spawnNpcs:spawnNpcs,stepNpcs:stepNpcs,NPC_KEYS:NPC_KEYS,
     NPC_SPOTS:NPC_SPOTS,NPC_SCATTER:NPC_SCATTER,
     artsState:artsState,artsReason:artsReason,npcDanger:npcDanger};
@@ -649,7 +737,16 @@
     wrap.appendChild(hud);
     var promptPill=el('div','b6-prompt','');wrap.appendChild(promptPill);
     var traceBar=el('div','b6-trace');var traceFill=el('i');
-    traceBar.appendChild(traceFill);wrap.appendChild(traceBar);
+    var traceLabel=el('span','b6-trace-label','TRACE');
+    traceBar.appendChild(traceFill);traceBar.appendChild(traceLabel);
+    wrap.appendChild(traceBar);
+    /* real Boards 4/5 fight sprites, lazy like Board 4 */
+    ['js/fight-art.js?v=316','js/flow-art.js?v=295'].forEach(function(src){
+      if((src.indexOf('fight-art')>=0&&root.XtrixFightArt)||
+         (src.indexOf('flow-art')>=0&&root.XtrixFlowArt))return;
+      var sc=doc.createElement('script');sc.src=src;
+      sc.onload=function(){preloadFoeArt();};
+      doc.head.appendChild(sc);});
     var rankChip=el('div','b6-rank','');wrap.appendChild(rankChip);
     var completeBox=el('div','b6-complete hidden');
     completeBox.style.display='none';
@@ -798,7 +895,15 @@
     pauseExit.addEventListener('click',close);
     function step(dt){
       if(paused)return;
+      if(S.hitstop>0){S.hitstop-=dt;dt*=0.25;}
       S.time+=dt;var p=S.player;
+      if(S.buffer){S.buffer.t-=dt;
+        if(S.buffer.t<=0)S.buffer=null;
+        else if(p.attackT<=0.12&&!S.hack&&!S.over){
+          var b=S.buffer;S.buffer=null;
+          if(b.kind==='tap')playerTap(S,b.move);
+          else if(b.kind==='kick')playerKick(S,b.move);
+          else playerGrab(S,b.move);}}
       S.hackFlash=Math.max(0,(S.hackFlash||0)-dt);
       if(!S.hack)p.useT=Math.max(0,(p.useT||0)-dt);
       p.attackT=Math.max(0,p.attackT-dt);
@@ -942,30 +1047,9 @@
         c.beginPath();c.arc(dq.x,dq.y-2,5,Math.PI,0);c.stroke();
         c.fillStyle='#ffb340';c.beginPath();c.arc(dq.x,dq.y+3,2,0,Math.PI*2);c.fill();
         c.restore();});
-      /* v430 NPC workers: behind-crew first, front-crew after
-         the player — simple two-group depth against the Runner */
-      S.npcs.forEach(function(n){if(n.y<=S.player.y)drawNpc(c,lay,P,n);});
-      S.foes.forEach(function(f){if(f.down)return;
-        var fq=P(f.x,f.y),fh=playerHeight(lay.drawH)*(f.kind==='agent'?1.02:0.96);
-        c.beginPath();c.ellipse(fq.x,fq.y,fh*0.28,fh*0.08,0,0,Math.PI*2);
-        c.fillStyle='rgba(0,0,0,.6)';c.fill();
-        c.fillStyle=f.kind==='agent'?'#0a0a0c':'#14202a';
-        c.beginPath();c.moveTo(fq.x-fh*0.15,fq.y);
-        c.lineTo(fq.x-fh*0.09,fq.y-fh*0.8);c.lineTo(fq.x+fh*0.09,fq.y-fh*0.8);
-        c.lineTo(fq.x+fh*0.16,fq.y);c.closePath();c.fill();
-        c.strokeStyle=f.flash>0?'#fff':f.kind==='agent'?'#ff5f6d':'rgba(55,224,255,.8)';
-        c.lineWidth=2;c.stroke();
-        c.beginPath();c.arc(fq.x,fq.y-fh*0.9,fh*0.12,0,Math.PI*2);
-        c.fillStyle=f.kind==='agent'?'#e8d8c8':'#c9a582';c.fill();
-        c.fillStyle='#050505';c.fillRect(fq.x-fh*0.11,fq.y-fh*0.94,fh*0.22,fh*0.05);
-        if(f.kind==='enforcer'){c.fillStyle='rgba(0,0,0,.7)';
-          c.fillRect(fq.x-22,fq.y-fh-12,44,5);
-          c.fillStyle='#37e0ff';c.fillRect(fq.x-22,fq.y-fh-12,44*Math.max(0,f.hp/f.maxHp),5);
-          c.fillStyle='#ffb340';c.fillRect(fq.x-22,fq.y-fh-6,44*Math.min(1,f.structure/100),3);}
-        else{c.beginPath();c.ellipse(fq.x,fq.y,fh*0.42,fh*0.13,0,0,Math.PI*2);
-          c.strokeStyle='rgba(255,95,109,.9)';c.lineWidth=2.5;c.stroke();}});
+      S.foes.forEach(function(f){if(f.y<=S.player.y)drawFoe(c,lay,P,f);});
       drawPlayer(c,lay,P);
-      S.npcs.forEach(function(n){if(n.y>S.player.y)drawNpc(c,lay,P,n);});
+      S.foes.forEach(function(f){if(f.y>S.player.y)drawFoe(c,lay,P,f);});
       /* depth: exact prop sprites redraw over the Runner when
          his feet are behind the prop front edge; that prop's
          computer animation re-runs on its glass (v365).
@@ -975,9 +1059,6 @@
         var px=S.player.x/ROOM.w,py=S.player.y/ROOM.h;
         PROP_SPRITES.forEach(function(o){
           var over=py<(o.front||o.y+o.h)-0.03&&px>o.x-0.02&&px<o.x+o.w+0.02;
-          if(!over)over=S.npcs.some(function(n){
-            var nx=n.x/ROOM.w,ny=n.y/ROOM.h;
-            return ny<(o.front||o.y+o.h)-0.03&&nx>o.x-0.02&&nx<o.x+o.w+0.02;});
           if(over){
             c.drawImage(art,
               o.x*art.naturalWidth,o.y*art.naturalHeight,
@@ -1119,26 +1200,80 @@
           c.fillStyle='rgba(0,8,4,0.88)';
           c.fillRect(minX,minY,w,h);}
         c.restore();});}
-    /* v430: NPC workers drawn through the game's own XtrixNpc
-       path (existing cast art, sole-anchored, own shadow) at the
-       room's Runner height; flat fallback figure until the art
-       decodes, the same pattern as every other board. */
-    function drawNpc(c,lay,P,n){
-      var q=P(n.x,n.y),Hgt=playerHeight(lay.drawH)*0.98;
-      var painted=false;
-      if(root.XtrixNpc&&XtrixNpc.draw){
-        try{painted=XtrixNpc.draw(c,n.key,n.moving?'walk':'idle',
-          q.x,q.y,n.dir,Hgt,1);}catch(e){painted=false;}}
-      if(painted)return;
-      c.beginPath();c.ellipse(q.x,q.y,Hgt*0.28,Hgt*0.08,0,0,Math.PI*2);
+    function preloadFoeArt(){
+      [root.XtrixFightArt,root.XtrixFlowArt].forEach(function(pack){
+        if(!pack)return;
+        ['enforcer','enforcer2'].forEach(function(who){
+          if(!pack[who])return;
+          Object.keys(pack[who]).forEach(function(pose){
+            var e=pack[who][pose];if(e&&e.src)img(e.src);});});});
+      if(root.XtrixAgentSprites)Object.keys(root.XtrixAgentSprites)
+        .forEach(function(k){var e=root.XtrixAgentSprites[k];
+          if(e&&e.src)img(e.src);});}
+    preloadFoeArt();
+    function foePose(f){
+      if(f.kind==='agent'){
+        var A=root.XtrixAgentSprites;
+        return A?(A.chase||A.idle):null;}
+      var who=f.variant||'enforcer';
+      var flow=root.XtrixFlowArt,fight=root.XtrixFightArt;
+      var pose=f.down?'down':f.state==='enter'||f.state==='walk'?'walk':
+        f.state==='windup'?(f.tell==='LOW'?'windupLow':'windup'):
+        f.state==='hurt'?'hurt':f.state==='caught'?'parried':
+        f.structure>=70?'broken':'idle';
+      if(flow&&flow[who]&&flow[who][pose])return flow[who][pose];
+      if(fight&&fight[who]){
+        var fp=pose==='windup'||pose==='windupLow'||pose==='parried'?
+          'punch1':pose==='broken'?'hurt':pose;
+        return fight[who][fp]||fight[who].idle;}
+      return null;}
+    function drawFoe(c,lay,P,f){
+      var fq=P(f.x,f.y),fh=playerHeight(lay.drawH)*
+        (f.kind==='agent'?1.02:0.96);
+      c.beginPath();c.ellipse(fq.x,fq.y,fh*0.28,fh*0.08,0,0,Math.PI*2);
       c.fillStyle='rgba(0,0,0,.6)';c.fill();
-      c.fillStyle='#1d2b22';
-      c.beginPath();c.moveTo(q.x-Hgt*0.15,q.y);
-      c.lineTo(q.x-Hgt*0.09,q.y-Hgt*0.8);c.lineTo(q.x+Hgt*0.09,q.y-Hgt*0.8);
-      c.lineTo(q.x+Hgt*0.16,q.y);c.closePath();c.fill();
-      c.strokeStyle='rgba(120,200,150,.7)';c.lineWidth=2;c.stroke();
-      c.beginPath();c.arc(q.x,q.y-Hgt*0.9,Hgt*0.12,0,Math.PI*2);
-      c.fillStyle='#c9a582';c.fill();}
+      var entry=foePose(f),drawn=false;
+      if(entry&&entry.src){
+        var im=img(entry.src);
+        if(im&&im.complete&&im.naturalWidth){
+          var idle=(root.XtrixFightArt&&
+            root.XtrixFightArt[f.variant||'enforcer']&&
+            root.XtrixFightArt[f.variant||'enforcer'].idle)||entry;
+          var sc=fh/(idle.ay||entry.ay||im.naturalHeight);
+          var bob=(f.state==='walk'||f.state==='enter')&&!reducedMotion?
+            Math.abs(Math.sin(S.time*9+f.slot))*2:0;
+          c.save();
+          if(f.flash>0)c.globalAlpha=0.75;
+          if(f.down)c.globalAlpha=Math.min(1,(f.downT||0)/0.6);
+          var face=f.face>=0?1:-1;
+          if(face<0){c.translate(fq.x,0);c.scale(-1,1);
+            c.translate(-fq.x,0);}
+          c.drawImage(im,fq.x-(entry.ax||60)*sc,
+            fq.y-bob-(entry.ay||228)*sc,
+            im.naturalWidth*sc,im.naturalHeight*sc);
+          c.restore();drawn=true;}}
+      if(!drawn){ /* only until the real sprite decodes */
+        c.fillStyle='rgba(10,16,22,.85)';
+        c.fillRect(fq.x-fh*0.11,fq.y-fh*0.92,fh*0.22,fh*0.92);}
+      if(f.state==='enter'){
+        c.beginPath();c.ellipse(fq.x,fq.y,fh*0.4,fh*0.12,0,0,Math.PI*2);
+        c.strokeStyle='rgba(255,179,64,.9)';c.lineWidth=2;c.stroke();}
+      if(f.kind==='enforcer'&&!f.down){
+        c.fillStyle='rgba(0,0,0,.7)';
+        c.fillRect(fq.x-22,fq.y-fh-12,44,5);
+        c.fillStyle='#37e0ff';
+        c.fillRect(fq.x-22,fq.y-fh-12,44*Math.max(0,f.hp/f.maxHp),5);
+        c.fillStyle='#ffb340';
+        c.fillRect(fq.x-22,fq.y-fh-6,44*Math.min(1,f.structure/100),3);
+        if(f.state==='windup'&&f.tell){
+          c.font='700 15px Rajdhani,system-ui,sans-serif';
+          c.textAlign='center';
+          c.fillStyle=f.tell==='GRAB'?'#ff5a46':
+            f.tell==='LOW'?'#ffd24a':'#ffb340';
+          c.fillText(f.tell+' !',fq.x,fq.y-fh-18);}}
+      else if(f.kind==='agent'){
+        c.beginPath();c.ellipse(fq.x,fq.y,fh*0.42,fh*0.13,0,0,Math.PI*2);
+        c.strokeStyle='rgba(255,95,109,.9)';c.lineWidth=2.5;c.stroke();}}
     function drawPlayer(c,lay,P){
       var p=S.player,q=P(p.x,p.y);
       var pose=runnerPose();
