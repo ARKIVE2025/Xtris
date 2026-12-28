@@ -9,16 +9,16 @@ window.XtrixCredits=(function(){
     if(document.getElementById('xtrix-credits-css'))return;
     var s=document.createElement('style');s.id='xtrix-credits-css';
     s.textContent=[
-    '#xtrixCredits{position:fixed;inset:0;z-index:10000;background:rgba(1,6,4,.94);color:#eafff0;font-family:\'Segoe UI\',system-ui,-apple-system,Roboto,Arial,sans-serif;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}',
-    '#xtrixCredits .c-panel{max-width:min(620px,94vw);width:100%;max-height:88dvh;overflow-y:auto;border:1px solid rgba(43,255,160,.85);background:linear-gradient(180deg,rgba(0,26,22,.97),rgba(0,10,8,.97));padding:22px 26px;box-sizing:border-box;box-shadow:0 0 30px rgba(0,255,170,.25)}',
-    '#xtrixCredits h2{margin:0 0 4px;color:#2bff9a;letter-spacing:.3em;font-size:clamp(20px,4.5vmin,30px);text-align:center}',
-    '#xtrixCredits h3{margin:18px 0 6px;color:#ffd166;letter-spacing:.18em;font-size:clamp(13px,2.6vmin,16px)}',
-    '#xtrixCredits p{margin:4px 0;line-height:1.45;font-size:clamp(13px,2.4vmin,15.5px)}',
-    '#xtrixCredits .c-sub{text-align:center;color:#c8ffd8;letter-spacing:.12em;font-size:clamp(11px,2.2vmin,13px)}',
-    '#xtrixCredits .c-builder{border:1px solid rgba(43,255,160,.45);background:rgba(0,18,12,.8);padding:8px 12px;margin:6px 0}',
-    '#xtrixCredits .c-builder b{color:#fff;letter-spacing:.06em}',
-    '#xtrixCredits .c-builder span{color:#c8ffd8}',
-    '#xtrixCredits .c-close{display:block;margin:20px auto 0;background:rgba(0,24,14,.92);color:#eafff0;border:1px solid rgba(43,255,160,.9);padding:10px 30px;font:inherit;font-weight:700;letter-spacing:.16em;cursor:pointer}'
+    '#xtrixCreditsPage{position:fixed;inset:0;z-index:10000;background:rgba(1,6,4,.94);color:#eafff0;font-family:\'Segoe UI\',system-ui,-apple-system,Roboto,Arial,sans-serif;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}',
+    '#xtrixCreditsPage .c-panel{max-width:min(620px,94vw);width:100%;max-height:88dvh;overflow-y:auto;border:1px solid rgba(43,255,160,.85);background:linear-gradient(180deg,rgba(0,26,22,.97),rgba(0,10,8,.97));padding:22px 26px;box-sizing:border-box;box-shadow:0 0 30px rgba(0,255,170,.25)}',
+    '#xtrixCreditsPage h2{margin:0 0 4px;color:#2bff9a;letter-spacing:.3em;font-size:clamp(20px,4.5vmin,30px);text-align:center}',
+    '#xtrixCreditsPage h3{margin:18px 0 6px;color:#ffd166;letter-spacing:.18em;font-size:clamp(13px,2.6vmin,16px)}',
+    '#xtrixCreditsPage p{margin:4px 0;line-height:1.45;font-size:clamp(13px,2.4vmin,15.5px)}',
+    '#xtrixCreditsPage .c-sub{text-align:center;color:#c8ffd8;letter-spacing:.12em;font-size:clamp(11px,2.2vmin,13px)}',
+    '#xtrixCreditsPage .c-builder{border:1px solid rgba(43,255,160,.45);background:rgba(0,18,12,.8);padding:8px 12px;margin:6px 0}',
+    '#xtrixCreditsPage .c-builder b{color:#fff;letter-spacing:.06em}',
+    '#xtrixCreditsPage .c-builder span{color:#c8ffd8}',
+    '#xtrixCreditsPage .c-close{display:block;margin:20px auto 0;background:rgba(0,24,14,.92);color:#eafff0;border:1px solid rgba(43,255,160,.9);padding:10px 30px;font:inherit;font-weight:700;letter-spacing:.16em;cursor:pointer}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -76,9 +76,14 @@ window.XtrixCredits=(function(){
     });
   }
   function open(){
+    /* v428 root-cause fix: the overlay id must NOT be 'xtrixCredits' —
+       index.html's sound-attribution FOOTER has carried that id since
+       v148. open() used to render into the footer (in-flow at the page
+       bottom, its inline styles defeating the overlay CSS), so a
+       CREDITS click changed nothing on screen. Own id: xtrixCreditsPage. */
     css();
-    var root=document.getElementById('xtrixCredits');
-    if(!root){root=el('div');root.id='xtrixCredits';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');document.body.appendChild(root);}
+    var root=document.getElementById('xtrixCreditsPage');
+    if(!root){root=el('div');root.id='xtrixCreditsPage';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');document.body.appendChild(root);}
     render(root);root.style.display='flex';return true;
   }
   function wire(){
