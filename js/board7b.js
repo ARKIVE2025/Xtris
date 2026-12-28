@@ -143,6 +143,26 @@ function sanitize(raw){var s=fresh();if(!raw||typeof raw!=='object')return s;
   s.seenHelp=!!raw.seenHelp;return s;}
 function crewLevel(s,id){return Math.min(LEVEL_CAP,Math.floor((s.xp[id]||0)/LEVEL_S));}
 function levelMult(s,id){return 1+0.1*crewLevel(s,id);}
+/* v429 RANK (D.L.): military rank earned through Board 7B.
+   Points = assigned Freed + 10 per crew level + freed/10.
+   Goal matching the whole system: rank is PG command authority —
+   it raises station capacity, delays the Board 6 Agent (Trace
+   threshold), and is the long goal tying Board 7 freeing ->
+   7B jobs -> Board 6 grid runs. See docs/XTRIX_RANK_SYSTEM.md. */
+var RANKS=[
+ {name:'Private',at:0},{name:'Corporal',at:25},{name:'Sergeant',at:60},
+ {name:'Lieutenant',at:120},{name:'Captain',at:220},{name:'Major',at:380},
+ {name:'Colonel',at:650},{name:'General',at:1100}];
+function rankPoints(s,freed){var lv=0;
+  CREWS.forEach(function(c){lv+=crewLevel(s,c.id);});
+  return Math.floor(assigned(s)+lv*10+Math.max(0,freed||0)/10);}
+function rankFor(s,freed){var pts=rankPoints(s,freed),cur=RANKS[0],next=null;
+  for(var i=0;i<RANKS.length;i++){if(pts>=RANKS[i].at)cur=RANKS[i];
+    else{next=RANKS[i];break;}}
+  return{name:cur.name,points:pts,next:next?next.name:null,
+    nextAt:next?next.at:null,level:RANKS.indexOf(cur),
+    agentTrace:Math.min(90,75+RANKS.indexOf(cur)*2),
+    capacityBonus:RANKS.indexOf(cur)*2};}
 function assigned(s){var n=0;CREWS.forEach(function(c){n+=s.crews[c.id]||0;});return n;}
 function unassigned(s,freed){return Math.max(0,(freed||0)-assigned(s));}
 function capacity(pg){return 10+Math.floor(Math.max(0,Math.min(100,pg||0)));}
@@ -295,7 +315,7 @@ var Pure={fresh:fresh,sanitize:sanitize,CREWS:CREWS,assigned:assigned,
   levelMult:levelMult,powerBonus:powerBonus,medicSoft:medicSoft,lostDrag:lostDrag,
   rate:rate,warnS:warnS,virusHpMax:virusHpMax,assign:assign,unassign:unassign,
   autoAssign:autoAssign,totalsFrom:totalsFrom,reconcile:reconcile,tickPure:tickPure,virusTap:virusTap,virusEnd:virusEnd,
-  awayGain:awayGain,coverRect:coverRect,WORLD:WORLD,findPath:findPath,onWalkable:onWalkable,levelH:levelH,repCount:repCount,desiredAgents:desiredAgents,makeAgent:makeAgent,routeTo:routeTo,sendToWork:sendToWork,sendWander:sendWander,stepAgents:stepAgents,workSpot:workSpot,
+  awayGain:awayGain,RANKS:RANKS,rankFor:rankFor,rankPoints:rankPoints,coverRect:coverRect,WORLD:WORLD,findPath:findPath,onWalkable:onWalkable,levelH:levelH,repCount:repCount,desiredAgents:desiredAgents,makeAgent:makeAgent,routeTo:routeTo,sendToWork:sendToWork,sendWander:sendWander,stepAgents:stepAgents,workSpot:workSpot,
   PROPS:PROPS,FX:FX,BG_PLATE:BG_PLATE,BG_B64:BG_B64,LIFE_CROPS:LIFE_CROPS,spriteCensus:spriteCensus,SAVE_KEY:SAVE_KEY,VIRUS_TAP_HP:VIRUS_TAP_HP,LEVEL_S:LEVEL_S};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
 
@@ -317,7 +337,7 @@ function totals(){var b=b7State();if(b)return totalsFrom(b,null);
    one UI tick, and stale crew counts can never outnumber FREED. */
 function syncCounts(){if(!state)return totals();
   var t=totals();
-  if(reconcile(state,t.freed,capacity(pgNow(t))))save();
+  if(reconcile(state,t.freed,capacity(pgNow(t))+rankFor(state,t.freed).capacityBonus))save();
   return t;}
 function pgNow(t){var b=b7State();
   if(b&&g.XtrixBoard7&&g.XtrixBoard7._pure)return g.XtrixBoard7._pure.pgEnergy(b);
@@ -470,11 +490,13 @@ function syncTop(){var top=document.getElementById('b7bTop');if(!top)return;
   chip('LOST <b>'+fmt(t.lost)+'</b>',t.lost>0?'bad':'');
   chip('PG ENERGY <b>'+pg.toFixed(1)+'%</b>','sys');
   chip('EARN <b>+'+rate(state).toFixed(2)+' DATA/s</b>','sys');
+  var rk=rankFor(state,t.freed);
+  chip('★ RANK <b>'+rk.name.toUpperCase()+'</b>','hero');
   var back=el('button','b7b-tabbtn','◂ BOARD 7 — MONITORS');
   back.onclick=function(){close();};
   top.appendChild(back);}
 function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
-  var t=totals(),pg=pgNow(t),cap=capacity(pg);
+  var t=totals(),pg=pgNow(t),cap=capacity(pg)+rankFor(state,t.freed).capacityBonus;
   var c=CREWS.filter(function(x){return x.id===sel;})[0]||CREWS[0];
   p.innerHTML='';
   p.appendChild(el('div','b7b-h','PG COMMAND'));
@@ -505,6 +527,11 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
   var ab=el('button','b7b-btn auto big','AUTO-ASSIGN — BALANCE ALL FIVE');
   ab.onclick=function(){autoAssign(state,t.freed,cap);save();syncUi(true);};
   p.appendChild(ab);
+  var rk2=rankFor(state,t.freed);
+  p.appendChild(el('div','b7b-h','★ RANK — '+rk2.name.toUpperCase()));
+  p.appendChild(el('div','b7b-log','Rank points '+rk2.points+
+    (rk2.next?(' · next '+rk2.next+' at '+rk2.nextAt):' · top rank')+
+    '. Earned here: assign Freed to jobs, level crews, free more people. Rank raises station capacity (+'+rk2.capacityBonus+') and delays the Board 6 Agent (Trace '+rk2.agentTrace+').'));
   p.appendChild(el('div','b7b-h','ALL STATIONS'));
   CREWS.forEach(function(x){var b=el('button','b7b-btn');
     b.innerHTML=x.icon+' '+x.name+' — '+fmt(state.crews[x.id])+' · Lv '+crewLevel(state,x.id)+

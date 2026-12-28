@@ -968,3 +968,26 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   top:calc(50px + env(safe-area-inset-top,0px));
   height:min(340px,calc(100dvh - 64px))}
 #capHud.os-peek{transform:translateX(calc(100% - 30px))}
+
+/* v429 Board 6: controls match fighting levels (Board 4 size/translucency),
+   joystick base always visible, combo prompt + TRACE pill. */
+.xtrix-board6 .df-diamond{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:4px}
+.xtrix-board6 .df-diamond-btn{width:62px;height:62px;font-size:.66rem}
+.xtrix-board6 .df-shoulder{height:48px;min-height:48px;font-size:.68rem}
+.xtrix-board6 .df-controls button{background:radial-gradient(120% 120% at 50% 28%,rgba(38,80,50,.52),rgba(5,16,9,.48) 70%);border-color:rgba(70,255,122,.45)}
+.xtrix-board6 .df-joybase{left:84px;top:auto;bottom:84px;transform:translate(-50%,50%);opacity:.95;z-index:7}
+.xtrix-board6 .df-joyknob{opacity:1}
+.b6-prompt{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:7;pointer-events:none;
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:#d6ffe0;white-space:nowrap;
+  background:rgba(2,12,7,.78);border:1px solid rgba(70,255,122,.55);border-radius:999px;padding:6px 14px}
+.b6-prompt.danger{border-color:#ff5f6d;color:#ffc4c9}
+.b6-trace{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:7;pointer-events:none;
+  width:min(300px,44vw);height:10px;border:1px solid rgba(255,95,109,.7);background:rgba(20,2,4,.7)}
+.b6-trace i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb340,#ff5f6d)}
+.b6-rank{position:absolute;right:52px;top:56px;z-index:7;pointer-events:none;font-family:var(--mono);
+  font-size:.68rem;letter-spacing:.08em;color:#ffe9a8;background:rgba(12,10,2,.78);
+  border:1px solid rgba(255,179,64,.6);border-radius:999px;padding:6px 12px}
+.b6-complete{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:8;text-align:center;
+  background:rgba(2,12,7,.92);border:1px solid #46ff7a;padding:18px 26px;color:#d6ffe0}
+.b6-complete b{display:block;font-size:1.4rem;letter-spacing:.14em}
+.b6-complete button{margin-top:12px;min-height:48px;padding:10px 22px}

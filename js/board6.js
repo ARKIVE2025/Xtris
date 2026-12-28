@@ -1,4 +1,4 @@
-/* BOARD 6 — CUT THE GRID (v367 code-only hack animations at the props, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v429 enforcers/Trace/Agent + fighting controls; v367 code-only hack animations at the props, D.L. Dec 25 2026).
    Built from D.L.'s generated image: the room art IS his image
    (board6-art.js, baked Runners removed), filling the whole
    screen identical to the picture — same desks, locker, servers,
@@ -51,7 +51,10 @@
     {id:'wallTerm',label:'WALL TERMINAL',x:13.95,y:4.65,r:0.95,step:5,
      action:'CUT THE MAIN',power:0,hackKind:'cut',hackDur:3.0,hackAt:[0.884,0.34],
      line:'MAIN CUT — THE SYSTEM GRID IS DOWN. PG HAS POWER. THEY DO NOT.'}];
-  STATIONS.forEach(function(st){st.ring={x:st.x,y:st.y};});
+  var RINGS={leftDesk:[2.2,4.55],locker:[4.2,2.92],crate:[9.35,2.78],
+    rightDesk:[12.4,4.38],wallTerm:[14.3,4.42]};
+  STATIONS.forEach(function(st){var r=RINGS[st.id]||[st.x,st.y];
+    st.ring={x:r[0],y:r[1]};});
   /* Pictured props: collision footprints in image units. */
   var PROPS=[
     {sprite:'desk',x:0.75,y:2.35,w:2.85,h:2.05,drawW:2.85,station:'leftDesk'},
@@ -66,8 +69,8 @@
   var SOLIDS=PROPS.map(function(pr){
     return {x:pr.x,y:pr.y,w:pr.w,h:pr.h};});
   /* Walkable floor polygon in image units (the pictured floor). */
-  var FLOOR=[[0.45,4.95],[3.55,2.95],[7.9,2.6],[10.55,2.25],
-    [14.85,4.2],[15.45,5.0],[13.05,8.75],[5.2,8.95],[0.45,6.7]];
+  var FLOOR=[[0.7,4.95],[3.55,2.95],[7.9,2.6],[10.55,2.25],
+    [14.85,4.2],[15.2,5.0],[13.05,8.3],[5.2,8.45],[0.7,6.25]];
   /* Exact interactive-prop sprites: pixel rects measured on
      D.L.'s 1440x803 image (normalized). The sprite IS that slice
      of the pictured prop, redrawn at the identical rect, so
@@ -198,7 +201,7 @@
        on SE + Ultra; a darkened cover copy fills the screen
        behind it, so the board still fills the screen with no
        crop and no camera pan hiding the right/bottom doors. */
-    var scale=Math.min(W/ROOM.w,H/ROOM.h);
+    var scale=Math.min(Math.max(W/ROOM.w,H/ROOM.h),Math.min(W/ROOM.w,H/ROOM.h)*1.08);
     var drawW=ROOM.w*scale,drawH=ROOM.h*scale;
     var ox=(W-drawW)/2,oy=(H-drawH)/2;
     var small=H<520;
@@ -259,6 +262,9 @@
         ' Grid holds at '+S.power+'%.';
       return 'wrong-order';}
     S.checked[id]=true;S.step=st.step;S.power=st.power;
+    S.trace=clamp((S.trace||0)+8,0,100);
+    var alive=S.foes.filter(function(f){return f.kind==='enforcer'&&!f.down;}).length;
+    if(alive<4&&S.power>0)S.foes.push(spawnEnforcer(10.75,2.9));
     S.message=st.line;
     if(S.power<=0){S.complete=true;S.won=true;
       S.message=st.line+' Doors stay locked until the next rooms are built.';}
@@ -306,11 +312,38 @@
   function newFighter(x,y,hp){return {x:x,y:y,hp:hp,maxHp:hp,
     structure:0,state:'idle',t:0,face:1,faceY:0,down:false,
     windup:0,cool:0,flash:0};}
+  function spawnEnforcer(x,y){var f=newFighter(x,y,60);f.kind='enforcer';return f;}
+  function spawnAgent(S){if(S.agent)return S.agent;
+    var a=newFighter(10.75,2.7,Infinity);a.kind='agent';a.state='hunt';
+    S.agent=a;S.foes.push(a);
+    S.message='AGENT — YOU CANNOT BEAT HIM. RUN. HIDE BEHIND THE CABINET OR CRATE.';
+    return a;}
+  function agentLeaves(S){if(!S.agent)return;
+    S.foes=S.foes.filter(function(f){return f!==S.agent;});S.agent=null;
+    S.hideT=0;S.message='HE LOST YOU. Trace cooling — finish the grid.';}
+  var HIDE_SPOTS=[{x:3.9,y:7.3,r:1.15},{x:9.35,y:3.35,r:1.0}];
+  function inHideSpot(p){return HIDE_SPOTS.some(function(h){
+    return Math.hypot(p.x-h.x,p.y-h.y)<h.r;});}
+  /* Trace: fighting/hacking raises it; quiet + hiding cools it.
+     >=75 an Agent appears (unbeatable); hide still 3s or cool
+     under 45 and he leaves. Catch = run over, Trace resets 40. */
+  function stepTrace(S,dt,quiet){
+    if(S.over||S.complete)return;
+    if(S.hack)S.trace+=5*dt;
+    if(quiet)S.trace-=(S.player.hidden?14:2.2)*dt;
+    S.trace=clamp(S.trace,0,100);
+    if(S.trace>=(S.agentTrace||75)&&!S.agent)spawnAgent(S);
+    if(S.agent){
+      if(S.player.hidden&&quiet){S.hideT+=dt;
+        if(S.hideT>=3){S.trace=40;agentLeaves(S);return;}}
+      else S.hideT=0;
+      if(S.trace<45)agentLeaves(S);}}
   function newState(runnerId){
     return {runner:runnerId==='runnerF'?'runnerF':'runnerM',
-      player:Object.assign(newFighter(7.6,5.6,100),{combo:0,comboT:0,
-        blocking:false,attackT:0,attackKind:null,catchT:0}),
-      foes:[],
+      player:Object.assign(newFighter(7.6,5.9,100),{combo:0,comboT:0,
+        blocking:false,attackT:0,attackKind:null,catchT:0,hidden:false}),
+      foes:[spawnEnforcer(10.75,2.9),spawnEnforcer(14.2,5.2)],
+      trace:18,agent:null,agentTrace:75,hideT:0,caught:false,
       checked:{},power:100,step:0,complete:false,hack:null,hackFlash:0,hackFlashAt:null,hackFlashKind:null,
       message:'BOARD 6 — CUT THE GRID. PG has the route from the roof. '+
         'Now shut down the System power grid: start at the LEFT TERMINAL.',
@@ -335,14 +368,18 @@
       if(d<bd){bd=d;best=f;}});
     return best;}
   function hitFoe(S,f,dmg,structure,launch){
+    if(f.kind==='agent'){S.trace=clamp(S.trace+5,0,100);f.flash=0.1;
+      S.message='AGENT — YOU CANNOT BEAT HIM. RUN. HIDE.';return;}
+    S.trace=clamp((S.trace||0)+2,0,100);
     f.hp-=dmg;f.structure+=structure;f.flash=0.18;
     var p=S.player,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1;
     f.x+=dx/d*(launch?0.85:0.32);f.y+=dy/d*(launch?0.85:0.32);
     collide(f,0.3);
     if(f.hp<=0||f.structure>=100){f.down=true;f.state='down';f.hp=Math.max(0,f.hp);}
     else{f.state='hurt';f.t=0.28;f.windup=0;}
-    if(S.foes.length&&S.foes.every(function(e){return e.down;})){
-      S.message='ROOM CLEAR — stations and doors are yours to check.';}
+    var enf=S.foes.filter(function(e){return e.kind==='enforcer';});
+    if(enf.length&&enf.every(function(e){return e.down;})&&!S.agent){
+      S.message='ENFORCERS DOWN — stations and doors are yours to check.';}
   }
   function playerTap(S,move){
     var p=S.player;if(S.hack||S.over||p.attackT>0.12)return null;
@@ -384,6 +421,18 @@
     var p=S.player;
     S.foes.forEach(function(f){
       if(f.down)return;
+      if(f.kind==='agent'){
+        f.flash=Math.max(0,f.flash-dt);
+        var ad=dist(p,f),adx=p.x-f.x,ady=p.y-f.y;
+        if(ad>0.01){f.face=adx/ad;f.faceY=ady/ad;}
+        if(p.hidden&&ad>1.6){f.state='search';
+          f.x+=Math.sin(S.time*0.7)*0.8*dt;collide(f,0.3);return;}
+        f.state='hunt';
+        if(ad<0.55&&!S.over){S.over=true;S.caught=true;S.trace=40;
+          S.message='CAUGHT BY THE AGENT — tap RESTART. Next time: hide, cool Trace.';
+          return;}
+        var asp=3.85;f.x+=f.face*asp*dt;f.y+=f.faceY*asp*dt;
+        collide(f,0.3);return;}
       f.flash=Math.max(0,f.flash-dt);f.cool-=dt;
       if(f.state==='hurt'){f.t-=dt;if(f.t<=0)f.state='idle';return;}
       var d=dist(p,f),dx=p.x-f.x,dy=p.y-f.y;
@@ -413,7 +462,8 @@
     });}
   function comboPrompt(S){
     var p=S.player;
-    if(S.over)return 'DOWN — RESTART';
+    if(S.over)return S.caught?'CAUGHT — RESTART':'DOWN — RESTART';
+    if(S.agent)return S.player.hidden?'HIDDEN — STAY STILL':'AGENT — RUN · HIDE CABINET/CRATE';
     if(p.catchT>0)return 'COUNTER: TAP · KICK · GRAB';
     var broken=S.foes.some(function(f){return !f.down&&f.structure>=70;});
     if(broken)return 'BROKEN — GRAB = TAKEDOWN';
@@ -435,7 +485,7 @@
     PLAYER_H_TILES:PLAYER_H_TILES,DOOR_DRAW_W:DOOR_DRAW_W,
     SPRITE_ASPECT:SPRITE_ASPECT,
     newState:newState,playerTap:playerTap,playerKick:playerKick,
-    playerGrab:playerGrab,stepFoes:stepFoes,comboPrompt:comboPrompt,
+    playerGrab:playerGrab,stepFoes:stepFoes,comboPrompt:comboPrompt,stepTrace:stepTrace,spawnAgent:spawnAgent,agentLeaves:agentLeaves,inHideSpot:inHideSpot,HIDE_SPOTS:HIDE_SPOTS,
     targetInFront:targetInFront,unlocked:unlocked};
   if(typeof module!=='undefined'&&module.exports)module.exports=LOGIC;
   if(!doc)return;
@@ -480,6 +530,28 @@
     var powerFill=el('i');powerBar.appendChild(powerFill);
     hud.appendChild(powerBar);
     wrap.appendChild(hud);
+    var promptPill=el('div','b6-prompt','');wrap.appendChild(promptPill);
+    var traceBar=el('div','b6-trace');var traceFill=el('i');
+    traceBar.appendChild(traceFill);wrap.appendChild(traceBar);
+    var rankChip=el('div','b6-rank','');wrap.appendChild(rankChip);
+    var completeBox=el('div','b6-complete hidden');
+    completeBox.style.display='none';
+    completeBox.innerHTML='<b>GRID DOWN</b><div>PG HAS POWER. THEY DO NOT.</div>';
+    var againBtn=el('button','df-btn','RUN IT AGAIN');againBtn.type='button';
+    completeBox.appendChild(againBtn);wrap.appendChild(completeBox);
+    againBtn.addEventListener('click',function(){restartBtn.click();});
+    function rankLabel(){
+      try{var P=root.XtrixBoard7B&&XtrixBoard7B._pure;
+        if(P&&P.rankFor){var raw=JSON.parse(localStorage.getItem('xtrix-board7b-v1')||'null');
+          var b7=JSON.parse(localStorage.getItem('xtrix-board7-test-v1')||'null');
+          var r=P.rankFor(P.sanitize(raw),b7?b7.totalFreed||0:0);
+          return '★ '+r.name.toUpperCase();}}catch(e){}
+      return '★ PRIVATE';}
+    rankChip.textContent=rankLabel();
+    try{var P2=root.XtrixBoard7B&&XtrixBoard7B._pure;
+      if(P2&&P2.rankFor){var raw2=JSON.parse(localStorage.getItem('xtrix-board7b-v1')||'null');
+        var b72=JSON.parse(localStorage.getItem('xtrix-board7-test-v1')||'null');
+        S.agentTrace=P2.rankFor(P2.sanitize(raw2),b72?b72.totalFreed||0:0).agentTrace;}}catch(e){}
     /* controls: floating MOVE joystick + BLOCK shoulder +
        fight diamond, identical classes to Boards 4/5/arena */
     var controls=el('div','df-controls b6-controls');
@@ -765,7 +837,13 @@
         trial={x:p.x,y:ny};collide(trial,0.3);p.y=trial.y;
         aimDir(S,{x:g.x/m,y:g.y/m});
         p.walk=(p.walk||0)+dt*11;p.moving=true;}
+      p.hidden=inHideSpot(p)&&!p.moving&&!S.hack;
+      stepTrace(S,dt,!p.moving&&p.attackT<=0);
       stepFoes(S,dt);
+      promptPill.textContent=comboPrompt(S);
+      promptPill.classList.toggle('danger',!!S.agent);
+      traceFill.style.width=S.trace+'%';
+      completeBox.style.display=S.complete?'block':'none';
       camera=stepCamera(camera,wrap.clientWidth,wrap.clientHeight,S.player,dt,reducedMotion);
       var near=nearestInteract(p);
       useBtn.textContent=S.hack?Math.round(S.hack.prog*100)+'%':near&&near.kind==='door'?'DOOR':'USE';
@@ -833,7 +911,7 @@
       function P(gx,gy){return toScreen(lay,gx,gy);}
       /* station rings only — no words on the board */
       STATIONS.forEach(function(st){
-        var q=P(st.x,st.y),near=nearestStation(S.player)===st;
+        var q=P(st.ring.x,st.ring.y),near=nearestStation(S.player)===st;
         var done=S.checked[st.id],isNext=nextStation(S)===st;
         if(!done&&!isNext&&!near)return;
         var rw=lay.scale*0.52,rh=lay.scale*0.20;
@@ -841,9 +919,40 @@
         c.strokeStyle=done?'rgba(70,255,122,.9)':near?'#37e0ff':
           'rgba(255,179,64,.95)';
         c.lineWidth=near?3:2;c.stroke();
+        var pq2=P(st.x,st.y-0.55);
+        c.beginPath();c.moveTo(q.x,q.y);c.lineTo(pq2.x,pq2.y);
+        c.strokeStyle='rgba(255,179,64,.35)';c.lineWidth=1.5;c.stroke();
+        for(var pip=0;pip<st.step;pip++){c.beginPath();
+          c.arc(q.x+(pip-(st.step-1)/2)*9,q.y+rh+9,2.6,0,Math.PI*2);
+          c.fillStyle=done?'#46ff7a':'#ffb340';c.fill();}
         if(isNext&&!done){var pu=1+Math.sin(S.time*4)*0.1;
           c.beginPath();c.ellipse(q.x,q.y,rw*pu,rh*pu,0,0,Math.PI*2);
           c.strokeStyle='rgba(255,179,64,.4)';c.stroke();}});
+      DOORS.forEach(function(d){var dq=P(d.x,d.y-0.9);
+        c.save();c.strokeStyle='rgba(255,179,64,.9)';c.lineWidth=2;
+        c.strokeRect(dq.x-7,dq.y-2,14,11);
+        c.beginPath();c.arc(dq.x,dq.y-2,5,Math.PI,0);c.stroke();
+        c.fillStyle='#ffb340';c.beginPath();c.arc(dq.x,dq.y+3,2,0,Math.PI*2);c.fill();
+        c.restore();});
+      S.foes.forEach(function(f){if(f.down)return;
+        var fq=P(f.x,f.y),fh=playerHeight(lay.drawH)*(f.kind==='agent'?1.02:0.96);
+        c.beginPath();c.ellipse(fq.x,fq.y,fh*0.28,fh*0.08,0,0,Math.PI*2);
+        c.fillStyle='rgba(0,0,0,.6)';c.fill();
+        c.fillStyle=f.kind==='agent'?'#0a0a0c':'#14202a';
+        c.beginPath();c.moveTo(fq.x-fh*0.15,fq.y);
+        c.lineTo(fq.x-fh*0.09,fq.y-fh*0.8);c.lineTo(fq.x+fh*0.09,fq.y-fh*0.8);
+        c.lineTo(fq.x+fh*0.16,fq.y);c.closePath();c.fill();
+        c.strokeStyle=f.flash>0?'#fff':f.kind==='agent'?'#ff5f6d':'rgba(55,224,255,.8)';
+        c.lineWidth=2;c.stroke();
+        c.beginPath();c.arc(fq.x,fq.y-fh*0.9,fh*0.12,0,Math.PI*2);
+        c.fillStyle=f.kind==='agent'?'#e8d8c8':'#c9a582';c.fill();
+        c.fillStyle='#050505';c.fillRect(fq.x-fh*0.11,fq.y-fh*0.94,fh*0.22,fh*0.05);
+        if(f.kind==='enforcer'){c.fillStyle='rgba(0,0,0,.7)';
+          c.fillRect(fq.x-22,fq.y-fh-12,44,5);
+          c.fillStyle='#37e0ff';c.fillRect(fq.x-22,fq.y-fh-12,44*Math.max(0,f.hp/f.maxHp),5);
+          c.fillStyle='#ffb340';c.fillRect(fq.x-22,fq.y-fh-6,44*Math.min(1,f.structure/100),3);}
+        else{c.beginPath();c.ellipse(fq.x,fq.y,fh*0.42,fh*0.13,0,0,Math.PI*2);
+          c.strokeStyle='rgba(255,95,109,.9)';c.lineWidth=2.5;c.stroke();}});
       drawPlayer(c,lay,P);
       /* depth: exact prop sprites redraw over the Runner when
          his feet are behind the prop front edge; that prop's
@@ -989,7 +1098,7 @@
             c.fillStyle='rgba(190,255,215,'+(0.95*a)+')';c.fill();}}
         else{
           /* offline: dark glass over the pictured glow */
-          c.fillStyle='rgba(0,8,4,0.62)';
+          c.fillStyle='rgba(0,8,4,0.88)';
           c.fillRect(minX,minY,w,h);}
         c.restore();});}
     function drawPlayer(c,lay,P){
