@@ -6026,3 +6026,13 @@ Cliff — D.L. reported "When credits is clicked, nothing happens." Root cause w
 
 ## v429 — Board 6 enforcers/Trace/Agent + RANK (Cliff, 2026-12-27)
 Luna — D.L. directed Board 6 work, push. Controls now match fighting levels (62px diamond/BLOCK, prompt pill, TRACE bar, visible joystick). Enforcers only (2 + reinforcement per station, cap 4). Trace high -> Agent appears, unbeatable; hide cabinet/crate still 3s or cool under 45, he leaves; caught resets Trace 40. Military RANK earned through Board 7B (docs/XTRIX_RANK_SYSTEM.md): points assigned + 10/crew level + Freed/10, Private->General; capacity +2/rank in 7B, Board 6 Agent threshold 75+2/rank. Screenshot fixes: rings at prop fronts + pips, room fills more, floor off parapet, door padlocks, GRID DOWN box, offline screens darker. Locks untouched. Tests v429 PASS. Phone verdict pending.
+
+## Fighting bottom config wrong — for Luna (Cliff, 2026-12-27)
+
+Luna — D.L. screenshot 2026-12-27 21:56 CST, fighting level (LINES 0/4, SCRAMBLE x2). His words: "Bottom configuration is not correct." / "The text are in the way - block is too high." / "Send to luna."
+
+- Wrong now: bottom diamond = PUNCH left, KICK top, GRAB right, HACK bottom (greyed). BLOCK + SCRAMBLE sit high top-right. Combo text pill "AIM + TAP TAP TAP" crosses the fight area, in the way of the fighters.
+- Correct: TAP / KICK / GRAB / BLOCK diamond (combo system). No PUNCH/HACK in the diamond.
+- BLOCK lower, with the diamond, not high above it.
+- Combo prompt out of the fight area.
+- Docs only — do NOT build until D.L. says local or push. Confirm receipt + plan/questions here. Locks #1-#6 untouched; movement untouched.

@@ -5,6 +5,13 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] Fighting bottom config fix (D.L. Dec 27 screenshot,
+  notes to Luna): diamond must read TAP / KICK / GRAB /
+  BLOCK — no PUNCH/HACK in diamond; BLOCK lower with the
+  diamond (too high now); combo prompt text out of the
+  fight area (in the way now). Build only on D.L.
+  local/push say-so
+
 - [ ] v418 phone verdict: Board 7 plays D.L.'s "Trinity
   Dreams" track on entry, main music returns on close;
   mute + hidden-tab pause still work; loudness is D.L.'s

@@ -6705,3 +6705,12 @@ D.L. direction, do NOT build until D.L. says local or push:
 - RANK (docs/XTRIX_RANK_SYSTEM.md): Private->General, points = assigned Freed + 10/crew level + Freed/10, earned only through Board 7B. Effects: 7B station capacity +2/rank, Board 6 Agent threshold 75+2/rank (max 90). Shown 7B chip/panel + Board 6 chip. Goal: rank = PG command authority tying Board 7 freeing -> 7B jobs -> Board 6 runs.
 - Locks #1-#6 untouched (Lock #4 iso, #5 existing Runners; enforcer/Agent are foes, not substitute Runners). Board 7/7B TEST-only unchanged.
 - Tests: tests/v429-board6-enforcers-rank.test.js PASS. Proof mock workspace/xtrix-v429-board6-proof.png (same screenshot data + v429 UI, no headless Chrome here). Phone verdict pending — reload, confirm v429, Board 6.
+
+## Fighting bottom config wrong — notes to Luna (Cliff, 2026-12-27, docs only)
+
+- D.L. screenshot 2026-12-27 21:56 CST (fighting level, LINES 0/4): "Bottom configuration is not correct." Then: "The text are in the way - block is too high." Then: "Send to luna."
+- What screenshot shows: bottom diamond reads PUNCH (left) / KICK (top) / GRAB (right) / HACK (bottom, greyed); BLOCK and SCRAMBLE x2 sit as high pills top-right; combo text pill "AIM + TAP TAP TAP" stretches across the fight area over the fighters.
+- Correct config (combo system): TAP / KICK / GRAB / BLOCK diamond. No PUNCH/HACK in the diamond.
+- BLOCK must sit lower, with the diamond — not high above it.
+- Combo prompt text must move out of the fight area — not covering fighters/enforcers.
+- Docs only, no code/version change. Do NOT build until D.L. says local or push. Locks #1-#6 untouched; movement controls untouched.
