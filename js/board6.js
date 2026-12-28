@@ -845,6 +845,10 @@
         S.foes.some(function(f){return !f.down&&f.structure>=70;}))?
         'TAKEDOWN':'GRAB';
       useBtn.classList.toggle('ready',!!near);
+      /* v431 LOCK #7: USE is contextual — it appears in the
+         bottom slot only while a station/door is in range (or a
+         channel is running); BLOCK owns the slot otherwise */
+      useBtn.style.display=near||S.hack?'':'none';
       powerFill.style.width=displayPower(S)+'%';
       powerBar.classList.toggle('low',displayPower(S)<=20);
       phoneInfo(false);}

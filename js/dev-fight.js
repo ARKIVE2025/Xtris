@@ -2986,7 +2986,9 @@
       'border-color:rgba(55,224,255,.8);color:#bdf3ff;}',
       '.df-wire-btn.ready{box-shadow:0 0 14px rgba(55,224,255,.65);}',
       '.df-wire-btn.low{opacity:.48;}',
-      '.df-combo{font:700 13px Rajdhani,system-ui,sans-serif;',
+      '.df-combo{position:absolute;top:56px;left:50%;',
+      'transform:translateX(-50%);z-index:6;',
+      'font:700 13px Rajdhani,system-ui,sans-serif;',
       'letter-spacing:.08em;color:#eafff2;background:rgba(2,12,7,.82);',
       'border:1px solid rgba(70,255,122,.65);border-radius:999px;',
       'padding:5px 12px;text-align:center;white-space:nowrap;}',
@@ -3119,7 +3121,7 @@
     var scrambleBtn=btn('df-act df-shoulder','SCRAMBLE ×2',
       'Throw trace scrambler — breaks their lock onto a false signal, jams targeting, builds structure');
     var hackBtn=btn('df-act df-main','HACK','Hack — hold at a terminal');
-    var punchBtn=btn('df-act df-main df-punch','PUNCH','Punch — tap three times; the third launches');
+    var punchBtn=btn('df-act df-main df-punch','TAP','Tap — tap three times for the combo; the third launches');
     var kickBtn=btn('df-act df-main','KICK','Kick — heavy; stomps a downed enforcer');
     var flowBtn=btn('df-act df-flow','XTRIX ARTS','Toggle Xtrix Arts fighting style / basic fight');
     var takedownBtn=btn('df-act df-takedown','TAKEDOWN','Takedown — finish a structure-broken enforcer');
@@ -3147,23 +3149,36 @@
        remappable in Settings BUTTON MAP — FIGHTING (swap-only);
        only grid-area moves, IDs/bindings/labels follow action.
        Board 5 traversal: fight buttons fade, JUMP stays in place. */
-    blockBtn.classList.add('df-shoulder');
     wireBtn.classList.add('df-shoulder');tapBtn.classList.add('df-shoulder');
     var shoulders=el('div','df-shoulders');
     /* v348 fewer buttons: TAP TO FIGHT pill removed (AUTO lives
        in pause MODE); BLOCK + one special shoulder only */
-    (rooftop?[blockBtn]:board4?[blockBtn,scrambleBtn]
-      :[blockBtn,wireBtn])
+    /* v431 LOCK #7 (D.L. Dec 27, supersedes the v314 bottom
+       slot): BLOCK leaves the shoulders and takes the diamond's
+       bottom slot, low with the diamond. Shoulders keep only the
+       board special: SCRAMBLE (Board 4) / WIRE FU (arena);
+       Board 5 has none. The context button (HACK Board 4 /
+       BURST arena) and Board 5's JUMP become overlays in the
+       SAME bottom cell, painted above BLOCK and shown only
+       while needed — HACK appears when a terminal is in range,
+       never greyed in place (D.L.: "Hack shows up when hacking
+       is needed"); JUMP shows in rooftop traversal, BURST when
+       the meter can pay. The overlay is not a remap action. */
+    (rooftop?[]:board4?[scrambleBtn]:[wireBtn])
       .forEach(function(b){shoulders.appendChild(b);});
     acts.appendChild(shoulders);
     var diamond=el('div','df-diamond');
     [[kickBtn,'kick','top'],[punchBtn,'punch','left'],
-     [grabBtn,'grab','right'],
-     [rooftop?jumpBtn:contextBtn,'context','bottom']]
+     [grabBtn,'grab','right'],[blockBtn,'block','bottom']]
      .forEach(function(d){
        d[0].classList.add('df-diamond-btn');
        d[0].setAttribute('data-fight-diamond',d[1]);
        d[0].style.gridArea=d[2];diamond.appendChild(d[0]);});
+    var ctxOverlay=rooftop?jumpBtn:contextBtn;
+    ctxOverlay.classList.add('df-diamond-btn');
+    ctxOverlay.classList.add('df-context-overlay');
+    ctxOverlay.style.gridArea='bottom';
+    diamond.appendChild(ctxOverlay);
     var comboEl=el('div','df-combo','\u25c0\u25b6 AIM + TAP TAP TAP');
     comboEl.setAttribute('aria-live','polite');
     acts.appendChild(comboEl);
@@ -3982,7 +3997,10 @@
       U.flowBtn.classList.toggle('unavailable',!(S.auto||S.flow));}
     if(U.board4&&U.contextBtn){
       var ha2=hackAlignment(S),near=!!(ha2&&ha2.near);
-      U.contextBtn.style.display='';
+      /* v431 LOCK #7: HACK shows up only when hacking is
+         needed (a terminal in range); away from terminals the
+         bottom slot is BLOCK */
+      U.contextBtn.style.display=near?'':'none';
       U.contextBtn.textContent=(near&&ha2.aligned)?'HACK!':'HACK';
       U.contextBtn.classList.toggle('ready',near&&ha2.aligned);
       U.contextBtn.classList.toggle('unavailable',!near);
@@ -4021,7 +4039,10 @@
          on landing into the wave (phase fight). */
       var trav=S.roof&&S.roof.phase!=='fight';
       U.roofFightBtns.forEach(function(b){b.style.display=trav?'none':'';});
-      if(U.jumpBtn)U.jumpBtn.style.display='';
+      /* v431 LOCK #7: JUMP is contextual like HACK — it owns
+         the bottom slot during traversal; in a fight wave the
+         slot is BLOCK */
+      if(U.jumpBtn)U.jumpBtn.style.display=trav?'':'none';
     }
     if(U.hint&&p.wireFu)U.hint.classList.add('hidden');
     U.msgEl.textContent=S.artFallback?

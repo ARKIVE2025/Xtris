@@ -7,9 +7,12 @@
    press semantics). What every fighting board shares — and
    what this module owns for boards built outside dev-fight —
    is the same system dev-fight implements:
-   - the v314 diamond: KICK top, PUNCH left, GRAB right,
-     context bottom (HACK Board 4 / JUMP Board 5 / USE Board 6),
-     BLOCK as a fixed shoulder pill, df- DOM + CSS classes;
+   - the diamond (v314 positions; v431 LOCK #7 config): KICK
+     top, TAP left, GRAB right, BLOCK bottom (hold) — plus the
+     board's context action (HACK Board 4 / JUMP Board 5 /
+     BURST arena / USE Board 6) as an overlay in the bottom
+     cell, shown only while it is needed and never remappable;
+     df- DOM + CSS classes;
    - the remap: XtrixFightButtonMap.apply(acts) — the same
      js/button-map.js code path dev-fight calls, so a BUTTON
      MAP — FIGHTING remap made anywhere is the same remap here;
@@ -81,19 +84,28 @@
     var controls=el('div','df-controls');
     controls.style.display='flex';
     var acts=el('div','df-acts');
-    var shoulders=el('div','df-shoulders');
-    var blockBtn=el('button','df-act df-shoulder','BLOCK');
-    blockBtn.type='button';
-    shoulders.appendChild(blockBtn);acts.appendChild(shoulders);
-    var hold=bindHold(blockBtn,function(on){opts.onBlock(on);});
     var diamond=el('div','df-diamond');
     var kick=diamondBtn('KICK','kick','top',opts.onKick);
-    var punch=diamondBtn('PUNCH','punch','left',opts.onPunch);
+    var punch=diamondBtn('TAP','punch','left',opts.onPunch);
     var grab=diamondBtn('GRAB','grab','right',opts.onGrab);
-    var context=diamondBtn(opts.contextLabel||'USE','context','bottom',
-      opts.onContext);
+    /* v431 LOCK #7: BLOCK is the diamond's bottom button (hold),
+       low with the diamond — no shoulder pill. The context
+       action is an overlay in the same bottom cell: no remap
+       attribute, hidden until the board shows it (Board 6 shows
+       USE only while a station/door is in range). */
+    var blockBtn=el('button','df-act df-main df-diamond-btn','BLOCK');
+    blockBtn.type='button';
+    blockBtn.setAttribute('data-fight-diamond','block');
+    blockBtn.style.gridArea='bottom';
+    var hold=bindHold(blockBtn,function(on){opts.onBlock(on);});
+    var context=el('button',
+      'df-act df-main df-diamond-btn df-context-overlay',
+      opts.contextLabel||'USE');
+    context.type='button';context.style.gridArea='bottom';
+    context.style.display='none';bindTap(context,opts.onContext);
     diamond.appendChild(kick);diamond.appendChild(punch);
-    diamond.appendChild(grab);diamond.appendChild(context);
+    diamond.appendChild(grab);diamond.appendChild(blockBtn);
+    diamond.appendChild(context);
     acts.appendChild(diamond);
     /* THE shared remap path — the identical call dev-fight
        makes (js/dev-fight.js open(): XtrixFightButtonMap.apply) */
@@ -102,7 +114,8 @@
     controls.appendChild(acts);wrap.appendChild(controls);
     return {joyZone:joyZone,joyBase:joyBase,joyKnob:joyKnob,
       controls:controls,blockBtn:blockBtn,blockHold:hold,
-      buttons:{kick:kick,punch:punch,grab:grab,context:context}};}
+      buttons:{kick:kick,punch:punch,grab:grab,block:blockBtn,
+        context:context}};}
   function clamp(v,a,b){return v<a?a:v>b?b:v;}
   /* The v380 floating joystick, one shared implementation.
      onMove(x,y) receives the rescaled vector; detach() removes

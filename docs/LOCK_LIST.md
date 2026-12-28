@@ -35,6 +35,7 @@ these things cannot be changed unless specifically demanded."
 | 5 | Existing Runner characters — identity + look | All boards, sprites, art, isometric versions | Design lock, 2026-12-25 (on v356; docs only, no version bump) | D.L. Dec 25, 2026, on generated sprite sheets: "These are new characters" / "Lock our existing characters as well." The existing male and female Runners are the only Runner identities: male coat Runner (short hair, beard, black leather long coat, red lining, armored pants/boots) and female coat Runner (curly ponytail, same coat/outfit), same painted style/proportions as already in the game. No new characters, faces, hairstyles, outfits, or substitute Runners in sprites, boards, portraits, marketing, or generated art. Isometric / Board 6 versions must be the same two people in the same look, only the camera/pose/animation changes. Generated sheets that invent new Runner faces/characters are rejected and must not be integrated. | D.L. specifically demanding a change to the existing Runner characters' identity or look |
 
 | 6 | Forced latest update | Whole game / entry | v366, 2026-12-25 | D.L.: "Build forced latest update" / "Lock this feature." Every load checks the live version (cache-bypassed) before the splash/intro; a newer build clears old game caches only (saves/auth untouched) and reloads once (session guard, no loop). Found mid-play it shows UPDATE READY; ONE tap anywhere starts the update immediately with visible staged progress (v396, D.L. explicit demand replacing the v383 two-tap arm; mid-board warning rides in the progress state, run may restart, saves/auth kept); a failed update shows UPDATE FAILED — TAP TO RETRY; SW code fetch is cache:'no-store' so the reload cannot be answered the old build from HTTP cache (v396 takeover fix) — automatic update never interrupts mid-game/intro. Offline/timeout plays the cached build. Tests: `tests/v366-forced-update.test.js`, `tests/v396-update-onetap.test.js` (v376/v383 tap assertions superseded by v396 at D.L.'s demand). | D.L. specifically demanding a change to the forced latest update |
+| 7 | Fighting button configuration — one shared system on all fighting boards | Boards 4/5/6 + DEV arena (every fighting board from Board 4 on) | v431, 2026-12-27 | ONE shared fighting control system on every fighting board: Boards 4/5/arena run js/dev-fight.js; Board 6 runs js/fight-controls.js — the same surface, the same BUTTON MAP — FIGHTING remap (XtrixFightButtonMap.apply), the same XtrixGamepad routing. No board-specific fighting buttons, no forked copies that can drift. Diamond: KICK top, TAP left (the combo strike; internal action id 'punch'), GRAB right (reads TAKEDOWN over a BROKEN foe), BLOCK bottom (hold) — BLOCK sits low with the diamond, never as a high shoulder pill. Context actions are overlays in the bottom slot, shown only while needed: HACK on Board 4 only while a terminal is in range (never sitting greyed in the diamond), JUMP on Board 5 during traversal, BURST in the arena when the meter can pay, USE on Board 6 while a station/door is in range. SCRAMBLE (Board 4) and WIRE FU (arena) stay shoulder pills. The combo prompt pill sits top-center, out of the fight area. A remap made on any fighting board is the same remap on every fighting board. D.L.'s words, 2026-12-27: "For fighting boards, we should not be creating new button controls. Same system for all fighting boards which start at board 4." / "Hack shows up when hacking is needed" / "Once we complete, fighting buttons go to lock." Tests: `tests/v431-fight-config-lock7.test.js`. | D.L. specifically demanding a change to the fighting button configuration |
 
 ## Board 7 design-match rule (2026-12-26, v401)
 
@@ -138,3 +139,40 @@ D.L. asked how every player gets the latest updates, picked
   reload to receive v366; every build after that self-updates.
 - No removal or weakening without D.L. specifically demanding
   a change to Lock #6. Tests: tests/v366-forced-update.test.js.
+
+## Lock #7 — Fighting button configuration (2026-12-27)
+
+D.L. directed the fighting-config fix on his Board 4
+screenshot (Cliff's note c4924d9), clarified "Hack shows up
+when hacking is needed" / "It is on board 4", and then:
+"Once we complete, fighting buttons go to lock."
+
+- Locked: ONE shared fighting control system on every
+  fighting board from Board 4 on — Boards 4/5/arena
+  (js/dev-fight.js) and Board 6 (js/fight-controls.js) present
+  the same surface, use the same BUTTON MAP — FIGHTING remap
+  (XtrixFightButtonMap.apply in js/button-map.js) and the
+  same XtrixGamepad routing. No board-specific fighting
+  buttons and no forked control copies that can drift.
+- Diamond: KICK top, TAP left (the combo strike; internal
+  action id 'punch'), GRAB right (reads TAKEDOWN over a
+  BROKEN foe), BLOCK bottom (hold). BLOCK sits low with the
+  diamond — it is never a high shoulder pill again.
+- Context actions are overlays in the bottom slot, shown
+  only while needed: HACK (Board 4) only while a terminal is
+  in range — it never sits greyed in the diamond; JUMP
+  (Board 5) during traversal; BURST (arena) when the meter
+  can pay; USE (Board 6) while a station/door is in range.
+  Context actions are not remap actions.
+- SCRAMBLE (Board 4) and WIRE FU (arena) stay shoulder
+  pills. The combo prompt pill sits top-center, out of the
+  fight area, on every fighting board.
+- A remap made on any fighting board is the same remap on
+  all of them. Saved v314-era maps migrate: the old 'context'
+  action drops out and BLOCK takes the bottom slot.
+- Built in v431 at D.L.'s direction, superseding the v314
+  Option A bottom slot (context bottom / BLOCK shoulder).
+  The v314 positions for KICK/TAP/GRAB are unchanged.
+- No change to this configuration without D.L. specifically
+  demanding it. Tests:
+  tests/v431-fight-config-lock7.test.js.

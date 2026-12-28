@@ -153,7 +153,10 @@ assert(/'board6'/.test(gpSrc)&&/KeyJ/.test(gpSrc)&&/KeyK/.test(gpSrc)&&/KeyL/.te
   'XtrixGamepad routes Board 6 pad actions to the fight keys, same as Boards 4/5');
 assert(/data-fight-diamond/.test(fcSrc),'shared diamond carries the data-fight-diamond remap contract');
 assert(/'TAKEDOWN':'GRAB'/.test(src),'GRAB reads TAKEDOWN over a BROKEN foe, fight-board parity');
-assert(idx.includes('js/fight-controls.js?v=430'),'index loads the shared controls before Board 6');
-assert(idx.includes('js/board6.js?v=430'),'index pins board6 v430');
-assert(fs.readFileSync(__dirname+'/../js/version.js','utf8').includes("'v430'"),'version v430');
+/* v431 supersession (D.L.-directed Lock #7 config): the
+   index pins and the version moved to v431 in the same change
+   that reshaped the shared diamond — see
+   tests/v431-fight-config-lock7.test.js */
+assert(idx.includes('js/fight-controls.js'),'index loads the shared controls before Board 6');
+assert(idx.includes('js/board6.js'),'index pins board6');
 console.log('v430 board6 npcs + capability + shared controls PASS');

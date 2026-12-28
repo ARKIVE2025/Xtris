@@ -1,8 +1,14 @@
 /* XTRIX v312/v314/v315/v317/v321/v349 — remappable gamepad diamonds (D.L. Dec 22, Xbox-style).
    Side-scroller (1/3/illusion): SEARCH/HACK, HIDE, THROW, RUN.
-   Fighting (Board 4/5/arena, v314 Option A Xbox parity):
-   KICK top, PUNCH left, GRAB right, HACK/JUMP/BURST bottom;
-   BLOCK/SCRAMBLE/WIRE FU are fixed shoulder pills (LB/RB).
+   Fighting (v431, LOCK #7 — D.L. Dec 27, supersedes the v314
+   bottom slot): KICK top, TAP left, GRAB right, BLOCK bottom.
+   HACK (Board 4) / JUMP (Board 5) / BURST (arena) / USE
+   (Board 6) are NOT diamond actions: each appears in the bottom
+   slot only while it is needed, over the BLOCK button.
+   SCRAMBLE/WIRE FU stay fixed shoulder pills (RB side).
+   The punch action id stays 'punch'; its label is TAP (the
+   combo strike). Saved v314-era maps with a 'context' action
+   normalize cleanly: context drops out, BLOCK fills its slot.
    MOVE joystick untouched. Buttons keep their IDs/bindings/labels;
    only grid-area moves, so action follows the label. Swap-only =
    no duplicate action can ever be assigned. */
@@ -17,13 +23,13 @@
     'RUN RIGHT':{top:'throw',left:'hide',right:'run',bottom:'search'},
     'STEALTH':{top:'search',left:'run',right:'throw',bottom:'hide'}
   };
-  var F_ACTIONS=['kick','punch','grab','context'];
-  var F_LABELS={kick:'KICK',punch:'PUNCH',grab:'GRAB',context:'HACK/JUMP'};
-  var F_DEFAULTS={top:'kick',left:'punch',right:'grab',bottom:'context'};
+  var F_ACTIONS=['kick','punch','grab','block'];
+  var F_LABELS={kick:'KICK',punch:'TAP',grab:'GRAB',block:'BLOCK'};
+  var F_DEFAULTS={top:'kick',left:'punch',right:'grab',bottom:'block'};
   var F_PRESETS={
-    'DEFAULT':{top:'kick',left:'punch',right:'grab',bottom:'context'},
-    'PUNCH BOTTOM':{top:'kick',left:'grab',right:'context',bottom:'punch'},
-    'KICK RIGHT':{top:'punch',left:'grab',right:'kick',bottom:'context'}
+    'DEFAULT':{top:'kick',left:'punch',right:'grab',bottom:'block'},
+    'TAP BOTTOM':{top:'kick',left:'grab',right:'block',bottom:'punch'},
+    'KICK RIGHT':{top:'punch',left:'grab',right:'kick',bottom:'block'}
   };
   function norm(m){
     var out={},used={};
@@ -214,7 +220,7 @@
       if(fbox.getAttribute('data-bm-sig')!==fsig){
         fbox.setAttribute('data-bm-sig',fsig);
         var fh='<div class="xs-bm-title">🥊 BUTTON MAP — FIGHTING</div>'+
-          '<p class="xs-note xs-bm-step">'+(fselected?('STEP 2 — tap a diamond position for '+F_LABELS[fselected]):'STEP 1 — tap an action')+'</p><p class="xs-note">Boards 4/5/arena. BLOCK / SCRAMBLE / WIRE FU stay on the shoulder pills, like LB/RB.</p><div class="xs-bm-actions">';
+          '<p class="xs-note xs-bm-step">'+(fselected?('STEP 2 — tap a diamond position for '+F_LABELS[fselected]):'STEP 1 — tap an action')+'</p><p class="xs-note">Boards 4/5/6 + arena — one shared fighting system (Lock #7). HACK / JUMP / USE appear in the bottom slot only when needed; SCRAMBLE / WIRE FU stay on the shoulder pills.</p><div class="xs-bm-actions">';
         F_ACTIONS.forEach(function(a){
           fh+='<button type="button" class="xs-bm-chip'+(fselected===a?' sel':'')+'" data-fbm-action="'+a+'" aria-pressed="'+(fselected===a)+'">'+F_LABELS[a]+'</button>';
         });
