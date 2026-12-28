@@ -6714,3 +6714,14 @@ D.L. direction, do NOT build until D.L. says local or push:
 - BLOCK must sit lower, with the diamond — not high above it.
 - Combo prompt text must move out of the fight area — not covering fighters/enforcers.
 - Docs only, no code/version change. Do NOT build until D.L. says local or push. Locks #1-#6 untouched; movement controls untouched.
+
+## v430 — Board 6 NPCs + capability-gated fighting + shared fight controls + duplicate-ID guard (Luna, 2026-12-27, D.L. directions; on Cliff v429 + notes c4924d9)
+
+- Rebased on Cliff v429 (enforcers/Trace/Agent/RANK kept whole; Luna's earlier patrol-entry idea dropped — his shipped model stands).
+- NPC workers in Board 6: five existing-cast people (office02, maintenance, office05, security01, office03) work the stations/computers, yield to the Runner, scatter to individual points on fights/Agent, return when calm. Never fight targets (no hp, never in S.foes); sequence completable with them present.
+- Capability gating (D.L. rule): Xtrix Arts moves (structure/BROKEN/takedown/parry-catch) require Arts owned AND selected in the Chair (XtrixCapabilities.status). Otherwise base moves only (TAP/KICK/plain GRAB/plain BLOCK), HP route stays open, stealth completion proved; locked moves state the plain reason in phone/prompt.
+- Controls unified (D.L. correction): Board 6's forked mkBtn/joystick/pollPad deleted. New js/fight-controls.js (XtrixFightControls) builds the v314 diamond + BLOCK + joystick with dev-fight's binding semantics and the same XtrixFightButtonMap.apply remap call; gamepad flows through XtrixGamepad's existing Board 6 key routing — no private pad polling. Surface unchanged (classes/CSS/layout).
+- Player hurt flinch uses the existing caught pose (no hurt/knockdown/getup Runner sheet exists — stated, not faked).
+- Duplicate-ID guard test (v428 bug class): scans all id definitions (269), duplicates fail; freedSignOut allowlisted with reason; self-proves on planted fixtures.
+- Cliff's c4924d9 fighting-bottom-config note receipted in BRUNO_GROQ_NOTES (not built — gated; conflict with v314 flagged for D.L.).
+- Tests: tests/v430-board6-npcs-capability.test.js PASS, tests/v430-duplicate-id-guard.test.js PASS; browser proof 14/14 SE+Ultra (workspace/proactivity/board6-v430/). Locks untouched. Phone verdict pending.

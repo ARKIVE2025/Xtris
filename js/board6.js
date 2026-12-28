@@ -1,4 +1,5 @@
-/* BOARD 6 — CUT THE GRID (v429 enforcers/Trace/Agent + fighting controls; v367 code-only hack animations at the props, D.L. Dec 25 2026).
+/* BOARD 6 — CUT THE GRID (v430 NPC workers + capability-gated
+   fighting; v429 enforcers/Trace/Agent + fighting controls; v367 code-only hack animations at the props, D.L. Dec 25 2026).
    Built from D.L.'s generated image: the room art IS his image
    (board6-art.js, baked Runners removed), filling the whole
    screen identical to the picture — same desks, locker, servers,
@@ -16,7 +17,15 @@
    Goal: cut power from the System — shut down their power grid,
    PG rerouted clear and stays lit. Five stations in sequence,
    grid 100 -> 0, room lights dim as it drops. Doors locked
-   until next rooms are built. No NPCs, no top-right map.
+   until next rooms are built. No top-right map.
+   v430: NPC WORKERS (existing XtrixNpc cast only — Lock #5)
+   work the room, yield to the Runner and scatter when a fight
+   breaks out; they are never fight targets. Fighting follows
+   D.L.'s capability rule: XTRIX ARTS moves (structure /
+   BROKEN / takedown / parry-catch) work only when Arts is
+   LEARNED and SELECTED in the Chair; everyone else gets the
+   plain base moves (TAP combo, KICK, plain GRAB, plain BLOCK)
+   and the board stays completable without throwing a punch.
    Coordinates are image units: x 0..16, y 0..9 across the
    picture, so collision/interact/doors align with the art.
    Depth: foreground slices of the same image redraw over the
@@ -324,6 +333,91 @@
   var HIDE_SPOTS=[{x:3.9,y:7.3,r:1.15},{x:9.35,y:3.35,r:1.0}];
   function inHideSpot(p){return HIDE_SPOTS.some(function(h){
     return Math.hypot(p.x-h.x,p.y-h.y)<h.r;});}
+  /* ---- NPC workers (v430, D.L. "The NPCs need to be added") ----
+     Existing XtrixNpc cast ONLY (Lock #5 — no new characters):
+     office workers + maintenance + the security guard, the
+     people who would staff a builder room. Each has their own
+     work spots and their own scatter point + reaction delay
+     (Lock #1 spirit: unique reactions, nobody clones a row).
+     They work, walk between spots, step out of the Runner's
+     way, and flee when a fight breaks out near them or the
+     Agent enters. They are NEVER fight targets: targetInFront /
+     hitFoe only ever scan S.foes, and NPCs carry no hp. */
+  var NPC_KEYS=['office02','maintenance','office05','security01','office03'];
+  var NPC_SPOTS=[{x:2.6,y:5.6},{x:5.9,y:3.15},{x:7.6,y:3.35},
+    {x:12.3,y:5.6},{x:5.6,y:6.9}];
+  var NPC_SCATTER=[{x:1.7,y:5.5},{x:5.4,y:3.45},{x:8.0,y:7.9},
+    {x:14.55,y:5.55},{x:11.8,y:7.6}];
+  function spawnNpcs(){
+    return NPC_KEYS.map(function(key,i){
+      var s=NPC_SPOTS[i],sc=NPC_SCATTER[i];
+      return {key:key,x:s.x,y:s.y,spot:i,home:{x:s.x,y:s.y},
+        scatter:{x:sc.x,y:sc.y},state:'work',t:5+i*1.7,
+        calm:0,react:0,delay:0.06+i*0.07,dir:i%2?1:-1,moving:false};});}
+  function npcDanger(S,n){
+    if(S.agent)return true;
+    if(S.player.attackT>0.1&&dist(S.player,n)<2.6)return true;
+    return S.foes.some(function(f){return !f.down&&
+      (f.state==='windup'||f.state==='hurt')&&dist(f,n)<2.6;});}
+  function npcMoveTo(n,tx,ty,sp,dt){
+    var dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);
+    if(d<0.08){n.moving=false;return true;}
+    n.dir=dx>=0?1:-1;n.moving=true;
+    n.x+=dx/d*sp*dt;n.y+=dy/d*sp*dt;collide(n,0.3);return false;}
+  function stepNpcs(S,dt){
+    if(!S.npcs)return;
+    var p=S.player;
+    S.npcs.forEach(function(n,i){
+      var danger=npcDanger(S,n);
+      if(danger){n.calm=0;n.react+=dt;}
+      else{n.react=0;n.calm+=dt;}
+      if(n.state!=='flee'&&n.state!=='shelter'&&danger&&n.react>=n.delay){
+        n.state='flee';n.moving=false;}
+      if(n.state==='flee'){
+        if(npcMoveTo(n,n.scatter.x,n.scatter.y,2.6,dt))n.state='shelter';
+        return;}
+      if(n.state==='shelter'){
+        n.moving=false;
+        if(n.calm>2.5)n.state='return';
+        return;}
+      if(n.state==='return'){
+        var h=NPC_SPOTS[n.spot];
+        if(npcMoveTo(n,h.x,h.y,1.5,dt)){n.state='work';n.t=6+i*1.3;}
+        return;}
+      /* yield: step out of the Runner's way, sideways first */
+      var pd=dist(p,n);
+      if(pd<0.8){
+        var ax=pd>0.01?(n.x-p.x)/pd:n.dir,
+            ay=pd>0.01?(n.y-p.y)/pd:0;
+        n.x+=(-ay*0.6+ax*0.5)*1.9*dt;n.y+=(ax*0.6+ay*0.5)*1.9*dt;
+        collide(n,0.3);n.dir=p.x>=n.x?-1:1;}
+      if(n.state==='walk'){
+        var s2=NPC_SPOTS[n.spot];
+        if(npcMoveTo(n,s2.x,s2.y,1.15,dt)){n.state='work';n.t=6+((i*2.3)%5);}
+        return;}
+      /* work: stand the spot, then stroll to the next one */
+      n.moving=false;n.t-=dt;
+      if(n.t<=0){n.spot=(n.spot+1+(i%2))%NPC_SPOTS.length;n.state='walk';}
+    });}
+  /* ---- capability gate (v430, D.L.: "Fighting depends on
+     user's capability choices") ---- Arts moves exist only for
+     a player who LEARNED Xtrix Arts in the Chair (after Board 4)
+     AND has it SELECTED — the game's own own+select rule, read
+     through XtrixCapabilities.status(). No capability API
+     (headless logic tests) = Arts on, matching DEV behaviour. */
+  function artsState(){
+    var C=root.XtrixCapabilities;
+    if(!C||!C.status)return {on:true,owned:true,selected:true,known:false};
+    try{var st=C.status();
+      var owned=!!st.flow,selected=!!(st.selected&&st.selected.flow);
+      return {on:owned&&selected,owned:owned,selected:selected,known:true};
+    }catch(e){return {on:true,owned:true,selected:true,known:false};}}
+  function artsReason(S){
+    if(!S.arts||S.arts.on)return '';
+    if(!S.arts.owned)return 'XTRIX ARTS NOT LEARNED — it is learned in the '+
+      'Chair after Board 4. Base moves only here: TAP / KICK / GRAB / BLOCK.';
+    return 'XTRIX ARTS NOT SELECTED — choose it in the Chair for parry + '+
+      'takedowns. Base moves only here: TAP / KICK / GRAB / BLOCK.';}
   /* Trace: fighting/hacking raises it; quiet + hiding cools it.
      >=75 an Agent appears (unbeatable); hide still 3s or cool
      under 45 and he leaves. Catch = run over, Trace resets 40. */
@@ -338,16 +432,20 @@
         if(S.hideT>=3){S.trace=40;agentLeaves(S);return;}}
       else S.hideT=0;
       if(S.trace<45)agentLeaves(S);}}
-  function newState(runnerId){
-    return {runner:runnerId==='runnerF'?'runnerF':'runnerM',
+  function newState(runnerId,opts){
+    var arts=(opts&&opts.arts)?opts.arts:artsState();
+    var S={runner:runnerId==='runnerF'?'runnerF':'runnerM',
       player:Object.assign(newFighter(7.6,5.9,100),{combo:0,comboT:0,
         blocking:false,attackT:0,attackKind:null,catchT:0,hidden:false}),
       foes:[spawnEnforcer(10.75,2.9),spawnEnforcer(14.2,5.2)],
+      npcs:spawnNpcs(),arts:arts,
       trace:18,agent:null,agentTrace:75,hideT:0,caught:false,
       checked:{},power:100,step:0,complete:false,hack:null,hackFlash:0,hackFlashAt:null,hackFlashKind:null,
       message:'BOARD 6 — CUT THE GRID. PG has the route from the roof. '+
         'Now shut down the System power grid: start at the LEFT TERMINAL.',
-      prompt:'',over:false,won:false,time:0};}
+      prompt:'',over:false,won:false,time:0};
+    if(!arts.on)S.message+=' '+artsReason(S);
+    return S;}
   function aimDir(S,move){
     var p=S.player;
     if(move&&(Math.abs(move.x)>0.2||Math.abs(move.y)>0.2)){
@@ -371,7 +469,11 @@
     if(f.kind==='agent'){S.trace=clamp(S.trace+5,0,100);f.flash=0.1;
       S.message='AGENT — YOU CANNOT BEAT HIM. RUN. HIDE.';return;}
     S.trace=clamp((S.trace||0)+2,0,100);
-    f.hp-=dmg;f.structure+=structure;f.flash=0.18;
+    /* structure is an XTRIX ARTS mechanic (v430 capability
+       gate): without Arts selected, hits deal HP damage only —
+       no structure, no BROKEN, no takedown. HP always works,
+       so enforcers stay beatable on base moves alone. */
+    f.hp-=dmg;f.structure+=(S.arts&&S.arts.on)?structure:0;f.flash=0.18;
     var p=S.player,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1;
     f.x+=dx/d*(launch?0.85:0.32);f.y+=dy/d*(launch?0.85:0.32);
     collide(f,0.3);
@@ -412,10 +514,13 @@
     p.attackT=0.42;
     if(p.catchT>0){p.catchT=0;p.attackKind='grabCounter';
       if(f)hitFoe(S,f,14,32,true);return 'grabCounter';}
-    if(f&&f.structure>=70){p.attackKind='takedown';
+    if(f&&f.structure>=70&&S.arts&&S.arts.on){p.attackKind='takedown';
       hitFoe(S,f,999,999,true);return 'takedown';}
     p.attackKind='grab';
-    if(f)hitFoe(S,f,7,20,true);
+    if(f){hitFoe(S,f,7,20,true);
+      /* v430: a GRAB without Arts is a PLAIN grab — say why it
+         was not a takedown, in the phone, never a dead button. */
+      if(S.arts&&!S.arts.on)S.message='PLAIN GRAB — '+artsReason(S);}
     return 'grab';}
   function stepFoes(S,dt){
     var p=S.player;
@@ -442,7 +547,14 @@
         if(f.windup<=0){
           f.cool=1.15;
           if(d<1.45){
-            if(p.blocking){
+            if(p.blocking&&!(S.arts&&S.arts.on)){
+              /* v430 plain BLOCK (no Arts selected): the hit is
+                 stopped, no damage — but parry/catch is an Arts
+                 move, so no counter window opens. */
+              p.flash=0.1;f.cool=Math.max(f.cool,0.6);
+              S.message='BLOCKED — parry + counters need XTRIX ARTS. '+
+                artsReason(S);}
+            else if(p.blocking){
               p.face=f.face*-1;p.faceY=f.faceY*-1;p.catchT=0.85;
               f.state='caught';f.t=0.85;
               S.message='CAUGHT — TAP, KICK or GRAB to counter!';}
@@ -463,6 +575,8 @@
   function comboPrompt(S){
     var p=S.player;
     if(S.over)return S.caught?'CAUGHT — RESTART':'DOWN — RESTART';
+    if(S.arts&&!S.arts.on)return 'BASE MOVES — TAP TAP TAP · KICK · '+
+      'GRAB (XTRIX ARTS OFF — CHAIR)';
     if(S.agent)return S.player.hidden?'HIDDEN — STAY STILL':'AGENT — RUN · HIDE CABINET/CRATE';
     if(p.catchT>0)return 'COUNTER: TAP · KICK · GRAB';
     var broken=S.foes.some(function(f){return !f.down&&f.structure>=70;});
@@ -486,7 +600,10 @@
     SPRITE_ASPECT:SPRITE_ASPECT,
     newState:newState,playerTap:playerTap,playerKick:playerKick,
     playerGrab:playerGrab,stepFoes:stepFoes,comboPrompt:comboPrompt,stepTrace:stepTrace,spawnAgent:spawnAgent,agentLeaves:agentLeaves,inHideSpot:inHideSpot,HIDE_SPOTS:HIDE_SPOTS,
-    targetInFront:targetInFront,unlocked:unlocked};
+    targetInFront:targetInFront,unlocked:unlocked,
+    spawnNpcs:spawnNpcs,stepNpcs:stepNpcs,NPC_KEYS:NPC_KEYS,
+    NPC_SPOTS:NPC_SPOTS,NPC_SCATTER:NPC_SCATTER,
+    artsState:artsState,artsReason:artsReason,npcDanger:npcDanger};
   if(typeof module!=='undefined'&&module.exports)module.exports=LOGIC;
   if(!doc)return;
   /* ---- playable overlay: same UI as the rest of the game ---- */
@@ -552,49 +669,27 @@
       if(P2&&P2.rankFor){var raw2=JSON.parse(localStorage.getItem('xtrix-board7b-v1')||'null');
         var b72=JSON.parse(localStorage.getItem('xtrix-board7-test-v1')||'null');
         S.agentTrace=P2.rankFor(P2.sanitize(raw2),b72?b72.totalFreed||0:0).agentTrace;}}catch(e){}
-    /* controls: floating MOVE joystick + BLOCK shoulder +
-       fight diamond, identical classes to Boards 4/5/arena */
-    var controls=el('div','df-controls b6-controls');
-    controls.style.display='flex';
-    var joyZone=el('div','df-joyzone');
-    joyZone.style.display='block';
-    joyZone.setAttribute('aria-label','Move - drag left thumb');
-    var joyBase=el('div','df-joybase'),joyKnob=el('div','df-joyknob');
-    var joyLabel=el('span','df-joylabel','MOVE');
-    joyBase.appendChild(joyKnob);joyZone.appendChild(joyBase);
-    joyZone.appendChild(joyLabel);wrap.appendChild(joyZone);
-    var acts=el('div','df-acts');
-    var shoulders=el('div','df-shoulders');
-    var blockBtn=el('button','df-act df-shoulder','BLOCK');blockBtn.type='button';
-    shoulders.appendChild(blockBtn);acts.appendChild(shoulders);
-    var diamond=el('div','df-diamond');
-    function mkBtn(label,action,area,fn,hold){
-      var b=el('button','df-act df-main df-diamond-btn',label);
-      b.type='button';b.setAttribute('data-fight-diamond',action);
-      b.style.gridArea=area;
-      var fired=0;
-      b.addEventListener('pointerdown',function(e){e.preventDefault();
-        var now=Date.now();if(now-fired<90)return;fired=now;fn(true);});
-      if(hold){var off=function(){fn(false);};
-        b.addEventListener('pointerup',off);
-        b.addEventListener('pointercancel',off);
-        b.addEventListener('pointerleave',off);}
-      diamond.appendChild(b);return b;}
-    var move={x:0,y:0},keys={},padBlock=false,padPrev=[];
-    mkBtn('KICK','kick','top',function(){playerKick(S,currentMove());});
-    mkBtn('TAP','punch','left',function(){playerTap(S,currentMove());});
-    mkBtn('GRAB','grab','right',function(){playerGrab(S,currentMove());});
-    var useBtn=mkBtn('USE','context','bottom',function(){interact();});
-    acts.appendChild(diamond);
-    if(root.XtrixFightButtonMap&&XtrixFightButtonMap.apply)
-      XtrixFightButtonMap.apply(acts);
-    controls.appendChild(acts);wrap.appendChild(controls);
-    var blockHeld=false;
-    blockBtn.addEventListener('pointerdown',function(e){
-      e.preventDefault();blockHeld=true;blockBtn.classList.add('held');});
-    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-      blockBtn.addEventListener(ev,function(){
-        blockHeld=false;blockBtn.classList.remove('held');});});
+    /* controls (v430, D.L. correction): the SHARED fighting-
+       board system (js/fight-controls.js) — the same v314
+       diamond, the same XtrixFightButtonMap remap call
+       dev-fight makes, the same joystick build. Board 6 has
+       NO private control code: no own diamond builder, no own
+       pad polling (XtrixGamepad routes the pad to keys for
+       Board 6 exactly as for Boards 4/5 — KeyJ/KeyK/KeyL/KeyE/
+       ShiftLeft/KeyP, handled by onKey below). */
+    var move={x:0,y:0},keys={},blockHeld=false;
+    var fc=root.XtrixFightControls.build(wrap,{
+      onKick:function(){playerKick(S,currentMove());},
+      onPunch:function(){playerTap(S,currentMove());},
+      onGrab:function(){playerGrab(S,currentMove());},
+      onContext:function(){interact();},
+      contextLabel:'USE',
+      onBlock:function(on){blockHeld=on;}});
+    fc.controls.classList.add('b6-controls');
+    var useBtn=fc.buttons.context;
+    var joyDetach=root.XtrixFightControls.attachJoystick(
+      fc.joyZone,fc.joyBase,fc.joyKnob,wrap,
+      function(x,y){move.x=x;move.y=y;});
     /* pause menu, same as fight boards */
     var pauseMenu=el('div','pause-menu hidden');
     pauseMenu.setAttribute('role','dialog');
@@ -667,90 +762,6 @@
         S.message=n?('Next: '+n.action+' at the '+n.label+'.'):
           'Grid is down. PG stays lit.';}
       phoneInfo(false);}
-    /* floating joystick, same behaviour as fight boards.
-       v380 anti-stall/stick: latest point per frame, capture loss
-       never releases, window tracking + touch fallback, stale-id
-       takeover, deadzone rescaled so movement eases in. */
-    var joyId=null,joyCx=84,joyCy=0,joyPending=null,joyRaf=0,
-      joyLastSeen=0,joyPointerAt=0,joyRect=null;
-    function joyPlace(x,y){
-      var r=wrap.getBoundingClientRect();joyRect=r;
-      joyCx=clamp(x,58,Math.max(58,r.width*0.42-20));
-      joyCy=clamp(y,r.height*0.42,r.height-58);
-      joyBase.style.left=joyCx+'px';joyBase.style.top=joyCy+'px';joyBase.style.bottom='auto';joyBase.style.transform='translate(-50%,-50%)';}
-    function joyVectorAt(dx,dy){
-      var m=Math.hypot(dx,dy),max=46,dead=max*0.16;
-      var km=Math.min(max,m),kx=m?dx/m*km:0,ky=m?dy/m*km:0;
-      joyKnob.style.transform='translate(calc(-50% + '+kx+'px),calc(-50% + '+ky+'px))';
-      if(!(m>dead)){move.x=0;move.y=0;return;}
-      var mag=Math.min(1,(m-dead)/(max-dead));
-      move.x=dx/m*mag;move.y=dy/m*mag;}
-    function joyFlush(){
-      joyRaf=0;
-      if(joyId===null||!joyPending)return;
-      var r=wrap.getBoundingClientRect();
-      if(joyRect){joyCx+=r.left-joyRect.left;joyCy+=r.top-joyRect.top;
-        joyBase.style.left=joyCx+'px';joyBase.style.top=joyCy+'px';}
-      joyRect=r;
-      var pt=joyPending;joyPending=null;
-      joyVectorAt(pt.x-joyCx,pt.y-joyCy);}
-    function joySchedule(){
-      if(joyRaf)return;
-      joyRaf=root.requestAnimationFrame?root.requestAnimationFrame(joyFlush)
-        :(joyFlush(),0);}
-    function joyDown(e){
-      var now=Date.now();
-      if(joyId!==null&&now-joyLastSeen<1200)return;
-      joyId=e.pointerId;joyLastSeen=now;joyPending=null;
-      joyPlace(e.clientX,e.clientY);
-      joyBase.classList.add('active');
-      if(typeof e.pointerId==='number'){joyPointerAt=now;
-        try{joyZone.setPointerCapture(e.pointerId);}catch(err){}}
-      joyVectorAt(e.clientX-joyCx,e.clientY-joyCy);
-      if(e.preventDefault)e.preventDefault();}
-    function joyMove(e){
-      if(e.pointerId!==joyId)return;
-      if(e.preventDefault)e.preventDefault();
-      var pt=e;
-      try{var co=e.getCoalescedEvents&&e.getCoalescedEvents();
-        if(co&&co.length)pt=co[co.length-1];}catch(err){}
-      joyLastSeen=Date.now();
-      joyPending={x:pt.clientX,y:pt.clientY};joySchedule();}
-    function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;
-      joyPending=null;move.x=0;move.y=0;joyKnob.style.transform='';
-      joyBase.classList.remove('active');}
-    function joyLost(e){if(e.pointerId===joyId){
-      try{joyZone.setPointerCapture(e.pointerId);}catch(err){}}}
-    function joyTouch(e){
-      var ts=e.changedTouches||[];
-      for(var i=0;i<ts.length;i++)
-        if(joyId===null||'t'+ts[i].identifier===joyId)return ts[i];
-      return null;}
-    function joyTDown(e){
-      if(joyId!==null||Date.now()-joyPointerAt<700)return;
-      var t=joyTouch(e);if(!t)return;
-      joyDown({pointerId:'t'+t.identifier,clientX:t.clientX,
-        clientY:t.clientY,preventDefault:function(){e.preventDefault();}});}
-    function joyTMove(e){var t=joyTouch(e);
-      if(!t||joyId!=='t'+t.identifier)return;
-      joyMove({pointerId:joyId,clientX:t.clientX,clientY:t.clientY,
-        preventDefault:function(){e.preventDefault();}});}
-    function joyTUp(e){var t=joyTouch(e);
-      if(!t||joyId!=='t'+t.identifier)return;
-      joyEnd({pointerId:joyId,preventDefault:function(){e.preventDefault();}});}
-    joyZone.addEventListener('pointerdown',joyDown);
-    joyZone.addEventListener('pointermove',joyMove);
-    joyZone.addEventListener('pointerup',joyEnd);
-    joyZone.addEventListener('pointercancel',joyEnd);
-    joyZone.addEventListener('lostpointercapture',joyLost);
-    joyZone.addEventListener('touchstart',joyTDown,{passive:false});
-    joyZone.addEventListener('touchmove',joyTMove,{passive:false});
-    joyZone.addEventListener('touchend',joyTUp,{passive:false});
-    joyZone.addEventListener('touchcancel',joyTUp,{passive:false});
-    if(root.addEventListener){
-      root.addEventListener('pointermove',joyMove);
-      root.addEventListener('pointerup',joyEnd);
-      root.addEventListener('pointercancel',joyEnd);}
     function setPaused(on){
       paused=!!on;
       pauseMenu.classList.toggle('hidden',!paused);}
@@ -778,34 +789,14 @@
       cancelAnimationFrame(raf);
       root.removeEventListener('keydown',onKey);
       root.removeEventListener('keyup',onKeyUp);
-      root.removeEventListener('pointermove',joyMove);
-      root.removeEventListener('pointerup',joyEnd);
-      root.removeEventListener('pointercancel',joyEnd);
+      joyDetach();
       if(root.XtrixCapabilityHud&&XtrixCapabilityHud.setBoardInfo)
         XtrixCapabilityHud.setBoardInfo(null);
       if(devFab&&!devWasHidden)devFab.classList.remove('hidden');
       wrap.remove();}
     exit.addEventListener('click',close);
     pauseExit.addEventListener('click',close);
-    function pollPad(){
-      var pads=root.navigator&&navigator.getGamepads?navigator.getGamepads():[];
-      var gp=null;for(var i=0;i<pads.length;i++)
-        if(pads[i]&&pads[i].connected){gp=pads[i];break;}
-      padBlock=false;if(!gp){padPrev=[];return;}
-      var ax=gp.axes[0]||0,ay=gp.axes[1]||0;
-      if(Math.hypot(ax,ay)>0.22){move.x=ax;move.y=ay;}
-      function btn(n){return !!(gp.buttons[n]&&gp.buttons[n].pressed);}
-      padBlock=btn(4);
-      var edge=function(n){return btn(n)&&!padPrev[n];};
-      if(edge(9))setPaused(!paused);
-      else if(!paused){
-        if(edge(0))interact();
-        if(edge(2))playerTap(S,currentMove());
-        if(edge(3))playerKick(S,currentMove());
-        if(edge(1))playerGrab(S,currentMove());}
-      padPrev=gp.buttons.map(function(b){return b.pressed;});}
     function step(dt){
-      pollPad();
       if(paused)return;
       S.time+=dt;var p=S.player;
       S.hackFlash=Math.max(0,(S.hackFlash||0)-dt);
@@ -814,7 +805,7 @@
       p.comboT-=dt;if(p.comboT<=0)p.combo=0;
       p.catchT=Math.max(0,p.catchT-dt);
       p.flash=Math.max(0,p.flash-dt);
-      p.blocking=blockHeld||padBlock||!!(keys.ShiftLeft||keys.ShiftRight||keys.KeyU);
+      p.blocking=blockHeld||!!(keys.ShiftLeft||keys.ShiftRight||keys.KeyU);
       var mv=currentMove();p.moving=false;
       if(S.hack){
         var hr=stepHack(S,dt,{moveMag:Math.hypot(mv.x,mv.y),
@@ -840,6 +831,7 @@
       p.hidden=inHideSpot(p)&&!p.moving&&!S.hack;
       stepTrace(S,dt,!p.moving&&p.attackT<=0);
       stepFoes(S,dt);
+      stepNpcs(S,dt);
       promptPill.textContent=comboPrompt(S);
       promptPill.classList.toggle('danger',!!S.agent);
       traceFill.style.width=S.trace+'%';
@@ -847,6 +839,11 @@
       camera=stepCamera(camera,wrap.clientWidth,wrap.clientHeight,S.player,dt,reducedMotion);
       var near=nearestInteract(p);
       useBtn.textContent=S.hack?Math.round(S.hack.prog*100)+'%':near&&near.kind==='door'?'DOOR':'USE';
+      /* fight-board parity: GRAB reads TAKEDOWN while a foe is
+         BROKEN (and Arts is on — the only way structure rises) */
+      fc.buttons.grab.textContent=(S.arts&&S.arts.on&&
+        S.foes.some(function(f){return !f.down&&f.structure>=70;}))?
+        'TAKEDOWN':'GRAB';
       useBtn.classList.toggle('ready',!!near);
       powerFill.style.width=displayPower(S)+'%';
       powerBar.classList.toggle('low',displayPower(S)<=20);
@@ -877,6 +874,13 @@
         return motion.run[anim.index%motion.run.length];
       if(anim.kind==='walk'&&motion&&motion.walk)
         return motion.walk[anim.index%motion.walk.length];
+      /* v430 hurt flinch: there is NO dedicated hurt / knockdown /
+         getup Runner sheet (poses are idle/walk/run/crouch/
+         caught/hack/search) — the existing caught pose doubles
+         as the flinch for the hit flash, nothing faked. */
+      if(S.player.flash>0.12&&S.player.attackT<=0.05&&
+         sprites&&sprites.caught)
+        return sprites.caught;
       if(anim.kind==='block'&&sprites&&sprites.crouch)
         return sprites.crouch;
       if(anim.kind==='use'&&sprites&&sprites.idle)
@@ -934,6 +938,9 @@
         c.beginPath();c.arc(dq.x,dq.y-2,5,Math.PI,0);c.stroke();
         c.fillStyle='#ffb340';c.beginPath();c.arc(dq.x,dq.y+3,2,0,Math.PI*2);c.fill();
         c.restore();});
+      /* v430 NPC workers: behind-crew first, front-crew after
+         the player — simple two-group depth against the Runner */
+      S.npcs.forEach(function(n){if(n.y<=S.player.y)drawNpc(c,lay,P,n);});
       S.foes.forEach(function(f){if(f.down)return;
         var fq=P(f.x,f.y),fh=playerHeight(lay.drawH)*(f.kind==='agent'?1.02:0.96);
         c.beginPath();c.ellipse(fq.x,fq.y,fh*0.28,fh*0.08,0,0,Math.PI*2);
@@ -954,13 +961,20 @@
         else{c.beginPath();c.ellipse(fq.x,fq.y,fh*0.42,fh*0.13,0,0,Math.PI*2);
           c.strokeStyle='rgba(255,95,109,.9)';c.lineWidth=2.5;c.stroke();}});
       drawPlayer(c,lay,P);
+      S.npcs.forEach(function(n){if(n.y>S.player.y)drawNpc(c,lay,P,n);});
       /* depth: exact prop sprites redraw over the Runner when
          his feet are behind the prop front edge; that prop's
-         computer animation re-runs on its glass (v365) */
+         computer animation re-runs on its glass (v365).
+         v430: the same slice redraws over an NPC worker whose
+         feet are behind the prop, so crew depth matches. */
       if(artReady){
         var px=S.player.x/ROOM.w,py=S.player.y/ROOM.h;
         PROP_SPRITES.forEach(function(o){
-          if(py<(o.front||o.y+o.h)-0.03&&px>o.x-0.02&&px<o.x+o.w+0.02){
+          var over=py<(o.front||o.y+o.h)-0.03&&px>o.x-0.02&&px<o.x+o.w+0.02;
+          if(!over)over=S.npcs.some(function(n){
+            var nx=n.x/ROOM.w,ny=n.y/ROOM.h;
+            return ny<(o.front||o.y+o.h)-0.03&&nx>o.x-0.02&&nx<o.x+o.w+0.02;});
+          if(over){
             c.drawImage(art,
               o.x*art.naturalWidth,o.y*art.naturalHeight,
               o.w*art.naturalWidth,o.h*art.naturalHeight,
@@ -1101,6 +1115,26 @@
           c.fillStyle='rgba(0,8,4,0.88)';
           c.fillRect(minX,minY,w,h);}
         c.restore();});}
+    /* v430: NPC workers drawn through the game's own XtrixNpc
+       path (existing cast art, sole-anchored, own shadow) at the
+       room's Runner height; flat fallback figure until the art
+       decodes, the same pattern as every other board. */
+    function drawNpc(c,lay,P,n){
+      var q=P(n.x,n.y),Hgt=playerHeight(lay.drawH)*0.98;
+      var painted=false;
+      if(root.XtrixNpc&&XtrixNpc.draw){
+        try{painted=XtrixNpc.draw(c,n.key,n.moving?'walk':'idle',
+          q.x,q.y,n.dir,Hgt,1);}catch(e){painted=false;}}
+      if(painted)return;
+      c.beginPath();c.ellipse(q.x,q.y,Hgt*0.28,Hgt*0.08,0,0,Math.PI*2);
+      c.fillStyle='rgba(0,0,0,.6)';c.fill();
+      c.fillStyle='#1d2b22';
+      c.beginPath();c.moveTo(q.x-Hgt*0.15,q.y);
+      c.lineTo(q.x-Hgt*0.09,q.y-Hgt*0.8);c.lineTo(q.x+Hgt*0.09,q.y-Hgt*0.8);
+      c.lineTo(q.x+Hgt*0.16,q.y);c.closePath();c.fill();
+      c.strokeStyle='rgba(120,200,150,.7)';c.lineWidth=2;c.stroke();
+      c.beginPath();c.arc(q.x,q.y-Hgt*0.9,Hgt*0.12,0,Math.PI*2);
+      c.fillStyle='#c9a582';c.fill();}
     function drawPlayer(c,lay,P){
       var p=S.player,q=P(p.x,p.y);
       var pose=runnerPose();
