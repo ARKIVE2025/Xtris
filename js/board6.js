@@ -469,7 +469,7 @@
     var arts=(opts&&opts.arts)?opts.arts:artsState();
     var S={runner:runnerId==='runnerF'?'runnerF':'runnerM',
       player:Object.assign(newFighter(7.6,5.9,100),{combo:0,comboT:0,
-        blocking:false,attackT:0,attackKind:null,catchT:0,hidden:false}),
+        blocking:false,attackT:0,attackKind:null,catchT:0,hidden:false,invuln:0}),
       foes:[],npcs:spawnNpcs(),arts:arts,
       entryQueue:0,entryAt:null,entryCount:0,firstWaveDone:false,
       nextWaveAt:ENFORCER_FIRST_AT+ENFORCER_WAVE_EVERY,
@@ -568,6 +568,12 @@
     return 'grab';}
   function stepFoes(S,dt){
     var p=S.player;
+    p.invuln=Math.max(0,(p.invuln||0)-dt);
+    if(S.over){ /* v433: run over — enforcers stand down instead
+       of freezing mid-pose around a standing Runner (video) */
+      S.foes.forEach(function(f){if(!f.down&&f.kind==='enforcer'){
+        f.windup=0;f.state='idle';f.flash=Math.max(0,f.flash-dt);}});
+      return;}
     stepEntry(S,dt);
     /* separation: enforcers never stack/climb each other or
        stand inside the Runner (other-board fight parity) */
@@ -616,10 +622,11 @@
           if(d<1.45){
             if(f.tell==='GRAB'){
               /* GRAB tell is unblockable (other boards): move */
-              p.hp-=9;p.flash=0.25;p.combo=0;
+              if(p.invuln>0){S.message='SLIPPED THE GRAB — keep moving.';}
+              else{p.hp-=9;p.flash=0.25;p.combo=0;p.invuln=0.7;
               S.message='GRABBED — GRAB tell cannot be blocked. Move off it.';
               if(p.hp<=0){p.hp=0;S.over=true;
-                S.message='DOWN — tap RESTART to run the room again.';}}
+                S.message='DOWN — tap RESTART to run the room again.';}}}
             else if(p.blocking&&f.tell==='LOW'){
               p.flash=0.1;f.cool=Math.max(f.cool,0.6);
               S.message='LOW BLOCKED — no catch on a low strike.';}
@@ -634,7 +641,13 @@
               p.face=f.face*-1;p.faceY=f.faceY*-1;p.catchT=0.85;
               f.state='caught';f.t=0.85;
               S.message='CAUGHT — TAP, KICK or GRAB to counter!';}
+            else if(p.invuln>0){
+              /* v433 hurt i-frames (Boards 4/5 parity, dev-fight
+                 0.7s): two enforcers cannot chain-hit the Runner
+                 to DOWN with no chance to move or block */
+              S.message='HIT — move, hold BLOCK, then counter.';}
             else{p.hp-=f.tell==='LOW'?8:11;p.flash=0.25;p.combo=0;
+              p.invuln=0.7;
               S.message='HIT — hold BLOCK, then counter.';
               if(p.hp<=0){p.hp=0;S.over=true;
                 S.message='DOWN — tap RESTART to run the room again.';}}
@@ -734,12 +747,26 @@
     powerBar.setAttribute('aria-label','Grid power');
     var powerFill=el('i');powerBar.appendChild(powerFill);
     hud.appendChild(powerBar);
+    /* v433: player HP visible (Boards 4/5 health bar) — the
+       green GRID bar alone read as health, so DOWN arrived
+       with no warning (D.L. Dec 28 video) */
+    var hpBar=el('div','df-health b6-hp');
+    hpBar.setAttribute('aria-label','Runner health');
+    var hpFill=el('i');hpBar.appendChild(hpFill);
+    hud.appendChild(hpBar);
+    /* v433 (D.L.): TRACE top-right in the HUD row, same read as
+       the other boards (label + % over a thin amber bar) — not
+       a pill floating top-center over the room */
+    var traceWrap=el('div','trace-wrap b6-trace-wrap');
+    var traceVal=el('div','val');
+    traceVal.appendChild(el('span','','TRACE'));
+    var tracePct=el('span','','18%');traceVal.appendChild(tracePct);
+    var traceBar=el('div','tracebar');var traceFill=el('i');
+    traceBar.appendChild(traceFill);
+    traceWrap.appendChild(traceVal);traceWrap.appendChild(traceBar);
+    hud.appendChild(traceWrap);
     wrap.appendChild(hud);
     var promptPill=el('div','b6-prompt','');wrap.appendChild(promptPill);
-    var traceBar=el('div','b6-trace');var traceFill=el('i');
-    var traceLabel=el('span','b6-trace-label','TRACE');
-    traceBar.appendChild(traceFill);traceBar.appendChild(traceLabel);
-    wrap.appendChild(traceBar);
     /* real Boards 4/5 fight sprites, lazy like Board 4 */
     ['js/fight-art.js?v=316','js/flow-art.js?v=295'].forEach(function(src){
       if((src.indexOf('fight-art')>=0&&root.XtrixFightArt)||
@@ -754,6 +781,22 @@
     var againBtn=el('button','df-btn','RUN IT AGAIN');againBtn.type='button';
     completeBox.appendChild(againBtn);wrap.appendChild(completeBox);
     againBtn.addEventListener('click',function(){restartBtn.click();});
+    /* v433: DOWN / CAUGHT gets a real end box like the fight
+       boards (df-end) with big RESTART / EXIT — before, the
+       only signal was a small prompt pill while movement,
+       buttons and enforcers all locked, so the board read as
+       frozen/broken (D.L. Dec 28 video) */
+    var downBox=el('div','b6-down hidden');
+    downBox.style.display='none';
+    var downTitle=el('b','','DOWN');downBox.appendChild(downTitle);
+    var downText=el('p','','');downBox.appendChild(downText);
+    var downRow=el('div','b6-down-row');
+    var downRestart=el('button','df-btn','RESTART');downRestart.type='button';
+    var downExit=el('button','df-btn df-exit','EXIT');downExit.type='button';
+    downRow.appendChild(downRestart);downRow.appendChild(downExit);
+    downBox.appendChild(downRow);wrap.appendChild(downBox);
+    downRestart.addEventListener('click',function(){restartBtn.click();});
+    downExit.addEventListener('click',function(){exit.click();});
     function rankLabel(){
       try{var P=root.XtrixBoard7B&&XtrixBoard7B._pure;
         if(P&&P.rankFor){var raw=JSON.parse(localStorage.getItem('xtrix-board7b-v1')||'null');
@@ -865,7 +908,10 @@
     pauseBtn.addEventListener('click',function(){setPaused(true);});
     resumeBtn.addEventListener('click',function(){setPaused(false);});
     restartBtn.addEventListener('click',function(){
-      S=newState(runnerId);savedComplete=false;camera=null;setPaused(false);
+      var keepTrace=S.agentTrace;
+      S=newState(runnerId);S.agentTrace=keepTrace;
+      savedComplete=false;camera=null;setPaused(false);
+      move.x=0;move.y=0;blockHeld=false;keys={};
       lastPhoneKey='';phoneInfo(false);});
     function onKey(e){
       if(e.code==='Escape'||e.code==='KeyP'){
@@ -886,7 +932,7 @@
       cancelAnimationFrame(raf);
       root.removeEventListener('keydown',onKey);
       root.removeEventListener('keyup',onKeyUp);
-      joyDetach();
+      if(joyDetach&&joyDetach.detach)joyDetach.detach();
       if(root.XtrixCapabilityHud&&XtrixCapabilityHud.setBoardInfo)
         XtrixCapabilityHud.setBoardInfo(null);
       if(devFab&&!devWasHidden)devFab.classList.remove('hidden');
@@ -940,6 +986,12 @@
       promptPill.textContent=comboPrompt(S);
       promptPill.classList.toggle('danger',!!S.agent);
       traceFill.style.width=S.trace+'%';
+      tracePct.textContent=Math.round(S.trace)+'%';
+      hpFill.style.width=Math.max(0,S.player.hp)+'%';
+      hpBar.classList.toggle('low',S.player.hp<=30);
+      downBox.style.display=S.over?'block':'none';
+      if(S.over){downTitle.textContent=S.caught?'CAUGHT':'DOWN';
+        downText.textContent=S.message;}
       completeBox.style.display=S.complete?'block':'none';
       camera=stepCamera(camera,wrap.clientWidth,wrap.clientHeight,S.player,dt,reducedMotion);
       var near=nearestInteract(p);
@@ -987,6 +1039,7 @@
          getup Runner sheet (poses are idle/walk/run/crouch/
          caught/hack/search) — the existing caught pose doubles
          as the flinch for the hit flash, nothing faked. */
+      if(S.over&&sprites&&sprites.caught)return sprites.caught;
       if(S.player.flash>0.12&&S.player.attackT<=0.05&&
          sprites&&sprites.caught)
         return sprites.caught;
@@ -1291,7 +1344,7 @@
           if(screenFace<0){c.translate(q.x,0);c.scale(-1,1);c.translate(-q.x,0);}
           var anim=animState(S);
           var bob=anim.kind==='idle'&&!reducedMotion?Math.sin(S.time*2.2)*1:0;
-          var lean=0,squash=1;
+          var lean=0,squash=S.over?0.72:1;
           if(anim.kind==='hack'){
             var pr=anim.prog,tap=reducedMotion?0:Math.sin(S.time*14);
             if(anim.hackKind==='type'||anim.hackKind==='reroute'){

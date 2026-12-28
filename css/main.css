@@ -1011,3 +1011,25 @@ text-shadow:0 0 8px rgba(70,255,122,.65);box-shadow:inset 0 0 24px rgba(0,255,14
   align-items:center;justify-content:center;font-family:var(--mono);
   font-size:.58rem;letter-spacing:.3em;color:#ffc4c9;
   text-shadow:0 1px 3px #000;pointer-events:none}
+
+/* v433 Board 6 (D.L. Dec 28 video): TRACE top-right in HUD like
+   other boards, visible Runner HP, DOWN/CAUGHT end box. */
+.xtrix-board6 .b6-hud{gap:8px}
+.xtrix-board6 .b6-power{flex:1 1 90px;max-width:240px}
+.xtrix-board6 .b6-hp{flex:0 0 92px;max-width:92px}
+.xtrix-board6 .b6-hp i{background:linear-gradient(90deg,#37e0ff,#46ff7a)}
+.xtrix-board6 .b6-trace-wrap{margin:0 0 0 auto;flex:0 0 118px;text-align:left}
+.xtrix-board6 .b6-trace-wrap .val{font-size:.62rem}
+.xtrix-board6 .b6-trace-wrap .tracebar{height:8px;margin-top:3px}
+.xtrix-board6 .b6-rank{top:64px}
+.b6-down{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+  z-index:9;width:min(430px,90%);box-sizing:border-box;text-align:center;
+  background:rgba(2,12,7,.95);border:1px solid rgba(255,95,109,.8);
+  box-shadow:0 18px 60px rgba(0,0,0,.65);padding:20px 18px;color:#d6ffe0}
+.b6-down b{display:block;font-size:1.9rem;letter-spacing:.14em}
+.b6-down p{color:#b9e8c8;font-size:.85rem;line-height:1.6;margin:10px 0 16px}
+.b6-down-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.b6-down-row .df-btn{min-height:52px;padding:10px 24px;font-size:.85rem}
+@media (orientation:landscape) and (max-height:520px){
+  .xtrix-board6 .b6-hp{flex-basis:70px;max-width:70px}
+  .xtrix-board6 .b6-trace-wrap{flex-basis:100px}}

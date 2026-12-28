@@ -125,9 +125,16 @@
       joyLastSeen=0,joyPointerAt=0,joyRect=null;
     function joyPlace(x,y){
       var r=wrap.getBoundingClientRect();joyRect=r;
-      joyCx=clamp(x,58,Math.max(58,r.width*0.42-20));
-      joyCy=clamp(y,r.height*0.42,r.height-58);
-      base.style.left=joyCx+'px';base.style.top=joyCy+'px';
+      joyCx=clamp(x,r.left+58,r.left+Math.max(58,r.width*0.42-20));
+      joyCy=clamp(y,r.top+r.height*0.42,r.top+r.height-58);
+      /* v433: base is positioned inside the joy ZONE (lower-left
+         58% of the wrap), so left/top must be zone-relative —
+         dev-fight subtracts the zone rect; without it the base
+         sat a zone-height too low, off the bottom of the phone
+         (D.L. Dec 28 video: joystick invisible until touched) */
+      var zr=zone.getBoundingClientRect();
+      base.style.left=(joyCx-zr.left)+'px';
+      base.style.top=(joyCy-zr.top)+'px';
       base.style.bottom='auto';base.style.transform='translate(-50%,-50%)';}
     function joyVectorAt(dx,dy){
       var m=Math.hypot(dx,dy),max=46,dead=max*0.16;
@@ -141,7 +148,9 @@
       if(joyId===null||!joyPending)return;
       var r=wrap.getBoundingClientRect();
       if(joyRect){joyCx+=r.left-joyRect.left;joyCy+=r.top-joyRect.top;
-        base.style.left=joyCx+'px';base.style.top=joyCy+'px';}
+        var zr=zone.getBoundingClientRect();
+        base.style.left=(joyCx-zr.left)+'px';
+        base.style.top=(joyCy-zr.top)+'px';}
       joyRect=r;
       var pt=joyPending;joyPending=null;
       joyVectorAt(pt.x-joyCx,pt.y-joyCy);}
@@ -169,7 +178,12 @@
       joyPending={x:pt.clientX,y:pt.clientY};joySchedule();}
     function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;
       joyPending=null;onMove(0,0);knob.style.transform='';
-      base.classList.remove('active');}
+      base.classList.remove('active');
+      /* v433: base returns to its CSS home so the MOVE stick is
+         always visible at rest, not stranded where the thumb
+         last lifted (D.L. Dec 28 video) */
+      base.style.left='';base.style.top='';base.style.bottom='';
+      base.style.transform='';}
     function joyLost(e){if(e.pointerId===joyId){
       try{zone.setPointerCapture(e.pointerId);}catch(err){}}}
     function joyTouch(e){

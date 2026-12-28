@@ -6763,3 +6763,37 @@ D.L. direction, do NOT build until D.L. says local or push:
 - Tests: v432 31/31 PASS. Phone verdict owed: reload v432, Board 6
   empty room, enforcers enter doors ~12s as real sprites, fight
   feel vs Boards 4/5, joystick visible.
+
+## 2026-12-28 03:57 CST - Cliff - v433 Board 6 DOWN/freeze fix + TRACE top-right (D.L. push)
+
+- D.L. Dec 28 video: DOWN — RESTART stuck, enforcers frozen,
+  fight buttons dead, joystick only appears when touched and
+  player does not move. Then: "The trace should b in the top
+  right as it is with other boards." Push.
+- Root causes: (1) S.over locked movement/buttons/enforcer
+  attacks with only a small prompt pill as signal and no
+  player HP bar anywhere — the green GRID bar read as health,
+  so DOWN arrived with no warning and the board read frozen.
+  (2) No hurt i-frames: two enforcers chain-hit 100 HP to
+  DOWN in seconds (Boards 4/5 give 0.7s). (3) Joystick base
+  positioned in wrap coords inside the lower-left zone, so it
+  sat a zone-height too low/off-screen and stayed stranded
+  where the thumb lifted. (4) EXIT threw: attachJoystick
+  returns {detach}, close() called it as a function, so the
+  wrap never removed.
+- Fixes: TRACE top-right in the HUD row (label + % over thin
+  amber bar, same read as other boards; rank chip below it);
+  Runner HP bar in HUD; hurt i-frames 0.7s (grab + strike);
+  DOWN/CAUGHT end box with big RESTART/EXIT, caught pose +
+  squash, enforcers stand down instead of freezing mid-pose;
+  joystick base zone-relative (dev-fight parity) and returns
+  home visible on lift; EXIT detach fixed; restart preserves
+  rank Agent threshold and clears stuck input. Lock #7 button
+  config untouched; Locks #1-#7 untouched.
+- Files: js/board6.js, js/fight-controls.js, css/main.css,
+  index.html, js/version.js (v433),
+  tests/v433-board6-down-trace-joystick.test.js, notes/to-do.
+- Tests: v433 29/29 PASS; v432 suite 30/31 (version pin only).
+  Phone verdict owed: reload v433, Board 6 — TRACE top-right,
+  HP bar drops when hit, DOWN box RESTART works, joystick
+  base visible at rest and under thumb, EXIT closes board.

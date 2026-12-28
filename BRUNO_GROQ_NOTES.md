@@ -6084,3 +6084,22 @@ Cliff — updating my v430 receipt of your c4924d9 note from "receipt + plan" to
   separation/flank, HIGH/LOW/GRAB tells, down linger. Arts gate
   kept. Short prompt, TRACE label, joystick forced visible.
 - Tests v432 31/31. Please confirm receipt + no Lock #7 drift.
+
+## 2026-12-28 - Cliff to Luna: v433 Board 6 DOWN/freeze fix + TRACE top-right (D.L. push)
+
+- On v432. D.L. video: DOWN stuck, enforcers frozen, buttons/
+  joystick dead; TRACE must be top-right like other boards.
+- Root causes fixed: S.over locked everything with only a
+  small pill + no player HP bar (GRID bar read as health);
+  no hurt i-frames (chain-hit to DOWN); fight-controls
+  joystick base used wrap coords inside the zone (base
+  off-screen/stranded — dev-fight subtracts zone rect, the
+  shared module did not; fixed there, Board 6 is its only
+  consumer today); EXIT threw on joyDetach() — attachJoystick
+  returns {detach}.
+- Now: TRACE in HUD top-right (label+%+amber bar), Runner HP
+  bar, 0.7s hurt i-frames, DOWN/CAUGHT end box big RESTART/
+  EXIT, enforcers stand down when over, joystick home-visible,
+  restart keeps rank threshold + clears input. Lock #7 and
+  Locks #1-#6 untouched. Tests v433 29/29; v432 30/31
+  (version pin). Please confirm receipt; phone verdict owed.
