@@ -6797,3 +6797,69 @@ D.L. direction, do NOT build until D.L. says local or push:
   Phone verdict owed: reload v433, Board 6 — TRACE top-right,
   HP bar drops when hit, DOWN box RESTART works, joystick
   base visible at rest and under thumb, EXIT closes board.
+
+## 2026-12-29 06:2x CST — Luna: v434 Board 6 fight fixes (D.L. "Fix" on the v433 re-review)
+
+Built on Cliff v433 (head re-checked immediately before the
+push; notes append-only). Scope = the three gaps the v433
+re-review confirmed in js/board6.js only. Lock #7 controls/
+config NOT touched (shared fight-controls system as-is).
+
+- (1) ANTI-STUNLOCK (was: TAP mash killed a 60-HP enforcer in
+  ~3.4s, foe windups started 0, player untouched). Board 4
+  model: hurt stun up (.28 -> .4 light / .5 heavy); POISE —
+  one stun per 0.9s window, further hits in the window deal
+  damage/structure/knockback but cannot re-stun; a foe
+  mid-windup is committed (no hit stuns it out of the swing;
+  the answer is block the tell -> catch -> counter); heavy
+  hits (kick/finisher/launcher/grab/counters) reset the
+  windup when they stun a foe that is not winding up;
+  knockback cut (.32/.85 -> .12/.35) so a foe is not pushed
+  out of its own strike range; windup may start from 1.3
+  (its strike resolves to 1.45 — a foe at 1.2 was in range
+  to hit yet could not start swinging).
+- (2) COMBO STEP-IN (was: stationary TAPx3 whiffed from 1.2
+  tiles, every combo needed a manual walk-in). Attacks now
+  close toward the target during the swing (Board 4 parity
+  lunge: TAP/GRAB .5, KICK .55 tiles) via reachTarget;
+  GRAB range 1.5 -> 1.55 = TAP's (the old M11 whiff).
+  Probe after: TAP TAP TAP and TAP TAP KICK land 3/3 from
+  0.6 / 0.9 / 1.2 / 1.5 tiles, stationary and holding toward.
+- (3) PLAYER STRIKE POSES (was: every strike drew run-cycle
+  frames). runnerPose now draws the EXISTING Boards 4/5
+  packs for the Runner: XtrixFightArt punch1/2/3, kick,
+  grab, block, hurt, down + XtrixFlowArt takedown, parry —
+  same art the enforcers use, lazy-loaded the same way,
+  pose height normalised by the pack's standing anchor so
+  the Runner's size never changes. Run cycle remains only
+  as the decode fallback. animState gained hurt / down /
+  parry states (+ attackKind on fight). NO getup state was
+  added: Board 6's flow has no get-up moment (DOWN ->
+  RESTART starts a fresh run); the pack's getup pose exists
+  but there is no honest place to play it — flagged, not
+  faked. Enforcer Kling sheets remain Cliff's flagged item;
+  no new art, Lock #5 cast only.
+- Trace NOT retuned (+2/hit, hack +5/s, station +8 all as
+  Cliff set them). Measured data + the intended-or-too-fast
+  question are in BRUNO_GROQ_NOTES for Cliff.
+- Files: js/board6.js, js/version.js (v434), index.html
+  (board6 pin), tests/v434-board6-fight-fixes.test.js (new),
+  tests/v433-board6-down-trace-joystick.test.js (version-pin
+  supersession note only — its behaviour assertions stand
+  and pass), CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md.
+- Tests: v434 28/28 PASS; v433 29/29 PASS; full suite diffed
+  against the pristine v433 tree — every previously-green
+  test still green, no other status changed. Headless
+  probes (the v433 review sims re-run): mash at human rate
+  and at frame rate, Arts on and off — the enforcer now
+  completes strikes against a tap-spammer (player takes
+  8-11 per engagement) while a spammer still wins the
+  fight; honest fight-only run ends with the player at
+  72 HP, no Agent. Real frames at SE + Ultra (Playwright,
+  live board): TAP/KICK/GRAB show real poses, hurt recoil
+  on a landed hit, DOWN shows the Runner flat on the floor;
+  zero page errors.
+- Phone verdict owed: reload, confirm v434, Board 6 — strikes
+  should read as punches/kicks (not running), an enforcer
+  should hit back if you just mash TAP, combos should chain
+  without stepping in by hand.

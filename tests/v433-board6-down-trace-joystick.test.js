@@ -14,8 +14,12 @@ const fc=fs.readFileSync(path.join(__dirname,'..','js','fight-controls.js'),'utf
 const css=fs.readFileSync(path.join(__dirname,'..','css','main.css'),'utf8');
 const idx=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const ver=fs.readFileSync(path.join(__dirname,'..','js','version.js'),'utf8');
-ok(ver.includes("'v433'"),'version v433');
-ok(idx.includes('js/board6.js?v=433'),'index board6 v433');
+/* v434 supersession (Luna, D.L. "Fix" on the v433 re-review):
+   the version + board6 index pin moved to v434; fight-controls
+   and css pins below stay at their v433 loads (unchanged in
+   v434). All v433 behaviour assertions in this file stand. */
+ok(ver.includes("'v434'"),'version v434 (was v433)');
+ok(idx.includes('js/board6.js?v=434'),'index board6 v434 (was v433)');
 ok(idx.includes('js/fight-controls.js?v=433'),'index fight-controls v433');
 ok(idx.includes('css/main.css?v=433'),'index css v433');
 

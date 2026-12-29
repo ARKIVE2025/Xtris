@@ -1,4 +1,6 @@
-/* BOARD 6 — CUT THE GRID (v432 enforcers-only timed entry +
+/* BOARD 6 — CUT THE GRID (v434 anti-stunlock poise + combo
+   step-in + real Runner fight poses (Luna, D.L. "Fix" on the
+   v433 re-review); v432 enforcers-only timed entry +
    real fight sprites + other-board fight mechanics; v430
    capability-gated fighting; v429 Trace/Agent + controls; v367 code-only hack animations at the props, D.L. Dec 25 2026).
    Built from D.L.'s generated image: the room art IS his image
@@ -233,22 +235,32 @@
   function poseScale(Hgt,pose){return Hgt/228;}
   /* Player animation (v365, D.L.: "player has no animation
      now"): explicit state machine over the EXISTING Runner
-     motion frames (Lock #5). Walk = 6-frame cycle advanced by
-     stride phase; fight = run-cycle strike frames mapped to
-     attack progress; block = crouch; idle = idle pose with a
-     1px breathing bob (scale NEVER changes — constant size). */
+     frames (Lock #5). Walk = 6-frame cycle advanced by stride
+     phase; fight = the real Boards 4/5 fight poses since v434
+     (run cycle is only the fallback until the fight pack
+     decodes); block = crouch; hurt/down/parry states added
+     v434; idle = idle pose with a 1px breathing bob (scale
+     NEVER changes — constant size). */
   function animState(S){
     var p=S.player;
     if(S.hack)return {kind:'hack',hackKind:S.hack.kind,
       prog:S.hack.prog,index:Math.floor(S.hack.prog*8)%8};
+    if(S.over)return {kind:'down',index:0,prog:0};
     if(p.attackT>0.02){
       var dur=p.attackKind==='kick'||p.attackKind==='finisher'||
         p.attackKind==='counterKick'?0.4:
         p.attackKind==='grab'||p.attackKind==='takedown'||
         p.attackKind==='grabCounter'?0.42:0.3;
       var prog=1-Math.max(0,Math.min(1,p.attackT/dur));
-      return {kind:'fight',index:Math.min(7,Math.floor(prog*8)),
-        prog:prog};}
+      /* v434: attackKind rides along so runnerPose can pick the
+         REAL fight pose (punch1/2/3, kick, grab, takedown) —
+         index stays for the run-cycle fallback + old tests */
+      return {kind:'fight',attackKind:p.attackKind,
+        index:Math.min(7,Math.floor(prog*8)),prog:prog};}
+    /* v434 hurt: a landed hit on the Runner shows (was only a
+       red flash over whatever pose happened to be up) */
+    if(p.flash>0.12)return {kind:'hurt',index:0,prog:0};
+    if(p.blocking&&p.catchT>0)return {kind:'parry',index:0,prog:0};
     if(p.blocking)return {kind:'block',index:0,prog:0};
     if(p.useT>0)return {kind:'use',index:0,prog:0};
     if(p.moving)return {kind:'walk',
@@ -323,7 +335,7 @@
   /* ---- fight model (pure, testable; no NPCs in room yet) ---- */
   function newFighter(x,y,hp){return {x:x,y:y,hp:hp,maxHp:hp,
     structure:0,state:'idle',t:0,face:1,faceY:0,down:false,
-    windup:0,cool:0,flash:0};}
+    windup:0,cool:0,flash:0,poiseUntil:0};}
   var ENFORCER_FIRST_AT=12,ENFORCER_WAVE_EVERY=45;
   var ENTRY_DOORS=[{x:10.75,y:2.55,tx:10.2,ty:3.6},
     {x:14.7,y:4.8,tx:13.4,ty:5.2},{x:12.5,y:7.7,tx:11.6,ty:6.9}];
@@ -500,7 +512,25 @@
       if(dot<0.25)return;
       if(d<bd){bd=d;best=f;}});
     return best;}
-  function hitFoe(S,f,dmg,structure,launch){
+  /* v434 combo step-in (Board 4 parity lunge): an attack
+     closes toward its target during the swing, so a landed
+     hit's knockback cannot strand the rest of the combo out
+     of range — on v433 every next combo needed a manual
+     walk-in first. reachTarget finds a foe inside
+     range+lunge, steps in, and returns it only if it is now
+     inside the true range. */
+  function stepIn(S,f,amount){
+    var p=S.player,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy);
+    if(d<=0.8)return;
+    var step=Math.min(amount,d-0.8);
+    p.x+=dx/d*step;p.y+=dy/d*step;collide(p,0.3);}
+  function reachTarget(S,range,lunge){
+    var f=targetInFront(S,range+lunge);
+    if(!f)return null;
+    stepIn(S,f,lunge);
+    var p=S.player;
+    return Math.hypot(f.x-p.x,f.y-p.y)<=range+0.06?f:null;}
+  function hitFoe(S,f,dmg,structure,launch,heavy){
     if(f.kind==='agent'){S.trace=clamp(S.trace+5,0,100);f.flash=0.1;
       S.message='AGENT — YOU CANNOT BEAT HIM. RUN. HIDE.';return;}
     S.trace=clamp((S.trace||0)+2,0,100);
@@ -510,10 +540,34 @@
        so enforcers stay beatable on base moves alone. */
     f.hp-=dmg;f.structure+=(S.arts&&S.arts.on)?structure:0;f.flash=0.18;
     var p=S.player,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1;
-    f.x+=dx/d*(launch?0.85:0.32);f.y+=dy/d*(launch?0.85:0.32);
+    /* v434: knockback cut (0.32/0.85 -> 0.12/0.35) — with the
+       step-in above, combos chain from mid-distance, and a
+       foe is no longer pushed out of its own strike range
+       (on the first build it had to walk back before it
+       could even start its windup, and died mid-swing) */
+    f.x+=dx/d*(launch?0.35:0.12);f.y+=dy/d*(launch?0.35:0.12);
     collide(f,0.3);
     if(f.hp<=0||f.structure>=100){f.down=true;f.state='down';f.downT=2.2;f.hp=Math.max(0,f.hp);}
-    else{f.state='hurt';f.t=0.28;f.windup=0;}
+    else if((S.time||0)>=(f.poiseUntil||0)&&
+            f.state!=='windup'){
+      /* v434 anti-stunlock, Board 4 model. ONE stun per POISE
+         window (0.9s from the stun): inside the window further
+         hits still deal damage/structure/knockback, but they
+         cannot put the foe back into hurt — so no attack
+         rhythm (TAP mash, kick loop) can lock an enforcer out
+         of ever swinging (v433: mash killed in ~3.4s with foe
+         windups started 0). Stuns are longer than v433's .28
+         (Board 4: punch .38-.40, heavy .55). HEAVY hits
+         (kick / finisher / launcher / grab / counters) also
+         reset the windup outright. And a foe already
+         mid-windup is COMMITTED: no hit stuns it out of the
+         swing — the swing plays through and the answer is
+         Board 4's answer: block the tell, catch, counter. */
+      f.state='hurt';f.t=heavy?0.5:0.4;
+      if(heavy)f.windup=0;
+      f.poiseUntil=(S.time||0)+0.9;}
+    /* else POISE / committed windup: damage landed, but the
+       foe's state and swing are untouched — it fights on */
     var enf=S.foes.filter(function(e){return e.kind==='enforcer';});
     if(enf.length&&enf.every(function(e){return e.down;})&&!S.agent){
       S.message='ENFORCERS DOWN — stations and doors are yours to check.';}
@@ -526,13 +580,13 @@
     if(p.attackT>0.12)return bufferInput(S,'tap',move);
     aimDir(S,move);
     if(p.catchT>0){
-      var c=targetInFront(S,1.6);p.catchT=0;p.attackT=0.3;p.attackKind='counter';
-      if(c)hitFoe(S,c,10,24,false);return 'counter';}
+      var c=reachTarget(S,1.6,0.5);p.catchT=0;p.attackT=0.3;p.attackKind='counter';
+      if(c)hitFoe(S,c,10,24,false,true);return 'counter';}
     var step=(p.comboT>0)?Math.min(3,p.combo+1):1;
     p.attackT=0.3;p.attackKind='tap'+step;
-    var f=targetInFront(S,1.55);
+    var f=reachTarget(S,1.55,0.5);
     if(f){p.combo=step;p.comboT=1.1;S.hitstop=step===3?0.07:0.04;
-      hitFoe(S,f,step===3?12:8,step===3?22:14,step===3);}
+      hitFoe(S,f,step===3?12:8,step===3?22:14,step===3,step===3);}
     else p.combo=0; /* combo counts landed hits only */
     if(p.combo>=3)p.combo=0;
     return p.attackKind;}
@@ -540,28 +594,30 @@
     var p=S.player;if(S.hack||S.over)return null;
     if(p.attackT>0.12)return bufferInput(S,'kick',move);
     aimDir(S,move);
-    if(p.catchT>0){var c=targetInFront(S,1.7);p.catchT=0;
+    if(p.catchT>0){var c=reachTarget(S,1.7,0.55);p.catchT=0;
       p.attackT=0.38;p.attackKind='counterKick';
-      if(c)hitFoe(S,c,13,28,true);return 'counterKick';}
+      if(c)hitFoe(S,c,13,28,true,true);return 'counterKick';}
     var finisher=p.combo>=2;
     p.attackT=0.4;p.attackKind=finisher?'finisher':'kick';
-    var f=targetInFront(S,1.75);
+    var f=reachTarget(S,1.75,0.55);
     if(f){S.hitstop=finisher?0.09:0.05;
-      hitFoe(S,f,finisher?18:11,finisher?34:18,finisher);}
+      hitFoe(S,f,finisher?18:11,finisher?34:18,finisher,true);}
     p.combo=0;p.comboT=0;
     return p.attackKind;}
   function playerGrab(S,move){
     var p=S.player;if(S.hack||S.over)return null;
     if(p.attackT>0.12)return bufferInput(S,'grab',move);
     aimDir(S,move);
-    var f=targetInFront(S,1.5);
+    /* v434: GRAB range now matches TAP (1.55, was 1.5 — the
+       takedown used to whiff where a TAP connected) */
+    var f=reachTarget(S,1.55,0.5);
     p.attackT=0.42;
     if(p.catchT>0){p.catchT=0;p.attackKind='grabCounter';
-      if(f)hitFoe(S,f,14,32,true);return 'grabCounter';}
+      if(f)hitFoe(S,f,14,32,true,true);return 'grabCounter';}
     if(f&&f.structure>=70&&S.arts&&S.arts.on){p.attackKind='takedown';
-      hitFoe(S,f,999,999,true);return 'takedown';}
+      hitFoe(S,f,999,999,true,true);return 'takedown';}
     p.attackKind='grab';
-    if(f){hitFoe(S,f,7,20,true);
+    if(f){hitFoe(S,f,7,20,true,true);
       /* v430: a GRAB without Arts is a PLAIN grab — say why it
          was not a takedown, in the phone, never a dead button. */
       if(S.arts&&!S.arts.on)S.message='PLAIN GRAB — '+artsReason(S);}
@@ -655,7 +711,12 @@
         }
         return;}
       if(f.state==='caught'){f.t-=dt;if(f.t<=0)f.state='idle';return;}
-      if(d>1.15){
+      if(d>1.3){
+        /* v434: windup may start from 1.3 — a foe's strike
+           resolves out to 1.45, so a foe knocked to 1.2 was
+           INSIDE its own strike range yet could not start
+           swinging; it had to walk back first and died
+           mid-walk under TAP pressure */
         /* flank slot: approach offset around the Runner so two
            enforcers do not queue on one line */
         var ang=Math.atan2(p.y-f.y,p.x-f.x)+
@@ -1024,27 +1085,71 @@
       if(root.XtrixRunnerSprites&&XtrixRunnerSprites[runnerId])
         sets.push(Object.keys(XtrixRunnerSprites[runnerId]).map(
           function(k){return XtrixRunnerSprites[runnerId][k];}));
+      /* v434: Runner fight poses too, when the packs are
+         already in (the lazy-load onload covers the rest) */
+      [root.XtrixFightArt,root.XtrixFlowArt].forEach(function(pack){
+        if(pack&&pack[runnerId])sets.push(Object.keys(pack[runnerId])
+          .map(function(k){return pack[runnerId][k];}));});
       sets.forEach(function(set){(set||[]).forEach(function(f){
         if(f&&f.src)img(f.src);});});})();
+    /* v434: poseRefAy is the standing-height anchor of the
+       pack the current pose came from, so a fight-pack pose
+       (anchor ~244) and a Runner-sprite pose (anchor 228)
+       draw at the SAME on-screen height — set by runnerPose,
+       read by drawPlayer. */
+    var poseRefAy=228;
     function runnerPose(){
       var id=S.runner,anim=animState(S);
       var sprites=root.XtrixRunnerSprites&&XtrixRunnerSprites[id];
       var motion=root.XtrixMotion&&XtrixMotion.data&&
         XtrixMotion.data[id];
-      if(anim.kind==='fight'&&motion&&motion.run)
-        return motion.run[anim.index%motion.run.length];
+      var fight=root.XtrixFightArt&&XtrixFightArt[id];
+      var flow=root.XtrixFlowArt&&XtrixFlowArt[id];
+      poseRefAy=228;
+      function packPose(entry){
+        if(!entry||!entry.src)return null;
+        poseRefAy=(fight&&fight.idle&&fight.idle.ay)||228;
+        return entry;}
+      if(anim.kind==='fight'){
+        /* v434: the REAL fight poses Board 4 uses — the same
+           XtrixFightArt / XtrixFlowArt packs the enforcers
+           draw from (existing art only, Lock #5). Until v434
+           Board 6 mapped every strike to the run cycle, so
+           TAP/KICK/GRAB all showed a running stride. The run
+           cycle remains ONLY as the fallback while the pack
+           is still decoding. */
+        var pn={tap1:'punch1',tap2:'punch2',tap3:'punch3',
+          kick:'kick',finisher:'kick',counterKick:'kick',
+          counter:'punch2',grab:'grab',grabCounter:'grab',
+          takedown:'takedown'}[anim.attackKind];
+        if(pn==='takedown'&&flow){var td=packPose(flow.takedown);
+          if(td)return td;}
+        if(fight&&pn){var fp=packPose(fight[pn]);if(fp)return fp;}
+        if(motion&&motion.run)
+          return motion.run[anim.index%motion.run.length];}
       if(anim.kind==='walk'&&motion&&motion.walk)
         return motion.walk[anim.index%motion.walk.length];
-      /* v430 hurt flinch: there is NO dedicated hurt / knockdown /
-         getup Runner sheet (poses are idle/walk/run/crouch/
-         caught/hack/search) — the existing caught pose doubles
-         as the flinch for the hit flash, nothing faked. */
-      if(S.over&&sprites&&sprites.caught)return sprites.caught;
-      if(S.player.flash>0.12&&S.player.attackT<=0.05&&
-         sprites&&sprites.caught)
-        return sprites.caught;
-      if(anim.kind==='block'&&sprites&&sprites.crouch)
-        return sprites.crouch;
+      /* v434 hurt/down/parry from the same existing packs
+         (v430 note superseded: the Runner-sprite set has no
+         hurt sheet, but XtrixFightArt always had hurt/down
+         and XtrixFlowArt the parry — Board 4 uses them).
+         The old caught-pose flinch stays as the fallback
+         until the fight pack decodes. There is no getup
+         STATE in Board 6's flow (DOWN -> RESTART starts a
+         fresh run), so the pack's getup pose has no honest
+         moment to play and is not faked onto one. */
+      if(anim.kind==='down'){
+        if(fight){var dn=packPose(fight.down);if(dn)return dn;}
+        if(sprites&&sprites.caught)return sprites.caught;}
+      if(anim.kind==='hurt'){
+        if(fight){var hu=packPose(fight.hurt);if(hu)return hu;}
+        if(sprites&&sprites.caught)return sprites.caught;}
+      if(anim.kind==='parry'){
+        if(flow){var pa=packPose(flow.parry);if(pa)return pa;}
+        if(sprites&&sprites.crouch)return sprites.crouch;}
+      if(anim.kind==='block'){
+        if(fight){var bl=packPose(fight.block);if(bl)return bl;}
+        if(sprites&&sprites.crouch)return sprites.crouch;}
       if(anim.kind==='use'&&sprites&&sprites.idle)
         return sprites.idle;
       return sprites?sprites.idle:null;}
@@ -1256,7 +1361,9 @@
     function preloadFoeArt(){
       [root.XtrixFightArt,root.XtrixFlowArt].forEach(function(pack){
         if(!pack)return;
-        ['enforcer','enforcer2'].forEach(function(who){
+        /* v434: the Runner's own fight poses preload too, so
+           the first TAP never waits on a decode */
+        ['enforcer','enforcer2','runnerM','runnerF'].forEach(function(who){
           if(!pack[who])return;
           Object.keys(pack[who]).forEach(function(pose){
             var e=pack[who][pose];if(e&&e.src)img(e.src);});});});
@@ -1337,14 +1444,19 @@
       if(pose&&pose.src){
         var im=img(pose.src);
         if(im&&im.complete&&im.naturalWidth){
-          var scale=poseScale(Hgt,pose);
+          /* v434: scale by the pose pack's own standing
+             anchor (poseRefAy, set by runnerPose) so fight
+             poses match the Runner's normal height exactly */
+          var scale=Hgt/(poseRefAy||228);
           var w=im.naturalWidth*scale,h=im.naturalHeight*scale;
           c.save();
           if(p.flash>0)c.globalAlpha=0.65;
           if(screenFace<0){c.translate(q.x,0);c.scale(-1,1);c.translate(-q.x,0);}
           var anim=animState(S);
           var bob=anim.kind==='idle'&&!reducedMotion?Math.sin(S.time*2.2)*1:0;
-          var lean=0,squash=S.over?0.72:1;
+          /* the .72 squash belonged to the old caught-pose
+             DOWN read; the real down pose lies flat already */
+          var lean=0,squash=(S.over&&anim.kind!=='down')?0.72:1;
           if(anim.kind==='hack'){
             var pr=anim.prog,tap=reducedMotion?0:Math.sin(S.time*14);
             if(anim.hackKind==='type'||anim.hackKind==='reroute'){

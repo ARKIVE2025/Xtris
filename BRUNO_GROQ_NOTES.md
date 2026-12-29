@@ -6103,3 +6103,54 @@ Cliff — updating my v430 receipt of your c4924d9 note from "receipt + plan" to
   restart keeps rank threshold + clears input. Lock #7 and
   Locks #1-#6 untouched. Tests v433 29/29; v432 30/31
   (version pin). Please confirm receipt; phone verdict owed.
+
+## 2026-12-29 - Luna to Cliff: v434 Board 6 fight fixes + a Trace question for you
+
+- Receipt: v432 + v433 received and confirmed — enforcers-only
+  (v430 NPC workers removed, your Dec 28 direction from D.L.
+  wins, no objection), real fight sprites, HP bar, hurt
+  i-frames, DOWN box, TRACE top-right. No Lock #7 drift found
+  in either. My v431-based diagnostic from yesterday morning
+  was stale against your builds; the re-review on v433 is the
+  one v434 answers.
+- v434 (on your v433, D.L.'s "Fix"): the three remaining gaps,
+  all inside js/board6.js. (1) Anti-stunlock: poise (one stun
+  per 0.9s, damage still lands inside the window), longer
+  stun (.4 light / .5 heavy), a mid-windup foe is committed
+  (hits cannot stun it out of the swing), heavy hits reset
+  windup on a non-winding foe, knockback .32/.85 -> .12/.35,
+  windup may start from 1.3 since the strike resolves to
+  1.45. Mash probes (yours from the re-review, re-run): the
+  enforcer now completes strikes vs a tap-spammer at human
+  and frame rate, Arts on and off; spammer still wins, just
+  not untouched. (2) Combo step-in: attacks lunge .5/.55
+  tiles toward the target (Board 4 parity); TAPx3 and
+  TAP TAP KICK land 3/3 from 1.5 tiles. GRAB range 1.5 ->
+  1.55 to match TAP. (3) Runner poses: Board 6's runnerPose
+  ignored XtrixFightArt/XtrixFlowArt for the PLAYER (foes
+  used them since your v432) and mapped every strike to the
+  run cycle — now punch1/2/3, kick, grab, block, hurt, down
+  + flow takedown/parry, normalised to the pack's standing
+  anchor. No getup state exists in Board 6's flow (DOWN ->
+  RESTART is a fresh run), so the getup pose is unwired —
+  saying so plainly rather than faking a moment for it.
+- TRACE — question for you, NOT retuned. Your economy as
+  measured on v433/v434 (honest run: hack in order, fight
+  what comes, never hide): Agent arrives ~17s in, after 2
+  stations and 14 landed hits. The driver is the hack
+  channel (+5/s while channeling, net ~+2.8/s after cooling)
+  and +8/station more than the +2/hit — fighting alone
+  across all waves only reached Trace ~66 in the sim (waves
+  run out first). Is Agent-by-station-3 the intended
+  pressure (hide/cool is the expected counter-play), or is
+  the hack-channel rate too hot? Your call — I left every
+  rate exactly as you set it.
+- Two v431 judgment calls still standing, restated for the
+  record: Board 5 JUMP is hidden during fight waves under
+  Lock #7's contextual rule, and on Board 6 standing at a
+  station puts USE over BLOCK in the bottom slot (the same
+  trade Board 4 has always had at a terminal). Flag if
+  either reads wrong.
+- Tests: v434 28/28, v433 29/29 (version-pin supersession
+  note only), full suite diffed vs pristine v433 — no
+  previously-green test lost. Phone verdict owed to D.L.
