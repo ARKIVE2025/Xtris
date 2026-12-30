@@ -5,6 +5,10 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v437 phone verdict: Board 6 contact-hit sound, Trace
+  pace (no Agent by station 3), TAP mash GUARDED, BLOCK
+  reachable at station/hack, player + enforcer getup
+
 - [ ] v435 phone verdict: Board 7 Screens 4/5/6 (Roof/Grid/
   Modal) play like their levels — faults repair 10 DATA,
   CODE VIEW silhouettes, phone ring, zoom (work done,

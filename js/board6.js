@@ -1,4 +1,4 @@
-/* BOARD 6 — CUT THE GRID (v434 anti-stunlock poise + combo
+/* BOARD 6 — CUT THE GRID (v437 contact SFX + Trace/mash/getup; v434 anti-stunlock poise + combo
    step-in + real Runner fight poses (Luna, D.L. "Fix" on the
    v433 re-review); v432 enforcers-only timed entry +
    real fight sprites + other-board fight mechanics; v430
@@ -245,7 +245,8 @@
     var p=S.player;
     if(S.hack)return {kind:'hack',hackKind:S.hack.kind,
       prog:S.hack.prog,index:Math.floor(S.hack.prog*8)%8};
-    if(S.over)return {kind:'down',index:0,prog:0};
+    if(S.over||p.downT>0)return {kind:'down',index:0,prog:0};
+    if(p.getupT>0)return {kind:'getup',index:0,prog:0};
     if(p.attackT>0.02){
       var dur=p.attackKind==='kick'||p.attackKind==='finisher'||
         p.attackKind==='counterKick'?0.4:
@@ -287,7 +288,7 @@
         ' Grid holds at '+S.power+'%.';
       return 'wrong-order';}
     S.checked[id]=true;S.step=st.step;S.power=st.power;
-    S.trace=clamp((S.trace||0)+8,0,100);
+    S.trace=clamp((S.trace||0)+4,0,100); /* v437 cooler */
     if(S.power>0)queueEnforcers(S,1,2.5); /* enter via door, timed */
     S.message=st.line;
     if(S.power<=0){S.complete=true;S.won=true;
@@ -468,8 +469,8 @@
      under 45 and he leaves. Catch = run over, Trace resets 40. */
   function stepTrace(S,dt,quiet){
     if(S.over||S.complete)return;
-    if(S.hack)S.trace+=5*dt;
-    if(quiet)S.trace-=(S.player.hidden?14:2.2)*dt;
+    if(S.hack)S.trace+=2.5*dt; /* v437: was 5 — Agent by station 3 */
+    if(quiet)S.trace-=(S.player.hidden?14:3.5)*dt;
     S.trace=clamp(S.trace,0,100);
     if(S.trace>=(S.agentTrace||75)&&!S.agent)spawnAgent(S);
     if(S.agent){
@@ -481,12 +482,12 @@
     var arts=(opts&&opts.arts)?opts.arts:artsState();
     var S={runner:runnerId==='runnerF'?'runnerF':'runnerM',
       player:Object.assign(newFighter(7.6,5.9,100),{combo:0,comboT:0,
-        blocking:false,attackT:0,attackKind:null,catchT:0,hidden:false,invuln:0}),
+        blocking:false,attackT:0,attackKind:null,catchT:0,hidden:false,invuln:0,downT:0,getupT:0,getups:1}),
       foes:[],npcs:spawnNpcs(),arts:arts,
       entryQueue:0,entryAt:null,entryCount:0,firstWaveDone:false,
       nextWaveAt:ENFORCER_FIRST_AT+ENFORCER_WAVE_EVERY,
-      buffer:null,hitstop:0,
-      trace:18,agent:null,agentTrace:75,hideT:0,caught:false,
+      buffer:null,hitstop:0,sfxEvents:[],
+      trace:12,agent:null,agentTrace:75,hideT:0,caught:false,
       checked:{},power:100,step:0,complete:false,hack:null,hackFlash:0,hackFlashAt:null,hackFlashKind:null,
       message:'BOARD 6 — CUT THE GRID. PG has the route from the roof. '+
         'Now shut down the System power grid: start at the LEFT TERMINAL.',
@@ -530,10 +531,47 @@
     stepIn(S,f,lunge);
     var p=S.player;
     return Math.hypot(f.x-p.x,f.y-p.y)<=range+0.06?f:null;}
-  function hitFoe(S,f,dmg,structure,launch,heavy){
+  function queueSfx(S,name){if(!S.sfxEvents)S.sfxEvents=[];
+    S.sfxEvents.push(name);if(S.sfxEvents.length>12)S.sfxEvents.shift();}
+  function drainSfx(S){var q=S.sfxEvents||[];S.sfxEvents=[];return q;}
+  function contextUseVisible(S,near){
+    /* v437 USE/BLOCK: Lock #7 bottom slot — USE only when safe.
+       In a fight / windup / Agent / hack channel, BLOCK owns the
+       slot so touch players can always block or cancel. */
+    if(!near||S.hack||S.over||S.agent)return false;
+    return !S.foes.some(function(f){return !f.down&&
+      f.kind==='enforcer'&&(dist(S.player,f)<2.1||f.state==='windup');});}
+  function playerDown(S){
+    var p=S.player;
+    if(p.getups>0&&!S.caught){p.getups--;p.hp=0;p.downT=1.2;
+      p.combo=0;p.attackT=0;p.catchT=0;S.buffer=null;
+      S.message='DOWN — GET UP. One getup left used; next down ends the run.';
+      queueSfx(S,'kickHit');return 'getup';}
+    p.hp=0;S.over=true;
+    S.message='DOWN — tap RESTART to run the room again.';
+    queueSfx(S,'kickHit');return 'down';}
+  function hitFoe(S,f,dmg,structure,launch,heavy,kind){
     if(f.kind==='agent'){S.trace=clamp(S.trace+5,0,100);f.flash=0.1;
+      queueSfx(S,'deny');
       S.message='AGENT — YOU CANNOT BEAT HIM. RUN. HIDE.';return;}
-    S.trace=clamp((S.trace||0)+2,0,100);
+    S.trace=clamp((S.trace||0)+1,0,100); /* v437 cooler */
+    /* v437 anti-mash (Board 4 v225 model): 4 landed TAPs inside
+       the window and he guards — chip only, no structure/combo
+       credit, counter windup. KICK/GRAB/counter resets it. */
+    if(kind==='tap'){
+      f.mashHits=(f.mashHits||0)+1;f.mashT=1.4;
+      if(f.mashHits>=4&&f.hp>2){
+        f.hp=Math.max(1,f.hp-1);f.flash=0.18;f.mashHits=0;
+        S.player.combo=0;S.player.comboT=0;
+        if(f.state!=='windup'){f.state='windup';f.windup=0.55;
+          f.tell='HIGH';}
+        queueSfx(S,'punchHit');
+        S.message='GUARDED — TAP mash read. KICK, GRAB or BLOCK-counter.';
+        return;}
+    }else{f.mashHits=0;f.mashT=0;}
+    queueSfx(S,(kind==='kick'||kind==='finisher'||kind==='counterKick'||
+      kind==='grab'||kind==='grabCounter'||kind==='takedown')?
+      'kickHit':'punchHit');
     /* structure is an XTRIX ARTS mechanic (v430 capability
        gate): without Arts selected, hits deal HP damage only —
        no structure, no BROKEN, no takedown. HP always works,
@@ -547,7 +585,8 @@
        could even start its windup, and died mid-swing) */
     f.x+=dx/d*(launch?0.35:0.12);f.y+=dy/d*(launch?0.35:0.12);
     collide(f,0.3);
-    if(f.hp<=0||f.structure>=100){f.down=true;f.state='down';f.downT=2.2;f.hp=Math.max(0,f.hp);}
+    if(f.hp<=0||f.structure>=100){f.down=true;f.state='down';f.downT=2.2;f.hp=Math.max(0,f.hp);
+      f.canGetup=f.hp>15&&!f.gotUp;}
     else if((S.time||0)>=(f.poiseUntil||0)&&
             f.state!=='windup'){
       /* v434 anti-stunlock, Board 4 model. ONE stun per POISE
@@ -576,36 +615,36 @@
     S.buffer={kind:kind,move:move?{x:move.x,y:move.y}:null,t:0.35};
     return 'buffered';}
   function playerTap(S,move){
-    var p=S.player;if(S.hack||S.over)return null;
+    var p=S.player;if(S.hack||S.over||p.downT>0||p.getupT>0)return null;
     if(p.attackT>0.12)return bufferInput(S,'tap',move);
     aimDir(S,move);
     if(p.catchT>0){
       var c=reachTarget(S,1.6,0.5);p.catchT=0;p.attackT=0.3;p.attackKind='counter';
-      if(c)hitFoe(S,c,10,24,false,true);return 'counter';}
+      if(c)hitFoe(S,c,10,24,false,true,'counter');return 'counter';}
     var step=(p.comboT>0)?Math.min(3,p.combo+1):1;
     p.attackT=0.3;p.attackKind='tap'+step;
     var f=reachTarget(S,1.55,0.5);
     if(f){p.combo=step;p.comboT=1.1;S.hitstop=step===3?0.07:0.04;
-      hitFoe(S,f,step===3?12:8,step===3?22:14,step===3,step===3);}
+      hitFoe(S,f,step===3?12:8,step===3?22:14,step===3,step===3,'tap');}
     else p.combo=0; /* combo counts landed hits only */
     if(p.combo>=3)p.combo=0;
     return p.attackKind;}
   function playerKick(S,move){
-    var p=S.player;if(S.hack||S.over)return null;
+    var p=S.player;if(S.hack||S.over||p.downT>0||p.getupT>0)return null;
     if(p.attackT>0.12)return bufferInput(S,'kick',move);
     aimDir(S,move);
     if(p.catchT>0){var c=reachTarget(S,1.7,0.55);p.catchT=0;
       p.attackT=0.38;p.attackKind='counterKick';
-      if(c)hitFoe(S,c,13,28,true,true);return 'counterKick';}
+      if(c)hitFoe(S,c,13,28,true,true,'counterKick');return 'counterKick';}
     var finisher=p.combo>=2;
     p.attackT=0.4;p.attackKind=finisher?'finisher':'kick';
     var f=reachTarget(S,1.75,0.55);
     if(f){S.hitstop=finisher?0.09:0.05;
-      hitFoe(S,f,finisher?18:11,finisher?34:18,finisher,true);}
+      hitFoe(S,f,finisher?18:11,finisher?34:18,finisher,true,finisher?'finisher':'kick');}
     p.combo=0;p.comboT=0;
     return p.attackKind;}
   function playerGrab(S,move){
-    var p=S.player;if(S.hack||S.over)return null;
+    var p=S.player;if(S.hack||S.over||p.downT>0||p.getupT>0)return null;
     if(p.attackT>0.12)return bufferInput(S,'grab',move);
     aimDir(S,move);
     /* v434: GRAB range now matches TAP (1.55, was 1.5 — the
@@ -613,11 +652,11 @@
     var f=reachTarget(S,1.55,0.5);
     p.attackT=0.42;
     if(p.catchT>0){p.catchT=0;p.attackKind='grabCounter';
-      if(f)hitFoe(S,f,14,32,true,true);return 'grabCounter';}
+      if(f)hitFoe(S,f,14,32,true,true,'grabCounter');return 'grabCounter';}
     if(f&&f.structure>=70&&S.arts&&S.arts.on){p.attackKind='takedown';
-      hitFoe(S,f,999,999,true,true);return 'takedown';}
+      hitFoe(S,f,999,999,true,true,'takedown');return 'takedown';}
     p.attackKind='grab';
-    if(f){hitFoe(S,f,7,20,true,true);
+    if(f){hitFoe(S,f,7,20,true,true,'grab');
       /* v430: a GRAB without Arts is a PLAIN grab — say why it
          was not a takedown, in the phone, never a dead button. */
       if(S.arts&&!S.arts.on)S.message='PLAIN GRAB — '+artsReason(S);}
@@ -625,6 +664,13 @@
   function stepFoes(S,dt){
     var p=S.player;
     p.invuln=Math.max(0,(p.invuln||0)-dt);
+    if(p.downT>0){p.downT-=dt;
+      S.foes.forEach(function(f){if(!f.down&&f.kind==='enforcer'){
+        f.windup=0;f.state='idle';}});
+      if(p.downT<=0){p.hp=35;p.getupT=0.45;p.invuln=1.5;
+        S.message='GET UP — 35 HP. Next down ends the run.';}
+      return;}
+    if(p.getupT>0)p.getupT=Math.max(0,p.getupT-dt);
     if(S.over){ /* v433: run over — enforcers stand down instead
        of freezing mid-pose around a standing Runner (video) */
       S.foes.forEach(function(f){if(!f.down&&f.kind==='enforcer'){
@@ -646,7 +692,13 @@
         f.x+=(f.x-p.x)/pd*(0.55-pd);f.y+=(f.y-p.y)/pd*(0.55-pd);
         collide(f,0.3);}});
     S.foes.forEach(function(f){
-      if(f.down){f.downT=Math.max(0,(f.downT||0)-dt);return;}
+      if(f.mashT>0){f.mashT-=dt;if(f.mashT<=0)f.mashHits=0;}
+      if(f.state==='getup'){f.t-=dt;if(f.t<=0){f.state='idle';f.cool=0.8;}return;}
+      if(f.down){f.downT=Math.max(0,(f.downT||0)-dt);
+        if(f.downT<=0&&f.canGetup){f.down=false;f.gotUp=true;
+          f.canGetup=false;f.structure=40;f.state='getup';f.t=0.45;
+          f.windup=0;S.message='ENFORCER GETS UP — finish him with KICK/GRAB.';}
+        return;}
       if(f.state==='enter'){
         f.flash=Math.max(0,f.flash-dt);
         var edx=f.tx-f.x,edy=f.ty-f.y,ed=Math.hypot(edx,edy);
@@ -679,23 +731,22 @@
             if(f.tell==='GRAB'){
               /* GRAB tell is unblockable (other boards): move */
               if(p.invuln>0){S.message='SLIPPED THE GRAB — keep moving.';}
-              else{p.hp-=9;p.flash=0.25;p.combo=0;p.invuln=0.7;
+              else{p.hp-=9;p.flash=0.25;p.combo=0;p.invuln=0.7;queueSfx(S,'kickHit');
               S.message='GRABBED — GRAB tell cannot be blocked. Move off it.';
-              if(p.hp<=0){p.hp=0;S.over=true;
-                S.message='DOWN — tap RESTART to run the room again.';}}}
+              if(p.hp<=0)playerDown(S);}}
             else if(p.blocking&&f.tell==='LOW'){
-              p.flash=0.1;f.cool=Math.max(f.cool,0.6);
+              p.flash=0.1;f.cool=Math.max(f.cool,0.6);queueSfx(S,'punchHit');
               S.message='LOW BLOCKED — no catch on a low strike.';}
             else if(p.blocking&&!(S.arts&&S.arts.on)){
               /* v430 plain BLOCK (no Arts selected): the hit is
                  stopped, no damage — but parry/catch is an Arts
                  move, so no counter window opens. */
-              p.flash=0.1;f.cool=Math.max(f.cool,0.6);
+              p.flash=0.1;f.cool=Math.max(f.cool,0.6);queueSfx(S,'punchHit');
               S.message='BLOCKED — parry + counters need XTRIX ARTS. '+
                 artsReason(S);}
             else if(p.blocking){
               p.face=f.face*-1;p.faceY=f.faceY*-1;p.catchT=0.85;
-              f.state='caught';f.t=0.85;
+              f.state='caught';f.t=0.85;queueSfx(S,'punchHit');
               S.message='CAUGHT — TAP, KICK or GRAB to counter!';}
             else if(p.invuln>0){
               /* v433 hurt i-frames (Boards 4/5 parity, dev-fight
@@ -703,10 +754,9 @@
                  to DOWN with no chance to move or block */
               S.message='HIT — move, hold BLOCK, then counter.';}
             else{p.hp-=f.tell==='LOW'?8:11;p.flash=0.25;p.combo=0;
-              p.invuln=0.7;
+              p.invuln=0.7;queueSfx(S,f.tell==='LOW'?'kickHit':'punchHit');
               S.message='HIT — hold BLOCK, then counter.';
-              if(p.hp<=0){p.hp=0;S.over=true;
-                S.message='DOWN — tap RESTART to run the room again.';}}
+              if(p.hp<=0)playerDown(S);}
           }
         }
         return;}
@@ -733,6 +783,8 @@
   function comboPrompt(S){
     var p=S.player;
     if(S.over)return S.caught?'CAUGHT — RESTART':'DOWN — RESTART';
+    if(S.player.downT>0)return 'DOWN — GET UP';
+    if(S.player.getupT>0)return 'GET UP — MOVE · BLOCK';
     if(!S.firstWaveDone&&!S.foes.length)
       return 'CUT THE GRID — ENFORCERS IN '+
         Math.max(0,Math.ceil(ENFORCER_FIRST_AT-S.time))+'s';
@@ -761,7 +813,7 @@
     SPRITE_ASPECT:SPRITE_ASPECT,
     newState:newState,playerTap:playerTap,playerKick:playerKick,
     playerGrab:playerGrab,stepFoes:stepFoes,comboPrompt:comboPrompt,stepTrace:stepTrace,spawnAgent:spawnAgent,agentLeaves:agentLeaves,inHideSpot:inHideSpot,HIDE_SPOTS:HIDE_SPOTS,
-    targetInFront:targetInFront,hitFoe:hitFoe,unlocked:unlocked,queueEnforcers:queueEnforcers,
+    targetInFront:targetInFront,hitFoe:hitFoe,drainSfx:drainSfx,contextUseVisible:contextUseVisible,playerDown:playerDown,unlocked:unlocked,queueEnforcers:queueEnforcers,
     stepEntry:stepEntry,ENFORCER_FIRST_AT:ENFORCER_FIRST_AT,ENTRY_DOORS:ENTRY_DOORS,
     spawnNpcs:spawnNpcs,stepNpcs:stepNpcs,NPC_KEYS:NPC_KEYS,
     NPC_SPOTS:NPC_SPOTS,NPC_SCATTER:NPC_SCATTER,
@@ -880,9 +932,9 @@
        ShiftLeft/KeyP, handled by onKey below). */
     var move={x:0,y:0},keys={},blockHeld=false;
     var fc=root.XtrixFightControls.build(wrap,{
-      onKick:function(){playerKick(S,currentMove());},
-      onPunch:function(){playerTap(S,currentMove());},
-      onGrab:function(){playerGrab(S,currentMove());},
+      onKick:function(){playerKick(S,currentMove());drainSfx(S).forEach(sfx);},
+      onPunch:function(){playerTap(S,currentMove());drainSfx(S).forEach(sfx);},
+      onGrab:function(){playerGrab(S,currentMove());drainSfx(S).forEach(sfx);},
       onContext:function(){interact();},
       contextLabel:'USE',
       onBlock:function(on){blockHeld=on;}});
@@ -916,6 +968,7 @@
     /* words live in the Xtrix OS phone sidebar (GRID screen) */
     var lastPhoneKey='';
     function sfx(name){if(root.XtrixSfx&&XtrixSfx.play)XtrixSfx.play(name);}
+    if(root.XtrixSfx&&XtrixSfx.preloadFight)XtrixSfx.preloadFight();
     function phoneInfo(urgent){
       if(!root.XtrixCapabilityHud||!XtrixCapabilityHud.setBoardInfo)return;
       var near=nearestInteract(S.player);
@@ -1032,7 +1085,7 @@
             if(root.JackSave&&JackSave.recordBoardScore&&S.time>0)
               JackSave.recordBoardScore(6,S.time,Math.max(100,1200-Math.round(S.time)*5));
             phoneInfo(true);}}}
-      if(!S.hack&&!S.over&&(mv.x||mv.y)&&p.attackT<=0.05){
+      if(!S.hack&&!S.over&&p.downT<=0&&p.getupT<=0&&(mv.x||mv.y)&&p.attackT<=0.05){
         var g=screenToGrid(mv.x,mv.y),m=Math.hypot(g.x,g.y)||1;
         var sp=3.4*Math.min(1,Math.hypot(mv.x,mv.y)+0.35);
         var nx=p.x+g.x/m*sp*dt,ny=p.y+g.y/m*sp*dt;
@@ -1043,6 +1096,7 @@
       p.hidden=inHideSpot(p)&&!p.moving&&!S.hack;
       stepTrace(S,dt,!p.moving&&p.attackT<=0);
       stepFoes(S,dt);
+      drainSfx(S).forEach(sfx); /* v437 contact hits */
       stepNpcs(S,dt);
       promptPill.textContent=comboPrompt(S);
       promptPill.classList.toggle('danger',!!S.agent);
@@ -1056,7 +1110,7 @@
       completeBox.style.display=S.complete?'block':'none';
       camera=stepCamera(camera,wrap.clientWidth,wrap.clientHeight,S.player,dt,reducedMotion);
       var near=nearestInteract(p);
-      useBtn.textContent=S.hack?Math.round(S.hack.prog*100)+'%':near&&near.kind==='door'?'DOOR':'USE';
+      useBtn.textContent=near&&near.kind==='door'?'DOOR':'USE';
       /* fight-board parity: GRAB reads TAKEDOWN while a foe is
          BROKEN (and Arts is on — the only way structure rises) */
       fc.buttons.grab.textContent=(S.arts&&S.arts.on&&
@@ -1066,7 +1120,7 @@
       /* v431 LOCK #7: USE is contextual — it appears in the
          bottom slot only while a station/door is in range (or a
          channel is running); BLOCK owns the slot otherwise */
-      useBtn.style.display=near||S.hack?'':'none';
+      useBtn.style.display=contextUseVisible(S,near)?'':'none'; /* v437 BLOCK priority */
       powerFill.style.width=displayPower(S)+'%';
       powerBar.classList.toggle('low',displayPower(S)<=20);
       phoneInfo(false);}
@@ -1135,12 +1189,14 @@
          and XtrixFlowArt the parry — Board 4 uses them).
          The old caught-pose flinch stays as the fallback
          until the fight pack decodes. There is no getup
-         STATE in Board 6's flow (DOWN -> RESTART starts a
-         fresh run), so the pack's getup pose has no honest
-         moment to play and is not faked onto one. */
+         STATE in Board 6's flow; v437 adds a real getup
+         moment (one player getup, broken enforcer getup). */
       if(anim.kind==='down'){
         if(fight){var dn=packPose(fight.down);if(dn)return dn;}
         if(sprites&&sprites.caught)return sprites.caught;}
+      if(anim.kind==='getup'){
+        if(fight){var gu=packPose(fight.getup);if(gu)return gu;}
+        if(sprites&&sprites.crouch)return sprites.crouch;}
       if(anim.kind==='hurt'){
         if(fight){var hu=packPose(fight.hurt);if(hu)return hu;}
         if(sprites&&sprites.caught)return sprites.caught;}
@@ -1377,7 +1433,7 @@
         return A?(A.chase||A.idle):null;}
       var who=f.variant||'enforcer';
       var flow=root.XtrixFlowArt,fight=root.XtrixFightArt;
-      var pose=f.down?'down':f.state==='enter'||f.state==='walk'?'walk':
+      var pose=f.down?'down':f.state==='getup'?'getup':f.state==='enter'||f.state==='walk'?'walk':
         f.state==='windup'?(f.tell==='LOW'?'windupLow':'windup'):
         f.state==='hurt'?'hurt':f.state==='caught'?'parried':
         f.structure>=70?'broken':'idle';
@@ -1404,7 +1460,7 @@
             Math.abs(Math.sin(S.time*9+f.slot))*2:0;
           c.save();
           if(f.flash>0)c.globalAlpha=0.75;
-          if(f.down)c.globalAlpha=Math.min(1,(f.downT||0)/0.6);
+          if(f.down&&!f.canGetup)c.globalAlpha=Math.min(1,(f.downT||0)/0.6);
           var face=f.face>=0?1:-1;
           if(face<0){c.translate(fq.x,0);c.scale(-1,1);
             c.translate(-fq.x,0);}

@@ -6218,3 +6218,18 @@ Cliff — updating my v430 receipt of your c4924d9 note from "receipt + plan" to
 - Still open from before (no rush, your project first):
   AUTO-HACK noise/cost, 7B cloud-save schema, v421
   capability-conflict visibility.
+
+## 2026-12-30 04:54 CST - Cliff -> Luna - v437 Board 6 fighting
+
+- Built on your v436 (main rechecked before push). D.L.
+  Update + Push: contact-hit SFX (punchHit/kickHit parity),
+  Trace cooler (start 12, hack +2.5/s, station +4, hit +1,
+  quiet cool 3.5/s; Agent threshold unchanged — your
+  station-3 question answered by retune, D.L. directed),
+  anti-mash GUARDED on 4th landed TAP (Board 4 model),
+  USE only when safe so BLOCK owns Lock #7 bottom slot in
+  a fight/hack, player one getup (35 HP) + broken enforcer
+  getup once. Your v434 poise/step-in/poses preserved.
+- Tests v437 18/18 PASS. Locks #1-#7 untouched.
+- Please confirm receipt; reconcile on v437, do not
+  overwrite. Phone verdict owed to D.L.

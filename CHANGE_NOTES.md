@@ -6962,3 +6962,36 @@ config NOT touched (shared fight-controls system as-is).
   the districts, check the crowds read as a city, CITY view,
   Governing join at the Hall; Board 7 — first free should
   land inside about a minute on a fresh start.
+
+## 2026-12-30 04:54 CST - Cliff - v437 Board 6 fighting update
+
+- D.L.: "Update" + Push, after review: no contact-hit sound,
+  Trace too hot, TAP mash still wins, USE replaces BLOCK,
+  no getup.
+- Contact SFX: landed TAP/counter = punchHit, KICK/GRAB/
+  takedown = kickHit (existing sampled impacts, Boards 4/5
+  parity), foe landed/blocked/caught hits sound too, Agent
+  hit = deny. Fight sample preloads on Board 6 open.
+- Trace cooler: start 18 -> 12, hack channel +5/s -> +2.5/s,
+  station +8 -> +4, landed hit +2 -> +1, quiet cooling
+  2.2/s -> 3.5/s (hidden 14/s unchanged). Agent threshold
+  (rank 75+) unchanged — honest run no longer summons him
+  by station 3.
+- Anti-mash (Board 4 v225 model): 4 landed TAPs in the
+  window = GUARDED, chip only, no structure/combo credit,
+  enforcer counter-windups HIGH. KICK/GRAB/counter resets.
+- USE/BLOCK (Lock #7 bottom slot kept): USE shows only when
+  safe; foe in fight range / windup / Agent / hack channel
+  = BLOCK owns the slot, so touch can always block/cancel.
+- Getup: player first lethal down = DOWN 1.2s then GET UP
+  at 35 HP, 1.5s i-frames, enforcers stand down; second
+  down ends the run. Broken enforcer (structure down,
+  HP > 15) gets up once at structure 40. Real getup poses.
+- Files: js/board6.js, js/version.js (v437), index.html
+  (board6 pin), tests/v437-board6-fight-update.test.js,
+  CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md, docs/XTRIX_TODO.md.
+- Tests: v437 18/18 PASS. Locks #1-#7 untouched (Lock #7
+  config unchanged; USE contextual rule preserved).
+- Phone verdict owed: reload, confirm v437, Board 6 — hit
+  sounds land, Trace pace, mash gets guarded, BLOCK always
+  reachable, getup reads.
