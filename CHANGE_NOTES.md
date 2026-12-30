@@ -6887,3 +6887,78 @@ config NOT touched (shared fight-controls system as-is).
 - Tests: v435 24/24 PASS. Locks #1-#7 untouched.
 - Phone verdict owed: reload, confirm v435, Board 7
   Screens 4/5/6 play like their levels.
+
+## 2026-12-29 19:26 CST - Luna - v436 Board 7B Zion big world + Board 7 economy/pacing
+
+- D.L. directed: build the Board 7B big world (design at
+  proactivity/board7b-big-world/DESIGN.md + his decisions),
+  plus the Board 7 playtest fix list. Cliff is on another
+  project; Luna built all. Built on Cliff's v435 (8ad9e96);
+  his Screens 4/5/6 sims preserved untouched (v435 test
+  24/24 PASS in this build).
+- Board 7B: 7 ZION districts (PG = Zion; the boards are the
+  Matrix). Home Dock = Cliff's world, untouched. The Quarters
+  100 / The Bays 300 / Engineering 750 / The Yards 2,000 /
+  The Defense Works 4,000 / The Governing Hall 7,500; spare
+  cell fogged. Locked districts visible, fogged, named, with
+  the Builders' scaffolding on the next one. One data table
+  (DISTRICTS) drives unlocks/annexes/plates/graphs; stable
+  district IDs in the save (state.view).
+- Art: everything sliced from D.L.'s one Zion sheet
+  (Post-Apocalyptic_Underground_City_Asset_Sheet.png) — 6
+  district plates + arch/vault door/banner/scaffold/gate
+  pieces as .jpg.b64 text assets, lazy-loaded, never
+  precached. No earlier boards used.
+- Camera: one district at a time, drag-pan + edge arrows +
+  minimap strip jumps + CITY zoom-out view (tap to go back).
+  NPC draw height ~34px (was 52-56), visible agent cap 120.
+- Citizens + Governing: FREED beyond crew + Governing are
+  CITIZENS (chip + panel, they populate every open district).
+  Governing is joinable once the Hall opens: citizens step
+  up from the panel (+ JOIN / - STEP DOWN), members posted
+  at the Hall under the banner with a code-drawn marker.
+  UNASSIGNED is gone from the top bar — citizens replaced it.
+- Annexes: Quarters->Medics, Bays->Ship, Engineering->Power,
+  Yards->Builders, Defense->Security; an open annex adds
+  +25 station capacity for its crew and splits its reps.
+- Crew DATA rates x5 (Power .050, Ship .030, Builders .025,
+  Security .010, Medics .010 per crew/s at Lv0) so 7B visibly
+  moves Board 7's balance. RANK math and the PG curve are
+  untouched.
+- TRAM: DEFERRED. The tram pieces are in the sheet but phase
+  1 ships without the tram line rather than faking it.
+- Board 7 (surgical, js/board7.js): economy scaling on
+  EXTRACT + screen-open prices only — scale = 1 + min(2,
+  totalFreed/2500) (1x at 0, 2x at 2,500, cap 3x from 5,000),
+  rounded to 10 so shown == charged everywhere (chips, panel,
+  zoom bar, refusal messages). Fault repair stays 10 DATA.
+- First free: until the first person is freed, Trace climbs
+  at 45% and sim fault rates clamp to 45%; at 45s with no
+  ring yet, Luna brings the first caller to the Lobby floor
+  early (logged openly in-game; the player still keeps a
+  line running and answers the ring). Measured: fresh
+  profile first free 58s in the real page (was ~125s+).
+- P2 batch: EXTRACT has its own Luna lines (no longer "you
+  answered"); SCRAMBLE refuses at danger <15 with the reason
+  shown instead of wasting 25 DATA; first tap on Screen 1
+  picks, second zooms (session pick tracking — the old code
+  zoomed on the first tap because focus starts there); the
+  locked OPEN chip clamps inside the visible wall when the
+  panel drawer is open; AUTO HELP panel copy states the
+  last-3-seconds auto-answer plainly; HowTo's three long
+  board paragraphs trimmed to one short one.
+- Files: js/board7b.js, js/board7.js, js/version.js (v436),
+  index.html (board7/board7b pins), 11 new assets under
+  assets/reference/board7b-*-20261229.jpg.b64,
+  tests/v436-board7b-zion-economy.test.js (ALL PASS),
+  superseded value pins updated with notes in v422 (crew
+  rates), v424 (repCount), v427 (levelH). Full suite diffed
+  vs pristine v435: no previously-green test lost.
+- Headless frames at SE + Ultra (0 / 150 / 800 / 8,000
+  FREED): districts, camera pan, minimap, CITY view,
+  citizens/Governing verified; zero page errors.
+- Locks #1-#7 untouched. Board 7/7B stay TEST / NOT APPROVED.
+- Phone verdict owed: reload, confirm v436, Board 7B — walk
+  the districts, check the crowds read as a city, CITY view,
+  Governing join at the Hall; Board 7 — first free should
+  land inside about a minute on a fresh start.

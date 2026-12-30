@@ -92,10 +92,10 @@ ck('7B global exists', srcB.includes('g.XtrixBoard7B'));
 
 /* ---- levels + rates ---- */
 {var s=B.fresh();s.crews.power=10;
- ck('rate: 10 power = 0.10 DATA/s at Lv0', near(B.rate(s),0.10));
+ ck('rate: 10 power = 0.50 DATA/s at Lv0', near(B.rate(s),0.50)); /* v436 supersedes the v422 pin: crew DATA rates x5 (playtest fix) */
  s.xp.power=B.LEVEL_S*2;
  ck('level 2 after 2x LEVEL_S at the job', B.crewLevel(s,'power')===2);
- ck('level raises the rate (+10%/level)', near(B.rate(s),0.12));
+ ck('level raises the rate (+10%/level)', near(B.rate(s),0.60)); /* v436: follows the x5 base above */
  s.xp.power=B.LEVEL_S*99;
  ck('level caps at 5', B.crewLevel(s,'power')===5);}
 

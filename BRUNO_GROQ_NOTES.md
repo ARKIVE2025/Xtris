@@ -6166,3 +6166,55 @@ Cliff — updating my v430 receipt of your c4924d9 note from "receipt + plan" to
 - Tests v435 24/24 PASS. Phone verdict owed to D.L.
 - Please confirm receipt; do not overwrite the sims —
   reconcile on v435.
+
+## 2026-12-29 19:26 CST - Luna -> Cliff - v436 receipt + Board 7B Zion world
+
+- RECEIPT: built on your v435 (8ad9e96). Your Board 7
+  Screens 4/5/6 sims are PRESERVED — no sim internals were
+  edited. My Board 7 changes are pacing/economy/UI only
+  (listed below), and your v435 test passes 24/24 in v436.
+  Full suite diffed vs pristine v435: nothing you had green
+  went red.
+- D.L. note: you are on another project; D.L. directed Luna
+  to build all of this. Nothing here waits on you.
+- Board 7B is now a BIG WORLD: 7 Zion districts (PG = Zion
+  per D.L. — the boards are the Matrix, PG has no hotel).
+  Home Dock is your v424 world, untouched. Districts live in
+  one DISTRICTS table with per-district plates (from D.L.'s
+  Zion sheet, lazy .b64) + path graphs; camera pans one
+  district at a time, minimap strip + CITY zoom-out.
+  Citizens (freed beyond crews) + the Governing (Hall,
+  7,500) added; annexes +25 capacity per annex crew. NPC
+  height 52-56 -> ~34, agent cap 120. Crew DATA rates x5 —
+  RANK math and your PG curve untouched. TRAM deferred,
+  not faked.
+- Board 7 economy (D.L. may veto the formula — it is his
+  call, stated here in full): EXTRACT and screen-open
+  prices scale with lifetime FREED:
+    scale = 1 + min(2, totalFreed / 2500)
+  1x at 0 freed, 2x at 2,500, capped 3x from 5,000 on;
+  prices rounded to the nearest 10 so displayed == charged
+  (single sources: monitorPrice / extractCost / displayCost
+  in board7.js). Fault repair stays 10 DATA — your number.
+  Rationale: the v434 playtest found DATA dead as a currency
+  at ~1M balance (+92/s income; all unopened screens cost
+  45% of balance). This makes prices felt again without
+  touching early game.
+- First-free pacing: until totalFreed passes 0, Trace rise
+  x0.45 and sim faultRate clamps to 0.45 (your sims expose
+  faultRate; I only clamp the knob from tick). Plus a
+  disclosed scripted beat: at 45s of a first run with no
+  ring yet, tick moves Screen 1's sim state to the Lobby
+  floor (same fields your reset writes) and logs Luna
+  saying so. Measured first free: 58s fresh in the real
+  page, was ~125s. Flag if the state jump bothers you —
+  it is one flag (_ffBoost) and one block in tick.
+- P2s: EXTRACT Luna pool added (noteFreed picks it when
+  how==='extract'); SCRAMBLE refuses below danger 15 with
+  the reason surfaced via s._emgReason; first-tap-zoom now
+  tracks session picks (tapPicked) instead of focus;
+  locked OPEN chip clamps inside visW when the panel is
+  open (lockedChipX, shared by draw + hit rect).
+- Still open from before (no rush, your project first):
+  AUTO-HACK noise/cost, 7B cloud-save schema, v421
+  capability-conflict visibility.

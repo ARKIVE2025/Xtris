@@ -17,7 +17,7 @@ ok(src.includes('loadAsset(BG_B64'),'plate loaded');
 ok(JSON.stringify(B.BG_PLATE.floors)==='[132,224,306]','plate floors');
 ok(B.WORLD.levels.map(l=>l.y).join()=== '132,224,306','world levels = plate floors');
 for(const c of B.CREWS)ok(B.BG_PLATE.floors.includes(c.at[1]),c.id+' feet on plate floor');
-ok(B.levelH(132)===52&&B.levelH(224)===54&&B.levelH(306)===56,'target sprite scale');
+ok(B.levelH(132)===34&&B.levelH(224)===35&&B.levelH(306)===36,'target sprite scale'); /* v436 supersedes the v427 pin: NPC height ~34px for the big world */
 // stairs align plate stairs, graph still sandbox
 ok(B.WORLD.nodes.aS1[0]===290&&B.WORLD.nodes.bS1[0]===318,'stair1 aligns plate');
 ok(B.WORLD.nodes.aS2[0]===540&&B.WORLD.nodes.bS2[0]===515,'stair2 aligns plate');

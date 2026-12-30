@@ -46,7 +46,7 @@ for(const c of B.CREWS)ok(working.filter(a=>a.crew===c.id).length===6,c.id+' 6 w
 // representative counts scale, performance safe
 const d=B.desiredAgents({power:18,ship:18,security:18,builders:18,medics:18},326);
 ok(d.power===6&&d.civilians===12&&d.wanderers===6,'reps at D.L. counts');
-ok(B.repCount(0)===0&&B.repCount(1)===1&&B.repCount(1000)===6,'rep scaling caps');
+ok(B.repCount(0)===0&&B.repCount(1)===1&&B.repCount(1000)===14,'rep scaling caps'); /* v436 supersedes the v424 pin: rep cap 6 -> 14 for the big world */
 // economy/assignment preserved
 const s=B.fresh();B.autoAssign(s,416,B.capacity(8));
 ok(B.assigned(s)===90&&B.rate(s)>0,'auto-assign + earn preserved');

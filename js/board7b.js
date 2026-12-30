@@ -25,6 +25,18 @@
      Medics 0.002, each x (1 + 0.1 x crew level). At 53 freed
      fully crewed that is roughly +0.3 DATA/s — a helper, not
      a replacement for Board 7 play.
+   v436 (Luna, D.L. "now build"): rates x5 (Power 0.050, Ship
+   0.030, Builders 0.025, Security 0.010, Medics 0.010) — the
+   v434 playtest found 7B's payout was a rounding error next
+   to Board 7's own income; at 53 crewed this is ~+1.6 DATA/s,
+   visible on Board 7's balance. RANK math and the PG curve
+   are NOT touched. Plus the BIG WORLD: 7 Zion districts
+   (design in docs — Home Dock is Cliff's world untouched;
+   Quarters 100 / Bays 300 / Engineering 750 / Yards 2,000 /
+   Defense Works 4,000 / Governing Hall 7,500, spare cell
+   fogged), NPCs at ~34px with up to ~110 on screen, citizens
+   + the Governing, camera/minimap/CITY view. PG = Zion:
+   districts are Zion functions, never Matrix board copies.
    - Power Crew also shows a PG crew bonus in 7B only:
      +0.1% PG per Power worker, cap +10% (Board 7's pgEnergy
      itself is NOT touched — it stays the pure v422 curve).
@@ -77,23 +89,23 @@ var BG_B64='assets/reference/board7b-pg-target-bg-20261227.jpg.b64';
 var BG_PLATE={top:23.5,h:319,floors:[132,224,306]};
 var CREWS=[
  {id:'power',name:'Power Crew',short:'POWER',icon:'⚡',trim:'#ffb340',fxShort:'Makes DATA and PG power.',
-  rate:0.010,fx:'Solar, batteries, grid. +0.010 DATA/s each into Board 7, and +0.1% PG crew bonus each (max +10%) shown here.',
+  rate:0.050,fx:'Solar, batteries, grid. +0.050 DATA/s each into Board 7, and +0.1% PG crew bonus each (max +10%) shown here.',
   at:[140,132],tag:[140,42],
   crops:[[13,14,90,183],[103,15,175,182],[460,24,584,195],[604,18,684,180],[693,19,772,183]]},
  {id:'ship',name:'Ship Crew',short:'SHIP',icon:'📡',trim:'#ff8c5a',fxShort:'Keeps the phone lines running.',
-  rate:0.006,fx:'Switchboard and phone lines for PG. +0.006 DATA/s each into Board 7 — lines kept running, fewer stalls.',
+  rate:0.030,fx:'Switchboard and phone lines for PG. +0.030 DATA/s each into Board 7 — lines kept running, fewer stalls.',
   at:[422,132],tag:[422,42],
   crops:[[785,24,868,183],[888,23,976,180],[1032,25,1115,180],[884,23,976,179]]},
  {id:'security',name:'Security',short:'SECURITY',icon:'🛡',trim:'#cfd4d8',fxShort:'Fights the virus.',
-  rate:0.002,fx:'Virus and robot defense. Longer virus warning (+2s each, max +20s), and they drain the virus while it attacks (0.3 HP/s each). +0.002 DATA/s each.',
+  rate:0.010,fx:'Virus and robot defense. Longer virus warning (+2s each, max +20s), and they drain the virus while it attacks (0.3 HP/s each). +0.010 DATA/s each.',
   at:[712,132],tag:[712,42],
   crops:[[1134,22,1216,180],[1222,25,1308,181],[1315,39,1437,183],[1440,24,1515,181],[1435,206,1506,360]]},
  {id:'builders',name:'Builders',short:'BUILDERS',icon:'⛏',trim:'#c98d5f',fxShort:'Builds PG and Modal worlds.',
-  rate:0.005,fx:'They build PG — and Modal worlds. +0.005 DATA/s each into Board 7 (helper DATA).',
+  rate:0.025,fx:'They build PG — and Modal worlds. +0.025 DATA/s each into Board 7.',
   at:[155,224],tag:[155,146],
   crops:[[9,199,82,359],[94,199,193,358],[204,196,410,359],[416,194,524,359],[508,212,705,360],[708,217,772,360]]},
  {id:'medics',name:'Medics',short:'MEDICS',icon:'✚',trim:'#ff7a6b',fxShort:'Softens the LOST drag.',
-  rate:0.002,fx:'Recover the lost and injured. Each Medic softens the LOST drag shown here by 2% (max -50%). +0.002 DATA/s each.',
+  rate:0.010,fx:'Recover the lost and injured. Each Medic softens the LOST drag shown here by 2% (max -50%). +0.010 DATA/s each.',
   at:[700,224],tag:[700,146],
   crops:[[785,216,999,360],[1004,206,1064,360],[1082,206,1162,361],[1200,206,1274,362],[1310,209,1396,364]]}];
 var LIFE_CROPS=[[15,375,72,541],[89,376,147,540],[169,376,234,540],
@@ -128,6 +140,7 @@ var VIRUS_FIRST_S=180,VIRUS_GAP_MIN=300,VIRUS_TAP_HP=6;
 function fresh(){return{crews:{power:0,ship:0,security:0,builders:0,medics:0},
   xp:{power:0,ship:0,security:0,builders:0,medics:0},
   virus:{stage:0,left:0,next:VIRUS_FIRST_S,hp:0,hpMax:0},
+  gov:0,view:'home',
   frac:0,bank:0,totalCredited:0,lastSeen:Date.now(),seenHelp:false};}
 function clampN(v,lo,hi){v=+v;if(!isFinite(v))v=lo;return Math.max(lo,Math.min(hi,v));}
 function sanitize(raw){var s=fresh();if(!raw||typeof raw!=='object')return s;
@@ -140,7 +153,10 @@ function sanitize(raw){var s=fresh();if(!raw||typeof raw!=='object')return s;
   s.frac=clampN(raw.frac,0,1);s.bank=clampN(raw.bank,0,1e15);
   s.totalCredited=clampN(raw.totalCredited,0,1e15);
   s.lastSeen=isFinite(raw.lastSeen)?raw.lastSeen:Date.now();
-  s.seenHelp=!!raw.seenHelp;return s;}
+  s.seenHelp=!!raw.seenHelp;
+  s.gov=Math.round(clampN(raw.gov,0,100000));
+  s.view=(typeof raw.view==='string'&&DISTRICTS.some(function(d){return d.id===raw.view;}))?raw.view:'home';
+  return s;}
 function crewLevel(s,id){return Math.min(LEVEL_CAP,Math.floor((s.xp[id]||0)/LEVEL_S));}
 function levelMult(s,id){return 1+0.1*crewLevel(s,id);}
 /* v429 RANK (D.L.): military rank earned through Board 7B.
@@ -183,11 +199,12 @@ function assign(s,id,freed,cap){if(unassigned(s,freed)<=0)return false;
   if((s.crews[id]||0)>=(cap||capacity(100)))return false;
   s.crews[id]++;return true;}
 function unassign(s,id){if((s.crews[id]||0)<=0)return false;s.crews[id]--;return true;}
-function autoAssign(s,freed,cap){cap=cap||capacity(100);
+function autoAssign(s,freed,cap,capMap){cap=cap||capacity(100);
   var guard=1000000;
-  while(unassigned(s,freed)>0&&guard-->0){
+  while(citizens(s,freed)>0&&guard-->0){
     var best=null;CREWS.forEach(function(c){
-      if((s.crews[c.id]||0)<cap&&(best===null||s.crews[c.id]<s.crews[best]))best=c.id;});
+      var cc=(capMap&&capMap[c.id]!=null)?capMap[c.id]:cap;
+      if((s.crews[c.id]||0)<cc&&(best===null||s.crews[c.id]<s.crews[best]))best=c.id;});
     if(!best)break;s.crews[best]++;}
   return s.crews;}
 /* v426 D.L.: "The freed number in board 7b freed has to match
@@ -201,11 +218,16 @@ function autoAssign(s,freed,cap){cap=cap||capacity(100);
 function totalsFrom(b,raw){var src=b||raw||{};
   function n(v){v=Math.floor(+v||0);return isFinite(v)&&v>0?v:0;}
   return{freed:n(src.totalFreed),lost:n(src.totalLost),data:n(src.data)};}
-function reconcile(s,freed,cap){freed=Math.max(0,Math.floor(freed||0));
+function reconcile(s,freed,cap,capMap){freed=Math.max(0,Math.floor(freed||0));
   cap=cap||capacity(100);var changed=false;
   CREWS.forEach(function(c){var v=Math.max(0,Math.floor(s.crews[c.id]||0));
-    if(v>cap){v=cap;changed=true;}
+    var cc=(capMap&&capMap[c.id]!=null)?capMap[c.id]:cap;
+    if(v>cc){v=cc;changed=true;}
     if(v!==(s.crews[c.id]||0))changed=true;s.crews[c.id]=v;});
+  /* v436: the Governing also draws from the freed pool —
+     assigned + governing can never exceed FREED. */
+  var govMax=Math.max(0,freed-assigned(s));
+  if((s.gov||0)>govMax){s.gov=govMax;changed=true;}
   var excess=assigned(s)-freed;
   while(excess>0){var best=null;
     CREWS.forEach(function(c){if(s.crews[c.id]>0&&
@@ -250,14 +272,81 @@ var WORLD={w:844,h:390,topBar:36,bottomBar:44,
   ['aS1','bS1'],['aS2','bS2'],['bStairDock1','dS1'],['bStairDock2','dS2']],
  stationNode:{power:'aPow',ship:'aShip',security:'aSec',builders:'bBuild',medics:'bMed'},
  homes:['bHome','dMid','aShip','bBuild','dL','dR','aL','bR']};
-function findPath(from,to){if(from===to)return[from];
+/* ---- BIG WORLD DISTRICTS (v436) ------------------------------
+   PG = Zion. Districts are Zion FUNCTIONS, never copies of the
+   Matrix boards. One data table drives everything (design §8):
+   adding a district later is a row here, not a code change.
+   Home Dock is Cliff's v424 world above, untouched. Every other
+   district is a wide plate (DW logical px, camera pans) with its
+   own path graph, joined to the city by the minimap/gates. */
+var DW=1800;
+var DISTRICTS=[
+ {id:'home',name:'HOME DOCK',unlock:0,annex:null,plate:null,
+  blurb:'The dock, the yard, the clinic corner. Where everyone arrives. All five crew stations start here.'},
+ {id:'quarters',name:'THE QUARTERS',unlock:100,annex:'medics',
+  plate:'assets/reference/board7b-district-quarters-20261229.jpg.b64',
+  blurb:'Zion living quarters — stacked dwellings, balconies, market stalls. Where citizens live. Medics annex (clinic).'},
+ {id:'bays',name:'THE BAYS',unlock:300,annex:'ship',
+  plate:'assets/reference/board7b-district-bays-20261229.jpg.b64',
+  blurb:'Ship bays — hangar mouths, repair gantries, a docked ship. Where Zion\u2019s ships are kept and fixed. Ship Crew annex.'},
+ {id:'engineering',name:'ENGINEERING',unlock:750,annex:'power',
+  plate:'assets/reference/board7b-district-engineering-20261229.jpg.b64',
+  blurb:'The power plant level — reactor housings, pipe runs, steam, the heavy Stores Vault. Power Crew annex.'},
+ {id:'yards',name:'THE YARDS',unlock:2000,annex:'builders',
+  plate:'assets/reference/board7b-district-yards-20261229.jpg.b64',
+  blurb:'Building yards and foundry — half-built structures, furnace glow, workshops. Builders annex: they are still building it.'},
+ {id:'defense',name:'THE DEFENSE WORKS',unlock:4000,annex:'security',
+  plate:'assets/reference/board7b-district-defense-20261229.jpg.b64',
+  blurb:'Zion\u2019s defense — the wall, turret mounts, watch posts, training apron. Security annex: they hold the wall.'},
+ {id:'hall',name:'THE GOVERNING HALL',unlock:7500,annex:null,
+  plate:'assets/reference/board7b-district-hall-20261229.jpg.b64',
+  blurb:'Council hall and assembly plaza in a great cave. The city\u2019s heart — the Governing sit here and build PG.'},
+ {id:'spare',name:'SPARE GROUND',unlock:Infinity,annex:null,plate:null,
+  blurb:'Fogged, unnamed on purpose — ground for whatever PG needs next.'}];
+function districtById(id){for(var i=0;i<DISTRICTS.length;i++)
+  if(DISTRICTS[i].id===id)return DISTRICTS[i];return DISTRICTS[0];}
+function districtOpen(d,freed){return (freed||0)>=(d.unlock||0);}
+function openDistricts(freed){return DISTRICTS.filter(function(d){
+  return d.id!=='spare'&&districtOpen(d,freed);});}
+function nextDistrict(freed){for(var i=0;i<DISTRICTS.length;i++){
+  var d=DISTRICTS[i];if(d.id!=='spare'&&!districtOpen(d,freed))return d;}return null;}
+function annexOf(crewId){for(var i=0;i<DISTRICTS.length;i++)
+  if(DISTRICTS[i].annex===crewId)return DISTRICTS[i];return null;}
+function annexOpen(crewId,freed){var d=annexOf(crewId);
+  return !!(d&&districtOpen(d,freed));}
+/* effective per-crew station capacity: base + rank + annex floor */
+function capFor(s,id,pg,freed){var cap=capacity(pg)+rankFor(s,freed).capacityBonus;
+  if(annexOpen(id,freed))cap+=25;return cap;}
+function citizens(s,freed){return Math.max(0,(freed||0)-assigned(s)-(s.gov||0));}
+/* Per-district path graph: three levels like Home Dock, nodes
+   across the wide plate, stairs at two x positions. The annex
+   crew's station sits mid-plate on the top level; the Governing
+   post sits mid-plate on the middle level of the Hall. */
+function districtGraph(d){var nodes={},edges=[];
+  var xs=[70,320,570,820,1070,1320,1570,1730],lv=[132,224,306],pf=['a','b','d'];
+  lv.forEach(function(y,li){xs.forEach(function(x,xi){
+    nodes[pf[li]+xi]=[x,y];});
+    for(var i=0;i<xs.length-1;i++)edges.push([pf[li]+i,pf[li]+(i+1)]);});
+  [2,5].forEach(function(xi){edges.push(['a'+xi,'b'+xi]);edges.push(['b'+xi,'d'+xi]);});
+  var stNode={};
+  if(d.annex)stNode[d.annex]='a3';
+  if(d.id==='hall')stNode.gov='b3';
+  return{w:DW,h:390,nodes:nodes,edges:edges,stationNode:stNode,
+   homes:['b1','d4','a6','b6','d1','d6','a1','b4'],
+   stationPos:d.annex?[820,132]:(d.id==='hall'?[820,224]:null)};}
+var DISTRICT_GRAPHS={};
+DISTRICTS.forEach(function(d){if(d.id!=='home'&&d.id!=='spare')
+  DISTRICT_GRAPHS[d.id]=districtGraph(d);});
+function graphFor(id){return id==='home'?WORLD:(DISTRICT_GRAPHS[id]||WORLD);}
+function findPathIn(gr,from,to){if(from===to)return[from];
   var prev={},q=[from];prev[from]=null;
   while(q.length){var cur=q.shift();
-    for(var i=0;i<WORLD.edges.length;i++){var e=WORLD.edges[i],nx=null;
+    for(var i=0;i<gr.edges.length;i++){var e=gr.edges[i],nx=null;
       if(e[0]===cur)nx=e[1];else if(e[1]===cur)nx=e[0];
       if(nx&&!(nx in prev)){prev[nx]=cur;if(nx===to){var path=[to],c=to;
         while(prev[c]){c=prev[c];path.unshift(c);}return path;}q.push(nx);}}}
   return[];}
+function findPath(from,to){return findPathIn(WORLD,from,to);}
 function segDist(px,py,a,b){var vx=b[0]-a[0],vy=b[1]-a[1],L=vx*vx+vy*vy||1;
   var t=Math.max(0,Math.min(1,((px-a[0])*vx+(py-a[1])*vy)/L));
   var dx=px-(a[0]+vx*t),dy=py-(a[1]+vy*t);return Math.sqrt(dx*dx+dy*dy);}
@@ -267,27 +356,39 @@ function onWalkable(x,y){for(var i=0;i<WORLD.edges.length;i++){var e=WORLD.edges
   for(var k in WORLD.stationNode){var n=WORLD.nodes[WORLD.stationNode[k]];
     if(Math.abs(y-n[1])<2.5&&Math.abs(x-n[0])<95)return true;}
   return false;}
-function levelH(y){return y<180?52:(y<265?54:56);}
-function repCount(n){n=n||0;return n<=0?0:Math.min(6,Math.max(1,Math.round(n/3)));}
+function levelH(y){return y<180?34:(y<265?35:36);} /* v436: ~34px — crowds sell population (design §3); was 52/54/56 */
+function repCount(n){n=n||0;return n<=0?0:Math.min(14,Math.max(1,Math.round(n/4)));} /* v436: cap 14/crew at the smaller scale */
 function desiredAgents(crews,un){var d={civilians:12,wanderers:Math.min(6,Math.max(0,un||0))};
   CREWS.forEach(function(c){d[c.id]=repCount(crews?crews[c.id]:0);});return d;}
 var agentSeq=0;
-function makeAgent(kind,crew,slot,node,seed){var n=WORLD.nodes[node];
+function makeAgent(kind,crew,slot,node,seed,district){var gr=graphFor(district||'home');
+  var n=gr.nodes[node]||gr.nodes[gr.homes[0]];
   return{id:++agentSeq,kind:kind,crew:crew||null,slot:slot||0,node:node,
+   d:district||'home',
    x:n[0],y:n[1],path:[],final:null,mode:'idle',face:1,wait:(seed||0)%3,
-   speed:52+((seed||0)*7)%26,seed:seed||0,workT:0};}
-function routeTo(a,node,final){var from=a.path.length?a.path[0]:a.node;
-  var p=findPath(from,node);if(!p.length)return false;
+   speed:65+((seed||0)*7)%30,seed:seed||0,workT:0};}
+function routeTo(a,node,final){var gr=graphFor(a.d);
+  var from=a.path.length?a.path[0]:a.node;
+  var p=findPathIn(gr,from,node);if(!p.length)return false;
   a.path=p.slice(a.path.length?0:1);a.dest=node;a.final=final||null;a.mode='walk';return true;}
 function workSpot(crew,slot){var c=CREWS.filter(function(x){return x.id===crew;})[0];
   var off=[-62,-38,-14,14,38,62][slot%6];return[c.at[0]+off,c.at[1]];}
-function sendToWork(a){return routeTo(a,WORLD.stationNode[a.crew],workSpot(a.crew,a.slot));}
-function sendWander(a,rng){var t=WORLD.homes[Math.floor(rng()*WORLD.homes.length)];
-  if(t===a.node)t='dMid';return routeTo(a,t,null);}
+function agentWorkSpot(a){if(a.d==='home'){
+    if(a.kind==='gov')return[422,306];
+    return workSpot(a.crew,a.slot);}
+  var gr=graphFor(a.d),sp=gr.stationPos||[820,224];
+  var off=[-70,-46,-22,0,22,46,70][a.slot%7];return[sp[0]+off,sp[1]];}
+function sendToWork(a){var gr=graphFor(a.d);
+  var key=a.kind==='gov'?'gov':a.crew;
+  var node=gr.stationNode[key];if(!node)return false;
+  return routeTo(a,node,agentWorkSpot(a));}
+function sendWander(a,rng){var gr=graphFor(a.d);
+  var t=gr.homes[Math.floor(rng()*gr.homes.length)];
+  if(t===a.node)t=gr.homes[1];return routeTo(a,t,null);}
 function stepAgents(agents,dt,rng){rng=rng||Math.random;
-  agents.forEach(function(a){
+  agents.forEach(function(a){var gr=graphFor(a.d);
     if(a.mode==='walk'){
-      var tgt=a.path.length?WORLD.nodes[a.path[0]]:a.final;
+      var tgt=a.path.length?gr.nodes[a.path[0]]:a.final;
       if(!tgt){a.mode=a.crew?'work':'idle';a.wait=2+rng()*4;return;}
       var dx=tgt[0]-a.x,dy=tgt[1]-a.y,d=Math.sqrt(dx*dx+dy*dy),step=a.speed*dt;
       if(d<=step){a.x=tgt[0];a.y=tgt[1];
@@ -296,7 +397,7 @@ function stepAgents(agents,dt,rng){rng=rng||Math.random;
       else{a.x+=dx/d*step;a.y+=dy/d*step;if(Math.abs(dx)>1)a.face=dx>0?1:-1;}
     }else if(a.mode==='work'){a.workT+=dt;
       /* small shuffle along the work floor, feet stay on the line */
-      var sp=workSpot(a.crew,a.slot);
+      var sp=agentWorkSpot(a);
       a.x=sp[0]+Math.sin(a.workT*0.35+a.seed)*5;a.y=sp[1];
       a.face=Math.sin(a.workT*0.35+a.seed)>0?1:-1;
     }else{a.wait-=dt;if(a.wait<=0)sendWander(a,rng);}
@@ -316,6 +417,7 @@ var Pure={fresh:fresh,sanitize:sanitize,CREWS:CREWS,assigned:assigned,
   rate:rate,warnS:warnS,virusHpMax:virusHpMax,assign:assign,unassign:unassign,
   autoAssign:autoAssign,totalsFrom:totalsFrom,reconcile:reconcile,tickPure:tickPure,virusTap:virusTap,virusEnd:virusEnd,
   awayGain:awayGain,RANKS:RANKS,rankFor:rankFor,rankPoints:rankPoints,coverRect:coverRect,WORLD:WORLD,findPath:findPath,onWalkable:onWalkable,levelH:levelH,repCount:repCount,desiredAgents:desiredAgents,makeAgent:makeAgent,routeTo:routeTo,sendToWork:sendToWork,sendWander:sendWander,stepAgents:stepAgents,workSpot:workSpot,
+  DISTRICTS:DISTRICTS,districtById:districtById,districtOpen:districtOpen,openDistricts:openDistricts,nextDistrict:nextDistrict,annexOf:annexOf,annexOpen:annexOpen,capFor:capFor,citizens:citizens,graphFor:graphFor,findPathIn:findPathIn,DW:DW,agentWorkSpot:agentWorkSpot,DISTRICT_GRAPHS:DISTRICT_GRAPHS,
   PROPS:PROPS,FX:FX,BG_PLATE:BG_PLATE,BG_B64:BG_B64,LIFE_CROPS:LIFE_CROPS,spriteCensus:spriteCensus,SAVE_KEY:SAVE_KEY,VIRUS_TAP_HP:VIRUS_TAP_HP,LEVEL_S:LEVEL_S};
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
 
@@ -323,6 +425,22 @@ if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
 var state=null,rootEl=null,canvas=null,ctx=null,raf=0,lastT=0,sel='power',
   sheetCv=null,bgCv=null,panelOpen=false,uiT=0,saveT=0,awayNote=null,
   tabBtn=null,tabTimer=0,virusBannerEl=null,hintEl=null;
+/* v436 big world runtime: current district view, camera offset
+   (logical px into the wide plate), CITY zoom-out flag, and the
+   lazily loaded district plates + set pieces. */
+var viewD='home',camX=0,cityView=false,districtImgs={},pieceImgs={},
+  minimapEl=null,arrowL=null,arrowR=null;
+var PIECE_FILES={scaffold:'assets/reference/board7b-piece-scaffold-20261229.jpg.b64',
+  gate:'assets/reference/board7b-piece-gate-20261229.jpg.b64',
+  banner:'assets/reference/board7b-piece-banner-20261229.jpg.b64',
+  arch:'assets/reference/board7b-piece-arch-20261229.jpg.b64',
+  vaultdoor:'assets/reference/board7b-piece-vaultdoor-20261229.jpg.b64'};
+function loadDistrictAssets(){DISTRICTS.forEach(function(d){
+    if(d.plate&&!districtImgs[d.id]){districtImgs[d.id]='loading';
+      loadAsset(d.plate,function(im){districtImgs[d.id]=im||null;});}});
+  Object.keys(PIECE_FILES).forEach(function(k){if(!pieceImgs[k]){
+    pieceImgs[k]='loading';
+    loadAsset(PIECE_FILES[k],function(im){pieceImgs[k]=im?keyBlack(im):null;});}});}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;
   if(text!=null)e.textContent=text;return e;}
 function fmt(n){n=Math.floor(n||0);return n.toLocaleString('en-US');}
@@ -335,9 +453,11 @@ function totals(){var b=b7State();if(b)return totalsFrom(b,null);
 /* v426: run before every UI sync + on open, so freeing a person
    in Board 7 (or away/prestige/LOST changes) shows in 7B within
    one UI tick, and stale crew counts can never outnumber FREED. */
+function capMapNow(t){var pg=pgNow(t),m={};
+  CREWS.forEach(function(c){m[c.id]=capFor(state,c.id,pg,t.freed);});return m;}
 function syncCounts(){if(!state)return totals();
   var t=totals();
-  if(reconcile(state,t.freed,capacity(pgNow(t))+rankFor(state,t.freed).capacityBonus))save();
+  if(reconcile(state,t.freed,capacity(pgNow(t))+rankFor(state,t.freed).capacityBonus,capMapNow(t)))save();
   return t;}
 function pgNow(t){var b=b7State();
   if(b&&g.XtrixBoard7&&g.XtrixBoard7._pure)return g.XtrixBoard7._pure.pgEnergy(b);
@@ -435,6 +555,20 @@ function build(){
    'border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;color:#d6ffe0;'+
    'display:none;box-sizing:border-box}'+
    '.b7b-hint .b7b-btn{margin-top:8px;width:100%}'+
+   '.b7b-arrow{position:absolute;top:46%;z-index:4;width:40px;height:56px;'+
+   'background:rgba(2,16,9,.85);color:#46ff7a;border:1.5px solid rgba(70,255,122,.6);'+
+   'font-family:inherit;font-size:17px;cursor:pointer;display:none}'+
+   '#b7bArrowL{left:0;border-radius:0 10px 10px 0;border-left:none}'+
+   '#b7bArrowR{right:0;border-radius:10px 0 0 10px;border-right:none}'+
+   '.b7b-minimap{position:absolute;left:6px;right:6px;bottom:50px;z-index:4;'+
+   'display:flex;gap:4px;align-items:stretch}'+
+   '.b7b-mm{flex:1;background:rgba(2,14,10,.88);border:1px solid rgba(70,255,122,.35);'+
+   'border-radius:6px;color:#9fe8b1;font-family:inherit;font-size:9.5px;'+
+   'padding:4px 2px;cursor:pointer;text-align:center;line-height:1.25;min-height:30px}'+
+   '.b7b-mm.open{border-color:rgba(70,255,122,.75);color:#d6ffe0}'+
+   '.b7b-mm.locked{opacity:.55;color:#8a7a5c}'+
+   '.b7b-mm.here{border-color:#37e0ff;color:#bffcff;box-shadow:0 0 0 1.5px rgba(55,224,255,.4)}'+
+   '.b7b-mm.city{flex:0 0 52px;border-color:rgba(255,211,106,.7);color:#ffd76a}'+
    /* the tab this file injects into Board 7's root */
    '.b7b-tab{position:absolute;left:0;top:44%;z-index:6;background:rgba(2,14,10,.92);'+
    'color:#46ff7a;border:1.5px solid rgba(70,255,122,.7);border-left:none;'+
@@ -445,10 +579,33 @@ function build(){
   var stage=el('div','b7b-stage');stage.id='b7bStage';
   canvas=el('canvas','b7b-canvas');canvas.id='b7bCanvas';stage.appendChild(canvas);
   ctx=canvas.getContext('2d');
+  /* v436: tap exits CITY view; drag pans the camera in a wide
+     district. (Station markers stay DOM buttons, unaffected.) */
+  var dragX=null,dragCam=0,dragMoved=false;
+  canvas.addEventListener('pointerdown',function(e){dragX=e.clientX;dragCam=camX;dragMoved=false;});
+  canvas.addEventListener('pointermove',function(e){if(dragX===null)return;
+    var r=stage.getBoundingClientRect(),dx=(e.clientX-dragX)*(844/Math.max(1,r.width));
+    if(Math.abs(dx)>6)dragMoved=true;
+    if(viewD!=='home'&&!cityView){camX=Math.max(0,Math.min(DW-844,dragCam-dx));positionMarkers();}});
+  canvas.addEventListener('pointerup',function(){var wasDrag=dragMoved;dragX=null;
+    if(cityView&&!wasDrag){cityView=false;syncUi(true);}});
+  canvas.addEventListener('pointercancel',function(){dragX=null;});
   CREWS.forEach(function(c){var m=el('button','b7b-marker');
     m.id='b7bMark-'+c.id;m.setAttribute('data-tip','');
     m.onclick=function(){sel=c.id;panelOpen=true;syncUi(true);};
     stage.appendChild(m);});
+  var gm=el('button','b7b-marker');gm.id='b7bMark-gov';
+  gm.setAttribute('data-tip','');
+  gm.onclick=function(){panelOpen=true;syncUi(true);};
+  stage.appendChild(gm);
+  /* v436: camera arrows + minimap strip for the big world */
+  arrowL=el('button','b7b-arrow','◀');arrowL.id='b7bArrowL';
+  arrowL.onclick=function(){camX=Math.max(0,camX-422);positionMarkers();};
+  arrowR=el('button','b7b-arrow','▶');arrowR.id='b7bArrowR';
+  arrowR.onclick=function(){camX=Math.min(DW-844,camX+422);positionMarkers();};
+  stage.appendChild(arrowL);stage.appendChild(arrowR);
+  minimapEl=el('div','b7b-minimap');minimapEl.id='b7bMinimap';
+  stage.appendChild(minimapEl);
   var panel=el('div','b7b-panel');panel.id='b7bPanel';stage.appendChild(panel);
   rootEl.appendChild(stage);
   var bar=el('div','b7b-bar');bar.id='b7bBar';
@@ -456,7 +613,7 @@ function build(){
     b.id='b7bBar-'+c.id;b.onclick=function(){sel=c.id;panelOpen=true;syncUi(true);};
     bar.appendChild(b);});
   var ba=el('button','b7b-btn auto','AUTO-ASSIGN');ba.id='b7bBarAuto';
-  ba.onclick=function(){var t=totals();autoAssign(state,t.freed,capacity(pgNow(t)));
+  ba.onclick=function(){var t=totals();autoAssign(state,t.freed,capacity(pgNow(t)),capMapNow(t));
     save();syncUi(true);};
   bar.appendChild(ba);
   var bt=el('button','b7b-btn','ⓘ TERMS');bt.id='b7bBarTerms';
@@ -472,7 +629,7 @@ function build(){
   virusBannerEl=el('div','b7b-vbanner');virusBannerEl.id='b7bVirusBanner';
   rootEl.appendChild(virusBannerEl);
   hintEl=el('div','b7b-hint');hintEl.id='b7bHint';
-  hintEl.appendChild(el('div',null,'Give every Freed person a job. Tap a station (or a crew button below), then + ASSIGN — or tap AUTO-ASSIGN and the crews are balanced for you. Crews keep PG running and safe, and earn DATA for Board 7 while they work.'));
+  hintEl.appendChild(el('div',null,'Give every Freed person a job. Tap a station (or a crew button below), then + ASSIGN — or tap AUTO-ASSIGN and the crews are balanced for you. Crews keep PG running and safe, and earn DATA for Board 7 while they work. As FREED grows, new districts of PG open — use the map strip at the bottom to look around your city. Freed people beyond the crews are citizens: they ARE the city.'));
   var hb=el('button','b7b-btn','GOT IT');
   hb.onclick=function(){if(state)state.seenHelp=true;save();
     if(hintEl)hintEl.style.display='none';};
@@ -486,7 +643,9 @@ function syncTop(){var top=document.getElementById('b7bTop');if(!top)return;
   function chip(txt,cls){var c=el('div','b7b-chip'+(cls?' '+cls:''));c.innerHTML=txt;top.appendChild(c);}
   chip('FREED <b>'+fmt(t.freed)+'</b>','hero');
   chip('ASSIGNED <b>'+fmt(as)+'</b>');
-  chip('UNASSIGNED <b>'+fmt(un)+'</b>',un>0?'warn':'');
+  chip('CITIZENS <b>'+fmt(citizens(state,t.freed))+'</b>');
+  if((state.gov||0)>0||districtOpen(districtById('hall'),t.freed))
+    chip('GOVERNING <b>'+fmt(state.gov||0)+'</b>','hero');
   chip('LOST <b>'+fmt(t.lost)+'</b>',t.lost>0?'bad':'');
   chip('PG ENERGY <b>'+pg.toFixed(1)+'%</b>','sys');
   chip('EARN <b>+'+rate(state).toFixed(2)+' DATA/s</b>','sys');
@@ -496,8 +655,9 @@ function syncTop(){var top=document.getElementById('b7bTop');if(!top)return;
   back.onclick=function(){close();};
   top.appendChild(back);}
 function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
-  var t=totals(),pg=pgNow(t),cap=capacity(pg)+rankFor(state,t.freed).capacityBonus;
+  var t=totals(),pg=pgNow(t);
   var c=CREWS.filter(function(x){return x.id===sel;})[0]||CREWS[0];
+  var cap=capFor(state,c.id,pg,t.freed);
   p.innerHTML='';
   p.appendChild(el('div','b7b-h','PG COMMAND'));
   p.appendChild(el('div','b7b-log','Assign Freed people to jobs. Crews keep PG running and safe — and earn DATA for Board 7 while they work.'));
@@ -523,10 +683,33 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
   var plus=el('button','b7b-btn big step','+ ASSIGN');plus.disabled=unassigned(state,t.freed)<=0||state.crews[c.id]>=cap;
   plus.onclick=function(){if(assign(state,c.id,t.freed,cap)){save();syncUi(true);}};
   row.appendChild(minus);row.appendChild(plus);p.appendChild(row);
-  p.appendChild(el('div','b7b-log','Unassigned Freed: '+fmt(unassigned(state,t.freed))+' — unassigned Freed give no bonus. Every Freed needs a job.'));
+  p.appendChild(el('div','b7b-log','Citizens of PG: '+fmt(citizens(state,t.freed))+' — freed people living in the districts. Crews are jobs; citizens are the city itself. Nobody is a leftover.'));
+  if(annexOpen(c.id,t.freed))p.appendChild(el('div','b7b-log','Annex open: '+annexOf(c.id).name+' adds a second floor for this crew (+25 capacity). The crew splits between Home Dock and the annex.'));
   var ab=el('button','b7b-btn auto big','AUTO-ASSIGN — BALANCE ALL FIVE');
-  ab.onclick=function(){autoAssign(state,t.freed,cap);save();syncUi(true);};
+  ab.onclick=function(){autoAssign(state,t.freed,cap,capMapNow(t));save();syncUi(true);};
   p.appendChild(ab);
+  /* v436: districts + Governing */
+  p.appendChild(el('div','b7b-h','DISTRICTS OF PG'));
+  DISTRICTS.forEach(function(d){var open2=districtOpen(d,t.freed);
+    var b=el('button','b7b-btn');
+    b.innerHTML=(open2?'🏠 ':'🔒 ')+d.name+
+      (d.id==='spare'?' — fogged ground, not yet named':
+       open2?(' — open'+(viewD===d.id?' · YOU ARE HERE':'')):
+       ' — opens at '+fmt(d.unlock)+' FREED')+
+      '<small style="display:block;color:#9fe8b1;font-size:11px">'+d.blurb+'</small>';
+    if(d.id!=='spare')b.onclick=function(){setView(d.id);panelOpen=false;syncUi(true);};
+    p.appendChild(b);});
+  var hallOpen=districtOpen(districtById('hall'),t.freed);
+  p.appendChild(el('div','b7b-h','⚖ THE GOVERNING'));
+  p.appendChild(el('div','b7b-log',hallOpen?
+    'The Governing are citizens who run PG and build it — building PG is building XTRIX. Governing: '+fmt(state.gov||0)+' · Citizens who could join: '+fmt(citizens(state,t.freed))+'.':
+    'When THE GOVERNING HALL opens (7,500 FREED), citizens can join the Governing — the freed who run PG and build it. Governing is a post of honour, not a leftover pile.'));
+  if(hallOpen){var grow=el('div','b7b-row');
+    var gminus=el('button','b7b-btn big step','− STEP DOWN');gminus.disabled=(state.gov||0)<=0;
+    gminus.onclick=function(){if((state.gov||0)>0){state.gov--;save();syncUi(true);}};
+    var gplus=el('button','b7b-btn big step','+ JOIN GOVERNING');gplus.disabled=citizens(state,t.freed)<=0;
+    gplus.onclick=function(){if(citizens(state,t.freed)>0){state.gov=(state.gov||0)+1;save();syncUi(true);}};
+    grow.appendChild(gminus);grow.appendChild(gplus);p.appendChild(grow);}
   var rk2=rankFor(state,t.freed);
   p.appendChild(el('div','b7b-h','★ RANK — '+rk2.name.toUpperCase()));
   p.appendChild(el('div','b7b-log','Rank points '+rk2.points+
@@ -538,7 +721,7 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
      '<small style="display:block;color:#9fe8b1;font-size:11px">'+x.fxShort+'</small>';
     b.onclick=function(){sel=x.id;syncUi(true);};p.appendChild(b);});
   p.appendChild(el('div','b7b-h','PG — PLAIN WORDS'));
-  p.appendChild(el('div','b7b-log','FREED = people out. ASSIGNED = Freed with a job. LOST = people not freed. STATION = a work place in PG. PG ENERGY = our power. VIRUS = a System attack on our systems.'));
+  p.appendChild(el('div','b7b-log','FREED = people out. ASSIGNED = Freed with a crew job. CITIZENS = Freed living in PG\u2019s districts. GOVERNING = citizens who run and build PG. LOST = people not freed. STATION = a work place in PG. PG ENERGY = our power. VIRUS = a System attack on our systems.'));
   p.appendChild(el('div','b7b-log','LOST drag on PG: −'+lostDrag(t.freed,t.lost,state).toFixed(1)+'%'+
     (medicSoft(state)>0?' (Medics soften it — full drag would be −'+Math.min(10,Math.round(t.lost*0.1*10)/10).toFixed(1)+'%)':'')));
   if(powerBonus(state)>0)p.appendChild(el('div','b7b-log','Power crew bonus: +'+powerBonus(state).toFixed(1)+'% PG shown here in 7B. Crews do not change Board 7\u2019s own PG number.'));
@@ -583,13 +766,57 @@ function syncChrome(){var topEl=document.getElementById('b7bTop');
     eb.onclick=function(){virusTap(state);save();syncUi(true);};
     virusBannerEl.appendChild(eb);}
   else virusBannerEl.className='b7b-vbanner';}
+function setView(id){viewD=id;camX=0;cityView=false;
+  if(state){state.view=id;save();}
+  if(viewD!=='home'){var d=districtById(viewD);
+    if(d.annex)sel=d.annex;}
+  positionMarkers();}
+var mmSig='';
+function syncMinimap(){if(!minimapEl)return;var t=totals();
+  var sig=viewD+'|'+cityView+'|'+openDistricts(t.freed).map(function(d){return d.id;}).join(',');
+  if(sig===mmSig){return;}mmSig=sig;
+  minimapEl.innerHTML='';
+  DISTRICTS.forEach(function(d){var open2=districtOpen(d,t.freed);
+    var b=el('button','b7b-mm'+(open2?' open':' locked')+(viewD===d.id&&!cityView?' here':''));
+    b.textContent=d.id==='spare'?'· · ·':(d.name+(open2?'':' · '+fmt(d.unlock)));
+    b.title=d.name+(open2?' — open':' — opens at '+fmt(d.unlock)+' FREED');
+    if(d.id!=='spare')b.onclick=function(){setView(d.id);syncUi(true);};
+    minimapEl.appendChild(b);});
+  var cb=el('button','b7b-mm city'+(cityView?' here':''),'CITY');
+  cb.title='Zoom out: see all of PG at once';
+  cb.onclick=function(){cityView=!cityView;syncUi(true);};
+  minimapEl.appendChild(cb);
+  var inDistrict=viewD!=='home'&&!cityView;
+  if(arrowL)arrowL.style.display=inDistrict?'block':'none';
+  if(arrowR)arrowR.style.display=inDistrict?'block':'none';
+  minimapEl.style.bottom=(document.getElementById('b7bBar')?
+    document.getElementById('b7bBar').offsetHeight+4:50)+'px';}
 function positionMarkers(){var stage=document.getElementById('b7bStage');
   if(!stage)return;var r=stage.getBoundingClientRect();if(r.width<=0)return;
   var topEl=document.getElementById('b7bTop');
   var minTop=(topEl?topEl.offsetHeight:0)+4;
+  var t=totals();
   CREWS.forEach(function(c){var m=document.getElementById('b7bMark-'+c.id);
-    if(!m)return;m.style.left=(c.tag[0]/844*r.width)+'px';
-    m.style.top=Math.max(c.tag[1]/390*r.height,minTop)+'px';});}
+    if(!m)return;
+    if(cityView){m.style.display='none';return;}
+    if(viewD==='home'){m.style.display='';
+      m.style.left=(c.tag[0]/844*r.width)+'px';
+      m.style.top=Math.max(c.tag[1]/390*r.height,minTop)+'px';return;}
+    var d=districtById(viewD);
+    if(d.annex===c.id&&districtOpen(d,t.freed)){m.style.display='';
+      var gr=graphFor(viewD),sp=gr.stationPos||[820,132];
+      /* v436 fit: clamp so the marker never clips off the right edge */
+      m.style.left=Math.min((sp[0]-camX)/844*r.width,Math.max(0,r.width-124))+'px';
+      m.style.top=Math.max(42/390*r.height,minTop)+'px';}
+    else m.style.display='none';});
+  var gm=document.getElementById('b7bMark-gov');
+  if(gm){if(viewD==='hall'&&districtOpen(districtById('hall'),t.freed)&&!cityView){
+      gm.style.display='';
+      gm.innerHTML='⚖ GOVERNING <b>'+fmt(state.gov||0)+'</b><small>The Governing Hall</small>';
+      gm.style.left=Math.min((820-camX)/844*r.width,Math.max(0,r.width-150))+'px';
+      gm.style.top=Math.max(146/390*r.height,minTop)+'px';}
+    else gm.style.display='none';}
+  syncMinimap();}
 var reduced=false;
 try{reduced=g.matchMedia&&g.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 function drawFig(crop,x,y,h,flip,bob,opt){if(!sheetCv)return;opt=opt||{};
@@ -608,22 +835,163 @@ function drawFig(crop,x,y,h,flip,bob,opt){if(!sheetCv)return;opt=opt||{};
   ctx.drawImage(sheetCv,crop[0],crop[1],crop[2]-crop[0],crop[3]-crop[1],-w/2,-h,w,h);
   ctx.restore();}
 var agents=[],spawnIx=0;
-function syncAgents(){var t=totals(),d=desiredAgents(state.crews,unassigned(state,t.freed));
-  function count(kind,crew){return agents.filter(function(a){return a.kind===kind&&a.crew===crew;}).length;}
-  CREWS.forEach(function(c){
-    while(count('crew',c.id)<d[c.id]){var slot=count('crew',c.id);
-      var a=makeAgent('crew',c.id,slot,WORLD.homes[spawnIx++%WORLD.homes.length],spawnIx*3+slot);
-      agents.push(a);sendToWork(a);}
-    var mine=agents.filter(function(a){return a.kind==='crew'&&a.crew===c.id;});
-    while(mine.length>d[c.id]){var ex=mine.pop();ex.kind='wander';ex.crew=null;ex.mode='idle';ex.wait=0.5;}
-  });
-  while(count('wander',null)<d.wanderers){var w=makeAgent('wander',null,count('wander',null),
-    WORLD.homes[spawnIx++%WORLD.homes.length],spawnIx*5);agents.push(w);sendWander(w,Math.random);}
-  while(count('civilian',null)<d.civilians){var cv=makeAgent('civilian',null,count('civilian',null),
-    WORLD.homes[spawnIx++%WORLD.homes.length],spawnIx*7);agents.push(cv);sendWander(cv,Math.random);}
-  agents=agents.filter(function(a){return a.kind!=='wander'||count('wander',null)<=d.wanderers||a.mode==='walk';});
+var AGENT_CAP=120; /* v436: ~110 visible at the 34px scale + headroom */
+/* v436 syncAgents: agents now live in DISTRICTS. Crew reps split
+   between the Home Dock station and the crew's annex floor once
+   its district opens. Citizens (freed beyond crew + Governing)
+   populate every open district; Governing members work the Hall
+   post. Desired set is reconciled by key (kind, crew, district)
+   so growing/shrinking never teleports the whole city. */
+function syncAgents(){var t=totals(),freed=t.freed;
+  var open=openDistricts(freed),openIds=open.map(function(d){return d.id;});
+  var cz=citizens(state,freed);
+  var want=[]; /* {kind,crew,d,count} */
+  CREWS.forEach(function(c){var total=repCount(state.crews[c.id]);
+    var ax=annexOf(c.id),axOpen=ax&&districtOpen(ax,freed);
+    var homeN=axOpen?Math.ceil(total/2):total;
+    if(homeN>0)want.push({kind:'crew',crew:c.id,d:'home',count:homeN});
+    if(axOpen&&total-homeN>0)want.push({kind:'crew',crew:c.id,d:ax.id,count:total-homeN});});
+  var govN=(state.gov||0)>0&&districtOpen(districtById('hall'),freed)?
+    Math.min(10,state.gov):0;
+  if(govN>0)want.push({kind:'gov',crew:null,d:'hall',count:govN});
+  var civTotal=Math.min(46,10+7*Math.max(0,open.length-1)+Math.floor(cz/400));
+  open.forEach(function(d,ix){var n=Math.round(civTotal*(ix+1)/open.length)-
+    Math.round(civTotal*ix/open.length);
+    if(n>0)want.push({kind:'civilian',crew:null,d:d.id,count:n});});
+  var wandN=Math.min(8,cz);
+  if(wandN>0)want.push({kind:'wander',crew:null,d:'home',count:wandN});
+  function key(kind,crew,d){return kind+'|'+(crew||'')+'|'+d;}
+  var wantMap={};want.forEach(function(w){wantMap[key(w.kind,w.crew,w.d)]=w.count;});
+  /* drop agents whose district closed or whose group shrank */
+  agents=agents.filter(function(a){var w=wantMap[key(a.kind,a.crew,a.d)]||0;
+    var same=agents.filter(function(x){return key(x.kind,x.crew,x.d)===key(a.kind,a.crew,a.d);});
+    return same.indexOf(a)<w;});
+  want.forEach(function(w){var gr=graphFor(w.d);
+    var have=agents.filter(function(a){return key(a.kind,a.crew,a.d)===key(w.kind,w.crew,w.d);});
+    have.forEach(function(a,ix){a.slot=ix;});
+    for(var slot=have.length;slot<w.count;slot++){
+      if(agents.length>=AGENT_CAP)return;
+      var a=makeAgent(w.kind,w.crew,slot,gr.homes[spawnIx++%gr.homes.length],
+        spawnIx*3+slot,w.d);
+      agents.push(a);
+      if(w.kind==='crew'||w.kind==='gov')sendToWork(a);else sendWander(a,Math.random);}});
+  /* crew agents that lost their post (count fell) drift off as wanderers */
+  agents.forEach(function(a){if((a.kind==='crew')&&a.mode==='idle'&&a.wait<=0)sendWander(a,Math.random);});
 }
-function drawWorld(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
+/* v436: the generated set pieces sit on near-black grounds —
+   key the black out (feathered) so they stand on the plates. */
+function keyBlack(im){if(!im)return null;
+  var cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+  var c2=cv.getContext('2d');c2.drawImage(im,0,0);
+  try{var id=c2.getImageData(0,0,cv.width,cv.height),d=id.data;
+    for(var i=0;i<d.length;i+=4){var lum=d[i]*0.4+d[i+1]*0.45+d[i+2]*0.15;
+      if(lum<20)d[i+3]=0;
+      else if(lum<52)d[i+3]=Math.round(d[i+3]*(lum-20)/32);}
+    c2.putImageData(id,0,0);}catch(e){}
+  return cv;}
+function drawPiece(img,x,y,h,S){if(!img||img==='loading')return;
+  var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  if(!iw||!ih)return;var w=h*iw/ih;
+  ctx.drawImage(img,x-w/2,y-h,w,h);}
+function drawDistrict(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
+  var d=districtById(viewD),t=totals(),open2=districtOpen(d,t.freed);
+  ctx.fillStyle='#0d0a07';ctx.fillRect(0,0,W,H);
+  function X(x){return (x-camX)*sx;}function Y(y){return y*sy;}
+  var img=districtImgs[d.id];
+  if(img&&img!=='loading'&&img.naturalWidth){
+    var dispW=390*(img.naturalWidth/img.naturalHeight);
+    ctx.drawImage(img,X(0),0,dispW*sx,H);}
+  else{ctx.fillStyle='#241a12';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ffe9c4';ctx.font='bold '+(15*S)+'px "Share Tech Mono",monospace';
+    ctx.textAlign='center';ctx.fillText(d.name,W/2,H/2);}
+  /* ground lines per level so feet read on the plate */
+  ctx.fillStyle='rgba(0,0,0,.18)';
+  [132,224,306].forEach(function(y){ctx.fillRect(0,Y(y),W,3*sy);});
+  if(open2){
+    drawPiece(pieceImgs.gate,X(150),Y(318),118*S,S);
+    drawPiece(pieceImgs.gate,X(DW-150),Y(318),118*S,S);
+    if(d.id==='engineering')drawPiece(pieceImgs.vaultdoor,X(820),Y(150),128*S,S);
+    if(d.id==='yards')drawPiece(pieceImgs.scaffold,X(1330),Y(318),120*S,S);
+    if(d.id==='hall'){drawPiece(pieceImgs.arch,X(820),Y(238),168*S,S);
+      drawPiece(pieceImgs.banner,X(1085),Y(238),104*S,S);}
+    var sorted=agents.filter(function(a){return a.d===viewD;})
+      .sort(function(a,b){return a.y-b.y;});
+    sorted.forEach(function(a){var crop;
+      if(a.kind==='crew'){var c=CREWS.filter(function(x){return x.id===a.crew;})[0];
+        crop=c.crops[(a.slot+(a.mode==='work'?Math.floor(a.workT/1.4):0))%c.crops.length];}
+      else crop=LIFE_CROPS[(a.slot*2+a.seed)%LIFE_CROPS.length];
+      var bob=0;
+      if(!reduced&&a.mode==='walk')bob=-Math.abs(Math.sin(now*9+a.seed))*2.2*S;
+      else if(!reduced&&a.mode==='work')bob=Math.sin(now*2.2+a.seed)*0.5*S;
+      var opt=null;
+      if(a.kind==='crew'){var cc=CREWS.filter(function(x){return x.id===a.crew;})[0];
+        if(cc)opt={ring:cc.trim};}
+      else if(a.kind==='gov')opt={ring:'#ffd76a'};
+      else if(a.kind==='civilian')opt={dim:true};
+      drawFig(crop,X(a.x),a.y*sy,levelH(a.y)*S,a.face<0,bob,opt);});
+  }else{
+    /* locked: fog + name + unlock number — the visible goal.
+       The NEXT district also shows the Builders' scaffolding. */
+    ctx.fillStyle='rgba(5,7,9,.60)';ctx.fillRect(0,0,W,H);
+    var fg=ctx.createLinearGradient(0,0,0,H);
+    fg.addColorStop(0,'rgba(120,125,130,.20)');fg.addColorStop(.5,'rgba(120,125,130,.05)');
+    fg.addColorStop(1,'rgba(120,125,130,.22)');
+    ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);
+    if(nextDistrict(t.freed)&&nextDistrict(t.freed).id===d.id)
+      drawPiece(pieceImgs.scaffold,X(880),Y(322),132*S,S);
+    ctx.textAlign='center';
+    ctx.fillStyle='#ffe9c4';ctx.font='bold '+(21*S)+'px "Share Tech Mono",monospace';
+    ctx.fillText('🔒 '+d.name,W/2,H*0.40);
+    ctx.fillStyle='#ffb340';ctx.font='bold '+(14*S)+'px "Share Tech Mono",monospace';
+    ctx.fillText(d.id==='spare'?'FOGGED GROUND — NOT YET NAMED':
+      'OPENS AT '+fmt(d.unlock)+' FREED · '+fmt(Math.max(0,d.unlock-t.freed))+' TO GO',W/2,H*0.40+26*S);
+    ctx.fillStyle='rgba(255,233,196,.75)';ctx.font=(11.5*S)+'px "Share Tech Mono",monospace';
+    ctx.fillText(d.blurb,W/2,H*0.40+48*S);}
+  /* district name, bottom-left above the minimap */
+  ctx.textAlign='left';ctx.fillStyle='rgba(2,14,10,.82)';
+  var nm=d.name+(open2?'':' · LOCKED');
+  ctx.font='bold '+(12*S)+'px "Share Tech Mono",monospace';
+  var nw=ctx.measureText(nm).width+16;
+  ctx.fillRect(6,H-88*S-6,nw,20*S);ctx.strokeStyle='rgba(70,255,122,.5)';
+  ctx.strokeRect(6,H-88*S-6,nw,20*S);
+  ctx.fillStyle='#d6ffe0';ctx.fillText(nm,14,H-88*S+8);
+  var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.74);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.30)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  if(state.virus.stage===2){ctx.fillStyle='rgba(255,40,60,.08)';ctx.fillRect(0,0,W,H);}}
+function drawCity(W,H,now){ctx.fillStyle='#070503';ctx.fillRect(0,0,W,H);
+  /* v436 fit: the grid starts BELOW the top bar — at y=0 the
+     first row's name labels hid behind the FREED chips. */
+  var t=totals(),cols=4,rows=2,topPad=Math.round(H*0.19),cw=W/cols,ch=(H-topPad)/rows;
+  DISTRICTS.forEach(function(d,i){var cx=(i%cols)*cw,cy=topPad+Math.floor(i/cols)*ch;
+    var open2=districtOpen(d,t.freed);
+    var img=d.id==='home'?bgCv:districtImgs[d.id];
+    if(img&&img!=='loading'&&img.naturalWidth){
+      /* cover-fit the plate into the cell */
+      var ia=img.naturalWidth/img.naturalHeight,ca=cw/ch,sw2,sh2;
+      if(ia>ca){sh2=ch;sw2=ch*ia;}else{sw2=cw;sh2=cw/ia;}
+      ctx.save();ctx.beginPath();ctx.rect(cx+2,cy+2,cw-4,ch-4);ctx.clip();
+      ctx.drawImage(img,cx+(cw-sw2)/2,cy+(ch-sh2)/2,sw2,sh2);ctx.restore();}
+    else{ctx.fillStyle='#1c150e';ctx.fillRect(cx+2,cy+2,cw-4,ch-4);}
+    if(!open2){ctx.fillStyle='rgba(5,7,9,.62)';ctx.fillRect(cx+2,cy+2,cw-4,ch-4);}
+    ctx.strokeStyle=open2?'rgba(70,255,122,.55)':'rgba(140,120,90,.4)';
+    ctx.strokeRect(cx+2,cy+2,cw-4,ch-4);
+    ctx.textAlign='left';ctx.fillStyle='rgba(2,14,10,.85)';
+    ctx.font='bold 11px "Share Tech Mono",monospace';
+    var nm=d.name+(open2?'':' · '+fmt(d.unlock));
+    var tw2=ctx.measureText(nm).width+12;
+    ctx.fillRect(cx+6,cy+6,tw2,17);
+    ctx.fillStyle=open2?'#d6ffe0':'#c9a86a';ctx.fillText(nm,cx+12,cy+19);});
+  ctx.textAlign='center';ctx.fillStyle='rgba(2,14,10,.88)';
+  var hint='PG — YOUR CITY · TAP TO GO BACK';
+  ctx.font='bold 12px "Share Tech Mono",monospace';
+  var hw=ctx.measureText(hint).width+18;
+  ctx.fillRect((W-hw)/2,H-26,hw,20);
+  ctx.fillStyle='#ffd76a';ctx.fillText(hint,W/2,H-12);}
+function drawWorld(W,H,now){
+  if(cityView){drawCity(W,H,now);return;}
+  if(viewD!=='home'){drawDistrict(W,H,now);return;}
+  var sx=W/844,sy=H/390,S=Math.min(sx,sy);
   if(bgCv){/* v427 target plate: detailed industrial PG, live
      NPCs/UI over it. Affine maps plate floors to world feet. */
     ctx.fillStyle='#050806';ctx.fillRect(0,0,W,H);
@@ -805,11 +1173,13 @@ function open(){if(!state)state=load();
   var aw=awayGain(state,Date.now(),totals().freed);
   if(aw.seconds>=60&&aw.earned>=1){credit(aw.earned);
     awayNote='LUNA: while you were away your crews kept working at half rate ('+
-      Math.round(aw.seconds/60)+' min counted) and earned +'+fmt(aw.earned)+' DATA. Unassigned Freed did nothing away.';}
+      Math.round(aw.seconds/60)+' min counted) and earned +'+fmt(aw.earned)+' DATA. Citizens lived their lives in the districts.';}
   else awayNote=null;
   flushBank();
   var t0=syncCounts();
-  if(assigned(state)===0&&t0.freed>0)autoAssign(state,t0.freed,capacity(pgNow(t0)));
+  if(assigned(state)===0&&t0.freed>0)autoAssign(state,t0.freed,capacity(pgNow(t0)),capMapNow(t0));
+  viewD=districtById(state.view||'home').id; /* locked districts may be VIEWED (fogged) — that is the visible goal */
+  camX=0;cityView=false;loadDistrictAssets();
   rootEl.className='b7b-root open';sel=sel||'power';
   if(hintEl)hintEl.style.display=state.seenHelp?'none':'block';
   lastT=0;syncUi(true);save();

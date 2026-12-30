@@ -233,6 +233,9 @@ var LUNA_LINES={
   'That is {total}, Operator. {name} breathes free air because you answered.',
   'Out — {name} is out, Operator. {toGo} more to {next}; you are pulling them home.',
   'You pulled {name} through, Operator. {total} freed and counting.'],
+ extract:['Pulled {name} straight out, Operator — no phone, no waiting. That is {total} home free.',
+  'Emergency lift, Operator: {name} is out. You paid the DATA and skipped the line — {total} freed.',
+  '{name} is out because you reached in and took them, Operator. {toGo} more to {next}.'],
  milestone:['{total} FREED, Operator. A round number — and it is yours. {name} was the one who crossed the line.',
   'Milestone, Operator: {total} people free. PG feels that. So does the System.',
   '{total}. Ten more chairs filled on the ship because of you, Operator. Next stop: {next}.',
@@ -285,7 +288,7 @@ function noteFreed(s,i,how){ensureNpc(s);
      counted when noteFreed runs) — the beat shows the climb. */
   var pgNow=pgEnergy(s),pgPrev=pgNow;
   if(total>0){s.totalFreed=total-1;pgPrev=pgEnergy(s);s.totalFreed=total;}
-  var luna=lunaLine(s,mile?'milestone':'free',{name:name,
+  var luna=lunaLine(s,mile?'milestone':((how||'phone')==='extract'?'extract':'free'),{name:name,
     total:fmtExact(total),toGo:milestoneToGo(s),next:fmtExact(nextMilestone(s)),
     screen:MONITORS[i].name});
   s.lastFreed={monitor:i,name:name,reaction:reaction,luna:luna,
@@ -1800,12 +1803,43 @@ function screen1Assist(s,action){
    so the UI can pop/flash exactly where it happened (seen = earned). */
 function tick(s,dt){
   var ev=[];if(!(dt>0))return ev;dt=Math.min(dt,5);
+  /* v436 first-session pacing (playtest fix): until the FIRST
+     person is freed, danger climbs at 45% speed and the sims
+     break things at 45% rate, so a new Operator reaches the
+     first ring in about a minute instead of 2+ minutes of
+     NEXT-tapping at 75 danger. The knobs restore themselves
+     the moment totalFreed passes 0. */
+  var ff=(s.totalFreed||0)===0;
+  if(ff){[s.b1,s.b3,s.b4,s.b5,s.b6,s.modal].forEach(function(b){
+      if(b&&isFinite(b.faultRate)&&b.faultRate>0.45)b.faultRate=0.45;});}
+  else if(s._ffWas){s._ffWas=false;
+    [s.b1,s.b3,s.b4,s.b5,s.b6,s.modal].forEach(function(b){
+      if(b&&isFinite(b.faultRate))b.faultRate=1;});}
+  if(ff)s._ffWas=true;
+  /* v436 scripted first contact (playtest fix, disclosed in the
+     log when it fires): the full Office run takes ~2 minutes of
+     traverse/work/hide pauses before its first ring — too long
+     for a first session. At 45s of first-run play with no ring
+     yet, Luna brings the first caller to the Lobby floor early.
+     The teaching loop is untouched: the player still keeps a
+     LINE running and still ANSWERS the ring by hand. One-time,
+     first free only; the sim's own state fields are set the
+     same way its reset writes them (no sim logic changes). */
+  if(ff){s._ffT=(s._ffT||0)+dt;
+    if(s._ffT>=45&&!s._ffBoost){var b0=ensureB1(s);
+      if(b0.floor<4&&ringOf(s,0).left<=0&&!s.caughtT){
+        s._ffBoost=true;b0.floor=4;b0.phase='goObj';b0.termIdx=0;
+        b0.objProg=0;b0.blocked='';b0.agentFloor=4;b0.hiding=false;
+        b0.x=B1_LEVELS[3].startX/B1_LEVELS[3].world;
+        b0.agentX=b0.x<0.5?0.92:0.08;b0.floorFlash=2.5;
+        log(s,'LUNA: first caller is closer than the board shows — bringing her to the Lobby phone now. Keep a LINE running, Operator.');
+        ev.push({t:'firstboost'});}}}
   gain(s,dps(s)*dt);
   for(var i=0;i<s.monitors;i++){
     if(Array.isArray(s.hackCd)&&s.hackCd[i]>0)s.hackCd[i]=Math.max(0,s.hackCd[i]-dt); /* v415: hand-HACK cooldown lapses in real time, static or not */
     if(s.staticS[i]>0){s.staticS[i]=Math.max(0,s.staticS[i]-dt);continue;}
     s.cycle[i]+=dt*(0.25+dps(s)*0.01+s.gens.runner*0.02);
-    s.trace[i]=Math.min(100,Math.max(0,s.trace[i]+dt*(0.55+s.monitors*0.12)*(1-energyFx(s).traceSlow/100)-dt*0.35));
+    s.trace[i]=Math.min(100,Math.max(0,s.trace[i]+dt*(0.55+s.monitors*0.12)*(1-energyFx(s).traceSlow/100)*(((s.totalFreed||0)===0)?0.45:1)-dt*0.35));
     if(s.cycle[i]>=1){s.cycle[i]-=1;var amt=Math.max(1,Math.round((2+dps(s)*0.5)*mult(s)));
       gain(s,amt);ev.push({type:'data',monitor:i,amount:amt});}
     if(i===0)b1Tick(s,dt,ev); /* v390: real Board 1 sim drives Screen 1 */
@@ -1911,17 +1945,39 @@ function monitorBoostPct(s){var f=0.6+0.4*s.monitors;
    the locked-tap message, the panel OPEN button and buyMonitor's
    afford check + charge ALL read this — displayed == charged ==
    checked, they cannot drift apart. */
-function monitorPrice(s){return s.monitors>=6?0:MONITOR_COST[s.monitors];}
+/* v436 economy scaling (D.L. directed the playtest fix list;
+   formula stated in BRUNO_GROQ_NOTES for his veto): at high
+   balances DATA had stopped constraining anything — every
+   everyday price cost under a second of income. EXTRACT and
+   screen-open prices now scale gently with lifetime FREED:
+     scale = 1 + min(2, totalFreed / 2500)
+   i.e. 1x at 0 freed, 2x at 2,500, capped 3x from 5,000 on.
+   Fault repair stays 10 DATA (Cliff's standard). Prices are
+   rounded to the nearest 10 so displayed == charged exactly. */
+function priceScale(s){return 1+Math.min(2,(s.totalFreed||0)/2500);}
+function monitorPrice(s){if(s.monitors>=6)return 0;
+  return Math.round(MONITOR_COST[s.monitors]*priceScale(s)/10)*10;}
+function extractCost(s){return Math.round((100+(s.totalFreed||0)*10)*priceScale(s)/10)*10;}
+/* what a locked monitor's chip/message should SHOW: the next
+   monitor shows its true (scaled) price; later monitors show
+   their base price until they become next. */
+function displayCost(s,i){return i===s.monitors?monitorPrice(s):MONITOR_COST[i];}
 function buyMonitor(s){if(s.monitors>=6)return false;var c=monitorPrice(s);
   if(s.data<c)return false;var boost=monitorBoostPct(s);
   s.data-=c;s.monitors++;
   log(s,'Monitor online: '+MONITORS[s.monitors-1].name+
     '. All income boosted +'+boost+'%.');return true;}
 function emergency(s,kind){var i=s.focus;
-  if(kind==='scramble'){if(s.data<25)return false;s.data-=25;s.trace[i]=Math.max(0,s.trace[i]-50);
+  if(kind==='scramble'){if(s.data<25)return false;
+    /* v436 P2: at low danger SCRAMBLE would cut almost nothing
+       for the full 25 DATA — refuse with the reason on the log
+       instead of silently wasting the player's DATA. */
+    if(s.trace[i]<15){s._emgReason='Danger on '+MONITORS[i].name+' is already low ('+Math.round(s.trace[i])+'%) — SCRAMBLE would waste 25 DATA. It cuts danger by 50; save it for when danger climbs.';
+      log(s,MONITORS[i].name+': scramble held — danger already low, 25 DATA saved.');return false;}
+    s.data-=25;s.trace[i]=Math.max(0,s.trace[i]-50);
     log(s,MONITORS[i].name+': trace scrambled.');advanceNpc(s,i,0.05,null);return true;}
   if(kind==='cut'){s.staticS[i]=10;s.trace[i]=0;log(s,MONITORS[i].name+': feed cut. The System loses the trail.');return true;}
-  if(kind==='extract'){var c=100+s.totalFreed*10;if(s.data<c)return false;s.data-=c;
+  if(kind==='extract'){var c=extractCost(s);if(s.data<c)return false;s.data-=c;
     ensureNpc(s);var bpg=pgEnergy(s);s.goalCounts[4]++;s.npc[i].done++;s.npc[i].goal=0;s.npc[i].prog=0;
     if(i===0){ensureB1(s).runs++;b1ResetRun(s);}if(i===1){ensureB3(s).runs++;b3ResetRun(s);}
     if(i===2){ensureB4(s).runs++;b4ResetRun(s);}
@@ -2097,7 +2153,7 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   freshB6:freshB6,ensureB6:ensureB6,b6Tick:b6Tick,b6Repair:b6Repair,b6Block:b6Block,b6Faults:b6Faults,b6Status:b6Status,b6ResetRun:b6ResetRun,B6_STATIONS:B6_STATIONS,B6_FAULT_COST:B6_FAULT_COST,
   freshModal:freshModal,ensureModal:ensureModal,modalTick:modalTick,modalRepair:modalRepair,modalBlock:modalBlock,modalFaults:modalFaults,modalStatus:modalStatus,modalResetRun:modalResetRun,MD_STAGES:MD_STAGES,MD_FAULT_COST:MD_FAULT_COST,
   B4_FAULT_COST:B4_FAULT_COST,B7_TIPS:B7_TIPS,tipForText:tipForText,B3_FLOORS:B3_FLOORS,B3_FAULT_COST:B3_FAULT_COST,freshB3:freshB3,b3View:b3View,b3CamX:b3CamX,B3_WORLD:B3_WORLD,b3DetectorWord:b3DetectorWord,
-  ensureB1:ensureB1,b1Tick:b1Tick,b1Repair:b1Repair,b1Block:b1Block,b1Faults:b1Faults,b1Status:b1Status,B1_OBJ:B1_OBJ,B1_FAULT_COST:B1_FAULT_COST,freshB1:freshB1,B1_LEVELS:B1_LEVELS,b1View:b1View,b1CamX:b1CamX,B1_VW:B1_VW,b1ObjX:b1ObjX,fmt:fmt,fmtExact:fmtExact,monitorPrice:monitorPrice,
+  ensureB1:ensureB1,b1Tick:b1Tick,b1Repair:b1Repair,b1Block:b1Block,b1Faults:b1Faults,b1Status:b1Status,B1_OBJ:B1_OBJ,B1_FAULT_COST:B1_FAULT_COST,freshB1:freshB1,B1_LEVELS:B1_LEVELS,b1View:b1View,b1CamX:b1CamX,B1_VW:B1_VW,b1ObjX:b1ObjX,fmt:fmt,fmtExact:fmtExact,monitorPrice:monitorPrice,priceScale:priceScale,extractCost:extractCost,displayCost:displayCost,
   SCREEN_TASKS:SCREEN_TASKS,PRIORITIES:PRIORITIES,ensureAuto:ensureAuto,
   automationTick:automationTick,assignWorker:assignWorker,cyclePriority:cyclePriority,
   workerPool:workerPool,workersUsed:workersUsed,queueCap:queueCap,genTask:genTask,
@@ -2138,6 +2194,7 @@ var state=null,rootEl=null,canvas=null,ctx=null,raf=0,lastT=0,pops=[],report=nul
 var pgChipLast=null,pgChipFlashT=0,pgChipDir=0;
 var resetArm=false,resetArmUntil=0; /* v387 P0-3 reset two-tap arm */
 var reducedMotion=false,soundOn=true; /* v389 P1-8 accessibility */
+var tapPicked=-1; /* v436: session-only — which screen a TAP picked (first-tap-zoom fix) */
 try{reducedMotion=!!(g.matchMedia&&g.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
 try{soundOn=g.localStorage.getItem('xtrix-board7-sound')!=='0';}catch(e){}
 var ART={},hackFlash=0,panelOpen=true,layout=null,panelMsg='',menuOpen=false;
@@ -2493,9 +2550,7 @@ function build(){
    'AUTO HELP (workers + line steps + auto-HACK) runs on ONE 60-second timer per screen, then it STOPS. CHECK the lines and RENEW it by hand.',
    'When a phone rings you have the full ring time (12s; 20s the first time). Automation answers only in the last 3s if you have not — answer faster yourself for bonus DATA.',
    'Tap PANEL (bottom bar) for the switchboard, help, and goals. Tap (i) any time a word is not clear.',
-   'BOARD 3 IS THE HOTEL: an automated Runner plays it alone — patch calls floor by floor (6, 8, 10, 8), then the escape phone. You watch ONE floor at a time — the view follows her. Look ahead: keep PATCH CABLES working, MAINTENANCE DOORS unjammed, and reset a locked CAMERA (drone on the roof), or she stalls, gets blocked, or gets pinned. The phone only rings when every floor is patched AND a line is running. Tap a fault tag, tap NEXT, or use the panel to repair (10 DATA).',
-   'BOARD 1 IS THE OFFICE: an automated Runner plays it alone — search (L1), hack (L2), search (L3), escape phone (L4). You watch ONE floor at a time — the view follows him floor to floor, drawn like the real Board 1 level and fitted to this window. Look ahead: keep SERVERS up, DOORS working, and a phone LINE running, or he stalls, gets blocked, or the phone never rings. Tap a SERVER DOWN / DOOR JAMMED tag, tap NEXT, or use the panel to repair (10 DATA).',
-   'BOARD 4 IS THE VAULT: an automated Runner plays it alone — 4 terminals, each a 6-second hack (a hit pauses it, progress kept), enforcers she fights past, and a 90-SECOND CLOCK. Every knockdown buys +1 second (max +12). All 4 hacked = she runs to the escape phone. If the CLOCK hits ZERO the Agent reaches the phone first: the run resets AND the hacked terminals reset with it. Look ahead: repair a TERMINAL OFFLINE (its hack is lost — she must re-hack it), unjam the VAULT DOOR, and stop a CLOCK SURGE (clock drains double) — tap NEXT or use the panel to repair (10 DATA).']
+   'THE SCREENS ARE REAL BOARDS (Office, Hotel, Vault, Roof, Grid Room, Modal World). An automated Runner plays each one alone — you watch and keep their way clear: repair the fault tags (10 DATA) with a tap, NEXT, or the panel, and keep a phone line running. When the Runner finishes, the phone RINGS on that screen.']
    .forEach(function(t){ol.appendChild(el('li',null,t));});
   card.appendChild(ol);
   card.appendChild(el('div','b7-cap','HELP EACH PERSON FINISH 5 GOALS:'));
@@ -2819,8 +2874,8 @@ function build(){
       buyNextMonitor(true);return;}
     var mi2=pickMonitor(px,py);
     for(var i=0;i<6;i++)if(i===mi2){
-      if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(MONITOR_COST[i])+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Tap PANEL below and use Buy help to open it.';renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(MONITOR_COST[i])+' DATA',t:0,color:'#ffb340'});}
-      else{var wasPicked=state.focus===i;state.focus=i;
+      if(i>=state.monitors){panelMsg='Locked screen. OPEN '+MONITORS[i].name+' costs exactly '+fmtExact(displayCost(state,i))+' DATA. Your balance is '+fmtExact(state.data)+' DATA. Tap PANEL below and use Buy help to open it.';renderPanel();pops.push({m:i,text:'LOCKED · '+fmt(displayCost(state,i))+' DATA',t:0,color:'#ffb340'});}
+      else{var wasPicked=tapPicked===i;state.focus=i;tapPicked=i;
         /* v407: a SECOND tap on the already-picked screen zooms it
            (the audit found zoom unreachable from the wall — it lived
            only on a panel button, and clicks read as exits). First
@@ -2905,9 +2960,11 @@ function doZoomEmergency(kind){var i=state.focus;
       lunaMsg(kind==='cut'?'cut':'scramble',{screen:MONITORS[i].name});
     pops.push({m:i,t:0,big:true,color:'#46ff7a',
       text:kind==='scramble'?'DANGER DOWN':kind==='cut'?'FEED CUT':'FREED +1'});}
+  else if(state._emgReason){panelMsg=state._emgReason;state._emgReason=null;
+    pops.push({m:i,t:0,big:true,color:'#ffb340',text:'DANGER LOW — SAVED 25'});}
   else{panelMsg='Not enough DATA for that yet. You have '+fmt(state.data)+' DATA. Tap HACK to earn.';
     pops.push({m:i,t:0,big:true,color:'#ffb340',
-      text:'NEED '+(kind==='scramble'?SCRAMBLE_COST:(100+state.totalFreed*10))+' DATA'});}
+      text:'NEED '+(kind==='scramble'?SCRAMBLE_COST:extractCost(state))+' DATA'});}
   save();renderPanel();}
 function doZoomPurge(){var r=purgeVirus(state);
   panelMsg=r.ok?('LUNA: '+(r.luna||'Purged.')):r.reason;
@@ -2938,7 +2995,7 @@ function syncZoomBar(){var zb=document.getElementById('b7ZoomBar');
     ' DATA to cut danger (Trace) by 50 on '+MONITORS[i].name+' only.');
   zb.children[2].textContent='CUT FEED · FREE';
   zb.children[2].setAttribute('data-tip','CUT FEED — free. Stops this screen\u2019s feed for 10s and clears its danger to zero. The Runner pauses while the feed is cut. '+MONITORS[i].name+' only.');
-  var xc=100+state.totalFreed*10;
+  var xc=extractCost(state);
   zb.children[3].textContent='EXTRACT · '+fmt(xc)+' DATA';
   zb.children[3].setAttribute('data-tip','EXTRACT — pay '+fmt(xc)+
     ' DATA to free the person on '+MONITORS[i].name+' right now, without waiting for their goals. This screen only.');}
@@ -3043,6 +3100,7 @@ function iconTap(k){
   /* v415: icon taps are canvas taps — their can't-afford paths
      no longer open the panel either (the NEED pops say it all). */
   if(k===0){if(emergency(state,'scramble')){panelMsg=lunaMsg('scramble',{screen:MONITORS[state.focus].name});save();}
+    else if(state._emgReason){panelMsg=state._emgReason;state._emgReason=null;}
     else{panelMsg='LOWER DANGER costs 25 DATA. You have '+fmt(state.data)+'. Tap HACK to earn DATA.';
       pops.push({m:state.focus,text:'NEED 25 DATA',t:0,color:'#ffb340'});}}
   else if(k===1){menuOpen=!menuOpen;syncMenu(); /* v407: gear = MENU (was a second PANEL opener, duplicating the bar button) */}
@@ -3103,11 +3161,11 @@ function panelSig(){ /* cheap state signature: rebuild only on change */
    the workers, the line steps AND auto-HACK on a screen — when it
    stops, all three pause together. Same words everywhere. */
 function autoHelpText(sum){return sum.autoOn?
-  'AUTO HELP '+sum.autoLeft+'s left on this screen — one timer runs workers + line steps + auto-HACK here':
-  'AUTO HELP STOPPED on this screen — workers + line steps + auto-HACK are ALL paused. Check lines + renew below';}
+  'AUTO HELP '+sum.autoLeft+'s left on this screen — one timer runs workers + line steps + auto-HACK here. It also answers a ringing phone ONLY in the last 3 seconds — answer sooner yourself for the bonus':
+  'AUTO HELP STOPPED on this screen — workers + line steps + auto-HACK are ALL paused, and nobody auto-answers a ringing phone. Check lines + renew below';}
 function autoHelpLine(sum){return sum.autoOn?
-  'AUTO HELP: '+sum.autoLeft+'s left, then it STOPS and workers + line steps + auto-HACK all pause. Check + renew to keep it going.':
-  'AUTO HELP STOPPED. Workers, line steps and auto-HACK are paused. Check the lines and renew it by hand.';}
+  'AUTO HELP: '+sum.autoLeft+'s left, then it STOPS and workers + line steps + auto-HACK all pause. Check + renew to keep it going. While it runs, it answers a ringing phone only in the last 3s — a miss can still cost the person if it has stopped.':
+  'AUTO HELP STOPPED. Workers, line steps and auto-HACK are paused, and a ringing phone gets NO auto-answer. Check the lines and renew it by hand.';}
 /* v389 P1-5: the panel ring box lists EVERY ringing screen. */
 function ringListText(){var rl=ringsList(state);
   var parts=rl.map(function(ix){return monitorLabel(ix)+
@@ -3513,9 +3571,10 @@ var qa=sec(p,'quick','QUICK ACTIONS + SCREEN','danger '+Math.round(state.trace[s
     qa.appendChild(el('div','b7-cap','PICKED SCREEN: '+monitorLabel(state.focus)+
     ' — quick actions'));
   [['scramble','LOWER DANGER (25 DATA)'],['cut','PAUSE SCREEN (cool danger)'],
-   ['extract','FREE THIS PERSON NOW ('+fmt(100+state.totalFreed*10)+')']].forEach(function(a){
+   ['extract','FREE THIS PERSON NOW ('+fmt(extractCost(state))+')']].forEach(function(a){
     var b=el('button','b7-btn',a[1]);
     b.onclick=function(){if(emergency(state,a[0])){panelMsg=a[0]==='extract'?(state.lastFreed?('LUNA: '+state.lastFreed.luna):'Freed.'):lunaMsg(a[0]==='cut'?'cut':'scramble',{screen:MONITORS[state.focus].name});save();}
+      else if(state._emgReason){panelMsg=state._emgReason;state._emgReason=null;}
       else panelMsg='Not enough DATA for that yet. You have '+fmt(state.data)+' DATA. Tap HACK to earn.';
       renderPanel();};
     qa.appendChild(b);});
@@ -3605,13 +3664,20 @@ function chip(text,x,y,color,alignRight,maxW){
    drawMonitorOverlay at (q[0]+6, q[1]+q[3]/2-10) with chip()'s own
    font-shrink + width math. This returns that exact rect in screen
    px so the tap handler can hit-test the SAME box that is drawn. */
+function lockedChipX(q,w){var x=q[0]+6;
+  /* v436: with the panel drawer open, clamp the chip so its
+     right edge stays inside the visible wall (visW). */
+  if(panelOpen&&canvas){var lim=visW({width:canvas.width})-4;
+    if(x+w>lim)x=Math.max(4,lim-w);}
+  return x;}
 function lockedChipRect(i){var q=rectPx(MON_RECT[i]);
-  var text='🔒 OPEN '+fmt(MONITOR_COST[i])+' DATA';
+  var text='🔒 OPEN '+fmt(displayCost(state,i))+' DATA';
   var fs=Math.max(9,Math.min(12,Math.round(22*layout.s)));
   ctx.font='bold '+fs+'px monospace';
   var maxW=q[2]-12;
   while(fs>8&&ctx.measureText(text).width+12>maxW){fs--;ctx.font='bold '+fs+'px monospace';}
   var w=ctx.measureText(text).width+14;
+  q[0]=lockedChipX(q,w)-6;
   return[q[0]+6,q[1]+q[3]/2-10,w,20];}
 function lockedChipHit(px,py,i){var r=lockedChipRect(i);
   return px>=r[0]-HIT_PAD&&px<=r[0]+r[2]+HIT_PAD&&
@@ -5228,9 +5294,10 @@ function drawMonitorOverlay(i,t){
     ctx.fillStyle='rgba(1,6,10,.82)';
     ctx.fillRect(q[0]+8,q[1]+8,q[2]-16,q[3]-16); /* dormant: no graph/activity */
     screenLabel(i,q);
-    var lt='🔒 OPEN '+fmt(MONITOR_COST[i])+' DATA';
+    var lt='🔒 OPEN '+fmt(displayCost(state,i))+' DATA';
     ctx.font='bold 12px monospace';
-    chip(lt,q[0]+6,q[1]+q[3]/2-10,'#ffb340',false,q[2]-12);
+    var lw=ctx.measureText(lt).width+14;
+    chip(lt,lockedChipX(q,Math.min(lw,q[2]-12)),q[1]+q[3]/2-10,'#ffb340',false,q[2]-12);
     return;}
   if(state.staticS[i]>0){
     for(var n=0;n<160;n++){ctx.fillStyle='rgba(200,255,220,'+(Math.random()*0.5)+')';
