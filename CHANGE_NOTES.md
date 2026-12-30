@@ -6863,3 +6863,27 @@ config NOT touched (shared fight-controls system as-is).
   should read as punches/kicks (not running), an enforcer
   should hit back if you just mash TAP, combos should chain
   without stepping in by hand.
+
+## 2026-12-29 18:39 CST - Cliff - v435 Board 7 Screens 4/5/6
+
+- D.L.: build Screen 4 to the same standard as the previous
+  screens, "also do the 2", hold, then "push the updates".
+- Screen 4 Board 5 Roof sim: trapped PG relay, 5 roofs,
+  fight waves, slow gap jumps/frozen rain, transmit phone.
+  Faults: relay offline, antenna drift, storm cell.
+- Screen 5 Board 6 Grid sim: isometric room, 5 stations in
+  order, grid 100->0, enforcers enter at 12s + per station,
+  Trace>=75 unbeatable Agent/she hides. Faults: station
+  offline, door jammed, trace surge.
+- Screen 6 Modal sim: brief -> connect their Muse ->
+  preview package -> approve -> submit review. Faults:
+  package rejected, Muse link dropped, review queue jammed.
+- All: Operator repairs 10 DATA, NEXT/panel/teach/zoom,
+  CODE VIEW silhouettes only, phone rings on running line,
+  save/restore. Board 7 stays TEST / NOT APPROVED.
+- Files: js/board7.js, js/version.js (v435), index.html
+  (board7 pin), tests/v435-board7-screens456.test.js,
+  CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md, docs/XTRIX_TODO.md.
+- Tests: v435 24/24 PASS. Locks #1-#7 untouched.
+- Phone verdict owed: reload, confirm v435, Board 7
+  Screens 4/5/6 play like their levels.

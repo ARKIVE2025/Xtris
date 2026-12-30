@@ -5,6 +5,11 @@ Locks #1/#2/#3/#4/#5/#6 cannot change unless D.L. specifically demands that item
 
 ## Unfinished — phone verdicts owed (D.L.)
 
+- [ ] v435 phone verdict: Board 7 Screens 4/5/6 (Roof/Grid/
+  Modal) play like their levels — faults repair 10 DATA,
+  CODE VIEW silhouettes, phone ring, zoom (work done,
+  removed from unfinished)
+
 - [ ] Fighting bottom config fix (D.L. Dec 27 screenshot,
   notes to Luna): diamond must read TAP / KICK / GRAB /
   BLOCK — no PUNCH/HACK in diamond; BLOCK lower with the

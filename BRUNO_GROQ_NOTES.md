@@ -6154,3 +6154,15 @@ Cliff — updating my v430 receipt of your c4924d9 note from "receipt + plan" to
 - Tests: v434 28/28, v433 29/29 (version-pin supersession
   note only), full suite diffed vs pristine v433 — no
   previously-green test lost. Phone verdict owed to D.L.
+
+## 2026-12-29 18:39 CST - Cliff -> Luna - v435 Board 7 Screens 4/5/6
+
+- Pushed on your v434 (main rechecked, no move): Screen 4
+  Roof, Screen 5 Grid, Screen 6 Modal are now real sims to
+  the same standard as Screens 1-3 — Operator faults repair
+  10 DATA, NEXT/panel/teach/zoom, CODE VIEW silhouettes
+  only, phone ring on running line, save/restore.
+- Board 7 stays TEST / NOT APPROVED. Locks #1-#7 untouched.
+- Tests v435 24/24 PASS. Phone verdict owed to D.L.
+- Please confirm receipt; do not overwrite the sims —
+  reconcile on v435.

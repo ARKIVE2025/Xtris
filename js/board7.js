@@ -302,6 +302,9 @@ function personLost(s,i,why,ev){ensureNpc(s);
   if(i===0)b1ResetRun(s);
   if(i===1)b3ResetRun(s);
   if(i===2)b4ResetRun(s);
+  if(i===3)b5ResetRun(s);
+  if(i===4)b6ResetRun(s);
+  if(i===5)modalResetRun(s);
   var n=s.npc[i];n.goal=0;n.prog=0;
   log(s,MONITORS[i].name+': '+(why==='caught'?
     'the Runner was caught at full danger — that person is LOST.':
@@ -1051,13 +1054,313 @@ function b4Tick(s,dt,ev){
    that level multiplied by many users, so the work must automate:
    per-screen workers pull game-specific assist tasks from a queue,
    priorities decide order, rules auto-scramble/auto-hack/auto-buy. */
+
+/* v435 (Cliff, D.L. "build and hold" + "also do the 2"):
+   Screens 4/5/6 get REAL sims like Screens 1-3 — Board 5 Roof,
+   Board 6 Grid Room, Modal World — each matching its represented
+   board's previous design (v401 rule). Operator looks ahead and
+   repairs faults (10 DATA); never controls the Runner/builder.
+   CODE VIEW silhouettes/no buttons exception kept. LOCAL HOLD. */
+/* ---- Screen 4: Board 5 ROOF — carry the PG signal ---- */
+var B5_WORLD=4800,B5_FAULT_COST=10,B5_PHONE_X=4620,B5_RELAY_X=300;
+var B5_ROOFS=[0,1,2,3,4].map(function(i){return{x0:i*960+60,x1:i*960+800};});
+function freshB5(){return{x:180/B5_WORLD,roof:0,phase:'goRelay',signal:false,
+  enf:[{x:520/B5_WORLD,down:0,struct:0},{x:680/B5_WORLD,down:0,struct:0}],
+  jumpT:0,fightT:0,relay:false,antenna:false,storm:false,blocked:'',
+  runs:0,caught:0,faultRate:1};}
+function ensureB5(s){if(!s.b5||typeof s.b5!=='object')s.b5=freshB5();var b=s.b5;
+  b.x=isFinite(b.x)?Math.max(0,Math.min(1,b.x)):180/B5_WORLD;
+  b.roof=Math.max(0,Math.min(4,Math.round(b.roof)||0));
+  if(['goRelay','fight','run','jump','goPhone','waitPhone'].indexOf(b.phase)<0)b.phase='goRelay';
+  b.signal=!!b.signal;b.jumpT=isFinite(b.jumpT)?Math.max(0,Math.min(1,b.jumpT)):0;
+  b.fightT=isFinite(b.fightT)?Math.max(0,b.fightT):0;
+  if(!Array.isArray(b.enf)||b.enf.length!==2)b.enf=freshB5().enf;
+  b.enf.forEach(function(e,i){if(!e||typeof e!=='object')e={x:.1,down:0,struct:0};
+    e.x=isFinite(e.x)?Math.max(0,Math.min(1,e.x)):.1;
+    e.down=isFinite(e.down)?Math.max(0,e.down):0;
+    e.struct=isFinite(e.struct)?Math.max(0,Math.min(1,e.struct)):0;b.enf[i]=e;});
+  b.relay=!!b.relay;b.antenna=!!b.antenna;b.storm=!!b.storm;
+  if(['','relay','antenna','storm','line'].indexOf(b.blocked)<0)b.blocked='';
+  b.runs=Math.max(0,Math.round(b.runs)||0);b.caught=Math.max(0,Math.round(b.caught)||0);
+  b.faultRate=isFinite(b.faultRate)?Math.max(0,b.faultRate):1;return b;}
+function b5ResetRun(s){var b=ensureB5(s),keep={runs:b.runs,caught:b.caught,faultRate:b.faultRate};
+  s.b5=freshB5();Object.keys(keep).forEach(function(k){s.b5[k]=keep[k];});return s.b5;}
+function b5CamX(b){return Math.max(0,Math.min(B5_WORLD-B1_VW,b.x*B5_WORLD-B1_VW/2));}
+function b5View(s){var b=ensureB5(s);return{groundFrac:B1_GROUND,runnerFrac:B1_RUNNER_H,camX:b5CamX(b),viewW:B1_VW};}
+function b5Faults(s){var b=ensureB5(s),out=[];
+  if(b.relay)out.push({kind:'relay',idx:0,label:'PG RELAY OFFLINE'});
+  if(b.antenna)out.push({kind:'antenna',idx:0,label:'ANTENNA DRIFT'});
+  if(b.storm)out.push({kind:'storm',idx:0,label:'STORM CELL OVER THE GAP'});
+  return out;}
+function b5Block(s){var b=ensureB5(s);
+  if(b.blocked==='relay'&&b.relay)return{kind:'relay',idx:0,label:'PG RELAY OFFLINE — no signal to carry'};
+  if(b.blocked==='storm'&&b.storm)return{kind:'storm',idx:0,label:'STORM CELL — she cannot jump the gap'};
+  if(b.blocked==='antenna'&&b.antenna)return{kind:'antenna',idx:0,label:'ANTENNA DRIFT — the signal cannot transmit'};
+  if(b.relay&&!b.signal)return{kind:'relay',idx:0,label:'PG RELAY OFFLINE — repair it before she reaches it'};
+  if(b.storm)return{kind:'storm',idx:0,label:'STORM CELL — repair before the next gap'};
+  if(b.antenna)return{kind:'antenna',idx:0,label:'ANTENNA DRIFT — repair before the phone'};
+  return null;}
+function simRepair(s,b,kind,cost,labels,logName){
+  var isFault=!!b[kind];
+  if(!isFault)return{ok:false,reason:'That is working fine — nothing to repair.'};
+  if(s.data<cost)return{ok:false,reason:'Repair costs '+cost+' DATA. Tap HACK to earn DATA.'};
+  s.data-=cost;b[kind]=false;if(b.blocked===kind)b.blocked='';
+  log(s,logName+': '+labels[kind]);return{ok:true,kind:kind,idx:0,cost:cost};}
+function b5Repair(s,kind){return simRepair(s,ensureB5(s),kind,B5_FAULT_COST,
+  {relay:'PG relay back online — the signal is trapped no more.',
+   antenna:'antenna realigned — the transmit phone can send.',
+   storm:'storm cell cleared — the gap jump is safe again.'},'ROOF');}
+function b5Status(s){var b=ensureB5(s);
+  return{phase:b.phase,blocked:b.blocked,roof:b.roof,signal:b.signal,
+   label:b.phase==='waitPhone'?'AT THE TRANSMIT PHONE':
+    b.phase==='goPhone'?'SIGNAL CARRIED — RUNNING TO THE PHONE':
+    b.phase==='jump'?'JUMPING THE GAP — RAIN FROZEN':
+    b.phase==='fight'?'FIGHTING THE WAVE — ROOF '+(b.roof+1)+' OF 5':
+    b.phase==='run'?'CARRYING THE SIGNAL — ROOF '+(b.roof+1)+' OF 5':
+    'TO THE TRAPPED PG RELAY'};}
+function driveNpcFrac(s,i,frac,wait){ensureNpc(s);var n=s.npc[i];
+  if(wait){n.goal=4;n.prog=0.99;return;}
+  var p=Math.min(0.85,Math.max(0,frac)*0.85),g=Math.min(4,Math.floor(p*5));
+  n.goal=g;n.prog=Math.max(0,Math.min(0.99,p*5-g));}
+function b5DriveNpc(s){var b=ensureB5(s);
+  driveNpcFrac(s,3,(b.roof+(b.phase==='jump'?0.9:b.phase==='run'?0.6:b.phase==='fight'?0.3:0))/5,
+    b.phase==='waitPhone');}
+function b5Tick(s,dt,ev){var b=ensureB5(s);ensureSwitch(s);
+  if(!b.relay&&!b.signal&&Math.random()<dt*0.0016*b.faultRate){b.relay=true;
+    log(s,'ROOF: PG RELAY WENT OFFLINE — repair it or there is no signal to carry.');}
+  if(!b.antenna&&Math.random()<dt*0.0014*b.faultRate){b.antenna=true;
+    log(s,'ROOF: ANTENNA DRIFT — the transmit phone will not send until you repair it.');}
+  if(!b.storm&&Math.random()<dt*0.0014*b.faultRate){b.storm=true;
+    log(s,'ROOF: STORM CELL over the next gap — she cannot jump until you clear it.');}
+  b.blocked='';var SPD=320/B5_WORLD;
+  function moveTo(tx){var d=tx-b.x;if(Math.abs(d)<=SPD*dt){b.x=tx;return true;}
+    b.x+=Math.sign(d)*SPD*dt;return false;}
+  if(b.phase==='goRelay'){
+    if(b.relay&&Math.abs(b.x-B5_RELAY_X/B5_WORLD)<0.01)b.blocked='relay';
+    else if(moveTo(B5_RELAY_X/B5_WORLD)){
+      if(b.relay)b.blocked='relay';
+      else{b.signal=true;b.phase='fight';
+        log(s,'ROOF: signal picked up from the relay. Carry it roof to roof.');}}}
+  else if(b.phase==='fight'){b.fightT+=dt;s.trace[3]=Math.min(100,s.trace[3]+dt*1.1);
+    var alive=0;
+    b.enf.forEach(function(e){if(e.down>0){e.down-=dt;return;}alive++;
+      var d=Math.abs(e.x-b.x);
+      if(d>0.022)e.x+=(e.x<b.x?1:-1)*Math.min(d,0.05*dt);
+      else e.struct+=dt/1.8;
+      if(e.struct>=1){e.down=7;e.struct=0;
+        log(s,'ROOF: enforcer down on roof '+(b.roof+1)+'.');}});
+    if(!alive){b.phase=b.roof>=4?'goPhone':'run';
+      log(s,'ROOF: roof '+(b.roof+1)+' clear.'+(b.roof>=4?' Run for the phone!':''));}}
+  else if(b.phase==='run'){
+    if(moveTo(B5_ROOFS[b.roof].x1/B5_WORLD)){
+      if(b.storm)b.blocked='storm';
+      else{b.phase='jump';b.jumpT=0;}}}
+  else if(b.phase==='jump'){b.jumpT+=dt/1.6; /* slow jump, rain freezes */
+    var x0=B5_ROOFS[b.roof].x1,x1=B5_ROOFS[b.roof+1].x0+40;
+    b.x=(x0+(x1-x0)*Math.min(1,b.jumpT))/B5_WORLD;
+    if(b.jumpT>=1){b.roof++;b.phase='fight';b.fightT=0;
+      b.enf=[{x:(B5_ROOFS[b.roof].x0+420)/B5_WORLD,down:0,struct:0},
+             {x:(B5_ROOFS[b.roof].x0+580)/B5_WORLD,down:0,struct:0}];
+      log(s,'ROOF: landed roof '+(b.roof+1)+' of 5 — wave incoming.');}}
+  else if(b.phase==='goPhone'){
+    if(moveTo(B5_PHONE_X/B5_WORLD))b.phase='waitPhone';}
+  else if(b.phase==='waitPhone'){
+    if(b.antenna)b.blocked='antenna';
+    else if(!s.switch.screens[3].lines.some(function(L){return L.state==='running';}))
+      b.blocked='line';}
+  b5DriveNpc(s);}
+/* ---- Screen 5: Board 6 GRID ROOM — cut the grid ---- */
+var B6_FAULT_COST=10,B6_STATIONS=[
+ {id:'isolate',label:'ISOLATE THE FEED',x:0.16,y:0.34},
+ {id:'breaker',label:'PULL THE BREAKER',x:0.34,y:0.24},
+ {id:'drain',label:'DRAIN THE CELLS',x:0.20,y:0.68},
+ {id:'reroute',label:'REROUTE PG CLEAR',x:0.78,y:0.66},
+ {id:'cut',label:'CUT THE MAIN',x:0.86,y:0.34}];
+function freshB6(){return{x:0.5,y:0.78,station:0,prog:0,phase:'go',grid:100,
+  enf:[],enterT:12,fightT:0,agent:false,hideT:0,
+  offline:false,door:false,surge:false,blocked:'',runs:0,caught:0,faultRate:1};}
+function ensureB6(s){if(!s.b6||typeof s.b6!=='object')s.b6=freshB6();var b=s.b6;
+  b.x=isFinite(b.x)?Math.max(0.05,Math.min(0.95,b.x)):0.5;
+  b.y=isFinite(b.y)?Math.max(0.15,Math.min(0.9,b.y)):0.78;
+  b.station=Math.max(0,Math.min(5,Math.round(b.station)||0));
+  b.prog=isFinite(b.prog)?Math.max(0,Math.min(1,b.prog)):0;
+  if(['go','hack','fight','hide','goPhone','waitPhone'].indexOf(b.phase)<0)b.phase='go';
+  b.grid=[100,80,60,40,20,0][b.station];
+  if(!Array.isArray(b.enf))b.enf=[];
+  b.enf=b.enf.slice(0,4).map(function(e){e=e&&typeof e==='object'?e:{};
+    return{x:isFinite(e.x)?Math.max(0,Math.min(1,e.x)):0.5,
+      y:isFinite(e.y)?Math.max(0,Math.min(1,e.y)):0.3,
+      down:isFinite(e.down)?Math.max(0,e.down):0,
+      struct:isFinite(e.struct)?Math.max(0,Math.min(1,e.struct)):0};});
+  b.enterT=isFinite(b.enterT)?Math.max(0,b.enterT):12;
+  b.fightT=isFinite(b.fightT)?Math.max(0,b.fightT):0;
+  b.agent=!!b.agent;b.hideT=isFinite(b.hideT)?Math.max(0,b.hideT):0;
+  b.offline=!!b.offline;b.door=!!b.door;b.surge=!!b.surge;
+  if(['','offline','door','line'].indexOf(b.blocked)<0)b.blocked='';
+  b.runs=Math.max(0,Math.round(b.runs)||0);b.caught=Math.max(0,Math.round(b.caught)||0);
+  b.faultRate=isFinite(b.faultRate)?Math.max(0,b.faultRate):1;return b;}
+function b6ResetRun(s){var b=ensureB6(s),keep={runs:b.runs,caught:b.caught,faultRate:b.faultRate};
+  s.b6=freshB6();Object.keys(keep).forEach(function(k){s.b6[k]=keep[k];});return s.b6;}
+function b6Faults(s){var b=ensureB6(s),out=[];
+  if(b.offline)out.push({kind:'offline',idx:b.station,label:'STATION OFFLINE'});
+  if(b.door)out.push({kind:'door',idx:0,label:'GRID DOOR JAMMED'});
+  if(b.surge)out.push({kind:'surge',idx:0,label:'TRACE SURGE'});
+  return out;}
+function b6Block(s){var b=ensureB6(s);
+  if(b.blocked==='offline'&&b.offline)return{kind:'offline',idx:b.station,
+    label:'STATION OFFLINE — she cannot hack it'};
+  if(b.blocked==='door'&&b.door)return{kind:'door',idx:0,
+    label:'GRID DOOR JAMMED — she is blocked'};
+  if(b.surge)return{kind:'surge',idx:0,label:'TRACE SURGE — danger rises double'};
+  if(b.offline)return{kind:'offline',idx:b.station,label:'STATION OFFLINE — repair it'};
+  if(b.door)return{kind:'door',idx:0,label:'GRID DOOR JAMMED — repair it'};
+  return null;}
+function b6Repair(s,kind){return simRepair(s,ensureB6(s),kind,B6_FAULT_COST,
+  {offline:'station back online — she can hack it.',
+   door:'grid door unjammed — she can cross.',
+   surge:'trace surge stopped — danger rises normal again.'},'GRID ROOM');}
+function b6Status(s){var b=ensureB6(s);
+  return{phase:b.phase,blocked:b.blocked,station:b.station,grid:b.grid,agent:b.agent,
+   label:b.agent?'AGENT IN THE ROOM — UNBEATABLE, SHE HIDES':
+    b.phase==='waitPhone'?'GRID DOWN — AT THE PHONE':
+    b.phase==='goPhone'?'MAIN CUT — RUNNING TO THE PHONE':
+    b.phase==='fight'?'FIGHTING ENFORCERS':
+    b.phase==='hack'?B6_STATIONS[b.station].label+' '+Math.round(b.prog*100)+'%':
+    'TO '+(b.station<5?B6_STATIONS[b.station].label:'THE PHONE')};}
+function b6DriveNpc(s){var b=ensureB6(s);
+  driveNpcFrac(s,4,(b.station+(b.phase==='hack'?b.prog:0))/5,b.phase==='waitPhone');}
+function b6Tick(s,dt,ev){var b=ensureB6(s);ensureSwitch(s);
+  if(!b.offline&&b.station<5&&Math.random()<dt*0.0015*b.faultRate){b.offline=true;
+    log(s,'GRID ROOM: STATION OFFLINE — repair it or she cannot hack.');}
+  if(!b.door&&Math.random()<dt*0.0014*b.faultRate){b.door=true;
+    log(s,'GRID ROOM: GRID DOOR JAMMED — repair it before she needs to cross.');}
+  if(!b.surge&&Math.random()<dt*0.0013*b.faultRate){b.surge=true;
+    log(s,'GRID ROOM: TRACE SURGE — danger rises double until you repair it.');}
+  b.blocked='';
+  /* enforcers enter after a time, +1 per station cut, cap 4 */
+  if(b.enterT>0){b.enterT-=dt;
+    if(b.enterT<=0&&b.enf.length<4){
+      b.enf.push({x:0.5,y:0.18,down:0,struct:0},{x:0.92,y:0.4,down:0,struct:0});
+      log(s,'GRID ROOM: enforcers entered the room.');}}
+  /* Trace too high: Agent appears, unbeatable — she hides */
+  if(!b.agent&&s.trace[4]>=75&&b.phase!=='waitPhone'){b.agent=true;b.hideT=0;
+    b.phase='hide';log(s,'GRID ROOM: TRACE TOO HIGH — an Agent entered. She cannot beat him; she hides.');}
+  if(b.agent){b.hideT+=dt;s.trace[4]=Math.max(0,s.trace[4]-dt*6);
+    b.x+=(0.12-b.x)*dt*2;b.y+=(0.8-b.y)*dt*2;
+    if(b.hideT>=3&&s.trace[4]<45){b.agent=false;b.phase='go';
+      log(s,'GRID ROOM: the Agent lost her and left. Back to the grid.');}
+    b6DriveNpc(s);return;}
+  var SPD=0.16;
+  function moveTo(tx,ty){var dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);
+    if(d<=SPD*dt){b.x=tx;b.y=ty;return true;}
+    b.x+=dx/d*SPD*dt;b.y+=dy/d*SPD*dt;return false;}
+  var foe=null;
+  b.enf.forEach(function(e){if(e.down>0){e.down-=dt;return;}
+    var d=Math.hypot(e.x-b.x,e.y-b.y);
+    if(b.phase==='goPhone'||b.phase==='waitPhone')return;
+    if(d>0.07){e.x+=(b.x-e.x)/d*Math.min(d,0.07*dt);e.y+=(b.y-e.y)/d*Math.min(d,0.07*dt);}
+    else foe=e;});
+  if(foe&&b.phase!=='fight'){b.phase='fight';
+    log(s,'GRID ROOM: enforcer on her — she fights him off. Hack paused.');}
+  if(b.phase==='fight'){b.fightT+=dt;
+    s.trace[4]=Math.min(100,s.trace[4]+dt*(b.surge?2.4:1.2));
+    if(!foe)b.phase='go';
+    else{foe.struct+=dt/1.8;
+      if(foe.struct>=1){foe.down=8;foe.struct=0;
+        log(s,'GRID ROOM: enforcer down.');b.phase='go';}}
+    b6DriveNpc(s);return;}
+  if(b.phase==='go'){var st=B6_STATIONS[b.station];
+    if(!st){b.phase='goPhone';}
+    else if(b.door&&b.x<0.5&&st.x>0.5){moveTo(0.46,0.55);b.blocked='door';}
+    else if(moveTo(st.x,st.y+0.1))b.phase='hack';}
+  else if(b.phase==='hack'){
+    if(b.offline)b.blocked='offline';
+    else{b.prog+=dt/2.2;s.trace[4]=Math.min(100,s.trace[4]+dt*(b.surge?4:2));
+      if(b.prog>=1){b.prog=0;
+        log(s,'GRID ROOM: '+B6_STATIONS[b.station].label+' done. Grid '+
+          [80,60,40,20,0][b.station]+'%.');
+        b.station++;b.grid=[100,80,60,40,20,0][b.station];
+        if(b.enf.length<4)b.enf.push({x:0.92,y:0.4,down:0,struct:0});
+        b.phase=b.station>=5?'goPhone':'go';
+        if(b.station>=5)log(s,'GRID ROOM: MAIN CUT — the System grid is down. PG has power. They do not.');}}}
+  else if(b.phase==='goPhone'){if(moveTo(0.5,0.86))b.phase='waitPhone';}
+  else if(b.phase==='waitPhone'){
+    if(!s.switch.screens[4].lines.some(function(L){return L.state==='running';}))
+      b.blocked='line';}
+  b6DriveNpc(s);}
+/* ---- Screen 6: MODAL WORLD — granted user builds ---- */
+var MD_FAULT_COST=10,MD_STAGES=['BRIEF THE BUILD','CONNECT THEIR MUSE',
+  'PREVIEW THE PACKAGE','APPROVE THE CHANGE','SUBMIT FOR REVIEW'];
+function freshModal(){return{stage:0,prog:0,phase:'work',idea:'NEW MECHANIC',
+  rejected:false,link:false,queue:false,blocked:'',runs:0,shipped:0,faultRate:1};}
+function ensureModal(s){if(!s.modal||typeof s.modal!=='object')s.modal=freshModal();
+  var b=s.modal;
+  b.stage=Math.max(0,Math.min(5,Math.round(b.stage)||0));
+  b.prog=isFinite(b.prog)?Math.max(0,Math.min(1,b.prog)):0;
+  if(['work','waitPhone'].indexOf(b.phase)<0)b.phase='work';
+  if(typeof b.idea!=='string'||!b.idea)b.idea='NEW MECHANIC';
+  b.rejected=!!b.rejected;b.link=!!b.link;b.queue=!!b.queue;
+  if(['','rejected','link','queue','line'].indexOf(b.blocked)<0)b.blocked='';
+  b.runs=Math.max(0,Math.round(b.runs)||0);
+  b.shipped=Math.max(0,Math.round(b.shipped)||0);
+  b.faultRate=isFinite(b.faultRate)?Math.max(0,b.faultRate):1;return b;}
+function modalResetRun(s){var b=ensureModal(s),
+  keep={runs:b.runs,shipped:b.shipped,faultRate:b.faultRate};
+  s.modal=freshModal();Object.keys(keep).forEach(function(k){s.modal[k]=keep[k];});
+  return s.modal;}
+function modalFaults(s){var b=ensureModal(s),out=[];
+  if(b.rejected)out.push({kind:'rejected',idx:0,label:'PACKAGE REJECTED'});
+  if(b.link)out.push({kind:'link',idx:0,label:'MUSE LINK DROPPED'});
+  if(b.queue)out.push({kind:'queue',idx:0,label:'REVIEW QUEUE JAMMED'});
+  return out;}
+function modalBlock(s){var b=ensureModal(s);
+  if(b.blocked==='rejected'&&b.rejected)return{kind:'rejected',idx:0,
+    label:'PACKAGE REJECTED — checks failed, fix the package'};
+  if(b.blocked==='link'&&b.link)return{kind:'link',idx:0,
+    label:'MUSE LINK DROPPED — their Muse cannot build'};
+  if(b.blocked==='queue'&&b.queue)return{kind:'queue',idx:0,
+    label:'REVIEW QUEUE JAMMED — submit cannot land'};
+  if(b.rejected)return{kind:'rejected',idx:0,label:'PACKAGE REJECTED — repair it'};
+  if(b.link)return{kind:'link',idx:0,label:'MUSE LINK DROPPED — repair it'};
+  if(b.queue)return{kind:'queue',idx:0,label:'REVIEW QUEUE JAMMED — repair it'};
+  return null;}
+function modalRepair(s,kind){return simRepair(s,ensureModal(s),kind,MD_FAULT_COST,
+  {rejected:'package fixed — checks pass, build continues.',
+   link:'Muse link restored — their Muse is building again.',
+   queue:'review queue cleared — submit can land.'},'MODAL WORLD');}
+function modalStatus(s){var b=ensureModal(s);
+  return{phase:b.phase,blocked:b.blocked,stage:b.stage,idea:b.idea,
+   label:b.phase==='waitPhone'?'SUBMITTED — AT THE PHONE':
+    MD_STAGES[Math.min(4,b.stage)]+' '+Math.round(b.prog*100)+'%'};}
+function modalDriveNpc(s){var b=ensureModal(s);
+  driveNpcFrac(s,5,(b.stage+b.prog)/5,b.phase==='waitPhone');}
+function modalTick(s,dt,ev){var b=ensureModal(s);ensureSwitch(s);
+  if(!b.rejected&&b.stage>=2&&Math.random()<dt*0.0014*b.faultRate){b.rejected=true;
+    log(s,'MODAL WORLD: PACKAGE REJECTED by checks — repair it; nothing ships unchecked.');}
+  if(!b.link&&b.stage>=1&&Math.random()<dt*0.0014*b.faultRate){b.link=true;
+    log(s,'MODAL WORLD: MUSE LINK DROPPED — repair it so their Muse can build.');}
+  if(!b.queue&&b.stage>=3&&Math.random()<dt*0.0013*b.faultRate){b.queue=true;
+    log(s,'MODAL WORLD: REVIEW QUEUE JAMMED — repair it before submit.');}
+  b.blocked='';
+  if(b.phase==='waitPhone'){
+    if(!s.switch.screens[5].lines.some(function(L){return L.state==='running';}))
+      b.blocked='line';modalDriveNpc(s);return;}
+  var faultForStage=['','link','rejected','','queue'][b.stage];
+  if(faultForStage&&b[faultForStage]){b.blocked=faultForStage;modalDriveNpc(s);return;}
+  b.prog+=dt/7;
+  if(b.prog>=1){b.prog=0;b.stage++;
+    if(b.stage>=5){b.phase='waitPhone';b.shipped++;
+      log(s,'MODAL WORLD: package submitted for review — real change, proof attached. Credit on the game credits page if approved.');}
+    else log(s,'MODAL WORLD: '+MD_STAGES[b.stage-1]+' done. Next: '+MD_STAGES[b.stage]+'.');}
+  modalDriveNpc(s);}
+
 var SCREEN_TASKS=[
  ['SPOT THE PERSON','CLEAR THE PATH','SLOW THE AGENT','OPEN THE PHONE','EXTRACT'],
  ['CONNECT THE LINE','HIDE IN GRATE','WATCH THE DOOR','ROUTE THE CALL','ANSWER PHONE'],
  ['HACK TERMINAL','DODGE THE AGENT','STEAL WRITE ACCESS','WIPE THE LOG','OPEN VAULT'],
  ['CLEAR THE ROOF','MAKE THE JUMP','HOLD THE RELAY','CARRY THE SIGNAL','TRANSMIT'],
  ['ISOLATE THE FEED','PULL THE BREAKER','DRAIN THE CELLS','REROUTE PG CLEAR','CUT THE MAIN'],
- ['COPY THE BUG','DIAGNOSE IN CODE','TEST THE FIX','SUBMIT FOR REVIEW','SHIP THE CHANGE']];
+ ['BRIEF THE BUILD','CONNECT THEIR MUSE','PREVIEW THE PACKAGE','APPROVE THE CHANGE','SUBMIT FOR REVIEW']];
 var PRIORITIES=['balanced','goals','trace','data'];
 function freshAuto(){return{on:true,workers:1,priority:'balanced',queue:[],gen:0,done:0,users:12};}
 function freshAutomation(){return{screens:[freshAuto(),freshAuto(),freshAuto(),freshAuto(),freshAuto(),freshAuto()],
@@ -1245,6 +1548,9 @@ function freePerson(s,i){ensureNpc(s);var n=s.npc[i],beforePg=pgEnergy(s);
   if(i===0){var bb=ensureB1(s);bb.runs++;b1ResetRun(s);} /* answered at the Lobby phone: Board 1 run complete, next Runner starts */
   if(i===1){var bh=ensureB3(s);bh.runs++;b3ResetRun(s);} /* answered at the Hotel escape phone: Board 3 run complete, next Runner starts */
   if(i===2){var bv=ensureB4(s);bv.runs++;b4ResetRun(s);} /* v409: answered at the Vault escape phone: Board 4 run complete, next Runner starts */
+  if(i===3){var br=ensureB5(s);br.runs++;b5ResetRun(s);}
+  if(i===4){var bg=ensureB6(s);bg.runs++;b6ResetRun(s);}
+  if(i===5){var bm=ensureModal(s);bm.runs++;modalResetRun(s);}
   n.goal=0;n.prog=0;n.done++;s.freed++;s.totalFreed++;energyNote(s,beforePg);
   noteFreed(s,i,'phone'); /* v417: name + reaction + Luna line + SHE'S OUT beat */
   if(s.totalFreed>=WIN_FREED&&!s.win555){s.win555=true;
@@ -1396,7 +1702,7 @@ function fresh(){return{data:0,totalData:0,freed:0,totalFreed:0,prestige:0,
   hackCd:[0,0,0,0,0,0], /* v415: hand-HACK cooldown seconds left, per screen */
   freedTimer:0,focus:0,zoom:false,win555:false,lastSeen:Date.now(),log:[],
   npc:[freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc(),freshNpc()],
-  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,codeViewV385:true,uiSimple:true,screen1:freshScreen1(),b1:freshB1(),b1Taught:false,b3:freshB3(),b3Taught:false,b4:freshB4(),b4Taught:false,
+  goalCounts:[0,0,0,0,0],seenHowTo:false,guideDone:false,ringTaught:false,codeVision:true,codeViewV385:true,uiSimple:true,screen1:freshScreen1(),b1:freshB1(),b1Taught:false,b3:freshB3(),b3Taught:false,b4:freshB4(),b4Taught:false,b5:freshB5(),b5Taught:false,b6:freshB6(),b6Taught:false,modal:freshModal(),modalTaught:false,
   auto:freshAutomation(),switch:freshSwitch(),autoScrambleV389:true};}
 function mult(s){return (1+s.writeAccess*0.25)*(1+energyFx(s).dataBonus/100);}
 function dps(s){var r=0;GENS.forEach(function(x){r+=(s.gens[x.id]||0)*x.rate;});
@@ -1435,6 +1741,17 @@ function advanceNpc(s,i,amount,ev){
     if(s.npc[2].goal>=4){s.npc[2].prog=0.99;return;}
     if(vb.phase==='hack'&&vb.offline!==vb.termIdx)
       vb.prog[vb.termIdx]=Math.min(1,vb.prog[vb.termIdx]+amount*0.5);
+    return;}
+  if(i>=3&&!s._offline){/* v435: Screens 4-6 progress is their sims — help feeds the work, never skips it */
+    if(s.npc[i].goal>=4){s.npc[i].prog=0.99;return;}
+    if(i===3){var rb=ensureB5(s);
+      if(rb.phase==='fight')rb.enf.forEach(function(e){if(e.down<=0)e.struct=Math.min(1,e.struct+amount*0.5);});
+      else if(rb.phase==='jump')rb.jumpT=Math.min(1,rb.jumpT+amount*0.5);}
+    else if(i===4){var gb=ensureB6(s);
+      if(gb.phase==='hack'&&!gb.offline)gb.prog=Math.min(1,gb.prog+amount*0.5);
+      else if(gb.phase==='fight')gb.enf.forEach(function(e){if(e.down<=0)e.struct=Math.min(1,e.struct+amount*0.5);});}
+    else{var mb=ensureModal(s);
+      if(mb.phase==='work'&&!mb.blocked)mb.prog=Math.min(1,mb.prog+amount*0.5);}
     return;}
   if(n.goal>=4&&ringOf(s,i).left>0){n.prog=Math.min(n.prog,0.99);return;}
   n.prog+=amount;
@@ -1494,6 +1811,9 @@ function tick(s,dt){
     if(i===0)b1Tick(s,dt,ev); /* v390: real Board 1 sim drives Screen 1 */
     else if(i===1)b3Tick(s,dt,ev); /* v398: real Hotel sim drives Screen 2 */
     else if(i===2)b4Tick(s,dt,ev); /* v409: real Vault sim drives Screen 3 */
+    else if(i===3)b5Tick(s,dt,ev); /* v435: real Roof sim drives Screen 4 */
+    else if(i===4)b6Tick(s,dt,ev); /* v435: real Grid sim drives Screen 5 */
+    else if(i===5)modalTick(s,dt,ev); /* v435: Modal build sim drives Screen 6 */
     else advanceNpc(s,i,dt*npcRate(s,i),ev);
     if(i===0&&false){var sm=ensureScreen1(s);
       if(sm.moment>=3)sm.agent=Math.max(0,sm.agent-dt*0.05);
@@ -1605,6 +1925,9 @@ function emergency(s,kind){var i=s.focus;
     ensureNpc(s);var bpg=pgEnergy(s);s.goalCounts[4]++;s.npc[i].done++;s.npc[i].goal=0;s.npc[i].prog=0;
     if(i===0){ensureB1(s).runs++;b1ResetRun(s);}if(i===1){ensureB3(s).runs++;b3ResetRun(s);}
     if(i===2){ensureB4(s).runs++;b4ResetRun(s);}
+    if(i===3){ensureB5(s).runs++;b5ResetRun(s);}
+    if(i===4){ensureB6(s).runs++;b6ResetRun(s);}
+    if(i===5){ensureModal(s).runs++;modalResetRun(s);}
     s.freed++;s.totalFreed++;energyNote(s,bpg);s.trace[i]=Math.min(100,s.trace[i]+20);
     noteFreed(s,i,'extract'); /* v417: an extract is a free — same name/beat/Luna line */
     if(s.totalFreed>=WIN_FREED)s.win555=true;
@@ -1614,7 +1937,7 @@ function prestigeGain(s){return Math.floor(Math.sqrt(s.freed/10));}
 function prestige(s){var gainWa=prestigeGain(s);if(gainWa<1)return false;
   var keep={totalFreed:s.totalFreed,totalLost:s.totalLost,poolPos:s.poolPos,totalData:s.totalData,prestige:s.prestige+1,
     writeAccess:s.writeAccess+gainWa,win555:s.win555,log:s.log,goalCounts:s.goalCounts,
-    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,codeViewV385:true,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch,autoScrambleV389:true,b1Taught:s.b1Taught,b3Taught:s.b3Taught,b4Taught:s.b4Taught};
+    seenHowTo:s.seenHowTo,guideDone:s.guideDone,ringTaught:s.ringTaught,codeVision:s.codeVision,codeViewV385:true,uiSimple:true,screen1:s.screen1,auto:s.auto,switch:s.switch,autoScrambleV389:true,b1Taught:s.b1Taught,b3Taught:s.b3Taught,b4Taught:s.b4Taught,b5Taught:s.b5Taught,b6Taught:s.b6Taught,modalTaught:s.modalTaught};
   var n=fresh();Object.keys(keep).forEach(function(k){n[k]=keep[k];});
   Object.keys(n).forEach(function(k){s[k]=n[k];});
   log(s,'WRITE ACCESS +'+gainWa+' — monitors rebooted stronger.');return true;}
@@ -1677,7 +2000,11 @@ function sanitize(raw){
   s.seenHowTo=!!raw.seenHowTo;s.guideDone=!!raw.guideDone;s.ringTaught=!!raw.ringTaught;
   s.uiSimple=true; /* v385 D.L.: CODE VIEW on by default. Saves from before v385 (incl. v384 clear-room default) migrate ON once; after that the player's own toggle choice is respected. */
   s.codeViewV385=true;s.codeVision=raw.codeViewV385===true?raw.codeVision===true:true;
-  s.b1Taught=!!raw.b1Taught;s.b3Taught=!!raw.b3Taught;s.b4Taught=!!raw.b4Taught;
+  s.b1Taught=!!raw.b1Taught;s.b3Taught=!!raw.b3Taught;s.b4Taught=!!raw.b4Taught;s.b5Taught=!!raw.b5Taught;s.b6Taught=!!raw.b6Taught;s.modalTaught=!!raw.modalTaught;
+  if(raw.b4&&typeof raw.b4==='object'){s.b4=raw.b4;ensureB4(s);} /* v435: Vault sim restores too */
+  if(raw.b5&&typeof raw.b5==='object'){s.b5=raw.b5;ensureB5(s);}
+  if(raw.b6&&typeof raw.b6==='object'){s.b6=raw.b6;ensureB6(s);}
+  if(raw.modal&&typeof raw.modal==='object'){s.modal=raw.modal;ensureModal(s);}
   if(raw.b3&&typeof raw.b3==='object'){s.b3=raw.b3;ensureB3(s);} /* pre-v398 saves get a fresh Hotel sim — no corrupt state */
   if(raw.b1&&typeof raw.b1==='object'){s.b1=raw.b1;ensureB1(s);} /* pre-v390 saves get a fresh sim — no corrupt state */
   if(raw.screen1&&typeof raw.screen1==='object'){s.screen1=freshScreen1();
@@ -1766,6 +2093,9 @@ var Pure={fresh:fresh,mult:mult,dps:dps,genCost:genCost,tick:tick,
   freshB4:freshB4,ensureB4:ensureB4,b4Tick:b4Tick,b4Repair:b4Repair,
   b4Faults:b4Faults,b4Block:b4Block,b4Status:b4Status,b4View:b4View,
   b4ResetRun:b4ResetRun,B4_TERMS:B4_TERMS,B4_TIME:B4_TIME,
+  freshB5:freshB5,ensureB5:ensureB5,b5Tick:b5Tick,b5Repair:b5Repair,b5Block:b5Block,b5Faults:b5Faults,b5Status:b5Status,b5View:b5View,b5ResetRun:b5ResetRun,B5_ROOFS:B5_ROOFS,B5_FAULT_COST:B5_FAULT_COST,
+  freshB6:freshB6,ensureB6:ensureB6,b6Tick:b6Tick,b6Repair:b6Repair,b6Block:b6Block,b6Faults:b6Faults,b6Status:b6Status,b6ResetRun:b6ResetRun,B6_STATIONS:B6_STATIONS,B6_FAULT_COST:B6_FAULT_COST,
+  freshModal:freshModal,ensureModal:ensureModal,modalTick:modalTick,modalRepair:modalRepair,modalBlock:modalBlock,modalFaults:modalFaults,modalStatus:modalStatus,modalResetRun:modalResetRun,MD_STAGES:MD_STAGES,MD_FAULT_COST:MD_FAULT_COST,
   B4_FAULT_COST:B4_FAULT_COST,B7_TIPS:B7_TIPS,tipForText:tipForText,B3_FLOORS:B3_FLOORS,B3_FAULT_COST:B3_FAULT_COST,freshB3:freshB3,b3View:b3View,b3CamX:b3CamX,B3_WORLD:B3_WORLD,b3DetectorWord:b3DetectorWord,
   ensureB1:ensureB1,b1Tick:b1Tick,b1Repair:b1Repair,b1Block:b1Block,b1Faults:b1Faults,b1Status:b1Status,B1_OBJ:B1_OBJ,B1_FAULT_COST:B1_FAULT_COST,freshB1:freshB1,B1_LEVELS:B1_LEVELS,b1View:b1View,b1CamX:b1CamX,B1_VW:B1_VW,b1ObjX:b1ObjX,fmt:fmt,fmtExact:fmtExact,monitorPrice:monitorPrice,
   SCREEN_TASKS:SCREEN_TASKS,PRIORITIES:PRIORITIES,ensureAuto:ensureAuto,
@@ -2502,6 +2832,9 @@ function build(){
         if(i===0&&!state.b1Taught){state.b1Taught=true;panelMsg='This is Board 1. He plays it alone. You watch one floor at a time — the view follows him. Your job: keep servers up, doors working, phone line alive.';}
         if(i===1&&!state.b3Taught){state.b3Taught=true;panelMsg='This is the Hotel. She plays it alone. You watch one floor at a time — the view follows her. Your job: keep patch cables working, maintenance doors unjammed, cameras/drones reset, phone line alive.';}
         if(i===2&&!state.b4Taught){state.b4Taught=true;panelMsg='This is the Vault (Board 4). She plays it alone: 4 terminals, 6-second hacks, enforcers she fights past, and a 90-second clock. Knockdowns buy +1s each (max +12). All 4 hacked = the phone rings. Clock at zero = the Agent gets the phone and the run resets — hacked terminals too. Your job: repair TERMINAL OFFLINE, the VAULT DOOR, and CLOCK SURGE.';}
+        if(i===3&&!state.b5Taught){state.b5Taught=true;panelMsg='This is the Roof (Board 5). He plays it alone: pick up the trapped PG signal, fight the wave on each of 5 roofs, jump the gaps (rain freezes mid-jump), carry the signal to the transmit phone. Your job: repair PG RELAY OFFLINE, ANTENNA DRIFT, and STORM CELL.';}
+        if(i===4&&!state.b6Taught){state.b6Taught=true;panelMsg='This is the Grid Room (Board 6). She plays it alone: 5 stations in order cut the System grid 100 to 0, PG rerouted clear. Enforcers enter after a time. Trace too high brings an Agent she cannot beat — she hides. Your job: repair STATION OFFLINE, GRID DOOR, and TRACE SURGE.';}
+        if(i===5&&!state.modalTaught){state.modalTaught=true;panelMsg='This is Modal World. A granted user builds here: brief the build, connect their Muse, preview the package, approve, submit for review. Our system does not build for them — their Muse packs it. Your job: repair PACKAGE REJECTED, MUSE LINK DROPPED, and REVIEW QUEUE JAMMED.';}
         if(state.codeVision&&ringOf(state,i).left>0)
           panelMsg='CODE VIEW is on, but a ringing phone flashes on top of the rain - tap the flashing ☎ on this screen to answer it.';
         else if(state.codeVision&&((i===0&&b1Faults(state).length)||(i===1&&b3Faults(state).length)||(i===2&&b4Faults(state).length)))
@@ -2638,6 +2971,10 @@ function nextInfo(){var ri=anyRing(state);
       vblk.kind==='door'?'NEXT: UNJAM VAULT DOOR · '+B4_FAULT_COST+' DATA':
       'NEXT: STOP CLOCK SURGE · '+B4_FAULT_COST+' DATA',
       detail:'NEXT: REPAIR '+(vblk.kind==='offline'?'TERMINAL':vblk.kind==='door'?'VAULT DOOR':'CLOCK SURGE')+' — '+vblk.label.split(' — ')[0]+' ('+B4_FAULT_COST+' DATA)'};}
+  if(state.focus>=3){var sf=[b5Block,b6Block,modalBlock][state.focus-3](state);
+    if(sf)return{sim:sf,simScreen:state.focus,
+      label:'NEXT: FIX '+sf.label.split(' — ')[0]+' · 10 DATA',
+      detail:'NEXT: REPAIR '+sf.label+' (10 DATA)'};}
   var sum=switchSummary(state,state.focus);
   return{action:sum.next,label:'NEXT: '+{find:'FIND A LINE',test:'TEST THE LINE',
     repair:'REPAIR LINE · 5 DATA',
@@ -2664,6 +3001,10 @@ function doNext(){var n=nextInfo();
   if(n.b4){var vr=b4Repair(state,n.b4.kind,n.b4.idx);
     panelMsg=vr.ok?lunaMsg('repair',{screen:MONITORS[2].name}):vr.reason;
     pops.push({m:2,t:0,color:vr.ok?'#46ff7a':'#ff5f6d',text:vr.ok?'REPAIRED −'+B4_FAULT_COST+' DATA':'NOT YET'});
+    save();renderPanel();return;}
+  if(n.sim){var sr=[b5Repair,b6Repair,modalRepair][n.simScreen-3](state,n.sim.kind);
+    panelMsg=sr.ok?lunaMsg('repair',{screen:MONITORS[n.simScreen].name}):sr.reason;
+    pops.push({m:n.simScreen,t:0,color:sr.ok?'#46ff7a':'#ff5f6d',text:sr.ok?'REPAIRED −10 DATA':'NOT YET'});
     save();renderPanel();return;}
   var r=switchAction(state,state.focus,n.action,null);
   panelMsg=r.ok?(n.action==='repair'?lunaMsg('repair',{screen:MONITORS[state.focus].name}):('Done: '+(n.detail||n.label)+'. Tap NEXT again for the next move.')):(r.reason||'Not yet — follow NEXT.');
@@ -2972,6 +3313,9 @@ var ms=sec(p,'manual','MANUAL LINE STEPS (or just tap NEXT below)','NEXT does th
 var asSum=state.focus===0?('Runner: '+b1Status(state).label):
   state.focus===1?('Runner: '+b3Status(state).label):
   state.focus===2?('Runner: '+b4Status(state).label):
+  state.focus===3?('Runner: '+b5Status(state).label):
+  state.focus===4?('Runner: '+b6Status(state).label):
+  state.focus===5?('Builder: '+modalStatus(state).label):
   ('Person: '+NPC_GOALS[state.npc[state.focus].goal].label+' · '+
    Math.floor(state.npc[state.focus].prog*100)+'%');
 var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus),asSum);
@@ -3070,16 +3414,48 @@ var as=sec(p,'assist','ASSIST PICKED SCREEN — '+monitorLabel(state.focus),asSu
     as.appendChild(ssbtn);}
   as.appendChild(el('div','b7-log','The escape phone rings on this screen\u2019s phone lines below — it only rings when all 4 terminals are hacked AND one GOOD line is running.'));
   }else{
-    var sm1=ensureScreen1(state);
-  as.appendChild(el('div','b7-cap','ASSIST STEPS — '+MONITORS[state.focus].name));
-  SCREEN_TASKS[state.focus].forEach(function(mm,mi){
-    as.appendChild(el('div','b7-log',(mi<sm1.moment?'✓ ':mi===sm1.moment?'▶ ':'· ')+mm));});
-  as.appendChild(el('div','b7-log','Agent closing: '+Math.floor(sm1.agent*100)+
-    '% · runs done '+sm1.runs+' · caught '+sm1.caught));
-  as.appendChild(el('div','b7-log','Assist follows the picked screen.'));
-  var ab=el('button','b7-btn','ASSIST '+MONITORS[state.focus].name+': '+SCREEN_TASKS[state.focus][sm1.moment]);
-  ab.onclick=function(){doAssist(SCREEN1_MOMENTS[ensureScreen1(state).moment].id);};
-  as.appendChild(ab);}
+  /* v435: Screens 4/5/6 real sim panels (Roof/Grid/Modal) */
+  var simCfg=[
+   {cap:'THE ROOF — HE PLAYS IT ALONE',status:function(){return b5Status(state).label;},
+    about:'This is the Roof (Board 5). He plays it alone: trapped PG signal, a fight wave on each of 5 roofs, slow gap jumps with frozen rain, then the transmit phone. You never control him — repair what would stop him.',
+    faults:function(){return b5Faults(state);},repair:b5Repair,
+    rows:function(){var b=ensureB5(state);return['ROOF '+(b.roof+1)+' OF 5 · SIGNAL '+(b.signal?'CARRIED':'IN THE RELAY'),
+      'PG RELAY: '+(b.relay?'OFFLINE — repair it':'WORKING'),
+      'ANTENNA: '+(b.antenna?'DRIFTED — repair it':'ALIGNED'),
+      'STORM CELL: '+(b.storm?'OVER THE GAP — clear it':'CLEAR'),
+      'Runs done '+b.runs];},
+    phone:'The transmit phone rings on this screen\u2019s phone lines below — only when the signal is carried across AND one GOOD line is running.'},
+   {cap:'THE GRID ROOM — SHE PLAYS IT ALONE',status:function(){return b6Status(state).label;},
+    about:'This is the Grid Room (Board 6). She plays it alone: 5 stations in order, grid 100 to 0, PG stays lit. Enforcers enter after a time; Trace too high brings an unbeatable Agent and she hides. You never control her — repair what would stop her.',
+    faults:function(){return b6Faults(state);},repair:b6Repair,
+    rows:function(){var b=ensureB6(state);return['GRID '+b.grid+'% · STATION '+Math.min(5,b.station+1)+' OF 5',
+      'STATION: '+(b.offline?'OFFLINE — repair it':'WORKING'),
+      'GRID DOOR: '+(b.door?'JAMMED — repair it':'WORKING'),
+      'TRACE SURGE: '+(b.surge?'ACTIVE — danger double':'NONE'),
+      'Enforcers in room '+b.enf.filter(function(e){return e.down<=0;}).length+' · runs done '+b.runs];},
+    phone:'The phone rings on this screen\u2019s phone lines below — only when the main is cut AND one GOOD line is running.'},
+   {cap:'MODAL WORLD — A GRANTED USER BUILDS',status:function(){return modalStatus(state).label;},
+    about:'Modal World is where granted users build the game as they see fit. Their Muse builds and packs it; our system informs them what is needed, checks the package, and takes the submit for review. Credit lands on the game credits page.',
+    faults:function(){return modalFaults(state);},repair:modalRepair,
+    rows:function(){var b=ensureModal(state);return['BUILD: '+b.idea+' · STAGE '+Math.min(5,b.stage+1)+' OF 5',
+      'PACKAGE: '+(b.rejected?'REJECTED — repair it':'CHECKS PASSING'),
+      'MUSE LINK: '+(b.link?'DROPPED — repair it':'CONNECTED'),
+      'REVIEW QUEUE: '+(b.queue?'JAMMED — repair it':'CLEAR'),
+      'Submitted '+b.shipped+' · runs done '+b.runs];},
+    phone:'The phone rings on this screen\u2019s phone lines below — only after submit AND one GOOD line is running.'}
+  ][state.focus-3];
+  as.appendChild(el('div','b7-cap',simCfg.cap));
+  as.appendChild(el('div','b7-log',simCfg.about));
+  as.appendChild(liveEl('div','b7-log','NOW: '+simCfg.status(),'simstatus'+state.focus));
+  simCfg.rows().forEach(function(rw){as.appendChild(el('div','b7-log',rw));});
+  simCfg.faults().forEach(function(ft){
+    var fbtn=el('button','b7-btn','REPAIR '+ft.label+' (10 DATA)');
+    fbtn.onclick=function(){var r=simCfg.repair(state,ft.kind);
+      panelMsg=r.ok?lunaMsg('repair',{screen:MONITORS[state.focus].name}):r.reason;
+      save();renderPanel();};
+    as.appendChild(fbtn);});
+  as.appendChild(el('div','b7-log',simCfg.phone));
+  }
 var wk=sec(p,'workers','AUTO HELP — WORKERS + LINES + AUTO-HACK',
   (sum.autoOn?('AUTO HELP '+sum.autoLeft+'s left on this screen'):'AUTO HELP STOPPED on this screen')+
   ' · workers here: '+((state.auto&&state.auto.screens&&state.auto.screens[state.focus])?state.auto.screens[state.focus].workers:0));
@@ -3563,6 +3939,30 @@ function drawCodeScene(i,q,t){
     R(0.90,0.30,0.07,0.46);T('PHONE',0.885,0.27,'#ffb340');
     L(0.02,0.76,0.98,0.76);T('VAULT',0.03,0.14,'#37e0ff');
     T('OPERATOR: she races the clock in there.',0.03,0.92,'#37e0ff');}
+  else if(i===3){[0.04,0.24,0.44,0.64,0.84].forEach(function(fx,ri){
+      R(fx,0.62,0.16,0.14);T('ROOF '+(ri+1),fx+0.02,0.60,ri<ensureB5(state).roof?'#46ff7a':null);});
+    R(0.06,0.34,0.10,0.28);T('PG RELAY',0.03,0.31,'#ffb340');
+    R(0.90,0.34,0.07,0.28);T('PHONE',0.885,0.31,'#ffb340');
+    L(0.02,0.76,0.98,0.76);
+    T('OPERATOR: carry the signal roof to roof.',0.03,0.92,'#8fd0ff');}
+  else if(i===4){ctx.beginPath();ctx.moveTo(x+w*0.5,y+h*0.12);
+    ctx.lineTo(x+w*0.94,y+h*0.52);ctx.lineTo(x+w*0.5,y+h*0.92);
+    ctx.lineTo(x+w*0.06,y+h*0.52);ctx.closePath();ctx.stroke();
+    ctx.beginPath();ctx.arc(x+w*0.5,y+h*0.46,h*0.13,0,7);ctx.stroke();
+    T('GRID '+ensureB6(state).grid+'%',0.45,0.48,'#ff8f9a');
+    B6_STATIONS.forEach(function(st,si){R(st.x-0.05,st.y-0.07,0.10,0.14);
+      T(''+(si+1),st.x-0.01,st.y+0.02,si<ensureB6(state).station?'#46ff7a':'#ffb340');});
+    T('OPERATOR: five stations, in order.',0.03,0.97,'#37e0ff');}
+  else if(i===5){var cx2=x+w*0.5,cy2=y+h*0.44,R2=h*0.30;
+    ctx.beginPath();
+    for(var k2=0;k2<6;k2++){var a2=Math.PI/3*k2+Math.PI/6;
+      var px2=cx2+Math.cos(a2)*R2*1.3,py2=cy2+Math.sin(a2)*R2;
+      if(k2===0)ctx.moveTo(px2,py2);else ctx.lineTo(px2,py2);}
+    ctx.closePath();ctx.stroke();
+    MD_STAGES.forEach(function(lb,si){R(0.07+si*0.18,0.70,0.14,0.14);
+      T(si<ensureModal(state).stage?'✓':''+(si+1),0.125+si*0.18,0.79,
+        si<ensureModal(state).stage?'#46ff7a':'#c792ff');});
+    T('OPERATOR: their Muse builds it.',0.03,0.14,'#c792ff');}
   else{[0.04,0.34,0.64].forEach(function(fx){ctx.beginPath();
       ctx.arc(x+w*(fx+0.13),y+h*0.34,w*0.13,Math.PI,0);ctx.stroke();
       L(fx,0.34,fx,0.72);L(fx+0.26,0.34,fx+0.26,0.72);L(fx+0.13,0.10,fx+0.13,0.20);
@@ -4013,6 +4413,207 @@ function drawVault(q,t,zoomed){
    phones, GUESTs over the actual wandering guests, real grates /
    terminals / cameras / maintenance door / end phone. Silhouettes
    only, no actual players, no game buttons (specified exception). */
+/* v435: Screens 4/5/6 sim draws — same camera/tag/chip
+   method as drawVault. CODE VIEW = silhouettes only. */
+function simTag(q,rx,gy,rh,tag,bad){
+  var x=q[0],w=q[2],h=q[3];
+  ctx.font='bold '+Math.max(8,Math.round(h*0.045))+'px monospace';
+  ctx.textAlign='center';var tw=ctx.measureText(tag).width+10;
+  ctx.fillStyle=bad?'rgba(90,8,16,.92)':'rgba(1,10,6,.88)';
+  ctx.fillRect(Math.max(x+2,Math.min(x+w-tw-2,rx-tw/2)),gy-rh-16,tw,13);
+  ctx.fillStyle=bad?'#ff8f9a':'#ffb340';
+  ctx.fillText(tag,Math.max(x+tw/2+2,Math.min(x+w-tw/2-2,rx)),gy-rh-6);
+  ctx.textAlign='left';}
+function simChip(q,zoomed,txt,bad){
+  var x=q[0],y=q[1],w=q[2],h=q[3];
+  ctx.font='bold '+Math.max(9,Math.round(h*0.05))+'px monospace';
+  var cw=ctx.measureText(txt).width+12,cx0=Math.max(x+2,x+w-cw-6),cy0=zoomed?y+36:y+5;
+  ctx.fillStyle='rgba(1,10,6,.9)';ctx.fillRect(cx0,cy0,cw,16);
+  ctx.strokeStyle=bad?'#ff5f6d':'#8fd0ff';ctx.lineWidth=1;ctx.strokeRect(cx0,cy0,cw,16);
+  ctx.fillStyle=ctx.strokeStyle;ctx.textAlign='center';
+  ctx.fillText(txt,cx0+cw/2,cy0+12);ctx.textAlign='left';}
+function simRunner(sex,pose,rx,gy,rh,cv,t){
+  shadow(rx,gy,rh*0.30);
+  if(cv){if(!drawB7Runner(sex,pose,rx,gy,rh,false,t,1,SIL_COLOR.runner))
+    drawSilhouette(rx,gy,rh,'runner',false,t*6,1);}
+  else if(!drawB7Runner(sex,pose,rx,gy,rh,false,t,1)){
+    var rs=g.XtrixRunnerSprites&&(sex==='f'?g.XtrixRunnerSprites.runnerF:g.XtrixRunnerSprites.runnerM);
+    var rsp=rs&&sprite(rs[pose]||rs.walk||rs.idle);
+    if(!drawSprite(rsp,rx,gy,rh,false,1,228))drawSilhouette(rx,gy,rh,'runner',false,t*6,1);}}
+function simEnf(ex,gy,rh,cv,t,down,fighting,flip){
+  shadow(ex,gy,rh*0.28);
+  if(down){if(!drawB7('enf-down',ex,gy,rh*0.55,flip,0.95,cv?SIL_COLOR.agent:null))
+    drawSilhouette(ex,gy,rh*0.35,'agent',flip,t,0.9);return;}
+  if(!drawB7(fighting?'enf-punch':'enf-walk',ex,gy,rh,flip,1,cv?SIL_COLOR.agent:null))
+    drawSilhouette(ex,gy,rh,'agent',flip,t*6,1);}
+function drawRoof(q,t,zoomed){
+  var x=q[0],y=q[1],w=q[2],h=q[3],b=ensureB5(state);
+  var gy=y+h*B1_GROUND,rh=h*B1_RUNNER_H,u=h/420,cam=b5CamX(b);
+  function SX(wx){return x+(wx-cam)/B1_VW*w;}
+  function SW(ww){return ww/B1_VW*w;} function SH(hh){return hh*u;}
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  var cv=state.codeVision;
+  if(cv){drawCodeVision(q,t,3);drawCodeScene(3,q,t);}
+  else{
+    var grd=ctx.createLinearGradient(0,y,0,gy);
+    grd.addColorStop(0,'#06121e');grd.addColorStop(.8,'#0a1c26');grd.addColorStop(1,'#081410');
+    ctx.fillStyle=grd;ctx.fillRect(x,y,w,gy-y);
+    /* skyline + rain (frozen mid-jump) */
+    for(var wx2=Math.floor(cam/240)*240;wx2<cam+B1_VW+240;wx2+=240){
+      var px=SX(wx2);if(px+SW(150)<x||px>x+w)continue;
+      ctx.fillStyle='rgba(20,40,58,.8)';
+      ctx.fillRect(px,gy-SH(150+((wx2/240)%3)*40),SW(150),SH(150+((wx2/240)%3)*40));}
+    ctx.strokeStyle=b.phase==='jump'?'rgba(180,230,255,.9)':'rgba(143,208,255,.45)';
+    ctx.lineWidth=1;ctx.beginPath();
+    for(var rn=0;rn<36;rn++){var rx2=x+((rn*67)%Math.max(1,w-8)),ry2=y+((rn*41)%Math.max(1,h*0.7));
+      ctx.moveTo(rx2,ry2);ctx.lineTo(rx2-(b.phase==='jump'?0:3),ry2+(b.phase==='jump'?3:12));}
+    ctx.stroke();
+    /* roofs + gaps with code-dissolve edges */
+    B5_ROOFS.forEach(function(rf,ri){
+      var ax=SX(rf.x0),bx=SX(rf.x1);if(bx<x-20||ax>x+w+20)return;
+      ctx.fillStyle=ri===b.roof?'#16241e':'#101a16';
+      ctx.fillRect(ax,gy,bx-ax,y+h-gy);
+      ctx.fillStyle='rgba(143,208,255,.5)';ctx.fillRect(ax,gy,bx-ax,2);
+      ctx.font='bold '+Math.max(7,Math.round(SH(11)))+'px monospace';ctx.textAlign='center';
+      ctx.fillStyle=ri<b.roof?'#46ff7a':'#9db8a3';
+      ctx.fillText('ROOF '+(ri+1)+(ri<b.roof?' ✓':''),(ax+bx)/2,gy+SH(22));ctx.textAlign='left';
+      ctx.fillStyle='rgba(70,255,122,.8)';
+      for(var gl=0;gl<6;gl++)ctx.fillRect(bx-2,gy+gl*SH(14),2,SH(7));});
+    /* trapped PG relay */
+    var relx=SX(B5_RELAY_X);
+    if(relx>x-60&&relx<x+w+60){
+      ctx.strokeStyle=b.relay?'#ff5f6d':b.signal?'#46ff7a':'#ffb340';ctx.lineWidth=2;
+      ctx.strokeRect(relx-SW(40),gy-SH(150),SW(80),SH(150));
+      ctx.beginPath();ctx.arc(relx,gy-SH(165),SH(26),Math.PI*0.1,Math.PI*0.9);ctx.stroke();
+      ctx.font='bold '+Math.max(7,Math.round(SH(11)))+'px monospace';ctx.textAlign='center';
+      ctx.fillStyle=ctx.strokeStyle;
+      ctx.fillText(b.relay?'RELAY OFFLINE':b.signal?'SIGNAL TAKEN':'PG SIGNAL — TRAPPED',relx,gy-SH(200));
+      ctx.textAlign='left';}
+    /* transmit phone */
+    var phx=SX(B5_PHONE_X);
+    if(phx>x-60&&phx<x+w+60){
+      ctx.fillStyle='rgba(70,255,122,.12)';ctx.fillRect(phx-SW(44),gy-SH(190),SW(88),SH(190));
+      ctx.strokeStyle=b.antenna?'#ff5f6d':'#46ff7a';ctx.lineWidth=1;
+      ctx.strokeRect(phx-SW(44),gy-SH(190),SW(88),SH(190));
+      ctx.font='bold '+Math.max(7,Math.round(SH(11)))+'px monospace';ctx.textAlign='center';
+      ctx.fillStyle=ctx.strokeStyle;
+      ctx.fillText(b.antenna?'ANTENNA DRIFT':'PHONE — TRANSMIT',phx,gy-SH(202));ctx.textAlign='left';}
+  }
+  b.enf.forEach(function(e){var ex=SX(e.x*B5_WORLD);
+    if(ex<x-50||ex>x+w+50)return;
+    simEnf(ex,gy,rh,cv,t,e.down>0,b.phase==='fight',e.x<b.x);});
+  var jumpLift=b.phase==='jump'?Math.sin(Math.min(1,b.jumpT)*Math.PI)*rh*0.55:0;
+  var rx=SX(b.x*B5_WORLD);
+  simRunner('m',b.phase==='fight'?'fight':b.blocked?'idle':'walk',rx,gy-jumpLift,rh,cv,t);
+  if(b.signal){ctx.fillStyle='#46ff7a';ctx.beginPath();
+    ctx.arc(rx+rh*0.22,gy-jumpLift-rh*0.72,Math.max(2.5,rh*0.045),0,7);ctx.fill();}
+  var st=b5Status(state);
+  simTag(q,rx,gy-jumpLift,rh,b.blocked?('BLOCKED — '+b.blocked.toUpperCase()):st.label,!!b.blocked);
+  simChip(q,zoomed,'ROOF '+(b.roof+1)+'/5 · SIGNAL '+(b.signal?'CARRIED':'TRAPPED'),!!b.blocked);
+  ctx.restore();}
+function drawGrid(q,t,zoomed){
+  var x=q[0],y=q[1],w=q[2],h=q[3],b=ensureB6(state);
+  var gy=y+h*0.88,rh=h*0.30;
+  function PX(fx){return x+w*fx;} function PY(fy){return y+h*fy;}
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  var cv=state.codeVision;
+  if(cv){drawCodeVision(q,t,4);drawCodeScene(4,q,t);}
+  else{
+    var grd=ctx.createLinearGradient(0,y,0,y+h);
+    grd.addColorStop(0,'#0a1410');grd.addColorStop(1,'#060d0a');
+    ctx.fillStyle=grd;ctx.fillRect(x,y,w,h);
+    /* isometric room diamond (Lock #4) + core */
+    ctx.strokeStyle='rgba(70,255,122,.55)';ctx.lineWidth=Math.max(1,h*0.006);
+    ctx.beginPath();ctx.moveTo(PX(0.5),PY(0.10));ctx.lineTo(PX(0.96),PY(0.52));
+    ctx.lineTo(PX(0.5),PY(0.96));ctx.lineTo(PX(0.04),PY(0.52));ctx.closePath();ctx.stroke();
+    for(var gi=1;gi<6;gi++){ctx.beginPath();
+      ctx.moveTo(PX(0.5-gi*0.077),PY(0.10+gi*0.07));ctx.lineTo(PX(0.5+gi*0.077),PY(0.10+gi*0.07));
+      ctx.moveTo(PX(0.04+gi*0.077),PY(0.52+gi*0.073));ctx.lineTo(PX(0.96-gi*0.077),PY(0.52+gi*0.073));
+      ctx.stroke();}
+    var coreR=h*(0.10+0.02*(b.grid/100));
+    ctx.strokeStyle=b.grid>0?'#ff5f6d':'#46ff7a';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(PX(0.5),PY(0.46),coreR,0,7);ctx.stroke();
+    ctx.font='bold '+Math.max(8,Math.round(h*0.045))+'px monospace';ctx.textAlign='center';
+    ctx.fillStyle=ctx.strokeStyle;ctx.fillText('GRID '+b.grid+'%',PX(0.5),PY(0.46)+4);
+    ctx.textAlign='left';
+    /* doors north / far right / bottom right, padlocked */
+    [[0.5,0.12],[0.93,0.40],[0.88,0.74]].forEach(function(d){
+      ctx.strokeStyle='#ffb340';ctx.lineWidth=1.5;
+      ctx.strokeRect(PX(d[0])-w*0.035,PY(d[1])-h*0.09,w*0.07,h*0.18);
+      ctx.font=Math.max(9,Math.round(h*0.05))+'px monospace';ctx.textAlign='center';
+      ctx.fillStyle='#ffb340';ctx.fillText('🔒',PX(d[0]),PY(d[1])+4);ctx.textAlign='left';});
+    /* five stations in sequence */
+    B6_STATIONS.forEach(function(st,si){
+      var sx=PX(st.x),sy=PY(st.y),done=si<b.station,cur=si===b.station;
+      ctx.fillStyle='#0d2226';ctx.fillRect(sx-w*0.05,sy-h*0.10,w*0.10,h*0.20);
+      ctx.strokeStyle=done?'#46ff7a':cur&&(b.offline)?'#ff5f6d':cur?'#ffb340':'#37e0ff';
+      ctx.lineWidth=cur?2.5:1.2;ctx.strokeRect(sx-w*0.05,sy-h*0.10,w*0.10,h*0.20);
+      ctx.font='bold '+Math.max(7,Math.round(h*0.038))+'px monospace';ctx.textAlign='center';
+      ctx.fillStyle=ctx.strokeStyle;
+      ctx.fillText(done?'✓':''+(si+1),sx,sy+3);
+      ctx.fillText(st.label,sx,sy-h*0.125);ctx.textAlign='left';
+      if(cur&&b.phase==='hack'){
+        ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx-w*0.05,sy+h*0.115,w*0.10,4);
+        ctx.fillStyle='#37e0ff';ctx.fillRect(sx-w*0.05,sy+h*0.115,w*0.10*b.prog,4);}});
+  }
+  b.enf.forEach(function(e){
+    simEnf(PX(e.x),PY(e.y)+rh*0.4,rh*0.92,cv,t,e.down>0,b.phase==='fight',e.x<b.x);});
+  if(b.agent){var ax=PX(0.5),ay=PY(0.30)+rh*0.4;shadow(ax,ay,rh*0.3);
+    if(!drawB7('agent-glitch',ax,ay,rh,false,1,cv?SIL_COLOR.agent:null))
+      drawSilhouette(ax,ay,rh,'agent',false,t*6,1);}
+  var rx=PX(b.x),ry=PY(b.y)+rh*0.4;
+  simRunner('f',b.phase==='hack'?'hack':b.phase==='fight'?'fight':b.agent?'crouch':b.blocked?'idle':'walk',rx,ry,rh,cv,t);
+  var st2=b6Status(state);
+  simTag(q,rx,ry,rh,b.agent?'AGENT — UNBEATABLE':b.blocked?('BLOCKED — '+b.blocked.toUpperCase()):st2.label,!!b.blocked||b.agent);
+  simChip(q,zoomed,'GRID '+b.grid+'%'+(b.enterT>0&&!b.enf.length?' · ENFORCERS '+Math.ceil(b.enterT)+'s':''),!!b.blocked||b.agent);
+  ctx.restore();}
+function drawModal(q,t,zoomed){
+  var x=q[0],y=q[1],w=q[2],h=q[3],b=ensureModal(state);
+  var gy=y+h*B1_GROUND,rh=h*B1_RUNNER_H;
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  var cv=state.codeVision;
+  if(cv){drawCodeVision(q,t,5);drawCodeScene(5,q,t);}
+  else{
+    var grd=ctx.createLinearGradient(0,y,0,gy);
+    grd.addColorStop(0,'#120a1e');grd.addColorStop(1,'#0a0814');
+    ctx.fillStyle=grd;ctx.fillRect(x,y,w,gy-y);
+    ctx.fillStyle='#141020';ctx.fillRect(x,gy,w,y+h-gy);
+    /* simulation room: hexagon + Chair + orbiting test worlds */
+    var cx=x+w*0.5,cy=y+h*0.44,R=h*0.30;
+    ctx.strokeStyle='rgba(199,146,255,.7)';ctx.lineWidth=Math.max(1.2,h*0.007);
+    ctx.beginPath();
+    for(var k=0;k<6;k++){var a=Math.PI/3*k+Math.PI/6;
+      var px=cx+Math.cos(a)*R*1.3,py=cy+Math.sin(a)*R;
+      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+    ctx.closePath();ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy,R*1.5,R*0.42,-0.25,0,7);ctx.stroke();
+    [0.16,0.84].forEach(function(fx,oi){
+      ctx.strokeStyle=oi<b.stage?'#46ff7a':'rgba(199,146,255,.8)';
+      ctx.beginPath();ctx.arc(x+w*fx,y+h*0.26,h*0.06,0,7);ctx.stroke();});
+    /* five build stages as package checks */
+    MD_STAGES.forEach(function(lb,si){
+      var sx=x+w*(0.14+si*0.18),sy=gy-h*0.34,done=si<b.stage,cur=si===b.stage;
+      ctx.fillStyle='#160f26';ctx.fillRect(sx-w*0.07,sy,w*0.14,h*0.20);
+      ctx.strokeStyle=done?'#46ff7a':cur&&b.blocked?'#ff5f6d':cur?'#ffb340':'#c792ff';
+      ctx.lineWidth=cur?2.5:1.2;ctx.strokeRect(sx-w*0.07,sy,w*0.14,h*0.20);
+      ctx.font='bold '+Math.max(7,Math.round(h*0.036))+'px monospace';ctx.textAlign='center';
+      ctx.fillStyle=ctx.strokeStyle;
+      ctx.fillText(done?'✓':''+(si+1),sx,sy+h*0.07);
+      lb.split(' ').forEach(function(word,wi){ctx.fillText(word,sx,sy+h*(0.12+wi*0.045));});
+      ctx.textAlign='left';
+      if(cur&&b.phase==='work'){
+        ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx-w*0.07,sy+h*0.215,w*0.14,4);
+        ctx.fillStyle='#c792ff';ctx.fillRect(sx-w*0.07,sy+h*0.215,w*0.14*b.prog,4);}});
+    ctx.font='bold '+Math.max(8,Math.round(h*0.042))+'px monospace';ctx.textAlign='center';
+    ctx.fillStyle='#c792ff';ctx.fillText('BUILD: '+b.idea,cx,y+h*0.12);ctx.textAlign='left';
+  }
+  var rx=x+w*(0.14+Math.min(4,b.stage)*0.18);
+  simRunner('f',b.phase==='waitPhone'?'hack':b.blocked?'idle':'hack',rx,gy,rh,cv,t);
+  var st3=modalStatus(state);
+  simTag(q,rx,gy,rh,b.blocked?('BLOCKED — '+b.blocked.toUpperCase()):st3.label,!!b.blocked);
+  simChip(q,zoomed,'STAGE '+Math.min(5,b.stage+1)+'/5 · SHIPPED '+b.shipped,!!b.blocked);
+  ctx.restore();}
+
 function drawHotelCodeScene(q,t,b,LV,TH,x,y,w,h,gy,rh,u,cam,SX,SW,SH,hash){
   ctx.save();
   var amber='rgba(255,179,64,.88)',teal='rgba(120,240,200,.82)',
@@ -4643,6 +5244,9 @@ function drawMonitorOverlay(i,t){
   if(i===0)drawScreen1(q,t,false);
   else if(i===1)drawHotel(q,t,false); /* v398: Screen 2 = Hotel sim */
   else if(i===2)drawVault(q,t,false); /* v409: Screen 3 = Vault sim */
+  else if(i===3)drawRoof(q,t,false); /* v435: Screen 4 = Roof sim */
+  else if(i===4)drawGrid(q,t,false); /* v435: Screen 5 = Grid sim */
+  else if(i===5)drawModal(q,t,false); /* v435: Screen 6 = Modal sim */
   else{drawCodeVision(q,t,i);drawActors(i,q,t);} /* silhouettes over code */
   if(ringOf(state,i).left>0){ctx.strokeStyle=reducedMotion?'#46ff7a':(Math.sin(t*3.2)>-0.3?'#46ff7a':'#ffffff');
     ctx.lineWidth=5;ctx.strokeRect(q[0]+4,q[1]+4,q[2]-8,q[3]-8);}
@@ -4839,11 +5443,14 @@ function frame(ts){
   if(!state.zoom)drawLunaWindow();
   if(hackFlash>0)hackFlash=Math.max(0,hackFlash-dt*2);
   syncActions();syncBar();syncZoomBar();
-  if(state.zoom&&(state.focus===0||state.focus===1||state.focus===2)){
+  if(state.zoom&&state.focus<=5){
     var zq=zoomRect(r.width,r.height); /* v415: shared zoom window (action band reserved) */
     if(state.focus===0)drawScreen1(zq,t,true); /* v394: zoom window (panel excluded); camera section at real proportions, follows the Runner */
     else if(state.focus===1)drawHotel(zq,t,true); /* v398: Hotel zoom, same camera method */
-    else drawVault(zq,t,true); /* v409: Vault zoom, same camera method */
+    else if(state.focus===2)drawVault(zq,t,true); /* v409: Vault zoom, same camera method */
+    else if(state.focus===3)drawRoof(zq,t,true);
+    else if(state.focus===4)drawGrid(zq,t,true);
+    else drawModal(zq,t,true);
     screenLabel(state.focus,[0,0,r.width,r.height],true);
     chip('☎ '+lineSummaryLabel(switchSummary(state,state.focus)),10,40,lineSummaryColor(switchSummary(state,state.focus)));
     drawDangerGoal(state.focus,10,64,Math.min(380,r.width-20)); /* v390 P2-8 */
