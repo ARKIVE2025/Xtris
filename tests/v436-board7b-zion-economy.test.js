@@ -65,7 +65,10 @@ ck('rank thresholds untouched', B.RANKS[0].at === 0 && B.RANKS[B.RANKS.length - 
   ck('quarters graph connects end to end', !!path && path.length >= 2);
   const home = B.graphFor('home');
   ck('home graph is Cliff\'s world (844 wide)', home.w === 844);
-  ck('district graphs are the big world (1800 wide)', g.w === 1800 && B.graphFor('hall').w === 1800);
+  /* v437 pin update: Quarters + Hall got full plates at true
+     aspect — their worlds are one screen wide (844); the sliced
+     districts keep the big world (1800). */
+  ck('district graphs: full-plate districts 844 wide, sliced stay 1800', g.w === 844 && B.graphFor('hall').w === 844 && B.graphFor('bays').w === 1800);
 }
 
 /* ---- Board 7 economy scaling (v436 formula) ---- */
@@ -106,7 +109,7 @@ ck('rank thresholds untouched', B.RANKS[0].at === 0 && B.RANKS[B.RANKS.length - 
   ck('faultRate softening wired', src.includes('faultRate>0.45'));
   const srcB = fs.readFileSync(__dirname + '/../js/board7b.js', 'utf8');
   ck('7B art lazy (no precache list touched)', !fs.readFileSync(__dirname + '/../sw.js', 'utf8').includes('board7b-district'));
-  ck('district plates referenced', srcB.includes('board7b-district-quarters-20261229.jpg'));
+  ck('district plates referenced', srcB.includes('board7b-district-quarters-relit-20270102.jpg')); /* v437: full plates */
 }
 
 console.log(fails === 0 ? 'ALL PASS' : 'FAILURES: ' + fails);

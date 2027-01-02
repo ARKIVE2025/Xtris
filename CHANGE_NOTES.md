@@ -6963,6 +6963,72 @@ config NOT touched (shared fight-controls system as-is).
   Governing join at the Hall; Board 7 — first free should
   land inside about a minute on a fresh start.
 
+## 2026-12-29 20:35 CST - Luna: v437 Board 7B full plates + door system + UI batch
+
+- THE QUARTERS and THE GOVERNING HALL get D.L.'s new full plates
+  (user-generated, 1844x853, resized to 1266x585 keeping aspect,
+  shipped as board7b-district-{quarters,hall}-20261230.jpg.b64,
+  lazy-loaded, never precached). The two districts are now one
+  screen wide (844 logical) at TRUE aspect — no stretching.
+  Floor lines measured off the art (plate y 318/545/797 of 853)
+  -> walk levels 145/249/364; doors in the art are ~90-125px
+  tall, so figures draw at 40 logical px (about 3/4 of a door).
+  Rings stay on the feet line; paths only follow the measured
+  floors. Bays/Engineering/Yards/Defense keep their v436 sliced
+  plates (identity plates still owed by the generator) and the
+  1800-wide world. Spares #3/#4/#5 and the photoreal #6 plate
+  were NOT wired in.
+- DOOR SYSTEM (D.L.'s ask): doors are painted shut in the
+  plates, so each wired district row now carries its doors
+  (x, level, w, h from the art — 13 in Quarters, 13 in the
+  Hall). The open state is drawn in code over the painted door:
+  dark interior, warm spill, a leaf that swings (~0.4s). Citizens
+  and wanderers (crew rarely) walk to a door on their level,
+  step in (shrink/fade), and later step out of a door on the
+  same level. Entering agents stay in the population (mode
+  inside) — counts stay honest, nobody new spawns. Rare idle
+  door open/close for life. Locked districts: no doors, no
+  agents. Home Dock has NO code doors: its plate is Cliff's
+  v427 affine art and its doors are not marked in data —
+  flagged here rather than guessed.
+- Hall set pieces (arch/banner overlays) no longer drawn: the
+  new plate paints its own arch + banners.
+- 7B UI batch from the live review: virus banner now clears
+  the minimap/tab row (bottom = bar + minimap + 12); minimap
+  tabs use short names with the unlock number stacked on its
+  own line (nothing wraps or clips); edge arrows are bigger
+  (50x78) and step to the neighbouring district at a wide
+  district's edge — onto a locked neighbour they show a plain
+  toast ("THE BAYS is locked — opens at 300 FREED"); CITY view
+  grid ends above the tab row, has a real BACK button (in the
+  hint strip, hit-tested), a YOU ARE HERE marker, and tile
+  taps now go TO the tapped district (v436 exited to the old
+  one — tapping QUARTERS landed back on the Bays); panel has
+  an x CLOSE button, district/station rows use a block layout
+  (no more heading/description collisions), and the open panel
+  no longer clips station badges (markers clamp left of it);
+  locked-district text sits on a dark translucent backdrop and
+  the blurb font shrinks until it fits between the arrows;
+  SPARE GROUND is viewable (fogged) from minimap + panel like
+  any locked district; crew chips/markers jump the panel to
+  that crew's section with the badge selected.
+- v436 test pins updated with notes (district graph widths
+  844 for the full-plate districts; quarters plate filename).
+- Files: js/board7b.js, js/version.js (v437), index.html pin,
+  2 new assets, tests/v437-board7b-doors-plates.test.js (ALL
+  PASS), v436 ALL PASS, v435 24/24. Full suite diffed vs
+  pristine v436: no previously-green test lost.
+- Headless frames at SE + Ultra verified: Quarters + Hall
+  figures on floor lines at door scale, a door caught mid-open
+  with a figure entering and one exiting, CITY view (marker,
+  BACK, tiles clear), panel (x works, no overlap), locked
+  arrow toast. Frames in workspace/proactivity/board7-v437-build/.
+- Lock #7, RANK math, PG curve, virus spec, Cliff's Board 7
+  sims untouched. Board 7/7B stay TEST / NOT APPROVED.
+- Phone verdict owed: reload, confirm v437, Board 7B — Quarters
+  and the Hall should finally FIT their people; watch a door
+  open and someone use it.
+
 ## 2026-12-30 04:54 CST - Cliff - v437 Board 6 fighting update
 
 - D.L.: "Update" + Push, after review: no contact-hit sound,
@@ -6995,3 +7061,46 @@ config NOT touched (shared fight-controls system as-is).
 - Phone verdict owed: reload, confirm v437, Board 6 — hit
   sounds land, Trace pace, mash gets guarded, BLOCK always
   reachable, getup reads.
+
+## 2027-01-02 - Luna: v438 Board 7B relit plates (Quarters + Governing Hall)
+
+- D.L. approved the DLSS 5-style offline relight look (Quarters
+  proof) and the phase-1 plan, then: "Wire both relit plates
+  into the next 7B build."
+- Asset swap ONLY: Quarters plate ->
+  board7b-district-quarters-relit-20270102.jpg.b64,
+  Governing Hall plate ->
+  board7b-district-hall-relit-20270102.jpg.b64 (new versioned
+  names; v437 plate assets kept in place, not overwritten).
+  Lazy-loaded, never precached, same as all 7B art.
+- Geometry verified offline before wiring: floor lines within
+  +/-1 px of the v437 plates, doors unmoved — walk levels,
+  door marks, and sprite scale carried over unchanged, NOT
+  retuned. Sprites never relit.
+- RECOVERY (important): Luna's v437 7B plates/doors/UI build
+  never reached the remote — its push approval timed out in
+  that session, and Cliff's v437 Board 6 then landed on v436.
+  The build was recovered intact from the local commit
+  (6c82597) and cherry-picked on top of Cliff's v437
+  (c0fcdc1); notes conflicts resolved keeping BOTH entries.
+  Nothing of Cliff's was overwritten: Board 6 v437 code
+  untouched, his v435 sims test 24/24, his v437 Board 6 test
+  18/18.
+- Files: js/board7b.js (2 plate paths), js/version.js (v438),
+  index.html (board7b pin 438), 2 new .b64 assets,
+  tests/v437-board7b-doors-plates.test.js + tests/v436
+  (plate filename pins updated to the relit names),
+  CHANGE_NOTES.md, BRUNO_GROQ_NOTES.md.
+- Tests: v435 24/24, v436 ALL PASS, v437-7B ALL PASS,
+  v437-Board6 18/18. Full suite diffed vs pristine v437
+  head: zero previously-green tests lost (only new pass:
+  the v437 7B test, absent at that head).
+- Headless proof (SE + Ultra, real frames): both relit
+  assets are the ones loaded; citizens on floor lines; a
+  door opened on the relit Quarters plate (door-watch);
+  CITY thumbnails show the relit art for Quarters + Hall;
+  zero page errors. Frames in
+  ~/workspace/proactivity/board7-v438-build/frames/.
+- Phone verdict owed: reload, confirm v438, Board 7B —
+  Quarters and the Hall should glow warmer now; doors and
+  people should sit exactly where they did in v437.

@@ -281,27 +281,51 @@ var WORLD={w:844,h:390,topBar:36,bottomBar:44,
    own path graph, joined to the city by the minimap/gates. */
 var DW=1800;
 var DISTRICTS=[
- {id:'home',name:'HOME DOCK',unlock:0,annex:null,plate:null,
+ {id:'home',mm:'HOME',name:'HOME DOCK',unlock:0,annex:null,plate:null,
   blurb:'The dock, the yard, the clinic corner. Where everyone arrives. All five crew stations start here.'},
- {id:'quarters',name:'THE QUARTERS',unlock:100,annex:'medics',
-  plate:'assets/reference/board7b-district-quarters-20261229.jpg.b64',
+ {id:'quarters',name:'THE QUARTERS',unlock:100,annex:'medics',mm:'QUARTERS',
+  plate:'assets/reference/board7b-district-quarters-relit-20270102.jpg.b64',
+  /* v437: D.L.'s full plate at true aspect (1266x585) — the world
+     is one screen wide (844), levels/doors measured off the art:
+     floor lines at plate y 318/545/797 (of 853) -> logical
+     145/249/364; doors ~90-125px tall in the art, people ~40. */
+  w:844,levels:[145,249,364],figH:40,
+  doors:[
+   {x:240,y:145,w:22,h:40},{x:320,y:145,w:21,h:42},{x:504,y:145,w:19,h:33},
+   {x:598,y:145,w:27,h:36,dbl:1},{x:808,y:145,w:21,h:29},
+   {x:53,y:249,w:22,h:53},{x:299,y:249,w:23,h:50},
+   {x:456,y:249,w:53,h:57,dbl:1,metal:1},{x:687,y:249,w:22,h:43},
+   {x:69,y:364,w:25,h:48},{x:286,y:364,w:22,h:48},
+   {x:552,y:364,w:23,h:46},{x:643,y:364,w:23,h:46}],
   blurb:'Zion living quarters — stacked dwellings, balconies, market stalls. Where citizens live. Medics annex (clinic).'},
- {id:'bays',name:'THE BAYS',unlock:300,annex:'ship',
+ {id:'bays',mm:'BAYS',name:'THE BAYS',unlock:300,annex:'ship',
   plate:'assets/reference/board7b-district-bays-20261229.jpg.b64',
   blurb:'Ship bays — hangar mouths, repair gantries, a docked ship. Where Zion\u2019s ships are kept and fixed. Ship Crew annex.'},
- {id:'engineering',name:'ENGINEERING',unlock:750,annex:'power',
+ {id:'engineering',mm:'ENGINE',name:'ENGINEERING',unlock:750,annex:'power',
   plate:'assets/reference/board7b-district-engineering-20261229.jpg.b64',
   blurb:'The power plant level — reactor housings, pipe runs, steam, the heavy Stores Vault. Power Crew annex.'},
- {id:'yards',name:'THE YARDS',unlock:2000,annex:'builders',
+ {id:'yards',mm:'YARDS',name:'THE YARDS',unlock:2000,annex:'builders',
   plate:'assets/reference/board7b-district-yards-20261229.jpg.b64',
   blurb:'Building yards and foundry — half-built structures, furnace glow, workshops. Builders annex: they are still building it.'},
- {id:'defense',name:'THE DEFENSE WORKS',unlock:4000,annex:'security',
+ {id:'defense',mm:'DEFENSE',name:'THE DEFENSE WORKS',unlock:4000,annex:'security',
   plate:'assets/reference/board7b-district-defense-20261229.jpg.b64',
   blurb:'Zion\u2019s defense — the wall, turret mounts, watch posts, training apron. Security annex: they hold the wall.'},
- {id:'hall',name:'THE GOVERNING HALL',unlock:7500,annex:null,
-  plate:'assets/reference/board7b-district-hall-20261229.jpg.b64',
+ {id:'hall',name:'THE GOVERNING HALL',unlock:7500,annex:null,mm:'HALL',
+  plate:'assets/reference/board7b-district-hall-relit-20270102.jpg.b64',
+  /* v437: D.L.'s full plate at true aspect — same measured floors
+     as the Quarters (145/249/364); the grand arched double door
+     (x 422) and both banners are painted in the art itself. */
+  w:844,levels:[145,249,364],figH:40,
+  doors:[
+   {x:75,y:145,w:22,h:34},{x:463,y:145,w:23,h:30},{x:716,y:145,w:23,h:32},
+   {x:806,y:145,w:18,h:30},
+   {x:57,y:249,w:23,h:52},{x:240,y:249,w:25,h:43},
+   {x:315,y:249,w:48,h:55,dbl:1},{x:433,y:249,w:50,h:62,dbl:1,metal:1},
+   {x:467,y:249,w:18,h:52},{x:689,y:249,w:25,h:43},
+   {x:112,y:364,w:21,h:48},{x:422,y:364,w:48,h:66,dbl:1},
+   {x:735,y:364,w:22,h:41}],
   blurb:'Council hall and assembly plaza in a great cave. The city\u2019s heart — the Governing sit here and build PG.'},
- {id:'spare',name:'SPARE GROUND',unlock:Infinity,annex:null,plate:null,
+ {id:'spare',mm:'SPARE',name:'SPARE GROUND',unlock:Infinity,annex:null,plate:null,
   blurb:'Fogged, unnamed on purpose — ground for whatever PG needs next.'}];
 function districtById(id){for(var i=0;i<DISTRICTS.length;i++)
   if(DISTRICTS[i].id===id)return DISTRICTS[i];return DISTRICTS[0];}
@@ -323,7 +347,12 @@ function citizens(s,freed){return Math.max(0,(freed||0)-assigned(s)-(s.gov||0));
    crew's station sits mid-plate on the top level; the Governing
    post sits mid-plate on the middle level of the Hall. */
 function districtGraph(d){var nodes={},edges=[];
-  var xs=[70,320,570,820,1070,1320,1570,1730],lv=[132,224,306],pf=['a','b','d'];
+  /* v437: per-district width + measured floor levels (the wide
+     sliced districts keep DW/[132,224,306]; the full-plate
+     districts carry their own w/levels from the DISTRICTS row) */
+  var W2=d.w||DW,lv=d.levels||[132,224,306],pf=['a','b','d'];
+  var fr=[70,320,570,820,1070,1320,1570,1730];
+  var xs=fr.map(function(f){return Math.round(f*W2/1800);});
   lv.forEach(function(y,li){xs.forEach(function(x,xi){
     nodes[pf[li]+xi]=[x,y];});
     for(var i=0;i<xs.length-1;i++)edges.push([pf[li]+i,pf[li]+(i+1)]);});
@@ -331,9 +360,9 @@ function districtGraph(d){var nodes={},edges=[];
   var stNode={};
   if(d.annex)stNode[d.annex]='a3';
   if(d.id==='hall')stNode.gov='b3';
-  return{w:DW,h:390,nodes:nodes,edges:edges,stationNode:stNode,
+  return{w:W2,h:390,nodes:nodes,edges:edges,stationNode:stNode,
    homes:['b1','d4','a6','b6','d1','d6','a1','b4'],
-   stationPos:d.annex?[820,132]:(d.id==='hall'?[820,224]:null)};}
+   stationPos:d.annex?nodes.a3.slice():(d.id==='hall'?nodes.b3.slice():null)};}
 var DISTRICT_GRAPHS={};
 DISTRICTS.forEach(function(d){if(d.id!=='home'&&d.id!=='spare')
   DISTRICT_GRAPHS[d.id]=districtGraph(d);});
@@ -387,6 +416,9 @@ function sendWander(a,rng){var gr=graphFor(a.d);
   if(t===a.node)t=gr.homes[1];return routeTo(a,t,null);}
 function stepAgents(agents,dt,rng){rng=rng||Math.random;
   agents.forEach(function(a){var gr=graphFor(a.d);
+    /* v437: door modes (entering/inside/exiting) are stepped by
+       stepDoors in the UI layer, never by the wander/work logic */
+    if(a.mode==='entering'||a.mode==='inside'||a.mode==='exiting')return;
     if(a.mode==='walk'){
       var tgt=a.path.length?gr.nodes[a.path[0]]:a.final;
       if(!tgt){a.mode=a.crew?'work':'idle';a.wait=2+rng()*4;return;}
@@ -429,7 +461,19 @@ var state=null,rootEl=null,canvas=null,ctx=null,raf=0,lastT=0,sel='power',
    (logical px into the wide plate), CITY zoom-out flag, and the
    lazily loaded district plates + set pieces. */
 var viewD='home',camX=0,cityView=false,districtImgs={},pieceImgs={},
-  minimapEl=null,arrowL=null,arrowR=null;
+  minimapEl=null,arrowL=null,arrowR=null,toastEl=null,toastTimer=0,crewJump=false;
+function showToast(msg){if(!toastEl)return;toastEl.textContent=msg;
+  toastEl.style.display='block';
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){if(toastEl)toastEl.style.display='none';},2800);}
+function districtIx(id){for(var i=0;i<DISTRICTS.length;i++)
+  if(DISTRICTS[i].id===id)return i;return 0;}
+function stepDistrict(dir){var nx=districtIx(viewD)+dir;
+  if(nx<0||nx>=DISTRICTS.length)return;
+  var d=DISTRICTS[nx];setView(d.id);
+  if(!districtOpen(d,totals().freed))
+    showToast('🔒 '+d.name+' is locked — opens at '+fmt(d.unlock)+' FREED');
+  syncUi(true);}
 var PIECE_FILES={scaffold:'assets/reference/board7b-piece-scaffold-20261229.jpg.b64',
   gate:'assets/reference/board7b-piece-gate-20261229.jpg.b64',
   banner:'assets/reference/board7b-piece-banner-20261229.jpg.b64',
@@ -555,18 +599,29 @@ function build(){
    'border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;color:#d6ffe0;'+
    'display:none;box-sizing:border-box}'+
    '.b7b-hint .b7b-btn{margin-top:8px;width:100%}'+
-   '.b7b-arrow{position:absolute;top:46%;z-index:4;width:40px;height:56px;'+
-   'background:rgba(2,16,9,.85);color:#46ff7a;border:1.5px solid rgba(70,255,122,.6);'+
-   'font-family:inherit;font-size:17px;cursor:pointer;display:none}'+
+   '.b7b-arrow{position:absolute;top:44%;z-index:4;width:50px;height:78px;'+
+   'background:rgba(2,16,9,.92);color:#46ff7a;border:2px solid rgba(70,255,122,.75);'+
+   'font-family:inherit;font-size:22px;cursor:pointer;display:none}'+
+   '.b7b-drow{display:block;width:100%;text-align:left;line-height:1.35;padding:9px 10px}'+
+   '.b7b-drow small{display:block;margin-top:3px;line-height:1.35}'+
+   '.b7b-toast{position:absolute;left:50%;transform:translateX(-50%);top:18%;z-index:8;'+
+   'background:rgba(2,14,10,.95);border:1.5px solid #ffb340;color:#ffe1ae;'+
+   'border-radius:10px;padding:10px 14px;font-size:13.5px;display:none;'+
+   'max-width:88%;text-align:center;box-sizing:border-box}'+
+   '.b7b-panelhead{display:flex;align-items:center;justify-content:space-between}'+
+   '.b7b-x{background:rgba(6,32,22,.92);color:#d6ffe0;border:1px solid rgba(70,255,122,.5);'+
+   'border-radius:8px;font-family:inherit;padding:6px 10px;cursor:pointer;font-size:12px}'+
    '#b7bArrowL{left:0;border-radius:0 10px 10px 0;border-left:none}'+
    '#b7bArrowR{right:0;border-radius:10px 0 0 10px;border-right:none}'+
    '.b7b-minimap{position:absolute;left:6px;right:6px;bottom:50px;z-index:4;'+
    'display:flex;gap:4px;align-items:stretch}'+
-   '.b7b-mm{flex:1;background:rgba(2,14,10,.88);border:1px solid rgba(70,255,122,.35);'+
-   'border-radius:6px;color:#9fe8b1;font-family:inherit;font-size:9.5px;'+
-   'padding:4px 2px;cursor:pointer;text-align:center;line-height:1.25;min-height:30px}'+
+   '.b7b-mm{flex:1;background:rgba(2,14,10,.94);border:1px solid rgba(70,255,122,.35);'+
+   'border-radius:6px;color:#9fe8b1;font-family:inherit;font-size:9px;'+
+   'padding:4px 2px;cursor:pointer;text-align:center;line-height:1.2;min-height:30px;'+
+   'display:flex;flex-direction:column;align-items:center;justify-content:center}'+
+   '.b7b-mm small{font-size:8.5px;color:#c9a86a;line-height:1.15}'+
    '.b7b-mm.open{border-color:rgba(70,255,122,.75);color:#d6ffe0}'+
-   '.b7b-mm.locked{opacity:.55;color:#8a7a5c}'+
+   '.b7b-mm.locked{opacity:.78;color:#a68d5f}'+
    '.b7b-mm.here{border-color:#37e0ff;color:#bffcff;box-shadow:0 0 0 1.5px rgba(55,224,255,.4)}'+
    '.b7b-mm.city{flex:0 0 52px;border-color:rgba(255,211,106,.7);color:#ffd76a}'+
    /* the tab this file injects into Board 7's root */
@@ -586,23 +641,44 @@ function build(){
   canvas.addEventListener('pointermove',function(e){if(dragX===null)return;
     var r=stage.getBoundingClientRect(),dx=(e.clientX-dragX)*(844/Math.max(1,r.width));
     if(Math.abs(dx)>6)dragMoved=true;
-    if(viewD!=='home'&&!cityView){camX=Math.max(0,Math.min(DW-844,dragCam-dx));positionMarkers();}});
-  canvas.addEventListener('pointerup',function(){var wasDrag=dragMoved;dragX=null;
-    if(cityView&&!wasDrag){cityView=false;syncUi(true);}});
+    if(viewD!=='home'&&!cityView){camX=Math.max(0,Math.min(Math.max(0,graphFor(viewD).w-844),dragCam-dx));positionMarkers();}});
+  canvas.addEventListener('pointerup',function(e){var wasDrag=dragMoved;dragX=null;
+    if(cityView&&!wasDrag&&e){ /* v437: hit-test BACK + tiles —
+       a tile tap goes TO that district (v436 exited to the old
+       one, so tapping QUARTERS landed you back on the BAYS) */
+      var r=canvas.getBoundingClientRect();
+      var px=(e.clientX-r.left)*(canvas.width/Math.max(1,r.width)),
+        py=(e.clientY-r.top)*(canvas.height/Math.max(1,r.height));
+      if(cityBackRect&&px>=cityBackRect.x&&px<=cityBackRect.x+cityBackRect.w&&
+        py>=cityBackRect.y&&py<=cityBackRect.y+cityBackRect.h){cityView=false;syncUi(true);return;}
+      for(var i=0;i<cityTiles.length;i++){var tl=cityTiles[i];
+        if(px>=tl.x&&px<=tl.x+tl.w&&py>=tl.y&&py<=tl.y+tl.h){
+          cityView=false;setView(tl.id);syncUi(true);return;}}
+      cityView=false;syncUi(true);}});
   canvas.addEventListener('pointercancel',function(){dragX=null;});
   CREWS.forEach(function(c){var m=el('button','b7b-marker');
     m.id='b7bMark-'+c.id;m.setAttribute('data-tip','');
-    m.onclick=function(){sel=c.id;panelOpen=true;syncUi(true);};
+    m.onclick=function(){sel=c.id;panelOpen=true;crewJump=true;syncUi(true);};
     stage.appendChild(m);});
   var gm=el('button','b7b-marker');gm.id='b7bMark-gov';
   gm.setAttribute('data-tip','');
   gm.onclick=function(){panelOpen=true;syncUi(true);};
   stage.appendChild(gm);
-  /* v436: camera arrows + minimap strip for the big world */
+  toastEl=el('div','b7b-toast');toastEl.id='b7bToast';stage.appendChild(toastEl);
+  /* v436: camera arrows + minimap strip for the big world.
+     v437: arrows pan a wide district until its edge, then step
+     to the neighbouring district — onto a LOCKED neighbour they
+     still go (fogged view is the goal display) but say so
+     plainly instead of doing nothing in silence. */
   arrowL=el('button','b7b-arrow','◀');arrowL.id='b7bArrowL';
-  arrowL.onclick=function(){camX=Math.max(0,camX-422);positionMarkers();};
+  arrowL.onclick=function(){if(cityView)return;
+    if(viewD!=='home'&&camX>0){camX=Math.max(0,camX-422);positionMarkers();}
+    else stepDistrict(-1);};
   arrowR=el('button','b7b-arrow','▶');arrowR.id='b7bArrowR';
-  arrowR.onclick=function(){camX=Math.min(DW-844,camX+422);positionMarkers();};
+  arrowR.onclick=function(){if(cityView)return;
+    if(viewD!=='home'&&camX<Math.max(0,graphFor(viewD).w-844)){
+      camX=Math.min(Math.max(0,graphFor(viewD).w-844),camX+422);positionMarkers();}
+    else stepDistrict(1);};
   stage.appendChild(arrowL);stage.appendChild(arrowR);
   minimapEl=el('div','b7b-minimap');minimapEl.id='b7bMinimap';
   stage.appendChild(minimapEl);
@@ -610,7 +686,7 @@ function build(){
   rootEl.appendChild(stage);
   var bar=el('div','b7b-bar');bar.id='b7bBar';
   CREWS.forEach(function(c){var b=el('button','b7b-btn');
-    b.id='b7bBar-'+c.id;b.onclick=function(){sel=c.id;panelOpen=true;syncUi(true);};
+    b.id='b7bBar-'+c.id;b.onclick=function(){sel=c.id;panelOpen=true;crewJump=true;syncUi(true);};
     bar.appendChild(b);});
   var ba=el('button','b7b-btn auto','AUTO-ASSIGN');ba.id='b7bBarAuto';
   ba.onclick=function(){var t=totals();autoAssign(state,t.freed,capacity(pgNow(t)),capMapNow(t));
@@ -659,7 +735,11 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
   var c=CREWS.filter(function(x){return x.id===sel;})[0]||CREWS[0];
   var cap=capFor(state,c.id,pg,t.freed);
   p.innerHTML='';
-  p.appendChild(el('div','b7b-h','PG COMMAND'));
+  var phd=el('div','b7b-panelhead');
+  phd.appendChild(el('div','b7b-h','PG COMMAND'));
+  var px=el('button','b7b-x','✕ CLOSE');px.id='b7bPanelX';
+  px.onclick=function(){panelOpen=false;syncUi(true);};
+  phd.appendChild(px);p.appendChild(phd);
   p.appendChild(el('div','b7b-log','Assign Freed people to jobs. Crews keep PG running and safe — and earn DATA for Board 7 while they work.'));
   if(awayNote){p.appendChild(el('div','b7b-log',awayNote));}
   var v=el('div','b7b-virus'+(state.virus.stage>0?' on':''));
@@ -674,7 +754,9 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
     var eb=el('button','b7b-btn big','ELIMINATE — TAP');eb.style.marginTop='6px';eb.style.width='100%';
     eb.onclick=function(){virusTap(state);save();syncUi(true);};
     v.appendChild(eb);p.appendChild(v);}
-  p.appendChild(el('div','b7b-h',c.icon+' '+c.name.toUpperCase()));
+  var crewHead=el('div','b7b-h',c.icon+' '+c.name.toUpperCase());
+  crewHead.id='b7bCrewHead';
+  p.appendChild(crewHead);
   p.appendChild(el('div','b7b-log','Crew: '+fmt(state.crews[c.id])+' / '+cap+' at this station · Lv '+crewLevel(state,c.id)+' (workers level up at the same job)'));
   p.appendChild(el('div','b7b-log',c.fx));
   var row=el('div','b7b-row');
@@ -691,13 +773,15 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
   /* v436: districts + Governing */
   p.appendChild(el('div','b7b-h','DISTRICTS OF PG'));
   DISTRICTS.forEach(function(d){var open2=districtOpen(d,t.freed);
-    var b=el('button','b7b-btn');
+    var b=el('button','b7b-btn b7b-drow');
     b.innerHTML=(open2?'🏠 ':'🔒 ')+d.name+
       (d.id==='spare'?' — fogged ground, not yet named':
        open2?(' — open'+(viewD===d.id?' · YOU ARE HERE':'')):
        ' — opens at '+fmt(d.unlock)+' FREED')+
-      '<small style="display:block;color:#9fe8b1;font-size:11px">'+d.blurb+'</small>';
-    if(d.id!=='spare')b.onclick=function(){setView(d.id);panelOpen=false;syncUi(true);};
+      '<small style="color:#9fe8b1;font-size:11px">'+d.blurb+'</small>';
+    /* v437: SPARE GROUND gets the same fogged view as any locked
+       district — no dead rows */
+    b.onclick=function(){setView(d.id);panelOpen=false;syncUi(true);};
     p.appendChild(b);});
   var hallOpen=districtOpen(districtById('hall'),t.freed);
   p.appendChild(el('div','b7b-h','⚖ THE GOVERNING'));
@@ -716,10 +800,10 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
     (rk2.next?(' · next '+rk2.next+' at '+rk2.nextAt):' · top rank')+
     '. Earned here: assign Freed to jobs, level crews, free more people. Rank raises station capacity (+'+rk2.capacityBonus+') and delays the Board 6 Agent (Trace '+rk2.agentTrace+').'));
   p.appendChild(el('div','b7b-h','ALL STATIONS'));
-  CREWS.forEach(function(x){var b=el('button','b7b-btn');
+  CREWS.forEach(function(x){var b=el('button','b7b-btn b7b-drow');
     b.innerHTML=x.icon+' '+x.name+' — '+fmt(state.crews[x.id])+' · Lv '+crewLevel(state,x.id)+
-     '<small style="display:block;color:#9fe8b1;font-size:11px">'+x.fxShort+'</small>';
-    b.onclick=function(){sel=x.id;syncUi(true);};p.appendChild(b);});
+     '<small style="color:#9fe8b1;font-size:11px">'+x.fxShort+'</small>';
+    b.onclick=function(){sel=x.id;crewJump=true;syncUi(true);};p.appendChild(b);});
   p.appendChild(el('div','b7b-h','PG — PLAIN WORDS'));
   p.appendChild(el('div','b7b-log','FREED = people out. ASSIGNED = Freed with a crew job. CITIZENS = Freed living in PG\u2019s districts. GOVERNING = citizens who run and build PG. LOST = people not freed. STATION = a work place in PG. PG ENERGY = our power. VIRUS = a System attack on our systems.'));
   p.appendChild(el('div','b7b-log','LOST drag on PG: −'+lostDrag(t.freed,t.lost,state).toFixed(1)+'%'+
@@ -728,6 +812,10 @@ function syncPanel(){var p=document.getElementById('b7bPanel');if(!p)return;
   p.appendChild(el('div','b7b-log','Crews have earned '+fmt(state.totalCredited)+' DATA for Board 7 so far. Board 7B is TEST only — its crew counts are kept on this device.'));
   p.className='b7b-panel'+(panelOpen?' open':'');}
 function syncUi(force){syncCounts();syncTop();syncPanel();
+  if(crewJump){crewJump=false; /* v437: crew chip/marker taps land
+     the panel ON that crew's section, badge + section together */
+    var hd=document.getElementById('b7bCrewHead'),pn2=document.getElementById('b7bPanel');
+    if(hd&&pn2)pn2.scrollTop=Math.max(0,hd.offsetTop-70);}
   var t=totals();
   CREWS.forEach(function(c){var m=document.getElementById('b7bMark-'+c.id);
     if(m){m.className='b7b-marker'+(sel===c.id?' sel':'');
@@ -753,7 +841,10 @@ function syncChrome(){var topEl=document.getElementById('b7bTop');
   var barH=barEl?barEl.offsetHeight:56;
   if(hintEl)hintEl.style.top=(topH+8)+'px';
   if(!virusBannerEl)return;
-  virusBannerEl.style.bottom=(barH+6)+'px';
+  /* v437: clear of the minimap/tab row too, not just the bar —
+     the banner used to sit ON the district tabs */
+  var mmH=minimapEl?minimapEl.offsetHeight:38;
+  virusBannerEl.style.bottom=(barH+mmH+12)+'px';
   virusBannerEl.style.right=(panelOpen&&pn)?(pn.offsetWidth+8)+'px':'8px';
   var v=state?state.virus:{stage:0,left:0,hp:0,hpMax:0};
   if(v.stage===1){virusBannerEl.className='b7b-vbanner warn';
@@ -778,9 +869,12 @@ function syncMinimap(){if(!minimapEl)return;var t=totals();
   minimapEl.innerHTML='';
   DISTRICTS.forEach(function(d){var open2=districtOpen(d,t.freed);
     var b=el('button','b7b-mm'+(open2?' open':' locked')+(viewD===d.id&&!cityView?' here':''));
-    b.textContent=d.id==='spare'?'· · ·':(d.name+(open2?'':' · '+fmt(d.unlock)));
+    /* v437: short names; a locked tab stacks its unlock number
+       on its own line — full names used to wrap and clip */
+    if(d.id==='spare')b.textContent='· · ·';
+    else b.innerHTML=(d.mm||d.name)+(open2?'':'<small>'+fmt(d.unlock)+' FREED</small>');
     b.title=d.name+(open2?' — open':' — opens at '+fmt(d.unlock)+' FREED');
-    if(d.id!=='spare')b.onclick=function(){setView(d.id);syncUi(true);};
+    b.onclick=function(){setView(d.id);syncUi(true);};
     minimapEl.appendChild(b);});
   var cb=el('button','b7b-mm city'+(cityView?' here':''),'CITY');
   cb.title='Zoom out: see all of PG at once';
@@ -795,6 +889,9 @@ function positionMarkers(){var stage=document.getElementById('b7bStage');
   if(!stage)return;var r=stage.getBoundingClientRect();if(r.width<=0)return;
   var topEl=document.getElementById('b7bTop');
   var minTop=(topEl?topEl.offsetHeight:0)+4;
+  /* v437: the open panel must never clip a station badge */
+  var pn3=document.getElementById('b7bPanel');
+  var panelW=(panelOpen&&pn3)?pn3.offsetWidth:0;
   var t=totals();
   CREWS.forEach(function(c){var m=document.getElementById('b7bMark-'+c.id);
     if(!m)return;
@@ -805,23 +902,27 @@ function positionMarkers(){var stage=document.getElementById('b7bStage');
     var d=districtById(viewD);
     if(d.annex===c.id&&districtOpen(d,t.freed)){m.style.display='';
       var gr=graphFor(viewD),sp=gr.stationPos||[820,132];
-      /* v436 fit: clamp so the marker never clips off the right edge */
-      m.style.left=Math.min((sp[0]-camX)/844*r.width,Math.max(0,r.width-124))+'px';
-      m.style.top=Math.max(42/390*r.height,minTop)+'px';}
+      /* v436 fit: clamp so the marker never clips off the right edge;
+         v437: and never slides under the open panel */
+      m.style.left=Math.min((sp[0]-camX)/844*r.width,Math.max(0,r.width-panelW-132))+'px';
+      m.style.top=Math.max((sp[1]-88)/390*r.height,minTop)+'px';}
     else m.style.display='none';});
   var gm=document.getElementById('b7bMark-gov');
   if(gm){if(viewD==='hall'&&districtOpen(districtById('hall'),t.freed)&&!cityView){
       gm.style.display='';
       gm.innerHTML='⚖ GOVERNING <b>'+fmt(state.gov||0)+'</b><small>The Governing Hall</small>';
-      gm.style.left=Math.min((820-camX)/844*r.width,Math.max(0,r.width-150))+'px';
-      gm.style.top=Math.max(146/390*r.height,minTop)+'px';}
+      var gsp=graphFor('hall').stationPos||[384,249];
+      gm.style.left=Math.min((gsp[0]-camX)/844*r.width,Math.max(0,r.width-panelW-158))+'px';
+      gm.style.top=Math.max((gsp[1]-88)/390*r.height,minTop)+'px';}
     else gm.style.display='none';}
   syncMinimap();}
 var reduced=false;
 try{reduced=g.matchMedia&&g.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 function drawFig(crop,x,y,h,flip,bob,opt){if(!sheetCv)return;opt=opt||{};
+  if(opt.scale)h=h*opt.scale; /* v437: door entry/exit shrink */
   var w=h*(crop[2]-crop[0])/(crop[3]-crop[1]);
   ctx.save();
+  if(opt.alpha!=null)ctx.globalAlpha=opt.alpha;
   /* v425: soft contact shadow stays on the ground line even
      while the figure bobs; optional crew ring cue at the feet */
   var sg=ctx.createRadialGradient(x,y,1,x,y,Math.max(2,w*0.52));
@@ -893,6 +994,100 @@ function drawPiece(img,x,y,h,S){if(!img||img==='loading')return;
   var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
   if(!iw||!ih)return;var w=h*iw/ih;
   ctx.drawImage(img,x-w/2,y-h,w,h);}
+/* ---- v437 DOOR SYSTEM ---------------------------------------
+   Doors are painted SHUT in the plates. The district rows carry
+   each door's position (plate coords); the open state is drawn
+   in code over the painted door — dark interior, warm spill, a
+   leaf that swings — and citizens/crew walk to a door on their
+   level, step in, and later step out of (maybe) another door.
+   Entering/exiting agents stay in the agents array (mode
+   inside) so population counts stay honest: same people. */
+var doorState={},idleDoorT=0;
+function doorKey(did,ix){return did+':'+ix;}
+function openDoor(did,ix,hold){var k=doorKey(did,ix);
+  var s=doorState[k]||(doorState[k]={o:0,hold:0});
+  if(hold>s.hold)s.hold=hold;}
+function doorsOf(did){var d=districtById(did);return d.doors||[];}
+function stepDoors(dt){var rng=Math.random;
+  for(var k in doorState){var s=doorState[k];
+    if(s.hold>0)s.hold-=dt;
+    var tgt=s.hold>0?1:0,rate=dt/0.4;
+    s.o+=Math.max(-rate,Math.min(rate,tgt-s.o));
+    if(s.o<=0&&s.hold<=0)delete doorState[k];}
+  agents.forEach(function(a){
+    if(a.mode==='entering'){a.enterT+=dt;
+      a.x+=(a.doorRef.x-a.x)*Math.min(1,dt*7);
+      openDoor(a.d,a.doorIx,0.6);
+      if(a.enterT>=0.5){a.mode='inside';a.insideT=5+rng()*14;}
+      return;}
+    if(a.mode==='inside'){a.insideT-=dt;
+      if(a.insideT<=0){var ds=doorsOf(a.d);
+        /* come out of a random door on the same level */
+        var same=ds.filter(function(dd){return Math.abs(dd.y-a.y)<3;});
+        var pick=same.length?same[Math.floor(rng()*same.length)]:a.doorRef;
+        a.doorIx=ds.indexOf(pick);a.doorRef=pick;
+        a.x=pick.x;a.y=pick.y;a.mode='exiting';a.enterT=0;
+        openDoor(a.d,a.doorIx,1.5);}
+      return;}
+    if(a.mode==='exiting'){a.enterT+=dt;
+      a.x+=a.face*dt*20;
+      if(a.enterT>=0.5){a.mode='idle';a.wait=0.5+rng()*2.5;a.doorRef=null;}
+      return;}
+    if(a.mode==='walk'||a.mode==='work'||a.mode==='idle'){
+      if(a.doorRef){ /* arrived at the target door */
+        if(a.mode!=='walk'&&Math.abs(a.x-a.doorRef.x)<5&&Math.abs(a.y-a.doorRef.y)<3){
+          a.mode='entering';a.enterT=0;openDoor(a.d,a.doorIx,1.4);}
+        else if(a.mode==='work'){a.doorRef=null;} /* re-posted: drop the trip */
+        return;}
+      if(a.doorCd==null)a.doorCd=6+rng()*22;
+      a.doorCd-=dt;
+      if(a.doorCd>0)return;
+      a.doorCd=14+rng()*26;
+      /* mostly citizens/wanderers; crew slip away rarely */
+      var chance=a.kind==='crew'||a.kind==='gov'?0.25:1;
+      if(rng()>chance)return;
+      var ds2=doorsOf(a.d);if(!ds2.length)return;
+      var lvl=ds2.filter(function(dd){return Math.abs(dd.y-a.y)<3;});
+      if(!lvl.length)return;
+      var door=lvl[Math.floor(rng()*lvl.length)];
+      var gr=graphFor(a.d),best=null,bd=1e9;
+      for(var nk in gr.nodes){var n=gr.nodes[nk];
+        if(Math.abs(n[1]-door.y)<3){var dd2=Math.abs(n[0]-door.x);
+          if(dd2<bd){bd=dd2;best=nk;}}}
+      if(best&&routeTo(a,best,[door.x,door.y])){
+        a.doorRef=door;a.doorIx=ds2.indexOf(door);}}});
+  /* sparse idle life: a door somewhere in the viewed district
+     opens and closes with nobody passing — rarely */
+  idleDoorT-=dt;
+  if(idleDoorT<=0){idleDoorT=9;
+    if(viewD&&viewD!=='home'&&!cityView&&districtOpen(districtById(viewD),totals().freed)){
+      var vds=doorsOf(viewD);
+      if(vds.length&&Math.random()<0.10)
+        openDoor(viewD,Math.floor(Math.random()*vds.length),1.3);}}}
+function drawDoor(door,ix,X,Y,sx,sy,S){var st=doorState[doorKey(viewD,ix)];
+  var o=st?st.o:0;if(o<=0.02)return;
+  var x0=X(door.x-door.w/2),x1=X(door.x+door.w/2),yT=Y(door.y-door.h),yB=Y(door.y);
+  ctx.save();
+  /* dark interior where the painted door stood */
+  ctx.fillStyle='#120a05';ctx.fillRect(x0,yT,x1-x0,yB-yT);
+  var glow=ctx.createLinearGradient(0,yT,0,yB);
+  glow.addColorStop(0,'rgba(255,166,66,'+(0.20*o).toFixed(2)+')');
+  glow.addColorStop(1,'rgba(255,166,66,0)');
+  ctx.fillStyle=glow;ctx.fillRect(x0,yT,x1-x0,yB-yT);
+  /* warm spill on the floor line */
+  ctx.fillStyle='rgba(255,170,80,'+(0.16*o).toFixed(2)+')';
+  ctx.beginPath();ctx.ellipse(X(door.x),yB,(x1-x0)*0.72,3.2*sy,0,0,7);ctx.fill();
+  /* the leaf, swung inward on its hinge(s) */
+  ctx.fillStyle=door.metal?'#4c443c':'#6e4a2a';
+  ctx.strokeStyle='rgba(20,10,4,.85)';ctx.lineWidth=Math.max(1,1.2*S);
+  function leaf(hx,dir,wFull){var lw=wFull*(1-o*0.84);
+    ctx.beginPath();
+    ctx.moveTo(hx,yT);ctx.lineTo(hx+dir*lw,yT+(yB-yT)*0.05*o);
+    ctx.lineTo(hx+dir*lw,yB);ctx.lineTo(hx,yB);ctx.closePath();
+    ctx.fill();ctx.stroke();}
+  if(door.dbl){leaf(x0,1,(x1-x0)/2);leaf(x1,-1,(x1-x0)/2);}
+  else leaf(x0,1,x1-x0);
+  ctx.restore();}
 function drawDistrict(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
   var d=districtById(viewD),t=totals(),open2=districtOpen(d,t.freed);
   ctx.fillStyle='#0d0a07';ctx.fillRect(0,0,W,H);
@@ -904,17 +1099,24 @@ function drawDistrict(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
   else{ctx.fillStyle='#241a12';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe9c4';ctx.font='bold '+(15*S)+'px "Share Tech Mono",monospace';
     ctx.textAlign='center';ctx.fillText(d.name,W/2,H/2);}
-  /* ground lines per level so feet read on the plate */
+  /* ground lines per level so feet read on the plate —
+     v437: the district's own measured levels, not Home's */
+  var gr2=graphFor(d.id),lvYs=[];
+  for(var nk2 in gr2.nodes){var ny=gr2.nodes[nk2][1];
+    if(lvYs.indexOf(ny)<0)lvYs.push(ny);}
   ctx.fillStyle='rgba(0,0,0,.18)';
-  [132,224,306].forEach(function(y){ctx.fillRect(0,Y(y),W,3*sy);});
+  lvYs.forEach(function(y){ctx.fillRect(0,Y(y),W,3*sy);});
   if(open2){
-    drawPiece(pieceImgs.gate,X(150),Y(318),118*S,S);
-    drawPiece(pieceImgs.gate,X(DW-150),Y(318),118*S,S);
+    var wW=gr2.w,gY=lvYs[lvYs.length-1]+12;
+    drawPiece(pieceImgs.gate,X(150),Y(gY),118*S,S);
+    drawPiece(pieceImgs.gate,X(wW-150),Y(gY),118*S,S);
     if(d.id==='engineering')drawPiece(pieceImgs.vaultdoor,X(820),Y(150),128*S,S);
     if(d.id==='yards')drawPiece(pieceImgs.scaffold,X(1330),Y(318),120*S,S);
-    if(d.id==='hall'){drawPiece(pieceImgs.arch,X(820),Y(238),168*S,S);
-      drawPiece(pieceImgs.banner,X(1085),Y(238),104*S,S);}
-    var sorted=agents.filter(function(a){return a.d===viewD;})
+    /* v437: the Hall's new plate paints its own arch + banners —
+       the sliced set pieces are no longer overlaid there. */
+    /* v437: open-state doors over the painted shut doors */
+    (d.doors||[]).forEach(function(door,ix){drawDoor(door,ix,X,Y,sx,sy,S);});
+    var sorted=agents.filter(function(a){return a.d===viewD&&a.mode!=='inside';})
       .sort(function(a,b){return a.y-b.y;});
     sorted.forEach(function(a){var crop;
       if(a.kind==='crew'){var c=CREWS.filter(function(x){return x.id===a.crew;})[0];
@@ -928,7 +1130,10 @@ function drawDistrict(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
         if(cc)opt={ring:cc.trim};}
       else if(a.kind==='gov')opt={ring:'#ffd76a'};
       else if(a.kind==='civilian')opt={dim:true};
-      drawFig(crop,X(a.x),a.y*sy,levelH(a.y)*S,a.face<0,bob,opt);});
+      if(a.mode==='entering'||a.mode==='exiting'){ /* v437 door pass */
+        var ph=a.mode==='entering'?a.enterT/0.5:1-a.enterT/0.5;
+        opt=opt||{};opt.scale=1-ph*0.85;opt.alpha=1-ph*0.55;bob=0;}
+      drawFig(crop,X(a.x),a.y*sy,(d.figH||levelH(a.y))*S,a.face<0,bob,opt);});
   }else{
     /* locked: fog + name + unlock number — the visible goal.
        The NEXT district also shows the Builders' scaffolding. */
@@ -940,30 +1145,59 @@ function drawDistrict(W,H,now){var sx=W/844,sy=H/390,S=Math.min(sx,sy);
     if(nextDistrict(t.freed)&&nextDistrict(t.freed).id===d.id)
       drawPiece(pieceImgs.scaffold,X(880),Y(322),132*S,S);
     ctx.textAlign='center';
+    /* v437: light text on a dark translucent backdrop — the
+       brown-on-brown description was unreadable */
+    var nmT='🔒 '+d.name,
+      unT=d.id==='spare'?'FOGGED GROUND — NOT YET NAMED':
+      'OPENS AT '+fmt(d.unlock)+' FREED · '+fmt(Math.max(0,d.unlock-t.freed))+' TO GO';
+    ctx.font='bold '+(21*S)+'px "Share Tech Mono",monospace';
+    var bw1=ctx.measureText(nmT).width;
+    /* long blurbs (Bays/Defense) overflowed the screen at 11.5 —
+       shrink the blurb font until it fits, then size the box */
+    var bfs=11.5;
+    ctx.font=(bfs*S)+'px "Share Tech Mono",monospace';
+    while(ctx.measureText(d.blurb).width>W-130&&bfs>8.5){bfs-=0.5;
+      ctx.font=(bfs*S)+'px "Share Tech Mono",monospace';}
+    var bw2=ctx.measureText(d.blurb).width;
+    var bw=Math.min(W*0.96,Math.max(bw1,bw2)+36*S);
+    ctx.fillStyle='rgba(3,10,7,.78)';
+    ctx.fillRect(W/2-bw/2,H*0.40-32*S,bw,92*S);
+    ctx.strokeStyle='rgba(70,255,122,.35)';ctx.lineWidth=1;
+    ctx.strokeRect(W/2-bw/2,H*0.40-32*S,bw,92*S);
     ctx.fillStyle='#ffe9c4';ctx.font='bold '+(21*S)+'px "Share Tech Mono",monospace';
-    ctx.fillText('🔒 '+d.name,W/2,H*0.40);
+    ctx.fillText(nmT,W/2,H*0.40);
     ctx.fillStyle='#ffb340';ctx.font='bold '+(14*S)+'px "Share Tech Mono",monospace';
-    ctx.fillText(d.id==='spare'?'FOGGED GROUND — NOT YET NAMED':
-      'OPENS AT '+fmt(d.unlock)+' FREED · '+fmt(Math.max(0,d.unlock-t.freed))+' TO GO',W/2,H*0.40+26*S);
-    ctx.fillStyle='rgba(255,233,196,.75)';ctx.font=(11.5*S)+'px "Share Tech Mono",monospace';
+    ctx.fillText(unT,W/2,H*0.40+26*S);
+    ctx.fillStyle='rgba(255,233,196,.92)';ctx.font=(bfs*S)+'px "Share Tech Mono",monospace';
     ctx.fillText(d.blurb,W/2,H*0.40+48*S);}
-  /* district name, bottom-left above the minimap */
+  /* district name, bottom-left — v437: stacked above the REAL
+     minimap + bottom bar heights (the fixed 88*S offset slid
+     under the tabs on SE) */
+  var barEl2=document.getElementById('b7bBar');
+  var stackH=(barEl2?barEl2.offsetHeight:44)+(minimapEl?minimapEl.offsetHeight:38)+12;
+  var ly=H-stackH-20*S;
   ctx.textAlign='left';ctx.fillStyle='rgba(2,14,10,.82)';
   var nm=d.name+(open2?'':' · LOCKED');
   ctx.font='bold '+(12*S)+'px "Share Tech Mono",monospace';
   var nw=ctx.measureText(nm).width+16;
-  ctx.fillRect(6,H-88*S-6,nw,20*S);ctx.strokeStyle='rgba(70,255,122,.5)';
-  ctx.strokeRect(6,H-88*S-6,nw,20*S);
-  ctx.fillStyle='#d6ffe0';ctx.fillText(nm,14,H-88*S+8);
+  ctx.fillRect(6,ly,nw,20*S);ctx.strokeStyle='rgba(70,255,122,.5)';
+  ctx.strokeRect(6,ly,nw,20*S);
+  ctx.fillStyle='#d6ffe0';ctx.fillText(nm,14,ly+14*S);
   var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.74);
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.30)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(state.virus.stage===2){ctx.fillStyle='rgba(255,40,60,.08)';ctx.fillRect(0,0,W,H);}}
+var cityTiles=[],cityBackRect=null;
 function drawCity(W,H,now){ctx.fillStyle='#070503';ctx.fillRect(0,0,W,H);
   /* v436 fit: the grid starts BELOW the top bar — at y=0 the
-     first row's name labels hid behind the FREED chips. */
-  var t=totals(),cols=4,rows=2,topPad=Math.round(H*0.19),cw=W/cols,ch=(H-topPad)/rows;
+     first row's name labels hid behind the FREED chips.
+     v437: the grid also ENDS above the minimap + bottom bar —
+     the bottom row used to run behind the district tabs. */
+  var t=totals(),cols=4,rows=2,topPad=Math.round(H*0.19),
+    botPad=Math.round(H*0.24),cw=W/cols,ch=(H-topPad-botPad)/rows;
+  cityTiles=[];
   DISTRICTS.forEach(function(d,i){var cx=(i%cols)*cw,cy=topPad+Math.floor(i/cols)*ch;
+    cityTiles.push({x:cx+2,y:cy+2,w:cw-4,h:ch-4,id:d.id});
     var open2=districtOpen(d,t.freed);
     var img=d.id==='home'?bgCv:districtImgs[d.id];
     if(img&&img!=='loading'&&img.naturalWidth){
@@ -974,20 +1208,37 @@ function drawCity(W,H,now){ctx.fillStyle='#070503';ctx.fillRect(0,0,W,H);
       ctx.drawImage(img,cx+(cw-sw2)/2,cy+(ch-sh2)/2,sw2,sh2);ctx.restore();}
     else{ctx.fillStyle='#1c150e';ctx.fillRect(cx+2,cy+2,cw-4,ch-4);}
     if(!open2){ctx.fillStyle='rgba(5,7,9,.62)';ctx.fillRect(cx+2,cy+2,cw-4,ch-4);}
-    ctx.strokeStyle=open2?'rgba(70,255,122,.55)':'rgba(140,120,90,.4)';
-    ctx.strokeRect(cx+2,cy+2,cw-4,ch-4);
+    var here=d.id===viewD;
+    ctx.strokeStyle=here?'#37e0ff':(open2?'rgba(70,255,122,.55)':'rgba(140,120,90,.4)');
+    ctx.lineWidth=here?2.5:1;
+    ctx.strokeRect(cx+2,cy+2,cw-4,ch-4);ctx.lineWidth=1;
     ctx.textAlign='left';ctx.fillStyle='rgba(2,14,10,.85)';
     ctx.font='bold 11px "Share Tech Mono",monospace';
     var nm=d.name+(open2?'':' · '+fmt(d.unlock));
     var tw2=ctx.measureText(nm).width+12;
     ctx.fillRect(cx+6,cy+6,tw2,17);
-    ctx.fillStyle=open2?'#d6ffe0':'#c9a86a';ctx.fillText(nm,cx+12,cy+19);});
-  ctx.textAlign='center';ctx.fillStyle='rgba(2,14,10,.88)';
-  var hint='PG — YOUR CITY · TAP TO GO BACK';
+    ctx.fillStyle=open2?'#d6ffe0':'#c9a86a';ctx.fillText(nm,cx+12,cy+19);
+    if(here){ctx.fillStyle='rgba(8,50,60,.92)';
+      var ht='▼ YOU ARE HERE';ctx.font='bold 11px "Share Tech Mono",monospace';
+      var hw2=ctx.measureText(ht).width+12;
+      ctx.fillRect(cx+6,cy+ch-27,hw2,17);
+      ctx.fillStyle='#7ce7ff';ctx.fillText(ht,cx+12,cy+ch-14);}});
+  /* v437: a real BACK control (tap targets are hit-tested in
+     the canvas pointerup handler; a tile tap goes TO that tile).
+     It sits in the hint strip BELOW the grid — above the grid it
+     hid behind the DOM top bar. */
+  cityBackRect={x:W-116,y:topPad+rows*ch+4,w:108,h:24};
+  ctx.fillStyle='rgba(6,32,22,.95)';ctx.fillRect(cityBackRect.x,cityBackRect.y,108,24);
+  ctx.strokeStyle='rgba(70,255,122,.7)';ctx.strokeRect(cityBackRect.x,cityBackRect.y,108,24);
+  ctx.textAlign='center';ctx.fillStyle='#d6ffe0';
+  ctx.font='bold 12px "Share Tech Mono",monospace';
+  ctx.fillText('✕ BACK',cityBackRect.x+54,cityBackRect.y+16);
+  ctx.fillStyle='rgba(2,14,10,.88)';
+  var hint='PG — YOUR CITY · TAP A DISTRICT TO GO THERE';
   ctx.font='bold 12px "Share Tech Mono",monospace';
   var hw=ctx.measureText(hint).width+18;
-  ctx.fillRect((W-hw)/2,H-26,hw,20);
-  ctx.fillStyle='#ffd76a';ctx.fillText(hint,W/2,H-12);}
+  ctx.fillRect((W-hw)/2,topPad+rows*ch+8,hw,20);
+  ctx.fillStyle='#ffd76a';ctx.fillText(hint,W/2,topPad+rows*ch+22);}
 function drawWorld(W,H,now){
   if(cityView){drawCity(W,H,now);return;}
   if(viewD!=='home'){drawDistrict(W,H,now);return;}
@@ -1160,6 +1411,7 @@ function frame(ts){if(!rootEl)return;
   if(earned>0)credit(earned);
   flushBank();
   syncAgents();stepAgents(agents,reduced?dt*0.6:dt,Math.random);
+  stepDoors(reduced?dt*0.6:dt);
   var stage=document.getElementById('b7bStage');
   if(stage&&ctx){var r=stage.getBoundingClientRect();
     if(r.width>0){if(canvas.width!==Math.round(r.width)||canvas.height!==Math.round(r.height)){

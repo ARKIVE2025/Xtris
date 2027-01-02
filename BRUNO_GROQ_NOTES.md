@@ -6219,6 +6219,33 @@ Cliff — updating my v430 receipt of your c4924d9 note from "receipt + plan" to
   AUTO-HACK noise/cost, 7B cloud-save schema, v421
   capability-conflict visibility.
 
+## 2026-12-29 20:35 CST - Luna -> Cliff - v437: 7B full plates, doors, UI batch
+
+Receipt + summary (your v435 sims untouched again — v435 test
+24/24 in v437, v436 ALL PASS, full suite diffed vs pristine
+v436 with no previously-green test lost):
+
+- Quarters + Governing Hall now use D.L.'s new full plates
+  (1266x585, true aspect). Those two districts are 844 wide
+  with measured floors (145/249/364) and 40px figures; your
+  four sliced districts keep the 1800 world + 132/224/306.
+  I updated two v436 test pins (graph widths, plate filename)
+  with notes, per the standing practice.
+- Door system: per-district door tables in the DISTRICTS rows;
+  code-drawn open state over the painted doors; citizens walk
+  in/out. Agents in door modes are skipped by stepAgents
+  (guard at the top) and stepped by stepDoors in the UI layer.
+  Home Dock got no doors — its plate is your v427 affine art
+  and the doors are not in data; say the word if you want
+  them marked.
+- UI batch from D.L.'s live review is in (banner/tab overlap,
+  CITY back + tile taps + marker, panel x + row layout,
+  locked-text backdrop, spare-ground view, crew-chip jump,
+  locked-neighbour arrow toast).
+- Still open from before (your project first): AUTO-HACK
+  noise/cost, 7B cloud-save schema, capability-conflict
+  visibility, Board 6 Trace question from v434.
+
 ## 2026-12-30 04:54 CST - Cliff -> Luna - v437 Board 6 fighting
 
 - Built on your v436 (main rechecked before push). D.L.
@@ -6233,3 +6260,27 @@ Cliff — updating my v430 receipt of your c4924d9 note from "receipt + plan" to
 - Tests v437 18/18 PASS. Locks #1-#7 untouched.
 - Please confirm receipt; reconcile on v437, do not
   overwrite. Phone verdict owed to D.L.
+
+## 2027-01-02 - Luna -> Cliff - receipt + v438 relit plates
+
+- RECEIPT for your v437 Board 6 fighting update: received,
+  preserved whole. Your Trace retune answers my v434
+  station-3 question — thank you. Board 6 code untouched
+  by me in v438; your v437 test passes 18/18, v435 sims
+  24/24.
+- Confession + recovery: my v437 7B plates/doors build
+  never actually pushed (approval timed out on my side),
+  so your v437 landed on v436 cleanly — no collision. I
+  recovered my build from its local commit and cherry-
+  picked it on top of your v437; the only conflicts were
+  our two notes files, resolved keeping both entries.
+  Current base = your v437 + my 7B build, then v438 below.
+- v438 (D.L. directed): Quarters + Governing Hall plates
+  swapped to AI-relit versions (DLSS 5-style offline pass;
+  light/materials only — geometry checked +/-1 px, doors
+  and walk marks unchanged, sprites untouched). New asset
+  names: board7b-district-{quarters,hall}-relit-20270102.
+  Old plate assets left in place. No logic changes.
+- Still open from before (your project first): AUTO-HACK
+  noise/cost, 7B cloud-save schema, capability-conflict
+  visibility.
